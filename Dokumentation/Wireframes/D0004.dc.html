@@ -603,6 +603,40 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
   .transkript-bild .inhalt{padding:var(--kd-s4)}
   .transkript-bild .fuss{padding-inline:var(--kd-s4)}
 }
+
+/* ── I0025 · Nummernkreise ── */
+.nk-bild .btn:not(:disabled),.nk-bild .inp:not([readonly]){border-color:var(--kd-muted)}
+.nk-bild .inp[aria-invalid="true"]{border-color:var(--kd-status-error-ink)}
+.nk-bild .btn-haupt:not(:disabled){background:var(--kd-accent-weak);color:var(--kd-accent-ink);border-color:var(--kd-accent-ink)}
+.nk-bild .btn-haupt:not(:disabled):hover{background:var(--kd-sunken)}
+.nk-bild .btn[aria-disabled="true"]:not(:disabled){background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-muted);cursor:default}
+.nk-bild :is(.btn,.inp,.nk-option,.nk-kreis):is(:focus-visible,.zeigt-fokus){
+  outline:2px solid var(--kd-accent-ink);outline-offset:2px
+}
+.nk-bild .inp[readonly]{border-style:dashed}
+.nk-liste,.nk-boards,.nk-treffer{list-style:none;padding:0;margin:0}
+.nk-liste{display:grid;gap:8px}
+.nk-kreis{background:var(--kd-surface);border:1px solid var(--kd-line-strong);min-width:0}
+.nk-kopf,.nk-board,.nk-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.nk-kopf,.nk-board,.nk-weiter{padding:8px 12px}
+.nk-kopf>*,.nk-board>*{min-width:0}
+.nk-kopf h3,.nk-panel h3{margin:0;font-size:13px;font-weight:600}
+.nk-kopf .btn,.nk-board .btn{margin-left:auto}
+.nk-meta{color:var(--kd-muted);margin:0;font-size:12px}
+.nk-board,.nk-weiter{border-top:1px solid var(--kd-line)}
+.nk-board-text,.nk-option,.nk-ausgewaehlt{overflow-wrap:anywhere}
+.nk-board-text,.nk-option{display:grid;gap:2px}
+.nk-panel{padding:12px;display:grid;gap:8px;background:var(--kd-surface);border-top:1px solid var(--kd-line)}
+.nk-panel p,.nk-ausgewaehlt{margin:0}
+.nk-treffer{border:1px solid var(--kd-muted);max-height:calc(4 * max(36px,var(--kd-ziel)));overflow:auto}
+.nk-option{min-height:max(36px,var(--kd-ziel));padding:4px 8px;align-content:center}
+.nk-option[aria-selected="true"]{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
+.nk-option+.nk-option{border-top:1px solid var(--kd-line)}
+.nk-aktionen{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.nk-hinweis{background:var(--kd-sunken);border-left:2px solid var(--kd-accent-ink);padding:8px 10px}
+.nk-bild .dlg-fuss{flex-wrap:wrap}
+.nk-bild.s360 :is(.nk-kopf,.nk-board){align-items:flex-start;flex-direction:column;gap:8px}
+.nk-bild.s360 :is(.nk-kopf,.nk-board)>.btn{margin-left:0}
 </style>
 </helmet>
 </head>
@@ -616,6 +650,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
     Maße, Wortlaute und offene Punkte stehen in der <a href="#signale-notiz">Notiz für den Bau</a>.</p>
   <ol class="verz">
     <li><a href="#signale-rahmen">Rahmen</a></li>
+    <li><a href="#nummernkreise">Nummernkreise</a></li>
     <li><a href="#rueckweg">Rückweg</a></li>
     <li><a href="#signale-laedt">lädt</a></li>
     <li><a href="#signale-ladefehler">Ladefehler</a></li>
@@ -24711,6 +24746,1946 @@ Die API-Keys des Benutzers pausieren, bis er das Passwort geändert hat.</p><div
     ausgeschrieben und nutzen die vorhandenen Status-Farbpaare. Das Eingabefeld verwendet den stärkeren
     vorhandenen Neutral-Token für den Rand. Bei 320/360 px übernimmt die ausklappbare Bereichsauswahl
     das Muster aus „Benutzer“, mit 48 px hohen Bedienflächen.</p>
+</section>
+
+<section class="bst" id="nummernkreise" aria-labelledby="nummernkreise-titel">
+<div class="bst-kopf">
+  <h2 id="nummernkreise-titel">Nummernkreise <span class="id">I0025 · F0041</span></h2>
+  <p>R00100 K5–K6 · ADR-0061 · B0985–B0987. Statische Ansichten, wie beim Ablageordner.</p>
+</div>
+<ul class="verz" aria-label="Zustände der Nummernkreise">
+  <li><a href="#nummernkreise-liste">Liste</a></li>
+  <li><a href="#nummernkreise-leer">Leer</a></li>
+  <li><a href="#nummernkreise-laedt">Lädt</a></li>
+  <li><a href="#nummernkreise-ladefehler">Ladefehler</a></li>
+  <li><a href="#nummernkreise-anlegen">Anlegen</a></li>
+  <li><a href="#nummernkreise-ungueltig">Präfix ungültig</a></li>
+  <li><a href="#nummernkreise-vergeben">Präfix vergeben</a></li>
+  <li><a href="#nummernkreise-sendet">Anlegen sendet</a></li>
+  <li><a href="#nummernkreise-suche">Boardsuche</a></li>
+  <li><a href="#nummernkreise-zuordnen">Zuordnung bestätigen</a></li>
+  <li><a href="#nummernkreise-zurueck">Rückkehr bestätigen</a></li>
+  <li><a href="#nummernkreise-notiz">Notiz für den Bau</a></li>
+</ul>
+
+<div class="bst" id="nummernkreise-liste">
+<h3 class="fall-titel">Liste</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-liste-light-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-liste-dark-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="light" data-zustand="nk-liste-light-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="dark" data-zustand="nk-liste-dark-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-leer">
+<h3 class="fall-titel">Leer</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-leer-light-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-leer-dark-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="light" data-zustand="nk-leer-light-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="dark" data-zustand="nk-leer-dark-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-laedt">
+<h3 class="fall-titel">Lädt</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-laedt-light-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2></div>
+<div class="lade" role="status">Nummernkreise werden geladen …</div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-laedt-dark-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2></div>
+<div class="lade" role="status">Nummernkreise werden geladen …</div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="light" data-zustand="nk-laedt-light-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2></div>
+<div class="lade" role="status">Nummernkreise werden geladen …</div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="dark" data-zustand="nk-laedt-dark-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2></div>
+<div class="lade" role="status">Nummernkreise werden geladen …</div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-ladefehler">
+<h3 class="fall-titel">Ladefehler</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-ladefehler-light-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2></div>
+<div class="meldung" role="alert">Die Nummernkreise konnten nicht geladen werden.</div><div><button type="button" class="btn zeigt-fokus">Erneut versuchen</button></div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-ladefehler-dark-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2></div>
+<div class="meldung" role="alert">Die Nummernkreise konnten nicht geladen werden.</div><div><button type="button" class="btn zeigt-fokus">Erneut versuchen</button></div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="light" data-zustand="nk-ladefehler-light-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2></div>
+<div class="meldung" role="alert">Die Nummernkreise konnten nicht geladen werden.</div><div><button type="button" class="btn zeigt-fokus">Erneut versuchen</button></div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="dark" data-zustand="nk-ladefehler-dark-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2></div>
+<div class="meldung" role="alert">Die Nummernkreise konnten nicht geladen werden.</div><div><button type="button" class="btn zeigt-fokus">Erneut versuchen</button></div>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-anlegen">
+<h3 class="fall-titel">Anlegen</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-anlegen-light-1120" style="--abl-breite:1120px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-anlegen-light-1120-titel">
+  <div class="dlg-kopf"><h3 id="nk-anlegen-light-1120-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-anlegen-light-1120-praefix">Präfix</label>
+      <input id="nk-anlegen-light-1120-praefix" class="inp mono zeigt-fokus" value="" aria-describedby="nk-anlegen-light-1120-regel" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-anlegen-light-1120-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-anlegen-dark-1120" style="--abl-breite:1120px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-anlegen-dark-1120-titel">
+  <div class="dlg-kopf"><h3 id="nk-anlegen-dark-1120-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-anlegen-dark-1120-praefix">Präfix</label>
+      <input id="nk-anlegen-dark-1120-praefix" class="inp mono zeigt-fokus" value="" aria-describedby="nk-anlegen-dark-1120-regel" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-anlegen-dark-1120-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360 dialogbild" data-theme="light" data-zustand="nk-anlegen-light-360" style="--abl-breite:360px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-anlegen-light-360-titel">
+  <div class="dlg-kopf"><h3 id="nk-anlegen-light-360-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-anlegen-light-360-praefix">Präfix</label>
+      <input id="nk-anlegen-light-360-praefix" class="inp mono zeigt-fokus" value="" aria-describedby="nk-anlegen-light-360-regel" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-anlegen-light-360-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360 dialogbild" data-theme="dark" data-zustand="nk-anlegen-dark-360" style="--abl-breite:360px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-anlegen-dark-360-titel">
+  <div class="dlg-kopf"><h3 id="nk-anlegen-dark-360-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-anlegen-dark-360-praefix">Präfix</label>
+      <input id="nk-anlegen-dark-360-praefix" class="inp mono zeigt-fokus" value="" aria-describedby="nk-anlegen-dark-360-regel" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-anlegen-dark-360-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-ungueltig">
+<h3 class="fall-titel">Präfix ungültig</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-ungueltig-light-1120" style="--abl-breite:1120px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-ungueltig-light-1120-titel">
+  <div class="dlg-kopf"><h3 id="nk-ungueltig-light-1120-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-ungueltig-light-1120-praefix">Präfix</label>
+      <input id="nk-ungueltig-light-1120-praefix" class="inp mono zeigt-fokus" value="num" aria-describedby="nk-ungueltig-light-1120-regel nk-ungueltig-light-1120-fehler" aria-invalid="true" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-ungueltig-light-1120-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+      <p class="feldfehler" role="alert" id="nk-ungueltig-light-1120-fehler">Beginne mit A–Z und verwende insgesamt 2 bis 8 Zeichen: nur A–Z und 0–9.</p>
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-ungueltig-dark-1120" style="--abl-breite:1120px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-ungueltig-dark-1120-titel">
+  <div class="dlg-kopf"><h3 id="nk-ungueltig-dark-1120-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-ungueltig-dark-1120-praefix">Präfix</label>
+      <input id="nk-ungueltig-dark-1120-praefix" class="inp mono zeigt-fokus" value="num" aria-describedby="nk-ungueltig-dark-1120-regel nk-ungueltig-dark-1120-fehler" aria-invalid="true" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-ungueltig-dark-1120-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+      <p class="feldfehler" role="alert" id="nk-ungueltig-dark-1120-fehler">Beginne mit A–Z und verwende insgesamt 2 bis 8 Zeichen: nur A–Z und 0–9.</p>
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360 dialogbild" data-theme="light" data-zustand="nk-ungueltig-light-360" style="--abl-breite:360px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-ungueltig-light-360-titel">
+  <div class="dlg-kopf"><h3 id="nk-ungueltig-light-360-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-ungueltig-light-360-praefix">Präfix</label>
+      <input id="nk-ungueltig-light-360-praefix" class="inp mono zeigt-fokus" value="num" aria-describedby="nk-ungueltig-light-360-regel nk-ungueltig-light-360-fehler" aria-invalid="true" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-ungueltig-light-360-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+      <p class="feldfehler" role="alert" id="nk-ungueltig-light-360-fehler">Beginne mit A–Z und verwende insgesamt 2 bis 8 Zeichen: nur A–Z und 0–9.</p>
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360 dialogbild" data-theme="dark" data-zustand="nk-ungueltig-dark-360" style="--abl-breite:360px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-ungueltig-dark-360-titel">
+  <div class="dlg-kopf"><h3 id="nk-ungueltig-dark-360-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-ungueltig-dark-360-praefix">Präfix</label>
+      <input id="nk-ungueltig-dark-360-praefix" class="inp mono zeigt-fokus" value="num" aria-describedby="nk-ungueltig-dark-360-regel nk-ungueltig-dark-360-fehler" aria-invalid="true" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-ungueltig-dark-360-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+      <p class="feldfehler" role="alert" id="nk-ungueltig-dark-360-fehler">Beginne mit A–Z und verwende insgesamt 2 bis 8 Zeichen: nur A–Z und 0–9.</p>
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-vergeben">
+<h3 class="fall-titel">Präfix vergeben</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-vergeben-light-1120" style="--abl-breite:1120px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-vergeben-light-1120-titel">
+  <div class="dlg-kopf"><h3 id="nk-vergeben-light-1120-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-vergeben-light-1120-praefix">Präfix</label>
+      <input id="nk-vergeben-light-1120-praefix" class="inp mono zeigt-fokus" value="NUM" aria-describedby="nk-vergeben-light-1120-regel nk-vergeben-light-1120-fehler" aria-invalid="true" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-vergeben-light-1120-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+      <p class="feldfehler" role="alert" id="nk-vergeben-light-1120-fehler">Dieses Präfix ist bereits vergeben.</p>
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-vergeben-dark-1120" style="--abl-breite:1120px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-vergeben-dark-1120-titel">
+  <div class="dlg-kopf"><h3 id="nk-vergeben-dark-1120-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-vergeben-dark-1120-praefix">Präfix</label>
+      <input id="nk-vergeben-dark-1120-praefix" class="inp mono zeigt-fokus" value="NUM" aria-describedby="nk-vergeben-dark-1120-regel nk-vergeben-dark-1120-fehler" aria-invalid="true" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-vergeben-dark-1120-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+      <p class="feldfehler" role="alert" id="nk-vergeben-dark-1120-fehler">Dieses Präfix ist bereits vergeben.</p>
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360 dialogbild" data-theme="light" data-zustand="nk-vergeben-light-360" style="--abl-breite:360px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-vergeben-light-360-titel">
+  <div class="dlg-kopf"><h3 id="nk-vergeben-light-360-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-vergeben-light-360-praefix">Präfix</label>
+      <input id="nk-vergeben-light-360-praefix" class="inp mono zeigt-fokus" value="NUM" aria-describedby="nk-vergeben-light-360-regel nk-vergeben-light-360-fehler" aria-invalid="true" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-vergeben-light-360-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+      <p class="feldfehler" role="alert" id="nk-vergeben-light-360-fehler">Dieses Präfix ist bereits vergeben.</p>
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360 dialogbild" data-theme="dark" data-zustand="nk-vergeben-dark-360" style="--abl-breite:360px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-vergeben-dark-360-titel">
+  <div class="dlg-kopf"><h3 id="nk-vergeben-dark-360-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-vergeben-dark-360-praefix">Präfix</label>
+      <input id="nk-vergeben-dark-360-praefix" class="inp mono zeigt-fokus" value="NUM" aria-describedby="nk-vergeben-dark-360-regel nk-vergeben-dark-360-fehler" aria-invalid="true" autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-vergeben-dark-360-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+      <p class="feldfehler" role="alert" id="nk-vergeben-dark-360-fehler">Dieses Präfix ist bereits vergeben.</p>
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn">Abbrechen</button>
+    <button type="button" class="btn btn-haupt">Anlegen</button>
+  </div>
+</div></div></div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-sendet">
+<h3 class="fall-titel">Anlegen sendet</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-sendet-light-1120" style="--abl-breite:1120px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-sendet-light-1120-titel">
+  <div class="dlg-kopf"><h3 id="nk-sendet-light-1120-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-sendet-light-1120-praefix">Präfix</label>
+      <input id="nk-sendet-light-1120-praefix" class="inp mono" value="PLAN" aria-describedby="nk-sendet-light-1120-regel" readonly autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-sendet-light-1120-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+    <p class="hilfe" role="status">Nummernkreis wird angelegt …</p>
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn" disabled>Abbrechen</button>
+    <button type="button" class="btn btn-haupt zeigt-fokus" aria-disabled="true">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-sendet-dark-1120" style="--abl-breite:1120px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-sendet-dark-1120-titel">
+  <div class="dlg-kopf"><h3 id="nk-sendet-dark-1120-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-sendet-dark-1120-praefix">Präfix</label>
+      <input id="nk-sendet-dark-1120-praefix" class="inp mono" value="PLAN" aria-describedby="nk-sendet-dark-1120-regel" readonly autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-sendet-dark-1120-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+    <p class="hilfe" role="status">Nummernkreis wird angelegt …</p>
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn" disabled>Abbrechen</button>
+    <button type="button" class="btn btn-haupt zeigt-fokus" aria-disabled="true">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360 dialogbild" data-theme="light" data-zustand="nk-sendet-light-360" style="--abl-breite:360px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-sendet-light-360-titel">
+  <div class="dlg-kopf"><h3 id="nk-sendet-light-360-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-sendet-light-360-praefix">Präfix</label>
+      <input id="nk-sendet-light-360-praefix" class="inp mono" value="PLAN" aria-describedby="nk-sendet-light-360-regel" readonly autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-sendet-light-360-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+    <p class="hilfe" role="status">Nummernkreis wird angelegt …</p>
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn" disabled>Abbrechen</button>
+    <button type="button" class="btn btn-haupt zeigt-fokus" aria-disabled="true">Anlegen</button>
+  </div>
+</div></div></div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360 dialogbild" data-theme="dark" data-zustand="nk-sendet-dark-360" style="--abl-breite:360px">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<div class="lade">Noch kein Nummernkreis.</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#ablage-notiz">Lizenzen</a></footer>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nk-sendet-dark-360-titel">
+  <div class="dlg-kopf"><h3 id="nk-sendet-dark-360-titel">Nummernkreis anlegen</h3></div>
+  <div class="dlg-inhalt">
+    <div class="feld"><label for="nk-sendet-dark-360-praefix">Präfix</label>
+      <input id="nk-sendet-dark-360-praefix" class="inp mono" value="PLAN" aria-describedby="nk-sendet-dark-360-regel" readonly autocomplete="off" spellcheck="false">
+      <p class="hilfe" id="nk-sendet-dark-360-regel">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+
+    </div>
+    <p class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+    <p class="hilfe" role="status">Nummernkreis wird angelegt …</p>
+  </div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn" disabled>Abbrechen</button>
+    <button type="button" class="btn btn-haupt zeigt-fokus" aria-disabled="true">Anlegen</button>
+  </div>
+</div></div></div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-suche">
+<h3 class="fall-titel">Boardsuche</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-suche-light-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul><div class="nk-panel">
+  <h3>Board für NUM auswählen</h3>
+  <div class="feld"><label for="nk-suche-light-1120-suche">Board suchen</label>
+    <input class="inp zeigt-fokus" id="nk-suche-light-1120-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="nk-suche-light-1120-treffer" aria-activedescendant="nk-suche-light-1120-einkauf" aria-describedby="nk-suche-light-1120-suchhilfe" value="ein">
+    <p class="hilfe" id="nk-suche-light-1120-suchhilfe">Suche nach Titel oder Adresse. Bis zu 20 Treffer pro Seite.</p>
+  </div>
+  <div class="nk-treffer" role="listbox" id="nk-suche-light-1120-treffer" aria-label="Gefundene Boards">
+    <div class="nk-option" role="option" aria-selected="true" id="nk-suche-light-1120-einkauf">Einkauf <code>einkauf</code></div>
+    <div class="nk-option" role="option" aria-selected="false" aria-disabled="true">Feine Waren <code>feine-waren</code> · Bereits NUM zugeordnet</div>
+  </div>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Zuordnen</button></div>
+</div>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-suche-dark-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul><div class="nk-panel">
+  <h3>Board für NUM auswählen</h3>
+  <div class="feld"><label for="nk-suche-dark-1120-suche">Board suchen</label>
+    <input class="inp zeigt-fokus" id="nk-suche-dark-1120-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="nk-suche-dark-1120-treffer" aria-activedescendant="nk-suche-dark-1120-einkauf" aria-describedby="nk-suche-dark-1120-suchhilfe" value="ein">
+    <p class="hilfe" id="nk-suche-dark-1120-suchhilfe">Suche nach Titel oder Adresse. Bis zu 20 Treffer pro Seite.</p>
+  </div>
+  <div class="nk-treffer" role="listbox" id="nk-suche-dark-1120-treffer" aria-label="Gefundene Boards">
+    <div class="nk-option" role="option" aria-selected="true" id="nk-suche-dark-1120-einkauf">Einkauf <code>einkauf</code></div>
+    <div class="nk-option" role="option" aria-selected="false" aria-disabled="true">Feine Waren <code>feine-waren</code> · Bereits NUM zugeordnet</div>
+  </div>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Zuordnen</button></div>
+</div>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="light" data-zustand="nk-suche-light-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul><div class="nk-panel">
+  <h3>Board für NUM auswählen</h3>
+  <div class="feld"><label for="nk-suche-light-360-suche">Board suchen</label>
+    <input class="inp zeigt-fokus" id="nk-suche-light-360-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="nk-suche-light-360-treffer" aria-activedescendant="nk-suche-light-360-einkauf" aria-describedby="nk-suche-light-360-suchhilfe" value="ein">
+    <p class="hilfe" id="nk-suche-light-360-suchhilfe">Suche nach Titel oder Adresse. Bis zu 20 Treffer pro Seite.</p>
+  </div>
+  <div class="nk-treffer" role="listbox" id="nk-suche-light-360-treffer" aria-label="Gefundene Boards">
+    <div class="nk-option" role="option" aria-selected="true" id="nk-suche-light-360-einkauf">Einkauf <code>einkauf</code></div>
+    <div class="nk-option" role="option" aria-selected="false" aria-disabled="true">Feine Waren <code>feine-waren</code> · Bereits NUM zugeordnet</div>
+  </div>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Zuordnen</button></div>
+</div>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="dark" data-zustand="nk-suche-dark-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul><div class="nk-panel">
+  <h3>Board für NUM auswählen</h3>
+  <div class="feld"><label for="nk-suche-dark-360-suche">Board suchen</label>
+    <input class="inp zeigt-fokus" id="nk-suche-dark-360-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="nk-suche-dark-360-treffer" aria-activedescendant="nk-suche-dark-360-einkauf" aria-describedby="nk-suche-dark-360-suchhilfe" value="ein">
+    <p class="hilfe" id="nk-suche-dark-360-suchhilfe">Suche nach Titel oder Adresse. Bis zu 20 Treffer pro Seite.</p>
+  </div>
+  <div class="nk-treffer" role="listbox" id="nk-suche-dark-360-treffer" aria-label="Gefundene Boards">
+    <div class="nk-option" role="option" aria-selected="true" id="nk-suche-dark-360-einkauf">Einkauf <code>einkauf</code></div>
+    <div class="nk-option" role="option" aria-selected="false" aria-disabled="true">Feine Waren <code>feine-waren</code> · Bereits NUM zugeordnet</div>
+  </div>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Zuordnen</button></div>
+</div>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-zuordnen">
+<h3 class="fall-titel">Zuordnung bestätigen</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-zuordnen-light-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul><div class="nk-panel">
+  <h3>„Einkauf“ NUM zuordnen</h3>
+  <p class="nk-hinweis">Vorhandene Aufgaben behalten ihre Nummern. Neue Aufgaben auf „Einkauf“ bekommen ab jetzt <code>NUM-n</code>.</p>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus">Zuordnen</button></div>
+</div>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-zuordnen-dark-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul><div class="nk-panel">
+  <h3>„Einkauf“ NUM zuordnen</h3>
+  <p class="nk-hinweis">Vorhandene Aufgaben behalten ihre Nummern. Neue Aufgaben auf „Einkauf“ bekommen ab jetzt <code>NUM-n</code>.</p>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus">Zuordnen</button></div>
+</div>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="light" data-zustand="nk-zuordnen-light-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul><div class="nk-panel">
+  <h3>„Einkauf“ NUM zuordnen</h3>
+  <p class="nk-hinweis">Vorhandene Aufgaben behalten ihre Nummern. Neue Aufgaben auf „Einkauf“ bekommen ab jetzt <code>NUM-n</code>.</p>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus">Zuordnen</button></div>
+</div>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="dark" data-zustand="nk-zuordnen-dark-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div></li>
+    </ul><div class="nk-panel">
+  <h3>„Einkauf“ NUM zuordnen</h3>
+  <p class="nk-hinweis">Vorhandene Aufgaben behalten ihre Nummern. Neue Aufgaben auf „Einkauf“ bekommen ab jetzt <code>NUM-n</code>.</p>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus">Zuordnen</button></div>
+</div>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+</div>
+</div>
+
+<div class="bst" id="nummernkreise-zurueck">
+<h3 class="fall-titel">Rückkehr bestätigen</h3>
+<div class="buehne">
+<figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="light" data-zustand="nk-zurueck-light-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div><div class="nk-panel">
+  <h3>„Feine Waren“ auf eigenen Kreis zurückstellen</h3>
+  <p class="nk-hinweis">Vorhandene Aufgaben behalten ihre Nummern. Neue Aufgaben auf „Feine Waren“ bekommen wieder Nummern aus dem eigenen Kreis. Die Zählung läuft dort weiter.</p>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus">Zurückstellen</button></div>
+</div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild" data-theme="dark" data-zustand="nk-zurueck-dark-1120" style="--abl-breite:1120px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</div>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div><div class="nk-panel">
+  <h3>„Feine Waren“ auf eigenen Kreis zurückstellen</h3>
+  <p class="nk-hinweis">Vorhandene Aufgaben behalten ihre Nummern. Neue Aufgaben auf „Feine Waren“ bekommen wieder Nummern aus dem eigenen Kreis. Die Zählung läuft dort weiter.</p>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus">Zurückstellen</button></div>
+</div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="light" data-zustand="nk-zurueck-light-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div><div class="nk-panel">
+  <h3>„Feine Waren“ auf eigenen Kreis zurückstellen</h3>
+  <p class="nk-hinweis">Vorhandene Aufgaben behalten ihre Nummern. Neue Aufgaben auf „Feine Waren“ bekommen wieder Nummern aus dem eigenen Kreis. Die Zählung läuft dort weiter.</p>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus">Zurückstellen</button></div>
+</div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+<figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+<div class="bild bz-bild abl-bild nk-bild s360" data-theme="dark" data-zustand="nk-zurueck-dark-360" style="--abl-breite:360px">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Nummernkreise</summary>
+<a href="#benutzer-liste">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#nummernkreise" class="an" aria-current="page">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf"><h2>Nummernkreise</h2><button type="button" class="btn btn-haupt ab-aktion">Nummernkreis anlegen</button></div>
+<ul class="nk-liste" aria-label="Globale Nummernkreise">
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>NUM</code></h3>
+      <p class="nk-meta"><span>Stand: <code>2</code></span><span>nächste: <code>NUM-3</code></span><span>1 Board</span></p>
+      <button type="button" class="btn" aria-label="Boards zu NUM zuordnen">Boards zuordnen</button>
+    </div>
+    <ul class="nk-boards" aria-label="NUM zugeordnete Boards">
+      <li><div class="nk-board"><span class="nk-board-text">Feine Waren <code>feine-waren</code></span>
+        <button type="button" class="btn" aria-label="Feine Waren auf eigenen Kreis zurückstellen">Auf eigenen Kreis zurück</button>
+      </div><div class="nk-panel">
+  <h3>„Feine Waren“ auf eigenen Kreis zurückstellen</h3>
+  <p class="nk-hinweis">Vorhandene Aufgaben behalten ihre Nummern. Neue Aufgaben auf „Feine Waren“ bekommen wieder Nummern aus dem eigenen Kreis. Die Zählung läuft dort weiter.</p>
+  <div class="nk-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus">Zurückstellen</button></div>
+</div></li>
+    </ul>
+  </li>
+  <li class="nk-kreis">
+    <div class="nk-kopf"><h3><code>OPS</code></h3>
+      <p class="nk-meta"><span>Stand: <code>0</code></span><span>nächste: <code>OPS-1</code></span><span>0 Boards</span></p>
+      <button type="button" class="btn" aria-label="Boards zu OPS zuordnen">Boards zuordnen</button>
+    </div>
+  </li>
+</ul>
+</main>
+</div>
+<footer class="fuss"><a href="#ablage-notiz">Lizenzen</a></footer>
+</div></figure>
+</div>
+</div>
+
+<div id="nummernkreise-notiz">
+  <h3>Notiz für den Bau</h3>
+  <ul>
+    <li>Nur Superadmin mit Sitzung, im bestehenden Rahmen. Kein Bearbeiten oder Löschen von Kreisen, keine Sammelzuordnung. Stand und nächste Nummer aus dem bestätigten Kreisstand; Präfix nur als Festschrift. Titel und Adressen als Text, nie als Markup. Pro Kreis höchstens 20 zugeordnete Boards je Seite; „Weitere Boards“ nur, wenn eine Folgeseite vorliegt.</li>
+    <li>Anlegen im modalen Dialog, auf dem Telefon im Vollbild. Öffnen: Fokus ins Präfixfeld (bei Touch kein Autofokus ins Feld); Abbrechen: zurück zum Auslöser. Kleinbuchstaben nicht automatisch ändern. 400 und 409: Eingabe bleibt, Feldfehler ansagen und Feld fokussieren. Nach 201 den bestätigten Stand zeigen, neue Zeile fokussieren und „Nummernkreis angelegt.“ ansagen.</li>
+    <li>Boardsuche nach A00053 (Titel oder Adresse, höchstens 20 Treffer je Seite; „Weitere Treffer“ nur bei Folgeseite). Pfeiltasten bewegen die aktive Option, Enter wählt, Escape schließt die Trefferliste. Auswahl schreibt nichts. Suchzustände: „Boards werden gesucht …“, „Keine Boards gefunden.“, bei Fehler „Die Boardsuche ist gerade nicht erreichbar.“ mit „Erneut versuchen“. Bereits dem Zielkreis zugeordnete Boards sind gekennzeichnet und können nicht nochmals für die Bestätigung gewählt werden.</li>
+    <li>Vor jeder Bestätigung Board, Folge und Ziel zeigen. Bei Zuordnung aus einem anderen gemeinsamen Kreis wechselt das Board in den angezeigten Zielkreis; Abbrechen ändert nichts. Nach Erfolg Liste neu lesen, Auslöser oder Kreiszeile fokussieren (Rückkehr entfernt die Boardzeile). 404: „Das Board oder der Nummernkreis ist nicht mehr verfügbar.“ Liste neu lesen, Fokus auf die Abschnittsmeldung bzw. „Erneut versuchen“ bei Ladefehler.</li>
+    <li>Beim Senden bleiben Eingaben und Bestätigung sichtbar; Mehrfachauslösen per Maus und Tastatur sperren. Fokus bleibt sichtbar am Auslöser, Status außerhalb des gesperrten Bereichs ansagen („Board wird zugeordnet …“ bzw. „Board wird zurückgestellt …“). Bei unbestätigtem Ausgang zuerst den Stand nachlesen, nicht automatisch erneut senden. Wortlaute bis zur PO-Freigabe als Vorschlag.</li>
+  </ul>
+</div>
 </section>
 
 <section class="bst" id="anmeldung-einrichten-verlauf">
