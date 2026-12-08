@@ -1328,3 +1328,16 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-07 | #106 | Entwicklung | entwickler | bestanden | 1 h 1 min | claude · sonnet · Lauf 106-entwickler-2 |
 | 2026-12-07 | #234 | Kennzahlen | — | — | 68 h 26 min | Läufe 18 (befund 1, bestanden 17) · Rollenzeit 7 h 58 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 9,17 $ · Durchlauf 68 h 26 min |
 | 2026-12-08 | #106 | Entwicklung | entwickler | bestanden | 36 min | claude · sonnet · Lauf 106-entwickler-3 |
+| 2026-12-08 | #106 | Kennzahlen | — | — | 6 h 19 min | Läufe 12 (bestanden 12) · Rollenzeit 5 h 49 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 6,99 $ · Durchlauf 6 h 19 min |
+| 2026-12-08 | #9 | Architektur | architekt | bestanden | 2 min | claude · sonnet · Lauf 9-architekt-1 |
+| 2026-12-08 | #9 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 9-product-owner-1 |
+| 2026-12-08 | #9 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 9-planer-1 |
+| 2026-12-08 | #9 | Detailplanung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 9-security-reviewer-1 |
+| 2026-12-08 | #26 | Architektur | architekt | bestanden | 3 min | claude · sonnet · Lauf 26-architekt-1 |
+| 2026-12-08 | #26 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 26-planer-1 |
+| 2026-12-08 | #26 | Detailplanung | gestalter | bestanden | 6 min | opencode · openai/gpt-6.2-sol · Lauf 26-gestalter-1 · 0,79 $ · Karte gesamt 0,79 $ |
+| 2026-12-08 | #26 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 26-product-owner-1 |
+| 2026-12-08 | #9 | Entwicklung | entwickler | bestanden | 1 h 52 min | claude · sonnet · Lauf 9-entwickler-1 |
+| 2026-12-08 | #9 | Entwicklung | security-reviewer | bestanden | 9 min | claude · sonnet · Lauf 9-security-reviewer-2 |
+| 2026-12-08 | #9 | Entwicklung | code-reviewer | bestanden | 16 min | opencode · openai/gpt-6.2-sol · Lauf 9-code-reviewer-1 · 1,83 $ · Karte gesamt 1,83 $ |
+| 2026-12-08 | #9 | Entwicklertest | entwicklertester | befund | 10 min | opencode · openai/gpt-6.2-sol · Lauf 9-entwicklertester-1 · 0,63 $ · Karte gesamt 2,46 $ |
