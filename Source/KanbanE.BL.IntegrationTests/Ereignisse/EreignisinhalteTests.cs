@@ -14,6 +14,7 @@ using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Benutzer.Neusetzen;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungseinrichten;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
+using KanbanE.BL.Boardkopie;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Boards.Umbenennen;
 using KanbanE.BL.IntegrationTests.Benutzer.Anlegen;
@@ -50,9 +51,13 @@ public sealed class EreignisinhalteTests
         var verteiler = new AufzeichnenderVerteiler(verbindung);
         var repository = new BenutzerRepository(verbindung);
         await welt.LegeBoardAnAsync(welt.Sa, "Planung");
-        await welt.LegeBoardAnAsync(welt.Mi, "Entwicklung");
+        var entwurf = await welt.LegeBoardAnAsync(welt.Mi, "Entwicklung");
         var umbenannt = await new BoardUmbenennen(verbindung, welt.Uhr, verteiler)
             .AusfuehrenAsync(welt.Mi, "entwicklung", "Bau");
+        const string kopiertitel = "Kopie \"A\" \\ Plan";
+        var kopie = await new BoardDuplizieren(verbindung, welt.Uhr, verteiler)
+            .AusfuehrenAsync(welt.Mi, entwurf.Slug, kopiertitel);
+        Assert.That(kopie, Is.TypeOf<Kopierergebnis.Dupliziert>());
 
         var anlage = await new AufgabeAnlegen(verbindung, welt.Uhr, verteiler, Guid.NewGuid)
             .AusfuehrenAsync(welt.Mi, new Aufgabenanfrage("Login reparieren", "entwicklung", ["mi", "kd"], null));
@@ -131,7 +136,7 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
             "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "aufgabe.zustaendige", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
-            "board.angelegt", "board.umbenannt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
+            "board.angelegt", "board.dupliziert", "board.umbenannt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
             "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
@@ -149,6 +154,9 @@ public sealed class EreignisinhalteTests
             Is.EqualTo(new[] { """{"titel":"Planung"}""", """{"titel":"Entwicklung"}""" }));
         Assert.That(werte.Where(wert => wert.Art == "board.umbenannt").Select(wert => wert.Json),
             Is.EquivalentTo(new[] { """{"titel":"Entwicklung"}""", """{"titel":"Bau"}""" }));
+        using var kopierwert = JsonDocument.Parse(werte.Single(wert => wert.Art == "board.dupliziert").Json);
+        Assert.That(kopierwert.RootElement.GetProperty("vorlageBoardId").GetInt32(), Is.EqualTo(entwurf.Id));
+        Assert.That(kopierwert.RootElement.GetProperty("titel").GetString(), Is.EqualTo(kopiertitel));
         Assert.That(werte.Single(wert => wert.Art == "benutzer.angelegt").Json, Is.EqualTo("{}"));
         Assert.That(werte.Single(wert => wert.Art == "benutzer.anmeldung-eingerichtet").Json, Is.EqualTo("{\"wiedereingerichtet\":false}"),
             "Ersteinrichtung: nur das Merkmal, nie Kürzel, Anmeldename, Name oder Hash (Angriffsmatrix I0206 H1)");

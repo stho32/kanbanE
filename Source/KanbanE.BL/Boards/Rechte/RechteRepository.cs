@@ -186,6 +186,19 @@ public sealed partial class RechteRepository(string verbindung)
         await transaktion.FuehreAusAsync(GewaehreRecht, parameter, ct);
     }
 
+    internal static async Task<Boardstufe?> LiesVorlagenrechtUnterSperreAsync(SqlTransaktion tx, int boardId,
+        AngemeldeterBenutzer benutzer, CancellationToken ct)
+    {
+        if (benutzer.IstSuperadmin)
+        {
+            return Boardstufe.Administrator;
+        }
+
+        var parameter = Parameter(boardId, benutzer.Id, Boardstufe.Eingeladen);
+        var rechte = await tx.LiesAsync(LiesAusreichendeRechte, parameter, leser => (Boardstufe?)leser.GetByte(0), ct);
+        return rechte.SingleOrDefault();
+    }
+
     private static Abfrageparameter[] Parameter(int boardId, int benutzerId, Boardstufe stufe) =>
         [new("@BoardId", boardId), new("@BenutzerId", benutzerId), new("@Stufe", (byte)stufe)];
 
