@@ -20,7 +20,7 @@ internal static class ApiWege
             }
 
             var anonymitaet = Anonymitaet.Des(endpunkt);
-            var zugangsgrenze = Zugangsgrenze(endpunkt, anonymitaet);
+            var zugangsgrenze = Zugangsgrenze.Von(endpunkt);
             var passwortpflicht = PasswortpflichtDes(endpunkt, anonymitaet);
             foreach (var methode in MethodenDes(endpunkt))
             {
@@ -28,25 +28,6 @@ internal static class ApiWege
                     methode, pfad, anonymitaet.Art, zugangsgrenze, passwortpflicht);
             }
         }
-    }
-
-    private static string Zugangsgrenze(RouteEndpoint endpunkt, Anonymitaet anonymitaet)
-    {
-        var istAnonym = anonymitaet != Anonymitaet.Keine;
-        var erlaubtKey = Keyfreigabe.GiltFuer(endpunkt);
-        if (istAnonym && erlaubtKey)
-        {
-            throw new InvalidOperationException($"Widersprüchliche Zugangsgrenze: {endpunkt.DisplayName}");
-        }
-        if (istAnonym)
-        {
-            return "anonym";
-        }
-        if (erlaubtKey)
-        {
-            return "auch-key";
-        }
-        return "sitzung";
     }
 
     // Ein anonymer Weg kennt keinen Ausweis und damit keine Pflicht; frei unter der Pflicht ist nur, was gekennzeichnet ist.
