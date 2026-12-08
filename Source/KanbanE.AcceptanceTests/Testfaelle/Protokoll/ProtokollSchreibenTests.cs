@@ -66,6 +66,28 @@ public class ProtokollSchreibenTests
     }
 
     [Test]
+    public async Task Wenn_der_key_im_pfad_verfremdet_steht_dann_traegt_das_protokoll_keine_acht_aufeinanderfolgenden_zeichen_davon()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Debug");
+
+        await lauf.WennDerKeyInNebenformenImPfadGesendetWirdAsync();
+        await lauf.WarteBisAsync(ansicht => Beantwortet(ansicht.KonsoleAlsZeilen, $"{ProtokollSchreiben.Boardpfad}/{ProtokollSchreiben.LesbarerSlug}").Count >= 1
+            && Beantwortet(ansicht.DateiAlsZeilen, $"{ProtokollSchreiben.Boardpfad}/{ProtokollSchreiben.LesbarerSlug}").Count >= 1);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        var alles = string.Join('\n', ansicht.Konsole.Concat(ansicht.DateiRoh));
+        var rumpf = ProtokollSchreiben.Pfadkey["kbe_".Length..];
+        Assert.That(Beantwortet(ansicht.KonsoleAlsZeilen, $"{ProtokollSchreiben.Boardpfad}/{ProtokollSchreiben.LesbarerSlug}"), Has.Count.EqualTo(1), "Positivkontrolle und Gegenprobe: der normale Slug bleibt im Pfadfeld der Konsole lesbar");
+        Assert.That(Beantwortet(ansicht.DateiAlsZeilen, $"{ProtokollSchreiben.Boardpfad}/{ProtokollSchreiben.LesbarerSlug}"), Has.Count.EqualTo(1), "Positivkontrolle und Gegenprobe: der normale Slug bleibt im Pfadfeld der Datei lesbar");
+        Assert.That(ansicht.Abweisungen(ansicht.KonsoleAlsZeilen), Has.Count.EqualTo(5), "Positivkontrolle: alle fünf Aufrufe stehen als Abweisung in der Konsole");
+        Assert.That(ansicht.Abweisungen(ansicht.DateiAlsZeilen), Has.Count.EqualTo(5), "Positivkontrolle: alle fünf Aufrufe stehen als Abweisung in der Datei");
+        for (var anfang = 0; anfang + 8 <= rumpf.Length; anfang++)
+        {
+            Assert.That(alles, Does.Not.Contain(rumpf.Substring(anfang, 8)), $"Fenster ab Zeichen {anfang}");
+        }
+    }
+
+    [Test]
     public async Task Wenn_die_stufe_debug_ist_dann_erzeugt_genau_der_gezielte_aufruf_eine_debugzeile_mehr_in_konsole_und_datei()
     {
         await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Debug");

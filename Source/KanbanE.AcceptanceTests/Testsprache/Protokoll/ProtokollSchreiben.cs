@@ -10,6 +10,8 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
     public const string Marke = "Marke-XY";
     public const string Key = "kbe_Schluessel-4711";
     public const string Boardpfad = "/api/boards";
+    public const string Pfadkey = "kbe_Qx7mVd2LpR9sTw4YzB6nCk1HjF8aGe3UoI5vNtXyZ0q";
+    public const string LesbarerSlug = "pfadmarke-lesbar";
     public const string FremdeHerkunft = "https://fremd.example";
 
     private readonly Testdatenbank _datenbank;
@@ -55,6 +57,24 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
     {
         var rumpf = JsonSerializer.Serialize(new Dictionary<string, string> { ["titel"] = Marke });
         return await SendeAsync(new Apianfrage(HttpMethod.Post, pfad, rumpf, "application/json", Autorisierung: $"Bearer {Key}"));
+    }
+
+    // Der Key im Pfad in vier Nebenformen (R00103: Protokoll nie Key) und zur Gegenprobe ein normaler Slug als Positivkontrolle.
+    public async Task WennDerKeyInNebenformenImPfadGesendetWirdAsync()
+    {
+        var rumpf = Pfadkey["kbe_".Length..];
+        var pfade = new[]
+        {
+            $"/api/%6Bbe_{rumpf}",
+            $"/api/%256Bbe_{rumpf}",
+            $"/api/kbe_{rumpf[..20]}/{rumpf[20..]}",
+            $"/api/{Pfadkey[..42]}",
+            $"{Boardpfad}/{LesbarerSlug}"
+        };
+        foreach (var pfad in pfade)
+        {
+            await SendeAsync(new Apianfrage(HttpMethod.Get, pfad));
+        }
     }
 
     public async Task<Apiantwort> WennGesendetWirdAsync(Apianfrage anfrage)

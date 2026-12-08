@@ -1,8 +1,8 @@
-using System.Text.RegularExpressions;
+using KanbanE.BL.Protokoll;
 
 namespace KanbanE.Web.Protokoll;
 
-internal static partial class Pfadfeld
+internal static class Pfadfeld
 {
     public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
     public const string Benutzerunterweg = "/api/benutzer/{kuerzel}";
@@ -154,7 +154,7 @@ internal static partial class Pfadfeld
             return "";
         }
 
-        var text = Schluesselform().Replace(pfad, "kbe_…");
+        var text = Schluesselmaske.Maskiere(pfad);
         if (text.Length <= Hoechstlaenge)
         {
             return text;
@@ -174,7 +174,4 @@ internal static partial class Pfadfeld
     {
         return pfad?.Length ?? 0;
     }
-
-    [GeneratedRegex("kbe_[A-Za-z0-9_-]{43}", RegexOptions.CultureInvariant)]
-    private static partial Regex Schluesselform();
 }
