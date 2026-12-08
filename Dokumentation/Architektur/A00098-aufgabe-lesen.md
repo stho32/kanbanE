@@ -29,6 +29,7 @@ Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in e
 - ausgehend: Lese-Repository im Topic über [A00005 Datenzugriff](A00005-datenzugriff.md): `Aufgabe`, `AufgabeBeschreibung`, `AufgabeLabel`, `AufgabeZustaendige`, `Klasse`, `Platz` mit Spalte und Board; ein Lauf mit fester Zahl von Abfragen, unabhängig von der Zahl der Boards und Labels
 - ausgehend: Sichtbarkeit über [A00015 Rechte](A00015-rechte.md) — sichtbar, wenn der Benutzer mindestens ein Board der Aufgabe sieht oder Superadmin ist; die Antwort nennt nur sichtbare Boards
 - Soll (I0106): `zustaendige: [{kuerzel, name, stillgelegt}]` — `stillgelegt` (Wahrheitswert) kommt mit I0106 dazu, damit das Fenster eine stillgelegte Zuständige als solche zeigt und weiter entfernbar macht; additiv, bestehende Leser ignorieren es; kein weiterer Personenwert (Art, Anmeldung) in dieser Antwort
+- Soll (ADR-0067, Fortschritt): `fortschritt: null | {prozent, kurzstatus, gesetztAm, von: {kuerzel, name}}` — ein `LEFT JOIN` auf `dbo.AufgabeFortschritt` ([A00114](A00114-aufgabe-fortschritt.md)); additiv, die Version der Aufgabe ändert sich durch den Fortschritt nie
 - ausgehend: `ansichten` als Rechenregel im Interactor (immer `inhalt`, `zeiten`, `details`, `verlauf`; `kosten`, `commits`, `laeufe` erst mit ihren Daten und ihren Karten)
 
 ## Abhaengigkeiten

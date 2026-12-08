@@ -35,6 +35,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - eingehend (I0083, ADR-0065): `BoardUmbenanntAnhaengenAsync(tx, …)` schreibt `board.umbenannt` in `BoardEreignis` (`AlterWert`/`NeuerWert` `{titel}`, Titel als Wert, nie ein Verweis); der Verteiler reicht sie als Weckruf ohne Titel in den Strom des Boards ([A00112](A00112-board-umbenennen.md))
 - Lesen für Verlauf und Berichte: `Verlauf` und `Wechsel` (I0043, I0113) mit dem Sichtbarkeitsfilter von [A00015 Rechte](A00015-rechte.md)
 - eingehend (geplant, ADR-0048): `AufgabeGeaendertAnhaengenAsync(tx, …)` — je geändertem Feld eine Zeile `AufgabeEreignis` (`aufgabe.titel`, `aufgabe.beschreibung`, `aufgabe.klasse`, `aufgabe.labels`, `aufgabe.faellig`; `BoardId NULL`), Werte als JSON mit Primärschlüsseln, bei der Beschreibung nur der neue Text; Meldung `aufgabe.geaendert` je Board der Aufgabe ohne Historienzeile darüber hinaus
+- eingehend (geplant, ADR-0067): Meldungsart `aufgabe.fortschritt` (Feld `aufgabe`) ohne Historienzeile, Nr aus `EreignisNr`, wie `aufgabe.umgeordnet`; schreibt [A00114](A00114-aufgabe-fortschritt.md) nach dem Commit je Board der Aufgabe
 
 ## Abhaengigkeiten
 
