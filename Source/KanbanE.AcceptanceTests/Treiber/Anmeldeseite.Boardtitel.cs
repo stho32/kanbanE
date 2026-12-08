@@ -25,6 +25,13 @@ internal sealed partial class Anmeldeseite
 
     public Task EntwirfBoardtitelAsync(string titel) => Boardtitelfeld.FillAsync(titel);
 
+    public async Task TippeUndSpeichereBoardtitelAsync(string titel)
+    {
+        await Boardtitelfeld.PressAsync("ControlOrMeta+a");
+        await Boardtitelfeld.PressSequentiallyAsync(titel);
+        await Boardtitelfeld.PressAsync("Enter");
+    }
+
     public async Task MerkeBoardtitelentwurfAsync(string titel)
     {
         await EntwirfBoardtitelAsync(titel);
@@ -54,9 +61,10 @@ internal sealed partial class Anmeldeseite
     public async Task PruefeLiveUmbenennungAsync(string titel)
     {
         await Assertions.Expect(_seite.Locator("#boardsicht-titel")).ToHaveTextAsync(titel);
-        await Assertions.Expect(_seite).ToHaveTitleAsync(new System.Text.RegularExpressions.Regex(titel));
+        await Assertions.Expect(_seite).ToHaveTitleAsync("kanbanE – " + titel);
         await Assertions.Expect(_seite.Locator("#board-umschalter")).ToHaveAccessibleNameAsync($"Board-Umschalter: {titel}");
         await Assertions.Expect(_seite.Locator("#board-ansage")).ToHaveTextAsync($"Das Board heißt jetzt „{titel}“.");
+        await Assertions.Expect(_seite.Locator("#boardsicht-titel > *, #board-aktuell > *, #board-ansage > *")).ToHaveCountAsync(0);
         Assert.That(await _seite.EvaluateAsync<bool>("() => document.activeElement === window.fokussierteTitelprobe"), Is.True);
     }
 

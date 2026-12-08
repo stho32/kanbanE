@@ -25,6 +25,8 @@ public sealed class BoardUmbenennenImBrowserTests
         await mi.PruefeGespeichertenBoardtitelAsync("Bau");
         await tk.PruefeLiveUmbenennungAsync("Bau");
         Assert.That(await anderesBoard.LiesBoardkopfAsync(), Is.EqualTo(anderesBoardVorher));
+        await using var neuGeoeffnet = await welt.GegebenTkImBrowserAufEntwicklungAsync();
+        await neuGeoeffnet.Boardsicht.ZeigtTitelAsync("Bau");
     }
 
     [Test]
@@ -56,7 +58,7 @@ public sealed class BoardUmbenennenImBrowserTests
         await mi.StelleSchmaleBoardansichtEinAsync();
 
         await mi.OeffneAllgemeinMitTastaturAsync();
-        await mi.SpeichereBoardtitelAsync("Bau");
+        await mi.TippeUndSpeichereBoardtitelAsync("Bau");
 
         await mi.PruefeGespeichertenBoardtitelAsync("Bau");
         await mi.PruefeKeinenWaagerechtenBildlaufAsync();
@@ -124,14 +126,19 @@ public sealed class BoardUmbenennenImBrowserTests
     public async Task Wenn_der_Titel_wie_Markup_aussieht_dann_bleibt_er_im_Feld_und_im_Kopf_Klartext()
     {
         await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await welt.GegebenAufgabenAsync("Aufgabe 1");
+        await welt.GegebenTkMitBearbeitungsrechtAsync();
         await using var mi = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await using var tk = await welt.GegebenTkImBrowserAufEntwicklungAsync();
+        await tk.MerkeFokussierteKarteVorUmbenennungAsync("entwicklung#1");
         await mi.OeffneAllgemeinUeberEinrichtenAsync();
-        const string titel = "<b>Bau</b>";
+        const string titel = "<img alt=\"Bau\">";
 
         await mi.SpeichereBoardtitelAsync(titel);
 
         await mi.PruefeGespeichertenBoardtitelAsync(titel);
         await mi.PruefeTitelWirdNurAlsTextAngezeigtAsync(titel);
+        await tk.PruefeLiveUmbenennungAsync(titel);
     }
 
     [Test]
