@@ -11,6 +11,7 @@ quellen:
   - Source/KanbanE.BL/Nummernkreise/
 verwandt:
   - A00024
+  - A00109
 domaene: []
 ---
 
@@ -22,7 +23,7 @@ Das Topic Nummernkreise vergibt Nummern atomar aus Zählerzeilen, die es allein 
 
 ## Schnittstellen
 
-- eingehend: `EigenenAnlegen(tx, slug)` → Kreis-Id (aus `Boards`); `Naechste(tx, kreis, anzahl)` → erste Nummer eines Blocks (aus `Aufgaben`, auch für Sammelanfragen bis 5000); später `GlobalenAnlegen(tx, praefix)` und `StandardSetzen` für den Superadmin (I0025)
+- eingehend: `EigenenAnlegen(tx, slug)` → Kreis-Id (aus `Boards`); `Naechste(tx, kreis, anzahl)` → erste Nummer eines Blocks (aus `Aufgaben`, auch für Sammelanfragen bis 5000); `GlobalenAnlegen(tx, praefix)` und `LiesGlobale` für den Superadmin (I0025, [A00109](A00109-boarduebergreifende-nummernkreise.md)); das Setzen des Kreises am Board gehört `Boards`
 - ausgehend: Tabelle `dbo.Nummernkreis` über [A00005 Datenzugriff](A00005-datenzugriff.md)
 
 ## Abhaengigkeiten
@@ -31,6 +32,7 @@ Das Topic Nummernkreise vergibt Nummern atomar aus Zählerzeilen, die es allein 
 
 ## Entscheidungen
 
+- [ADR-0061: Boardübergreifende Nummernkreise](../ADRs/0061-boarduebergreifende-nummernkreise-praefix-fest-und-nie-wieder-frei-board-zeigt-per-id-auf-den-kreis-umstellen-wirkt-nur-auf-neue-aufgaben-eine-zaehlerzeile-je-kreis-anzeige-nach-art-pflegen-nur-superadmin-mit-sitzung.md) — Akzeptiert, 2026-12-08
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
 
