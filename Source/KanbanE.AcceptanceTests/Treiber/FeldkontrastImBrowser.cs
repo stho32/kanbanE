@@ -78,6 +78,31 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
         })
         """, selektor);
 
+    // Misst jeden sichtbaren Textknoten der Seite (nicht deaktiviert, nicht verborgen, nicht aria-hidden, nicht nur für Screenreader) gegen die deckende
+    // Fläche seiner Vorfahren (R00099 US-5: „jeder Text“, kein Stichprobenmaß).
+    public Task<Knotenkontrast[]> MissAlleTextknotenAsync() => LiesMesswerteAsync<Knotenkontrast[]>("""
+        () => {
+          const befunde = [];
+          const gang = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let knoten = gang.nextNode(); knoten; knoten = gang.nextNode()) {
+            const text = knoten.textContent.replace(/\s+/g, ' ').trim();
+            const element = knoten.parentElement;
+            if (!text || !element) continue;
+            if (element.closest('script, style, noscript, template, [hidden], [inert], [aria-hidden=true], :disabled, [aria-disabled=true]')) continue;
+            if (!element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+            const kasten = element.getBoundingClientRect();
+            if (kasten.width < 2 || kasten.height < 2) continue;
+            const stil = getComputedStyle(element);
+            befunde.push({
+              Text: text.slice(0, 40),
+              Ort: element.tagName.toLowerCase() + (element.id ? '#' + element.id : '') + (element.classList.length ? '.' + [...element.classList].join('.') : ''),
+              Kontrast: kontrast([...aussenflaeche(element), stil.backgroundColor], [stil.color])
+            });
+          }
+          return befunde;
+        }
+        """, "");
+
     public Task<double[]> MesseBekannteKontrasteAsync() => seite.EvaluateAsync<double[]>(ImBrowser("""
         () => {
           const elternteil = document.createElement('div');
@@ -237,6 +262,8 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
           }
         """;
 }
+
+internal sealed record Knotenkontrast(string Text, string Ort, double Kontrast);
 
 internal sealed record Textkontrastmessung(string Text, bool IstSichtbar, double Kontrast);
 
