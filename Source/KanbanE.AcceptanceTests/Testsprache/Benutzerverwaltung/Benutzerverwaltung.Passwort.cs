@@ -157,6 +157,7 @@ internal sealed partial class Benutzerverwaltung
     public Task EntferneBenutzerAusDerDatenbankAsync(string anmeldename) =>
         ZaehleAsync($"""
             DECLARE @PersonId INT = (SELECT PersonId FROM dbo.Benutzer WHERE Anmeldename = N'{anmeldename}');
+            DELETE FROM dbo.Benutzervorliebe WHERE BenutzerId = (SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'{anmeldename}');
             DELETE FROM dbo.Benutzer WHERE Anmeldename = N'{anmeldename}';
             DELETE FROM dbo.Kuerzelregister WHERE PersonId = @PersonId;
             DELETE FROM dbo.Person WHERE Id = @PersonId;

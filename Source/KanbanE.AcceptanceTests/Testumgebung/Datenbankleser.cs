@@ -167,6 +167,22 @@ internal static class Datenbankleser
         return spalten;
     }
 
+    public static async Task<IReadOnlyList<string>> LiesTexteAsync(string verbindungszeichenfolge, string sql)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = sql;
+        await using var leser = await befehl.ExecuteReaderAsync();
+        var texte = new List<string>();
+        while (await leser.ReadAsync())
+        {
+            texte.Add(leser.GetString(0));
+        }
+
+        return texte;
+    }
+
     private static async Task<int> LiesZahlAsync(string verbindungszeichenfolge, string sql)
     {
         await using var verbindung = new SqlConnection(verbindungszeichenfolge);
