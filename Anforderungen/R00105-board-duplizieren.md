@@ -191,7 +191,7 @@ Server: neues Topic `Source/KanbanE.BL/Boardkopie/` (Interactor `BoardDupliziere
 1. **Duplizieren** (eine Transaktion)
    - 1.1 Titel prüfen (`Boardtitelpruefung.Pruefe`) — vor jedem Lesen der Vorlage.
    - 1.2 Kopierer sperren und auf aktiv prüfen.
-   - 1.3 Boardzeile der Vorlage mit `UPDLOCK, ROWLOCK` lesen; nicht sichtbar, unbekannt oder gelöscht → `VorlageUnbekannt`; sichtbar, aber Aufrufer weder Administrator noch Superadmin → `KeinAdministrator`.
+   - 1.3 Boardzeile der Vorlage mit `UPDLOCK, ROWLOCK` lesen; nicht sichtbar, unbekannt oder gelöscht → `VorlageUnbekannt`; sichtbar, aber Aufrufer weder Administrator noch Superadmin → `RechtFehlt`.
    - 1.4 Eigener Kreis, Board (`UQ_Board_Slug` → `SlugVergeben`), Spalten samt Abbildung, Info, Transkriptwert, Administratorrecht, Ereignis `board.dupliziert` — in der Reihenfolge von `Boardteile`.
    - 1.5 Commit, danach Verteiler.
 2. **Weg**: Sitzung (Vorgabe, kein Key) → Typ, Größe, Form → Interactor → `201` mit `Location`.
@@ -221,7 +221,7 @@ Server: neues Topic `Source/KanbanE.BL/Boardkopie/` (Interactor `BoardDupliziere
 | B1041 Testfall „Duplizieren im Browser“ | Browserkontext → Befund |
 
 - `BoardDuplizieren` (Interactor, Integration) — `AusfuehrenAsync(benutzer, vorlageSlug, rohtitel, ct)` → `Kopierergebnis`.
-- `Kopierergebnis` (geschlossene Wertfamilie) — `Dupliziert(slug, …)`, `TitelAbgewiesen(grund)`, `SlugVergeben`, `VorlageUnbekannt`, `KeinAdministrator`, `OhneZugang`.
+- `Kopierergebnis` (geschlossene Wertfamilie) — `Dupliziert(slug, …)`, `TitelAbgewiesen(grund)`, `SlugVergeben`, `VorlageUnbekannt`, `RechtFehlt`, `OhneZugang`.
 - `Boardteile` (benannte, geordnete Liste) — je Boardtabelle ein Eintrag „kopiert“ (Schritt, Spaltenliste) oder „nicht kopiert“ (Grund).
 - `Spaltenabbildung` (benannte Collection, immutable) — alte → neue Spalten-Id.
 - `BoardRepository.SpaltenKopierenAsync`, `BoardInfoRepository.KopierenAsync`, `TranskripterfassungRepository.WertKopierenAsync`, `EreignisRepository.BoardDupliziertAnhaengenAsync` (Operation/Ressourcenzugriff, je eine Anweisung).
