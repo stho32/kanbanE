@@ -3,7 +3,7 @@ using System.Net;
 namespace KanbanE.AcceptanceTests.Treiber;
 
 // Ein Teil des Stroms: ein Herzschlagkommentar (Art „herzschlag“) oder ein Ereignisrahmen (Art = Name des Ereignisses, Daten = data-Zeile).
-internal sealed record Stromteil(string Art, string Daten);
+internal sealed record Stromteil(string Art, string Daten, string? Id = null);
 
 // Das Öffnen eines Ereignisstroms mit frei wählbarem Ausweis (Cookie oder Kopf `Authorization`): bei 200 ein Leser, der jeden Rahmen einzeln
 // und mit Zeitmarke liefert, sonst Status, Kopfzeilen und Körper der Abweisung. „Ende“ heißt: der Server hat die Verbindung ohne weiteres Byte beendet.
@@ -73,8 +73,10 @@ internal sealed class Stromoeffnung : IDisposable
     // Liefert den nächsten Teil; null, wenn der Strom ohne weiteres Byte endet. Eine halbe Zeile am Ende wäre ein Fehler.
     public async Task<Stromteil?> LiesNaechstenAsync()
     {
+        Assert.That(IstOffen, Is.True, $"der Strom ist nicht offen: {Status} {Inhalt}");
         string? art = null;
         string? daten = null;
+        string? id = null;
         var istHerzschlag = false;
         while (await _leser!.ReadLineAsync(_frist.Token) is { } zeile)
         {
@@ -87,7 +89,7 @@ internal sealed class Stromoeffnung : IDisposable
                 }
 
                 Assert.That(daten, Is.Not.Null, "ein Rahmen ohne data-Zeile");
-                return new Stromteil(art ?? "message", daten!);
+                return new Stromteil(art ?? "message", daten!, id);
             }
 
             if (zeile.StartsWith(": herzschlag", StringComparison.Ordinal))
@@ -97,6 +99,10 @@ internal sealed class Stromoeffnung : IDisposable
             else if (zeile.StartsWith("event: ", StringComparison.Ordinal))
             {
                 art = zeile["event: ".Length..];
+            }
+            else if (zeile.StartsWith("id: ", StringComparison.Ordinal))
+            {
+                id = zeile["id: ".Length..];
             }
             else if (zeile.StartsWith("data: ", StringComparison.Ordinal))
             {
@@ -108,7 +114,7 @@ internal sealed class Stromoeffnung : IDisposable
             }
         }
 
-        Assert.That(art is null && daten is null && !istHerzschlag, Is.True, "der Strom endet mitten in einem Rahmen");
+        Assert.That(art is null && daten is null && id is null && !istHerzschlag, Is.True, "der Strom endet mitten in einem Rahmen");
         return null;
     }
 

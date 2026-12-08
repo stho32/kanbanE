@@ -35,6 +35,8 @@ internal sealed partial class FalscheMethode
             "POST /api/aufgaben/{guid}/teilaufgaben/entfernen", "POST /api/aufgaben/{guid}/teilaufgaben/wiederherstellen",
             "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen",
             "PUT /api/aufgaben/{guid}/fortschritt", "DELETE /api/aufgaben/{guid}/fortschritt",
+            // I0238 F0056: der Ereignisstrom (R00107 K2).
+            "GET /api/ereignisse",
             "* /api/{**rest}"
         }));
         var jeder = Wege().Where(weg => weg.Text("methode") == "*").Select(weg => weg.Text("pfad"));
@@ -45,7 +47,7 @@ internal sealed partial class FalscheMethode
     public async Task DannNimmtJederKeyWegDenKeyAnAsync()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
-        Assert.That(keyWege, Has.Count.EqualTo(36), "Positivkontrolle: 34 Wege vor I0239 und beide Fortschrittswege");
+        Assert.That(keyWege, Has.Count.EqualTo(37), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239) und der Ereignisstrom (I0238)");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

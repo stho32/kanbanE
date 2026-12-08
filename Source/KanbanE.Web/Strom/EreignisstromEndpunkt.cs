@@ -19,10 +19,13 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
     {
         Delegate oeffneStrom = OeffneAsync;
         app.MapGet(Route, oeffneStrom)
-            .Beschreibe(Strommeldung.Beschreibung())
+            .Beschreibe(Strommeldung.Beschreibung() + " Mit Sitzung oder mit einem API-Key im Kopf Authorization: Bearer; ein widerrufener Key beendet den Strom "
+                + "am nächsten Herzschlag.")
             .Abfrage("board", "Adresse des Boards; genau einmal erforderlich.")
             .Produces<string>(200, "text/event-stream")
-            .Fehler(400, "board.ungueltig").Fehler(403, "herkunft.unzulaessig").Fehler(404, "board.nicht-gefunden").Fehler(503, "strom.zu-viele");
+            .Fehler(400, "board.ungueltig").Fehler(401, "anmeldung.erforderlich")
+            .Fehler(403, "herkunft.unzulaessig | passwort.wechsel-erforderlich").Fehler(404, "board.nicht-gefunden").Fehler(503, "strom.zu-viele")
+            .AuchMitKey();
     }
 
     private async Task OeffneAsync(HttpContext kontext)
