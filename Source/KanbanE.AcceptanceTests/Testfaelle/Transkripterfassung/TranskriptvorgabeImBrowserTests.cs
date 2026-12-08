@@ -73,6 +73,22 @@ public sealed class TranskriptvorgabeImBrowserTests
         Assert.That((await welt.DieVorgabeLautetAsync()).Erfassen, Is.True);
     }
 
+    [Test]
+    public async Task K6_Wenn_sa_den_Wert_doppelt_anklickt_dann_geht_genau_eine_Aenderung_an_den_Server()
+    {
+        await using var welt = await GegebenEineEingerichteteInstanzAsync();
+        await using var browser = await welt.MeldeSuperadminImBrowserAnAsync(false, 1024);
+        await browser.Transkripte.OeffneUeberKontoAsync();
+        var anzahl = browser.Transkripte.ZaehleSchreibanfragen();
+        await browser.Transkripte.VerzoegereSchreibanfragenAsync(800);
+
+        await browser.Transkripte.Wahl("aus").DblClickAsync(new() { NoWaitAfter = true });
+
+        await browser.Transkripte.ErwarteStandAsync("aus");
+        await browser.Transkripte.ErwarteGesperrtAsync(false);
+        Assert.That(anzahl(), Is.EqualTo(1), "ein Doppelklick sendet einmal");
+    }
+
     [TestCase(403, Transkriptansicht.KeineBerechtigung)]
     [TestCase(400, Transkriptansicht.Abgewiesen)]
     [TestCase(500, Transkriptansicht.Unbestaetigt)]
