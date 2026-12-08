@@ -15,7 +15,12 @@
     abgelaufen: "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
     nurImBrowser: "Um API-Keys zu verwalten, musst du im Browser angemeldet sein.",
     kopiert: "Kopiert.",
-    kopierenFehlt: "Kopieren hat nicht geklappt. Markiere und kopiere den Schlüssel manuell."
+    kopierenFehlt: "Kopieren hat nicht geklappt. Markiere und kopiere den Schlüssel manuell.",
+    limit: "Du kannst bis zu 20 aktive API-Keys haben. Widerrufene Keys zählen nicht mit.",
+    keineAktiven: "Keine aktiven API-Keys. Du kannst bis zu 20 aktive API-Keys haben. Widerrufene Keys zählen nicht mit.",
+    widerrufSendet: "API-Key wird widerrufen …",
+    widerrufNichtGefunden: "Der API-Key wurde nicht gefunden. Der Widerruf wurde nicht bestätigt.",
+    widerrufUnbestaetigt: "Der Widerruf konnte nicht bestätigt werden. Der API-Key kann trotzdem widerrufen worden sein."
   };
   const bereiche = ["keys-laedt", "keys-leer", "keys-ladefehler", "keys-zugang", "keys-liste"];
   const element = id => document.getElementById(id);
@@ -24,9 +29,19 @@
   const klartextDomElement = element("keys-klartext");
   const namensfeldDomElement = element("keys-name");
   const neuDomElement = element("keys-neu");
+  const widerrufDialogDomElement = element("keys-widerruf-dialog");
+  const widerrufFormularDomElement = element("keys-widerruf-formular");
+  const widerrufErfolgDomElement = element("keys-widerruf-erfolg");
+  const widerrufMeldungDomElement = element("keys-widerruf-meldung");
+  const widerrufMeldungstextDomElement = element("keys-widerruf-meldungstext");
+  const widerrufAktionDomElement = element("keys-widerruf-aktion");
+  const widerrufsknoepfeNachKeyId = new Map();
   let leseKennung = 0;
   let ansichtskennung = 0;
   let sendet = false;
+  let widerrufsziel = null;
+  let widerruft = false;
+  let widerrufMeldungFuehrtZurAnmeldung = false;
 
   function init() {
     neuDomElement.addEventListener("click", oeffneAnlegen);
@@ -40,6 +55,11 @@
     dialogDomElement.addEventListener("cancel", beiAbbruchDurchEscape);
     formularDomElement.addEventListener("submit", sende);
     bausteine.halteFokusImDialog(dialogDomElement);
+    element("keys-widerruf-abbrechen").addEventListener("click", brichWiderrufAb);
+    widerrufDialogDomElement.addEventListener("cancel", beiWiderrufAbbruchDurchEscape);
+    widerrufFormularDomElement.addEventListener("submit", sendeWiderruf);
+    widerrufAktionDomElement.addEventListener("click", beiWiderrufAktion);
+    bausteine.halteFokusImDialog(widerrufDialogDomElement);
     // Vor dem Einfrieren der Seite (Weggehen, Rückwärts-Cache) muss der Klartext weg sein: aus dem Cache kommt sie unverändert zurück.
     window.addEventListener("pagehide", verwirf);
   }
@@ -66,6 +86,10 @@
     leseKennung += 1;
     leereDialog();
     bausteine.schliesseDialog(dialogDomElement, null);
+    leereWiderruf();
+    bausteine.schliesseDialog(widerrufDialogDomElement, null);
+    leereWiderrufmeldungen();
+    widerrufsknoepfeNachKeyId.clear();
     element("keys-zeilen").replaceChildren();
     zeigeBereich("");
     neuDomElement.disabled = true;
@@ -80,40 +104,45 @@
 
     const antwort = await seite.frage(pfad, { cache: "no-store" });
     if (kennung !== leseKennung || !istRoute()) {
-      return;
+      return false;
     }
 
-    wendeListenantwortAn(antwort);
+    return wendeListenantwortAn(antwort);
   }
 
   function wendeListenantwortAn(antwort) {
     if (antwort.status === 401) {
       kanbanE.anmeldung.zeigeSitzungAbgelaufen();
-      return;
+      return false;
     }
 
     if (antwort.status === 403) {
       element("keys-zugangstext").textContent = texte.nurImBrowser;
       zeigeBereich("keys-zugang");
       element("keys-zugang-anmelden").focus();
-      return;
+      return false;
     }
 
     const eintraege = antwort.inhalt.keys;
-    const istListe = antwort.status === 200 && Array.isArray(eintraege) && eintraege.every(eintrag => eintrag !== null && typeof eintrag.name === "string");
+    const istListe = antwort.status === 200 && Array.isArray(eintraege)
+      && eintraege.every(eintrag => eintrag !== null && typeof eintrag.name === "string" && typeof eintrag.id === "string");
     if (!istListe) {
       zeigeBereich("keys-ladefehler");
       element("keys-erneut").focus();
-      return;
+      return false;
     }
 
     if (eintraege.length === 0) {
       zeigeBereich("keys-leer");
-      return;
+      return true;
     }
 
+    widerrufsknoepfeNachKeyId.clear();
     element("keys-zeilen").replaceChildren(...eintraege.map(baueZeile));
+    const hatAktive = eintraege.some(eintrag => !istWiderrufen(eintrag));
+    element("keys-limit").textContent = hatAktive ? texte.limit : texte.keineAktiven;
     zeigeBereich("keys-liste");
+    return true;
   }
 
   function zeigeBereich(sichtbar) {
@@ -121,6 +150,7 @@
       element(id).hidden = id !== sichtbar;
     }
 
+    element("keys-limit").hidden = sichtbar !== "keys-liste";
     element("keys-laedt").setAttribute("aria-busy", String(sichtbar === "keys-laedt"));
     neuDomElement.disabled = sichtbar !== "keys-leer" && sichtbar !== "keys-liste";
   }
@@ -135,8 +165,42 @@
     namensZelle.append(nameDomElement);
     const zeitZelle = document.createElement("td");
     zeitZelle.append(baueZeit(eintrag.angelegtAm));
-    zeileDomElement.append(namensZelle, zeitZelle);
+    const widerrufZelle = document.createElement("td");
+    if (istWiderrufen(eintrag)) {
+      zeileDomElement.className = "keys-widerrufen";
+      widerrufZelle.append("widerrufen am ", baueZeit(eintrag.widerrufenAm));
+    } else {
+      widerrufZelle.append(baueWiderrufsknopf(eintrag));
+    }
+    zeileDomElement.append(namensZelle, zeitZelle, widerrufZelle);
     return zeileDomElement;
+  }
+
+  function istWiderrufen(eintrag) {
+    return typeof eintrag.widerrufenAm === "string";
+  }
+
+  // Der Knopf bindet die Kennung seiner Zeile (nie den Namen, nie die Position): gleichnamige Keys bleiben unterscheidbar.
+  function baueWiderrufsknopf(eintrag) {
+    const knopfDomElement = document.createElement("button");
+    knopfDomElement.type = "button";
+    knopfDomElement.className = "btn";
+    knopfDomElement.textContent = "Widerrufen";
+    knopfDomElement.setAttribute("aria-label", `Widerrufen: ${eintrag.name}${formatiereAnlageansage(eintrag.angelegtAm)}`);
+    knopfDomElement.addEventListener("click", () => oeffneWiderruf(eintrag));
+    widerrufsknoepfeNachKeyId.set(eintrag.id, knopfDomElement);
+    return knopfDomElement;
+  }
+
+  function formatiereAnlageansage(angelegtAm) {
+    const zeitpunkt = new Date(String(angelegtAm));
+    if (Number.isNaN(zeitpunkt.getTime())) {
+      return "";
+    }
+
+    const datum = zeitpunkt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const uhrzeit = zeitpunkt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    return `, angelegt am ${datum} um ${uhrzeit} Uhr`;
   }
 
   function baueZeit(angelegtAm) {
@@ -154,6 +218,165 @@
 
   function zurAnmeldung() {
     kanbanE.anmeldung.zeigeAnmeldeseite();
+  }
+
+  function oeffneWiderruf(eintrag) {
+    const istBeschaeftigt = widerrufDialogDomElement.open || widerruft || dialogDomElement.open;
+    if (istBeschaeftigt) {
+      return;
+    }
+
+    leereWiderrufmeldungen();
+    widerrufsziel = { id: eintrag.id, name: String(eintrag.name) };
+    element("keys-widerruf-name").textContent = widerrufsziel.name;
+    const angelegtDomElement = element("keys-widerruf-angelegt");
+    angelegtDomElement.replaceChildren(baueZeit(eintrag.angelegtAm));
+    bausteine.oeffneDialog(widerrufDialogDomElement, element("keys-widerruf-abbrechen"));
+  }
+
+  function beiWiderrufAbbruchDurchEscape(ereignis) {
+    ereignis.preventDefault();
+    brichWiderrufAb();
+  }
+
+  function brichWiderrufAb() {
+    if (widerruft) {
+      return;
+    }
+
+    const ausloeserId = widerrufsziel?.id;
+    leereWiderruf();
+    bausteine.schliesseDialog(widerrufDialogDomElement, null);
+    fokussiereWiderrufsknopfOderNeu(ausloeserId);
+  }
+
+  function fokussiereWiderrufsknopfOderNeu(keyId) {
+    const knopfDomElement = widerrufsknoepfeNachKeyId.get(keyId);
+    const istNochDa = knopfDomElement !== undefined && knopfDomElement.isConnected;
+    if (istNochDa) {
+      knopfDomElement.focus();
+      return;
+    }
+
+    fokussiereNeuOderTitel();
+  }
+
+  async function sendeWiderruf(ereignis) {
+    ereignis.preventDefault();
+    const ziel = widerrufsziel;
+    const istGesperrt = widerruft || ziel === null;
+    if (istGesperrt) {
+      return;
+    }
+
+    const kennung = ansichtskennung;
+    setzeWiderruft(true);
+    const antwort = await seite.frage(`${pfad}/${encodeURIComponent(ziel.id)}`, { method: "DELETE" });
+    const istVerworfen = kennung !== ansichtskennung || !widerrufDialogDomElement.open;
+    if (istVerworfen) {
+      return;
+    }
+
+    schliesseWiderrufDialog();
+    await wendeWiderrufantwortAn(antwort, ziel, kennung);
+  }
+
+  // Erst 204 bestätigt den Widerruf. Jede andere Antwort widerruft nie noch einmal: höchstens wird die Liste neu gelesen.
+  async function wendeWiderrufantwortAn(antwort, ziel, kennung) {
+    const code = antwort.inhalt.fehler;
+    if (antwort.status === 204) {
+      await zeigeWiderrufErfolg(ziel, kennung);
+      return;
+    }
+
+    if (antwort.status === 401) {
+      zeigeWiderrufMeldung(texte.abgelaufen, true);
+      return;
+    }
+
+    if (antwort.status === 403 && code === "anmeldung.sitzung-erforderlich") {
+      zeigeWiderrufMeldung(texte.nurImBrowser, true);
+      return;
+    }
+
+    let text = texte.widerrufUnbestaetigt;
+    if (antwort.status === 404 && code === "key.unbekannt") {
+      text = texte.widerrufNichtGefunden;
+    }
+
+    zeigeWiderrufMeldung(text, false);
+    const istGelesen = await ladeListe(true);
+    if (istGelesen && kennung === ansichtskennung) {
+      widerrufMeldungstextDomElement.focus();
+    }
+  }
+
+  async function zeigeWiderrufErfolg(ziel, kennung) {
+    widerrufErfolgDomElement.replaceChildren("API-Key „", baueNamen(ziel.name), "“ widerrufen.");
+    widerrufErfolgDomElement.hidden = false;
+    widerrufErfolgDomElement.focus();
+    const istGelesen = await ladeListe(true);
+    if (istGelesen && kennung === ansichtskennung) {
+      widerrufErfolgDomElement.focus();
+    }
+  }
+
+  function baueNamen(name) {
+    const nameDomElement = document.createElement("bdi");
+    nameDomElement.textContent = name;
+    return nameDomElement;
+  }
+
+  function zeigeWiderrufMeldung(text, fuehrtZurAnmeldung) {
+    leereWiderrufmeldungen();
+    widerrufMeldungstextDomElement.textContent = text;
+    widerrufMeldungFuehrtZurAnmeldung = fuehrtZurAnmeldung;
+    widerrufAktionDomElement.textContent = fuehrtZurAnmeldung ? "Zur Anmeldung" : "Liste neu laden";
+    widerrufMeldungDomElement.hidden = false;
+    widerrufMeldungstextDomElement.focus();
+  }
+
+  async function beiWiderrufAktion() {
+    if (widerrufMeldungFuehrtZurAnmeldung) {
+      zurAnmeldung();
+      return;
+    }
+
+    leereWiderrufmeldungen();
+    await ladeListe(false);
+    if (istRoute()) {
+      fokussiereNeuOderTitel();
+    }
+  }
+
+  function leereWiderrufmeldungen() {
+    widerrufErfolgDomElement.hidden = true;
+    widerrufErfolgDomElement.replaceChildren();
+    widerrufMeldungDomElement.hidden = true;
+    widerrufMeldungstextDomElement.textContent = "";
+  }
+
+  function schliesseWiderrufDialog() {
+    leereWiderruf();
+    bausteine.schliesseDialog(widerrufDialogDomElement, null);
+  }
+
+  function leereWiderruf() {
+    widerrufsziel = null;
+    setzeWiderruft(false);
+    element("keys-widerruf-name").textContent = "";
+    element("keys-widerruf-angelegt").replaceChildren();
+  }
+
+  function setzeWiderruft(laeuft) {
+    widerruft = laeuft;
+    bausteine.sperreBeimSenden(widerrufFormularDomElement, laeuft);
+    if (laeuft) {
+      element("keys-widerruf-sendestatus").textContent = texte.widerrufSendet;
+      return;
+    }
+
+    element("keys-widerruf-sendestatus").textContent = "";
   }
 
   function oeffneAnlegen() {

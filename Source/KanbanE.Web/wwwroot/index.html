@@ -342,6 +342,11 @@
 <button id="keys-neu" class="btn btn-haupt" type="button" disabled>Key anlegen</button>
 </div>
 <p class="hin">API-Keys verbinden Automatisierungen mit kanbanE.</p>
+<p id="keys-widerruf-erfolg" class="keys-hinweis" role="status" tabindex="-1" hidden></p>
+<div id="keys-widerruf-meldung" class="meldung" hidden>
+<p id="keys-widerruf-meldungstext" role="alert" tabindex="-1"></p>
+<div><button id="keys-widerruf-aktion" class="btn" type="button">Liste neu laden</button></div>
+</div>
 <p id="keys-laedt" class="keys-hinweis" role="status" aria-busy="true" hidden>API-Keys werden geladen …</p>
 <p id="keys-leer" class="keys-hinweis" role="status" hidden>Du hast noch keine API-Keys.</p>
 <div id="keys-ladefehler" class="meldung" hidden>
@@ -352,9 +357,10 @@
 <p id="keys-zugangstext" role="alert"></p>
 <div><button id="keys-zugang-anmelden" class="btn" type="button">Zur Anmeldung</button></div>
 </div>
+<p id="keys-limit" class="hin" hidden></p>
 <table id="keys-liste" class="keys-tabelle" aria-label="Eigene API-Keys" hidden>
-<colgroup><col class="keys-spalte-name"><col class="keys-spalte-angelegt"></colgroup>
-<thead><tr><th scope="col">Name</th><th scope="col">Angelegt</th></tr></thead>
+<colgroup><col class="keys-spalte-name"><col class="keys-spalte-angelegt"><col class="keys-spalte-widerruf"></colgroup>
+<thead><tr><th scope="col">Name</th><th scope="col">Angelegt</th><th scope="col">Widerruf</th></tr></thead>
 <tbody id="keys-zeilen"></tbody>
 </table>
 </section>
@@ -1096,6 +1102,18 @@
 <div class="signal-dialogaktionen">
 <button class="btn" type="button" id="benutzer-verlauf-schliessen">Schließen</button>
 </div>
+</dialog>
+<dialog id="keys-widerruf-dialog" class="signal-dialog keys-dialog" role="alertdialog" aria-labelledby="keys-widerruf-titel" aria-describedby="keys-widerruf-folge">
+<h2 id="keys-widerruf-titel">API-Key „<bdi id="keys-widerruf-name"></bdi>“ widerrufen?</h2>
+<form id="keys-widerruf-formular" class="signal-steuerung" novalidate>
+<p class="hin">Angelegt am <span id="keys-widerruf-angelegt"></span></p>
+<p id="keys-widerruf-folge">Programme mit diesem Key bekommen sofort keinen Zugriff mehr. Das lässt sich nicht rückgängig machen.</p>
+<p id="keys-widerruf-sendestatus" class="hin" role="status"></p>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" id="keys-widerruf-abbrechen">Abbrechen</button>
+<button class="btn signal-gefahr" type="submit" id="keys-widerruf-senden">Widerrufen</button>
+</div>
+</form>
 </dialog>
 <dialog id="keys-dialog" class="signal-dialog keys-dialog" aria-labelledby="keys-dialogtitel">
 <h2 id="keys-dialogtitel" tabindex="-1">Key anlegen</h2>
