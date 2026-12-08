@@ -174,6 +174,7 @@ public sealed class BoardAnlegenImBrowserTests
     public Task Wenn_das_neue_Board_zwei_Sekunden_laedt_dann_bleibt_der_Fokus_ab_dem_Wechsel_sichtbar(bool superadmin) =>
         PruefeVerlassenWaehrendDerAnfrageAsync(Anlegeausgang.Angelegt, Verlassen.Tab, superadmin, TimeSpan.FromSeconds(2));
 
+    [TestCase(Kopfziel.Einrichten)]
     [TestCase(Kopfziel.Rechte)]
     [TestCase(Kopfziel.Info)]
     [TestCase(Kopfziel.Konto)]

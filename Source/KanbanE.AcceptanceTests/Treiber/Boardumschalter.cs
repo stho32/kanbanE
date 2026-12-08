@@ -68,14 +68,14 @@ internal sealed class Boardumschalter(IPage seite)
 
     public async Task SendeErfolgreichUndVerlasseMitTabAsync()
     {
-        await BeobachteKopfwechselAsync(Kopfselektor(Kopfziel.Rechte));
+        await BeobachteKopfwechselAsync(Kopfselektor(Kopfziel.Einrichten));
         var antwort = await seite.RunAndWaitForResponseAsync(
-            () => SendeUndVerlasseDasPopoverAsync(Verlassen.Tab, Anlegeausgang.Angelegt, PruefeTastaturfokusAufRechteAsync),
+            () => SendeUndVerlasseDasPopoverAsync(Verlassen.Tab, Anlegeausgang.Angelegt, PruefeTastaturfokusAufEinrichtenAsync),
             antwort => antwort.Request.Method == "POST" && new Uri(antwort.Url).AbsolutePath == "/api/boards");
         Assert.That(antwort.Status, Is.EqualTo((int)System.Net.HttpStatusCode.Created));
     }
 
-    private Task PruefeTastaturfokusAufRechteAsync() => PruefeSichtbarenKopffokusAsync(Kopfselektor(Kopfziel.Rechte));
+    private Task PruefeTastaturfokusAufEinrichtenAsync() => PruefeSichtbarenKopffokusAsync(Kopfselektor(Kopfziel.Einrichten));
 
     public async Task PruefeFokusNachAnlegenAsync(bool prueftLadephase)
     {
@@ -103,9 +103,10 @@ internal sealed class Boardumschalter(IPage seite)
         await Assertions.Expect(Umschalter).ToBeFocusedAsync();
         var tabSchritte = kopfziel switch
         {
-            Kopfziel.Rechte => 1,
-            Kopfziel.Konto => 2,
-            Kopfziel.Info => 3,
+            Kopfziel.Einrichten => 1,
+            Kopfziel.Rechte => 2,
+            Kopfziel.Konto => 3,
+            Kopfziel.Info => 4,
             _ => throw new ArgumentOutOfRangeException(nameof(kopfziel))
         };
         for (var schritt = 0; schritt < tabSchritte; schritt++)
@@ -148,6 +149,7 @@ internal sealed class Boardumschalter(IPage seite)
 
     private static string Kopfselektor(Kopfziel ziel) => ziel switch
     {
+        Kopfziel.Einrichten => "#board-einrichten-link",
         Kopfziel.Rechte => "#rechte-link",
         Kopfziel.Konto => "#kontoknopf",
         Kopfziel.Info => "#info-knopf",
@@ -241,7 +243,7 @@ internal sealed class Boardumschalter(IPage seite)
     public async Task<IReadOnlyList<string>> UnerreichbareKopfelementeAsync()
     {
         var unerreichbar = new List<string>();
-        foreach (var auswahl in new[] { "#board-umschalter", "#rechte-link", "#info-knopf", "#kontoknopf" })
+        foreach (var auswahl in new[] { "#board-umschalter", "#board-einrichten-link", "#rechte-link", "#info-knopf", "#kontoknopf" })
         {
             await Assertions.Expect(seite.Locator(auswahl)).ToBeVisibleAsync();
             if (!await TrifftMittelpunktAsync(auswahl) || !await IstMindestensZielgrossAsync(auswahl))
@@ -529,6 +531,5 @@ internal sealed class Boardumschalter(IPage seite)
 
     public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.Wait });
 
-    // Hinter dem Board-Umschalter folgt im Kopf der Eintrag „Rechte“ (nur für Administratoren des Boards), sonst der Kontoknopf.
-    private ILocator NaechstesKopfelement() => seite.Locator("#rechte-link:visible, #kontoknopf").First;
+    private ILocator NaechstesKopfelement() => seite.Locator("#board-einrichten-link:visible, #kontoknopf").First;
 }

@@ -16,7 +16,7 @@ internal static class FeldrandAbtastung
 
     public static IReadOnlyDictionary<string, string[]> Quelldateien() => new Dictionary<string, string[]>
     {
-        ["index.html"] = ["Anmeldung", "Einrichtung: Superadmin", "Einrichtung: Ablageordner", "Passwortpflicht", "Neue Aufgabe", "Personen", GitRemoteAnlegen, GitRemoteAendern],
+        ["index.html"] = ["Anmeldung", "Einrichtung: Superadmin", "Einrichtung: Ablageordner", "Passwortpflicht", "Neue Aufgabe", "Personen", "Boardtitel", GitRemoteAnlegen, GitRemoteAendern],
         ["anwendung-remotes.js"] = [RemoteZuordnungen],
         ["aufgabe-felder.js"] = ["Aufgabenfenster: Titel auf schwarzer Klasse", "Aufgabenfenster: Titel auf weißer Klasse", "Aufgabenfenster: Felder"],
         ["aufgabe-beschreibung.js"] = ["Aufgabenfenster: Beschreibung"],
@@ -37,6 +37,7 @@ internal static class FeldrandAbtastung
         yield return new("Personenkürzel ändern", Benutzer, "#kuerzel-neu", "#personen-zeilen button[data-kuerzel=mi][data-aktion=kuerzel]");
         yield return new("Eigene API-Keys", "/#/konto/keys", "#keys-name", "#keys-neu");
         yield return new("Boardrechte", $"{Board}/rechte", "#rechte-suche");
+        yield return new("Boardtitel", $"{Board}/allgemein", "#allgemein-titel");
         yield return new("Benutzer anlegen", Benutzer, "#personen-anmeldename", "#personen-neu", "label:has([name=art][value=mit])");
         yield return new("Passwort neu setzen", Benutzer, "#benutzer-neues-passwort", "#personen-zeilen button[data-kuerzel=mi][data-aktion=passwort]");
         yield return new("Ablageordner", "/#/instanz/ablage", "#ablageordner-neuer-pfad", "#ablageordner-aendern-oeffnen");

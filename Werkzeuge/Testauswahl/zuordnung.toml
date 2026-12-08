@@ -81,7 +81,7 @@ zieht = ["Benutzer"]
 leit = ["BenutzerSuchenApiTests"]
 zieht = ["Benutzer"]
 [themen.Boards]
-leit = ["BoardWechselnApiTests"]
+leit = ["BoardWechselnApiTests", "BoardUmbenennenApiTests", "BoardUmbenennenImBrowserTests"]
 zieht = ["Aufgaben"]
 [themen.Protokoll]
 leit = ["ProtokollSchreibenTests"]
@@ -447,6 +447,34 @@ flaeche = "browser"
 # info-bereich.js verteilt die Aufgabenmeldungen an die Karten (I0070): KarteLiveImBrowserTests läuft mit.
 direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "WeitererSendefokusBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/info-lage.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-allgemein.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardUmbenennenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.BL/Boards/Umbenennen/*.cs"
+wirkung = "thema"
+thema = "Boards"
+direkt = ["BoardUmbenennenTests", "BoardUmbenennenApiTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-titel.js"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardUmbenennenImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/board-titel.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/board-titel.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/board-titel.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Boardtitel.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardUmbenennenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/info-*"
 wirkung = "thema"

@@ -345,8 +345,7 @@ internal sealed class BoardwechselImBrowser(IPage seite)
         await WarteAufBrowserNachNetzantwortAsync();
     }
 
-    // Hinter dem Board-Umschalter folgt im Kopf der Eintrag „Rechte“ (nur für Administratoren des Boards), sonst der Kontoknopf.
-    private ILocator NaechstesKopfelement() => seite.Locator("#rechte-link:visible, #kontoknopf").First;
+    private ILocator NaechstesKopfelement() => seite.Locator("#board-einrichten-link:visible, #kontoknopf").First;
 }
 
 public sealed record Ansicht(int Breite, int Hoehe, bool IstTouch)

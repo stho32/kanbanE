@@ -93,6 +93,24 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
 
     public Task GegebenJbHatAufEntwicklungDieStufeAsync(byte stufe) => Aufgabenbestand.GewaehreAsync(Verbindung, Board, Jb, stufe);
 
+    private const string Tk = "tk";
+    private const string PasswortVonTk = "tk-passwort-4711";
+
+    public async Task GegebenTkMitBearbeitungsrechtAsync()
+    {
+        await Benutzeranlage.LegeAnAsync(Verbindung, Tk, PasswortVonTk);
+        await Aufgabenbestand.GewaehreAsync(Verbindung, Board, Tk, 2);
+    }
+
+    public Task<Anmeldeseite> GegebenTkImBrowserAufEntwicklungAsync() => ImBrowserAufEntwicklungAsync(Tk, PasswortVonTk, null);
+
+    public async Task WennMiDenBoardtitelUeberDieApiSpeichertAsync(string titel)
+    {
+        var eingabe = JsonSerializer.Serialize(new { titel });
+        var antwort = await Boards.SetzeTitelAsync(Board, await MiAsync(), eingabe);
+        BoardApi.PruefeTitelantwort(antwort, Board, titel);
+    }
+
     public async Task GegebenMiHatPlanungAngelegtAsync()
     {
         await GegebenMiHatBoardAngelegtAsync("Planung");
