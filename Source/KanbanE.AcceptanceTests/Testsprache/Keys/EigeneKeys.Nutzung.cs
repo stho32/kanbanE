@@ -28,7 +28,9 @@ internal sealed partial class EigeneKeys
 
         var factoryEintrag = await LiesKeyAsync(mi, factory.Id);
         PruefeNutzung(factoryEintrag, "jb", minute, minute);
-        Assert.That(factoryEintrag.GetProperty("zuletztBenutztAm").GetDateTimeOffset().Offset, Is.EqualTo(minute.Offset));
+        var zeitangabe = factoryEintrag.GetProperty("zuletztBenutztAm");
+        Assert.That(zeitangabe.GetDateTimeOffset().Offset, Is.EqualTo(minute.Offset));
+        Assert.That(zeitangabe.GetString(), Does.EndWith("+01:00"));
         PruefeNieBenutzt(await LiesKeyAsync(mi, sensor.Id));
         await PruefeNutzungInDerApiBeschreibungAsync();
     }
@@ -67,7 +69,7 @@ internal sealed partial class EigeneKeys
         var nachher = LaufendeMinute();
         ApiKeyApi.PruefeAbgewiesen(abgewiesen, 403, "anmeldung.sitzung-erforderlich");
         using var fehler = JsonDocument.Parse(abgewiesen.Inhalt);
-        Assert.That(fehler.RootElement.TryGetProperty("keys", out _), Is.False);
+        Assert.That(fehler.RootElement.EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "fehler" }));
         PruefeNutzung(await LiesKeyAsync(mi, sensor.Id), "mi", vorher, nachher);
 
         await Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(datenbank.Verbindungszeichenfolge, "jb");
@@ -151,6 +153,7 @@ internal sealed partial class EigeneKeys
     private static void PruefeNutzung(JsonElement key, string kuerzel, DateTimeOffset vorher, DateTimeOffset nachher)
     {
         Assert.That(key.TryGetProperty("zuletztBenutztAm", out var zeit), Is.True);
+        Assert.That(zeit.ValueKind, Is.EqualTo(JsonValueKind.String));
         Assert.That(zeit.TryGetDateTimeOffset(out var minute), Is.True);
         Assert.That(minute.Ticks % TimeSpan.TicksPerMinute, Is.Zero);
         Assert.That(minute, Is.InRange(vorher, nachher));

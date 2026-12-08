@@ -2,7 +2,6 @@ using KanbanE.AcceptanceTests.Testsprache.Keys;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
 
-// Erwartet rot bis B1002: Auflösung und Liste tragen noch keine Nutzung.
 [TestFixture]
 [Category("Akzeptanz")]
 public sealed class ApiKeyNutzungTests
