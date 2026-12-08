@@ -35,7 +35,7 @@ public sealed class TranskriptvorgabeSetzen
             return Transkriptvorgabeausgang.Unveraendert;
         }
 
-        _protokoll.Information("transkripte.vorgabe-gesetzt von={Von} nach={Nach} benutzer={BenutzerId}",
+        _protokoll.Information("transkripte.vorgabe-gesetzt von={Von} nach={Nach} benutzerId={BenutzerId}",
             Wortlaut(bisherigerWert), Wortlaut(erfassen), benutzer.Id);
         return Transkriptvorgabeausgang.Gesetzt;
     }

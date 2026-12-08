@@ -25,7 +25,7 @@ public sealed class TranskriptvorgabeSetzenTests
         Assert.That(ausgang, Is.EqualTo(Transkriptvorgabeausgang.Gesetzt));
         Assert.That(await new TranskripterfassungRepository(welt.Verbindung).LiesVorgabeAsync(default),
             Is.EqualTo(new Transkriptvorgabestand(false, Rechtewelt.Zehn, new Transkriptsetzer(welt.Sa.Id, "sa"))));
-        Assert.That(protokoll.Zeilen, Is.EqualTo(new[] { $"transkripte.vorgabe-gesetzt von=\"an\" nach=\"aus\" benutzer={welt.Sa.Id}" }));
+        Assert.That(protokoll.Zeilen, Is.EqualTo(new[] { $"transkripte.vorgabe-gesetzt von=\"an\" nach=\"aus\" benutzerId={welt.Sa.Id}" }));
     }
 
     [Test]
