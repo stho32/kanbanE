@@ -31,6 +31,7 @@ Hält je Key den Zeitpunkt der letzten gelungenen Auflösung auf die Minute und 
 - eingehend: `Schluesselaufloesung.AufloesenAsync` ruft nach gelungener Auflösung (Key aktiv, Benutzer nicht gelöscht) `ApiKeyRepository.VermerkeNutzungAsync(keyId, minute, personId, ct)`, nur wenn der mitgelesene Zeitpunkt leer oder älter als die laufende Minute ist (oder die Person abweicht)
 - ausgehend: ein bedingtes `UPDATE dbo.ApiKey` über `KeyId` (Anweisung in [ADR-0063](../ADRs/0063-letzte-nutzung-je-api-key-zeitpunkt-auf-die-minute-in-der-keyzeile-gelesen-mit-der-aufloesung-hoechstens-ein-bedingtes-update-je-key-und-minute-fehler-beim-schreiben-lassen-den-aufruf-gelten-person-der-handlung-mitgefuehrt.md)); Zeit über `TimeProvider`
 - ausgehend (Lesen): `GET /api/wer/keys` liefert `zuletztBenutztAm` (`null` = nie) und `zuletztAls` (`{kuerzel, art}` oder `null`); `LEFT JOIN dbo.Person`
+- Ereignisstrom (I0238, [ADR-0068](../ADRs/0068-ereignisstrom-mit-key-oeffnen-per-auchmitkey-herzschlag-und-rechtepruefung-ueber-eine-ausweispruefung-ohne-vermerk-und-zwischenspeicher-widerruf-spaetestens-am-herzschlag-schlussrahmen-nur-solange-der-ausweis-lebt-letzte-nutzung-nur-beim-oeffnen.md)): das Öffnen vermerkt wie jeder Aufruf; der Herzschlag prüft über `PruefeAsync` und vermerkt **nie** (Zähler der `UPDATE`-Aufrufe über mehrere Takte 0)
 - Soll I0032: die Person kommt aus dem Wer-Kopf; nur der Aufrufer des Vermerkens ändert sich
 
 ## Abhaengigkeiten

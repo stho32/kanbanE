@@ -28,6 +28,7 @@ Der Endpunkt hält je Anfrage einen Server-Sent-Events-Strom zu einem Board offe
 - Soll (I0017, ADR-0045): unter der Passwortpflicht ist der Weg gesperrt (403 `passwort.wechsel-erforderlich` vor den Köpfen des Stroms); der Herzschlag-Test liest `MussPasswortAendern` der Sitzung mit und beendet den Strom, falls es gesetzt ist (Tiefenverteidigung: das Merkmal wird nur zusammen mit dem Löschen aller Sitzungen gesetzt)
 - ausgehend: `Anmelden` und `Abmelden` am [A00080 Ereignisverteiler](A00080-ereignisverteiler.md); `FindeSichtbaresAsync` an [A00015 Rechte](A00015-rechte.md) beim Verbinden und bei jedem Herzschlag
 - eingehend (I0087, ADR-0046): trifft ein Weckruf `recht.gewaehrt|geaendert|entzogen` ein, läuft die Sichtbarkeitsprüfung des Herzschlags **sofort**; ist das Board nicht mehr sichtbar, schreibt der Strom einen Schlussrahmen `event: zugriff.beendet` (ohne Inhalt) statt des Weckrufs und endet mit Grund `recht` — in unter 1 s, nicht erst beim nächsten Herzschlag; sonst geht der Weckruf durch
+- Soll (I0238, [ADR-0068](../ADRs/0068-ereignisstrom-mit-key-oeffnen-per-auchmitkey-herzschlag-und-rechtepruefung-ueber-eine-ausweispruefung-ohne-vermerk-und-zwischenspeicher-widerruf-spaetestens-am-herzschlag-schlussrahmen-nur-solange-der-ausweis-lebt-letzte-nutzung-nur-beim-oeffnen.md)): `.AuchMitKey()`; der Herzschlag und jede `recht.*`-Prüfung gehen über [A00115 Ausweisprüfung](A00115-ausweispruefung-im-strom.md) (Sitzung über `IdHash`, Key über `KeyId`, ohne Vermerk, ohne Zwischenspeicher); Grund `key` (Widerruf, Benutzer gelöscht) und `passwortpflicht` enden **ohne** Schlussrahmen spätestens am nächsten Herzschlag, `zugriff.beendet` bleibt dem Grund `recht` (Ausweis lebt); das Öffnen vermerkt die Nutzung, der Herzschlag nie; Plätze 10 je Benutzer gemeinsam; `strom.geoeffnet|beendet` tragen `zugang` und beim Key die `keyId`
 - ausgehend: der Strom endet bei `RequestAborted`, `ApplicationStopping`, Überlauf des Abos oder entfallenem Recht; Protokollzeilen `strom.geoeffnet` und `strom.beendet` (Grund) über [X00001](Aspekte/X00001-logging-und-diagnose.md)
 
 ## Abhaengigkeiten
@@ -39,6 +40,7 @@ Der Endpunkt hält je Anfrage einen Server-Sent-Events-Strom zu einem Board offe
 ## Entscheidungen
 
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
+- [ADR-0068: Ereignisstrom mit Key](../ADRs/0068-ereignisstrom-mit-key-oeffnen-per-auchmitkey-herzschlag-und-rechtepruefung-ueber-eine-ausweispruefung-ohne-vermerk-und-zwischenspeicher-widerruf-spaetestens-am-herzschlag-schlussrahmen-nur-solange-der-ausweis-lebt-letzte-nutzung-nur-beim-oeffnen.md) — Akzeptiert, 2026-12-08
 - [ADR-0030: Info-Bereich am Board](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30
 
 ## Offene Fragen

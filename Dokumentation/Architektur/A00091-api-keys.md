@@ -17,6 +17,7 @@ verwandt:
   - A00046
   - A00062
   - A00092
+  - A00115
 domaene:
   - D00019
   - D00018
@@ -39,7 +40,7 @@ Die Komponente stellt API-Keys aus, speichert nur ihren Hash und löst einen Sch
 
 - eingehend (I0021, ADR-0043): `WiderrufeAlle(tx, benutzerId, zeit)` setzt `WiderrufenAm` an allen aktiven Keys eines gelöschten Benutzers (Zeilen bleiben, Liste „0 gültig“); die Auflösung prüft zusätzlich `Benutzer.GeloeschtAm IS NULL`, ein Key eines Gelöschten ist 401 auch ohne Widerruf; `ZaehleGueltigeJeBenutzer(ids)` für die Spalte der Benutzerliste
 - Soll (I0029, [ADR-0062](../ADRs/0062-api-key-widerrufen-eine-markierung-statt-loeschen-delete-an-api-wer-keys-id-nur-mit-sitzung-und-nur-eigene-keys-ein-404-fuer-fremd-und-unbekannt-sofort-wirksam-ohne-zwischenspeicher-bestaetigung-in-der-oberflaeche.md)): `DELETE /api/wer/keys/{id}` nur mit Sitzung (ein Key bekommt 403, auch für sich selbst) und nur für eigene Keys; ein Statement setzt `WiderrufenAm` mit Eigentum und „noch aktiv“ im `WHERE`; 204 (auch erneut), ein byte-gleiches 404 `key.unbekannt` für fremd, unbekannt und keine GUID; Zeile bleibt, Name wird frei, Liste zeigt „widerrufen“; Verweis nur per `KeyId`; Körper wird nie gelesen
-- **Invariante (ADR-0062)**: die Auflösung nutzt **keinen** Zwischenspeicher; je Anfrage eine Abfrage, ein Widerruf wirkt mit dem Commit; Grund im Protokoll `key.widerrufen` (Abfrage ohne Filter auf `WiderrufenAm`, Entscheidung im Code), nach außen ein 401. Ereignisstrom: heute kein Key-Zugang; wer ihn freigibt (I0031, I0070), prüft den Key im Herzschlag mit
+- **Invariante (ADR-0062)**: die Auflösung nutzt **keinen** Zwischenspeicher; je Anfrage eine Abfrage, ein Widerruf wirkt mit dem Commit; Grund im Protokoll `key.widerrufen` (Abfrage ohne Filter auf `WiderrufenAm`, Entscheidung im Code), nach außen ein 401. Ereignisstrom: ab I0238 ([ADR-0068](../ADRs/0068-ereignisstrom-mit-key-oeffnen-per-auchmitkey-herzschlag-und-rechtepruefung-ueber-eine-ausweispruefung-ohne-vermerk-und-zwischenspeicher-widerruf-spaetestens-am-herzschlag-schlussrahmen-nur-solange-der-ausweis-lebt-letzte-nutzung-nur-beim-oeffnen.md)) mit Key; der Herzschlag prüft den Key über `Schluesselaufloesung.PruefeAsync(keyId)` ([A00115](A00115-ausweispruefung-im-strom.md)), ohne Vermerk und ohne Zwischenspeicher
 
 ## Abhaengigkeiten
 
@@ -49,6 +50,7 @@ Die Komponente stellt API-Keys aus, speichert nur ihren Hash und löst einen Sch
 ## Entscheidungen
 
 - [ADR-0062: API-Key widerrufen](../ADRs/0062-api-key-widerrufen-eine-markierung-statt-loeschen-delete-an-api-wer-keys-id-nur-mit-sitzung-und-nur-eigene-keys-ein-404-fuer-fremd-und-unbekannt-sofort-wirksam-ohne-zwischenspeicher-bestaetigung-in-der-oberflaeche.md) — Akzeptiert, 2026-12-08
+- [ADR-0068: Ereignisstrom mit Key](../ADRs/0068-ereignisstrom-mit-key-oeffnen-per-auchmitkey-herzschlag-und-rechtepruefung-ueber-eine-ausweispruefung-ohne-vermerk-und-zwischenspeicher-widerruf-spaetestens-am-herzschlag-schlussrahmen-nur-solange-der-ausweis-lebt-letzte-nutzung-nur-beim-oeffnen.md) — Akzeptiert, 2026-12-08 (I0238: Herzschlag prüft Keys, Schlussgrund `key`, Komponente [A00115](A00115-ausweispruefung-im-strom.md))
 - [ADR-0064: Mit API-Key aufrufen](../ADRs/0064-mit-api-key-aufrufen-datenwege-einzeln-per-auchmitkey-nach-regel-rechte-des-eigentuemers-key-schema-und-zugangsgrenze-in-der-beschreibung-strom-eigene-interaction.md) — Akzeptiert, 2026-12-08 (I0031: Datenwege mit Key, Rechte des Eigentümers, Strom; Komponente [A00111](A00111-key-zugang-an-den-datenwegen.md))
 - [ADR-0045: Vergebenes Passwort ersetzen — Sperre für jeden Weg in der Anmeldepflicht, 403 `passwort.wechsel-erforderlich`, Pflichtseite, Keys gesperrt](../ADRs/0045-vergebenes-passwort-ersetzen-sperre-fuer-jeden-weg-in-der-anmeldepflicht-freigabe-je-weg-403-passwort-wechsel-erforderlich-pflichtseite-statt-dialog-und-gesperrte-keys.md) — Akzeptiert, 2026-12-02
 - [ADR-0042: API-Key anlegen](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md) — Akzeptiert, 2026-12-01
