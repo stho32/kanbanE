@@ -3,6 +3,49 @@
 
   const segmenter = baueGraphemSegmenter();
   const fuellzeichen = new Set(["\u115F", "\u1160", "\u3164", "\uFFA0", "\u2800"]);
+  const verboteneEinzeilerzeichen = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u;
+  const traegergebundeneZeichen = /[\u034F\u17B4\u17B5\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u;
+
+  function pruefeEinzeiler(roh) {
+    const zeichen = Array.from(roh);
+    if (!zeichen.every((einzeln, stelle) => istImEinzeilerErlaubt(einzeln, stelle, zeichen))) {
+      return null;
+    }
+
+    const normalisiert = entferneFuellrand(roh.normalize("NFC"));
+    if (abErstemSichtbaren(normalisiert) === "") {
+      return null;
+    }
+
+    return normalisiert;
+  }
+
+  function istImEinzeilerErlaubt(einzeln, stelle, zeichen) {
+    const links = zeichen[stelle - 1];
+    if (traegergebundeneZeichen.test(einzeln)) {
+      return istTraeger(links);
+    }
+
+    if (!verboteneEinzeilerzeichen.test(einzeln)) {
+      return true;
+    }
+
+    if (einzeln !== "\u200C" && einzeln !== "\u200D") {
+      return false;
+    }
+
+    const rechts = zeichen[stelle + 1];
+    if (links !== undefined && traegergebundeneZeichen.test(links)) {
+      return istTraeger(zeichen[stelle - 2]) && rechts !== undefined && abErstemSichtbaren(rechts) !== "";
+    }
+
+    return istTraeger(links) && istTraeger(rechts);
+  }
+
+  function istTraeger(zeichen) {
+    return zeichen !== undefined && !/\p{White_Space}/u.test(zeichen) && !istFuellzeichen(zeichen)
+      && !verboteneEinzeilerzeichen.test(zeichen) && !traegergebundeneZeichen.test(zeichen);
+  }
 
   function ersterSichtbarer(text) {
     const rest = abErstemSichtbaren(text);
@@ -57,5 +100,5 @@
     return zeichen.slice(anfang, ende).join("");
   }
 
-  window.kanbanE.fremdtext = { ersterSichtbarer, istFuellzeichen, entferneFuellrand };
+  window.kanbanE.fremdtext = { ersterSichtbarer, istFuellzeichen, entferneFuellrand, pruefeEinzeiler };
 }());
