@@ -58,7 +58,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
         string grund;
         try
         {
-            Log.Information("strom.geoeffnet boardId={BoardId} benutzerId={BenutzerId} offen={Offen}", id, benutzer.Id, offen);
+            ProtokolliereGeoeffnet(id, benutzer, offen);
             grund = await SchreibeBisZumEndeAsync(kontext, abo, benutzer, slug, id);
         }
         finally
@@ -67,7 +67,33 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
         }
 
         // Erst nach dem Freigeben: wer die Zeile liest, findet den Platz frei.
-        Log.Information("strom.beendet boardId={BoardId} grund={Grund}", id, grund);
+        ProtokolliereBeendet(id, benutzer, grund);
+    }
+
+    // Nur Kennungen und Zahlen: weder der Schlüssel noch sein Name noch der Kopf kommen ins Protokoll (R00107 K13).
+    private static void ProtokolliereGeoeffnet(int boardId, AngemeldeterBenutzer benutzer, int offen)
+    {
+        var zugang = Anmeldepflicht.Zugangstext(benutzer.Zugang);
+        if (benutzer.KeyId is { } keyId)
+        {
+            Log.Information("strom.geoeffnet boardId={BoardId} benutzerId={BenutzerId} offen={Offen} zugang={Zugang} keyId={KeyId}",
+                boardId, benutzer.Id, offen, zugang, keyId);
+            return;
+        }
+
+        Log.Information("strom.geoeffnet boardId={BoardId} benutzerId={BenutzerId} offen={Offen} zugang={Zugang}", boardId, benutzer.Id, offen, zugang);
+    }
+
+    private static void ProtokolliereBeendet(int boardId, AngemeldeterBenutzer benutzer, string grund)
+    {
+        var zugang = Anmeldepflicht.Zugangstext(benutzer.Zugang);
+        if (benutzer.KeyId is { } keyId)
+        {
+            Log.Information("strom.beendet boardId={BoardId} grund={Grund} zugang={Zugang} keyId={KeyId}", boardId, grund, zugang, keyId);
+            return;
+        }
+
+        Log.Information("strom.beendet boardId={BoardId} grund={Grund} zugang={Zugang}", boardId, grund, zugang);
     }
 
     private async Task<string> SchreibeBisZumEndeAsync(HttpContext kontext, Ereignisverteiler.Abo abo, AngemeldeterBenutzer benutzer,
