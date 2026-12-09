@@ -49,6 +49,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     public string Adresse => _seite.Url;
 
     public Boardumschalter Boardumschalter => new(_seite);
+    internal Boardkopiedialog Boardkopie => new(_seite);
 
     public BoardwechselImBrowser Boardwechsel => new(_seite);
 

@@ -40,6 +40,36 @@ internal sealed class BoardDuplizieren(AnmeldenUndAbmelden anmeldung, string coo
         }
     }
 
+    public async Task<Anmeldeseite> GegebenMiraOeffnetDieVorlageImBrowserAsync()
+    {
+        var seite = await anmeldung.WennEinMenschDieOberflaecheOeffnetAsync("/#/board/" + Vorlage);
+        try
+        {
+            await seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
+            await seite.Boardsicht.IstMitFertigerKopfzeileGeladenAsync();
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
+    public async Task<IReadOnlyList<string>> BeschriebeneFehlercodesAsync()
+    {
+        var dokument = await new BeschreibungApi(anmeldung.Instanz).DokumentAsync();
+        var kopierweg = dokument.GetProperty("paths").GetProperty(BeschreibungApi.Boardkopierweg);
+        var antworten = kopierweg.GetProperty("post").GetProperty("responses");
+        var codes = new List<string>();
+        foreach (var antwort in antworten.EnumerateObject().Where(antwort => antwort.Name.StartsWith('4')))
+        {
+            codes.AddRange(antwort.Value.GetProperty("description").GetString()!.Split(" | "));
+        }
+
+        return codes;
+    }
+
     public async Task WennMiraDieVorlageDupliziertAsync() =>
         _antwort = await _api.SendeKopieAsync(Vorlage, Kopierwunsch, cookie);
 
