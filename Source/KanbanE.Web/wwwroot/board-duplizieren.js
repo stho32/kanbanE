@@ -1,0 +1,186 @@
+(function () {
+  "use strict";
+
+  const kanbanE = window.kanbanE;
+  const bausteine = kanbanE.maskenbausteine;
+  const element = id => document.getElementById("board-kopie-" + id);
+  const dialogDomElement = element("dialog");
+  const formularDomElement = element("formular");
+  const titelDomElement = element("titel");
+  const meldungDomElement = element("fehler");
+  let entwurf = null;
+  let sendung = null;
+
+  function oeffne(slug, titel, ausloeserId) {
+    if (sendung || dialogDomElement.open) return;
+
+    if (entwurf?.slug !== slug || !entwurf.meldung) {
+      entwurf = { slug, wert: kopiertitel(titel), meldung: null };
+    }
+    entwurf.hash = window.location.hash;
+    entwurf.ausloeserId = ausloeserId;
+    element("geschlossen-fehler").textContent = "";
+    element("vorlage").textContent = titel;
+    titelDomElement.value = entwurf.wert;
+    zeichneMeldung(entwurf.meldung);
+    bausteine.oeffneDialog(dialogDomElement, titelDomElement);
+    titelDomElement.select();
+  }
+
+  function kopiertitel(titel) {
+    const zusatz = " (Kopie)";
+    const TITELGRENZE = 100;
+    return Array.from(titel).slice(0, TITELGRENZE - zusatz.length).join("") + zusatz;
+  }
+
+  function schliesse() {
+    const ausloeserDomElement = document.getElementById(entwurf.ausloeserId);
+    const fallbackDomElement = document.getElementById("board-umschalter");
+    dialogDomElement.close();
+    if (ausloeserDomElement.getClientRects().length > 0) {
+      ausloeserDomElement.focus();
+    } else {
+      fallbackDomElement.focus();
+    }
+    if (!sendung) entwurf = null;
+  }
+
+  function verwirf() {
+    if (dialogDomElement.open) dialogDomElement.close();
+    entwurf = null;
+    element("geschlossen-fehler").textContent = "";
+  }
+
+  function beendeSitzung() {
+    verwirf();
+    sendung = null;
+    zeichneSendung(false);
+  }
+
+  async function sende(ereignis) {
+    ereignis.preventDefault();
+    if (!dialogDomElement.open || sendung || entwurf.meldung?.sperrt) return;
+
+    const dieserEntwurf = entwurf;
+    sendung = dieserEntwurf;
+    dieserEntwurf.wert = titelDomElement.value;
+    zeichneSendung(true);
+    const antwort = await fordereKopieAn(dieserEntwurf);
+    if (sendung !== dieserEntwurf) return;
+
+    sendung = null;
+    zeichneSendung(false);
+    if (entwurf !== dieserEntwurf || dieserEntwurf.hash !== window.location.hash) return;
+
+    zeigeAusgang(antwort);
+  }
+
+  function fordereKopieAn({ slug, wert }) {
+    const FRIST_IN_MILLISEKUNDEN = 15000;
+    const pfad = "/api/boards/" + encodeURIComponent(slug) + "/kopien";
+    return kanbanE.seite.frage(pfad, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ titel: wert })
+    }, FRIST_IN_MILLISEKUNDEN);
+  }
+
+  function zeichneSendung(laeuft) {
+    bausteine.sperreBeimSenden(formularDomElement, laeuft, true);
+    beschrifteSchliessknopf(laeuft || entwurf?.meldung?.sperrt === true);
+    if (laeuft) {
+      element("status").textContent = "Board wird dupliziert … Die Anfrage läuft nach dem Schließen weiter.";
+    } else {
+      element("status").textContent = "";
+    }
+  }
+
+  function beschrifteSchliessknopf(nurSchliessen) {
+    element("abbrechen").textContent = "Abbrechen";
+    if (nurSchliessen) element("abbrechen").textContent = "Schließen";
+  }
+
+  function zeigeAusgang({ status, inhalt }) {
+    if (status === 201 && kanbanE.boardAnlegen.istGueltigesBoard(inhalt)) {
+      verwirf();
+      kanbanE.boardAnlegen.oeffneKopie(inhalt);
+      return;
+    }
+    if (status === 401) {
+      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
+      return;
+    }
+
+    const meldung = beurteileFehler(status, inhalt);
+    entwurf.meldung = meldung;
+    if (!dialogDomElement.open) {
+      const hinweisDomElement = element("geschlossen-fehler");
+      zeichneFehlertext(hinweisDomElement, meldung);
+      return;
+    }
+
+    zeichneMeldung(meldung);
+    fokussiereFehler(meldung);
+  }
+
+  function beurteileFehler() {
+    return { text: "Das Duplizieren konnte nicht bestätigt werden. Die Kopie kann trotzdem angelegt worden sein." };
+  }
+
+  function zeichneMeldung(meldung) {
+    zeichneFehlertext(meldungDomElement, meldung);
+    beschrifteSchliessknopf(meldung?.sperrt === true);
+    const istFeldfehler = meldung?.amFeld === true;
+    let hinweise = "board-kopie-titelhilfe";
+    if (istFeldfehler) {
+      titelDomElement.setAttribute("aria-invalid", "true");
+      hinweise += " board-kopie-fehler";
+    } else {
+      titelDomElement.removeAttribute("aria-invalid");
+    }
+    titelDomElement.setAttribute("aria-describedby", hinweise);
+    titelDomElement.readOnly = meldung?.sperrt === true;
+    element("erneut").hidden = meldung?.erneut !== true;
+    element("senden").hidden = meldung?.erneut === true || meldung?.sperrt === true;
+  }
+
+  function zeichneFehlertext(zielDomElement, meldung) {
+    zielDomElement.textContent = meldung?.text || "";
+    zielDomElement.classList.toggle("unbestaetigt", meldung?.erneut === true);
+    if (!meldung?.adresse) return;
+
+    const adresseDomElement = document.createElement("code");
+    adresseDomElement.textContent = meldung.adresse;
+    zielDomElement.append(adresseDomElement, ". Wähle einen anderen Titel.");
+  }
+
+  function fokussiereFehler(meldung) {
+    let fokusDomElement = meldungDomElement;
+    if (meldung.amFeld) fokusDomElement = titelDomElement;
+    if (meldung.erneut) fokusDomElement = element("erneut");
+    fokusDomElement.focus({ preventScroll: true });
+    fokusDomElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function beimTippen() {
+    if (!entwurf.meldung?.amFeld) return;
+    entwurf.meldung = null;
+    zeichneMeldung(null);
+  }
+
+  dialogDomElement.addEventListener("keydown", ereignis => {
+    if (ereignis.repeat && ["Enter", "Escape"].includes(ereignis.key)) ereignis.preventDefault();
+  }, true);
+  dialogDomElement.addEventListener("cancel", ereignis => {
+    ereignis.preventDefault();
+    schliesse();
+  });
+  element("abbrechen").addEventListener("click", schliesse);
+  formularDomElement.addEventListener("submit", sende);
+  titelDomElement.addEventListener("input", beimTippen);
+  bausteine.halteFokusImDialog(dialogDomElement);
+  window.addEventListener("hashchange", () => {
+    if (entwurf && entwurf.hash !== window.location.hash) verwirf();
+  });
+  kanbanE.boardDuplizieren = { oeffne, beendeSitzung };
+}());

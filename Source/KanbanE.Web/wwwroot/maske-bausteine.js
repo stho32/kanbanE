@@ -201,7 +201,7 @@
 
   function richteSendesperreEin(formularDomElement, tabVerlaesstErlaubt, ohneTabstationen) {
     const wachen = new AbortController();
-    const auswahl = "button,input:is([type=radio],[type=checkbox],[type=color]),select";
+    const auswahl = "button:not([data-senden-frei]),input:is([type=radio],[type=checkbox],[type=color]),select";
     const textfelder = "textarea,input:not([type]),input:is([type=text],[type=password],[type=search],[type=email],[type=url],[type=tel],[type=number])";
     const freigaben = Array.from(formularDomElement.querySelectorAll(auswahl), kennzeichneAlsNichtVerfuegbar);
     formularDomElement.querySelectorAll(textfelder).forEach(feldDomElement => {
@@ -248,7 +248,8 @@
     // Escape bleibt frei: jede Maske entscheidet selbst, ob es während des Sendens schließt (die Dialoge verhindern es, das Popover schließt).
     const istEscape = ereignis.type === "keydown" && ereignis.key === "Escape";
     const istErlaubtesTab = ereignis.type === "keydown" && ereignis.key === "Tab" && tabVerlaesstErlaubt;
-    if (istEscape || istErlaubtesTab) {
+    const istFreieAktion = ereignis.target.closest("button[type=button][data-senden-frei]");
+    if (istEscape || istErlaubtesTab || istFreieAktion) {
       return;
     }
     ereignis.preventDefault();

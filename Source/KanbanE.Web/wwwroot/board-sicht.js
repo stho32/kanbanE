@@ -20,6 +20,7 @@
   let istAngemeldet = false;
   let gefolgteAdresse = null;
   let fokusGehoertDerSicht = false;
+  let fokuszielBeiKopie = null;
   let ladeansageSteht = false;
   let laufendeKennung = 0;
   let juengsteMerknummer = 0;
@@ -79,14 +80,18 @@
     }
   }
 
-  function oeffneAusUmschalter(ziel) {
+  function oeffneAusUmschalter(ziel, fokussiereKopie = false) {
     fokusGehoertDerSicht = true;
+    if (fokussiereKopie) fokuszielBeiKopie = ziel;
     window.location.hash = ziel;
+    if (!istAngemeldet && fokussiereKopie) return;
     return folgeDerAdresse(false);
   }
 
   async function folgeDerAdresse(fokusAufBoard) {
     const ziel = bestimmeZiel(window.location.hash);
+    const fokussiereKopie = fokuszielBeiKopie === window.location.hash;
+    fokuszielBeiKopie = null;
     const wechseltNurDasFenster = ziel.art === "board" && ziel.slug === slugDesGezeigtenBoards;
     if (wechseltNurDasFenster) {
       gefolgteAdresse = window.location.hash;
@@ -125,7 +130,7 @@
     }
 
     if (ziel.art === "board") {
-      await ladeBoard(ziel.slug, kennung, fokusAufBoard);
+      await ladeBoard(ziel.slug, kennung, fokusAufBoard || fokussiereKopie);
       return;
     }
 
@@ -286,6 +291,7 @@
     }
 
     zeigeLaden();
+    if (fokusAufBoard) document.getElementById("board-laedt").focus({ preventScroll: true });
     const adresse = "/api/boards/" + encodeURIComponent(slug) + "?kartenProSpalte=50";
     const antwort = await seite.frage(adresse, undefined, FRIST_IN_MILLISEKUNDEN);
     if (kennung !== laufendeKennung) {

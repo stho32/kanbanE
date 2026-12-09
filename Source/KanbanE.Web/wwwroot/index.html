@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/einrichtung.css">
 <link rel="stylesheet" href="/anmeldung.css">
 <link rel="stylesheet" href="/board-anlegen.css">
+<link rel="stylesheet" href="/board-duplizieren.css">
 <link rel="stylesheet" href="/board-wechsel.css">
 <link rel="stylesheet" href="/board-sicht.css">
 <link rel="stylesheet" href="/aufgabe-neu.css">
@@ -121,6 +122,35 @@
 <div class="meldung streifen" id="anzeige-streifen" role="alert" hidden>
 <span><b>Nicht gespeichert</b> Das bisherige Thema ist wieder aktiv.</span>
 </div>
+<dialog class="dlg board-kopie-dialog" id="board-kopie-dialog" aria-labelledby="board-kopie-ueberschrift">
+<div class="dlg-kopf">
+<h2 id="board-kopie-ueberschrift">Board duplizieren</h2>
+<p>Vorlage: <b id="board-kopie-vorlage"></b></p>
+<p id="board-kopie-status" class="board-kopie-ansage" role="status"></p>
+</div>
+<form id="board-kopie-formular" novalidate aria-busy="false">
+<div class="dlg-inhalt">
+<div class="feld">
+<label for="board-kopie-titel">Titel</label>
+<input class="inp" id="board-kopie-titel" type="text" autofocus autocomplete="off" spellcheck="false"
+  aria-describedby="board-kopie-titelhilfe">
+<p class="hilfe" id="board-kopie-titelhilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
+<p id="board-kopie-fehler" class="meldung board-kopie-ansage" role="alert" tabindex="-1"></p>
+</div>
+<div class="board-kopie-umfang">
+<div><b>Wird übernommen</b><ul><li>Aktive Spalten</li><li>Info-Text</li><li>Vorgabe „Transkripte erfassen“</li></ul></div>
+<div><b>Wird nicht übernommen</b><ul><li>Aufgaben</li><li>Rechte anderer</li><li>Verlauf</li><li>Zuordnung zum Nummernkreis der Vorlage</li></ul></div>
+</div>
+<p>Die Kopie bekommt einen eigenen Nummernkreis ab 1.</p>
+</div>
+<div class="dlg-fuss">
+<button class="btn" id="board-kopie-abbrechen" type="button" data-senden-frei>Abbrechen</button>
+<button class="btn btn-haupt" id="board-kopie-senden" type="submit">Duplizieren</button>
+<button class="btn btn-haupt" id="board-kopie-erneut" type="submit" hidden>Erneut versuchen</button>
+</div>
+</form>
+</dialog>
+<p id="board-kopie-geschlossen-fehler" class="meldung board-kopie-ansage" role="alert"></p>
 <div class="nur-screen" id="board-ansage" role="status" aria-label="Board-Ansagen"></div>
 <div class="meldung streifen" id="abmeldefehler" role="alert" hidden>
 <span><b>Abmelden hat nicht geklappt.</b> Deine Sitzung ist möglicherweise noch aktiv.</span>
@@ -211,7 +241,7 @@
 <span><b id="board-spalte-fehler-anlage"></b> <span id="board-spalte-fehler-text"></span></span>
 <div class="zeile"><button class="btn" id="board-spalte-neu" type="button">Neu laden</button></div>
 </div>
-<p class="laedt" id="board-laedt" hidden>Board wird geladen …</p>
+<p class="laedt" id="board-laedt" tabindex="-1" hidden>Board wird geladen …</p>
 <div class="meldung" id="board-bewegungsfehler" role="alert" hidden></div>
 <div class="bahnen" id="bahnen" hidden></div>
 <div class="hinweisseite" id="hinweisseite" hidden>
@@ -1278,6 +1308,7 @@
 <script src="/tasten.js"></script>
 <script src="/board-wechsel.js"></script>
 <script src="/board-anlegen.js"></script>
+<script src="/board-duplizieren.js"></script>
 <script src="/karte-ziehen.js"></script>
 <script src="/markdown.js"></script>
 <script src="/markdown-senke.js"></script>

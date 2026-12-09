@@ -28,6 +28,7 @@
   }
 
   function verberge() {
+    kanbanE.boardDuplizieren.beendeSitzung();
     laufendeKennung += 1;
     zeigeLaufendeAnfrage(false);
     if (popoverDomElement.hidden) {
@@ -195,6 +196,12 @@
     ansageDomElement.textContent = "Board „" + board.titel + "“ angelegt.";
   }
 
+  function oeffneKopie(board) {
+    nenneBoard(board.slug, board.titel);
+    schliessePopover(false);
+    kanbanE.boardsicht.oeffneAusUmschalter("#/board/" + board.slug, true);
+  }
+
   function nenneBoard(slug, titel) {
     genannterSlug = slug;
     setzeAktuellenTitel(titel);
@@ -347,6 +354,8 @@
     nenneBoard: nenneBoard,
     nenneKeinBoard: nenneKeinBoard,
     titelFehler: titelFehler,
+    istGueltigesBoard,
+    oeffneKopie,
     genannterSlug: function () {
       return genannterSlug;
     }
