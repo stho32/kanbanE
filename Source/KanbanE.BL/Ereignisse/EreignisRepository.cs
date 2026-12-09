@@ -342,6 +342,30 @@ internal sealed class EreignisRepository
         return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
     }
 
+    internal const string BoardArchiviert = "board.archiviert";
+    internal const string BoardZurueckgeholt = "board.zurueckgeholt";
+
+    internal Task<GeschriebenesEreignis> BoardArchiviertAnhaengenAsync(SqlTransaktion tx, int boardId,
+        Benutzer.AngemeldeterBenutzer benutzer, DateTimeOffset jetzt, CancellationToken ct) =>
+        FuegeBoardarchivereignisAnAsync(tx, boardId, benutzer, jetzt, BoardArchiviert, ct);
+
+    internal Task<GeschriebenesEreignis> BoardZurueckgeholtAnhaengenAsync(SqlTransaktion tx, int boardId,
+        Benutzer.AngemeldeterBenutzer benutzer, DateTimeOffset jetzt, CancellationToken ct) =>
+        FuegeBoardarchivereignisAnAsync(tx, boardId, benutzer, jetzt, BoardZurueckgeholt, ct);
+
+    private static async Task<GeschriebenesEreignis> FuegeBoardarchivereignisAnAsync(SqlTransaktion tx, int boardId,
+        Benutzer.AngemeldeterBenutzer benutzer, DateTimeOffset jetzt, string art, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id),
+            new("@PersonId", OptionaleId(benutzer.PersonId)), new("@Art", art),
+            new("@AlterWert", DBNull.Value), new("@NeuerWert", DBNull.Value)
+        ];
+        var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
+    }
+
     public async Task<GeschriebenesEreignis> BoardDupliziertAnhaengenAsync(SqlTransaktion tx, int boardId, int vorlageBoardId,
         Benutzer.AngemeldeterBenutzer benutzer, string titel, DateTimeOffset jetzt, CancellationToken ct)
     {

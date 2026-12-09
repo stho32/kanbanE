@@ -21,6 +21,7 @@ public sealed class StrommeldungTests
         ("info.geaendert", ["id", "art", "board", "zeit"]),
         ("board.angelegt", ["id", "art", "board", "zeit"]),
         ("board.umbenannt", ["id", "art", "board", "zeit"]),
+        ("board.archiviert", ["id", "art", "board", "zeit"]),
         ("board.dupliziert", ["id", "art", "board", "zeit"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
