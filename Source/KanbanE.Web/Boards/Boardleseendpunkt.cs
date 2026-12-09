@@ -68,7 +68,7 @@ internal static class Boardleseendpunkt
             boards.Add(new Boardauswahlantwort.Eintrag(eintrag.Slug, eintrag.Titel));
         }
 
-        return Results.Ok(new Boardauswahlantwort(boards.AsReadOnly(), gefunden.Auswahl.HatWeitere));
+        return Results.Ok(new Boardauswahlantwort(boards.AsReadOnly(), gefunden.Auswahl.HatWeitere, gefunden.Archivierte));
     }
 
     private static async Task<IResult> LiesBoardAsync(HttpContext kontext, string slug, BoardAnsehen ansehen,
