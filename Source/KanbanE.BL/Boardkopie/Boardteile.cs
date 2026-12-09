@@ -4,7 +4,8 @@ internal static class Boardteile
 {
     public static IEnumerable<Boardteil> Alle()
     {
-        yield return new NichtKopiert("dbo.Board", "Titel, Adresse, Nummernkreis und Audit gehören der Kopie.");
+        yield return new NichtKopiert("dbo.Board",
+            "Titel, Adresse, Nummernkreis und Audit gehören der Kopie. ArchiviertAm und ArchiviertVonBenutzerId fehlen: Die Kopie ist aktiv.");
         yield return new KopierterBoardteil("dbo.Spalte", "SpaltenKopierenAsync",
             ["Name", "Position"], ["Id", "BoardId", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId", "EntferntAm"]);
         yield return new KopierterBoardteil("dbo.BoardInfo", "KopierenAsync",
