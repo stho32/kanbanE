@@ -40,6 +40,7 @@ public sealed class BoardzustandFilterSqlTests
             Assert.That(befunde.Select(lesung => $"{lesung.Datei}/{lesung.Schluessel}: {lesung.Sql}"), Is.Empty);
             Assert.That(Ausnahmen.Keys.Except(ausgenommeneSchluessel), Is.Empty, "Ausnahme ohne ungefilterte Lesung");
             Assert.That(lesungen, Has.Length.GreaterThanOrEqualTo(17), "Positivkontrolle für das vollständige Inventar");
+            Assert.That(lesungen.Count(lesung => lesung.IstGefiltert), Is.GreaterThanOrEqualTo(15), "Positivkontrolle: die Lesungen mit Boardzustand, nicht nur die Ausnahmen");
         });
     }
 
