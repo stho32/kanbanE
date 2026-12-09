@@ -1487,3 +1487,15 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-09 | #85 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 85-planer-1 |
 | 2026-12-09 | #85 | Detailplanung | gestalter | bestanden | 9 min | opencode · openrouter/openai/gpt-6.2-sol · Lauf 85-gestalter-1 · 1,87 $ · Karte gesamt 1,87 $ |
 | 2026-12-09 | #85 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 85-product-owner-1 |
+| 2026-12-09 | #84 | Kennzahlen | — | — | 12 h 27 min | Läufe 14 (abgebrochen 1, bestanden 13) · Rollenzeit 4 h 27 min · Wartezeit 5 min · Nacharbeiten 0 · Kosten 17,66 $ · Durchlauf 12 h 27 min |
+| 2026-12-09 | #85 | Detailplanung | entwickler | befund | 49 min | 14/17 Bubbles; offen B1066, B1074, B1076 (Vertragskonflikt R00100 vs R00108) · opencode · openrouter/openai/gpt-6.2-sol · Lauf 85-entwickler-1 · 20,88 $ · Karte gesamt 22,75 $ |
+| 2026-12-09 | #85 | Entwicklung | planer | bestanden | 1 min | claude · opus · Lauf 85-planer-2 |
+| 2026-12-09 | #85 | Entwicklung | entwickler | bestanden | 46 min | claude · sonnet · Lauf 85-entwickler-2 |
+| 2026-12-09 | #85 | Auto-Reviews | code-reviewer | bestanden | 7 min | claude · sonnet · Lauf 85-code-reviewer-1 |
+| 2026-12-09 | #85 | Auto-Reviews | ux-reviewer | bestanden | 12 min | opencode · openrouter/openai/gpt-6.2-sol · Lauf 85-ux-reviewer-1 · 2,40 $ · Karte gesamt 25,15 $ |
+| 2026-12-09 | #265 | Architektur | architekt | bestanden | 2 min | claude · sonnet · Lauf 265-architekt-1 |
+| 2026-12-09 | #85 | Entwicklertest | entwicklertester | bestanden | 7 min | opencode · openrouter/openai/gpt-6.2-sol · Lauf 85-entwicklertester-1 · 1,13 $ · Karte gesamt 26,28 $ |
+| 2026-12-09 | #265 | Detailplanung | planer | bestanden | 5 min | claude · opus · Lauf 265-planer-1 |
+| 2026-12-09 | #265 | Detailplanung | gestalter | bestanden | 7 min | opencode · openrouter/openai/gpt-6.2-sol · Lauf 265-gestalter-1 · 1,20 $ · Karte gesamt 1,20 $ |
+| 2026-12-09 | #265 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 265-product-owner-1 |
+| 2026-12-09 | #265 | Detailplanung | planer | bestanden | 1 min | claude · opus · Lauf 265-planer-2 |
