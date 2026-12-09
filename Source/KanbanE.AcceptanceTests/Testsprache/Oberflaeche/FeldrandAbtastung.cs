@@ -16,7 +16,7 @@ internal static class FeldrandAbtastung
 
     public static IReadOnlyDictionary<string, string[]> Quelldateien() => new Dictionary<string, string[]>
     {
-        ["index.html"] = ["Anmeldung", "Einrichtung: Superadmin", "Einrichtung: Ablageordner", "Passwortpflicht", "Neue Aufgabe", "Personen", "Boardtitel", GitRemoteAnlegen, GitRemoteAendern],
+        ["index.html"] = ["Anmeldung", "Einrichtung: Superadmin", "Einrichtung: Ablageordner", "Passwortpflicht", "Neue Aufgabe", "Personen", "Boardtitel", "Board duplizieren", GitRemoteAnlegen, GitRemoteAendern],
         ["anwendung-remotes.js"] = [RemoteZuordnungen],
         ["aufgabe-felder.js"] = ["Aufgabenfenster: Titel auf schwarzer Klasse", "Aufgabenfenster: Titel auf weißer Klasse", "Aufgabenfenster: Felder"],
         ["aufgabe-beschreibung.js"] = ["Aufgabenfenster: Beschreibung"],
@@ -52,6 +52,7 @@ internal static class FeldrandAbtastung
         yield return new(RemoteZuordnungen, Anwendungen, "#anwendung-remotes-dialog [data-feld=pfad]",
             "#anwendung-zeilen > li[data-kuerzel=kd] button[aria-label^='Remotes · ']", "#anwendung-remotes-hinzu");
         yield return new("Board anlegen", Board, "#board-titel", "#board-umschalter", "#board-neu");
+        yield return new("Board duplizieren", Board, "#board-kopie-titel", "#board-umschalter", "#board-duplizieren");
         yield return new("Info-Bereich", Board, "#info-feld", "#info-knopf", "#info-bearbeiten");
     }
 

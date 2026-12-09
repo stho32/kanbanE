@@ -79,7 +79,7 @@ internal sealed class BoardwechselImBrowser(IPage seite)
     public Task<double> HoeheDerTrefferlisteAsync() => seite.EvaluateAsync<double>("document.querySelector('#board-optionen').getBoundingClientRect().height");
 
     /// <summary>Namen der Bedienstellen des Umschalters, die ohne Seitenscrollen nicht ganz im Bild liegen oder nicht anklickbar sind.</summary>
-    public async Task<string[]> NichtBedienbareStellenAsync(bool mitWeiterenTreffern)
+    public async Task<string[]> NichtBedienbareStellenAsync(bool mitWeiterenTreffern, bool mitDuplizieren)
     {
         var namen = new List<string> { "Suchfeld", "Status", "Board anlegen" };
         if (mitWeiterenTreffern)
@@ -87,10 +87,15 @@ internal sealed class BoardwechselImBrowser(IPage seite)
             namen.Add("Weitere Treffer");
         }
 
+        if (mitDuplizieren)
+        {
+            namen.Add("Duplizieren …");
+        }
+
         var stellen = new Dictionary<string, string>
         {
             ["Suchfeld"] = "#board-suche", ["Status"] = "#board-suchstatus",
-            ["Weitere Treffer"] = "#board-weitere", ["Board anlegen"] = "#board-neu"
+            ["Weitere Treffer"] = "#board-weitere", ["Board anlegen"] = "#board-neu", ["Duplizieren …"] = "#board-duplizieren"
         };
         var ergebnis = await seite.EvaluateAsync<string[]>("""
             auswahl => auswahl.filter(([name, selektor]) => {
@@ -163,6 +168,9 @@ internal sealed class BoardwechselImBrowser(IPage seite)
                     await TasteAsync("Tab");
                 }
                 await TasteAsync("Tab");
+                await Assertions.Expect(Popover.GetByRole(AriaRole.Button, new() { Name = "Board anlegen", Exact = true })).ToBeFocusedAsync();
+                await TasteAsync("Tab");
+                await Assertions.Expect(Popover.GetByRole(AriaRole.Button, new() { Name = "Duplizieren …", Exact = true })).ToBeFocusedAsync();
                 await TasteAsync("Tab");
                 await Assertions.Expect(NaechstesKopfelement()).ToBeFocusedAsync();
                 break;

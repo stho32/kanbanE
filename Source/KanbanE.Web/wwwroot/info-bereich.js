@@ -45,6 +45,7 @@
     kontext.schliesseStrom = kanbanE.strom.oeffne(slug, beiOeffnung, lies, {
       beiZugriffsende,
       beiTitel: boardMeldungen.beiTitel,
+      beiRechten: boardMeldungen.beiTitel,
       beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, boardMeldungen.beiAufgabe),
       beiZug: zug => verteileZug(kontext, zug, boardMeldungen.beiZug),
       beiAnlage: anlage => verteileAnlage(kontext, anlage, boardMeldungen.beiAnlage),

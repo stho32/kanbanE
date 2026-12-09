@@ -11,6 +11,8 @@
   const popoverDomElement = document.getElementById("board-popover");
   const ueberschriftDomElement = document.getElementById("board-popover-titel");
   const neuDomElement = document.getElementById("board-neu");
+  const kopierknopfDomElement = document.getElementById("board-duplizieren");
+  const kopierdialogDomElement = document.getElementById("board-kopie-dialog");
   const formularDomElement = document.getElementById("board-anlegen");
   const titelDomElement = document.getElementById("board-titel");
   const meldungDomElement = document.getElementById("board-fehler");
@@ -20,6 +22,7 @@
   let anfrageLaeuft = false;
   let laufendeKennung = 0;
   let genannterSlug = null;
+  let darfDuplizieren = false;
   let oeffnenderKlick = null;
   const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard);
 
@@ -92,6 +95,7 @@
     titelDomElement.value = "";
     leereFehler();
     neuDomElement.hidden = false;
+    zeigeKopierknopf();
   }
 
   function zeigeAnlegeformular() {
@@ -100,6 +104,7 @@
     titelDomElement.focus();
     wechsel.schliesse();
     neuDomElement.hidden = true;
+    zeigeKopierknopf();
     ansageDomElement.textContent = "";
   }
 
@@ -197,18 +202,33 @@
   }
 
   function oeffneKopie(board) {
-    nenneBoard(board.slug, board.titel);
+    nenneBoard(board.slug, board.titel, board.recht);
     schliessePopover(false);
     kanbanE.boardsicht.oeffneAusUmschalter("#/board/" + board.slug, true);
   }
 
-  function nenneBoard(slug, titel) {
+  function oeffneKopierdialog() {
+    if (kopierknopfDomElement.hidden) return;
+    kanbanE.boardDuplizieren.oeffne(genannterSlug, aktuellDomElement.textContent, kopierknopfDomElement.id);
+  }
+
+  function zeigeKopierknopf() {
+    const warFokussiert = document.activeElement === kopierknopfDomElement;
+    kopierknopfDomElement.hidden = !darfDuplizieren || !formularDomElement.hidden;
+    if (warFokussiert && kopierknopfDomElement.hidden) umschalterDomElement.focus();
+  }
+
+  function nenneBoard(slug, titel, recht) {
     genannterSlug = slug;
+    darfDuplizieren = recht === "administrator";
+    zeigeKopierknopf();
     setzeAktuellenTitel(titel);
   }
 
   function nenneKeinBoard() {
     genannterSlug = null;
+    darfDuplizieren = false;
+    zeigeKopierknopf();
     setzeAktuellenTitel("Kein Board");
   }
 
@@ -320,6 +340,7 @@
   }
 
   function beimFokusVerlassen(ereignis) {
+    if (kopierdialogDomElement.open) return;
     const neuesZiel = ereignis.relatedTarget;
     if (neuesZiel && !popoverDomElement.contains(neuesZiel) && !popoverDomElement.hidden) {
       schliessePopover(false);
@@ -327,6 +348,7 @@
   }
 
   function beimKlickAusserhalb(ereignis) {
+    if (ereignis.composedPath().includes(kopierdialogDomElement)) return;
     if (ereignis === oeffnenderKlick) {
       oeffnenderKlick = null;
       return;
@@ -340,6 +362,7 @@
   umschalterDomElement.addEventListener("pointerdown", beimDrueckenDesUmschalters);
   umschalterDomElement.addEventListener("click", beimUmschalten);
   neuDomElement.addEventListener("click", zeigeAnlegeformular);
+  kopierknopfDomElement.addEventListener("click", oeffneKopierdialog);
   formularDomElement.addEventListener("submit", beimAbsenden);
   abbrechenDomElement.addEventListener("click", () => schliessePopover(true));
   titelDomElement.addEventListener("input", leereFehler);

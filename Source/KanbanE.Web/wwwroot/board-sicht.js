@@ -355,7 +355,7 @@
   }
 
   function zeigeBoard(board, fokusAufBoard) {
-    kanbanE.boardAnlegen.nenneBoard(board.slug, board.titel);
+    kanbanE.boardAnlegen.nenneBoard(board.slug, board.titel, board.recht);
     titelDomElement.textContent = board.titel;
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
@@ -387,11 +387,16 @@
     }
 
     if (!kanbanE.boardTitel.istBoardstand(antwort, sicht.slug)) return;
-    const titel = antwort.inhalt.titel;
+    const { titel, recht } = antwort.inhalt;
+    if (sicht.recht !== recht) {
+      sicht.recht = recht;
+      zeigeRechteeintrag(sicht);
+      kanbanE.boardAnlegen.nenneBoard(sicht.slug, titel, recht);
+    }
     if (sicht.titel === titel) return;
 
     sicht.titel = titel;
-    kanbanE.boardAnlegen.nenneBoard(sicht.slug, titel);
+    kanbanE.boardAnlegen.nenneBoard(sicht.slug, titel, recht);
     titelDomElement.textContent = titel;
     seite.setzeTitel(titel);
     ansageDomElement.textContent = "Das Board heißt jetzt „" + titel + "“.";
