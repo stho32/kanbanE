@@ -95,11 +95,17 @@ internal sealed class Boardarchiv(AufgabeAnlegen welt, BoardarchivApi archiv, Gu
             await vergabe.LegeBoardAnAsync("mi", "Bau");
             var bautMit = await vergabe.WennGibtAsync("mi", "tk", "bearbeiten", "bau");
             Assert.That(bautMit.Status, Is.EqualTo(200), bautMit.Inhalt);
+            var karten = await api.LegeKartenFuerDieSichtprobeAnAsync(entwicklung, "bau", vergabe.Verbindung);
             await api.PruefeStroemeEndenNurAufDemArchiviertenBoardAsync(entwicklung, "Entwicklung", vergabe.Cookie("tk"),
                 vergabe.Cookie("sa"), key, "bau");
             var rollen = sichtbareMitglieder.Append(vergabe.Cookie("ab")).Append(mira).ToArray();
             var sichtprobe = new BoardarchivSichtprobe(vergabe.Instanz);
             await sichtprobe.PruefeVerborgenUeberAlleBoardwegeAsync(entwicklung, rollen, vergabe.Cookie("sa"), key);
+            var nutzer = new[] { new BoardarchivSichtprobe.Archivnutzer("mi", mira, null, true),
+                new("sa", vergabe.Cookie("sa"), null, true), new("tk", vergabe.Cookie("tk"), null, true),
+                new("jb", vergabe.Cookie("jb"), null, false), new("ab", vergabe.Cookie("ab"), null, false), new("key von mi", null, key, true) };
+            await sichtprobe.PruefeVerborgenUeberDieWegeAusserhalbDesBoardpfadsAsync(entwicklung, karten, nutzer);
+            await sichtprobe.PruefeVerborgenUeberDieArchivierungswegeAsync(entwicklung, nutzer.Where(wer => wer.Name is "tk" or "jb" or "ab").ToArray());
         }
     }
 

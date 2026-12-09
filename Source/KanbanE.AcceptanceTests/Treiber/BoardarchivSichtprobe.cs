@@ -2,7 +2,7 @@ using KanbanE.AcceptanceTests.Testsprache;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
-internal sealed class BoardarchivSichtprobe(Testinstanz instanz)
+internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
 {
     public async Task PruefeVerborgenUeberAlleBoardwegeAsync(string slug, string[] cookies, string superadmin, string key)
     {
@@ -49,15 +49,28 @@ internal sealed class BoardarchivSichtprobe(Testinstanz instanz)
         }
     }
 
-    private async Task PruefeVerborgenAsync(Archivroute weg, string slug, string? cookie, string? key, int status)
+    private async Task PruefeVerborgenAsync(Archivroute weg, string slug, string? cookie, string? key, int status) =>
+        await PruefeGleichAsync($"{weg.Methode} {weg.Route}", FrageBoardwegAsync(weg, slug, cookie, key),
+            FrageBoardwegAsync(weg, "gibt-es-nicht", cookie, key), status);
+
+    // Der Vergleich je Weg ist das Kriterium (R00108): Status, Inhaltstyp und Rumpf des archivierten Boards sind byte-gleich
+    // zu denen desselben Weges für einen unbekannten Slug; der erwartete Status schließt aus, dass beide gleich falsch antworten.
+    private static async Task PruefeGleichAsync(string weg, Task<Apiantwort> archiviertTask, Task<Apiantwort> unbekanntTask, int status,
+        string? code = null)
     {
-        var vorhanden = await FrageBoardwegAsync(weg, slug, cookie, key);
-        var unbekannt = await FrageBoardwegAsync(weg, "gibt-es-nicht", cookie, key);
-        Assert.That(vorhanden.Status, Is.EqualTo(status), $"{weg.Methode} {weg.Route}: {vorhanden.Inhalt}");
-        Assert.That(vorhanden.Status, Is.EqualTo(unbekannt.Status));
-        Assert.That(vorhanden.Koerperbytes.Span.SequenceEqual(unbekannt.Koerperbytes.Span), Is.True, $"{weg.Methode} {weg.Route}");
+        var vorhanden = await archiviertTask;
+        var unbekannt = await unbekanntTask;
+        Assert.That(vorhanden.Status, Is.EqualTo(status), $"{weg}: {vorhanden.Inhalt}");
+        Assert.That(vorhanden.Status, Is.EqualTo(unbekannt.Status), weg);
+        if (code is not null)
+        {
+            Assert.That(unbekannt.Inhalt, Does.Contain($"\"{code}\""), $"{weg}: Der Weg lehnt aus einem anderen Grund ab als wegen des unbekannten Boards.");
+        }
+
+        Assert.That(vorhanden.Koerperbytes.Span.SequenceEqual(unbekannt.Koerperbytes.Span), Is.True,
+            $"{weg}: {vorhanden.Inhalt} gegen {unbekannt.Inhalt}");
         Assert.That(vorhanden.Kopfzeilen.Single(kopf => kopf.StartsWith("content-type:", StringComparison.Ordinal)),
-            Is.EqualTo(unbekannt.Kopfzeilen.Single(kopf => kopf.StartsWith("content-type:", StringComparison.Ordinal))));
+            Is.EqualTo(unbekannt.Kopfzeilen.Single(kopf => kopf.StartsWith("content-type:", StringComparison.Ordinal))), weg);
     }
 
     private Task<Apiantwort> FrageBoardwegAsync(Archivroute weg, string slug, string? cookie, string? key)

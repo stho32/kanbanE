@@ -177,6 +177,22 @@ internal sealed class PlatzRepository
         return new SichtbarePlaetze(plaetze);
     }
 
+    // Der Superadmin sieht jede Aufgabe, auch ohne Platz; liegt sie aber auf einem archivierten Board, ist sie verborgen wie eine unbekannte (R00108).
+    // Nur dann gefragt, wenn er keinen aktiven Platz sieht: archivierte und aktive Plätze zugleich gibt es für ihn also nicht.
+    internal async Task<bool> LiegtAufArchiviertemBoardAsync(SqlVerbindung sql, Guid aufgabeId, CancellationToken ct)
+    {
+        var archiviert = await sql.LiesAsync(LiesArchiviertenPlatzDerAufgabe, [new("@AufgabeId", aufgabeId)], leser => leser.GetInt32(0), ct);
+        return archiviert.Count > 0;
+    }
+
+    private static readonly string LiesArchiviertenPlatzDerAufgabe = $$"""
+        SELECT TOP (1) p.BoardId
+          FROM dbo.Platz p
+          JOIN dbo.Board b ON b.Id = p.BoardId
+         WHERE p.AufgabeId = @AufgabeId
+           AND {{Boardzustand.Archiviert("b")}};
+        """;
+
     // Meldungen gehen an jedes nicht gelöschte Board der Aufgabe, unabhängig davon, wer schreibt.
     internal async Task<List<int>> LiesBoardsDerAufgabeAsync(SqlTransaktion tx, Guid aufgabeId, CancellationToken ct) =>
         await tx.LiesAsync(LiesBoardsDerAufgabe, [new("@AufgabeId", aufgabeId)], leser => leser.GetInt32(0), ct);

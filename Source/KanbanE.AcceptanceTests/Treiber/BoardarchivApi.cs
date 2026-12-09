@@ -1,5 +1,6 @@
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache;
+using KanbanE.AcceptanceTests.Testumgebung;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
@@ -97,6 +98,20 @@ internal sealed class BoardarchivApi(Testinstanz instanz, string mira)
         await PruefeAktivesBoardAsync(slug, "Entwicklung", 0);
     }
 
+    public async Task<BoardarchivSichtprobe.Archivkarten> LegeKartenFuerDieSichtprobeAnAsync(string slug, string zweitesBoard, string verbindung)
+    {
+        var aufgaben = new AufgabeApi(instanz);
+        var nurImArchiv = await LegeKarteAnAsync(aufgaben, "Nur im Archiv", slug);
+        var gemeinsame = await LegeKarteAnAsync(aufgaben, "Auch auf dem zweiten Board", slug);
+        await Zweitplatz.PlatziereAuchAsync(verbindung, gemeinsame, zweitesBoard, "Zu erledigen");
+        var teilaufgabe = Guid.NewGuid();
+        var angelegt = await new TeilaufgabeApi(instanz).LegeAnAsync(mira, gemeinsame.ToString("D"),
+            JsonSerializer.Serialize(new { id = teilaufgabe, text = "Teil" }));
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        using var json = JsonDocument.Parse(angelegt.Inhalt);
+        return new BoardarchivSichtprobe.Archivkarten(nurImArchiv, gemeinsame, teilaufgabe, LiesVersion(json.RootElement));
+    }
+
     public async Task PruefeNurDieGemeinsameAufgabeIstSichtbarAsync(Guid alleinImArchiv, Guid auchAufBau)
     {
         var api = new AufgabeApi(instanz);
@@ -181,6 +196,14 @@ internal sealed class BoardarchivApi(Testinstanz instanz, string mira)
         return instanz.SendeAsync(new Apianfrage(methode, Archivierungsweg(slug), rumpf, inhaltstyp,
             Cookie: cookie, Gestueckelt: gestueckelt, KoerperbytesLesen: true));
     }
+
+    private async Task<Guid> LegeKarteAnAsync(AufgabeApi aufgaben, string titel, string slug)
+    {
+        using var karte = LeseJson(await aufgaben.LegeAnAsync(mira, titel, slug, []), 201);
+        return karte.RootElement.GetProperty("id").GetGuid();
+    }
+
+    private static int LiesVersion(JsonElement teilaufgabe) => teilaufgabe.GetProperty("version").GetInt32();
 
     private static string Archivierungsweg(string slug) => $"/api/boards/{slug}/archivierung";
 

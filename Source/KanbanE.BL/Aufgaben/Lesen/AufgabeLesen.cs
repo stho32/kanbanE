@@ -29,7 +29,7 @@ public sealed class AufgabeLesen(string verbindung)
     {
         sql.ZaehleGelieferteZeilen();
         var boards = await _plaetze.LiesSichtbareDerAufgabeAsync(sql, benutzer, kennung.Wert, ct);
-        var siehtKeinBoardDerAufgabe = boards.Platzanzahl == 0 && !benutzer.IstSuperadmin;
+        var siehtKeinBoardDerAufgabe = boards.Platzanzahl == 0 && (!benutzer.IstSuperadmin || await _plaetze.LiegtAufArchiviertemBoardAsync(sql, kennung.Wert, ct));
         if (siehtKeinBoardDerAufgabe)
         {
             return new Aufgabenleseergebnis.KeineSichtbareAufgabe(kennung, Lesemass(sql));
