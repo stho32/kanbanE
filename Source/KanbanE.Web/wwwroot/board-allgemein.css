@@ -44,3 +44,8 @@
 .rechte-einrichten a {
   color: var(--kd-text);
 }
+
+.allgemein-duplizierzeile {
+  margin-block-start: var(--kd-s4);
+  justify-items: start;
+}

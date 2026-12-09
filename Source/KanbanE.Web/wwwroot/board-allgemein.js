@@ -49,6 +49,7 @@
     element("entwurf").hidden = true;
     element("kopie").value = "";
     formularDomElement.hidden = true;
+    element("duplizierzeile").hidden = true;
     element("neuladen").hidden = true;
     element("boardauswahl").hidden = true;
     element("zum-board").hidden = true;
@@ -81,6 +82,7 @@
     element("nummer").textContent = kontext.slug + "#12";
     boardTitel.zeigeEinrichtenNavigation(element("navigation"), kontext.slug, "allgemein");
     formularDomElement.hidden = false;
+    element("duplizierzeile").hidden = false;
     abonniereTitel(kontext);
   }
 
@@ -237,7 +239,7 @@
 
   function uebernimmTitel(kontext, titel) {
     kontext.titel = titel;
-    kanbanE.boardAnlegen.nenneBoard(kontext.slug, titel);
+    kanbanE.boardAnlegen.nenneBoard(kontext.slug, titel, "administrator");
     seite.setzeTitel("Allgemein – " + titel);
   }
 
@@ -279,6 +281,7 @@
   function sperre(kontext, text, istSichtbar, entwurf) {
     kontext.schliesseStrom?.();
     formularDomElement.hidden = true;
+    element("duplizierzeile").hidden = true;
     feldDomElement.value = "";
     element("navigation").hidden = true;
     element("live").textContent = "";
@@ -286,7 +289,9 @@
     element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);
     element("zum-board").hidden = !istSichtbar;
     element("boardauswahl").hidden = istSichtbar;
-    if (!istSichtbar) {
+    if (istSichtbar && kontext.titel !== null) {
+      kanbanE.boardAnlegen.nenneBoard(kontext.slug, kontext.titel, "");
+    } else {
       kanbanE.boardAnlegen.nenneKeinBoard();
       seite.setzeTitel("Allgemein");
     }
@@ -318,6 +323,10 @@
     feldDomElement.removeAttribute("aria-invalid");
   }
 
+  element("duplizieren").addEventListener("click", ereignis => {
+    if (!ansicht || !gilt(ansicht) || element("duplizierzeile").hidden) return;
+    kanbanE.boardDuplizieren.oeffne(ansicht.slug, ansicht.titel, ereignis.currentTarget.id);
+  });
   formularDomElement.addEventListener("submit", speichere);
   feldDomElement.addEventListener("input", function () {
     if (ansicht) ansicht.hatTitelBearbeitet = true;
