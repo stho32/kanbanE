@@ -91,6 +91,10 @@ internal sealed class ApiKeyApi(Testinstanz instanz)
         var boards = new BoardApi(instanz);
         Assert.That((await boards.LegeAnAsync("Probe", cookie)).Status, Is.EqualTo(201));
         Assert.That((await boards.MerkeAsync("probe", cookie)).Status, Is.EqualTo(204));
+        var archiv = new BoardarchivApi(instanz, cookie);
+        await archiv.ArchiviereAsync("probe", "Probe");
+        await archiv.PruefeArchiveintragAsync("probe", "Probe", 0);
+        await archiv.HoleZurueckAsync("probe", "Probe");
         var signale = new SignalApi(instanz);
         Assert.That((await signale.AnlegenAsync(admin, "probe", "Probe", "blue")).Status, Is.EqualTo(201));
         Assert.That((await LegeAnAsync("Sitzungsprobe", cookie)).Status, Is.EqualTo(201));
@@ -125,6 +129,9 @@ internal sealed class ApiKeyApi(Testinstanz instanz)
     {
         yield return instanz.SendeAsync(new Apianfrage(HttpMethod.Put, "/api/wer/passwort", "{", Json, Autorisierung: autorisierung));
         yield return instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/boards/probe/benutzt", "{", Json, Autorisierung: autorisierung));
+        yield return RufeWegAsync("PUT", "/api/boards/probe/archivierung", autorisierung);
+        yield return RufeWegAsync("DELETE", "/api/boards/probe/archivierung", adminAutorisierung);
+        yield return RufeWegAsync("GET", BeschreibungApi.Archivliste, adminAutorisierung);
         yield return SendeAnlageAsync("{", null, autorisierung: autorisierung);
         yield return instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Keys, Autorisierung: autorisierung));
         yield return instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, "/api/sitzung", Autorisierung: autorisierung));

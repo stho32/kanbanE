@@ -1,0 +1,171 @@
+using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Boards;
+
+internal sealed class Boardarchiv(AufgabeAnlegen welt, BoardarchivApi archiv, Guid eigeneKarte, Guid gemeinsameKarte) : IAsyncDisposable
+{
+    private const string Adresse = "altsystem";
+    private const string Titel = "Altsystem";
+    private string? _bestaetigteArchivierung;
+
+    public static async Task<Boardarchiv> GegebenAltsystemMitDreiKartenAsync()
+    {
+        var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        try
+        {
+            await welt.GegebenMiHatBoardAngelegtAsync(Titel);
+            const string spalte = "Zu erledigen";
+            var eigene = await welt.GegebenKarteInSpalteAsync("Karte 1", spalte, Adresse);
+            var gemeinsame = await welt.GegebenKarteInSpalteAsync("Karte 2", spalte, Adresse);
+            await welt.GegebenKarteInSpalteAsync("Karte 3", spalte, Adresse);
+            var bau = await welt.GegebenMiHatBoardAngelegtAsync("Bau");
+            await Zweitplatz.PlatziereAuchAsync(welt.Testdatenbank, gemeinsame, bau, spalte);
+
+            var mira = await welt.MiAsync();
+            var archiv = new BoardarchivApi(welt.Instanz, mira);
+            await archiv.MerkeBenutzungAsync(Adresse);
+            return new Boardarchiv(welt, archiv, eigene, gemeinsame);
+        }
+        catch
+        {
+            await welt.DisposeAsync();
+            throw;
+        }
+    }
+
+    public async Task WennMiraArchiviertAsync() => _bestaetigteArchivierung = await archiv.ArchiviereAsync(Adresse, Titel);
+
+    public Task<Anmeldeseite> GegebenMiraImBrowserAufAltsystemAsync() => welt.GegebenMiImBrowserAufBoardAsync(Adresse);
+
+    public async Task DannIstDieWiederholungUnveraendertAsync()
+    {
+        var wiederholt = await archiv.ArchiviereAsync(Adresse, Titel);
+        Assert.That(wiederholt, Is.EqualTo(_bestaetigteArchivierung));
+    }
+
+    public Task WennMiraZurueckholtAsync() => archiv.HoleZurueckAsync(Adresse, Titel);
+
+    public Task DannFehltAltsystemInDerBoardauswahlAsync() => archiv.PruefeBoardVerborgenAsync(Adresse, Titel);
+
+    public Task DannIstNurDieGemeinsameAufgabeSichtbarAsync() => archiv.PruefeNurDieGemeinsameAufgabeIstSichtbarAsync(eigeneKarte, gemeinsameKarte);
+
+    public Task DannStehtAltsystemMitDreiKartenImArchivAsync() => archiv.PruefeArchiveintragAsync(Adresse, Titel, 3);
+
+    public Task DannIstAltsystemAktivAsync() => archiv.PruefeAktivesBoardAsync(Adresse, Titel, 3);
+
+    public Task DannFolgtDieVierteAufgabennummerAsync() => archiv.PruefeNaechsteAufgabennummerAsync(Adresse, "altsystem#4");
+
+    public static async Task PruefeZugangsgrenzeAsync(bool gestueckelt)
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await vergabe.GegebenHatAsync("tk", "bearbeiten");
+        await vergabe.GegebenHatAsync("jb", "eingeladen");
+        var mira = vergabe.Cookie("mi");
+        var api = new BoardarchivApi(vergabe.Instanz, mira);
+        var key = await vergabe.KeyVonAsync("mi");
+        const string entwicklung = Rechtevergabe.Board;
+        await api.MerkeBenutzungAsync(entwicklung);
+        var sichtbareMitglieder = new[] { vergabe.Cookie("tk"), vergabe.Cookie("jb") };
+        await api.PruefeSitzungErforderlichAsync(entwicklung, key);
+        foreach (var mitglied in sichtbareMitglieder)
+        {
+            await api.PruefeAenderungAbgewiesenAsync(HttpMethod.Put, entwicklung, mitglied, gestueckelt, 403, "recht.fehlt");
+            await api.PruefeAenderungAbgewiesenAsync(HttpMethod.Delete, entwicklung, mitglied, gestueckelt, 403, "recht.fehlt");
+        }
+
+        await api.PruefeAktivesBoardAsync(entwicklung, "Entwicklung", 0);
+        await api.PruefeAenderungTrotzRumpfAsync(HttpMethod.Put, entwicklung, mira, gestueckelt);
+        await api.PruefeBoardVerborgenAsync(entwicklung, "Entwicklung");
+        await api.PruefeArchiveintragAsync(entwicklung, "Entwicklung", 0);
+        foreach (var mitglied in sichtbareMitglieder.Append(vergabe.Cookie("ab")))
+        {
+            await api.PruefeArchivOhneEintragAsync(mitglied);
+            await api.PruefeAenderungAbgewiesenAsync(HttpMethod.Delete, entwicklung, mitglied, gestueckelt, 404, "board.nicht-gefunden");
+        }
+
+        await api.PruefeBoardVerborgenAsync(entwicklung, "Entwicklung");
+        await api.PruefeAenderungTrotzRumpfAsync(HttpMethod.Delete, entwicklung, vergabe.Cookie("sa"), gestueckelt);
+        await api.PruefeArchivOhneEintragAsync(mira);
+        if (!gestueckelt)
+        {
+            await api.PruefeSchreibwegeHabenKeinenKoerperAsync(entwicklung);
+            await vergabe.LegeBoardAnAsync("mi", "Bau");
+            var bautMit = await vergabe.WennGibtAsync("mi", "tk", "bearbeiten", "bau");
+            Assert.That(bautMit.Status, Is.EqualTo(200), bautMit.Inhalt);
+            await api.PruefeStroemeEndenNurAufDemArchiviertenBoardAsync(entwicklung, "Entwicklung", vergabe.Cookie("tk"),
+                vergabe.Cookie("sa"), key, "bau");
+            var rollen = sichtbareMitglieder.Append(vergabe.Cookie("ab")).Append(mira).ToArray();
+            var sichtprobe = new BoardarchivSichtprobe(vergabe.Instanz);
+            await sichtprobe.PruefeVerborgenUeberAlleBoardwegeAsync(entwicklung, rollen, vergabe.Cookie("sa"), key);
+        }
+    }
+
+    public static async Task PruefeArchivierungBeendetStromAsync()
+    {
+        var umgebung = new Dictionary<string, string> { ["KANBANE_HERZSCHLAG"] = "60" };
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(umgebung: umgebung);
+        var mira = await welt.MiAsync();
+        var api = new BoardarchivApi(welt.Instanz, mira);
+        await api.PruefeStromEndetBeimArchivierenAsync(AufgabeAnlegen.Board, "Entwicklung");
+    }
+
+    public static async Task PruefeOffenenBoardtabAsync()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await welt.GegebenTkMitBearbeitungsrechtAsync();
+        await using var tom = await welt.GegebenTkImBrowserAufEntwicklungAsync();
+        await tom.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var archiv = new BoardarchivApi(welt.Instanz, await welt.MiAsync());
+
+        await archiv.ArchiviereAsync(AufgabeAnlegen.Board, "Entwicklung");
+
+        await tom.PruefeBoardNichtGefundenAsync();
+        await tom.NeuLadenAsync();
+        await tom.PruefeBoardNichtGefundenAsync();
+        await tom.PruefeArchivFehltImUmschalterAsync();
+    }
+
+    public static async Task PruefeArchivierungImProtokollAsync()
+    {
+        const string titel = "Markenwort-7Q";
+        const string slug = "markenwort-7q";
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync("Information");
+        await vergabe.LegeBoardAnAsync("mi", titel);
+        var bearbeitungErteilt = await vergabe.WennGibtAsync("mi", "tk", "bearbeiten", slug);
+        Assert.That(bearbeitungErteilt.Status, Is.EqualTo(200));
+        var api = new BoardarchivApi(vergabe.Instanz, vergabe.Cookie("mi"));
+
+        await api.PruefeAenderungAbgewiesenAsync(HttpMethod.Put, slug, vergabe.Cookie("tk"), false, 403, "recht.fehlt");
+        await api.ArchiviereAsync(slug, titel);
+        await api.HoleZurueckAsync(slug, titel);
+
+        await vergabe.Instanz.BeendeGeordnetAsync();
+        var protokoll = vergabe.Instanz.Dateiprotokoll();
+        var archiviert = protokoll.Single(zeile => zeile.Ereignis == "board.archiviert");
+        var zurueckgeholt = protokoll.Single(zeile => zeile.Ereignis == "board.zurueckgeholt");
+        Assert.That(archiviert.Zahl("boardid"), Is.Positive);
+        Assert.That(zurueckgeholt.Zahl("boardid"), Is.EqualTo(archiviert.Zahl("boardid")));
+        var abweisungen = protokoll.Where(zeile => zeile.Ereignis == "board.archivieren-abgewiesen");
+        Assert.That(abweisungen.Select(zeile => zeile.Text("grund")), Is.EquivalentTo(new[] { "recht.fehlt", "recht.fehlt" }));
+        Assert.That(vergabe.Instanz.RoheDateizeilen(), Has.None.Contains(titel));
+    }
+
+    public static async Task PruefeTitelBleibtTextAsync()
+    {
+        const string titel = "<img src=x onerror=\"window.__x=1\">";
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var boardslug = await welt.GegebenMiHatBoardAngelegtAsync(titel);
+        await using var mira = await welt.GegebenMiImBrowserAufBoardAsync(boardslug);
+        await mira.OeffneAllgemeinUeberEinrichtenAsync();
+
+        await mira.ArchiviereDasBoardAsync(titel);
+        await mira.OeffneArchivUeberDenBoardumschalterAsync(titel, 1);
+
+        await mira.PruefeArchiveintragIstNurTextAsync(titel);
+    }
+
+    public ValueTask DisposeAsync() => welt.DisposeAsync();
+}

@@ -16,6 +16,8 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string Ablageweg = "/api/einrichtung/ablage";
     public const string Boardanlageweg = "/api/boards";
     public const string Boardkopierweg = "/api/boards/{slug}/kopien";
+    public const string Archivierungsweg = "/api/boards/{slug}/archivierung";
+    public const string Archivliste = "/api/archivierte-boards";
     public const string Sitzungsweg = "/api/sitzung";
     public const string Benutzerweg = "/api/benutzer";
     public const string Personenweg = "/api/personen";

@@ -66,7 +66,6 @@ internal sealed partial class Beschreibungspruefung
         {
             (PersonenApi.Listenweg, PersonenApi.Listenweg),
             (PersonenApi.Suchweg, PersonenApi.Suchweg + "?q=s"),
-            (BeschreibungApi.Boardanlageweg, $"{BeschreibungApi.Boardanlageweg}?q=vertrag"),
             ("/api/boards/{slug}", $"/api/boards/{slug}"),
             ("/api/aufgaben/{guid}", $"/api/aufgaben/{aufgabenkennung}"),
             (BeschreibungApi.Seitenweg, $"/api/boards/{slug}/spalten/{spalte}/karten"),
@@ -91,6 +90,15 @@ internal sealed partial class Beschreibungspruefung
             antworten.Add(("GET", route), await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, abruf, Cookie: _sitzung, Accept: BeschreibungApi.Json)));
         }
 
+        var archivierungsabruf = BeschreibungApi.Archivierungsweg.Replace("{slug}", slug, StringComparison.Ordinal);
+        antworten.Add(("PUT", BeschreibungApi.Archivierungsweg),
+            await instanz.SendeAsync(new Apianfrage(HttpMethod.Put, archivierungsabruf, Cookie: _sitzung)));
+        antworten.Add(("GET", BeschreibungApi.Archivliste),
+            await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, BeschreibungApi.Archivliste, Cookie: _sitzung)));
+        antworten.Add(("GET", BeschreibungApi.Boardanlageweg),
+            await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, BeschreibungApi.Boardanlageweg + "?sortierung=zuletzt", Cookie: _sitzung)));
+        antworten.Add(("DELETE", BeschreibungApi.Archivierungsweg),
+            await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, archivierungsabruf, Cookie: _sitzung)));
         return antworten;
     }
 

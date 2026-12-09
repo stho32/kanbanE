@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using KanbanE.AcceptanceTests.Treiber;
 namespace KanbanE.AcceptanceTests.Testsprache.Api;
 
 internal sealed partial class FalscheMethode
@@ -71,6 +72,10 @@ internal sealed partial class FalscheMethode
         Assert.That(sitzungswege, Has.Count.GreaterThanOrEqualTo(20), "Positivkontrolle: Sitzungswege gelesen");
         Assert.That(sitzungswege.Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}"),
             Does.Contain("POST /api/boards/{slug}/kopien"));
+        Assert.That(sitzungswege.Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}"), Is.SupersetOf(new[]
+        {
+            $"PUT {BeschreibungApi.Archivierungsweg}", $"DELETE {BeschreibungApi.Archivierungsweg}", $"GET {BeschreibungApi.Archivliste}"
+        }));
         var befunde = new List<string>();
         foreach (var weg in sitzungswege)
         {

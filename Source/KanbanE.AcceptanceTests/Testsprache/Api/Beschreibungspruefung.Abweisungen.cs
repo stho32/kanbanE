@@ -71,6 +71,10 @@ internal sealed partial class Beschreibungspruefung
         yield return new("POST", board + "/benutzt", $"{boards}/unbekannt/benutzt", null, _sitzung);
         yield return new("POST", BeschreibungApi.Boardkopierweg, $"{boards}/unbekannt/kopien", """{"titel":"Vertragskopie"}""", _sitzung);
         yield return new("POST", BeschreibungApi.Boardkopierweg, $"{boards}/unbekannt/kopien", """{"titel":5}""", _sitzung);
+        const string unbekannteArchivierung = "/api/boards/unbekannt/archivierung";
+        yield return new("PUT", BeschreibungApi.Archivierungsweg, unbekannteArchivierung, null, _sitzung);
+        yield return new("DELETE", BeschreibungApi.Archivierungsweg, unbekannteArchivierung, null, _sitzung);
+        yield return new("GET", BeschreibungApi.Archivliste, BeschreibungApi.Archivliste + "?proSeite=0", null, _sitzung);
         yield return new("GET", "/api/benutzer", "/api/benutzer?seite=0", null, _sitzung);
         yield return new("GET", "/api/benutzer", "/api/benutzer?proSeite=0", null, _sitzung);
         yield return new("GET", "/api/benutzer", "/api/benutzer?q=a&q=b", null, _sitzung);

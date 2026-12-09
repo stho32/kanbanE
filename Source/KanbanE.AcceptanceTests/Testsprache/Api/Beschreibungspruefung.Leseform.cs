@@ -123,6 +123,8 @@ internal sealed partial class Beschreibungspruefung
             new(BeschreibungApi.Boardanlageweg, BeschreibungApi.Boardanlageweg, "?q=vertrag",
                 [q, seite, proSeite, new Einzelparameter("sortierung", "lesen.sortierung-ungueltig", "zuletzt", "zuletzt")],
                 new(false, 100, "vertrag")),
+            new(BeschreibungApi.Archivliste, BeschreibungApi.Archivliste, "?seite=1&proSeite=101",
+                [new Zahlparameter("seite", "anfrage.ungueltig", 1, int.MaxValue), new GekappteSeitengroesse()]),
             new("/api/boards/{slug}", "/api/boards/vertrag", "?kartenProSpalte=0",
                 [new Zahlparameter("kartenProSpalte", "lesen.karten-pro-spalte-ungueltig", 0, 200)]),
             new(BeschreibungApi.Seitenweg, kartenseite, "?limit=1",
@@ -171,6 +173,17 @@ internal sealed partial class Beschreibungspruefung
         public override IEnumerable<(string Abfrage, string Fehler)> Abweisungen()
         {
             yield return ($"{Name}={Erster}&{Name}={Zweiter}", Fehlercode);
+        }
+    }
+
+    private sealed record GekappteSeitengroesse() : Abfrageparameter("proSeite", "anfrage.ungueltig")
+    {
+        public override IEnumerable<(string Abfrage, string Fehler)> Abweisungen()
+        {
+            foreach (var wert in new[] { "0", "-1", "x", "01", "1&proSeite=1", "9223372036854775808" })
+            {
+                yield return ($"proSeite={wert}", Fehlercode);
+            }
         }
     }
 }

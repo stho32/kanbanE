@@ -250,6 +250,9 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
     public async Task<Anmeldeseite> GegebenMiImBrowserAufEntwicklungAsync(Darstellung? darstellung = null) =>
         await ImBrowserAufEntwicklungAsync(_anmeldenameVonMi, AnmeldenUndAbmelden.PasswortVonMi, darstellung);
 
+    public Task<Anmeldeseite> GegebenMiImBrowserAufBoardAsync(string slug) =>
+        ImBrowserAufEntwicklungAsync(_anmeldenameVonMi, AnmeldenUndAbmelden.PasswortVonMi, null, slug);
+
     public Task<Anmeldeseite> GegebenJbImBrowserAufEntwicklungAsync() =>
         ImBrowserAufEntwicklungAsync(Jb, PasswortVonJb, null);
 

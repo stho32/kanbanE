@@ -36,6 +36,10 @@ Strom = "Ereignisse"
 akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 
 [waechter]
+BoardzustandFilterSqlTests = [
+    "Source/KanbanE.BL/**/*.cs",
+    "Source/KanbanE.Web/**/*.cs",
+]
 BoardteileTests = [
     "Source/KanbanE.BL/Migrationen/**",
     "Source/KanbanE.BL/Boardkopie/Boardteile.cs",
@@ -86,7 +90,8 @@ zieht = ["Benutzer"]
 leit = ["BenutzerSuchenApiTests"]
 zieht = ["Benutzer"]
 [themen.Boards]
-leit = ["BoardWechselnApiTests", "BoardUmbenennenApiTests", "BoardUmbenennenImBrowserTests", "BoardDuplizierenTests", "BoardDuplizierenImBrowserTests"]
+leit = ["BoardWechselnApiTests", "BoardUmbenennenApiTests", "BoardUmbenennenImBrowserTests", "BoardDuplizierenTests", "BoardDuplizierenImBrowserTests",
+    "BoardArchivierungApiTests", "BoardArchivierungImBrowserTests", "BoardarchivSperrenTests", "BoardarchivierungIntegrationTests"]
 zieht = ["Aufgaben"]
 [themen.Boardkopie]
 leit = ["BoardDuplizierenIntegrationTests", "BoardteileTests", "BoardkopiesperreTests", "KopiertitelTests"]
@@ -120,7 +125,7 @@ leit = ["InstanzZustandTests"]
 leit = ["LeseformregelnTests"]
 [themen.Datenzugriff]
 [themen.Migrationen]
-leit = ["AufgabeFortschrittMigrationTests"]
+leit = ["AufgabeFortschrittMigrationTests", "BoardArchivierungMigrationTests"]
 [themen.Signale]
 [themen.Klassenvorgabe]
 [themen.Vorlieben]
@@ -474,6 +479,12 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 direkt = ["BoardDuplizierenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/archiv*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardArchivierungImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Boards/Umbenennen/*.cs"
 wirkung = "thema"
