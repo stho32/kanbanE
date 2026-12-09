@@ -561,6 +561,71 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   .kopie-dialog .inp[aria-invalid="true"]{border-style:dashed}
   .kopie-markierung mark{background:Highlight;color:HighlightText}
 }
+/* I0085 · Tafelrahmen, nicht Teil der dargestellten Oberfläche. */
+.i0085-kopf{border-top:1px solid var(--kd-line);padding-top:12px;max-width:85ch}
+.i0085 :is(h2,h3,p){margin:0}
+.i0085-kopf p,.i0085-notiz{color:var(--kd-muted)}
+.i0085-index{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.i0085-index a{display:inline-flex;align-items:center;min-height:24px;text-decoration:underline}
+.i0085-zustand,.i0085-notiz{margin-top:20px}
+.i0085-zustand h3{margin-bottom:6px}
+.i0085-buehne{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.i0085-fall{margin:0;max-width:100%;min-width:0}
+.i0085-w1120{width:1120px}
+.i0085-w360{width:360px}
+.i0085 .i0085-bild{width:100%;color:var(--kd-text);overflow-wrap:anywhere}
+.i0085-bild.s360{--kd-ziel:48px}
+.i0085-notiz{max-width:85ch}
+.i0085-notiz ul{padding-left:22px}
+.i0085-notiz li+li{margin-top:4px}
+.i0085-bild :is(.i0085-fokus,:focus-visible){outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+
+.i0085 [data-theme="light"]{--kd-feld-rand:oklch(.56 .014 250)}
+.i0085 [data-theme="dark"]{--kd-feld-rand:oklch(.81 .018 255);--i0085-hinweis-rand:oklch(.62 .014 255)}
+.i0085 .archiv-inhalt{min-height:250px}
+.i0085 .archiv-inhalt h4{margin:0}
+.i0085 .archiv-seitentitel{font-size:20px}
+.i0085 .archiv-liste{margin:0;padding:0;list-style:none;max-width:960px;border:1px solid var(--kd-line);background:var(--kd-surface)}
+.i0085 .archiv-zeile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto auto;
+  gap:8px 16px;align-items:center;padding:8px 12px}
+.i0085 .archiv-zeile + .archiv-zeile{border-top:1px solid var(--kd-line)}
+.i0085 .archiv-zeile h5{font-size:14px;margin:0}
+.i0085 .archiv-meta{color:var(--kd-muted)}
+.i0085 .archiv-zeile .meldung{grid-column:1/-1;display:flex;align-items:flex-start}
+.i0085 .archiv-zeile .meldung .btn{white-space:normal}
+.i0085 .btn:not([aria-disabled="true"]){border-color:var(--kd-feld-rand)}
+.i0085 .btn[aria-disabled="true"]{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line);cursor:default}
+.i0085 .archiv-aktion{align-self:flex-start}
+.i0085 .archiv-fortschritt{color:var(--kd-muted);font-size:12px}
+.i0085 .archiv-zeilenaktion{display:grid;justify-items:start;gap:4px}
+.i0085 .archiv-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;
+  max-width:960px;padding:8px 12px;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.i0085 .textlink:hover{color:var(--kd-accent-ink)}
+.i0085-bild :is(button,a,input){min-inline-size:var(--kd-ziel)}
+.i0085 .archiv-toast{margin-top:auto;background:var(--kd-head);color:var(--kd-head-text);
+  border:1px solid var(--i0085-hinweis-rand,var(--kd-head));align-self:center;width:min(560px,100%)}
+.i0085 .archiv-toast .textknopf{color:var(--kd-head-text);text-decoration:underline;padding-inline:4px}
+.i0085 .archiv-toast .textknopf:hover{background:var(--kd-head-line)}
+.i0085 .archiv-toast .textknopf[aria-disabled="true"]{color:var(--kd-head-muted);cursor:default}
+.i0085 .archiv-toast .textknopf:is(:focus-visible,.i0085-fokus){outline-color:var(--kd-head-text)}
+.i0085 .archiv-umschalter .haupt{min-height:310px}
+.i0085 .s360 .archiv-umschalter .haupt{min-height:410px}
+.i0085 .archiv-umschalter .pop-aktion.i0085-fokus{background:var(--kd-accent-weak);color:var(--kd-accent-ink);
+  outline:2px solid var(--kd-accent-ink);outline-offset:-2px;text-decoration:underline}
+.i0085 .archiv-umschalter .pop-aktion:focus-visible{outline-offset:-2px}
+.i0085 .archiv-umschalter{--umschalter-zeile:max(var(--kd-row),var(--kd-ziel))}
+.i0085 .s360 .archiv-zeile{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.i0085 .s360 .archiv-identitaet,.i0085 .s360 .archiv-zeit{grid-column:1/-1}
+.i0085 .s360 .archiv-anzahl{align-self:center}
+@media(max-width:600px){
+  .i0085{margin-inline:-32px}
+  .i0085 :is(.i0085-kopf,.i0085-notiz,.i0085-zustand > h3,.fall-titel){padding-inline:8px}
+  .i0085 .archiv-zeile{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .i0085 .archiv-identitaet,.i0085 .archiv-zeit{grid-column:1/-1}
+  .i0085 .archiv-anzahl{align-self:center}
+  .i0085 .archiv-umschalter .haupt{min-height:410px}
+  .i0085 .i0085-bild{--kd-ziel:48px}
+}
 </style>
 </helmet>
 </head>
@@ -7127,6 +7192,1366 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <li><b>Fehler:</b> Bei 400 am Feld und 409 bleibt die Eingabe unverändert und der Fokus landet wieder im Titelfeld, ohne den ganzen Titel neu zu markieren. Feld mit <code>aria-invalid</code> und zugeordneter Fehlermeldung. Bei den übrigen Fehlern Entwurf erhalten; bei 403 wegen Boardrecht und 404 das Feld nur zum Kopieren belassen, keine erneute Schreibaktion, Fokus auf Meldung. 404 bleibt gleich für unbekannt, gelöscht und nicht sichtbar. 401 und 403 an der Sitzungs- oder Herkunftsgrenze folgen der bestehenden Browser-Behandlung. Bei 400 (Anfrage), 413 und 415 bleibt das Feld editierbar. Bei 5xx und Netzfehler „Erneut versuchen“ mit demselben Entwurf, keine automatische Wiederholung. Fehler einmal als <code>role="alert"</code> ansagen.</li>
     </ul>
   </section>
+</section>
+
+<section class="bst i0085" id="archivierte-boards">
+  <header class="i0085-kopf">
+    <h2>Archivierte Boards · #/archiv</h2>
+    <p>Eigene Seite, unabhängig vom geöffneten Board. Einstieg über den <a href="#archiv-board-umschalter">Board-Umschalter</a>. Die Zeilen zeigen nur archivierte Boards, die du zurückholen darfst.</p>
+    <nav class="i0085-index" aria-label="Zustände: Archivierte Boards · #/archiv">
+      <a href="#archivierte-boards-liste">Liste</a>
+      <a href="#archivierte-boards-leer">Leer</a>
+      <a href="#archivierte-boards-laedt">Lädt</a>
+      <a href="#archivierte-boards-ladefehler">Ladefehler</a>
+      <a href="#archivierte-boards-sendet">Wird zurückgeholt</a>
+      <a href="#archivierte-boards-fehler">Zurückholen nicht bestätigt</a>
+      <a href="#archivierte-boards-zurueckgeholt">Zurückgeholt</a>
+      <a href="#archivierte-boards-nicht-mehr-im-archiv">Nicht mehr im Archiv</a>
+    </nav>
+  </header>
+  <section class="i0085-zustand" id="archivierte-boards-liste">
+    <h3>Liste</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archivierte-boards-liste-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p> <button type="button" class="btn" aria-label="Altsystem zurückholen">Zurückholen</button>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          <button type="button" class="btn archiv-aktion">Mehr laden</button>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archivierte-boards-liste-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p> <button type="button" class="btn" aria-label="Altsystem zurückholen">Zurückholen</button>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          <button type="button" class="btn archiv-aktion">Mehr laden</button>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archivierte-boards-liste-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p> <button type="button" class="btn" aria-label="Altsystem zurückholen">Zurückholen</button>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          <button type="button" class="btn archiv-aktion">Mehr laden</button>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archivierte-boards-liste-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p> <button type="button" class="btn" aria-label="Altsystem zurückholen">Zurückholen</button>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          <button type="button" class="btn archiv-aktion">Mehr laden</button>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archivierte-boards-leer">
+    <h3>Leer</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archivierte-boards-leer-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <p>Kein archiviertes Board.</p>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archivierte-boards-leer-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <p>Kein archiviertes Board.</p>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archivierte-boards-leer-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <p>Kein archiviertes Board.</p>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archivierte-boards-leer-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <p>Kein archiviertes Board.</p>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archivierte-boards-laedt">
+    <h3>Lädt</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archivierte-boards-laedt-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <p class="laedt" role="status">Archivierte Boards werden geladen …</p>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archivierte-boards-laedt-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <p class="laedt" role="status">Archivierte Boards werden geladen …</p>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archivierte-boards-laedt-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <p class="laedt" role="status">Archivierte Boards werden geladen …</p>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archivierte-boards-laedt-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <p class="laedt" role="status">Archivierte Boards werden geladen …</p>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archivierte-boards-ladefehler">
+    <h3>Ladefehler</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archivierte-boards-ladefehler-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="meldung" role="alert">Archivierte Boards konnten nicht geladen werden.</div>
+          <button type="button" class="btn archiv-aktion i0085-fokus">Erneut versuchen</button>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archivierte-boards-ladefehler-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="meldung" role="alert">Archivierte Boards konnten nicht geladen werden.</div>
+          <button type="button" class="btn archiv-aktion i0085-fokus">Erneut versuchen</button>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archivierte-boards-ladefehler-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="meldung" role="alert">Archivierte Boards konnten nicht geladen werden.</div>
+          <button type="button" class="btn archiv-aktion i0085-fokus">Erneut versuchen</button>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archivierte-boards-ladefehler-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="meldung" role="alert">Archivierte Boards konnten nicht geladen werden.</div>
+          <button type="button" class="btn archiv-aktion i0085-fokus">Erneut versuchen</button>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archivierte-boards-sendet">
+    <h3>Wird zurückgeholt</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archivierte-boards-sendet-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p> <div class="archiv-zeilenaktion"><span aria-busy="true"><button type="button" class="btn i0085-fokus" aria-label="Altsystem zurückholen" aria-disabled="true">Zurückholen</button></span><p class="archiv-fortschritt" role="status">Wird zurückgeholt …</p></div>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archivierte-boards-sendet-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p> <div class="archiv-zeilenaktion"><span aria-busy="true"><button type="button" class="btn i0085-fokus" aria-label="Altsystem zurückholen" aria-disabled="true">Zurückholen</button></span><p class="archiv-fortschritt" role="status">Wird zurückgeholt …</p></div>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archivierte-boards-sendet-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p> <div class="archiv-zeilenaktion"><span aria-busy="true"><button type="button" class="btn i0085-fokus" aria-label="Altsystem zurückholen" aria-disabled="true">Zurückholen</button></span><p class="archiv-fortschritt" role="status">Wird zurückgeholt …</p></div>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archivierte-boards-sendet-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p> <div class="archiv-zeilenaktion"><span aria-busy="true"><button type="button" class="btn i0085-fokus" aria-label="Altsystem zurückholen" aria-disabled="true">Zurückholen</button></span><p class="archiv-fortschritt" role="status">Wird zurückgeholt …</p></div>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archivierte-boards-fehler">
+    <h3>Zurückholen nicht bestätigt</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archivierte-boards-fehler-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p>
+            <div class="meldung meldung-unbestaetigt"><p role="alert">Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.</p><button type="button" class="btn i0085-fokus" aria-label="Erneut versuchen: Altsystem zurückholen">Erneut versuchen</button></div>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archivierte-boards-fehler-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p>
+            <div class="meldung meldung-unbestaetigt"><p role="alert">Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.</p><button type="button" class="btn i0085-fokus" aria-label="Erneut versuchen: Altsystem zurückholen">Erneut versuchen</button></div>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archivierte-boards-fehler-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p>
+            <div class="meldung meldung-unbestaetigt"><p role="alert">Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.</p><button type="button" class="btn i0085-fokus" aria-label="Erneut versuchen: Altsystem zurückholen">Erneut versuchen</button></div>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archivierte-boards-fehler-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+            <p class="mono archiv-anzahl">3 Karten</p>
+            <div class="meldung meldung-unbestaetigt"><p role="alert">Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.</p><button type="button" class="btn i0085-fokus" aria-label="Erneut versuchen: Altsystem zurückholen">Erneut versuchen</button></div>
+          </li>
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archivierte-boards-zurueckgeholt">
+    <h3>Zurückgeholt</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archivierte-boards-zurueckgeholt-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="archiv-status"><p role="status">Board „Altsystem“ ist wieder da.</p><a class="textlink" href="#/board/altsystem">Board öffnen</a></div>
+          <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn i0085-fokus" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archivierte-boards-zurueckgeholt-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="archiv-status"><p role="status">Board „Altsystem“ ist wieder da.</p><a class="textlink" href="#/board/altsystem">Board öffnen</a></div>
+          <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn i0085-fokus" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archivierte-boards-zurueckgeholt-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="archiv-status"><p role="status">Board „Altsystem“ ist wieder da.</p><a class="textlink" href="#/board/altsystem">Board öffnen</a></div>
+          <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn i0085-fokus" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archivierte-boards-zurueckgeholt-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="archiv-status"><p role="status">Board „Altsystem“ ist wieder da.</p><a class="textlink" href="#/board/altsystem">Board öffnen</a></div>
+          <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn i0085-fokus" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archivierte-boards-nicht-mehr-im-archiv">
+    <h3>Nicht mehr im Archiv</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archivierte-boards-nicht-mehr-im-archiv-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="archiv-status"><p role="status">Das Board ist nicht mehr im Archiv.</p></div>
+          <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn i0085-fokus" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archivierte-boards-nicht-mehr-im-archiv-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="archiv-status"><p role="status">Das Board ist nicht mehr im Archiv.</p></div>
+          <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn i0085-fokus" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archivierte-boards-nicht-mehr-im-archiv-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="archiv-status"><p role="status">Das Board ist nicht mehr im Archiv.</p></div>
+          <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn i0085-fokus" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archivierte-boards-nicht-mehr-im-archiv-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <div class="archiv-status"><p role="status">Das Board ist nicht mehr im Archiv.</p></div>
+          <ul class="archiv-liste" aria-label="Archivierte Boards">
+          <li class="archiv-zeile">
+            <div class="archiv-identitaet"><h5>Interne Werkzeuge</h5><p class="archiv-meta">Adresse: <code>interne-werkzeuge</code></p></div>
+            <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T14:15:00">08.12.2026 um 14:15 Uhr</time></p>
+            <p class="mono archiv-anzahl">12 Karten</p> <button type="button" class="btn i0085-fokus" aria-label="Interne Werkzeuge zurückholen">Zurückholen</button>
+          </li>
+          </ul>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <aside class="i0085-notiz">
+    <h3>Notiz für den Bau · Wortlaute zur PO-Freigabe</h3>
+    <ul>
+      <li><b>Liste:</b> Adresse ist Text, kein Link. Titel und Personenangaben als Text einsetzen. „Mehr laden“ steht nur bei weiteren Ergebnissen unter der Liste (20 pro Seite; die Abbildungen kürzen die Liste). Ladefehler beim Nachladen lassen vorhandene Zeilen stehen; „Erneut versuchen“ liest dieselbe Seite. 401 führt zur Anmeldung.</li>
+      <li><b>Zurückholen:</b> Die Zeile bleibt beim Senden sichtbar; Schreibaktion nach A00105 mit <code>aria-disabled</code> und Sendewache sperren, Fokus am Knopf halten. Andere Zeilen bleiben bedienbar. 200 entfernt die Zeile und zeigt den Link auf das wieder aktive Board (nur mit geprüftem Slug). 404 entfernt die Zeile, ohne den Grund zu verraten. Fokus jeweils auf die nächste verbleibende Aktion, sonst auf die Überschrift; ohne Zeilen erscheint der Leertext neben dem Hinweis.</li>
+      <li><b>5xx und Netz:</b> Zeile bleibt; „Erneut versuchen“ sendet dieselbe idempotente Aktion bewusst erneut. Keine automatische Wiederholung. Erfolg und Ladevorgang höflich ansagen; Fehler einmal als Meldung ansagen.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="bst i0085" id="archiv-board">
+  <header class="i0085-kopf">
+    <h2>Board · Umschalter, Rückgängig und offene Boardsicht</h2>
+    <p>I0085 · R00108 F0059 (B1077–B1081). <a href="D0008.dc.html#archiv-allgemein">Einrichten · Allgemein</a> archiviert; die <a href="#archivierte-boards">Archivseite</a> holt zurück.</p>
+    <nav class="i0085-index" aria-label="Zustände: Board · Umschalter, Rückgängig und offene Boardsicht">
+      <a href="#archiv-board-umschalter">Letzte Zeile bei Anzahl größer null</a>
+      <a href="#archiv-board-ohne-eintrag">Ohne berechtigt sichtbares Archiv</a>
+      <a href="#archiv-board-hinweis">Archiviert · Hinweis auf der Startseite</a>
+      <a href="#archiv-board-rueckgaengig-sendet">Rückgängig · sendet</a>
+      <a href="#archiv-board-rueckgaengig-erfolg">Rückgängig · zurückgeholt</a>
+      <a href="#archiv-board-rueckgaengig-fehler">Rückgängig · nicht bestätigt</a>
+      <a href="#archiv-board-nicht-gefunden">Offener Boardtab · 404</a>
+    </nav>
+  </header>
+  <section class="i0085-zustand" id="archiv-board-umschalter">
+    <h3>Letzte Zeile bei Anzahl größer null</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-board-umschalter-1120-light">
+          <div class="umschalter archiv-umschalter">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="true" aria-controls="archiv-board-umschalter-1120-light-pop"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div id="archiv-board-umschalter-1120-light-pop" class="pop" role="dialog" aria-labelledby="archiv-board-umschalter-1120-light-pop-titel">
+            <h4 class="pop-kopf" id="archiv-board-umschalter-1120-light-pop-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="archiv-board-umschalter-1120-light-suche">Board suchen</label>
+                <input class="inp" type="text" id="archiv-board-umschalter-1120-light-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="archiv-board-umschalter-1120-light-liste" autocomplete="off" placeholder="Titel oder Adresse">
+              </div>
+              <p class="listen-titel" id="archiv-board-umschalter-1120-light-zuletzt">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="archiv-board-umschalter-1120-light-liste" role="listbox" aria-labelledby="archiv-board-umschalter-1120-light-zuletzt">
+                <li class="board-option" id="archiv-board-umschalter-1120-light-bau" role="option" aria-selected="false">Bau</li>
+              </ul>
+            </div>
+            <button type="button" class="pop-aktion"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+            <a class="pop-aktion i0085-fokus" href="#/archiv">Archivierte Boards (1)</a>
+          </div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt"></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-board-umschalter-1120-dark">
+          <div class="umschalter archiv-umschalter">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="true" aria-controls="archiv-board-umschalter-1120-dark-pop"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div id="archiv-board-umschalter-1120-dark-pop" class="pop" role="dialog" aria-labelledby="archiv-board-umschalter-1120-dark-pop-titel">
+            <h4 class="pop-kopf" id="archiv-board-umschalter-1120-dark-pop-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="archiv-board-umschalter-1120-dark-suche">Board suchen</label>
+                <input class="inp" type="text" id="archiv-board-umschalter-1120-dark-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="archiv-board-umschalter-1120-dark-liste" autocomplete="off" placeholder="Titel oder Adresse">
+              </div>
+              <p class="listen-titel" id="archiv-board-umschalter-1120-dark-zuletzt">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="archiv-board-umschalter-1120-dark-liste" role="listbox" aria-labelledby="archiv-board-umschalter-1120-dark-zuletzt">
+                <li class="board-option" id="archiv-board-umschalter-1120-dark-bau" role="option" aria-selected="false">Bau</li>
+              </ul>
+            </div>
+            <button type="button" class="pop-aktion"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+            <a class="pop-aktion i0085-fokus" href="#/archiv">Archivierte Boards (1)</a>
+          </div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt"></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-board-umschalter-360-light">
+          <div class="umschalter archiv-umschalter">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="true" aria-controls="archiv-board-umschalter-360-light-pop"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div id="archiv-board-umschalter-360-light-pop" class="pop" role="dialog" aria-labelledby="archiv-board-umschalter-360-light-pop-titel">
+            <h4 class="pop-kopf" id="archiv-board-umschalter-360-light-pop-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="archiv-board-umschalter-360-light-suche">Board suchen</label>
+                <input class="inp" type="text" id="archiv-board-umschalter-360-light-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="archiv-board-umschalter-360-light-liste" autocomplete="off" placeholder="Titel oder Adresse">
+              </div>
+              <p class="listen-titel" id="archiv-board-umschalter-360-light-zuletzt">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="archiv-board-umschalter-360-light-liste" role="listbox" aria-labelledby="archiv-board-umschalter-360-light-zuletzt">
+                <li class="board-option" id="archiv-board-umschalter-360-light-bau" role="option" aria-selected="false">Bau</li>
+              </ul>
+            </div>
+            <button type="button" class="pop-aktion"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+            <a class="pop-aktion i0085-fokus" href="#/archiv">Archivierte Boards (1)</a>
+          </div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt"></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-board-umschalter-360-dark">
+          <div class="umschalter archiv-umschalter">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="true" aria-controls="archiv-board-umschalter-360-dark-pop"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div id="archiv-board-umschalter-360-dark-pop" class="pop" role="dialog" aria-labelledby="archiv-board-umschalter-360-dark-pop-titel">
+            <h4 class="pop-kopf" id="archiv-board-umschalter-360-dark-pop-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="archiv-board-umschalter-360-dark-suche">Board suchen</label>
+                <input class="inp" type="text" id="archiv-board-umschalter-360-dark-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="archiv-board-umschalter-360-dark-liste" autocomplete="off" placeholder="Titel oder Adresse">
+              </div>
+              <p class="listen-titel" id="archiv-board-umschalter-360-dark-zuletzt">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="archiv-board-umschalter-360-dark-liste" role="listbox" aria-labelledby="archiv-board-umschalter-360-dark-zuletzt">
+                <li class="board-option" id="archiv-board-umschalter-360-dark-bau" role="option" aria-selected="false">Bau</li>
+              </ul>
+            </div>
+            <button type="button" class="pop-aktion"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+            <a class="pop-aktion i0085-fokus" href="#/archiv">Archivierte Boards (1)</a>
+          </div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt"></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-board-ohne-eintrag">
+    <h3>Ohne berechtigt sichtbares Archiv</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-board-ohne-eintrag-1120-light">
+          <div class="umschalter archiv-umschalter">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="true" aria-controls="archiv-board-ohne-eintrag-1120-light-pop"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div id="archiv-board-ohne-eintrag-1120-light-pop" class="pop" role="dialog" aria-labelledby="archiv-board-ohne-eintrag-1120-light-pop-titel">
+            <h4 class="pop-kopf" id="archiv-board-ohne-eintrag-1120-light-pop-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="archiv-board-ohne-eintrag-1120-light-suche">Board suchen</label>
+                <input class="inp i0085-fokus" type="text" id="archiv-board-ohne-eintrag-1120-light-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="archiv-board-ohne-eintrag-1120-light-liste" aria-activedescendant="archiv-board-ohne-eintrag-1120-light-bau" autocomplete="off" placeholder="Titel oder Adresse">
+              </div>
+              <p class="listen-titel" id="archiv-board-ohne-eintrag-1120-light-zuletzt">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="archiv-board-ohne-eintrag-1120-light-liste" role="listbox" aria-labelledby="archiv-board-ohne-eintrag-1120-light-zuletzt">
+                <li class="board-option" id="archiv-board-ohne-eintrag-1120-light-bau" role="option" aria-selected="true">Bau</li>
+              </ul>
+            </div>
+            <button type="button" class="pop-aktion"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt"></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-board-ohne-eintrag-1120-dark">
+          <div class="umschalter archiv-umschalter">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="true" aria-controls="archiv-board-ohne-eintrag-1120-dark-pop"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div id="archiv-board-ohne-eintrag-1120-dark-pop" class="pop" role="dialog" aria-labelledby="archiv-board-ohne-eintrag-1120-dark-pop-titel">
+            <h4 class="pop-kopf" id="archiv-board-ohne-eintrag-1120-dark-pop-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="archiv-board-ohne-eintrag-1120-dark-suche">Board suchen</label>
+                <input class="inp i0085-fokus" type="text" id="archiv-board-ohne-eintrag-1120-dark-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="archiv-board-ohne-eintrag-1120-dark-liste" aria-activedescendant="archiv-board-ohne-eintrag-1120-dark-bau" autocomplete="off" placeholder="Titel oder Adresse">
+              </div>
+              <p class="listen-titel" id="archiv-board-ohne-eintrag-1120-dark-zuletzt">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="archiv-board-ohne-eintrag-1120-dark-liste" role="listbox" aria-labelledby="archiv-board-ohne-eintrag-1120-dark-zuletzt">
+                <li class="board-option" id="archiv-board-ohne-eintrag-1120-dark-bau" role="option" aria-selected="true">Bau</li>
+              </ul>
+            </div>
+            <button type="button" class="pop-aktion"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt"></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-board-ohne-eintrag-360-light">
+          <div class="umschalter archiv-umschalter">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="true" aria-controls="archiv-board-ohne-eintrag-360-light-pop"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div id="archiv-board-ohne-eintrag-360-light-pop" class="pop" role="dialog" aria-labelledby="archiv-board-ohne-eintrag-360-light-pop-titel">
+            <h4 class="pop-kopf" id="archiv-board-ohne-eintrag-360-light-pop-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="archiv-board-ohne-eintrag-360-light-suche">Board suchen</label>
+                <input class="inp i0085-fokus" type="text" id="archiv-board-ohne-eintrag-360-light-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="archiv-board-ohne-eintrag-360-light-liste" aria-activedescendant="archiv-board-ohne-eintrag-360-light-bau" autocomplete="off" placeholder="Titel oder Adresse">
+              </div>
+              <p class="listen-titel" id="archiv-board-ohne-eintrag-360-light-zuletzt">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="archiv-board-ohne-eintrag-360-light-liste" role="listbox" aria-labelledby="archiv-board-ohne-eintrag-360-light-zuletzt">
+                <li class="board-option" id="archiv-board-ohne-eintrag-360-light-bau" role="option" aria-selected="true">Bau</li>
+              </ul>
+            </div>
+            <button type="button" class="pop-aktion"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt"></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-board-ohne-eintrag-360-dark">
+          <div class="umschalter archiv-umschalter">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="true" aria-controls="archiv-board-ohne-eintrag-360-dark-pop"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div id="archiv-board-ohne-eintrag-360-dark-pop" class="pop" role="dialog" aria-labelledby="archiv-board-ohne-eintrag-360-dark-pop-titel">
+            <h4 class="pop-kopf" id="archiv-board-ohne-eintrag-360-dark-pop-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="archiv-board-ohne-eintrag-360-dark-suche">Board suchen</label>
+                <input class="inp i0085-fokus" type="text" id="archiv-board-ohne-eintrag-360-dark-suche" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="archiv-board-ohne-eintrag-360-dark-liste" aria-activedescendant="archiv-board-ohne-eintrag-360-dark-bau" autocomplete="off" placeholder="Titel oder Adresse">
+              </div>
+              <p class="listen-titel" id="archiv-board-ohne-eintrag-360-dark-zuletzt">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="archiv-board-ohne-eintrag-360-dark-liste" role="listbox" aria-labelledby="archiv-board-ohne-eintrag-360-dark-zuletzt">
+                <li class="board-option" id="archiv-board-ohne-eintrag-360-dark-bau" role="option" aria-selected="true">Bau</li>
+              </ul>
+            </div>
+            <button type="button" class="pop-aktion"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt"></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-board-hinweis">
+    <h3>Archiviert · Hinweis auf der Startseite</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-board-hinweis-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ archiviert.</p><button type="button" class="textknopf">Rückgängig</button></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-board-hinweis-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ archiviert.</p><button type="button" class="textknopf">Rückgängig</button></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-board-hinweis-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ archiviert.</p><button type="button" class="textknopf">Rückgängig</button></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-board-hinweis-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ archiviert.</p><button type="button" class="textknopf">Rückgängig</button></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-board-rueckgaengig-sendet">
+    <h3>Rückgängig · sendet</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-board-rueckgaengig-sendet-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ wird zurückgeholt …</p><span aria-busy="true"><button type="button" class="textknopf i0085-fokus" aria-disabled="true">Rückgängig</button></span></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-board-rueckgaengig-sendet-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ wird zurückgeholt …</p><span aria-busy="true"><button type="button" class="textknopf i0085-fokus" aria-disabled="true">Rückgängig</button></span></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-board-rueckgaengig-sendet-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ wird zurückgeholt …</p><span aria-busy="true"><button type="button" class="textknopf i0085-fokus" aria-disabled="true">Rückgängig</button></span></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-board-rueckgaengig-sendet-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ wird zurückgeholt …</p><span aria-busy="true"><button type="button" class="textknopf i0085-fokus" aria-disabled="true">Rückgängig</button></span></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-board-rueckgaengig-erfolg">
+    <h3>Rückgängig · zurückgeholt</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-board-rueckgaengig-erfolg-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ ist wieder da.</p></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-board-rueckgaengig-erfolg-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ ist wieder da.</p></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-board-rueckgaengig-erfolg-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ ist wieder da.</p></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-board-rueckgaengig-erfolg-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="status">Board „Altsystem“ ist wieder da.</p></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-board-rueckgaengig-fehler">
+    <h3>Rückgängig · nicht bestätigt</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-board-rueckgaengig-fehler-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="alert">Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.</p><button type="button" class="textknopf">Erneut versuchen</button></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-board-rueckgaengig-fehler-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="alert">Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.</p><button type="button" class="textknopf">Erneut versuchen</button></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-board-rueckgaengig-fehler-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="alert">Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.</p><button type="button" class="textknopf">Erneut versuchen</button></div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-board-rueckgaengig-fehler-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast"><p role="alert">Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.</p><button type="button" class="textknopf">Erneut versuchen</button></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-board-nicht-gefunden">
+    <h3>Offener Boardtab · 404</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-board-nicht-gefunden-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <div class="hinweisseite">
+              <h4 class="bordtitel" tabindex="-1">Board nicht gefunden</h4>
+              <p>Unter dieser Adresse gibt es kein Board, das du sehen kannst.</p>
+              <p><a class="textlink" href="#/">Zur Startseite</a></p>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-board-nicht-gefunden-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <div class="hinweisseite">
+              <h4 class="bordtitel" tabindex="-1">Board nicht gefunden</h4>
+              <p>Unter dieser Adresse gibt es kein Board, das du sehen kannst.</p>
+              <p><a class="textlink" href="#/">Zur Startseite</a></p>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-board-nicht-gefunden-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <div class="hinweisseite">
+              <h4 class="bordtitel" tabindex="-1">Board nicht gefunden</h4>
+              <p>Unter dieser Adresse gibt es kein Board, das du sehen kannst.</p>
+              <p><a class="textlink" href="#/">Zur Startseite</a></p>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-board-nicht-gefunden-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <div class="hinweisseite">
+              <h4 class="bordtitel" tabindex="-1">Board nicht gefunden</h4>
+              <p>Unter dieser Adresse gibt es kein Board, das du sehen kannst.</p>
+              <p><a class="textlink" href="#/">Zur Startseite</a></p>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <aside class="i0085-notiz">
+    <h3>Notiz für den Bau · Wortlaute zur PO-Freigabe</h3>
+    <ul>
+      <li><b>Umschalter:</b> „Archivierte Boards (n)“ ist ein Link zur Seite, nicht Teil der Board-Treffer. Unter allen bestehenden Aktionen als letzte Zeile; nur bei serverseitig berechtigter Anzahl &gt; 0, nie mit Titeln archivierter Boards. Pfeiltaste abwärts von der letzten Option erreicht die Aktion; Pfeiltaste aufwärts führt zurück in die Liste. Tab erreicht den Link ebenfalls; Enter öffnet, Escape schließt mit Fokus auf den Umschalter. Nach Navigation Fokus auf die Seitenüberschrift.</li>
+      <li><b>Hinweis nach 200:</b> <code>#/</code> öffnet das zuletzt benutzte sichtbare Board oder „Kein Board“. Fokus auf dessen Überschrift; Rückmeldung höflich ansagen. „Rückgängig“ bleibt erreichbar, bis eine Folgeaktion den Hinweis ersetzt oder der Seitenkontext wechselt; dieselbe Sendesperre wie in der Archivliste. Bei 404 „Das Board ist nicht mehr im Archiv.“ ohne weiteren Schreibknopf.</li>
+      <li><b>Offener Tab:</b> Nach Ende des Stroms erneut lesen, bei 404 Karten und Board-Aktionen ausblenden, Fokus auf die Meldungsüberschrift. Wortlaut und Ausweg wie <a href="#zustand-board-nicht-gefunden">beim unbekannten Board</a>, auch nach Neuladen. Kein Hinweis auf Archivierung, Titel oder Rechte; die Adresse bleibt stehen.</li>
+    </ul>
+  </aside>
 </section>
 </div>
 </body>

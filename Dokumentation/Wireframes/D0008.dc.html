@@ -137,6 +137,44 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 @media(width <= 360px){
   .kopie-allgemein .bild{margin-inline:-8px;outline-offset:-1px}
 }
+/* I0085 · Tafelrahmen, nicht Teil der dargestellten Oberfläche. */
+.i0085-kopf{border-top:1px solid var(--kd-line);padding-top:12px;max-width:85ch}
+.i0085 :is(h2,h3,p){margin:0}
+.i0085-kopf p,.i0085-notiz{color:var(--kd-muted)}
+.i0085-index{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.i0085-index a{display:inline-flex;align-items:center;min-height:24px;text-decoration:underline}
+.i0085-zustand,.i0085-notiz{margin-top:20px}
+.i0085-zustand h3{margin-bottom:6px}
+.i0085-buehne{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.i0085-fall{margin:0;max-width:100%;min-width:0}
+.i0085-w1120{width:1120px}
+.i0085-w360{width:360px}
+.i0085 .i0085-bild{width:100%;color:var(--kd-text);overflow-wrap:anywhere}
+.i0085-bild.s360{--kd-ziel:48px}
+.i0085-notiz{max-width:85ch}
+.i0085-notiz ul{padding-left:22px}
+.i0085-notiz li+li{margin-top:4px}
+.i0085-bild :is(.i0085-fokus,:focus-visible){outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+
+.i0085 [data-theme="light"]{color-scheme:light}
+.i0085 [data-theme="dark"]{color-scheme:dark}
+.i0085 .archiv-einrichten .karte + .karte{margin-top:12px}
+.i0085 .archiv-einrichten .karte{overflow-wrap:anywhere}
+.i0085 .archiv-ueberlagerung{display:grid}
+.i0085 .archiv-ueberlagerung > *{grid-area:1/1;min-width:0}
+.i0085 .archiv-scrim{display:grid;align-items:start;justify-items:center;padding:clamp(12px,6cqi,64px) 12px 12px;
+  background:light-dark(oklch(.24 .02 255/.45),oklch(0 0 0/.55))}
+.i0085 .archiv-dialog{display:grid;gap:12px;width:min(440px,100%);padding:16px;
+  border:1px solid var(--kd-feld-rand);background:var(--kd-surface);box-shadow:0 12px 40px oklch(0 0 0/.35)}
+.i0085 .archiv-dialog h4{font-size:18px}
+.i0085 .archiv-dialog .archiv-dialog-aktionen{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+@media(max-width:360px){
+  .i0085 .i0085-buehne{margin-inline:-8px}
+  .i0085 .fall-titel{padding-inline:8px}
+  .i0085 .i0085-bild{outline-offset:-1px}
+}
+.i0085-ohne-aktion{padding:16px;min-height:180px}
+.i0085-ohne-aktion h3{margin-bottom:12px}
 </style>
 </helmet>
 </head>
@@ -383,6 +421,1025 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       </div>
     </div>
   </figure>
+</section>
+
+<section class="bst i0085" id="archiv-allgemein">
+  <header class="i0085-kopf">
+    <h2>Einrichten · Allgemein · Board archivieren</h2>
+    <p>I0085 · R00108 F0059. Nur Administratoren dieses Boards und der Superadmin sehen die Archivzeile. Der <a href="D0007.dc.html#archiv-board-hinweis">Hinweis mit Rückgängig</a> steht nach Erfolg auf der Startseite.</p>
+    <nav class="i0085-index" aria-label="Zustände: Einrichten · Allgemein · Board archivieren">
+      <a href="#archiv-allgemein-einstieg">Zeile in Allgemein</a>
+      <a href="#archiv-allgemein-ohne-aktion">Bearbeiter und Eingeladene: ohne Archivaktion</a>
+      <a href="#archiv-allgemein-rueckfrage">Rückfrage</a>
+      <a href="#archiv-allgemein-sendet">Wird archiviert</a>
+      <a href="#archiv-allgemein-403">403 · Recht fehlt</a>
+      <a href="#archiv-allgemein-404">404 · Board nicht gefunden</a>
+      <a href="#archiv-allgemein-unbestaetigt">5xx oder Netz · nicht bestätigt</a>
+    </nav>
+  </header>
+  <section class="i0085-zustand" id="archiv-allgemein-einstieg">
+    <h3>Zeile in Allgemein</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-allgemein-einstieg-1120-light">
+          <div class="archiv-einrichten">
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-einstieg-1120-light-name">Titel</label><input id="archiv-allgemein-einstieg-1120-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-einstieg-1120-light-adresse">
+                  <p class="hin" id="archiv-allgemein-einstieg-1120-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn i0085-fokus" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-allgemein-einstieg-1120-dark">
+          <div class="archiv-einrichten">
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-einstieg-1120-dark-name">Titel</label><input id="archiv-allgemein-einstieg-1120-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-einstieg-1120-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-einstieg-1120-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn i0085-fokus" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-allgemein-einstieg-360-light">
+          <div class="archiv-einrichten">
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-einstieg-360-light-name">Titel</label><input id="archiv-allgemein-einstieg-360-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-einstieg-360-light-adresse">
+                  <p class="hin" id="archiv-allgemein-einstieg-360-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn i0085-fokus" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-allgemein-einstieg-360-dark">
+          <div class="archiv-einrichten">
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-einstieg-360-dark-name">Titel</label><input id="archiv-allgemein-einstieg-360-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-einstieg-360-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-einstieg-360-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn i0085-fokus" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-allgemein-ohne-aktion">
+    <h3>Bearbeiter und Eingeladene: ohne Archivaktion</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-allgemein-ohne-aktion-1120-light">
+          <header class="kz">
+            <b class="marke">kanbanE</b><button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+            <button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button>
+          </header>
+          <div class="i0085-ohne-aktion"><h3>Altsystem</h3><div class="karte">Zu erledigen · 3 Karten</div></div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-allgemein-ohne-aktion-1120-dark">
+          <header class="kz">
+            <b class="marke">kanbanE</b><button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+            <button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button>
+          </header>
+          <div class="i0085-ohne-aktion"><h3>Altsystem</h3><div class="karte">Zu erledigen · 3 Karten</div></div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-allgemein-ohne-aktion-360-light">
+          <header class="kz">
+            <b class="marke">kanbanE</b><button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+            <button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button>
+          </header>
+          <div class="i0085-ohne-aktion"><h3>Altsystem</h3><div class="karte">Zu erledigen · 3 Karten</div></div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-allgemein-ohne-aktion-360-dark">
+          <header class="kz">
+            <b class="marke">kanbanE</b><button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+            <button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button>
+          </header>
+          <div class="i0085-ohne-aktion"><h3>Altsystem</h3><div class="karte">Zu erledigen · 3 Karten</div></div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-allgemein-rueckfrage">
+    <h3>Rückfrage</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-allgemein-rueckfrage-1120-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-rueckfrage-1120-light-name">Titel</label><input id="archiv-allgemein-rueckfrage-1120-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-rueckfrage-1120-light-adresse">
+                  <p class="hin" id="archiv-allgemein-rueckfrage-1120-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-rueckfrage-1120-light-dialog-titel" aria-describedby="archiv-allgemein-rueckfrage-1120-light-folgen">
+                <h4 id="archiv-allgemein-rueckfrage-1120-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-rueckfrage-1120-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn i0085-fokus">Abbrechen</button><button type="button" class="btn btn-haupt">Archivieren</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-allgemein-rueckfrage-1120-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-rueckfrage-1120-dark-name">Titel</label><input id="archiv-allgemein-rueckfrage-1120-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-rueckfrage-1120-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-rueckfrage-1120-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-rueckfrage-1120-dark-dialog-titel" aria-describedby="archiv-allgemein-rueckfrage-1120-dark-folgen">
+                <h4 id="archiv-allgemein-rueckfrage-1120-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-rueckfrage-1120-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn i0085-fokus">Abbrechen</button><button type="button" class="btn btn-haupt">Archivieren</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-allgemein-rueckfrage-360-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-rueckfrage-360-light-name">Titel</label><input id="archiv-allgemein-rueckfrage-360-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-rueckfrage-360-light-adresse">
+                  <p class="hin" id="archiv-allgemein-rueckfrage-360-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-rueckfrage-360-light-dialog-titel" aria-describedby="archiv-allgemein-rueckfrage-360-light-folgen">
+                <h4 id="archiv-allgemein-rueckfrage-360-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-rueckfrage-360-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn i0085-fokus">Abbrechen</button><button type="button" class="btn btn-haupt">Archivieren</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-allgemein-rueckfrage-360-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-rueckfrage-360-dark-name">Titel</label><input id="archiv-allgemein-rueckfrage-360-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-rueckfrage-360-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-rueckfrage-360-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-rueckfrage-360-dark-dialog-titel" aria-describedby="archiv-allgemein-rueckfrage-360-dark-folgen">
+                <h4 id="archiv-allgemein-rueckfrage-360-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-rueckfrage-360-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn i0085-fokus">Abbrechen</button><button type="button" class="btn btn-haupt">Archivieren</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-allgemein-sendet">
+    <h3>Wird archiviert</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-allgemein-sendet-1120-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-sendet-1120-light-name">Titel</label><input id="archiv-allgemein-sendet-1120-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-sendet-1120-light-adresse">
+                  <p class="hin" id="archiv-allgemein-sendet-1120-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-sendet-1120-light-dialog-titel" aria-describedby="archiv-allgemein-sendet-1120-light-folgen">
+                <h4 id="archiv-allgemein-sendet-1120-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-sendet-1120-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <div class="meldung hinweis"><p role="status">Board wird archiviert …</p><p>Die Anfrage läuft nach dem Schließen weiter.</p></div>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button><span aria-busy="true"><button type="button" class="btn btn-haupt i0085-fokus" aria-disabled="true">Archivieren</button></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-allgemein-sendet-1120-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-sendet-1120-dark-name">Titel</label><input id="archiv-allgemein-sendet-1120-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-sendet-1120-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-sendet-1120-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-sendet-1120-dark-dialog-titel" aria-describedby="archiv-allgemein-sendet-1120-dark-folgen">
+                <h4 id="archiv-allgemein-sendet-1120-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-sendet-1120-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <div class="meldung hinweis"><p role="status">Board wird archiviert …</p><p>Die Anfrage läuft nach dem Schließen weiter.</p></div>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button><span aria-busy="true"><button type="button" class="btn btn-haupt i0085-fokus" aria-disabled="true">Archivieren</button></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-allgemein-sendet-360-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-sendet-360-light-name">Titel</label><input id="archiv-allgemein-sendet-360-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-sendet-360-light-adresse">
+                  <p class="hin" id="archiv-allgemein-sendet-360-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-sendet-360-light-dialog-titel" aria-describedby="archiv-allgemein-sendet-360-light-folgen">
+                <h4 id="archiv-allgemein-sendet-360-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-sendet-360-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <div class="meldung hinweis"><p role="status">Board wird archiviert …</p><p>Die Anfrage läuft nach dem Schließen weiter.</p></div>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button><span aria-busy="true"><button type="button" class="btn btn-haupt i0085-fokus" aria-disabled="true">Archivieren</button></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-allgemein-sendet-360-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-sendet-360-dark-name">Titel</label><input id="archiv-allgemein-sendet-360-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-sendet-360-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-sendet-360-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-sendet-360-dark-dialog-titel" aria-describedby="archiv-allgemein-sendet-360-dark-folgen">
+                <h4 id="archiv-allgemein-sendet-360-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-sendet-360-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <div class="meldung hinweis"><p role="status">Board wird archiviert …</p><p>Die Anfrage läuft nach dem Schließen weiter.</p></div>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button><span aria-busy="true"><button type="button" class="btn btn-haupt i0085-fokus" aria-disabled="true">Archivieren</button></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-allgemein-403">
+    <h3>403 · Recht fehlt</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-allgemein-403-1120-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-403-1120-light-name">Titel</label><input id="archiv-allgemein-403-1120-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-403-1120-light-adresse">
+                  <p class="hin" id="archiv-allgemein-403-1120-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-403-1120-light-dialog-titel" aria-describedby="archiv-allgemein-403-1120-light-folgen">
+                <h4 id="archiv-allgemein-403-1120-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-403-1120-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung fehler i0085-fokus" role="alert" tabindex="-1">Du darfst dieses Board nicht archivieren.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-allgemein-403-1120-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-403-1120-dark-name">Titel</label><input id="archiv-allgemein-403-1120-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-403-1120-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-403-1120-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-403-1120-dark-dialog-titel" aria-describedby="archiv-allgemein-403-1120-dark-folgen">
+                <h4 id="archiv-allgemein-403-1120-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-403-1120-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung fehler i0085-fokus" role="alert" tabindex="-1">Du darfst dieses Board nicht archivieren.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-allgemein-403-360-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-403-360-light-name">Titel</label><input id="archiv-allgemein-403-360-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-403-360-light-adresse">
+                  <p class="hin" id="archiv-allgemein-403-360-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-403-360-light-dialog-titel" aria-describedby="archiv-allgemein-403-360-light-folgen">
+                <h4 id="archiv-allgemein-403-360-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-403-360-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung fehler i0085-fokus" role="alert" tabindex="-1">Du darfst dieses Board nicht archivieren.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-allgemein-403-360-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-403-360-dark-name">Titel</label><input id="archiv-allgemein-403-360-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-403-360-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-403-360-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-403-360-dark-dialog-titel" aria-describedby="archiv-allgemein-403-360-dark-folgen">
+                <h4 id="archiv-allgemein-403-360-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-403-360-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung fehler i0085-fokus" role="alert" tabindex="-1">Du darfst dieses Board nicht archivieren.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-allgemein-404">
+    <h3>404 · Board nicht gefunden</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-allgemein-404-1120-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-404-1120-light-name">Titel</label><input id="archiv-allgemein-404-1120-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-404-1120-light-adresse">
+                  <p class="hin" id="archiv-allgemein-404-1120-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-404-1120-light-dialog-titel" aria-describedby="archiv-allgemein-404-1120-light-folgen">
+                <h4 id="archiv-allgemein-404-1120-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-404-1120-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung fehler i0085-fokus" role="alert" tabindex="-1">Board nicht gefunden.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-allgemein-404-1120-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-404-1120-dark-name">Titel</label><input id="archiv-allgemein-404-1120-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-404-1120-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-404-1120-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-404-1120-dark-dialog-titel" aria-describedby="archiv-allgemein-404-1120-dark-folgen">
+                <h4 id="archiv-allgemein-404-1120-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-404-1120-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung fehler i0085-fokus" role="alert" tabindex="-1">Board nicht gefunden.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-allgemein-404-360-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-404-360-light-name">Titel</label><input id="archiv-allgemein-404-360-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-404-360-light-adresse">
+                  <p class="hin" id="archiv-allgemein-404-360-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-404-360-light-dialog-titel" aria-describedby="archiv-allgemein-404-360-light-folgen">
+                <h4 id="archiv-allgemein-404-360-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-404-360-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung fehler i0085-fokus" role="alert" tabindex="-1">Board nicht gefunden.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-allgemein-404-360-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-404-360-dark-name">Titel</label><input id="archiv-allgemein-404-360-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-404-360-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-404-360-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-404-360-dark-dialog-titel" aria-describedby="archiv-allgemein-404-360-dark-folgen">
+                <h4 id="archiv-allgemein-404-360-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-404-360-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung fehler i0085-fokus" role="alert" tabindex="-1">Board nicht gefunden.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Schließen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="archiv-allgemein-unbestaetigt">
+    <h3>5xx oder Netz · nicht bestätigt</h3>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="archiv-allgemein-unbestaetigt-1120-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-unbestaetigt-1120-light-name">Titel</label><input id="archiv-allgemein-unbestaetigt-1120-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-unbestaetigt-1120-light-adresse">
+                  <p class="hin" id="archiv-allgemein-unbestaetigt-1120-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-unbestaetigt-1120-light-dialog-titel" aria-describedby="archiv-allgemein-unbestaetigt-1120-light-folgen">
+                <h4 id="archiv-allgemein-unbestaetigt-1120-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-unbestaetigt-1120-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung hinweis i0085-fokus" role="alert" tabindex="-1">Das Archivieren konnte nicht bestätigt werden. Das Board kann trotzdem archiviert worden sein.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Erneut versuchen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="archiv-allgemein-unbestaetigt-1120-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-unbestaetigt-1120-dark-name">Titel</label><input id="archiv-allgemein-unbestaetigt-1120-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-unbestaetigt-1120-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-unbestaetigt-1120-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-unbestaetigt-1120-dark-dialog-titel" aria-describedby="archiv-allgemein-unbestaetigt-1120-dark-folgen">
+                <h4 id="archiv-allgemein-unbestaetigt-1120-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-unbestaetigt-1120-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung hinweis i0085-fokus" role="alert" tabindex="-1">Das Archivieren konnte nicht bestätigt werden. Das Board kann trotzdem archiviert worden sein.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Erneut versuchen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="archiv-allgemein-unbestaetigt-360-light">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-unbestaetigt-360-light-name">Titel</label><input id="archiv-allgemein-unbestaetigt-360-light-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-unbestaetigt-360-light-adresse">
+                  <p class="hin" id="archiv-allgemein-unbestaetigt-360-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-unbestaetigt-360-light-dialog-titel" aria-describedby="archiv-allgemein-unbestaetigt-360-light-folgen">
+                <h4 id="archiv-allgemein-unbestaetigt-360-light-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-unbestaetigt-360-light-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung hinweis i0085-fokus" role="alert" tabindex="-1">Das Archivieren konnte nicht bestätigt werden. Das Board kann trotzdem archiviert worden sein.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Erneut versuchen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="archiv-allgemein-unbestaetigt-360-dark">
+          <div class="archiv-ueberlagerung">
+            <div class="archiv-einrichten" inert>
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="archiv-allgemein-unbestaetigt-360-dark-name">Titel</label><input id="archiv-allgemein-unbestaetigt-360-dark-name" class="inp" value="Altsystem" aria-describedby="archiv-allgemein-unbestaetigt-360-dark-adresse">
+                  <p class="hin" id="archiv-allgemein-unbestaetigt-360-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+              </div>
+            </div>
+          </div>
+            <div class="archiv-scrim">
+              <div class="archiv-dialog" role="dialog" aria-modal="true" aria-labelledby="archiv-allgemein-unbestaetigt-360-dark-dialog-titel" aria-describedby="archiv-allgemein-unbestaetigt-360-dark-folgen">
+                <h4 id="archiv-allgemein-unbestaetigt-360-dark-dialog-titel">Board „Altsystem“ archivieren?</h4>
+                <p id="archiv-allgemein-unbestaetigt-360-dark-folgen">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+                <p class="meldung hinweis i0085-fokus" role="alert" tabindex="-1">Das Archivieren konnte nicht bestätigt werden. Das Board kann trotzdem archiviert worden sein.</p>
+                <div class="archiv-dialog-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Erneut versuchen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <aside class="i0085-notiz">
+    <h3>Notiz für den Bau · Wortlaute zur PO-Freigabe</h3>
+    <ul>
+      <li><b>Platz und Recht:</b> Archivieren unter dem Duplizieren, getrennt vom Speichern des Titels. Ohne Administratorrecht kein Eintrag im Fokusverlauf. Einrichten selbst bleibt wie im Bestand Administratoren vorbehalten; das Gegenbild zeigt die Boardsicht von <code>tk</code>.</li>
+      <li><b>Dialog:</b> Kleiner modaler Dialog, Hintergrund inaktiv. Anfangsfokus auf „Abbrechen“; Tab bleibt im Dialog. Abbrechen und Escape senden nichts und geben den Fokus an die Archivzeile zurück. Wird sie nicht mehr angeboten, Fokus auf den Umschalter.</li>
+      <li><b>Senden:</b> Bestätigen nach A00105 ohne Fokusverlust sperren; Doppelklick und erneutes Bestätigen senden nichts zusätzlich. Währenddessen höflich ansagen. Schließen und Escape schließen nur den Dialog, die Anfrage läuft weiter; bei Schließen Fokus zurück zum Auslöser, ohne neuen Schreibversuch. Erst 200 führt zur Startseite. Fehler lassen die offene Rückfrage stehen; nach vorzeitigem Schließen Fehler im aktuellen Kontext melden. 5xx und Netz ermöglichen „Erneut versuchen“, 403 und 404 nicht. 401 und Sitzungsgrenze wie im Bestand.</li>
+    </ul>
+  </aside>
 </section>
 </main>
 </body>
