@@ -21,6 +21,7 @@ using KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Boards;
+using KanbanE.BL.Boards.Archivierung;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Bewegen;
 using KanbanE.BL.Boards.Info;
@@ -169,6 +170,8 @@ internal static class Webanwendung
         var info = new BoardInfoLesen(konfiguration.Datenbank);
         BoardInfoEndpunkt.Bilde(app, info, new BoardInfoSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Boardtitelendpunkt.Bilde(app, new BoardUmbenennen(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        Archivierungsendpunkt.Bilde(app, new Boardarchivierung(konfiguration.Datenbank, TimeProvider.System, verteiler),
+            new ArchivierteBoardsLesen(konfiguration.Datenbank));
         new Rechteendpunkt(new RechteLesen(konfiguration.Datenbank), new RechtSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new RechtEntziehen(konfiguration.Datenbank, TimeProvider.System, verteiler)).Bilde(app);
         new EreignisstromEndpunkt(info, new Ausweispruefung(sitzung, schluesselaufloesung), new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping,
