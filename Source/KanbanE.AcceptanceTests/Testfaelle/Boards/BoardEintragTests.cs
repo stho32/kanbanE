@@ -25,6 +25,34 @@ public sealed class BoardEintragTests
         Assert.That(markierungen, Is.EqualTo(erwartet));
     }
 
+    [TestCase("entwicklung", true, true)]
+    [TestCase("entwicklung", false, false)]
+    [TestCase("Bau Team", true, false)]
+    [TestCase("entwicklung\n", true, false)]
+    public async Task Wenn_ein_Board_Eintrag_entsteht_dann_bleibt_der_Titel_Text_und_nur_eine_gueltige_Adresse_wird_gezeigt(
+        string slug, bool mitAdresse, bool erwartetAdresse)
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync();
+        var seite = await browser.NewPageAsync();
+        await LadeBoardEintragAsync(seite);
+        const string titel = "<img src=x>";
+
+        await seite.EvaluateAsync("""
+            ({ slug, titel, mitAdresse }) => document.body.append(kanbanE.boardEintrag.baue({ slug, titel }, { mitAdresse }))
+            """, new { slug, titel, mitAdresse });
+
+        await Assertions.Expect(seite.Locator("bdi")).ToHaveTextAsync(titel);
+        await Assertions.Expect(seite.Locator("img")).ToHaveCountAsync(0);
+        var adresse = seite.Locator("code");
+        if (erwartetAdresse)
+        {
+            await Assertions.Expect(adresse).ToHaveTextAsync("Adresse " + slug);
+            return;
+        }
+        await Assertions.Expect(adresse).ToHaveCountAsync(0);
+    }
+
     private static async Task LadeBoardEintragAsync(IPage seite, [CallerFilePath] string dieseDatei = "")
     {
         var source = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(dieseDatei)!, "../../.."));
