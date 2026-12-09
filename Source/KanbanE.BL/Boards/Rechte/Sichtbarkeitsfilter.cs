@@ -30,6 +30,31 @@ internal static class Sichtbarkeitsfilter
                ))
         """;
 
+    public static readonly string QuelleArchivierteVerwaltbar = $$"""
+          FROM dbo.Board b
+         WHERE {{Boardzustand.Archiviert("b")}}
+           AND {{ArchiviertBIstVerwaltbar}}
+        """;
+
+    private const string ArchiviertBIstVerwaltbar = """
+        (@IstSuperadmin = 1
+            OR EXISTS
+               (
+                   SELECT 1
+                     FROM dbo.BoardRecht verwaltbar
+                    WHERE verwaltbar.BoardId = b.Id
+                      AND verwaltbar.BenutzerId = @BenutzerId
+                      AND verwaltbar.Stufe = @Administrator
+               ))
+        """;
+
+    public static Abfrageparameter[] ArchivierteParameter(AngemeldeterBenutzer benutzer) =>
+    [
+        new("@BenutzerId", benutzer.Id),
+        new("@IstSuperadmin", benutzer.IstSuperadmin),
+        new("@Administrator", (byte)Boardstufe.Administrator)
+    ];
+
     public static Abfrageparameter[] Parameter(AngemeldeterBenutzer benutzer) =>
     [
         new("@BenutzerId", benutzer.Id),
