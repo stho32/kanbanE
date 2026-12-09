@@ -119,10 +119,10 @@
         weitere.beiKommentar(daten.aufgabe);
       }
     });
-    strom.addEventListener("zugriff.beendet", function () {
+    strom.addEventListener("zugriff.beendet", function (ereignis) {
       strom.close();
       if (weitere.beiZugriffsende) {
-        weitere.beiZugriffsende(true);
+        weitere.beiZugriffsende(true, ereignis.data === "{}");
       }
     });
     for (const art of RECHTEEREIGNISSE) {

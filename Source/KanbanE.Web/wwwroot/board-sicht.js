@@ -338,7 +338,7 @@
 
     kanbanE.boardAnlegen.nenneKeinBoard();
     if (antwort.status === 404) {
-      zeigeHinweis("board-nicht-gefunden", "Board nicht gefunden", "Unter dieser Adresse gibt es kein Board, das du sehen kannst.", true, "Board nicht gefunden");
+      zeigeBoardNichtGefunden();
       return;
     }
 
@@ -369,7 +369,7 @@
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
     kanbanE.tasten.setzeOrt("board");
     folgenderFokus = null;
-    kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, istSchlussrahmen => beiZugriffsende(board.slug, istSchlussrahmen),
+    kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, (istSchlussrahmen, ohneGrund) => beiZugriffsende(board.slug, istSchlussrahmen, ohneGrund),
       { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach });
     zeigeRechteeintrag(board);
     seite.setzeTitel(board.titel);
@@ -1300,13 +1300,13 @@
   }
 
   // Schlussrahmen „zugriff.beendet“ sofort; ein sonst endgültig geschlossener Strom erst nach bestätigter 404 des Boards.
-  async function beiZugriffsende(slug, istSchlussrahmen) {
+  async function beiZugriffsende(slug, istSchlussrahmen, ohneGrund) {
     const gehoertZumGezeigtenBoard = gezeigtesBoard !== null && gezeigtesBoard.slug === slug;
     if (!gehoertZumGezeigtenBoard) {
       return;
     }
 
-    if (istSchlussrahmen) {
+    if (istSchlussrahmen && !ohneGrund) {
       zeigeZugriffVerloren();
       return;
     }
@@ -1315,8 +1315,26 @@
     const antwort = await seite.frage("/api/boards/" + encodeURIComponent(slug) + "?kartenProSpalte=1", undefined, FRIST_IN_MILLISEKUNDEN);
     const istNochDasselbe = kennung === laufendeKennung && gezeigtesBoard !== null && gezeigtesBoard.slug === slug;
     if (istNochDasselbe && antwort.status === 404) {
-      zeigeZugriffVerloren();
+      if (ohneGrund) {
+        vergissDasFenster();
+        slugDesGezeigtenBoards = "";
+        gezeigtesBoard = null;
+        kanbanE.infoBereich.schliesse();
+        ziehen.brichAb();
+        setzeBewegungsfehler(null);
+        laufendeKennung += 1;
+        bahnenDomElement.replaceChildren();
+        kanbanE.boardAnlegen.nenneKeinBoard();
+        zeigeBoardNichtGefunden(true);
+      } else {
+        zeigeZugriffVerloren();
+      }
     }
+  }
+
+  function zeigeBoardNichtGefunden(fokusErzwingen = false) {
+    zeigeHinweis("board-nicht-gefunden", "Board nicht gefunden", "Unter dieser Adresse gibt es kein Board, das du sehen kannst.", true,
+      "Board nicht gefunden", fokusErzwingen);
   }
 
   // `nachEigenemEntzug`: der Mensch hat sich das Recht selbst entzogen, sein Fokus (Dialog, Entziehknopf) gehört der alten Ansicht nicht mehr.
