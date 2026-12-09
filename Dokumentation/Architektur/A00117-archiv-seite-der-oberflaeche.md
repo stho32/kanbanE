@@ -36,7 +36,7 @@ Die Seite zeigt einem Administrator (und dem Superadmin) die archivierten Boards
 
 ## Entscheidungen
 
-- [ADR-0069: Board archivieren und zurückholen](0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md) — Akzeptiert, 2026-12-09 (Entscheidung 7)
+- [ADR-0069: Board archivieren und zurückholen](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md) — Akzeptiert, 2026-12-09 (Entscheidung 7)
 
 ## Offene Fragen
 
