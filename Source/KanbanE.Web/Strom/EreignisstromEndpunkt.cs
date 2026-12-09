@@ -159,19 +159,30 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
                     var grund = await PruefeBeiRechteereignisAsync(ereignis, benutzer, slug, boardId, ct);
                     if (grund is not null)
                     {
-                        await SchreibeSchlussrahmenAsync(antwort, grund, ct);
+                        var ohneGrund = BoardstromAbonnieren.IstArchivierungsereignis(ereignis);
+                        await SchreibeSchlussrahmenAsync(antwort, grund, ct, ohneGrund);
                         return grund;
                     }
 
-                    var rahmen = Strommeldung.Bilde(ereignis, slug);
-                    if (rahmen is not null)
-                    {
-                        await SchreibeRahmenAsync(antwort, rahmen, ct);
-                    }
+                    await MeldeSichtbaresEreignisAsync(antwort, ereignis, slug, ct);
                 }
 
                 bereit = abo.Meldungen.WaitToReadAsync(ct).AsTask();
             }
+        }
+    }
+
+    private static async Task MeldeSichtbaresEreignisAsync(HttpResponse antwort, GeschriebenesEreignis ereignis, string slug, CancellationToken ct)
+    {
+        if (BoardstromAbonnieren.IstArchivierungsereignis(ereignis))
+        {
+            return;
+        }
+
+        var rahmen = Strommeldung.Bilde(ereignis, slug);
+        if (rahmen is not null)
+        {
+            await SchreibeRahmenAsync(antwort, rahmen, ct);
         }
     }
 
@@ -214,12 +225,18 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
     }
 
     // Der Schlussrahmen verrät nichts über das Board; die Oberfläche zeigt danach „Zugriff verloren“.
-    private static async Task SchreibeSchlussrahmenAsync(HttpResponse antwort, string grund, CancellationToken ct)
+    private static async Task SchreibeSchlussrahmenAsync(HttpResponse antwort, string grund, CancellationToken ct, bool ohneGrund = false)
     {
         var zugriffIstWeg = grund == "recht";
         if (zugriffIstWeg)
         {
-            await SchreibeRahmenAsync(antwort, "event: zugriff.beendet\ndata: {\"grund\":\"recht\"}\n\n", ct);
+            var rahmen = "event: zugriff.beendet\ndata: {\"grund\":\"recht\"}\n\n";
+            if (ohneGrund)
+            {
+                rahmen = "event: zugriff.beendet\ndata: {}\n\n";
+            }
+
+            await SchreibeRahmenAsync(antwort, rahmen, ct);
         }
     }
 
