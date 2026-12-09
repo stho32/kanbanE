@@ -6,7 +6,7 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class BoardarchivApi(Testinstanz instanz, string mira)
 {
-    private static readonly string[] Rumpftypen = ["text/plain", "application/json"];
+    private static IEnumerable<string> Rumpftypen() => ["text/plain", "application/json"];
     private readonly BoardApi _boards = new(instanz);
 
     public async Task MerkeBenutzungAsync(string slug)
@@ -174,7 +174,7 @@ internal sealed class BoardarchivApi(Testinstanz instanz, string mira)
 
     public async Task PruefeAenderungAbgewiesenAsync(HttpMethod methode, string slug, string cookie, bool gestueckelt, int status, string code)
     {
-        foreach (var inhaltstyp in Rumpftypen)
+        foreach (var inhaltstyp in Rumpftypen())
         {
             var antwort = await SendeMitRumpfAsync(methode, slug, cookie, gestueckelt, inhaltstyp);
             BoardApi.PruefeTitelabweisung(antwort, status, code);
@@ -189,7 +189,7 @@ internal sealed class BoardarchivApi(Testinstanz instanz, string mira)
 
     public async Task PruefeAenderungTrotzRumpfAsync(HttpMethod methode, string slug, string cookie, bool gestueckelt)
     {
-        foreach (var inhaltstyp in Rumpftypen)
+        foreach (var inhaltstyp in Rumpftypen())
         {
             using var antwort = LeseJson(await SendeMitRumpfAsync(methode, slug, cookie, gestueckelt, inhaltstyp), 200);
             Assert.That(antwort.RootElement.GetProperty("slug").GetString(), Is.EqualTo(slug));

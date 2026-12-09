@@ -175,7 +175,7 @@
     linkDomElement.hidden = status !== 200;
     if (status === 200) {
       element("ansage").textContent = `Board „${board.titel}“ ist wieder da.`;
-      linkDomElement.href = `#/board/${board.slug}`;
+      linkDomElement.href = "#/board/" + encodeURIComponent(board.slug);
     } else {
       element("ansage").textContent = fehltImArchiv;
       linkDomElement.removeAttribute("href");
