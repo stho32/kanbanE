@@ -86,6 +86,12 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         var ort = await _plaetze.LiesAnlageortAsync(tx, boardId, spalteId, ct);
         if (ort is null)
         {
+            var istNochAktiv = await _plaetze.IstBoardAmAnlageortAktivAsync(tx, boardId, ct);
+            if (!istNochAktiv)
+            {
+                return new Gespeichert(new Aufgabenanlageergebnis.OhneSichtbaresBoard(), null);
+            }
+
             return new Gespeichert(new Aufgabenanlageergebnis.UnzulaessigeSpalte(boardId), null);
         }
 

@@ -79,7 +79,7 @@ internal sealed class PlatzRepository
         """;
     private static readonly string LiesErsteSpalte = $$"""
         SELECT TOP (1) b.Id, b.Slug, k.Id, k.Kennung, s.Id, s.Name, k.Art
-          FROM dbo.Board b
+          FROM dbo.Board b WITH (HOLDLOCK, INDEX(PK_Board))
           JOIN dbo.Nummernkreis k ON k.Id = b.StandardNummernkreisId
           JOIN dbo.Spalte s WITH (HOLDLOCK) ON s.BoardId = b.Id
          WHERE b.Id = @BoardId
@@ -90,7 +90,7 @@ internal sealed class PlatzRepository
 
     private static readonly string LiesGewaehlteSpalte = $$"""
         SELECT b.Id, b.Slug, k.Id, k.Kennung, s.Id, s.Name, k.Art
-          FROM dbo.Board b
+          FROM dbo.Board b WITH (HOLDLOCK, INDEX(PK_Board))
           JOIN dbo.Nummernkreis k ON k.Id = b.StandardNummernkreisId
           JOIN dbo.Spalte s WITH (HOLDLOCK) ON s.BoardId = b.Id
          WHERE b.Id = @BoardId
@@ -103,6 +103,19 @@ internal sealed class PlatzRepository
         INSERT INTO dbo.Platz (BoardId, SpalteId, Position, AufgabeId)
              VALUES (@BoardId, @SpalteId, NEXT VALUE FOR dbo.PlatzOben, @AufgabeId);
         """;
+
+    private static readonly string LiesAktivesBoardAmAnlageort = $$"""
+        SELECT b.Id
+          FROM dbo.Board b WITH (HOLDLOCK, INDEX(PK_Board))
+         WHERE b.Id = @BoardId
+           AND {{Boardzustand.Aktiv("b")}};
+        """;
+
+    internal async Task<bool> IstBoardAmAnlageortAktivAsync(SqlTransaktion tx, int boardId, CancellationToken ct)
+    {
+        var boards = await tx.LiesAsync(LiesAktivesBoardAmAnlageort, [new("@BoardId", boardId)], leser => leser.GetInt32(0), ct);
+        return boards.Count == 1;
+    }
 
     // Die eine Antwort auf „sieht der Benutzer die Aufgabe“: nur Plätze auf nicht gelöschten Boards, die er sieht.
     private static readonly string LiesSichtbarePlaetzeDerAufgabe = $$"""
