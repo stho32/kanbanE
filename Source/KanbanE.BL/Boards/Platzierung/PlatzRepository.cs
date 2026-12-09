@@ -16,11 +16,11 @@ internal sealed class PlatzRepository
     private static readonly Meter Messungen = new("KanbanE.Platzierung");
     private static readonly Counter<long> Neuordnungen = Messungen.CreateCounter<long>("kanbanE.platz.neuordnungen");
 
-    private const string SperreBoard = """
+    private static readonly string SperreBoard = $$"""
         SELECT Id
-          FROM dbo.Board WITH (UPDLOCK, ROWLOCK)
+          FROM dbo.Board b WITH (UPDLOCK, ROWLOCK)
          WHERE Id = @BoardId
-           AND GeloeschtAm IS NULL;
+           AND {{Boardzustand.Aktiv("b")}};
         """;
 
     private const string LiesZielspalte = """
@@ -77,24 +77,24 @@ internal sealed class PlatzRepository
          WHERE BoardId = @BoardId
            AND AufgabeId = @AufgabeId;
         """;
-    private const string LiesErsteSpalte = """
+    private static readonly string LiesErsteSpalte = $$"""
         SELECT TOP (1) b.Id, b.Slug, k.Id, k.Kennung, s.Id, s.Name, k.Art
           FROM dbo.Board b
           JOIN dbo.Nummernkreis k ON k.Id = b.StandardNummernkreisId
           JOIN dbo.Spalte s WITH (HOLDLOCK) ON s.BoardId = b.Id
          WHERE b.Id = @BoardId
-           AND b.GeloeschtAm IS NULL
+           AND {{Boardzustand.Aktiv("b")}}
            AND s.EntferntAm IS NULL
          ORDER BY s.Position;
         """;
 
-    private const string LiesGewaehlteSpalte = """
+    private static readonly string LiesGewaehlteSpalte = $$"""
         SELECT b.Id, b.Slug, k.Id, k.Kennung, s.Id, s.Name, k.Art
           FROM dbo.Board b
           JOIN dbo.Nummernkreis k ON k.Id = b.StandardNummernkreisId
           JOIN dbo.Spalte s WITH (HOLDLOCK) ON s.BoardId = b.Id
          WHERE b.Id = @BoardId
-           AND b.GeloeschtAm IS NULL
+           AND {{Boardzustand.Aktiv("b")}}
            AND s.Id = @SpalteId
            AND s.EntferntAm IS NULL;
         """;
@@ -105,7 +105,7 @@ internal sealed class PlatzRepository
         """;
 
     // Die eine Antwort auf „sieht der Benutzer die Aufgabe“: nur Plätze auf nicht gelöschten Boards, die er sieht.
-    private const string LiesSichtbarePlaetzeDerAufgabe = $$"""
+    private static readonly string LiesSichtbarePlaetzeDerAufgabe = $$"""
         SELECT b.Id, b.Slug, b.Titel, s.Id, s.Name,
                CAST(
                    CASE
@@ -124,7 +124,7 @@ internal sealed class PlatzRepository
           JOIN dbo.Board  b ON b.Id = p.BoardId
           JOIN dbo.Spalte s ON s.Id = p.SpalteId
          WHERE p.AufgabeId = @AufgabeId
-           AND b.GeloeschtAm IS NULL
+           AND {{Boardzustand.Aktiv("b")}}
            AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}
          ORDER BY b.Titel, b.Slug;
         """;
@@ -168,12 +168,12 @@ internal sealed class PlatzRepository
     internal async Task<List<int>> LiesBoardsDerAufgabeAsync(SqlTransaktion tx, Guid aufgabeId, CancellationToken ct) =>
         await tx.LiesAsync(LiesBoardsDerAufgabe, [new("@AufgabeId", aufgabeId)], leser => leser.GetInt32(0), ct);
 
-    private const string LiesBoardsDerAufgabe = """
+    private static readonly string LiesBoardsDerAufgabe = $$"""
         SELECT p.BoardId
           FROM dbo.Platz p
           JOIN dbo.Board b ON b.Id = p.BoardId
          WHERE p.AufgabeId = @AufgabeId
-           AND b.GeloeschtAm IS NULL
+           AND {{Boardzustand.Aktiv("b")}}
          ORDER BY p.BoardId;
         """;
 

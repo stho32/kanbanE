@@ -20,12 +20,12 @@ internal sealed class BoardnutzungRepository(string verbindung)
         END;
         """;
 
-    private const string LiesZuletztBenutzte = $$"""
+    private static readonly string LiesZuletztBenutzte = $$"""
         SELECT b.Slug, b.Titel
           FROM dbo.BoardNutzung n
           JOIN dbo.Board b ON b.Id = n.BoardId
          WHERE n.BenutzerId = @BenutzerId
-           AND b.GeloeschtAm IS NULL
+           AND {{Boardzustand.Aktiv("b")}}
            AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}
          ORDER BY n.ZuletztAm DESC, b.Id DESC
         OFFSET @Ueberspringen ROWS

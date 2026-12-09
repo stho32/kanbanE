@@ -24,22 +24,22 @@ public sealed partial class RechteRepository(string verbindung)
            AND Stufe >= @Stufe;
         """;
 
-    private const string LiesSichtbaresBoard = $$"""
+    private static readonly string LiesSichtbaresBoard = $$"""
         SELECT b.Id, b.Slug, b.Titel, r.Stufe, k.Art, k.Kennung, k.Letzte
           FROM dbo.Board b
           JOIN dbo.Nummernkreis k ON k.Id = b.StandardNummernkreisId
           LEFT JOIN dbo.BoardRecht r ON r.BoardId = b.Id
                                     AND r.BenutzerId = @BenutzerId
          WHERE b.Slug = CONVERT(VARCHAR(40), @Slug)
-           AND b.GeloeschtAm IS NULL
+           AND {{Boardzustand.Aktiv("b")}}
            AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}};
         """;
 
-    private const string SperreBoardzeile = """
+    private static readonly string SperreBoardzeile = $$"""
         SELECT Id
-          FROM dbo.Board WITH (UPDLOCK, ROWLOCK)
+          FROM dbo.Board b WITH (UPDLOCK, ROWLOCK)
          WHERE Id = @BoardId
-           AND GeloeschtAm IS NULL;
+           AND {{Boardzustand.Aktiv("b")}};
         """;
 
     private const string SperreRechtzeile = """

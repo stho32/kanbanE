@@ -29,11 +29,11 @@ internal sealed class BoardRepository
          WHERE Id = @BoardId;
         """;
 
-    private const string SperreTitel = """
+    private static readonly string SperreTitel = $$"""
         SELECT Titel
-          FROM dbo.Board WITH (UPDLOCK, ROWLOCK)
+          FROM dbo.Board b WITH (UPDLOCK, ROWLOCK)
          WHERE Id = @BoardId
-           AND GeloeschtAm IS NULL;
+           AND {{Boardzustand.Aktiv("b")}};
         """;
 
     private const string SetzeTitel = """
@@ -125,7 +125,7 @@ internal sealed class BoardRepository
 
     public async Task<int?> SperreVorlageAsync(SqlTransaktion tx, string slug, CancellationToken ct)
     {
-        const string sql = """
+        var sql = $$"""
             SELECT b.Id
               FROM dbo.Board b WITH (UPDLOCK, ROWLOCK, INDEX(PK_Board))
              WHERE b.Id =
@@ -135,7 +135,7 @@ internal sealed class BoardRepository
                         WHERE Slug = CONVERT(VARCHAR(40), @Slug)
                    )
                AND b.Slug = CONVERT(VARCHAR(40), @Slug)
-               AND b.GeloeschtAm IS NULL;
+               AND {{Boardzustand.Aktiv("b")}};
             """;
         var ids = await tx.LiesAsync(sql, [new("@Slug", slug)], leser => (int?)leser.GetInt32(0), ct);
         return ids.SingleOrDefault();

@@ -23,8 +23,8 @@ internal sealed class BoardsuchRepository(string verbindung)
          FETCH NEXT @BoardsMitFortsetzung ROWS ONLY;
         """;
 
-    private const string SucheFuerSuperadmin = Auswahlspalten + "\n" + Sichtbarkeitsfilter.QuelleFuerSuperadmin + "\n" + TrefferUndReihenfolge;
-    private const string SucheMitBoardrecht = Auswahlspalten + "\n" + Sichtbarkeitsfilter.QuelleMitBoardrecht + "\n" + TrefferUndReihenfolge;
+    private static readonly string SucheFuerSuperadmin = Auswahlspalten + "\n" + Sichtbarkeitsfilter.QuelleFuerSuperadmin + "\n" + TrefferUndReihenfolge;
+    private static readonly string SucheMitBoardrecht = Auswahlspalten + "\n" + Sichtbarkeitsfilter.QuelleMitBoardrecht + "\n" + TrefferUndReihenfolge;
     private readonly SqlZugriff _sql = new();
 
     public async Task<Trefferseite> SucheAsync(AngemeldeterBenutzer benutzer, string suchtext, int seite, int proSeite, CancellationToken ct)

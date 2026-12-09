@@ -5,15 +5,15 @@ namespace KanbanE.BL.Boards.Rechte;
 
 internal static class Sichtbarkeitsfilter
 {
-    public const string QuelleFuerSuperadmin = """
+    public static readonly string QuelleFuerSuperadmin = $$"""
           FROM dbo.Board b
-         WHERE b.GeloeschtAm IS NULL
+         WHERE {{Boardzustand.Aktiv("b")}}
         """;
 
-    public const string QuelleMitBoardrecht = """
+    public static readonly string QuelleMitBoardrecht = $$"""
           FROM dbo.BoardRecht r
           JOIN dbo.Board b ON b.Id = r.BoardId
-         WHERE b.GeloeschtAm IS NULL
+         WHERE {{Boardzustand.Aktiv("b")}}
            AND r.BenutzerId = @BenutzerId
            AND r.Stufe >= @Eingeladen
         """;
