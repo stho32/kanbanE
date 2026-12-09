@@ -15,6 +15,7 @@ verwandt:
   - A00028
   - A00030
   - A00117
+  - A00118
 domaene: []
 ---
 
@@ -46,6 +47,7 @@ Der Umschalter lässt einen Benutzer im Popover der Kopfzeile aus den zuletzt be
 ## Offene Fragen
 
 - Leerer Zustand für Benutzer ohne benutzte Boards: Hinweis „Noch kein Board benutzt. Suche nach einem Namen.“ ohne Auffüllen — Empfehlung; entscheidet der product-owner mit dem Artboard D0007.
+- Bei gleichem Titel zweier sichtbarer Boards zeigt die Option die Adresse als Nebenzeile ([A00118](A00118-board-eintrag-der-oberflaeche.md), Karte #265); Zeilenhöhe: Artboard des gestalter.
 - Seitengrößen 10 (zuletzt) und 20 (Treffer) sind Anfangswerte; der gestalter prüft sie an 360 px.
 
 ## Notizen / Quellen
