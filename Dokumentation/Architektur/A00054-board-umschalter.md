@@ -14,6 +14,7 @@ verwandt:
   - A00053
   - A00028
   - A00030
+  - A00117
 domaene: []
 ---
 
@@ -28,6 +29,8 @@ Der Umschalter lässt einen Benutzer im Popover der Kopfzeile aus den zuletzt be
 - eingehend: Öffnen und Schließen des Popovers (Umschalter in der Kopfzeile, I0049); Eingabe im Suchfeld; Tasten ↓ ↑ Enter Escape Tab
 - ausgehend: `GET /api/boards?sortierung=zuletzt&proSeite=10` beim Öffnen, `GET /api/boards?q=<text>&proSeite=20[&seite=]` beim Suchen ([A00003](A00003-host-und-api.md), [A00053](A00053-boardsuche.md), [A00028](A00028-board-ansehen.md)); Adresse `#/board/<slug>` setzen ([A00030](A00030-board-sicht-der-oberflaeche.md)); 401 → Anmeldeseite
 - Vertrag mit dem Besitzer des Popovers (heute `board-anlegen.js`, I0049): genau **ein** Besitzer des Zustands offen/geschlossen und aller Schließwege (Tab, Klick daneben, Kontoknopf, Escape); der Umschalter meldet sich dort an (beim Öffnen laden, beim Schließen Laufnummer erhöhen) und schließt nie selbst am Besitzer vorbei
+
+- Soll (I0085, [ADR-0069](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md)): letzte Zeile „Archivierte Boards (n)“ mit Verweis auf `#/archiv` ([A00117](A00117-archiv-seite-der-oberflaeche.md)), nur wenn `archivierte` in der Antwort von `GET /api/boards?sortierung=zuletzt` größer 0 ist (Zahl der Archivierten, die der Benutzer verwaltet; nie Namen); die Zeile ist **kein** Teil der Combobox-Optionen (Pfeiltasten, `aria-activedescendant`), sondern ein Verweis unter der Liste; archivierte Boards stehen weder in Liste noch Suche
 
 ## Abhaengigkeiten
 

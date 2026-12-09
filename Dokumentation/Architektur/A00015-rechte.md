@@ -12,6 +12,7 @@ quellen:
 verwandt:
   - A00092
   - A00096
+  - A00116
 domaene: []
 ---
 
@@ -36,12 +37,15 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 
 - eingehend (I0087, [ADR-0046](../ADRs/0046-rechte-vergeben-und-entziehen-ein-weg-je-berechtigtem-nur-mit-sitzung-letzter-administrator-unter-der-boardsperre-ereignisse-recht-und-strom-endet-sofort-eigenes-artboard-d0009.md)): `Setzen(tx, board, benutzerId, stufe, zeit)` (neue Zeile oder Stufenwechsel, setzt `StufeSeit`), `Entziehen(tx, board, benutzerId)` und `ZaehleAdministratoren(tx, board)` für die Integrationen von [A00096](A00096-rechte-verwalten.md); „mindestens ein Administrator“ wird dort unter `UPDLOCK` auf der Board-Zeile mit dem Zähler geprüft (409 `recht.letzter-administrator`, für jeden Aufrufer, nicht für `EntziehenAlle`); Spalte `StufeSeit` in `dbo.BoardRecht`
 
+- eingehend (I0085, [ADR-0069](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md)): die Sichtbarkeit schließt archivierte Boards aus — `Sichtbarkeitsfilter.QuelleFuerSuperadmin`, `QuelleMitBoardrecht` und `BoardBIstSichtbar` tragen `Boardzustand.Aktiv` statt `GeloeschtAm IS NULL`; neu daneben `QuelleArchivierteVerwaltbar` und `ArchiviertBIstVerwaltbar` (Superadmin: alle archivierten, sonst Stufe `Administrator`) für die Archivliste und das Zurückholen ([A00116](A00116-board-archivieren.md)); Rechte, Stufen und `StufeSeit` eines archivierten Boards bleiben unverändert und lassen sich nicht ändern (404, solange es archiviert ist)
+
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
 
 ## Entscheidungen
 
+- [ADR-0069: Board archivieren und zurückholen](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md) — Akzeptiert, 2026-12-09 (Sichtbarkeit schließt Archivierte aus)
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
