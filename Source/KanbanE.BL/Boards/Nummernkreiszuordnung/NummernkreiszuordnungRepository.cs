@@ -8,11 +8,11 @@ namespace KanbanE.BL.Boards.Nummernkreiszuordnung;
 internal sealed class NummernkreiszuordnungRepository
 {
     // Die Board-Zeile zuerst und gesperrt: zwei gleichzeitige Umstellungen laufen hintereinander, die jüngere sieht den Kreis der älteren als „alt“.
-    private const string SperreBoard = """
+    private static readonly string SperreBoard = $$"""
         SELECT b.Id, b.Slug, b.StandardNummernkreisId
           FROM dbo.Board b WITH (UPDLOCK, ROWLOCK)
          WHERE b.Slug = CONVERT(VARCHAR(40), @Slug)
-           AND b.GeloeschtAm IS NULL;
+           AND {{Boardzustand.Aktiv("b")}};
         """;
 
     private const string LiesGlobalenKreis = """

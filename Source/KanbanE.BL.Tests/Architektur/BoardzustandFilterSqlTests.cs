@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using KanbanE.BL.Boards;
 
 namespace KanbanE.BL.Tests.Architektur;
 
@@ -7,11 +8,11 @@ public sealed class BoardzustandFilterSqlTests
 {
     private static readonly Dictionary<string, string> Ausnahmen = new()
     {
+        ["BoardRepository.cs/SperreArchivzustand"] = "Die Zustandsänderung braucht die Boardzeile auch im archivierten Zustand; Zugriffsprüfung unter der Sperre.",
         ["BoardRepository.cs/sql/Slugaufloesung"] = "Die innere Abfrage liefert nur den Schlüssel für die gefilterte und gesperrte äußere Lesung.",
         ["VerwaisteBoardsRepository.cs/LiesNochVerwaiste"] = "Der Superadmin muss auch verwaiste archivierte Boards wieder einem Administrator zuordnen können.",
         ["RechteRepository.cs/LiesBoardsOhneAdministrator"] = "Beim Löschen eines Benutzers dürfen auch archivierte Boards nicht unbemerkt verwaisen.",
         ["RechteRepository.cs/SperreBoardsMitRechtDesBenutzers"] = "Der Rechteentzug beim Löschen eines Benutzers erfasst auch archivierte Boards.",
-        ["NummernkreiszuordnungRepository.cs/SperreBoard"] = "Instanzverwaltung: Ein archiviertes Board belegt und verwendet seinen Nummernkreis weiter.",
         ["NummernkreiszuordnungRepository.cs/LiesBoardseiteJeKreis"] = "Instanzverwaltung: Alle Zuordnungen eines Nummernkreises bleiben sichtbar.",
         ["NummernkreiszuordnungRepository.cs/LiesGlobaleKreiseMitBoardzahl"] = "Instanzverwaltung: Ein verwendeter Nummernkreis darf nicht leer erscheinen."
     };
@@ -57,6 +58,24 @@ public sealed class BoardzustandFilterSqlTests
 
         Assert.That(lesung.IstGefiltert, Is.EqualTo(erwartet));
         Assert.That(HatAusnahme(lesung.Schluessel), Is.False);
+    }
+
+    [TestCase("b")]
+    [TestCase("board2")]
+    public void Wenn_ein_gueltiger_Alias_eingegeben_wird_dann_schliessen_beide_Boardzustaende_Geloeschte_aus(string alias)
+    {
+        Assert.That(Boardzustand.Aktiv(alias), Is.EqualTo($"{alias}.GeloeschtAm IS NULL AND {alias}.ArchiviertAm IS NULL"));
+        Assert.That(Boardzustand.Archiviert(alias), Is.EqualTo($"{alias}.GeloeschtAm IS NULL AND {alias}.ArchiviertAm IS NOT NULL"));
+    }
+
+    [TestCase("")]
+    [TestCase("1b")]
+    [TestCase("bAlias_2")]
+    [TestCase("b b")]
+    public void Wenn_der_Boardalias_ungueltig_ist_dann_wird_kein_Praedikat_gebaut(string alias)
+    {
+        Assert.Throws<ArgumentException>(() => Boardzustand.Aktiv(alias));
+        Assert.Throws<ArgumentException>(() => Boardzustand.Archiviert(alias));
     }
 
     private static IEnumerable<Lesung> LiesProjekt(Quelltext quelltext, string projekt)

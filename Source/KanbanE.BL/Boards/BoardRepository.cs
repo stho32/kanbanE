@@ -5,6 +5,69 @@ namespace KanbanE.BL.Boards;
 
 internal sealed class BoardRepository
 {
+    private const string SperreArchivzustand = """
+        SELECT b.Id, b.Slug, b.Titel, b.GeloeschtAm, b.ArchiviertAm
+          FROM dbo.Board b WITH (UPDLOCK, ROWLOCK, INDEX(PK_Board))
+         WHERE b.Id =
+               (
+                   SELECT s.Id
+                     FROM dbo.Board s
+                    WHERE s.Slug = CONVERT(VARCHAR(40), @Slug)
+               )
+           AND b.Slug = CONVERT(VARCHAR(40), @Slug);
+        """;
+
+    private const string SetzeArchivierung = """
+        UPDATE dbo.Board
+           SET ArchiviertAm = @Jetzt,
+               ArchiviertVonBenutzerId = @BenutzerId,
+               GeaendertAm = @Jetzt,
+               GeaendertVonBenutzerId = @BenutzerId
+         WHERE Id = @BoardId;
+        """;
+
+    private const string HebeArchivierungAuf = """
+        UPDATE dbo.Board
+           SET ArchiviertAm = NULL,
+               ArchiviertVonBenutzerId = NULL,
+               GeaendertAm = @Jetzt,
+               GeaendertVonBenutzerId = @BenutzerId
+         WHERE Id = @BoardId;
+        """;
+
+    internal async Task<Boardarchivstand?> SperreFuerArchivierungAsync(SqlTransaktion tx, string slug, CancellationToken ct)
+    {
+        var boards = await tx.LiesAsync(SperreArchivzustand, [new("@Slug", slug)], LiesArchivstand, ct);
+        return boards.SingleOrDefault();
+    }
+
+    internal Task ArchivierungSetzenAsync(SqlTransaktion tx, int boardId, int benutzerId, DateTimeOffset jetzt, CancellationToken ct) =>
+        SchreibeArchivzustandAsync(tx, SetzeArchivierung, boardId, benutzerId, jetzt, ct);
+
+    internal Task ArchivierungAufhebenAsync(SqlTransaktion tx, int boardId, int benutzerId, DateTimeOffset jetzt, CancellationToken ct) =>
+        SchreibeArchivzustandAsync(tx, HebeArchivierungAuf, boardId, benutzerId, jetzt, ct);
+
+    private static async Task SchreibeArchivzustandAsync(SqlTransaktion tx, string sql, int boardId, int benutzerId,
+        DateTimeOffset jetzt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)];
+        var geschrieben = await tx.FuehreAusAsync(sql, parameter, ct);
+        if (geschrieben != 1)
+        {
+            throw new InvalidOperationException($"Die Archivierung sollte genau ein Board ändern, es waren {geschrieben}.");
+        }
+    }
+
+    private static Boardarchivstand LiesArchivstand(SqlDataReader leser)
+    {
+        DateTimeOffset? archiviertAm = null;
+        if (!leser.IsDBNull(4))
+        {
+            archiviertAm = leser.GetDateTimeOffset(4);
+        }
+
+        return new Boardarchivstand(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), !leser.IsDBNull(3), archiviertAm);
+    }
     private const string LegeBoardAn = """
         INSERT INTO dbo.Board (Slug, Titel, StandardNummernkreisId, AngelegtAm, AngelegtVonBenutzerId,
                                GeaendertAm, GeaendertVonBenutzerId)
