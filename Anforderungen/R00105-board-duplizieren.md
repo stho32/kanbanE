@@ -1,6 +1,6 @@
 ---
 id: R00105
-status: Neu
+status: Erledigt
 datum: 2026-12-08
 ---
 
@@ -174,13 +174,13 @@ Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige Ebene nennt d
 
 ### Dialog „Board duplizieren“ (F0051)
 
-- [ ] Gegeben `mi` hat „Vorlage Projekt“ geöffnet, wenn sie im Umschalter „Duplizieren …“ wählt und den vorgeschlagenen Titel „Vorlage Projekt (Kopie)“ bestätigt, dann ist `#/board/vorlage-projekt-kopie` mit „Eingang“, „Arbeit“, „Fertig“ und ohne Karten geöffnet, und der Umschalter nennt die Kopie. (Browser-Test — Kriteriumssatz im Browser)
-- [ ] Gegeben der Dialog ist offen, wenn er erscheint, dann ist der Vorschlag „<Titel der Vorlage> (Kopie)“ markiert und auf 100 Codepunkte gekürzt (Vorlage mit 100 Codepunkten → Vorschlag mit 100 Codepunkten), und der Dialog nennt, was übernommen wird (Spalten, Info-Text, Einstellungen) und was nicht (Aufgaben, Rechte, Verlauf). (Browser-Test, Wortlaut nach Artboard)
-- [ ] Gegeben `vorlage-projekt-kopie` gibt es schon, wenn `mi` den Vorschlag bestätigt, dann bleibt der Dialog offen, Eingabe und Fokus bleiben im Feld, und die Meldung nennt `vorlage-projekt-kopie`; leerer Titel, 101 Zeichen, „🚀“ → je derselbe Text wie beim Anlegen am Feld; 404, 413, 415, 5xx und Netzfehler → je ihre Meldung, 5xx und Netz mit „Erneut versuchen“; bei verzögerter Antwort zeigt der Dialog „lädt“, und ein zweites Bestätigen sendet nicht noch einmal. (Test des Moduls mit verzögertem Fake; abgetastet über alle Fehlercodes des Wegs in der API-Beschreibung)
-- [ ] Gegeben ein geöffnetes Board, wenn `mi` (Administratorin) oder der Superadmin den Umschalter öffnen, dann steht dort „Duplizieren …“ und öffnet den Dialog für dieses Board; für `tk` (bearbeiten) und `jb` (eingeladen) fehlt der Eintrag, ebenso ohne geöffnetes Board; Abbrechen und Escape schließen ohne Anfrage, und der Fokus kehrt zum Auslöser zurück. (Browser-Test)
-- [ ] Gegeben `mi` hat „Einrichten · Allgemein“ von „Vorlage Projekt“ geöffnet, wenn sie „Board duplizieren …“ wählt, dann öffnet sich derselbe Dialog für „Vorlage Projekt“. (Browser-Test; braucht I0083 F0049 auf `main`)
-- [ ] Gegeben eine Vorlage mit dem Titel `<img src=x onerror="window.__x=1">`, wenn Dialog, Vorschlag und das neue Board ihn zeigen, dann erscheint er überall als Text, und `window.__x` bleibt undefiniert. (Browser-Test)
-- [ ] Gegeben ein Fenster von 320 px, wenn `mi` den Dialog nur per Tastatur öffnet, den Titel ändert und bestätigt, dann gelingt das ohne waagerechtes Scrollen, Meldungen werden angesagt, und der Fokus steht danach im neuen Board, nie auf `BODY`. (Browser-Test)
+- [x] Gegeben `mi` hat „Vorlage Projekt“ geöffnet, wenn sie im Umschalter „Duplizieren …“ wählt und den vorgeschlagenen Titel „Vorlage Projekt (Kopie)“ bestätigt, dann ist `#/board/vorlage-projekt-kopie` mit „Eingang“, „Arbeit“, „Fertig“ und ohne Karten geöffnet, und der Umschalter nennt die Kopie. (Browser-Test — Kriteriumssatz im Browser)
+- [x] Gegeben der Dialog ist offen, wenn er erscheint, dann ist der Vorschlag „<Titel der Vorlage> (Kopie)“ markiert und auf 100 Codepunkte gekürzt (Vorlage mit 100 Codepunkten → Vorschlag mit 100 Codepunkten), und der Dialog nennt, was übernommen wird (Spalten, Info-Text, Einstellungen) und was nicht (Aufgaben, Rechte, Verlauf). (Browser-Test, Wortlaut nach Artboard)
+- [x] Gegeben `vorlage-projekt-kopie` gibt es schon, wenn `mi` den Vorschlag bestätigt, dann bleibt der Dialog offen, Eingabe und Fokus bleiben im Feld, und die Meldung nennt `vorlage-projekt-kopie`; leerer Titel, 101 Zeichen, „🚀“ → je derselbe Text wie beim Anlegen am Feld; 404, 413, 415, 5xx und Netzfehler → je ihre Meldung, 5xx und Netz mit „Erneut versuchen“; bei verzögerter Antwort zeigt der Dialog „lädt“, und ein zweites Bestätigen sendet nicht noch einmal. (Test des Moduls mit verzögertem Fake; abgetastet über alle Fehlercodes des Wegs in der API-Beschreibung)
+- [x] Gegeben ein geöffnetes Board, wenn `mi` (Administratorin) oder der Superadmin den Umschalter öffnen, dann steht dort „Duplizieren …“ und öffnet den Dialog für dieses Board; für `tk` (bearbeiten) und `jb` (eingeladen) fehlt der Eintrag, ebenso ohne geöffnetes Board; Abbrechen und Escape schließen ohne Anfrage, und der Fokus kehrt zum Auslöser zurück. (Browser-Test)
+- [x] Gegeben `mi` hat „Einrichten · Allgemein“ von „Vorlage Projekt“ geöffnet, wenn sie „Board duplizieren …“ wählt, dann öffnet sich derselbe Dialog für „Vorlage Projekt“. (Browser-Test; braucht I0083 F0049 auf `main`)
+- [x] Gegeben eine Vorlage mit dem Titel `<img src=x onerror="window.__x=1">`, wenn Dialog, Vorschlag und das neue Board ihn zeigen, dann erscheint er überall als Text, und `window.__x` bleibt undefiniert. (Browser-Test)
+- [x] Gegeben ein Fenster von 320 px, wenn `mi` den Dialog nur per Tastatur öffnet, den Titel ändert und bestätigt, dann gelingt das ohne waagerechtes Scrollen, Meldungen werden angesagt, und der Fokus steht danach im neuen Board, nie auf `BODY`. (Browser-Test)
 
 ## Betroffene Verzeichnisstruktur
 Server: neues Topic `Source/KanbanE.BL/Boardkopie/` (Interactor `BoardDuplizieren`, `Boardteile`, `Spaltenabbildung`, `Kopierergebnis`); Kopierschritte in `Source/KanbanE.BL/Boards/BoardRepository.cs`, `Boards/Info/BoardInfoRepository.cs`, `Transkripterfassung/TranskripterfassungRepository.cs`, `Ereignisse/EreignisRepository.cs`, `Strommeldung`; Adapter `Source/KanbanE.Web/Boards/Boardkopieendpunkt.cs`; Tests in `Source/KanbanE.BL.Tests/Boardkopie/` und `…/Architektur/`. Browser: `Source/KanbanE.Web/wwwroot/board-duplizieren.js`/`.css` (neu), Umschalter in `index.html`, `board-allgemein.js` (von I0083). Akzeptanztests in `Source/KanbanE.AcceptanceTests/Testfaelle/Boards/`.

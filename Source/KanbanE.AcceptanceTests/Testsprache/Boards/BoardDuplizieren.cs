@@ -40,9 +40,9 @@ internal sealed class BoardDuplizieren(AnmeldenUndAbmelden anmeldung, string coo
         }
     }
 
-    public async Task<Anmeldeseite> GegebenMiraOeffnetDieVorlageImBrowserAsync()
+    public async Task<Anmeldeseite> GegebenMiraOeffnetDieVorlageImBrowserAsync(Darstellung? darstellung = null)
     {
-        var seite = await anmeldung.WennEinMenschDieOberflaecheOeffnetAsync("/#/board/" + Vorlage);
+        var seite = await anmeldung.WennEinMenschDieOberflaecheOeffnetAsync("/#/board/" + Vorlage, darstellung);
         try
         {
             await seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
@@ -54,6 +54,13 @@ internal sealed class BoardDuplizieren(AnmeldenUndAbmelden anmeldung, string coo
             await seite.DisposeAsync();
             throw;
         }
+    }
+
+    public async Task GegebenVorlagentitelAsync(string titel)
+    {
+        var rumpf = JsonSerializer.Serialize(new { titel });
+        var umbenannt = await _api.SetzeTitelAsync(Vorlage, cookie, rumpf);
+        Assert.That(umbenannt.Status, Is.EqualTo(200), umbenannt.Inhalt);
     }
 
     public async Task<IReadOnlyList<string>> BeschriebeneFehlercodesAsync()

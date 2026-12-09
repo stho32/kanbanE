@@ -1,5 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Boards;
 using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
@@ -40,16 +41,17 @@ public sealed class BoardDuplizierenImBrowserTests
         await using var seite = await fall.GegebenMiraOeffnetDieVorlageImBrowserAsync();
         await seite.Boardkopie.OeffneInAllgemeinAsync();
         await seite.Boardkopie.SchlaegtMarkiertenTitelVorAsync(Vorschlag);
-        await seite.Boardkopie.SchliesseMitEscapeAsync(inAllgemein: true);
+        await seite.Boardkopie.SchliesseInAllgemeinZweimalOhnePostUndBestaetigeDanachAsync();
     }
 
-    [Test]
-    public async Task Wenn_die_Antwort_aussteht_dann_senden_Doppelklick_und_Enter_nicht_erneut_und_Schliessen_bricht_nicht_ab()
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Wenn_die_Antwort_aussteht_dann_senden_Doppelklick_und_Enter_nicht_erneut_und_Schliessen_bricht_nicht_ab(bool ueberSchliessen)
     {
         await using var fall = await BoardDuplizieren.GegebenMirasVorlageAsync();
         await using var seite = await fall.GegebenMiraOeffnetDieVorlageImBrowserAsync();
         await seite.Boardkopie.OeffneImUmschalterAsync();
-        await seite.Boardkopie.SendeEinmalUndSchliesseWaehrendDerAnfrageAsync();
+        await seite.Boardkopie.SendeEinmalUndSchliesseWaehrendDerAnfrageAsync(ueberSchliessen);
         await seite.Boardsicht.UeberschriftIstFokussiertAsync(Vorschlag);
     }
 
@@ -84,7 +86,9 @@ public sealed class BoardDuplizierenImBrowserTests
             (403, "herkunft.unzulaessig", "Die Aktion wurde abgewiesen. Öffne kanbanE direkt und versuche es dort erneut.", false, false, false),
             (404, "board.nicht-gefunden", "Die Vorlage ist nicht verfügbar.", false, true, false),
             (409, "board.adresse-vergeben", "Es gibt schon ein Board unter der Adresse belegt. Wähle einen anderen Titel.", true, false, false),
-            (409, "einrichtung.offen", "Die Anfrage zum Duplizieren war ungültig.", false, false, false),
+            (408, "anfrage.zu-langsam", "Die Übertragung hat zu lange gedauert. Sende die Anfrage erneut.", false, false, false),
+            (409, "einrichtung.offen", "Die Einrichtung von kanbanE ist noch nicht abgeschlossen.", false, false, false),
+            (409, "einrichtung.ablage-fehlt", "Die Einrichtung von kanbanE ist noch nicht abgeschlossen.", false, false, false),
             (413, "anfrage.zu-gross", "Die Anfrage zum Duplizieren ist zu groß.", false, false, false),
             (415, "anfrage.kein-json", "Das Format der Anfrage wird nicht unterstützt.", false, false, false),
             (500, "", "Der Server konnte das Duplizieren nicht bestätigen. Die Kopie kann trotzdem angelegt worden sein.", false, false, true),
@@ -97,6 +101,119 @@ public sealed class BoardDuplizierenImBrowserTests
         {
             await seite.Boardkopie.PruefeFehlerAsync(status, code, text, amFeld, sperrt, erneut);
         }
+    }
+
+    [TestCase(401, "anmeldung.erforderlich", "Deine Sitzung ist abgelaufen.")]
+    [TestCase(403, "passwort.wechsel-erforderlich", "Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.")]
+    public async Task Wenn_die_Sitzungsgrenze_abweist_dann_uebernimmt_die_bestehende_Browserbehandlung(int status, string code, string meldung)
+    {
+        await using var fall = await BoardDuplizieren.GegebenMirasVorlageAsync();
+        await using var seite = await fall.GegebenMiraOeffnetDieVorlageImBrowserAsync();
+        await seite.Boardkopie.ZeigtZentraleAbweisungAsync(status, code, meldung);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Wenn_der_Ausgang_unbestaetigt_ist_dann_sendet_nur_die_manuelle_Wiederholung(bool netz)
+    {
+        await using var fall = await BoardDuplizieren.GegebenMirasVorlageAsync();
+        await using var seite = await fall.GegebenMiraOeffnetDieVorlageImBrowserAsync();
+        await seite.Boardkopie.VersucheNurVonHandNochEinmalAsync(netz);
+        await seite.Boardsicht.UeberschriftIstFokussiertAsync(Vorschlag);
+    }
+
+    [TestCase(1120, false)]
+    [TestCase(1120, true)]
+    [TestCase(360, false)]
+    [TestCase(360, true)]
+    [TestCase(320, false)]
+    [TestCase(320, true)]
+    public async Task Wenn_der_Vorlagentitel_100_Codepunkte_hat_dann_bleibt_der_Zusatz_und_der_Dialog_passt_mit_Tastatur(int breite, bool dunkel)
+    {
+        await using var fall = await BoardDuplizieren.GegebenMirasVorlageAsync();
+        var titel = "Plan " + string.Concat(Enumerable.Repeat("🚀", 95));
+        var erwartet = "Plan " + string.Concat(Enumerable.Repeat("🚀", 87)) + " (Kopie)";
+        await fall.GegebenVorlagentitelAsync(titel);
+        await using var seite = await fall.GegebenMiraOeffnetDieVorlageImBrowserAsync(new Darstellung(breite < 600, dunkel));
+        await seite.Boardkopie.OeffneMitTastaturAsync(breite);
+        await seite.Boardkopie.SchlaegtMarkiertenTitelVorAsync(erwartet);
+        await seite.Boardkopie.PruefeTabkreisUndBreiteAsync();
+        await seite.Boardkopie.AendereTitelAsync("Kopie per Tastatur");
+        await seite.Boardkopie.SendeVorschlagAsync();
+        await seite.Boardsicht.UeberschriftIstFokussiertAsync("Kopie per Tastatur");
+    }
+
+    [Test]
+    public async Task Wenn_die_Vorlage_Markup_im_Titel_hat_dann_zeigen_Dialog_und_Kopie_ihn_als_Text()
+    {
+        const string vorlage = "<img src=x onerror=\"window.__x=1\">";
+        await using var fall = await BoardDuplizieren.GegebenMirasVorlageAsync();
+        await fall.GegebenVorlagentitelAsync(vorlage);
+        await using var seite = await fall.GegebenMiraOeffnetDieVorlageImBrowserAsync();
+        await seite.Boardkopie.OeffneImUmschalterAsync();
+        await seite.Boardkopie.ZeigtVorlageNurAlsTextAsync(vorlage);
+        await seite.Boardkopie.SchlaegtMarkiertenTitelVorAsync(vorlage + " (Kopie)");
+        await seite.Boardkopie.SendeVorschlagAsync();
+        await seite.Boardkopie.ZeigtKopieNurAlsTextAsync(vorlage + " (Kopie)");
+    }
+
+    [Test]
+    public async Task Wenn_im_Umschalter_ein_anderes_Board_markiert_ist_dann_bleibt_das_offene_Board_die_Vorlage()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Andere Vorlage");
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        await seite.Boardsicht.ZeigtTitelAsync("Entwicklung");
+        await seite.Boardwechsel.OeffneAsync();
+        await seite.Boardwechsel.SucheAsync("Andere Vorlage");
+        await seite.Boardwechsel.ZeigtBoardsAsync("Andere Vorlage");
+        await seite.Boardwechsel.TasteAsync("ArrowDown");
+        await seite.Boardkopie.OeffneAusOffenemUmschalterAsync();
+        await seite.Boardkopie.SchlaegtMarkiertenTitelVorAsync("Entwicklung (Kopie)");
+        await seite.Boardkopie.SchliesseMitEscapeAsync(inAllgemein: false);
+        await seite.Boardwechsel.ZeigtBoardsAsync("Andere Vorlage");
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_Mira_das_Administrationsrecht_verliert_dann_fuehrt_Escape_zum_Umschalter(bool inAllgemein)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await welt.GegebenHatAsync("tk", "administrator");
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi");
+        await seite.Boardkopie.WarteBeimOeffnenAufDenStromAsync(() => seite.Boardsicht.WechsleZurAdresseAsync("#/board/entwicklung"));
+        await seite.Boardsicht.ZeigtTitelAsync("Entwicklung");
+        if (inAllgemein)
+        {
+            await seite.Boardkopie.WarteBeimOeffnenAufDenStromAsync(seite.Boardkopie.OeffneInAllgemeinAsync);
+        }
+        else
+        {
+            await seite.Boardkopie.OeffneImUmschalterAsync();
+        }
+        await seite.Boardkopie.SchlaegtMarkiertenTitelVorAsync("Entwicklung (Kopie)");
+        var stufenwechsel = await welt.WennGibtAsync("tk", "mi", "bearbeiten");
+        Assert.That(stufenwechsel.Status, Is.EqualTo(200), stufenwechsel.Inhalt);
+        await seite.Boardkopie.SchliesstNachRechteverlustZumUmschalterAsync(inAllgemein);
+    }
+
+    [Test]
+    public async Task Wenn_der_Superadmin_nicht_auf_der_Vorlage_eingetragen_ist_dann_sieht_er_beide_Einstiege()
+    {
+        await using var welt = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        await using var seite = await welt.GegebenDerSuperadminImBrowserAsync();
+        await seite.Boardkopie.ZeigeMoeglichkeitImUmschalterAsync(darfDuplizieren: false);
+        var angelegt = await welt.WennMiPerApiAnlegtAsync("Vorlage Projekt");
+        BoardAnlegen.DannIstDasBoardAngelegt(angelegt, "Vorlage Projekt", "vorlage-projekt");
+        await seite.OeffneAsync("/#/board/vorlage-projekt");
+        await seite.Boardkopie.OeffneImUmschalterAsync();
+        await seite.Boardkopie.SchlaegtMarkiertenTitelVorAsync(Vorschlag);
+        await seite.Boardkopie.SchliesseMitEscapeAsync(inAllgemein: false);
+        await seite.OeffneAsync("/#/board/vorlage-projekt/allgemein");
+        await seite.Boardkopie.OeffneVonAllgemeinAusAsync();
+        await seite.Boardkopie.SchlaegtMarkiertenTitelVorAsync(Vorschlag);
+        await seite.Boardkopie.SendeVorschlagAsync();
+        await seite.Boardsicht.UeberschriftIstFokussiertAsync(Vorschlag);
     }
 
 }

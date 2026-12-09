@@ -467,7 +467,13 @@ muster = "Source/KanbanE.Web/wwwroot/board-allgemein.*"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardUmbenennenImBrowserTests"]
+direkt = ["BoardUmbenennenImBrowserTests", "BoardDuplizierenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-duplizieren.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardDuplizierenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Boards/Umbenennen/*.cs"
 wirkung = "thema"
