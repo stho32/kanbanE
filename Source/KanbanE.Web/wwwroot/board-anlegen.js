@@ -24,7 +24,7 @@
   let genannterSlug = null;
   let darfDuplizieren = false;
   let oeffnenderKlick = null;
-  const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard);
+  const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard, oeffneArchiv);
 
   function zeige() {
     wahlDomElement.hidden = false;
@@ -32,6 +32,7 @@
 
   function verberge() {
     kanbanE.boardDuplizieren.beendeSitzung();
+    kanbanE.archiv.beendeSitzung();
     laufendeKennung += 1;
     zeigeLaufendeAnfrage(false);
     if (popoverDomElement.hidden) {
@@ -172,6 +173,12 @@
 
   function istGueltigerSlug(slug) {
     return typeof slug === "string" && /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(slug);
+  }
+
+  function oeffneArchiv() {
+    const istSchonOffen = window.location.hash === "#/archiv";
+    schliessePopover(istSchonOffen);
+    if (!istSchonOffen) window.location.hash = "#/archiv";
   }
 
   function waehleBoard(slug) {
