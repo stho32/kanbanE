@@ -38,14 +38,15 @@ internal sealed class Rechtevergabe : IAsyncDisposable
 
     public string Verbindung => _datenbank.Verbindungszeichenfolge;
 
-    public static async Task<Rechtevergabe> GegebenEntwicklungVonMiAsync(string? logStufe = null)
+    public static async Task<Rechtevergabe> GegebenEntwicklungVonMiAsync(string? logStufe = null,
+        IReadOnlyDictionary<string, string>? umgebung = null)
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
         var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port, logStufe: logStufe);
         Rechtevergabe? vergabe = null;
         try
         {
-            var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            var instanz = await Testinstanz.StarteAsync(konfiguration, port, umgebung, null);
             vergabe = new Rechtevergabe(datenbank, konfiguration, instanz);
             var (superadmin, _) = await EingerichteteInstanz.RichteEinAsync(instanz);
             vergabe._cookieNachKuerzel.Add("sa", superadmin);

@@ -9,6 +9,7 @@ internal sealed class Boardarchiv(AufgabeAnlegen welt, BoardarchivApi archiv, Gu
 {
     private const string Adresse = "altsystem";
     private const string Titel = "Altsystem";
+    private static readonly Dictionary<string, string> LangsamerHerzschlag = new() { ["KANBANE_HERZSCHLAG"] = "60" };
     private string? _bestaetigteArchivierung;
 
     public static async Task<Boardarchiv> GegebenAltsystemMitDreiKartenAsync()
@@ -60,7 +61,8 @@ internal sealed class Boardarchiv(AufgabeAnlegen welt, BoardarchivApi archiv, Gu
 
     public static async Task PruefeZugangsgrenzeAsync(bool gestueckelt)
     {
-        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        // Der größte erlaubte Takt (60 s): ein offener Strom endet in diesem Test nur, wenn der Weckruf der Archivierung ihn weckt.
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync(umgebung: LangsamerHerzschlag);
         await vergabe.GegebenHatAsync("tk", "bearbeiten");
         await vergabe.GegebenHatAsync("jb", "eingeladen");
         var mira = vergabe.Cookie("mi");
@@ -111,8 +113,7 @@ internal sealed class Boardarchiv(AufgabeAnlegen welt, BoardarchivApi archiv, Gu
 
     public static async Task PruefeArchivierungBeendetStromAsync()
     {
-        var umgebung = new Dictionary<string, string> { ["KANBANE_HERZSCHLAG"] = "60" };
-        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(umgebung: umgebung);
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(umgebung: LangsamerHerzschlag);
         var mira = await welt.MiAsync();
         var api = new BoardarchivApi(welt.Instanz, mira);
         await api.PruefeStromEndetBeimArchivierenAsync(AufgabeAnlegen.Board, "Entwicklung");
