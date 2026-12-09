@@ -123,8 +123,53 @@
     fokussiereFehler(meldung);
   }
 
-  function beurteileFehler() {
-    return { text: "Das Duplizieren konnte nicht bestätigt werden. Die Kopie kann trotzdem angelegt worden sein." };
+  function beurteileFehler(status, inhalt) {
+    if (status === 0) {
+      return { text: "Das Duplizieren konnte nicht bestätigt werden. Die Kopie kann trotzdem angelegt worden sein.", erneut: true };
+    }
+    if (status >= 500 || status === 201) {
+      return { text: "Der Server konnte das Duplizieren nicht bestätigen. Die Kopie kann trotzdem angelegt worden sein.", erneut: true };
+    }
+
+    switch (status) {
+      case 400: return titelOderAnfragefehler(inhalt.fehler);
+      case 403: return fehlendesRecht(inhalt.fehler);
+      case 404: return { text: "Die Vorlage ist nicht verfügbar.", sperrt: true };
+      case 408: return { text: "Die Übertragung hat zu lange gedauert. Sende die Anfrage erneut." };
+      case 409: return adresskonflikt(inhalt);
+      case 413: return { text: "Die Anfrage zum Duplizieren ist zu groß." };
+      case 415: return { text: "Das Format der Anfrage wird nicht unterstützt." };
+      default: return ungueltigeAnfrage();
+    }
+  }
+
+  function titelOderAnfragefehler(grund) {
+    const feldfehler = kanbanE.boardAnlegen.titelFehler(grund);
+    if (feldfehler.amFeld) return feldfehler;
+    return ungueltigeAnfrage();
+  }
+
+  function fehlendesRecht(grund) {
+    switch (grund) {
+      case "recht.fehlt":
+        return { text: "Nur Administratoren dieses Boards und der Superadmin dürfen es duplizieren.", sperrt: true };
+      case "anmeldung.sitzung-erforderlich":
+        return { text: "Melde dich im Browser an, um das Board zu duplizieren." };
+      default:
+        return { text: "Die Aktion wurde abgewiesen. Öffne kanbanE direkt und versuche es dort erneut." };
+    }
+  }
+
+  function adresskonflikt({ fehler, slug }) {
+    if (fehler === "einrichtung.offen" || fehler === "einrichtung.ablage-fehlt") {
+      return { text: "Die Einrichtung von kanbanE ist noch nicht abgeschlossen." };
+    }
+    if (fehler !== "board.adresse-vergeben" || typeof slug !== "string" || slug === "") return ungueltigeAnfrage();
+    return { text: "Es gibt schon ein Board unter der Adresse ", adresse: slug, amFeld: true };
+  }
+
+  function ungueltigeAnfrage() {
+    return { text: "Die Anfrage zum Duplizieren war ungültig." };
   }
 
   function zeichneMeldung(meldung) {
