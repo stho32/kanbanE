@@ -625,6 +625,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   .i0085 .archiv-anzahl{align-self:center}
   .i0085 .archiv-umschalter .haupt{min-height:410px}
   .i0085 .i0085-bild{--kd-ziel:48px}
+/* I0240 · Gleichnamige Boards: nur die Liste scrollt, nicht die Suche oder die Aktionen. */
+.gleichnamige-boards .fall{min-width:0;max-width:100%}
+.gleichnamige-boards .bild{width:1120px;max-width:100%}
+.gleichnamige-boards .bild.s360{width:360px}
+.gleichnamige-boards .bild.s360 .haupt{min-height:530px}
+.gleichnamige-boards .board-option{position:relative}
+.gleichnamige-boards .board-option.mit-adresse{display:grid;align-content:center;min-width:0}
+.gleichnamige-boards .board-adresse{display:block;max-inline-size:min(100%,36ch);overflow-wrap:anywhere;
+  color:var(--kd-muted);font:400 12px/16px var(--kd-mono)}
+.gleichnamige-boards .board-option[aria-selected="true"] .board-adresse{color:var(--kd-accent-ink)}
+.gleichnamige-boards .ansage-komma{font-size:0}
+@media (max-width:600px){
+  .gleichnamige-boards .board-optionen{max-height:calc(4.5 * var(--umschalter-zeile))}
 }
 </style>
 </helmet>
@@ -8553,6 +8566,364 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     </ul>
   </aside>
 </section>
+<section class="bst umschalter gleichnamige-boards" id="boardtitel-gleich-zuletzt">
+  <header class="bst-kopf">
+    <h2>Board-Umschalter · gleiche Boardtitel · zuletzt benutzt <span class="id">I0240 · B1084</span></h2>
+    <p>Nur die beiden „Bau“-Optionen tragen eine Adresse. „Test“ und die übrigen eindeutigen Titel bleiben einzeilig. In den 360-px-Bildern bricht die Adresse mit 40 Zeichen vollständig um.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="bgt-zuletzt-1120-light">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="bgt-zuletzt-1120-light-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div class="pop" id="bgt-zuletzt-1120-light-pop" role="dialog" aria-labelledby="bgt-zuletzt-1120-light-titel">
+            <h4 class="pop-kopf" id="bgt-zuletzt-1120-light-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="bgt-zuletzt-1120-light-suche">Board suchen</label>
+                <input class="inp zeigt-fokus" id="bgt-zuletzt-1120-light-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                  aria-controls="bgt-zuletzt-1120-light-liste" aria-activedescendant="bgt-zuletzt-1120-light-1" autocomplete="off" placeholder="Titel oder Adresse" value="">
+              </div>
+              <p class="listen-titel" id="bgt-zuletzt-1120-light-listentitel">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="bgt-zuletzt-1120-light-liste" role="listbox" aria-labelledby="bgt-zuletzt-1120-light-listentitel">
+              <li id="bgt-zuletzt-1120-light-1" class="board-option mit-adresse" role="option" aria-selected="true"><span><bdi>Bau</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>entwicklung</code></li>
+              <li id="bgt-zuletzt-1120-light-2" class="board-option mit-adresse" role="option" aria-selected="false"><span><bdi>Bau</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>personal</code></li>
+              <li id="bgt-zuletzt-1120-light-3" class="board-option" role="option" aria-selected="false"><bdi>Test</bdi></li>
+              <li id="bgt-zuletzt-1120-light-4" class="board-option" role="option" aria-selected="false"><bdi>Planung</bdi></li>
+              <li id="bgt-zuletzt-1120-light-5" class="board-option" role="option" aria-selected="false"><bdi>Infrastruktur</bdi></li>
+              <li id="bgt-zuletzt-1120-light-6" class="board-option" role="option" aria-selected="false"><bdi>Dokumentation</bdi></li>
+              <li id="bgt-zuletzt-1120-light-7" class="board-option" role="option" aria-selected="false"><bdi>Support</bdi></li>
+              </ul>
+            </div>
+            <button class="pop-aktion" type="button"><span aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="bgt-zuletzt-1120-dark">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="bgt-zuletzt-1120-dark-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div class="pop" id="bgt-zuletzt-1120-dark-pop" role="dialog" aria-labelledby="bgt-zuletzt-1120-dark-titel">
+            <h4 class="pop-kopf" id="bgt-zuletzt-1120-dark-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="bgt-zuletzt-1120-dark-suche">Board suchen</label>
+                <input class="inp zeigt-fokus" id="bgt-zuletzt-1120-dark-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                  aria-controls="bgt-zuletzt-1120-dark-liste" aria-activedescendant="bgt-zuletzt-1120-dark-1" autocomplete="off" placeholder="Titel oder Adresse" value="">
+              </div>
+              <p class="listen-titel" id="bgt-zuletzt-1120-dark-listentitel">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="bgt-zuletzt-1120-dark-liste" role="listbox" aria-labelledby="bgt-zuletzt-1120-dark-listentitel">
+              <li id="bgt-zuletzt-1120-dark-1" class="board-option mit-adresse" role="option" aria-selected="true"><span><bdi>Bau</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>entwicklung</code></li>
+              <li id="bgt-zuletzt-1120-dark-2" class="board-option mit-adresse" role="option" aria-selected="false"><span><bdi>Bau</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>personal</code></li>
+              <li id="bgt-zuletzt-1120-dark-3" class="board-option" role="option" aria-selected="false"><bdi>Test</bdi></li>
+              <li id="bgt-zuletzt-1120-dark-4" class="board-option" role="option" aria-selected="false"><bdi>Planung</bdi></li>
+              <li id="bgt-zuletzt-1120-dark-5" class="board-option" role="option" aria-selected="false"><bdi>Infrastruktur</bdi></li>
+              <li id="bgt-zuletzt-1120-dark-6" class="board-option" role="option" aria-selected="false"><bdi>Dokumentation</bdi></li>
+              <li id="bgt-zuletzt-1120-dark-7" class="board-option" role="option" aria-selected="false"><bdi>Support</bdi></li>
+              </ul>
+            </div>
+            <button class="pop-aktion" type="button"><span aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild s360" data-theme="light" data-zustand="bgt-zuletzt-360-light">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="bgt-zuletzt-360-light-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div class="pop" id="bgt-zuletzt-360-light-pop" role="dialog" aria-labelledby="bgt-zuletzt-360-light-titel">
+            <h4 class="pop-kopf" id="bgt-zuletzt-360-light-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="bgt-zuletzt-360-light-suche">Board suchen</label>
+                <input class="inp zeigt-fokus" id="bgt-zuletzt-360-light-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                  aria-controls="bgt-zuletzt-360-light-liste" aria-activedescendant="bgt-zuletzt-360-light-1" autocomplete="off" placeholder="Titel oder Adresse" value="">
+              </div>
+              <p class="listen-titel" id="bgt-zuletzt-360-light-listentitel">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="bgt-zuletzt-360-light-liste" role="listbox" aria-labelledby="bgt-zuletzt-360-light-listentitel">
+              <li id="bgt-zuletzt-360-light-1" class="board-option mit-adresse" role="option" aria-selected="true"><span><bdi>Bau</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>entwicklung</code></li>
+              <li id="bgt-zuletzt-360-light-2" class="board-option mit-adresse" role="option" aria-selected="false"><span><bdi>Bau</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>projektverwaltungsmaterialsammlung-12345</code></li>
+              <li id="bgt-zuletzt-360-light-3" class="board-option" role="option" aria-selected="false"><bdi>Test</bdi></li>
+              <li id="bgt-zuletzt-360-light-4" class="board-option" role="option" aria-selected="false"><bdi>Planung</bdi></li>
+              <li id="bgt-zuletzt-360-light-5" class="board-option" role="option" aria-selected="false"><bdi>Infrastruktur</bdi></li>
+              <li id="bgt-zuletzt-360-light-6" class="board-option" role="option" aria-selected="false"><bdi>Dokumentation</bdi></li>
+              <li id="bgt-zuletzt-360-light-7" class="board-option" role="option" aria-selected="false"><bdi>Support</bdi></li>
+              </ul>
+            </div>
+            <button class="pop-aktion" type="button"><span aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild s360" data-theme="dark" data-zustand="bgt-zuletzt-360-dark">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="bgt-zuletzt-360-dark-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div class="pop" id="bgt-zuletzt-360-dark-pop" role="dialog" aria-labelledby="bgt-zuletzt-360-dark-titel">
+            <h4 class="pop-kopf" id="bgt-zuletzt-360-dark-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="bgt-zuletzt-360-dark-suche">Board suchen</label>
+                <input class="inp zeigt-fokus" id="bgt-zuletzt-360-dark-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                  aria-controls="bgt-zuletzt-360-dark-liste" aria-activedescendant="bgt-zuletzt-360-dark-1" autocomplete="off" placeholder="Titel oder Adresse" value="">
+              </div>
+              <p class="listen-titel" id="bgt-zuletzt-360-dark-listentitel">Zuletzt benutzt</p>
+              <ul class="board-optionen" id="bgt-zuletzt-360-dark-liste" role="listbox" aria-labelledby="bgt-zuletzt-360-dark-listentitel">
+              <li id="bgt-zuletzt-360-dark-1" class="board-option mit-adresse" role="option" aria-selected="true"><span><bdi>Bau</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>entwicklung</code></li>
+              <li id="bgt-zuletzt-360-dark-2" class="board-option mit-adresse" role="option" aria-selected="false"><span><bdi>Bau</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>projektverwaltungsmaterialsammlung-12345</code></li>
+              <li id="bgt-zuletzt-360-dark-3" class="board-option" role="option" aria-selected="false"><bdi>Test</bdi></li>
+              <li id="bgt-zuletzt-360-dark-4" class="board-option" role="option" aria-selected="false"><bdi>Planung</bdi></li>
+              <li id="bgt-zuletzt-360-dark-5" class="board-option" role="option" aria-selected="false"><bdi>Infrastruktur</bdi></li>
+              <li id="bgt-zuletzt-360-dark-6" class="board-option" role="option" aria-selected="false"><bdi>Dokumentation</bdi></li>
+              <li id="bgt-zuletzt-360-dark-7" class="board-option" role="option" aria-selected="false"><bdi>Support</bdi></li>
+              </ul>
+            </div>
+            <button class="pop-aktion" type="button"><span aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt" aria-hidden="true"></div>
+      </div>
+    </figure>
+  </div>
+  <div class="notiz">
+    <h3>Höhe und Tastatur</h3>
+    <ul>
+      <li>Die Höchsthöhe gilt für die scrollbare Liste, nicht für das ganze Popover: 5,5 × Grundzeile breit (hier 154 px), 4,5 × Grundzeile bis 600 px (hier 216 px bei Touch). Die Grundzeile ist <code>max(--kd-row, --kd-ziel)</code>, also 28 px bzw. mindestens 48 px bei Touch. Weder mehrere Nebenzeilen noch ein Umbruch vergrößern das Höhenbudget. Das Suchfeld, der Status und die Aktionen bleiben außerhalb der Liste.</li>
+      <li>Der Titel bleibt Haupttext; die Adresse ist kleiner, in Festschrift und nie abgeschnitten. Der zugängliche Name enthält „Bau, Adresse personal“, ohne <code>aria-label</code> an der Option. Beim Wandern mit den Pfeiltasten scrollt die aktive Option vollständig in den sichtbaren Ausschnitt. Reihenfolge, Enter und Fokus bleiben wie bisher.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="bst umschalter gleichnamige-boards" id="boardtitel-gleich-suche-davor">
+  <header class="bst-kopf">
+    <h2>Suche „lager“ · vor dem Nachladen <span class="id">I0240 · B1085</span></h2>
+    <p>20 Treffer. „Halle“ hat in der geladenen Liste noch keinen Zwilling und steht ohne Adresszeile da. Der Knopf „Weitere Boards“ steht unter der Liste; Wortlautvorschlag zur Freigabe (Bestand: „Weitere Treffer“).</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="bgt-suche-davor-1120-light">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="bgt-suche-davor-1120-light-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div class="pop" id="bgt-suche-davor-1120-light-pop" role="dialog" aria-labelledby="bgt-suche-davor-1120-light-titel">
+            <h4 class="pop-kopf" id="bgt-suche-davor-1120-light-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="bgt-suche-davor-1120-light-suche">Board suchen</label>
+                <input class="inp zeigt-fokus" id="bgt-suche-davor-1120-light-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                  aria-controls="bgt-suche-davor-1120-light-liste" aria-activedescendant="bgt-suche-davor-1120-light-1" autocomplete="off" placeholder="Titel oder Adresse" value="lager">
+              </div>
+              <p class="listen-titel" id="bgt-suche-davor-1120-light-listentitel">Suchtreffer</p>
+              <ul class="board-optionen" id="bgt-suche-davor-1120-light-liste" role="listbox" aria-labelledby="bgt-suche-davor-1120-light-listentitel">
+              <li id="bgt-suche-davor-1120-light-1" class="board-option" role="option" aria-selected="true"><bdi>Halle</bdi></li>
+              <li id="bgt-suche-davor-1120-light-2" class="board-option" role="option" aria-selected="false"><bdi>Lager 01</bdi></li>
+              <li id="bgt-suche-davor-1120-light-3" class="board-option" role="option" aria-selected="false"><bdi>Lager 02</bdi></li>
+              <li id="bgt-suche-davor-1120-light-4" class="board-option" role="option" aria-selected="false"><bdi>Lager 03</bdi></li>
+              <li id="bgt-suche-davor-1120-light-5" class="board-option" role="option" aria-selected="false"><bdi>Lager 04</bdi></li>
+              <li id="bgt-suche-davor-1120-light-6" class="board-option" role="option" aria-selected="false"><bdi>Lager 05</bdi></li>
+              <li id="bgt-suche-davor-1120-light-7" class="board-option" role="option" aria-selected="false"><bdi>Lager 06</bdi></li>
+              <li id="bgt-suche-davor-1120-light-8" class="board-option" role="option" aria-selected="false"><bdi>Lager 07</bdi></li>
+              <li id="bgt-suche-davor-1120-light-9" class="board-option" role="option" aria-selected="false"><bdi>Lager 08</bdi></li>
+              <li id="bgt-suche-davor-1120-light-10" class="board-option" role="option" aria-selected="false"><bdi>Lager 09</bdi></li>
+              <li id="bgt-suche-davor-1120-light-11" class="board-option" role="option" aria-selected="false"><bdi>Lager 10</bdi></li>
+              <li id="bgt-suche-davor-1120-light-12" class="board-option" role="option" aria-selected="false"><bdi>Lager 11</bdi></li>
+              <li id="bgt-suche-davor-1120-light-13" class="board-option" role="option" aria-selected="false"><bdi>Lager 12</bdi></li>
+              <li id="bgt-suche-davor-1120-light-14" class="board-option" role="option" aria-selected="false"><bdi>Lager 13</bdi></li>
+              <li id="bgt-suche-davor-1120-light-15" class="board-option" role="option" aria-selected="false"><bdi>Lager 14</bdi></li>
+              <li id="bgt-suche-davor-1120-light-16" class="board-option" role="option" aria-selected="false"><bdi>Lager 15</bdi></li>
+              <li id="bgt-suche-davor-1120-light-17" class="board-option" role="option" aria-selected="false"><bdi>Lager 16</bdi></li>
+              <li id="bgt-suche-davor-1120-light-18" class="board-option" role="option" aria-selected="false"><bdi>Lager 17</bdi></li>
+              <li id="bgt-suche-davor-1120-light-19" class="board-option" role="option" aria-selected="false"><bdi>Lager 18</bdi></li>
+              <li id="bgt-suche-davor-1120-light-20" class="board-option" role="option" aria-selected="false"><bdi>Lager 19</bdi></li>
+              </ul>
+            <p class="pop-leer" role="status">20 Treffer angezeigt</p>
+            <button class="textknopf" type="button">Weitere Boards</button>
+            </div>
+            <button class="pop-aktion" type="button"><span aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild s360" data-theme="dark" data-zustand="bgt-suche-davor-360-dark">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="bgt-suche-davor-360-dark-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div class="pop" id="bgt-suche-davor-360-dark-pop" role="dialog" aria-labelledby="bgt-suche-davor-360-dark-titel">
+            <h4 class="pop-kopf" id="bgt-suche-davor-360-dark-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="bgt-suche-davor-360-dark-suche">Board suchen</label>
+                <input class="inp zeigt-fokus" id="bgt-suche-davor-360-dark-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                  aria-controls="bgt-suche-davor-360-dark-liste" aria-activedescendant="bgt-suche-davor-360-dark-1" autocomplete="off" placeholder="Titel oder Adresse" value="lager">
+              </div>
+              <p class="listen-titel" id="bgt-suche-davor-360-dark-listentitel">Suchtreffer</p>
+              <ul class="board-optionen" id="bgt-suche-davor-360-dark-liste" role="listbox" aria-labelledby="bgt-suche-davor-360-dark-listentitel">
+              <li id="bgt-suche-davor-360-dark-1" class="board-option" role="option" aria-selected="true"><bdi>Halle</bdi></li>
+              <li id="bgt-suche-davor-360-dark-2" class="board-option" role="option" aria-selected="false"><bdi>Lager 01</bdi></li>
+              <li id="bgt-suche-davor-360-dark-3" class="board-option" role="option" aria-selected="false"><bdi>Lager 02</bdi></li>
+              <li id="bgt-suche-davor-360-dark-4" class="board-option" role="option" aria-selected="false"><bdi>Lager 03</bdi></li>
+              <li id="bgt-suche-davor-360-dark-5" class="board-option" role="option" aria-selected="false"><bdi>Lager 04</bdi></li>
+              <li id="bgt-suche-davor-360-dark-6" class="board-option" role="option" aria-selected="false"><bdi>Lager 05</bdi></li>
+              <li id="bgt-suche-davor-360-dark-7" class="board-option" role="option" aria-selected="false"><bdi>Lager 06</bdi></li>
+              <li id="bgt-suche-davor-360-dark-8" class="board-option" role="option" aria-selected="false"><bdi>Lager 07</bdi></li>
+              <li id="bgt-suche-davor-360-dark-9" class="board-option" role="option" aria-selected="false"><bdi>Lager 08</bdi></li>
+              <li id="bgt-suche-davor-360-dark-10" class="board-option" role="option" aria-selected="false"><bdi>Lager 09</bdi></li>
+              <li id="bgt-suche-davor-360-dark-11" class="board-option" role="option" aria-selected="false"><bdi>Lager 10</bdi></li>
+              <li id="bgt-suche-davor-360-dark-12" class="board-option" role="option" aria-selected="false"><bdi>Lager 11</bdi></li>
+              <li id="bgt-suche-davor-360-dark-13" class="board-option" role="option" aria-selected="false"><bdi>Lager 12</bdi></li>
+              <li id="bgt-suche-davor-360-dark-14" class="board-option" role="option" aria-selected="false"><bdi>Lager 13</bdi></li>
+              <li id="bgt-suche-davor-360-dark-15" class="board-option" role="option" aria-selected="false"><bdi>Lager 14</bdi></li>
+              <li id="bgt-suche-davor-360-dark-16" class="board-option" role="option" aria-selected="false"><bdi>Lager 15</bdi></li>
+              <li id="bgt-suche-davor-360-dark-17" class="board-option" role="option" aria-selected="false"><bdi>Lager 16</bdi></li>
+              <li id="bgt-suche-davor-360-dark-18" class="board-option" role="option" aria-selected="false"><bdi>Lager 17</bdi></li>
+              <li id="bgt-suche-davor-360-dark-19" class="board-option" role="option" aria-selected="false"><bdi>Lager 18</bdi></li>
+              <li id="bgt-suche-davor-360-dark-20" class="board-option" role="option" aria-selected="false"><bdi>Lager 19</bdi></li>
+              </ul>
+            <p class="pop-leer" role="status">20 Treffer angezeigt</p>
+            <button class="textknopf" type="button">Weitere Boards</button>
+            </div>
+            <button class="pop-aktion" type="button"><span aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt" aria-hidden="true"></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst umschalter gleichnamige-boards" id="boardtitel-gleich-suche-danach">
+  <header class="bst-kopf">
+    <h2>Suche „lager“ · nach dem Nachladen <span class="id">I0240 · B1085</span></h2>
+    <p>21 Treffer. Das erste „Halle“ zeigt jetzt lager-halle; am Listenende steht das nachgeladene „Halle“ mit nord-lager. Nur die Liste scrollen, um den letzten Eintrag zu sehen; die Lager-Einträge bleiben ohne Adresse. Keine weitere Seite, daher kein Nachladeknopf. Fokus wie beim Nachladen eindeutiger Treffer, erste Option aktiv.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="bgt-suche-danach-1120-light">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="bgt-suche-danach-1120-light-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div class="pop" id="bgt-suche-danach-1120-light-pop" role="dialog" aria-labelledby="bgt-suche-danach-1120-light-titel">
+            <h4 class="pop-kopf" id="bgt-suche-danach-1120-light-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="bgt-suche-danach-1120-light-suche">Board suchen</label>
+                <input class="inp zeigt-fokus" id="bgt-suche-danach-1120-light-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                  aria-controls="bgt-suche-danach-1120-light-liste" aria-activedescendant="bgt-suche-danach-1120-light-1" autocomplete="off" placeholder="Titel oder Adresse" value="lager">
+              </div>
+              <p class="listen-titel" id="bgt-suche-danach-1120-light-listentitel">Suchtreffer</p>
+              <ul class="board-optionen" id="bgt-suche-danach-1120-light-liste" role="listbox" aria-labelledby="bgt-suche-danach-1120-light-listentitel">
+              <li id="bgt-suche-danach-1120-light-1" class="board-option mit-adresse" role="option" aria-selected="true"><span><bdi>Halle</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>lager-halle</code></li>
+              <li id="bgt-suche-danach-1120-light-2" class="board-option" role="option" aria-selected="false"><bdi>Lager 01</bdi></li>
+              <li id="bgt-suche-danach-1120-light-3" class="board-option" role="option" aria-selected="false"><bdi>Lager 02</bdi></li>
+              <li id="bgt-suche-danach-1120-light-4" class="board-option" role="option" aria-selected="false"><bdi>Lager 03</bdi></li>
+              <li id="bgt-suche-danach-1120-light-5" class="board-option" role="option" aria-selected="false"><bdi>Lager 04</bdi></li>
+              <li id="bgt-suche-danach-1120-light-6" class="board-option" role="option" aria-selected="false"><bdi>Lager 05</bdi></li>
+              <li id="bgt-suche-danach-1120-light-7" class="board-option" role="option" aria-selected="false"><bdi>Lager 06</bdi></li>
+              <li id="bgt-suche-danach-1120-light-8" class="board-option" role="option" aria-selected="false"><bdi>Lager 07</bdi></li>
+              <li id="bgt-suche-danach-1120-light-9" class="board-option" role="option" aria-selected="false"><bdi>Lager 08</bdi></li>
+              <li id="bgt-suche-danach-1120-light-10" class="board-option" role="option" aria-selected="false"><bdi>Lager 09</bdi></li>
+              <li id="bgt-suche-danach-1120-light-11" class="board-option" role="option" aria-selected="false"><bdi>Lager 10</bdi></li>
+              <li id="bgt-suche-danach-1120-light-12" class="board-option" role="option" aria-selected="false"><bdi>Lager 11</bdi></li>
+              <li id="bgt-suche-danach-1120-light-13" class="board-option" role="option" aria-selected="false"><bdi>Lager 12</bdi></li>
+              <li id="bgt-suche-danach-1120-light-14" class="board-option" role="option" aria-selected="false"><bdi>Lager 13</bdi></li>
+              <li id="bgt-suche-danach-1120-light-15" class="board-option" role="option" aria-selected="false"><bdi>Lager 14</bdi></li>
+              <li id="bgt-suche-danach-1120-light-16" class="board-option" role="option" aria-selected="false"><bdi>Lager 15</bdi></li>
+              <li id="bgt-suche-danach-1120-light-17" class="board-option" role="option" aria-selected="false"><bdi>Lager 16</bdi></li>
+              <li id="bgt-suche-danach-1120-light-18" class="board-option" role="option" aria-selected="false"><bdi>Lager 17</bdi></li>
+              <li id="bgt-suche-danach-1120-light-19" class="board-option" role="option" aria-selected="false"><bdi>Lager 18</bdi></li>
+              <li id="bgt-suche-danach-1120-light-20" class="board-option" role="option" aria-selected="false"><bdi>Lager 19</bdi></li>
+              <li id="bgt-suche-danach-1120-light-21" class="board-option mit-adresse" role="option" aria-selected="false"><span><bdi>Halle</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>nord-lager</code></li>
+              </ul>
+            <p class="pop-leer" role="status">21 Treffer angezeigt</p>
+            </div>
+            <button class="pop-aktion" type="button"><span aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild s360" data-theme="dark" data-zustand="bgt-suche-danach-360-dark">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="bgt-suche-danach-360-dark-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <div class="pop" id="bgt-suche-danach-360-dark-pop" role="dialog" aria-labelledby="bgt-suche-danach-360-dark-titel">
+            <h4 class="pop-kopf" id="bgt-suche-danach-360-dark-titel">Boards</h4>
+            <div class="pop-inhalt">
+              <div class="feld">
+                <label for="bgt-suche-danach-360-dark-suche">Board suchen</label>
+                <input class="inp zeigt-fokus" id="bgt-suche-danach-360-dark-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                  aria-controls="bgt-suche-danach-360-dark-liste" aria-activedescendant="bgt-suche-danach-360-dark-1" autocomplete="off" placeholder="Titel oder Adresse" value="lager">
+              </div>
+              <p class="listen-titel" id="bgt-suche-danach-360-dark-listentitel">Suchtreffer</p>
+              <ul class="board-optionen" id="bgt-suche-danach-360-dark-liste" role="listbox" aria-labelledby="bgt-suche-danach-360-dark-listentitel">
+              <li id="bgt-suche-danach-360-dark-1" class="board-option mit-adresse" role="option" aria-selected="true"><span><bdi>Halle</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>lager-halle</code></li>
+              <li id="bgt-suche-danach-360-dark-2" class="board-option" role="option" aria-selected="false"><bdi>Lager 01</bdi></li>
+              <li id="bgt-suche-danach-360-dark-3" class="board-option" role="option" aria-selected="false"><bdi>Lager 02</bdi></li>
+              <li id="bgt-suche-danach-360-dark-4" class="board-option" role="option" aria-selected="false"><bdi>Lager 03</bdi></li>
+              <li id="bgt-suche-danach-360-dark-5" class="board-option" role="option" aria-selected="false"><bdi>Lager 04</bdi></li>
+              <li id="bgt-suche-danach-360-dark-6" class="board-option" role="option" aria-selected="false"><bdi>Lager 05</bdi></li>
+              <li id="bgt-suche-danach-360-dark-7" class="board-option" role="option" aria-selected="false"><bdi>Lager 06</bdi></li>
+              <li id="bgt-suche-danach-360-dark-8" class="board-option" role="option" aria-selected="false"><bdi>Lager 07</bdi></li>
+              <li id="bgt-suche-danach-360-dark-9" class="board-option" role="option" aria-selected="false"><bdi>Lager 08</bdi></li>
+              <li id="bgt-suche-danach-360-dark-10" class="board-option" role="option" aria-selected="false"><bdi>Lager 09</bdi></li>
+              <li id="bgt-suche-danach-360-dark-11" class="board-option" role="option" aria-selected="false"><bdi>Lager 10</bdi></li>
+              <li id="bgt-suche-danach-360-dark-12" class="board-option" role="option" aria-selected="false"><bdi>Lager 11</bdi></li>
+              <li id="bgt-suche-danach-360-dark-13" class="board-option" role="option" aria-selected="false"><bdi>Lager 12</bdi></li>
+              <li id="bgt-suche-danach-360-dark-14" class="board-option" role="option" aria-selected="false"><bdi>Lager 13</bdi></li>
+              <li id="bgt-suche-danach-360-dark-15" class="board-option" role="option" aria-selected="false"><bdi>Lager 14</bdi></li>
+              <li id="bgt-suche-danach-360-dark-16" class="board-option" role="option" aria-selected="false"><bdi>Lager 15</bdi></li>
+              <li id="bgt-suche-danach-360-dark-17" class="board-option" role="option" aria-selected="false"><bdi>Lager 16</bdi></li>
+              <li id="bgt-suche-danach-360-dark-18" class="board-option" role="option" aria-selected="false"><bdi>Lager 17</bdi></li>
+              <li id="bgt-suche-danach-360-dark-19" class="board-option" role="option" aria-selected="false"><bdi>Lager 18</bdi></li>
+              <li id="bgt-suche-danach-360-dark-20" class="board-option" role="option" aria-selected="false"><bdi>Lager 19</bdi></li>
+              <li id="bgt-suche-danach-360-dark-21" class="board-option mit-adresse" role="option" aria-selected="false"><span><bdi>Halle</bdi><span class="ansage-komma">,</span></span> <code class="board-adresse"><span class="nur-screen">Adresse </span>nord-lager</code></li>
+              </ul>
+            <p class="pop-leer" role="status">21 Treffer angezeigt</p>
+            </div>
+            <button class="pop-aktion" type="button"><span aria-hidden="true">+</span>Board anlegen</button>
+          </div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt" aria-hidden="true"></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
 </div>
 </body>
 </html>

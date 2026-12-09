@@ -661,6 +661,11 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 @media(forced-colors:active){
   .fortschritt-fuellung{forced-color-adjust:none;background:CanvasText}
 }
+/* I0240 · Andere Platzierungen: Adresse ist eine Nebenzeile, kein Link. */
+.gleichnamige-platzierungen .felder-andere{display:grid;gap:4px}
+.gleichnamige-platzierungen .felder-platz{position:relative;overflow-wrap:anywhere}
+.gleichnamige-platzierungen .board-adresse{display:block;color:var(--kd-muted);
+  font:400 12px/16px var(--kd-mono);overflow-wrap:anywhere}
 </style>
 </helmet>
 </head>
@@ -49487,6 +49492,208 @@ Entwurf: Rücksprache mit dem Support.</textarea><div class="beschr-aktionen"><b
       tatsächliche Stand angezeigt; erneutes Schreiben erfordert eine bewusste Aktion. Fremdtexte in der Anzeige nur als Text einsetzen.</li>
   </ul>
 </section>
+
+<section class="bst gleichnamige-platzierungen" id="boardtitel-gleich-andere-boards">
+  <header class="bst-kopf">
+    <h2>Aufgabenfenster · andere Boards mit gleichem Titel <span class="id">I0240 · B1087</span></h2>
+    <p>Ausschnitt: <code>entwicklung#1</code> ist auf dem Board „Bau“ (<code>entwicklung</code>) geöffnet. Das Board der Fensteradresse zählt bei der Prüfung mit; nur die andere Platzierung „Bau: Zu erledigen“ zeigt die Adresse <code>personal</code>. „Test: Prüfung“ bleibt ohne Adresse. Die Spaltenangabe bleibt lesbar, die Nebenzeile ist kein Link.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild" data-theme="light" data-zustand="bgt-aufgabe-1120-light">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Bau ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board"><h3>Bau</h3><div class="kulisse-bahnen">
+            <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+            <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+            <div class="kulisse-spalte"><b>Erledigt</b></div>
+          </div></div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="bgt-aufgabe-1120-light-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="bgt-aufgabe-1120-light-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="bgt-aufgabe-1120-light-beschreibung">
+                    <div class="beschr-kopf"><h4 id="bgt-aufgabe-1120-light-beschreibung">Beschreibung</h4></div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+                <section class="aufgabe-daten" aria-labelledby="bgt-aufgabe-1120-light-felder">
+                  <h4 id="bgt-aufgabe-1120-light-felder">Felder</h4>
+                  <div class="felder-gruppe" role="group" aria-labelledby="bgt-aufgabe-1120-light-spaltenname">
+                    <span class="felder-name" id="bgt-aufgabe-1120-light-spaltenname">Spalte · Bau</span>
+                    <button type="button" class="aufgabe-knopf felder-wahl" aria-label="Spalte auf Bau: In Arbeit" aria-expanded="false">In Arbeit <span aria-hidden="true">▾</span></button>
+                    <ul class="felder-andere">
+                      <li class="felder-platz"><bdi>Bau</bdi>: <bdi>Zu erledigen</bdi> <code class="board-adresse"><span class="nur-screen">Adresse </span>personal</code></li>
+                      <li class="felder-platz"><bdi>Test</bdi>: <bdi>Prüfung</bdi></li>
+                    </ul>
+                  </div>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild" data-theme="dark" data-zustand="bgt-aufgabe-1120-dark">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Bau ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board"><h3>Bau</h3><div class="kulisse-bahnen">
+            <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+            <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+            <div class="kulisse-spalte"><b>Erledigt</b></div>
+          </div></div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="bgt-aufgabe-1120-dark-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="bgt-aufgabe-1120-dark-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="bgt-aufgabe-1120-dark-beschreibung">
+                    <div class="beschr-kopf"><h4 id="bgt-aufgabe-1120-dark-beschreibung">Beschreibung</h4></div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+                <section class="aufgabe-daten" aria-labelledby="bgt-aufgabe-1120-dark-felder">
+                  <h4 id="bgt-aufgabe-1120-dark-felder">Felder</h4>
+                  <div class="felder-gruppe" role="group" aria-labelledby="bgt-aufgabe-1120-dark-spaltenname">
+                    <span class="felder-name" id="bgt-aufgabe-1120-dark-spaltenname">Spalte · Bau</span>
+                    <button type="button" class="aufgabe-knopf felder-wahl" aria-label="Spalte auf Bau: In Arbeit" aria-expanded="false">In Arbeit <span aria-hidden="true">▾</span></button>
+                    <ul class="felder-andere">
+                      <li class="felder-platz"><bdi>Bau</bdi>: <bdi>Zu erledigen</bdi> <code class="board-adresse"><span class="nur-screen">Adresse </span>personal</code></li>
+                      <li class="felder-platz"><bdi>Test</bdi>: <bdi>Prüfung</bdi></li>
+                    </ul>
+                  </div>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild s360 touch" data-theme="light" data-zustand="bgt-aufgabe-360-light">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Bau ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board"><h3>Bau</h3><div class="kulisse-bahnen">
+            <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+            <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+            <div class="kulisse-spalte"><b>Erledigt</b></div>
+          </div></div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="bgt-aufgabe-360-light-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="bgt-aufgabe-360-light-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="bgt-aufgabe-360-light-beschreibung">
+                    <div class="beschr-kopf"><h4 id="bgt-aufgabe-360-light-beschreibung">Beschreibung</h4></div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+                <section class="aufgabe-daten" aria-labelledby="bgt-aufgabe-360-light-felder">
+                  <h4 id="bgt-aufgabe-360-light-felder">Felder</h4>
+                  <div class="felder-gruppe" role="group" aria-labelledby="bgt-aufgabe-360-light-spaltenname">
+                    <span class="felder-name" id="bgt-aufgabe-360-light-spaltenname">Spalte · Bau</span>
+                    <button type="button" class="aufgabe-knopf felder-wahl" aria-label="Spalte auf Bau: In Arbeit" aria-expanded="false">In Arbeit <span aria-hidden="true">▾</span></button>
+                    <ul class="felder-andere">
+                      <li class="felder-platz"><bdi>Bau</bdi>: <bdi>Zu erledigen</bdi> <code class="board-adresse"><span class="nur-screen">Adresse </span>personal</code></li>
+                      <li class="felder-platz"><bdi>Test</bdi>: <bdi>Prüfung</bdi></li>
+                    </ul>
+                  </div>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild s360 touch" data-theme="dark" data-zustand="bgt-aufgabe-360-dark">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Bau ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board"><h3>Bau</h3><div class="kulisse-bahnen">
+            <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+            <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+            <div class="kulisse-spalte"><b>Erledigt</b></div>
+          </div></div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="bgt-aufgabe-360-dark-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="bgt-aufgabe-360-dark-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="bgt-aufgabe-360-dark-beschreibung">
+                    <div class="beschr-kopf"><h4 id="bgt-aufgabe-360-dark-beschreibung">Beschreibung</h4></div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+                <section class="aufgabe-daten" aria-labelledby="bgt-aufgabe-360-dark-felder">
+                  <h4 id="bgt-aufgabe-360-dark-felder">Felder</h4>
+                  <div class="felder-gruppe" role="group" aria-labelledby="bgt-aufgabe-360-dark-spaltenname">
+                    <span class="felder-name" id="bgt-aufgabe-360-dark-spaltenname">Spalte · Bau</span>
+                    <button type="button" class="aufgabe-knopf felder-wahl" aria-label="Spalte auf Bau: In Arbeit" aria-expanded="false">In Arbeit <span aria-hidden="true">▾</span></button>
+                    <ul class="felder-andere">
+                      <li class="felder-platz"><bdi>Bau</bdi>: <bdi>Zu erledigen</bdi> <code class="board-adresse"><span class="nur-screen">Adresse </span>personal</code></li>
+                      <li class="felder-platz"><bdi>Test</bdi>: <bdi>Prüfung</bdi></li>
+                    </ul>
+                  </div>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
 </main>
 </body>
 </html>

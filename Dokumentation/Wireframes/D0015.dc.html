@@ -294,6 +294,10 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   .benutzer-bild .feldname{display:block;color:var(--kd-muted);font-size:11px}
   .benutzer-bild .anmeldezustand:has(.bz-folge){grid-column:2/-1}
 }
+/* I0240 · Dieselbe Adresszeile in Status und Benutzerzeile. */
+.gleichnamige-boardfolgen .board-adresse{display:block;color:var(--kd-muted);
+  font:400 12px/16px var(--kd-mono);overflow-wrap:anywhere}
+.gleichnamige-boardfolgen .erfolg .board-adresse{color:var(--kd-status-ok-ink)}
 </style>
 </helmet>
 </head>
@@ -5715,6 +5719,48 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     <li><b>Darstellung:</b> Chip als Textmarke mit <code>--kd-still</code> / <code>--kd-on-still</code>, nicht als Knopf. Schmal stehen die Aktionen unter den Daten, rechtsbündig und bei Bedarf umgebrochen, in derselben Tab-Reihenfolge. D0004 gibt Form und Dichte vor; Material 3 dient nur als Lesart des Dialogs. Keine neuen Icons oder Illustrationen.</li>
     <li><b>Neue Aufgabe:</b> <a href="D0010.dc.html#zustaendige-stillgelegt">Fehlermeldung am Feld „Zuständige“</a>; bestehende Zuständigkeiten auf Karten und im Aufgabenfenster ändern sich nicht.</li>
   </ul>
+</section>
+
+<section class="bst boardfolgen-vorschau gleichnamige-boardfolgen" id="boardtitel-gleich-ohne-administrator">
+  <header class="bst-kopf">
+    <h2>Boards ohne Administrator · gleiche Boardtitel <span class="id">I0240 · B1086</span></h2>
+    <p>Nach dem Löschen der Anmeldung von Jan Bauer: Die Statusmeldung und seine Zeile nennen dieselben drei Boards in Antwortreihenfolge. Unter den beiden „Bau“-Sätzen steht die jeweilige Adresse; unter „Test“ steht keine. Hell, dunkel und 360 px sind über die vorhandenen Vorschau-Schalter wählbar.</p>
+  </header>
+  <div class="buehne"><div class="bild benutzer-bild">
+    <div class="bild-inner"><div class="inhalt admin zeilenausschnitt">
+      <p class="erfolg" role="status">Jan Bauer wurde gelöscht.
+        <span class="bz-folge">Board „<bdi>Bau</bdi>“ verwaltest du, bis ein Admin benannt ist.
+          <code class="board-adresse"><span class="sr-text">Adresse </span>entwicklung</code></span>
+        <span class="bz-folge">Board „<bdi>Bau</bdi>“ verwaltest du, bis ein Admin benannt ist.
+          <code class="board-adresse"><span class="sr-text">Adresse </span>personal</code></span>
+        <span class="bz-folge">Board „<bdi>Test</bdi>“ verwaltest du, bis ein Admin benannt ist.</span>
+      </p>
+      <div class="liste" role="table" aria-label="Benutzer der Instanz · Zeilenausschnitt">
+        <div class="zeile spalten" role="row">
+          <span role="columnheader">Name</span><span role="columnheader">Kürzel</span>
+          <span role="columnheader">Art</span><span role="columnheader">Anmeldung</span>
+          <span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span>
+          <span role="columnheader">Anlegedatum</span><span role="columnheader">Aktionen</span>
+        </div>
+        <div class="zeile" role="row">
+          <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jan Bauer</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+          <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+          <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+          <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+          <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jbauer</bdi></span>
+          <span role="cell" class="anmeldezustand"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht
+            <span class="bz-folge">Board „<bdi>Bau</bdi>“ verwaltest du, bis ein Admin benannt ist.
+              <code class="board-adresse"><span class="sr-text">Adresse </span>entwicklung</code></span>
+            <span class="bz-folge">Board „<bdi>Bau</bdi>“ verwaltest du, bis ein Admin benannt ist.
+              <code class="board-adresse"><span class="sr-text">Adresse </span>personal</code></span>
+            <span class="bz-folge">Board „<bdi>Test</bdi>“ verwaltest du, bis ein Admin benannt ist.</span>
+          </span>
+          <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+          <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jan Bauer" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Jan Bauer" aria-haspopup="dialog">Verlauf</button></span>
+        </div>
+      </div>
+    </div></div>
+  </div></div>
 </section>
 
 </main>
