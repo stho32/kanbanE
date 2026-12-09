@@ -55,11 +55,11 @@ Als `mi` möchte ich, dass „Bau“ und „bau“ als gleich erkannt werden, da
 ### US-3
 **Nachgeladene Treffer zählen mit**
 
-Als `mi` möchte ich, dass ein gleichnamiges Board, das erst mit „Weitere Boards“ erscheint, beide Einträge unterscheidbar macht, damit ich nicht das zuerst gezeigte für das einzige halte.
+Als `mi` möchte ich, dass ein gleichnamiges Board, das erst mit „Weitere Treffer“ erscheint, beide Einträge unterscheidbar macht, damit ich nicht das zuerst gezeigte für das einzige halte.
 
 **Szenario: Zwilling auf Seite 2**
 - **Gegeben** die Suche „lager“ liefert 21 Treffer: auf Seite 1 „Halle“ (`lager-halle`) und „Lager 01“ bis „Lager 19“, auf Seite 2 „Halle“ (`nord-lager`)
-- **Wenn** `mi` „Weitere Boards“ wählt
+- **Wenn** `mi` „Weitere Treffer“ wählt
 - **Dann** zeigen beide „Halle“ die Adresse; vor dem Nachladen zeigte „Halle“ (`lager-halle`) keine
 
 ### US-4
@@ -90,7 +90,7 @@ Als `mi` mit Bildschirmleser möchte ich die Adresse mit vorgelesen bekommen, da
 ## Funktionale Anforderungen
 - Eine Liste von Boards zeigt die Adresse eines Eintrags genau dann, wenn ein anderer Eintrag derselben gezeigten Liste denselben Vergleichsschlüssel trägt.
 - Vergleichsschlüssel: Titel nach Unicode-NFKC, Leerraumfolgen zu einem Leerzeichen, ohne Leerraum am Rand, kleingeschrieben (deutsch).
-- Betroffen: Umschalter (zuletzt benutzt, Suchtreffer samt „Weitere Boards“), Sätze zu Boards ohne Administrator (Zeile der gelöschten Person und Statuszeile), andere Platzierungen im Aufgabenfenster.
+- Betroffen: Umschalter (zuletzt benutzt, Suchtreffer samt „Weitere Treffer“), Sätze zu Boards ohne Administrator (Zeile der gelöschten Person und Statuszeile), andere Platzierungen im Aufgabenfenster.
 - Im Aufgabenfenster zählen alle Boards der Aufgabe zur Vergleichsmenge, auch das Board der Fensteradresse; die Adresse steht an den übrigen Platzierungen.
 - Nummernkreise und Archivseite zeigen die Adresse weiter immer; keine andere Liste ändert sich.
 - Eine Adresse, die die Slug-Regel verletzt, wird nie gezeigt; der Titel bleibt.
@@ -119,7 +119,7 @@ Testebene je Kriterium in Klammern: Einheit = reine Funktion im Browser ohne Ser
 
 ### Sichtbarkeit und Nachladen
 - [ ] K10 (Browser) Gegeben `mi` sieht „Bau“ (`entwicklung`), `jb` hat „Bau“ (`baustelle`) ohne Recht für `mi`, wenn `mi` nach „bau“ sucht, dann zeigt ihr einziger Treffer keine Adresse.
-- [ ] K11 (Browser) Gegeben die Suche „lager“ mit 21 Treffern zu 20 je Seite — Seite 1: „Halle“ (`lager-halle`, angelegt als „Lager Halle“) und „Lager 01“ bis „Lager 19“ (Anfangstreffer), Seite 2: „Halle“ (`nord-lager`, angelegt als „Nord Lager“, Treffer nur im Slug) —, wenn `mi` „Weitere Boards“ wählt, dann zeigen beide „Halle“ die Adresse; vorher zeigte „Halle“ auf Seite 1 keine.
+- [ ] K11 (Browser) Gegeben die Suche „lager“ mit 21 Treffern zu 20 je Seite — Seite 1: „Halle“ (`lager-halle`, angelegt als „Lager Halle“) und „Lager 01“ bis „Lager 19“ (Anfangstreffer), Seite 2: „Halle“ (`nord-lager`, angelegt als „Nord Lager“, Treffer nur im Slug) —, wenn `mi` „Weitere Treffer“ wählt, dann zeigen beide „Halle“ die Adresse; vorher zeigte „Halle“ auf Seite 1 keine.
 
 ### Unverändertes Verhalten
 - [ ] K12 (Browser) Gegeben die Suche „bau“ mit „Bau“ (`entwicklung`, zuerst angelegt), „Bau“ (`personal`), „Baum“, wenn `mi` ↓ und Enter drückt, dann öffnet sich `#/board/personal`; die Reihenfolge der Treffer ist dieselbe wie mit eindeutigen Titeln, die aktive Option bleibt beim Durchlaufen mit ↓ bis zum Ende ganz sichtbar.
@@ -139,7 +139,7 @@ Baustein in `Source/KanbanE.Web/wwwroot/board-eintrag.js` (neu, A00118) samt Ein
 1. **Liste geladen** (Umschalter, Löschantwort, Aufgabe)
    - 1.1 `kanbanE.boardEintrag.markiereGleichnamige(eintraege)` → je Eintrag ja/nein
    - 1.2 je Eintrag `kanbanE.boardEintrag.baue(eintrag, { mitAdresse })`
-2. **„Weitere Boards“** hängt die Seite an und rechnet 1.1 über die ganze geladene Liste neu, dann Neuzeichnen ohne Fokuswechsel.
+2. **„Weitere Treffer“** hängt die Seite an und rechnet 1.1 über die ganze geladene Liste neu, dann Neuzeichnen ohne Fokuswechsel.
 
 ### Grobentwurf (Vorplanung — welche Bubbles es am Ende werden, entscheidet der Entwickler)
 
@@ -147,7 +147,7 @@ Datenfluss nach WBS I0240:
 - B1082 `[{slug, titel}]` → `bool[]` (`markiereGleichnamige`, pur) — erster Test
 - B1083 `{slug, titel}` + `{mitAdresse}` → Element (`baue`, Titel in `bdi`, Nebenzeile in `code` mit nur für Hilfstechnik sichtbarem „Adresse“)
 - B1084 Umschalter: `boards` → markieren → `bildeOption` mit `baue`
-- B1085 „Weitere Boards“: geladene Liste → neu markieren → neu zeichnen
+- B1085 „Weitere Treffer“: geladene Liste → neu markieren → neu zeichnen
 - B1086 Boards ohne Administrator: `verwaisteBoards` → markieren → Sätze
 - B1087 Aufgabenfenster: `aufgabe.boards` → markieren über alle → Zeilen der übrigen
 - B1088 Testsprache, Treiber, Testfälle
@@ -176,9 +176,12 @@ Artboards: `Dokumentation/Wireframes/D0007.dc.html` (Umschalter, zweizeilige Opt
 - Blockiert: —
 
 ## Offene Fragen
-- An product-owner (Frage 1 aus 265-architekt-1): Adresse nur bei Gleichheit oder immer? Bis zur Antwort gilt die Empfehlung „nur bei Gleichheit“.
-- An product-owner (Frage 2): Aufgabenfenster und Boards ohne Administrator im Umfang? Bis zur Antwort gilt die Empfehlung „ja“.
-- Annahme: im Aufgabenfenster gehört das Board der Fensteradresse zur Vergleichsmenge (sonst bliebe „Bau“ neben „Spalte · Bau“ ununterscheidbar).
+Alle entschieden (product-owner #265 2026-12-09, `AI-Team/po-entscheidungen.md`, gleich der Empfehlung, nicht richtungsweisend):
+- Adresse nur bei Gleichheit oder immer (Frage 1 aus 265-architekt-1): **entschieden** nur bei gleichem Titel in derselben sichtbaren Liste, nach dem Nachladen über die ganze geladene Liste neu gerechnet.
+- Aufgabenfenster und Boards ohne Administrator im Umfang (Frage 2): **entschieden** ja; Nummernkreise und Archiv bleiben unverändert.
+- Nachladeknopf der Umschalter-Suche (Frage 3): **entschieden** „Weitere Treffer“ bleibt (Bestand, R00013); US-3, Funktionale Anforderungen, K11 und Technische Überlegungen hier berichtigt.
+- Artboard-Nachträge D0007, D0011, D0015, D0008 (Frage 4): **entschieden** freigegeben mit der Änderung „Weitere Boards“ → „Weitere Treffer“ in D0007.
+- Aufgabenfenster: Board der Fensteradresse in der Vergleichsmenge (Frage 5, vorher Annahme): **entschieden** ja; es trägt selbst keine Adresse, nur die übrigen Platzierungen.
 
 ## Manuelle Vorbereitungstätigkeiten
 - Artboard-Nachträge D0007, D0015, D0011 durch den gestalter, Freigabe product-owner, vor B1084.
@@ -196,7 +199,7 @@ Auslöser ist R00104: ein Administrator kann „Entwicklung“ in „Bau“ umbe
 ## Notizen
 
 **Verworfene Alternativen** (A00118, Entscheidung 1):
-- Adresse immer: halbiert im Umschalter die sichtbaren Zeilen und stört den schnellen Wechsel; bleibt Rückfall, falls der product-owner Frage 1 anders entscheidet.
+- Adresse immer: halbiert im Umschalter die sichtbaren Zeilen und stört den schnellen Wechsel; vom product-owner verworfen (Frage 1, 2026-12-09).
 - Server liefert ein Feld „Titel doppelt“: vier Antworten ändern sich, Gleichheit hinge an der Sichtbarkeit je Anfrage (Auskunft über Unsichtbares) und liefe an Seitengrenzen doch auseinander.
 
 **Außerhalb des Umfangs:** verwechselbare Schriftzeichen (Homoglyphen); Live-Nachzeichnen offener Listen beim Umbenennen durch Dritte (wie heute erst beim nächsten Lesen).
