@@ -558,6 +558,12 @@ direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrows
 muster = "Source/KanbanE.Web/wwwroot/favicon.svg"
 wirkung = "stichprobe"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-eintrag.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardEintragTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-wechsel.*"
 wirkung = "thema"
 thema = "Boards"
