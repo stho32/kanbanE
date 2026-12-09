@@ -1477,3 +1477,13 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-09 | #267 | Kennzahlen | — | — | 8 h 4 min | Läufe 11 (befund 3, bestanden 8) · Rollenzeit 7 h 37 min · Wartezeit 1 min · Nacharbeiten 0 · Kosten 23,22 $ · Durchlauf 8 h 4 min |
 | 2026-12-09 | #264 | Entwicklertest | entwickler | bestanden | 12 min | claude · sonnet · Lauf 264-entwickler-2 |
 | 2026-12-09 | #264 | Entwicklertest | entwickler | bestanden | 7 min | claude · sonnet · Lauf 264-entwickler-3 |
+| 2026-12-09 | #264 | Kennzahlen | — | — | 7 h 1 min | Läufe 12 (befund 1, bestanden 11) · Rollenzeit 5 h 18 min · Wartezeit 15 min · Nacharbeiten 0 · Kosten 1,93 $ · Durchlauf 7 h 1 min |
+| 2026-12-09 | #84 | Entwicklung | entwickler | abgebrochen | 1 min | ChatGPT-Abo-Kontingent erschöpft (subscription_sharing_usage_limit_exceeded) mitten im Rebase; Ersatz openrouter/openai/gpt-6.2-sol laut factory.md · opencode · openai/gpt-6.2-sol · Lauf 84-entwickler-3 · 0,16 $ · Karte gesamt 8,68 $ |
+| 2026-12-09 | #84 | Entwicklung | entwickler | bestanden | 57 min | opencode · openrouter/openai/gpt-6.2-sol · Lauf 84-entwickler-4 · 5,28 $ · Karte gesamt 13,96 $ |
+| 2026-12-09 | #84 | Auto-Reviews | code-reviewer | bestanden | 12 min | claude · sonnet · Lauf 84-code-reviewer-1 |
+| 2026-12-09 | #84 | Auto-Reviews | ux-reviewer | bestanden | 19 min | opencode · openrouter/openai/gpt-6.2-sol · Lauf 84-ux-reviewer-1 · 2,20 $ · Karte gesamt 16,16 $ |
+| 2026-12-09 | #84 | Entwicklertest | entwicklertester | bestanden | 57 min | opencode · openrouter/openai/gpt-6.2-sol · Lauf 84-entwicklertester-1 · 1,49 $ · Karte gesamt 17,65 $ |
+| 2026-12-09 | #85 | Architektur | architekt | bestanden | 7 min | claude · sonnet · Lauf 85-architekt-1 |
+| 2026-12-09 | #85 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 85-planer-1 |
+| 2026-12-09 | #85 | Detailplanung | gestalter | bestanden | 9 min | opencode · openrouter/openai/gpt-6.2-sol · Lauf 85-gestalter-1 · 1,87 $ · Karte gesamt 1,87 $ |
+| 2026-12-09 | #85 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 85-product-owner-1 |
