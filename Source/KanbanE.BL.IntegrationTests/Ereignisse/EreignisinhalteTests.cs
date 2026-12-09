@@ -15,6 +15,7 @@ using KanbanE.BL.Benutzer.Neusetzen;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungseinrichten;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Boardkopie;
+using KanbanE.BL.Boards.Archivierung;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Boards.Umbenennen;
 using KanbanE.BL.IntegrationTests.Benutzer.Anlegen;
@@ -132,6 +133,17 @@ public sealed class EreignisinhalteTests
         Assert.That(signalZurueck, Is.TypeOf<Aufgabensignalergebnis.SignalGeaendert>());
         Assert.That(zustaendigeGesetzt, Is.TypeOf<Zustaendigenergebnis.ZustaendigeGeaendert>());
         Assert.That(zustaendigeEntfernt, Is.TypeOf<Zustaendigenergebnis.ZustaendigeGeaendert>());
+        var archivierung = new Boardarchivierung(verbindung, welt.Uhr, verteiler);
+        Assert.That(await archivierung.ArchiviereAsync(welt.Mi, entwurf.Slug, default), Is.TypeOf<Boardarchivergebnis.Archiviert>());
+        Assert.That(await archivierung.HoleZurueckAsync(welt.Mi, entwurf.Slug, default), Is.TypeOf<Boardarchivergebnis.Zurueckgeholt>());
+        var archivereignisseOhneWerte = await Datenbank.ZaehleAsync(verbindung, """
+            SELECT COUNT(*)
+              FROM dbo.BoardEreignis
+             WHERE Art IN ('board.archiviert', 'board.zurueckgeholt')
+               AND AlterWert IS NULL
+               AND NeuerWert IS NULL;
+            """);
+        Assert.That(archivereignisseOhneWerte, Is.EqualTo(2));
         var werte = await AlleEreigniswerteAsync(verbindung);
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {

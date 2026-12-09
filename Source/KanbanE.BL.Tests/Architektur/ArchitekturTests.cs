@@ -109,6 +109,7 @@ public class ArchitekturTests
         var folge = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("NEXT VALUE FOR dbo.PlatzOben", StringComparison.Ordinal));
 
         Assert.That(platzleser, Is.EquivalentTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs"),
+            Path.Combine("Boards", "Archivierung", "ArchivierteBoardsRepository.cs"),
             Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
         Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
         Assert.That(folge, Is.EqualTo(new[] { Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
@@ -236,6 +237,7 @@ public class ArchitekturTests
             Path.Combine("Benutzer", "BenutzerRepository.cs"),
             Path.Combine("Benutzer", "NotwegBenutzerRepository.cs"),
             Path.Combine("Benutzerverwaltung", "Loeschen", "BenutzerLoeschen.cs"),
+            Path.Combine("Boards", "Archivierung", "Boardarchivierung.cs"),
             Path.Combine("Boards", "Bewegen", "KarteBewegen.cs"),
             Path.Combine("Boards", "BoardAnlegen.cs"),
             Path.Combine("Boards", "Nummernkreiszuordnung", "BoardNummernkreisSetzen.cs"),
