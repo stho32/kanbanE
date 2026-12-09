@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="/api-keys.css">
 <link rel="stylesheet" href="/board-rechte.css">
 <link rel="stylesheet" href="/board-allgemein.css">
+<link rel="stylesheet" href="/archiv.css">
 <link rel="stylesheet" href="/rueckweg.css">
 <link rel="stylesheet" href="/anzeige.css">
 </head>
@@ -245,6 +246,10 @@
 <p class="laedt" id="board-laedt" tabindex="-1" hidden>Board wird geladen …</p>
 <div class="meldung" id="board-bewegungsfehler" role="alert" hidden></div>
 <div class="bahnen" id="bahnen" hidden></div>
+<aside id="archiv-hinweis" class="archiv-hinweis" hidden>
+<p id="archiv-hinweistext" role="status" tabindex="-1"></p>
+<button id="archiv-rueckgaengig" class="btn" type="button">Rückgängig</button>
+</aside>
 <div class="hinweisseite" id="hinweisseite" hidden>
 <h1 class="bordtitel" id="hinweis-titel" tabindex="-1"></h1>
 <p id="hinweis-text"></p>
@@ -433,6 +438,10 @@
 <div id="allgemein-duplizierzeile" class="allgemein-formular allgemein-duplizierzeile" hidden>
 <button id="allgemein-duplizieren" class="btn" type="button" aria-haspopup="dialog">Board duplizieren …</button>
 </div>
+<div id="allgemein-archivzeile" class="allgemein-formular allgemein-duplizierzeile" hidden>
+<button id="allgemein-archivieren" class="btn" type="button" aria-haspopup="dialog">Board archivieren …</button>
+<p id="allgemein-archivfehler" class="meldung" role="alert"></p>
+</div>
 <div id="allgemein-entwurf" class="feld" hidden>
 <label for="allgemein-kopie">Dein Entwurf (Kopie)</label>
 <input id="allgemein-kopie" class="inp" type="text" readonly>
@@ -444,6 +453,30 @@
 </div>
 </div>
 </section>
+<section id="archiv-seite" class="archiv-seite" aria-labelledby="archiv-titel" hidden>
+<h1 id="archiv-titel" tabindex="-1">Archivierte Boards</h1>
+<p id="archiv-ansage" role="status"></p>
+<a id="archiv-oeffnen" class="btn" hidden>Board öffnen</a>
+<p id="archiv-laden" role="status"></p>
+<p id="archiv-ladefehler" role="alert"></p>
+<button id="archiv-erneut" class="btn" type="button" hidden>Erneut versuchen</button>
+<p id="archiv-leer" hidden>Kein archiviertes Board.</p>
+<ul id="archiv-liste" class="archiv-liste"></ul>
+<button id="archiv-mehr" class="btn" type="button" hidden>Mehr laden</button>
+</section>
+<dialog id="archiv-dialog-maske" class="dlg archiv-dialog" aria-labelledby="archiv-dialog-titel" aria-describedby="archiv-dialog-rueckfrage">
+<form id="archiv-dialog-formular" aria-busy="false">
+<h2 id="archiv-dialog-titel"></h2>
+<p id="archiv-dialog-rueckfrage">Das Board verschwindet für alle aus dem Umschalter und der Suche. Auch wer das Board gerade offen hat, kann es nicht mehr sehen. Die Karten bleiben erhalten. Du kannst das Board unter „Archivierte Boards“ zurückholen.</p>
+<p id="archiv-dialog-fortschritt" role="status"></p>
+<p id="archiv-dialog-weiter" hidden>Die Anfrage läuft nach dem Schließen weiter.</p>
+<p id="archiv-dialog-fehler" role="alert"></p>
+<div class="archiv-dialog-aktionen">
+<button id="archiv-dialog-abbrechen" type="button" class="btn">Abbrechen</button>
+<button id="archiv-dialog-senden" type="submit" class="btn btn-haupt">Archivieren</button>
+</div>
+</form>
+</dialog>
 <section id="rechte" class="rechte-seite" aria-labelledby="rechte-titel" hidden>
 <div id="rechte-navigation" hidden></div>
 <div class="rechte-inhalt">
@@ -1320,6 +1353,8 @@
 <script src="/strom.js"></script>
 <script src="/board-titel.js"></script>
 <script src="/board-allgemein.js"></script>
+<script src="/archiv.js"></script>
+<script src="/archiv-dialog.js"></script>
 <script src="/info-bereich.js"></script>
 <!-- Ladereihenfolge: aufgabe-fenster.js legt kanbanE.aufgabenfenster an; Beschreibung, Felder und Ansichten melden sich danach dort an. Die Reihenfolge der Reiter kommt aus der Antwort des Servers, nicht aus dieser Reihenfolge. -->
 <script src="/aufgabe-fenster.js"></script>

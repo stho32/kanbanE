@@ -1,0 +1,71 @@
+.archiv-seite,
+.archiv-hinweis {
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: var(--kd-s4);
+  overflow-wrap: anywhere;
+}
+
+.archiv-seite h1,
+.archiv-seite h2,
+.archiv-seite p,
+.archiv-hinweis p {
+  margin-block: 0 var(--kd-s2);
+}
+
+.archiv-liste {
+  display: grid;
+  gap: var(--kd-s2);
+  list-style: none;
+  padding: 0;
+}
+
+.archiv-eintrag {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kd-s3);
+  border: 1px solid var(--kd-line-strong);
+  padding: var(--kd-s3);
+  background: var(--kd-surface);
+}
+
+@media (max-width: 42rem) {
+  .archiv-eintrag {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.archiv-dialog {
+  overflow-wrap: anywhere;
+  max-inline-size: min(32rem, calc(100% - 2rem));
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+  color: var(--kd-text);
+  padding: var(--kd-s4);
+}
+
+.archiv-dialog-aktionen {
+  display: flex;
+  justify-content: end;
+  flex-wrap: wrap;
+  gap: var(--kd-s2);
+}
+
+:is(.archiv-seite, .archiv-dialog, .archiv-hinweis) [aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+:is(.archiv-seite, .archiv-dialog, .archiv-hinweis) [role]:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.archiv-hinweis[hidden] {
+  display: none;
+}

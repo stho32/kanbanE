@@ -14,6 +14,12 @@
   const keinRecht = "Du darfst den Titel dieses Boards nicht ändern.";
   let ansicht = null;
 
+  element("archivieren").addEventListener("click", ereignis => {
+    if (ansicht && gilt(ansicht) && !element("archivzeile").hidden) {
+      kanbanE.archivDialog.oeffne(ansicht.slug, ansicht.titel, ereignis.currentTarget);
+    }
+  });
+
   function istRoute() {
     return routenmuster.test(window.location.hash);
   }
@@ -50,6 +56,9 @@
     element("kopie").value = "";
     formularDomElement.hidden = true;
     element("duplizierzeile").hidden = true;
+    element("archivzeile").hidden = true;
+    element("archivfehler").textContent = "";
+    kanbanE.archivDialog.verwirf();
     element("neuladen").hidden = true;
     element("boardauswahl").hidden = true;
     element("zum-board").hidden = true;
@@ -83,6 +92,7 @@
     boardTitel.zeigeEinrichtenNavigation(element("navigation"), kontext.slug, "allgemein");
     formularDomElement.hidden = false;
     element("duplizierzeile").hidden = false;
+    element("archivzeile").hidden = false;
     abonniereTitel(kontext);
   }
 
@@ -282,6 +292,7 @@
     kontext.schliesseStrom?.();
     formularDomElement.hidden = true;
     element("duplizierzeile").hidden = true;
+    element("archivzeile").hidden = true;
     feldDomElement.value = "";
     element("navigation").hidden = true;
     element("live").textContent = "";

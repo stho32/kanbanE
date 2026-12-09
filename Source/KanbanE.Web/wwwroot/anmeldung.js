@@ -64,6 +64,8 @@
   }
 
   function aktuelleKontoroute() {
+    if (kanbanE.archiv.istRoute()) return "archiv";
+
     if (kanbanE.passwortAendern.istRoute()) {
       return "passwort";
     }
@@ -140,6 +142,17 @@
     kanbanE.transkripte.verwirf();
     kanbanE.nummernkreise.verwirf();
     kanbanE.boardAllgemein.verwirf();
+    kanbanE.archiv.verwirf();
+    if (ziel === "archiv") {
+      kanbanE.boardRechte.verwirf();
+      kanbanE.ablageordner.verwirf();
+      kanbanE.signale.verwirf();
+      kanbanE.boardsicht.verberge();
+      kanbanE.passwortAendern.verwirf();
+      kanbanE.keys.verwirf();
+      kanbanE.archiv.zeige();
+      return;
+    }
     if (ziel === "rechte" || ziel === "allgemein") {
       kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
