@@ -47,6 +47,33 @@ internal sealed class BoardarchivApi(Testinstanz instanz, string mira)
         Assert.That(zeile.GetProperty("archiviertVon").GetProperty("kuerzel").GetString(), Is.EqualTo("mi"));
     }
 
+    public async Task PruefeArchivzeileAsync(string cookie, string slug, string titel, int karten, DateTimeOffset fruehestens, DateTimeOffset spaetestens)
+    {
+        using var archiv = LeseJson(await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/archivierte-boards", Cookie: cookie)), 200);
+        var zeile = archiv.RootElement.GetProperty("boards").EnumerateArray().Single();
+        PruefeBoarddaten(zeile, slug, titel);
+        Assert.That(zeile.GetProperty("karten").GetInt32(), Is.EqualTo(karten));
+        Assert.That(zeile.GetProperty("archiviertVon").EnumerateObject().ToDictionary(feld => feld.Name, feld => feld.Value.GetString()),
+            Is.EqualTo(new Dictionary<string, string?> { ["kuerzel"] = "mi", ["name"] = "Mira Imhof" }));
+        var archiviertAm = zeile.GetProperty("archiviertAm").GetDateTimeOffset();
+        Assert.That(archiviertAm, Is.InRange(fruehestens, spaetestens));
+    }
+
+    // Die Boardliste und die Suche nennen ein archiviertes Board nie, auch nicht dem, der es archivieren darf; `archivierte` ist nur eine Zahl.
+    public async Task PruefeBoardlisteOhneArchivAsync(string cookie, string slug, string titel, int archivierte)
+    {
+        var auswahl = await _boards.LiesAuswahlAsync(cookie, "?sortierung=zuletzt");
+        using var liste = LeseJson(auswahl, 200);
+        Assert.That(liste.RootElement.GetProperty("archivierte").GetInt32(), Is.EqualTo(archivierte));
+        var suche = await _boards.SucheAsync("alt", cookie);
+        using var treffer = LeseJson(suche, 200);
+        foreach (var (antwort, dokument) in new[] { (auswahl, liste), (suche, treffer) })
+        {
+            Assert.That(HatEintrag(dokument, slug), Is.False);
+            Assert.That(antwort.Inhalt, Does.Not.Contain(titel).IgnoreCase.And.Not.Contain(slug).IgnoreCase);
+        }
+    }
+
     public async Task PruefeAktivesBoardAsync(string slug, string titel, int karten)
     {
         using var board = LeseJson(await _boards.LiesAsync(slug, mira), 200);
@@ -96,6 +123,27 @@ internal sealed class BoardarchivApi(Testinstanz instanz, string mira)
         var zurueckgeholt = await instanz.SendeNurKopfAsync(Archivierungsweg(slug), mira, 64 * 1024, "DELETE");
         Assert.That(zurueckgeholt, Does.StartWith("HTTP/1.1 200 "));
         await PruefeAktivesBoardAsync(slug, "Entwicklung", 0);
+    }
+
+    public async Task<Guid[]> LegeDreiKartenAnAsync(string slug, string zweitesBoard, string verbindung)
+    {
+        var aufgaben = new AufgabeApi(instanz);
+        Guid[] karten =
+        [
+            await LegeKarteAnAsync(aufgaben, "Karte 1", slug),
+            await LegeKarteAnAsync(aufgaben, "Karte 2", slug),
+            await LegeKarteAnAsync(aufgaben, "Karte 3", slug)
+        ];
+        await Zweitplatz.PlatziereAuchAsync(verbindung, karten[1], zweitesBoard, "Zu erledigen");
+        return karten;
+    }
+
+    // Spalten und Karten des Boards, wie `mi` sie liest: vorher/nachher verglichen, ob das Zurückholen alles an seinem Platz lässt.
+    public async Task<string> LiesBoardstandAsync(string slug)
+    {
+        var antwort = await _boards.LiesAsync(slug, mira);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        return antwort.Inhalt;
     }
 
     public async Task<BoardarchivSichtprobe.Archivkarten> LegeKartenFuerDieSichtprobeAnAsync(string slug, string zweitesBoard, string verbindung)

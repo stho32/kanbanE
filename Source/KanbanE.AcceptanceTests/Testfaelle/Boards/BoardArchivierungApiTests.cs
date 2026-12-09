@@ -23,6 +23,12 @@ public sealed class BoardArchivierungApiTests
         await altsystem.DannFolgtDieVierteAufgabennummerAsync();
     }
 
+    [Test]
+    public async Task Wenn_Mira_Altsystem_archiviert_dann_sehen_Rollen_Archiv_und_Karten_wie_beschrieben_und_alles_kommt_unveraendert_zurueck()
+    {
+        await Boardarchiv.PruefeSichtenDerRollenUndRueckholungAsync();
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public async Task Wenn_die_Sitzung_oder_das_Recht_fehlt_dann_bleibt_das_Archiv_unveraendert(bool gestueckelt)

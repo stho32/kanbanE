@@ -24,6 +24,12 @@ public sealed class BoardArchivierungImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_Tom_oder_Jonas_die_Seite_Allgemein_oeffnen_dann_fehlt_Board_archivieren()
+    {
+        await Boardarchiv.PruefeArchivierenNurFuerAdministratorenAsync();
+    }
+
+    [Test]
     public async Task Wenn_Mira_die_Archivierung_rueckgaengig_macht_dann_steht_Altsystem_wieder_im_Umschalter()
     {
         await using var altsystem = await Boardarchiv.GegebenAltsystemMitDreiKartenAsync();

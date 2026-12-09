@@ -28,6 +28,23 @@ internal sealed partial class BoardarchivSichtprobe
         }
     }
 
+    // Die Karte auf dem archivierten und einem aktiven Board bleibt über das aktive Board lesbar, ohne dass das Archiv als Board erscheint (R00108).
+    public async Task PruefeGemeinsameKarteNurUeberDasAktiveBoardAsync(Guid gemeinsame, string aktivesBoard, Archivnutzer wer)
+    {
+        var antwort = await Sende(HttpMethod.Get, $"/api/aufgaben/{gemeinsame:D}", null, wer);
+        if (!wer.SiehtDieGemeinsameKarte)
+        {
+            await PruefeGleichAsync($"{wer.Name}: gemeinsame Karte", Task.FromResult(antwort),
+                Sende(HttpMethod.Get, $"/api/aufgaben/{Guid.NewGuid():D}", null, wer), 404, "aufgabe.nicht-gefunden");
+            return;
+        }
+
+        Assert.That(antwort.Status, Is.EqualTo(200), $"{wer.Name}: {antwort.Inhalt}");
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        var boards = json.RootElement.GetProperty("boards").EnumerateArray().Select(board => board.GetProperty("slug").GetString());
+        Assert.That(boards, Is.EqualTo(new[] { aktivesBoard }), $"{wer.Name}: nur das aktive Board, nie das archivierte");
+    }
+
     public async Task PruefeVerborgenUeberDieArchivierungswegeAsync(string slug, Archivnutzer[] ohneAdministrator)
     {
         foreach (var wer in ohneAdministrator)

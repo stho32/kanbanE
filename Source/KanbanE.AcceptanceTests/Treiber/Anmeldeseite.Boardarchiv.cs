@@ -187,6 +187,20 @@ internal sealed partial class Anmeldeseite
         Assert.That(anfragen, Is.EqualTo(1));
     }
 
+    // Wer das Board nicht verwaltet, bekommt auf „Allgemein“ die Sperrmeldung statt der Zeile mit „Board archivieren …“ (R00108, Umschalter-Kriterium).
+    public async Task PruefeArchivierenFehltAufAllgemeinAsync(string slug)
+    {
+        await _seite.EvaluateAsync("hash => { window.location.hash = hash; }", $"#/board/{slug}/allgemein");
+        await Assertions.Expect(_seite.Locator("#allgemein-fehler")).Not.ToBeEmptyAsync();
+        await Assertions.Expect(Archivierungsausloeser()).ToHaveCountAsync(0);
+    }
+
+    public async Task PruefeArchivierenIstAufAllgemeinDaAsync(string slug)
+    {
+        await _seite.EvaluateAsync("hash => { window.location.hash = hash; }", $"#/board/{slug}/allgemein");
+        await Assertions.Expect(Archivierungsausloeser()).ToBeVisibleAsync();
+    }
+
     public async Task PruefeArchivFehltImUmschalterAsync()
     {
         await BetaetigeMitEnterAsync(_seite.Locator("#board-umschalter"));
