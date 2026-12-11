@@ -11,6 +11,9 @@ internal sealed partial class AufgabeLesen
     public Task<Apiantwort> WennAngelegtWirdAsync(string cookie, string titel, string board, int spalte) =>
         _welt.WennEinClientAnlegtAsync(cookie, titel, board, null, spalte);
 
+    // R00113 (I0041): der Körper kommt roh (Anlegen: WennRohAngelegtWirdAsync), damit auch das Feld `zeitpunkt` mitgehen kann.
+    public Task<Apiantwort> WennRohBewegtWirdAsync(string cookie, string rumpf) => _welt.WennEinClientDenZugSendetAsync(cookie, rumpf);
+
     public async Task WennDerAgentDieFelderSetztAsync(string sitzung, Guid aufgabe, object felder)
     {
         var antwort = await WennFelderGesendetWerdenAsync(sitzung, aufgabe, felder);
