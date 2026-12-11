@@ -45,6 +45,7 @@
     kontext.schliesseStrom = kanbanE.strom.oeffne(slug, beiOeffnung, lies, {
       beiZugriffsende,
       beiTitel: boardMeldungen.beiTitel,
+      beiSpalten: boardMeldungen.beiSpalten,
       beiRechten: boardMeldungen.beiTitel,
       beiPlatzentfernung: () => liesAufgabenfensterNach(kontext),
       beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, boardMeldungen.beiAufgabe),

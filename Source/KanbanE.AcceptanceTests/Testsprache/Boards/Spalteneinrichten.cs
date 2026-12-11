@@ -34,6 +34,22 @@ internal sealed class Spalteneinrichten(Rechtevergabe vergabe) : IAsyncDisposabl
 
     public string Mi => vergabe.Cookie("mi");
 
+    // Der Mensch öffnet die Adresse des Boards und meldet sich an: erst dann zeigt die Oberfläche das Board (ohne „zuletzt benutzt“ stünde dort „Noch kein Board“).
+    public async Task<Anmeldeseite> ImBrowserAufEntwicklungAsync(string kuerzel, bool dunkel = false, int breite = 1120)
+    {
+        var seite = await vergabe.MeldeImBrowserAnAsync(kuerzel, dunkel, breite, false, "/#/board/" + Slug);
+        try
+        {
+            await seite.Boardsicht.IstImZustandAsync("board");
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
     public async Task<int> IdAsync(string name) => (await _api.LiesAsync(Slug, Mi)).Single(spalte => spalte.Name == name).Id;
 
     public async Task<string> FolgeAsync() => string.Join('|', (await _api.LiesAsync(Slug, Mi)).Select(spalte => spalte.Name));

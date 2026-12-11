@@ -405,7 +405,8 @@
     kanbanE.tasten.setzeOrt("board");
     folgenderFokus = null;
     kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, (istSchlussrahmen, ohneGrund) => beiZugriffsende(board.slug, istSchlussrahmen, ohneGrund),
-      { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach });
+      { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach,
+        beiSpalten: () => liesSpaltenstrukturNach(sicht) });
     zeigeRechteeintrag(board);
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
@@ -413,6 +414,37 @@
     }
 
     folgeDemFenster(bestimmeZiel(window.location.hash));
+  }
+
+  // Ein Weckruf „spalte.angelegt|umbenannt|geordnet|entfernt“ (I0075): die Sicht liest Reihenfolge, Namen und Zahl der Spalten nach und zeichnet die Bahnen neu;
+  // die jüngste Lesung gewinnt. Ein Weckruf „spalte.archiviert“ löst das nicht aus.
+  let spaltenlesung = 0;
+
+  async function liesSpaltenstrukturNach(sicht) {
+    if (!sichtGilt(sicht)) return;
+
+    spaltenlesung += 1;
+    const lesung = spaltenlesung;
+    const antwort = await seite.frage("/api/boards/" + encodeURIComponent(sicht.slug) + "?kartenProSpalte=50", undefined, FRIST_IN_MILLISEKUNDEN);
+    if (!sichtGilt(sicht) || lesung !== spaltenlesung) return;
+
+    if (antwort.status === 404) {
+      zeigeZugriffVerloren();
+      return;
+    }
+
+    if (antwort.status !== 200 || !istBoard(antwort.inhalt)) return;
+
+    ziehen.brichAb();
+    kanbanE.menue.schliesse(false, bahnenDomElement);
+    sicht.spalten = antwort.inhalt.spalten;
+    sicht.zugeklappteSpalten = kanbanE.spaltenlage.lade(sicht.slug, sicht.spalten.map(spalte => spalte.id));
+    sicht.offeneZuege = [];
+    sicht.spaltenlaeufe = new Map();
+    sicht.anlagelesungen = new Map();
+    bahnenDomElement.replaceChildren(...sicht.spalten.map(spalte => baueBahn(spalte, sicht)));
+    aktualisiereStreifenhinweise();
+    ansageDomElement.textContent = "Die Spalten wurden geändert.";
   }
 
   function uebernimmNeuenTitel(sicht, antwort) {

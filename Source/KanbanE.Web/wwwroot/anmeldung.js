@@ -26,6 +26,7 @@
     kanbanE.keys.verwirf();
     kanbanE.boardRechte.verwirf();
     kanbanE.boardAllgemein.verwirf();
+    kanbanE.boardSpalten.verwirf();
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
@@ -86,6 +87,10 @@
       return "allgemein";
     }
 
+    if (kanbanE.boardSpalten.istRoute()) {
+      return "spalten";
+    }
+
     if (kanbanE.signale.istRoute()) {
       return "signale";
     }
@@ -142,6 +147,7 @@
     kanbanE.transkripte.verwirf();
     kanbanE.nummernkreise.verwirf();
     kanbanE.boardAllgemein.verwirf();
+    kanbanE.boardSpalten.verwirf();
     kanbanE.archiv.verwirf();
     if (ziel === "archiv") {
       kanbanE.boardRechte.verwirf();
@@ -153,7 +159,7 @@
       kanbanE.archiv.zeige();
       return;
     }
-    if (ziel === "rechte" || ziel === "allgemein") {
+    if (ziel === "rechte" || ziel === "allgemein" || ziel === "spalten") {
       kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
@@ -163,6 +169,10 @@
         letzteAllgemeinAdresse = window.location.hash;
         kanbanE.boardRechte.verwirf();
         kanbanE.boardAllgemein.zeige(titelentwurf);
+      } else if (ziel === "spalten") {
+        letzteAllgemeinAdresse = window.location.hash;
+        kanbanE.boardRechte.verwirf();
+        kanbanE.boardSpalten.zeige();
       } else {
         kanbanE.boardRechte.zeige();
       }
@@ -468,6 +478,7 @@
     kanbanE.keys.verwirf();
     kanbanE.boardRechte.verwirf();
     kanbanE.boardAllgemein.verwirf();
+    kanbanE.boardSpalten.verwirf();
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
@@ -687,7 +698,7 @@
     }
     const istAngemeldet = !document.getElementById("konto").hidden;
     const wechseltDieKontoroute = aktuelleKontoroute() !== letzteKontoroute;
-    const wechseltDasBoardInAllgemein = kanbanE.boardAllgemein.istRoute() && letzteAllgemeinAdresse !== window.location.hash;
+    const wechseltDasBoardInAllgemein = (kanbanE.boardAllgemein.istRoute() || kanbanE.boardSpalten.istRoute()) && letzteAllgemeinAdresse !== window.location.hash;
     const verlaesstDieEinrichtung = document.body.dataset.zustand === "ablage-erledigt";
     if (istAngemeldet && (wechseltDieKontoroute || wechseltDasBoardInAllgemein || verlaesstDieEinrichtung)) {
       schliesseKontomenue();

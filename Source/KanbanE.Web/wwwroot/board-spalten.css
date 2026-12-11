@@ -1,0 +1,133 @@
+/* Einrichten · Spalten (I0075, Artboard D0008 #spalten): Liste mit Griffen, Formular, Rückfrage. Alle Ziele mindestens var(--kd-ziel). */
+#spalten :is(.inp, .btn) {
+  min-block-size: var(--kd-ziel);
+  min-inline-size: var(--kd-ziel);
+}
+
+#spalten .inp {
+  inline-size: 100%;
+}
+
+.spalten-meldung {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.spalten-meldung:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#spalten .hilfe,
+.spalten-hilfe {
+  margin-block: var(--kd-s3);
+}
+
+.spalten-karte {
+  display: grid;
+  gap: var(--kd-s3);
+  max-inline-size: 34rem;
+  margin-block: var(--kd-s4);
+  padding: var(--kd-s4);
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+  min-inline-size: 0;
+}
+
+.spalten-karte h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#spalten .meldung.hinweis {
+  background: var(--kd-accent-weak);
+  color: var(--kd-accent-ink);
+}
+
+#spalten .meldung:empty {
+  display: none;
+}
+
+.spalten-liste {
+  display: grid;
+  gap: var(--kd-s3);
+  list-style: none;
+  margin: var(--kd-s3) 0;
+  padding: 0;
+}
+
+.spalten-zeile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--kd-s3) var(--kd-s4);
+  align-items: center;
+  padding: var(--kd-s3) var(--kd-s4);
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+  min-inline-size: 0;
+}
+
+.spalten-zeile > .meldung {
+  grid-column: 1 / -1;
+}
+
+.spalten-position {
+  font-variant-numeric: tabular-nums;
+  color: var(--kd-muted);
+}
+
+.spalten-daten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2) var(--kd-s3);
+  align-items: baseline;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.spalten-abschluss {
+  padding: 0 var(--kd-s3);
+  border: 1px solid var(--kd-modus-linie);
+  background: var(--kd-modus);
+  color: var(--kd-modus-text);
+}
+
+.spalten-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2);
+}
+
+.spalten-aktionen [aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.spalten-dialog {
+  box-sizing: border-box;
+  inline-size: min(32rem, calc(100% - 2rem));
+  max-block-size: calc(100dvb - 2rem);
+  overflow: auto;
+}
+
+.spalten-dialog h2 {
+  margin-block: 0 var(--kd-s2);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .spalten-zeile {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .spalten-zeile .spalten-aktionen {
+    grid-column: 1 / -1;
+  }
+
+  .spalten-karte {
+    max-inline-size: 100%;
+  }
+}

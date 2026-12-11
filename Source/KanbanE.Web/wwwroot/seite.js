@@ -4,7 +4,7 @@
   const kanbanE = window.kanbanE = window.kanbanE || {};
   const TITEL_DER_ANWENDUNG = "kanbanE";
   const PFLICHTCODE = "passwort.wechsel-erforderlich";
-  const INHALTE_DER_SEITE = ["angemeldet", "ablage-status", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern", "instanz-signale", "keys", "ablageordner-ohne-recht", "rechte", "allgemein", "passwortpflicht"];
+  const INHALTE_DER_SEITE = ["angemeldet", "ablage-status", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern", "instanz-signale", "keys", "ablageordner-ohne-recht", "rechte", "allgemein", "spalten", "passwortpflicht"];
 
   function init() {
     bindeSeiteNeuLaden();

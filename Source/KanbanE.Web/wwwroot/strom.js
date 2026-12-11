@@ -2,6 +2,7 @@
   "use strict";
 
   const RECHTEEREIGNISSE = ["recht.gewaehrt", "recht.geaendert", "recht.entzogen"];
+  const SPALTENEREIGNISSE = ["spalte.angelegt", "spalte.umbenannt", "spalte.geordnet", "spalte.entfernt"];
   const KENNUNGSFORM = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   const GROESSTE_SPALTENID = 2147483647;
 
@@ -68,6 +69,12 @@
     strom.addEventListener("info.geaendert", beiInfo);
     if (weitere.beiTitel) strom.addEventListener("board.umbenannt", weitere.beiTitel);
     if (weitere.beiPlatzentfernung) strom.addEventListener("board.platz-entfernt", weitere.beiPlatzentfernung);
+    // Nur die vier Arten der Spalten laden die Spaltenstruktur nach; „spalte.archiviert“ (I0058) ist ein anderer Vorgang. Der Rahmen trägt nie einen Namen.
+    for (const art of SPALTENEREIGNISSE) {
+      strom.addEventListener(art, function () {
+        if (weitere.beiSpalten) weitere.beiSpalten();
+      });
+    }
     strom.addEventListener("aufgabe.fortschritt", function (ereignis) {
       const kennung = pruefeKennung(leseRahmen(ereignis)?.aufgabe);
       if (kennung !== "" && weitere.beiFortschritt) {

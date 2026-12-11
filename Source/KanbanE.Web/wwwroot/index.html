@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="/api-keys.css">
 <link rel="stylesheet" href="/board-rechte.css">
 <link rel="stylesheet" href="/board-allgemein.css">
+<link rel="stylesheet" href="/board-spalten.css">
 <link rel="stylesheet" href="/archiv.css">
 <link rel="stylesheet" href="/board-loeschen.css">
 <link rel="stylesheet" href="/rueckweg.css">
@@ -418,7 +419,7 @@
 </table>
 </section>
 <template id="board-einrichten-navigation">
-<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><a data-einrichten="allgemein">Allgemein</a><span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span><span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><a data-einrichten="rechte">Rechte</a></nav>
+<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><a data-einrichten="allgemein">Allgemein</a><a data-einrichten="spalten">Spalten</a><span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span><span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><a data-einrichten="rechte">Rechte</a></nav>
 </template>
 <section id="allgemein" class="rechte-seite" aria-labelledby="allgemein-ueberschrift" hidden>
 <div id="allgemein-navigation" hidden></div>
@@ -513,6 +514,65 @@
 <p id="loesch-weiter" hidden>Die Anfrage läuft nach dem Schließen weiter.</p>
 </div>
 <p id="loesch-fehler" class="loesch-fehler loesch-ausgang" role="alert" tabindex="-1"></p>
+</dialog>
+<section id="spalten" class="rechte-seite" aria-labelledby="spalten-ueberschrift" hidden>
+<div id="spalten-navigation" hidden></div>
+<div class="rechte-inhalt">
+<h1 id="spalten-ueberschrift" tabindex="-1">Spalten</h1>
+<p id="spalten-status" class="spalten-meldung hin" role="status"></p>
+<p id="spalten-fehler" class="spalten-meldung meldung" role="alert" tabindex="-1"></p>
+<p id="spalten-ansage" class="spalten-meldung hin" role="status"></p>
+<div id="spalten-sperre" class="spalten-sperre" hidden>
+<p id="spalten-sperrtext" class="meldung"></p>
+<a id="spalten-zum-board" class="textlink" href="#/" hidden>Zurück zum Board</a>
+<a id="spalten-zur-startseite" class="textlink" href="#/" hidden>Zur Startseite</a>
+<button id="spalten-neuladen" class="btn" type="button" hidden>Erneut versuchen</button>
+</div>
+<div id="spalten-inhalt" hidden>
+<button id="spalten-hinzufuegen" class="btn btn-haupt" type="button">Spalte hinzufügen</button>
+<p class="hin spalten-hilfe">Die Reihenfolge gilt auf dem Board von links nach rechts. Die Kartenzahl umfasst auch archivierte Karten.</p>
+<form id="spalten-formular" class="spalten-karte" novalidate hidden aria-busy="false">
+<h2 id="spalten-formulartitel">Spalte hinzufügen</h2>
+<div class="feld">
+<label for="spalten-name">Name</label>
+<input id="spalten-name" class="inp" type="text" autocomplete="off" spellcheck="false" aria-describedby="spalten-name-hilfe spalten-name-fehler">
+<p id="spalten-name-hilfe" class="hin">Eine Zeile mit 1 bis 100 Zeichen.</p>
+<p id="spalten-name-fehler" class="meldung" role="alert"></p>
+</div>
+<div id="spalten-stellenfeld" class="feld">
+<label for="spalten-stelle">Stelle</label>
+<select id="spalten-stelle" class="inp" aria-describedby="spalten-stelle-fehler spalten-abschluss-hinweis"></select>
+<p id="spalten-stelle-fehler" class="meldung" role="alert"></p>
+</div>
+<p id="spalten-abschluss-hinweis" class="meldung hinweis" role="status" hidden></p>
+<p id="spalten-formularfehler" class="meldung" role="alert" tabindex="-1"></p>
+<div class="spalten-aktionen">
+<button id="spalten-abbrechen" class="btn" type="button" data-senden-frei>Abbrechen</button>
+<button id="spalten-senden" class="btn btn-haupt" type="submit">Anlegen</button>
+</div>
+</form>
+<section id="spalten-ordnung" class="spalten-karte" aria-labelledby="spalten-ordnungstitel" hidden>
+<h2 id="spalten-ordnungstitel"></h2>
+<p id="spalten-ordnungshinweis" class="meldung hinweis" role="status" tabindex="-1"></p>
+<div class="spalten-aktionen">
+<button id="spalten-ordnung-abbrechen" class="btn" type="button">Abbrechen</button>
+<button id="spalten-ordnung-senden" class="btn btn-haupt" type="button"></button>
+</div>
+</section>
+<ol id="spalten-liste" class="spalten-liste" aria-label="Spaltenreihenfolge"></ol>
+<p id="spalten-tasten" class="hin">Mit ↑ und ↓ ordnen. Per Tastatur am Pfeil Alt+↑ oder Alt+↓ drücken.</p>
+</div>
+</div>
+</section>
+<dialog id="spalten-entfernen-dialog" class="dlg spalten-dialog" aria-labelledby="spalten-entfernen-titel" aria-describedby="spalten-entfernen-folge">
+<h2 id="spalten-entfernen-titel"></h2>
+<p id="spalten-entfernen-folge"></p>
+<p id="spalten-entfernen-abschluss" hidden></p>
+<p id="spalten-entfernen-status" class="hin" role="status"></p>
+<div class="spalten-aktionen">
+<button id="spalten-entfernen-abbrechen" class="btn" type="button" data-senden-frei>Abbrechen</button>
+<button id="spalten-entfernen-senden" class="btn loesch-destruktiv" type="button">Spalte entfernen</button>
+</div>
 </dialog>
 <section id="rechte" class="rechte-seite" aria-labelledby="rechte-titel" hidden>
 <div id="rechte-navigation" hidden></div>
@@ -1391,6 +1451,7 @@
 <script src="/strom.js"></script>
 <script src="/board-titel.js"></script>
 <script src="/board-allgemein.js"></script>
+<script src="/board-spalten.js"></script>
 <script src="/archiv.js"></script>
 <script src="/archiv-dialog.js"></script>
 <script src="/board-loeschen.js"></script>
