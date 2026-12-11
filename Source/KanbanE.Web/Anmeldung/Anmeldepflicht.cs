@@ -61,6 +61,23 @@ internal static class Anmeldepflicht
     private static async Task<Zulassung> PruefeZulassungAsync(HttpContext kontext, AngemeldeterBenutzer benutzer, Endpoint? endpunkt,
         Handelndenaufloesung handelnde)
     {
+        var abweisung = PruefeFreigabeUndPasswortpflicht(benutzer, endpunkt);
+        if (abweisung is not null)
+        {
+            return abweisung;
+        }
+
+        var kommtMitKey = benutzer.Zugang == Zugangsart.Key;
+        if (!kommtMitKey)
+        {
+            return Zulassung.Zugelassen(benutzer);
+        }
+
+        return await LoeseHandelndeAufAsync(kontext, benutzer, handelnde);
+    }
+
+    private static Zulassung? PruefeFreigabeUndPasswortpflicht(AngemeldeterBenutzer benutzer, Endpoint? endpunkt)
+    {
         var verlangtSitzung = benutzer.Zugang == Zugangsart.Key && !Keyfreigabe.GiltFuer(endpunkt);
         if (verlangtSitzung)
         {
@@ -73,13 +90,7 @@ internal static class Anmeldepflicht
             return Zulassung.Abgewiesen(benutzer, StatusCodes.Status403Forbidden, Passwortpflicht.Fehlercode);
         }
 
-        var kommtMitKey = benutzer.Zugang == Zugangsart.Key;
-        if (!kommtMitKey)
-        {
-            return Zulassung.Zugelassen(benutzer);
-        }
-
-        return await LoeseHandelndeAufAsync(kontext, benutzer, handelnde);
+        return null;
     }
 
     private static async Task<Zulassung> LoeseHandelndeAufAsync(HttpContext kontext, AngemeldeterBenutzer benutzer, Handelndenaufloesung handelnde)
