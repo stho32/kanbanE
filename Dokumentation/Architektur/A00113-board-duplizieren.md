@@ -18,6 +18,7 @@ verwandt:
   - A00079
   - A00109
   - A00111
+  - A00119
 domaene: []
 ---
 
@@ -74,6 +75,8 @@ Keine. Die vier Fragen an den PO sind entschieden (ADR-0066, `AI-Team/po-entsche
 | `BoardEreignis`, `Spaltenwechsel`, `AufgabeEreignis` | nicht kopiert | Historie der Vorlage; die Kopie beginnt eine eigene |
 | künftig: Klassen (eigene Zeilen), Bindung, Termine, Rechnen ab / Erledigt heißt, Fever-Einstellungen, Berichtsfilter | kopiert | mit Abbildung der Spalten, wo sie auf Spalten verweisen; „keine eigenen Klassen“ bleibt „keine eigenen“ |
 | künftig: Fever-Punkte je Tag (I0146), Reservierungen (I0074), archiviert-Zustand (I0085, `ArchiviertAm`/`ArchiviertVonBenutzerId`, Migration 0035) | nicht kopiert | Verlauf, Arbeitszustand, die Kopie ist aktiv; ein archiviertes Board ist keine Vorlage (404 `VorlageUnbekannt`, [ADR-0069](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md) Frage 3) |
+
+**Wächter schemagetrieben (ADR-0071 Entscheidung 4, mit I0086)**: `Boardteile` erfasst auch Tabellen, die nur über `dbo.Spalte` oder eine andere Boardtabelle an einem Board hängen (Hülle über `sys.foreign_keys`), und trägt je Eintrag „Beim Löschen“; Baustein [A00119](A00119-board-loeschen.md).
 
 **Sperren (berichtigt)**: Boardzeile sperren heute schon Spaltenschreiber, `BoardNummernkreisSetzen`, `BoardUmbenennen`, **Kartenbewegungen (`PlatzRepository.SperreBoard`) und Rechte (`RechteRepository.SperreBoardzeile`, `SperreBoardsMitRechtAsync`)**. Sie warten während des Duplizierens die Dauer der Kopie (Millisekunden, bei 100 Spalten unter 1 s als Abnahme-Probe) und laufen danach ohne Fehler weiter. Offen: Deadlock mit `SperreBoardsMitRechtAsync` (mehrere Boardzeilen in einer Anweisung) — Probe im Bau, siehe ADR-0066 Entscheidung 3.
 

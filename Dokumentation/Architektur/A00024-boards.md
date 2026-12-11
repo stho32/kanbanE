@@ -21,6 +21,7 @@ verwandt:
   - A00112
   - A00113
   - A00116
+  - A00119
 domaene: []
 ---
 
@@ -32,7 +33,7 @@ Das Topic Boards besitzt Board und Spalten samt Adresse, Reihenfolge und Identit
 
 ## Schnittstellen
 
-- eingehend: `BoardAnlegen.Ausfuehren(benutzer, titel)` → `Angelegt | TitelUngueltig | SlugVergeben` aus dem Endpunkt `POST /api/boards` ([A00003](A00003-host-und-api.md)); `Board ansehen` mit I0050 ([A00028](A00028-board-ansehen.md)); `Umbenennen` (mit I0083, [A00112](A00112-board-umbenennen.md): nur der Titel, `PUT /api/boards/{slug}/titel`), `Archivieren` und `Zurückholen` (mit I0085, [A00116](A00116-board-archivieren.md): `PUT`/`DELETE /api/boards/{slug}/archivierung`, nur Administrator mit Sitzung), später `Spalten setzen`, `Löschen`; `Duplizieren` gehört dem Topic `Boardkopie` ([A00113](A00113-board-duplizieren.md); Recht: nur Administrator der Vorlage und Superadmin, sonst 403 `recht.fehlt`, nicht sichtbar 404) und ruft hier `SpaltenKopierenAsync` und `BoardInfoRepository.KopierenAsync`
+- eingehend: `BoardAnlegen.Ausfuehren(benutzer, titel)` → `Angelegt | TitelUngueltig | SlugVergeben` aus dem Endpunkt `POST /api/boards` ([A00003](A00003-host-und-api.md)); `Board ansehen` mit I0050 ([A00028](A00028-board-ansehen.md)); `Umbenennen` (mit I0083, [A00112](A00112-board-umbenennen.md): nur der Titel, `PUT /api/boards/{slug}/titel`), `Archivieren` und `Zurückholen` (mit I0085, [A00116](A00116-board-archivieren.md): `PUT`/`DELETE /api/boards/{slug}/archivierung`, nur Administrator mit Sitzung), `Löschen` (mit I0086, [A00119](A00119-board-loeschen.md): `DELETE /api/boards/{slug}`, weich über `GeloeschtAm`, nur Administrator mit Sitzung), später `Spalten setzen`; `Duplizieren` gehört dem Topic `Boardkopie` ([A00113](A00113-board-duplizieren.md); Recht: nur Administrator der Vorlage und Superadmin, sonst 403 `recht.fehlt`, nicht sichtbar 404) und ruft hier `SpaltenKopierenAsync` und `BoardInfoRepository.KopierenAsync`
 - ausgehend (geplant, ADR-0030): Unterordner `Boards/Info/` mit der Tabelle `dbo.BoardInfo` ([A00079 Board-Info](A00079-board-info.md)); eine Zeile je Board erst nach dem ersten Setzen, ohne Historie
 - ausgehend: Tabellen `dbo.Board`, `dbo.Spalte`, `dbo.Platz` (mit I0050; Platz einer Aufgabe in einer Spalte, Reihenfolge) und `dbo.BoardNutzung` ([A00029](A00029-boardnutzung.md)) über [A00005 Datenzugriff](A00005-datenzugriff.md) (eigenes Repository im Topic)
 - ausgehend: `Nummernkreise.EigenenAnlegen(tx, slug)` ([A00025](A00025-nummernkreise.md)), `Rechte.Gewaehren(tx, board, benutzer, Administrator)` ([A00015](A00015-rechte.md)), `Ereignisse.Anhaengen(tx, …)` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
@@ -48,6 +49,7 @@ Das Topic Boards besitzt Board und Spalten samt Adresse, Reihenfolge und Identit
 
 ## Entscheidungen
 
+- [ADR-0071: Board löschen](../ADRs/0071-board-loeschen-weich-ueber-geloeschtam-aufgaben-ohne-platz-bleiben-ohne-board-slug-und-kreis-bleiben-belegt-ereignisse-bleiben-nur-administrator-mit-sitzung-bestaetigung-in-der-oberflaeche.md) — Akzeptiert, 2026-12-11 (weich über `GeloeschtAm`, Aufgaben ohne Platz bleiben ohne Board; Baustein [A00119](A00119-board-loeschen.md))
 - [ADR-0069: Board archivieren und zurückholen](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md) — Akzeptiert, 2026-12-09 (Zustand „archiviert“ als zwei Spalten am Board, verborgen für alle Wege, eine Quelle der Aktivität `Boardzustand` mit Wächtertest; Baustein [A00116](A00116-board-archivieren.md))
 - [ADR-0065: Board umbenennen](../ADRs/0065-board-umbenennen-nur-der-titel-der-slug-bleibt-adresse-und-kennung-des-eigenen-kreises-titel-nicht-eindeutig-sperre-und-letzter-schreiber-gewinnt-ereignis-und-weckruf-ohne-titel-nur-administrator-mit-sitzung-put-an-titel.md) — Akzeptiert, 2026-12-08 (nur der Titel, Slug bleibt Adresse und Kennung; Baustein [A00112](A00112-board-umbenennen.md))
 - [ADR-0066: Board duplizieren](../ADRs/0066-board-duplizieren-struktur-ohne-aufgaben-und-rechte-eigener-kreis-eine-transaktion-unter-sperre-topic-boardkopie-schemawaechter-sehen-genuegt-nur-sitzung.md) — Akzeptiert, 2026-12-08 (Topic `Boardkopie`, [A00113](A00113-board-duplizieren.md))
