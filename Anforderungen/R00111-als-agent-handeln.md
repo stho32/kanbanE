@@ -115,14 +115,14 @@ Als `st` möchte ich in meiner Key-Liste sehen, als welche Person „factory“ 
 
 - Der Kopf `X-KanbanE-Wer` wird nur bei Zugang mit Key an Wegen mit Key-Freigabe gelesen, und zwar bei jedem solchen Aufruf, lesend wie schreibend. Bei einer Sitzung und an anonymen Wegen wird er weder gelesen noch geprüft (ADR-0072 Frage 5 A).
 - Reihenfolge der Prüfungen: 401 (Ausweis) → 403 `anmeldung.sitzung-erforderlich` → 403 `passwort.wechsel-erforderlich` → Kopf → Endpunkt. Ohne gültigen Ausweis erfährt niemand etwas über den Kopf.
-- Form: Name ohne Rücksicht auf Groß-/Kleinschreibung. Der Wert muss die Kürzelregel erfüllen (1–8 Zeichen aus `a–z0–9`), ordinal und exakt verglichen. Der Kopf darf höchstens einmal kommen. Leer, Leerraum, Großbuchstaben, fremde Zeichen, Komma oder ein zweites Mal ergeben 400 `wer.ungueltig`.
+- Form: Name ohne Rücksicht auf Groß-/Kleinschreibung. Der Wert muss die Kürzelregel erfüllen (1–8 Zeichen aus `a–z0–9`), ordinal und exakt verglichen. Der Kopf darf höchstens einmal kommen. Leer, Leerraum, Großbuchstaben, fremde Zeichen, Komma oder ein zweites Mal ergeben 400 `wer.ungueltig`. Ausnahme Rand-Leerraum (`entw `, ` entw`): 400 in der Auflösung und über HTTP/2; über HTTP/1.1 schneidet Kestrel ihn vor der Anwendung ab, der Wert gilt als `entw` (PO 6, 2026-12-11; ADR-0072 Frage 2).
 - Auflösung: Form → Person mit diesem Kürzel → bei Fehlen das Kürzelregister. Die eigene Person ist erlaubt und gleichwertig mit „ohne Kopf“. Ein aktiver Agent ist erlaubt. Ein anderer Mensch, auch ohne Benutzer, ergibt 403 `wer.keine-vertretung`. Ein stillgelegter Agent ergibt 403 `wer.stillgelegt`. Ein abgelöstes Kürzel ergibt 403 `wer.umbenannt`, ein unbekanntes 403 `wer.unbekannt`. Kein Zwischenspeicher.
 - Jede Abweisung ist `{"fehler":"<code>"}`, byte-gleich je Code. Der Körper nennt weder den Kopfwert noch das neue Kürzel.
 - Die handelnde Person steht in jeder Zeile mit Personenspalte, die ein Aufruf schreibt. Der Benutzer des Keys steht überall dort, wo er heute steht. Neu ist die Spalte `AufgabeFortschritt.GesetztVonPersonId`, gefüllt aus dem Bestand. Sonst gibt es keine Schemaänderung (ADR-0072 Frage 7).
 - Rechte, Sichtbarkeit, Mandant und `Instanzrecht` lesen nie die handelnde Person.
 - `GET /api/wer` bekommt additiv `person {kuerzel, name, art}` und `ueberKey`. Kommentare, Fortschritt und Board-Info bekommen additiv `ueber {kuerzel, name}` (Person des Key-Benutzers) bzw. `null`, wenn beide dieselbe Person sind. Das gilt für alle mit Leserecht, nie mit Anmeldename.
 - Das Aufgabenfenster zeigt an Kommentar und Fortschritt „<kürzel> · über Key von <kürzel>“, wenn `ueber` gesetzt ist.
-- Nutzungsvermerk (A00110): erst nach zugelassenem Kopf, mit der handelnden Person. Geschrieben wird nur, wenn `ZuletztBenutztAm` vor der aktuellen Minute liegt, also höchstens einmal je Key und Minute. „Handelte zuletzt als“ ist die Person des ersten Aufrufs der letzten Minute mit Nutzung.
+- Nutzungsvermerk (A00110, PO 7): der Zeitpunkt „zuletzt benutzt“ wird nach gültigem Key vermerkt, auch wenn Freigabe, Passwortpflicht oder Kopf abweisen; der Vermerk steht, bevor die Abweisung geschickt wird. „Handelte zuletzt als“ ändert nur ein zugelassener Aufruf, eine Abweisung lässt die Person stehen. Geschrieben wird nur, wenn `ZuletztBenutztAm` vor der aktuellen Minute liegt, also höchstens einmal je Key und Minute in jeder Mischung aus zugelassenen und abgewiesenen Aufrufen. „Handelte zuletzt als“ ist die Person des ersten Aufrufs der letzten Minute, wenn dieser zugelassen war; war er abgewiesen, bleibt die Person einer früheren Minute stehen (PO 5 und 7, ADR-0072 Frage 8).
 - Protokoll: `api.endpunkt` trägt bei Zugang Key das Feld `handelnde` (Person-Id). Abweisungen tragen den Code als `grund`. Der Kopfwert steht in keiner Zeile.
 - API-Beschreibung: `X-KanbanE-Wer` erscheint als Parameter `in: header` an jedem Weg mit `auch-key`, dazu 400/403. Der Kopf `ausweis` in `GET /api/endpunkte` und die Seite `GET /api` nennen Form, Regeln, die fünf Codes und ein Beispiel.
 
@@ -142,7 +142,7 @@ Fertig-Kriterium von I0032 im Wortlaut: „Gegeben ein Key von `st` und die Agen
 
 - [ ] **K1** Gegeben „factory“ von `st` und der aktive Agent `entw`, wenn `GET /api/wer` mit `X-KanbanE-Wer: entw` gerufen wird, dann nennen `anmeldename` und `kuerzel` `st`, die Rechte-Felder sind gleich der Antwort ohne Kopf, `person` ist `{kuerzel: "entw", name: "Entwickler", art: "agent"}` und `ueberKey` `true`. Ohne Kopf, mit `X-KanbanE-Wer: st` und mit der **Sitzung** von `st` samt Kopf `entw` ist `person` `st` und `ueberKey` `false`. (Akzeptanz)
 - [ ] **K2** Gegeben „factory“ von `st`, wenn `GET /api/wer` und `POST /api/aufgaben` (auf „Entwicklung“) je mit `X-KanbanE-Wer: mi` bzw. `xyz` gerufen werden, dann kommt 403 `{"fehler":"wer.keine-vertretung"}` bzw. 403 `{"fehler":"wer.unbekannt"}`, je Code an beiden Wegen byte-gleich, und „Entwicklung“ hat keine neue Aufgabe. Ein abgebildeter Mensch `lb` ohne Benutzer ergibt ebenfalls `wer.keine-vertretung`. (Akzeptanz)
-- [ ] **K3** Gegeben „factory“ von `st`, wenn `GET /api/wer` mit Kopfwert `ENTW`, `entw ` (Leerzeichen am Ende), leer, `entw,entw`, zwei Kopfzeilen `entw`, 9 Zeichen `entwickle`, `%65ntw` oder `ént` gerufen wird, dann antwortet jeder Aufruf 400 `{"fehler":"wer.ungueltig"}`. Mutant „leerer Wert = kein Kopf“ → rot. (Einheit für die Form; Akzeptanz für drei Werte, darunter leer und doppelt)
+- [ ] **K3** Gegeben „factory“ von `st`, wenn `GET /api/wer` mit Kopfwert `ENTW`, leer, `entw,entw`, zwei Kopfzeilen `entw`, 9 Zeichen `entwickle`, `%65ntw` oder `ént` gerufen wird, dann antwortet jeder Aufruf 400 `{"fehler":"wer.ungueltig"}`, über HTTP/1.1 wie über HTTP/2. Rand-Leerraum ist protokollabhängig (PO 6, 2026-12-11): `entw ` (Leerzeichen am Ende) und ` entw` ergeben 400 `wer.ungueltig` in der Einheit und über HTTP/2; über HTTP/1.1 schneidet Kestrel den Rand ab, und `GET /api/wer` nennt `person` `entw` mit `ueberKey: true`. Mutant „leerer Wert = kein Kopf“ → rot. (Einheit für die Form samt Rand-Leerraum; Akzeptanz für drei Werte, darunter leer und doppelt; Rand-Leerraum nie über HTTP/1.1 auf 400 prüfen, sondern nur in der Einheit und in einem HTTP/2-Test)
 - [ ] **K4** Gegeben ein nie vergebener Key passender Form bzw. ein Key, dessen Benutzer das Passwort wechseln muss, wenn mit Kopf `mi` gerufen wird, dann kommt 401 `anmeldung.erforderlich` bzw. 403 `passwort.wechsel-erforderlich` und nie ein Code `wer.…`. An `POST /api/wer/keys` (nur Sitzung) mit „factory“ und Kopf `xyz` kommt 403 `anmeldung.sitzung-erforderlich`. An den anonymen Wegen (`GET /api/instanz`) ändert der Kopf `xyz` nichts. (Akzeptanz)
 - [ ] **K5** Gegeben die Aufrufe aus K1–K3, wenn das Protokoll gelesen wird, dann trägt jede Zeile `api.endpunkt` mit Key das Feld `handelnde` (Id von `entw` bzw. `st`), jede Abweisung `anfrage.abgewiesen` den Code als `grund`, und keine Zeile enthält den Kopfwert (Positivkontrolle: Kopfwert `zzmarke1` gesendet, Text `zzmarke1` in keiner Zeile, die Abweisung selbst steht). `openapi.json` nennt `X-KanbanE-Wer` an jedem Weg mit `auch-key` als Parameter `in: header` samt 400 und 403. `GET /api/endpunkte` nennt unter `ausweis` den Kopf mit Form, den fünf Codes und einem Beispiel. Beide Größen bleiben unter der Grenze, gemessen vorher/nachher. (Akzeptanz)
 
@@ -163,11 +163,17 @@ Fertig-Kriterium von I0032 im Wortlaut: „Gegeben ein Key von `st` und die Agen
 - [ ] **K12** Gegeben `entw` hat mit „factory“ die Aufgabe „Release prüfen“ kommentiert („Build grün“), ihren Fortschritt gesetzt („Tests laufen“) und den Info-Text von „Entwicklung“ gesetzt („Factory läuft“), wenn `mi` Kommentare, Aufgabe und Board-Info liest, dann nennt jede Angabe `entw` mit `ueber` `{kuerzel: "st", name: …}`, und kein Feld nennt den Anmeldenamen von `st`. (Akzeptanz)
 - [ ] **K13** Gegeben `st` hat mit „factory“ ohne Kopf kommentiert („Freigabe“) und mit Sitzung den Fortschritt gesetzt, wenn `mi` liest, dann ist `ueber` je `null`. (Akzeptanz)
 - [ ] **K14** Gegeben die Lage aus K12 und K13, wenn `mi` die Aufgabe im Aufgabenfenster öffnet, dann steht bei „Build grün“ und beim Fortschritt „entw · über Key von st“, bei „Freigabe“ nur `st`. Ein Agentenname `<b>x</b>` erscheint als Text. Bei 360 px Breite gibt es kein waagerechtes Scrollen. (Browser: Darstellung und DOM-Sicherheit)
-- [ ] **K15** Gegeben „factory“ wurde seit über einer Minute nicht benutzt (gestellte Uhr), wenn in derselben Minute nacheinander `entw`, `alt`, `st` und sieben weitere Agenten mit „factory“ rufen, dann schreibt der Vermerk genau einmal (Zähler der Schreibungen = 1), und die Key-Liste von `st` nennt „Handelte zuletzt als“ `entw`. In der nächsten Minute ruft `alt`, danach nennt sie `alt`. Ein abgewiesener Kopf (`mi`) vermerkt nichts. Mutant „alte Bedingung `ZuletztAlsPersonId <> @PersonId`“ → Zähler 10, rot. (Integration und Akzeptanz)
+- [ ] **K15** Gegeben „factory“ wurde seit über einer Minute nicht benutzt (gestellte Uhr), wenn in derselben Minute nacheinander `entw`, `alt`, `st` und sieben weitere Agenten mit „factory“ rufen, dann schreibt der Vermerk genau einmal (Zähler der Schreibungen = 1), und die Key-Liste von `st` nennt „Handelte zuletzt als“ `entw`. In der nächsten Minute ruft `alt`, danach nennt sie `alt`. Nach gültigem Key wird der Zeitpunkt „zuletzt benutzt“ auch bei abgewiesenem Kopf, abgewiesener Freigabe und Passwortpflicht vermerkt; „Handelte zuletzt als“ ändert nur ein zugelassener Aufruf (PO 7, 2026-12-11). Die Fälle beginnen je in einer neuen Minute mit „Handelte zuletzt als“ `alt`:
+  - (a) der erste Aufruf der Minute trägt den abgewiesenen Kopf `mi` (403 `wer.keine-vertretung`) ⇒ „zuletzt benutzt“ ist diese Minute, „Handelte zuletzt als“ bleibt `alt`, Zähler 1;
+  - (b) nach (a) ruft in derselben Minute `entw` zugelassen ⇒ Zähler bleibt 1, „Handelte zuletzt als“ bleibt `alt`;
+  - (c) der erste Aufruf der Minute ist `entw` zugelassen ⇒ Zeitpunkt diese Minute und „Handelte zuletzt als“ `entw`, Zähler 1;
+  - (d) der erste Aufruf der Minute wird von der Freigabe (`POST /api/wer/keys` mit „factory“, 403 `anmeldung.sitzung-erforderlich`) bzw. der Passwortpflicht abgewiesen ⇒ wie (a).
+
+  In jeder Mischung aus zugelassenen und abgewiesenen Aufrufen höchstens 1 `UPDATE` je Key und Minute. Der Herzschlag eines offenen Ereignisstroms schreibt über mehrere Takte 0 Mal. Mutanten → rot: „alte Bedingung `ZuletztAlsPersonId <> @PersonId`“ (Zähler 10), „Vermerk hinter dem Kopf“ (Fall (a): Zeitpunkt bleibt in der Vorminute). (Integration und Akzeptanz)
 
 ### Bestandstests, die sich ändern (vorher benannt)
 
-Diese Tests werden bewusst umgestellt, nicht gelöscht, und der Diff jedes Tests nennt das Kriterium. Der Kopf-Teil von R00103 K14 („`X-KanbanE-Wer: entw` ändert nichts“) läuft künftig mit **Sitzung**, mit Key gilt K6. Die Abtastliste `FalscheMethode.Keys.cs` bleibt unverändert, weil keine neuen Wege dazukommen. Dazu kommen Tests mit fester Feldmenge von `GET /api/wer` und der Endpunktliste (`ausweis`) sowie die Tests von R00102 zum Vermerk bei Personenwechsel (neue Bedingung, K15). Welche Dateien das genau sind, nennt der entwickler im Bericht.
+Diese Tests werden bewusst umgestellt, nicht gelöscht, und der Diff jedes Tests nennt das Kriterium. Der Kopf-Teil von R00103 K14 („`X-KanbanE-Wer: entw` ändert nichts“) läuft künftig mit **Sitzung**, mit Key gilt K6. Die Abtastliste `FalscheMethode.Keys.cs` bleibt unverändert, weil keine neuen Wege dazukommen. Dazu kommen Tests mit fester Feldmenge von `GET /api/wer` und der Endpunktliste (`ausweis`) sowie die Tests von R00102 zum Vermerk: ihre Zählererwartung bei Personenwechsel wird auf höchstens 1 `UPDATE` je Key und Minute angeglichen (neue Bedingung, K15), die Mischfälle aus zugelassenen und abgewiesenen Aufrufen folgen K15 (a)–(d). Neu kommt ein Reihenfolge-Test „Vermerk vor Abweisung“: ein nach gültigem Key abgewiesener Aufruf (Kopf, Freigabe, Passwortpflicht) hat den Zeitpunkt vermerkt, wenn die Abweisung beim Aufrufer ankommt, und die Person ist unverändert. Welche Dateien das genau sind, nennt der entwickler im Bericht.
 
 ## Betroffene Verzeichnisstruktur
 
@@ -180,7 +186,7 @@ Auflösung unter `Source/KanbanE.BL/Benutzer/Handelnde/`, Lesefragen unter `Sour
 1. **F0063 Kopf auflösen** (B1106–B1113): Form, Person lesen, Vertretung, `Handelnde` am Benutzer mit Umbenennung `EigenePersonId`, Auflösung in der Anmeldepflicht, `GET /api/wer`, Beschreibung, Testfälle K1–K5.
 2. **F0064 Handlung trägt die Person** (B1114–B1119): Schreibstellen aus dem Wert, vier SQL-Stellen mit Parameter, Migration Fortschritt, zwei Architekturtests, Allquantor K6–K9.
 3. **F0065 Stillgelegt und umbenannt** (B1120–B1122): abgelöstes Kürzel lesen, Auflösung erweitern, K10–K11. Kann parallel zu F0064 laufen.
-4. **F0066 Zeigen und vermerken** (B1123–B1127): `ueber` an Kommentaren, Fortschritt und Board-Info, Aufgabenfenster, Vermerk nach dem Kopf, K12–K15.
+4. **F0066 Zeigen und vermerken** (B1123–B1127): `ueber` an Kommentaren, Fortschritt und Board-Info, Aufgabenfenster, Vermerk nach der Kopfauflösung und vor der Abweisung, K12–K15.
 
 Die Bubbles sind **Vorplanung** (WBS F0063–F0066, B1106–B1127). Welche es am Ende werden, entscheidet der entwickler.
 
@@ -189,11 +195,11 @@ Die Bubbles sind **Vorplanung** (WBS F0063–F0066, B1106–B1127). Welche es am
 - `Handelndenaufloesung` (Interactor, A00120): `AufloesenAsync(AngemeldeterBenutzer key, StringValues kopf, ct)` → `Handelnder | Abweisung(code)`, Nähte `LiesPersonZuKuerzel`, `LiesAbgeloestes`.
 - `Handelnder` (Wert): `PersonId`, `Kuerzel`, `Name`, `Art`, `IstEigene`.
 - `AngemeldeterBenutzer`: neu `Handelnde`, `PersonId` → `EigenePersonId`.
-- `Schluesselaufloesung`: Auflösung ohne Vermerk, neu `VermerkeNutzung(key, personId)`.
+- `Schluesselaufloesung`: Auflösung ohne Vermerk, neu `VermerkeNutzung(key, personId?)`, genau einmal je Aufruf nach gültigem Key; `personId` nur bei zugelassenem Aufruf, sonst `null` (`COALESCE` hält die Person).
 
 ### Artboard
 
-`Dokumentation/Wireframes/D0011.dc.html` (Aufgabenfenster): Bereich Kommentare und Fortschritt, Zustand „über Key von“. **Die Nachzeichnung durch den gestalter fehlt noch**, Freigabe durch den product-owner. Vorschlag für den Wortlaut: „entw · über Key von st“.
+`Dokumentation/Wireframes/D0011.dc.html` (Aufgabenfenster): Bereich Kommentare und Fortschritt, Zustand „über Key von“. Nachgezeichnet vom gestalter (Commit cba99aed, dazu D0005 „Handelte zuletzt als entw“ mit „Agent“ und Minutenhinweis), freigegeben vom product-owner am 2026-12-11 ohne Änderung (PO 11). Wortlaut: „<Person> · über Key von <Eigentümer>“.
 
 ## Tests
 
@@ -207,17 +213,21 @@ Nach `test-pyramide`: Einheit für Form und Vertretung (Interactor mit Nähten, 
 
 ## Offene Fragen
 
-Fragen an den product-owner. Bis zur Antwort gilt die Empfehlung (ADR-0072):
-1. Wen darf ein Key vertreten? Empfehlung: jeden aktiven Agenten der Instanz.
-2. Wer sieht „über Key von …“? Empfehlung: alle mit Leserecht, nur Kürzel und Name.
-3. Nennt `wer.umbenannt` das neue Kürzel? Empfehlung: nein.
-4. Kopf bei Sitzung? Empfehlung: nicht lesen, nicht prüfen.
-5. „Handelte zuletzt als“ = Person des ersten Aufrufs der letzten Minute? Empfehlung: ja.
+Keine. Alle Fragen hat der product-owner am 2026-12-11 entschieden (`AI-Team/po-entscheidungen.md`, Zeilen „#32 I0032 (1)–(11)“, ADR-0072):
+1. Wen darf ein Key vertreten? Entschieden: die eigene Person und jeden aktiven Agenten der Instanz, nie einen anderen Menschen (wie empfohlen).
+2. Wer sieht „über Key von …“? Entschieden: alle mit Leserecht, nur Kürzel und Name (wie empfohlen).
+3. Nennt `wer.umbenannt` das neue Kürzel? Entschieden: nein (wie empfohlen).
+4. Kopf bei Sitzung? Entschieden: nicht lesen, nicht prüfen (wie empfohlen).
+5. „Handelte zuletzt als“ = Person des ersten Aufrufs der letzten Minute? Entschieden: ja, ergänzt durch 7.
+6. Rand-Leerraum im Kopf über HTTP/1.1? Entschieden: K3 protokollabhängig, eingearbeitet in Funktionale Anforderungen und K3.
+7. Zeitpunkt auch bei Abweisung nach gültigem Key? Entschieden: ja, eine Schreibung je Key und Minute, die Person ändert nur ein zugelassener Aufruf; eingearbeitet in Funktionale Anforderungen, K15 und die Bestandstests.
+8. bis 10. (Kopf an `GET /api/wer` bei Passwortpflicht, offener Strom eines stillgelegten Agenten, `wer.umbenannt` verrät ein früheres Kürzel) gelten wie empfohlen und stehen in der Angriffsmatrix (E3–E5).
+11. Nachzeichnung D0011 und D0005 freigegeben (siehe Artboard).
 
 ## Manuelle Vorbereitungstätigkeiten
 
 - Angriffsmatrix des security-reviewer vor dem Bau (Pflicht, Ziele in ADR-0072 „Konsequenzen“). Ihre Zeilen werden Testfälle dieser Anforderung.
-- Nachzeichnung D0011 durch den gestalter, Freigabe product-owner (vor F0066).
+- Nachzeichnung D0011 durch den gestalter, Freigabe product-owner (vor F0066): erledigt, freigegeben am 2026-12-11 (PO 11).
 
 ## Manuelle Nachbereitungstätigkeiten
 
