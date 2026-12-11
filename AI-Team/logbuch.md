@@ -1560,3 +1560,9 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-11 | #34 | Auto-Reviews | security-reviewer | bestanden | 11 min | claude · sonnet · Lauf 34-security-reviewer-2 |
 | 2026-12-11 | #60 | Detailplanung | gestalter | bestanden | 7 min | opencode · openai/gpt-6.2-sol · Lauf 60-gestalter-1 · 0,88 $ · Karte gesamt 0,88 $ |
 | 2026-12-11 | #60 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 60-product-owner-1 |
+| 2026-12-11 | #58 | Kennzahlen | — | — | 2 h 21 min | Läufe 8 (bestanden 8) · Rollenzeit 2 h 10 min · Wartezeit 13 min · Nacharbeiten 0 · Kosten 7,48 $ · Durchlauf 2 h 21 min |
+| 2026-12-11 | #34 | Auto-Reviews | code-reviewer | bestanden | 23 min | opencode · openai/gpt-6.2-sol · Lauf 34-code-reviewer-1 · 1,40 $ · Karte gesamt 1,40 $ |
+| 2026-12-11 | #86 | Entwicklertest | entwickler | bestanden | 1 h 9 min | claude · sonnet · Lauf 86-entwickler-4 |
+| 2026-12-11 | #34 | Entwicklertest | entwicklertester | bestanden | 22 min | opencode · openai/gpt-6.2-sol · Lauf 34-entwicklertester-1 · 1,83 $ · Karte gesamt 3,23 $ |
+| 2026-12-11 | #86 | Nacharbeit | entwickler | bestanden | 25 min | claude · sonnet · Lauf 86-entwickler-5 |
+| 2026-12-11 | #60 | Entwicklung | entwickler | bestanden | 1 h 10 min | opencode · openai/gpt-6.2-sol · Lauf 60-entwickler-1 · 3,11 $ · Karte gesamt 3,99 $ |
