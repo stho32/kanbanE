@@ -127,4 +127,18 @@ public class FehlerformPruefmengeTests
 
     private static string Zeile(string methode, string pfad, string anonym, string zugangsgrenze) =>
         JsonSerializer.Serialize(new { ereignis = "api.endpunkt", methode, pfad, anonym, zugangsgrenze, passwortpflicht = "gesperrt" });
+
+    [Test]
+    public void Wenn_die_marke_einer_probe_ohne_pfadwert_im_protokoll_steht_dann_meldet_die_pruefung_sie_und_den_pfadwert_nicht()
+    {
+        var proben = Fehlerproben.Bilde(LiesWege());
+        var koerper = proben.First(probe => probe.Art.StartsWith("Körper", StringComparison.Ordinal));
+        var pfad = proben.First(probe => probe.Art.StartsWith("Pfadwert", StringComparison.Ordinal));
+        var antwort = new KanbanE.AcceptanceTests.Treiber.Rohantwort(400, [], []);
+        var ergebnisse = new[] { new Fehlerform.Ergebnis(koerper, antwort, antwort), new Fehlerform.Ergebnis(pfad, antwort, antwort) };
+        var zeilen = new[] { $"{{\"ereignis\":\"x\",\"pfad\":\"/api/{pfad.Marke}\"}}", "{\"ereignis\":\"y\"}" };
+
+        Assert.That(Fehlerform.MarkenImProtokoll(ergebnisse, zeilen), Is.Empty, "Pfadwerte dürfen gekappt im Pfad stehen (Angriffsmatrix H2, Sollte)");
+        Assert.That(Fehlerform.MarkenImProtokoll(ergebnisse, [.. zeilen, $"{{\"nachricht\":\"{koerper.Marke}\"}}"]), Has.Count.EqualTo(1));
+    }
 }

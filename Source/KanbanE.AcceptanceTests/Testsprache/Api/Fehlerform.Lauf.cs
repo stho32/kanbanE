@@ -47,7 +47,27 @@ internal sealed partial class Fehlerform
     {
         await _welt.Instanz.BeendeGeordnetAsync();
         var zeilen = _welt.Instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen").ToList();
-        return Fehlerform.Befunde(ergebnisse, zeilen);
+        var befunde = new List<string>(Fehlerform.Befunde(ergebnisse, zeilen));
+        befunde.AddRange(MarkenImProtokoll(ergebnisse, _welt.Instanz.Konsolenausgabe().Concat(_welt.Instanz.RoheDateizeilen()).ToList()));
+        return befunde;
+    }
+
+    // Angriffsmatrix H1: was der Aufrufer in Körper, Abfrage oder Kopf einsendet, steht in keiner Zeile von Konsole und Datei. Nur der Pfad darf
+    // (gekappt und mit Schlüsselmaske) in der Zeile stehen; die Marke aller Proben steht auch im Kopf X-Probe, darum zählen nur Proben ohne Pfadwert.
+    public static IReadOnlyList<string> MarkenImProtokoll(IReadOnlyList<Ergebnis> ergebnisse, IReadOnlyList<string> zeilen)
+    {
+        var befunde = new List<string>();
+        var ohnePfadwert = ergebnisse.Where(ergebnis => !ergebnis.Probe.Art.StartsWith("Pfadwert", StringComparison.Ordinal));
+        foreach (var ergebnis in ohnePfadwert)
+        {
+            var zeile = zeilen.FirstOrDefault(text => text.Contains(ergebnis.Probe.Marke, StringComparison.OrdinalIgnoreCase));
+            if (zeile is not null)
+            {
+                befunde.Add($"{ergebnis.Probe.Name}: H1 Die Marke steht im Protokoll: {zeile}");
+            }
+        }
+
+        return befunde;
     }
 
     // Die Proben laufen nacheinander; jede Antwort ab 400 schreibt genau eine Zeile anfrage.abgewiesen. Die Zeilen werden in dieser Reihenfolge
