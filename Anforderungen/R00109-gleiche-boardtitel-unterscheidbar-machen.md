@@ -1,6 +1,6 @@
 ---
 id: R00109
-status: Neu
+status: Erledigt
 datum: 2026-12-09
 ---
 
@@ -105,30 +105,30 @@ Als `mi` mit Bildschirmleser möchte ich die Adresse mit vorgelesen bekommen, da
 Testebene je Kriterium in Klammern: Einheit = reine Funktion im Browser ohne Server; Browser = Akzeptanztest gegen das echte Programm (Darstellung, Name, DOM-Sicherheit, Tastatur).
 
 ### Wann die Adresse erscheint
-- [ ] K1 (Browser) Gegeben die für `mi` sichtbaren, zuletzt benutzten Boards „Bau“ (`entwicklung`), „Bau“ (`personal`) und „Test“, wenn sie den Umschalter öffnet, dann zeigen beide „Bau“ ihre Adresse und „Test“ keine.
-- [ ] K2 (Browser) Gegeben dieselben Boards, wenn `mi` nach „bau“ sucht, dann zeigen beide Treffer „Bau“ ihre Adresse.
-- [ ] K3 (Browser) Gegeben `mi` hat nur „Bau“ (`entwicklung`) zuletzt benutzt, „Bau“ (`personal`) nie, wenn sie den Umschalter öffnet, dann zeigt „Bau“ in „Zuletzt benutzt“ keine Adresse (die Liste enthält nur ein „Bau“); sucht sie dann nach „bau“, zeigen beide Treffer die Adresse.
-- [ ] K4 (Browser) Gegeben `jb` ist einziger Administrator von „Bau“ (`entwicklung`), „Bau“ (`personal`) und „Test“, wenn der Superadmin `jb` löscht, dann tragen in der Statuszeile und in der Zeile von `jb` die beiden „Bau“-Sätze die Adresse und der „Test“-Satz keine, in der Reihenfolge der Antwort.
-- [ ] K5 (Browser) Gegeben `entwicklung#1` liegt auf „Bau“ (`entwicklung`) und „Bau“ (`personal`), wenn `mi` das Fenster unter der Adresse von `entwicklung` öffnet, dann zeigt die andere Platzierung „Bau“, Adresse `personal`, Spalte „Zu erledigen“; liegt die Aufgabe stattdessen auf „Bau“ und „Test“, zeigt „Test“ keine Adresse.
-- [ ] K6 (Browser) Gegeben ein einziges sichtbares Board „Bau“, wenn `mi` Umschalter und Suche „bau“ öffnet, dann zeigt „Bau“ in beiden keine Adresse.
+- [x] K1 (Browser) Gegeben die für `mi` sichtbaren, zuletzt benutzten Boards „Bau“ (`entwicklung`), „Bau“ (`personal`) und „Test“, wenn sie den Umschalter öffnet, dann zeigen beide „Bau“ ihre Adresse und „Test“ keine.
+- [x] K2 (Browser) Gegeben dieselben Boards, wenn `mi` nach „bau“ sucht, dann zeigen beide Treffer „Bau“ ihre Adresse.
+- [x] K3 (Browser) Gegeben `mi` hat nur „Bau“ (`entwicklung`) zuletzt benutzt, „Bau“ (`personal`) nie, wenn sie den Umschalter öffnet, dann zeigt „Bau“ in „Zuletzt benutzt“ keine Adresse (die Liste enthält nur ein „Bau“); sucht sie dann nach „bau“, zeigen beide Treffer die Adresse.
+- [x] K4 (Browser) Gegeben `jb` ist einziger Administrator von „Bau“ (`entwicklung`), „Bau“ (`personal`) und „Test“, wenn der Superadmin `jb` löscht, dann tragen in der Statuszeile und in der Zeile von `jb` die beiden „Bau“-Sätze die Adresse und der „Test“-Satz keine, in der Reihenfolge der Antwort.
+- [x] K5 (Browser) Gegeben `entwicklung#1` liegt auf „Bau“ (`entwicklung`) und „Bau“ (`personal`), wenn `mi` das Fenster unter der Adresse von `entwicklung` öffnet, dann zeigt die andere Platzierung „Bau“, Adresse `personal`, Spalte „Zu erledigen“; liegt die Aufgabe stattdessen auf „Bau“ und „Test“, zeigt „Test“ keine Adresse.
+- [x] K6 (Browser) Gegeben ein einziges sichtbares Board „Bau“, wenn `mi` Umschalter und Suche „bau“ öffnet, dann zeigt „Bau“ in beiden keine Adresse.
 
 ### Vergleich
-- [ ] K7 (Einheit) Gegeben die Einträge „Bau“ (`entwicklung`), „bau “ (`personal`), „Test“ (`test`), wenn markiert wird, dann ergibt das [ja, ja, nein].
-- [ ] K8 (Einheit) Gegeben „Ｂａｕ“ (Vollbreite) und „Bau“, dann gleich; „Bau  Team“ (zwei Leerzeichen) und „bau team“, dann gleich; „Bau“ und „Baum“, dann ungleich.
-- [ ] K9 (Einheit) Gegeben eine leere Liste, dann ergibt das eine leere Antwort; ein einzelner Eintrag ergibt [nein]; ein Eintrag ohne Titel ergibt nein ohne Fehler.
+- [x] K7 (Einheit) Gegeben die Einträge „Bau“ (`entwicklung`), „bau “ (`personal`), „Test“ (`test`), wenn markiert wird, dann ergibt das [ja, ja, nein].
+- [x] K8 (Einheit) Gegeben „Ｂａｕ“ (Vollbreite) und „Bau“, dann gleich; „Bau  Team“ (zwei Leerzeichen) und „bau team“, dann gleich; „Bau“ und „Baum“, dann ungleich.
+- [x] K9 (Einheit) Gegeben eine leere Liste, dann ergibt das eine leere Antwort; ein einzelner Eintrag ergibt [nein]; ein Eintrag ohne Titel ergibt nein ohne Fehler.
 
 ### Sichtbarkeit und Nachladen
-- [ ] K10 (Browser) Gegeben `mi` sieht „Bau“ (`entwicklung`), `jb` hat „Bau“ (`baustelle`) ohne Recht für `mi`, wenn `mi` nach „bau“ sucht, dann zeigt ihr einziger Treffer keine Adresse.
-- [ ] K11 (Browser) Gegeben die Suche „lager“ mit 21 Treffern zu 20 je Seite — Seite 1: „Halle“ (`lager-halle`, angelegt als „Lager Halle“) und „Lager 01“ bis „Lager 19“ (Anfangstreffer), Seite 2: „Halle“ (`nord-lager`, angelegt als „Nord Lager“, Treffer nur im Slug) —, wenn `mi` „Weitere Treffer“ wählt, dann zeigen beide „Halle“ die Adresse; vorher zeigte „Halle“ auf Seite 1 keine.
+- [x] K10 (Browser) Gegeben `mi` sieht „Bau“ (`entwicklung`), `jb` hat „Bau“ (`baustelle`) ohne Recht für `mi`, wenn `mi` nach „bau“ sucht, dann zeigt ihr einziger Treffer keine Adresse.
+- [x] K11 (Browser) Gegeben die Suche „lager“ mit 21 Treffern zu 20 je Seite — Seite 1: „Halle“ (`lager-halle`, angelegt als „Lager Halle“) und „Lager 01“ bis „Lager 19“ (Anfangstreffer), Seite 2: „Halle“ (`nord-lager`, angelegt als „Nord Lager“, Treffer nur im Slug) —, wenn `mi` „Weitere Treffer“ wählt, dann zeigen beide „Halle“ die Adresse; vorher zeigte „Halle“ auf Seite 1 keine.
 
 ### Unverändertes Verhalten
-- [ ] K12 (Browser) Gegeben die Suche „bau“ mit „Bau“ (`entwicklung`, zuerst angelegt), „Bau“ (`personal`), „Baum“, wenn `mi` ↓ und Enter drückt, dann öffnet sich `#/board/personal`; die Reihenfolge der Treffer ist dieselbe wie mit eindeutigen Titeln, die aktive Option bleibt beim Durchlaufen mit ↓ bis zum Ende ganz sichtbar.
-- [ ] K13 (Browser) Gegeben das Nachladen aus K11, dann sind Fokus und aktive Option dieselben wie beim gleichen Nachladen mit eindeutigen Titeln (heute: Fokus bleibt, wo er war; aktive Option ist die erste) — die Nebenzeile ändert daran nichts.
+- [x] K12 (Browser) Gegeben die Suche „bau“ mit „Bau“ (`entwicklung`, zuerst angelegt), „Bau“ (`personal`), „Baum“, wenn `mi` ↓ und Enter drückt, dann öffnet sich `#/board/personal`; die Reihenfolge der Treffer ist dieselbe wie mit eindeutigen Titeln, die aktive Option bleibt beim Durchlaufen mit ↓ bis zum Ende ganz sichtbar.
+- [x] K13 (Browser) Gegeben das Nachladen aus K11, dann sind Fokus und aktive Option dieselben wie beim gleichen Nachladen mit eindeutigen Titeln (heute: Fokus bleibt, wo er war; aktive Option ist die erste) — die Nebenzeile ändert daran nichts.
 
 ### Zugänglichkeit, Fremdtext, Darstellung
-- [ ] K14 (Browser) Gegeben die zwei „Bau“ aus K1, dann lautet der zugängliche Name der zweiten Option „Bau, Adresse personal“ und der von „Test“ „Test“.
-- [ ] K15 (Browser) Gegeben zwei sichtbare Boards mit dem Titel `<img src=x onerror=alert(1)>`, wenn `mi` den Umschalter öffnet, dann stehen beide Titel wörtlich als Text da, je mit Adresse, und das Dokument enthält kein von ihnen erzeugtes `img`.
-- [ ] K16 (Browser) Gegeben eine Breite von 360 px und zwei Boards „Bau“, eines mit einer Adresse aus 40 Zeichen, wenn `mi` den Umschalter öffnet, dann scrollt nichts quer und die Adresse ist vollständig lesbar (umgebrochen); hell und dunkel mit Kontrast ≥ 4,5:1.
+- [x] K14 (Browser) Gegeben die zwei „Bau“ aus K1, dann lautet der zugängliche Name der zweiten Option „Bau, Adresse personal“ und der von „Test“ „Test“.
+- [x] K15 (Browser) Gegeben zwei sichtbare Boards mit dem Titel `<img src=x onerror=alert(1)>`, wenn `mi` den Umschalter öffnet, dann stehen beide Titel wörtlich als Text da, je mit Adresse, und das Dokument enthält kein von ihnen erzeugtes `img`.
+- [x] K16 (Browser) Gegeben eine Breite von 360 px und zwei Boards „Bau“, eines mit einer Adresse aus 40 Zeichen, wenn `mi` den Umschalter öffnet, dann scrollt nichts quer und die Adresse ist vollständig lesbar (umgebrochen); hell und dunkel mit Kontrast ≥ 4,5:1.
 
 ## Betroffene Verzeichnisstruktur
 Baustein in `Source/KanbanE.Web/wwwroot/board-eintrag.js` (neu, A00118) samt Einbindung in `index.html`; Aufrufer in `board-wechsel.js`, `personen-anmeldung.js`, `personen.js`, `aufgabe-felder.js`; Stil der Nebenzeile im CSS des Umschalters bzw. gemeinsam. Tests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Boards/` (Browser) mit Treibern in `Treiber/`.
