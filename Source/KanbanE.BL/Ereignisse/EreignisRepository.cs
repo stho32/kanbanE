@@ -398,6 +398,31 @@ internal sealed class EreignisRepository
         return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
     }
 
+    internal const string SpalteAngelegt = "spalte.angelegt";
+    internal const string SpalteUmbenannt = "spalte.umbenannt";
+    internal const string SpalteGeordnet = "spalte.geordnet";
+    internal const string SpalteEntfernt = "spalte.entfernt";
+
+    // Je Handlung an den Spalten genau eine Zeile; die Werte nennen die Spalte über ihre Id (ADR-0049), Namen stehen nur als Wert.
+    // Der Weckruf trägt nur die Id der Spalte (Strommeldung), nie den Namen.
+    internal async Task<GeschriebenesEreignis> SpalteAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
+        string art, int spalteId, object? alterWert, object neuerWert, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        object alt = DBNull.Value;
+        if (alterWert is not null)
+        {
+            alt = JsonSerializer.Serialize(alterWert);
+        }
+
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.HandelndePersonId)),
+            new("@Art", art), new("@AlterWert", alt), new("@NeuerWert", JsonSerializer.Serialize(neuerWert))
+        ];
+        var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt, SpalteId: spalteId);
+    }
+
     internal const string BoardArchiviert = "board.archiviert";
     internal const string BoardZurueckgeholt = "board.zurueckgeholt";
     internal const string BoardGeloescht = "board.geloescht";

@@ -30,6 +30,10 @@ public static class Strommeldung
         [EreignisRepository.BoardGeloescht] = [],
         [EreignisRepository.BoardPlatzEntfernt] = [],
         ["board.dupliziert"] = [],
+        [EreignisRepository.SpalteAngelegt] = [Spalte],
+        [EreignisRepository.SpalteUmbenannt] = [Spalte],
+        [EreignisRepository.SpalteGeordnet] = [Spalte],
+        [EreignisRepository.SpalteEntfernt] = [Spalte],
         ["recht.gewaehrt"] = [],
         ["recht.geaendert"] = [],
         ["recht.entzogen"] = []
