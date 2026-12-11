@@ -17,6 +17,7 @@ verwandt:
   - A00057
   - A00123
   - A00124
+  - A00125
 domaene: []
 ---
 
@@ -34,6 +35,7 @@ Die Komponente ist der Adressrouter der Oberfläche und die Sicht eines Boards: 
 - ausgehend (geplant, ADR-0030): `EventSource` auf `/api/ereignisse?board=<slug>` über [A00084](A00084-strom-anschluss-der-oberflaeche.md) (I0070/I0071 ergänzen Karten und sichtbaren Abriss); der Info-Bereich [A00082](A00082-info-bereich-der-oberflaeche.md) hängt an der Sicht
 - ausgehend (geplant, ADR-0048): `#/board/<slug>/aufgabe/<guid>` öffnet [A00100 Aufgabenfenster](A00100-aufgabenfenster-der-oberflaeche.md) über dem geladenen Board; ändert sich nur der Zusatz, wird das Board nicht neu gelesen und der Strom bleibt; Klick unter der Zugschwelle oder Enter auf der Karte öffnet
 - ausgehend (geplant, ADR-0075): Menüknopf im Spaltenkopf neben „+“ über [A00124](A00124-spaltenkopf-menue.md) und den Baustein [A00123](A00123-menue-baustein.md); die Sicht liest nach `spalte.archiviert`/`spalte.zurueckgeholt` die betroffene Spalte neu
+- ausgehend (geplant, ADR-0076): zugeklappte Spalten als Streifen über [A00125](A00125-spaltenlage-der-oberflaeche.md) (Browserspeicher je Gerät und Board, nach Spalten-Id)
 
 ## Abhaengigkeiten
 
@@ -48,6 +50,7 @@ Die Komponente ist der Adressrouter der Oberfläche und die Sicht eines Boards: 
 - [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Knopf „Info“ in der Kopfzeile, `EventSource` je Boardsicht)
 - [ADR-0048: Aufgabenfenster — Dialog über dem Board, eine Leseantwort je Aufgabe, PATCH mit freiwilliger Version, Verweise per Primärschlüssel, Meldung je Board](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Router für die Fensteradresse, Öffnen von der Karte)
 - [ADR-0075: Kontextmenü des Spaltenkopfs](../ADRs/0075-kontextmenue-des-spaltenkopfs-ein-menue-baustein-fuer-alle-menues-ausgeblendet-nach-recht-deaktiviert-nach-zustand-spalte-archivieren-als-ein-weg-mit-erwartungszahl-rueckgaengig-per-lauf-kennung.md) — Vorgeschlagen, 2026-12-11
+- [ADR-0076: Spalte zusammenklappen](../ADRs/0076-spalte-zusammenklappen-betrachterzustand-je-geraet-und-board-nach-spalten-id-im-browserspeicher-hinter-einer-zugriffsstelle-ein-schalter-im-spaltenkopf-der-streifen-ist-der-aufklapper-kein-ablageziel.md) — Akzeptiert, 2026-12-11
 
 ## Offene Fragen
 
