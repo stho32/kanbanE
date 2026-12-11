@@ -718,6 +718,55 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   #spaltenmenue{margin-inline:-32px}
   #spaltenmenue .bst-kopf,#spaltenmenue .fall-titel{padding-inline:8px}
 }
+
+/* I0060: Dieselbe Bahn, offen mit Kopfknopf oder zu als durchgehender Knopf. */
+#spalte-zugeklappt .fall{width:1120px;max-width:100%;container-type:inline-size}
+.spaltenlage-bild{--spaltenlage-ziel:max(44px,var(--kd-ziel))}
+.spaltenlage-bild .haupt{min-height:0}
+.spaltenlage-bild .bahnen{height:240px}
+.spaltenlage-bild .bahn-kopf{min-block-size:calc(var(--spaltenlage-ziel) + 1px)}
+.spaltenlage-bild h4.name{margin:0;font:inherit}
+.spaltenlage-bild .bahn-kopf .plus,.spaltenlage-bild .bahn-kopf .spaltenmenue-knopf{
+  inline-size:var(--spaltenlage-ziel);block-size:var(--spaltenlage-ziel);margin:0
+}
+.spaltenlage-knopf{display:grid;place-items:center;flex:none;
+  inline-size:var(--spaltenlage-ziel);block-size:var(--spaltenlage-ziel);
+  padding:0;border:1px solid transparent;background:transparent;color:var(--kd-text);
+  font:inherit;cursor:pointer}
+.spaltenlage-knopf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+.spaltenlage-bild .spaltenlage-zu{flex:0 0 var(--spaltenlage-ziel);border:0}
+.spaltenlage-zu .spaltenlage-knopf{
+  flex:1 1 auto;min-block-size:var(--spaltenlage-ziel);block-size:auto;
+  grid-template-rows:24px 24px minmax(0,1fr);justify-items:center;align-items:start;
+  padding:8px 0;border-color:var(--kd-muted);background:var(--kd-sunken)
+}
+.spaltenlage-zu .spaltenlage-knopf svg,.spaltenlage-zahl{align-self:center}
+.spaltenlage-zahl{font:400 12px/16px var(--kd-mono);color:var(--kd-muted)}
+.spaltenlage-name{display:block;max-inline-size:100%;min-inline-size:0;
+  writing-mode:vertical-rl;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-weight:600;line-height:20px}
+.spaltenlage-knopf:hover{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.spaltenlage-knopf:focus-visible,.spaltenlage-knopf.zeigt-fokus{
+  outline:3px solid var(--kd-accent-ink);outline-offset:-3px
+}
+@container (max-width:480px){
+  .spaltenlage-bild{--spaltenlage-ziel:max(48px,var(--kd-ziel))}
+  .spaltenlage-bild .haupt{padding:12px}
+  .spaltenlage-bild .kz{grid-template-columns:auto minmax(0,1fr) auto}
+  .spaltenlage-bild .kz .z1{padding-inline:12px}
+  .spaltenlage-bild .kz .wahl{padding-inline:8px}
+  .spaltenlage-bild .kz .rechts{grid-column:3}
+  .spaltenlage-bild .kz-nav{display:none}
+  .spaltenlage-bild .bahn-kopf{gap:4px;padding-inline:6px}
+  .spaltenlage-bild .bahnen > .bahn:not(.spaltenlage-zu){flex-basis:240px}
+  /* Mit zwei Streifen bleibt auch die einzige offene Bahn ganz sichtbar. */
+  .spaltenlage-bild .bahn:first-child.spaltenlage-zu + .bahn:not(.spaltenlage-zu){flex-basis:192px}
+}
+@media (max-width:600px){
+  #spalte-zugeklappt{margin-inline:-32px}
+  #spalte-zugeklappt .bst-kopf,#spalte-zugeklappt .fall-titel{padding-inline:8px}
+}
 </style>
 </helmet>
 </head>
@@ -776,6 +825,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#rechte-kopfzeile-ohne">Kopfzeile ohne den Eintrag „Rechte“</a></li>
     <li><a href="#rechte-zugriff-verloren">Zugriff verloren</a></li>
     <li><a href="#signale-karte">Signalzeichen auf der Karte (I0110)</a></li>
+    <li><a href="#spalte-zugeklappt">Spalte zugeklappt (I0060)</a></li>
   </ol>
 </header>
 
@@ -9909,6 +9959,235 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       </ol>
     </aside>
   </div>
+</section>
+
+<section class="bst" id="spalte-zugeklappt" aria-labelledby="spalte-zugeklappt-titel">
+  <header class="bst-kopf">
+    <h2 id="spalte-zugeklappt-titel">Spalte zugeklappt <span class="id">I0060 · B1159–B1164</span></h2>
+    <p>Der Pfeil im Spaltenkopf klappt die Spalte zu. Zum Aufklappen den Streifen an einer beliebigen Stelle anklicken oder antippen. Die Skizzen passen sich an 1120, 360 und 320 px an; bei Platzmangel scrollt nur der Spaltenbereich seitlich.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · Eine Spalte zu · Fokus auf dem Kopfknopf „In Arbeit“</figcaption>
+      <div class="bild spaltenlage-bild" data-theme="light" data-zustand="spaltenlage-eine-hell">
+        <header class="kz">
+          <div class="z1">kanbanE</div><div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn">
+              <div class="bahn-kopf">
+                <h4 class="name">Offen</h4><span class="n">1</span>
+                <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+                <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                <button class="spaltenlage-knopf" type="button" aria-label="Spalte „Offen“" aria-expanded="true" aria-controls="sl-e-hell-offen" title="Spalte zuklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5"/></svg></button>
+              </div>
+              <ol class="karten" id="sl-e-hell-offen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+            </section>
+            <section class="bahn">
+              <div class="bahn-kopf">
+                <h4 class="name">In Arbeit</h4><span class="n">0</span>
+                <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+                <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                <button class="spaltenlage-knopf zeigt-fokus" type="button" aria-label="Spalte „In Arbeit“" aria-expanded="true" aria-controls="sl-e-hell-arbeit" title="Spalte zuklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5"/></svg></button>
+              </div>
+              <ol class="karten" id="sl-e-hell-arbeit"></ol>
+            </section>
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Erledigt</h4>
+              <button class="spaltenlage-knopf" type="button" aria-expanded="false" aria-label="Spalte „Erledigt“, 7 Karten" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">7</span><span class="spaltenlage-name">Erledigt</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · Eine Spalte zu · Fokus auf dem Streifen „Erledigt“</figcaption>
+      <div class="bild spaltenlage-bild" data-theme="dark" data-zustand="spaltenlage-eine-dunkel">
+        <header class="kz">
+          <div class="z1">kanbanE</div><div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn">
+              <div class="bahn-kopf">
+                <h4 class="name">Offen</h4><span class="n">1</span>
+                <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+                <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                <button class="spaltenlage-knopf" type="button" aria-label="Spalte „Offen“" aria-expanded="true" aria-controls="sl-e-dunkel-offen" title="Spalte zuklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5"/></svg></button>
+              </div>
+              <ol class="karten" id="sl-e-dunkel-offen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+            </section>
+            <section class="bahn">
+              <div class="bahn-kopf">
+                <h4 class="name">In Arbeit</h4><span class="n">0</span>
+                <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+                <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                <button class="spaltenlage-knopf" type="button" aria-label="Spalte „In Arbeit“" aria-expanded="true" aria-controls="sl-e-dunkel-arbeit" title="Spalte zuklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5"/></svg></button>
+              </div>
+              <ol class="karten" id="sl-e-dunkel-arbeit"></ol>
+            </section>
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Erledigt</h4>
+              <button class="spaltenlage-knopf zeigt-fokus" type="button" aria-expanded="false" aria-label="Spalte „Erledigt“, 7 Karten" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">7</span><span class="spaltenlage-name">Erledigt</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · Zwei Spalten zu · Eingeladen</figcaption>
+      <div class="bild spaltenlage-bild" data-theme="light" data-zustand="spaltenlage-zwei-hell">
+        <header class="kz">
+          <div class="z1">kanbanE</div><div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von jb">jb</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Offen</h4>
+              <button class="spaltenlage-knopf zeigt-fokus" type="button" aria-expanded="false" aria-label="Spalte „Offen“, 1 Karte" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">1</span><span class="spaltenlage-name">Offen</span>
+              </button>
+            </section>
+            <section class="bahn">
+              <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">0</span>
+                <button class="spaltenlage-knopf" type="button" aria-label="Spalte „In Arbeit“" aria-expanded="true" aria-controls="sl-z-hell-arbeit" title="Spalte zuklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5"/></svg></button>
+              </div>
+              <ol class="karten" id="sl-z-hell-arbeit"></ol>
+            </section>
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Erledigt</h4>
+              <button class="spaltenlage-knopf" type="button" aria-expanded="false" aria-label="Spalte „Erledigt“, 7 Karten" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">7</span><span class="spaltenlage-name">Erledigt</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · Zwei Spalten zu · Eingeladen</figcaption>
+      <div class="bild spaltenlage-bild" data-theme="dark" data-zustand="spaltenlage-zwei-dunkel">
+        <header class="kz">
+          <div class="z1">kanbanE</div><div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von jb">jb</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Offen</h4>
+              <button class="spaltenlage-knopf zeigt-fokus" type="button" aria-expanded="false" aria-label="Spalte „Offen“, 1 Karte" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">1</span><span class="spaltenlage-name">Offen</span>
+              </button>
+            </section>
+            <section class="bahn">
+              <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">0</span>
+                <button class="spaltenlage-knopf" type="button" aria-label="Spalte „In Arbeit“" aria-expanded="true" aria-controls="sl-z-dunkel-arbeit" title="Spalte zuklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5"/></svg></button>
+              </div>
+              <ol class="karten" id="sl-z-dunkel-arbeit"></ol>
+            </section>
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Erledigt</h4>
+              <button class="spaltenlage-knopf" type="button" aria-expanded="false" aria-label="Spalte „Erledigt“, 7 Karten" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">7</span><span class="spaltenlage-name">Erledigt</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · Alle Spalten zu · 1 Karte, 0 Karten, langer Name</figcaption>
+      <div class="bild spaltenlage-bild" data-theme="light" data-zustand="spaltenlage-alle-hell">
+        <header class="kz">
+          <div class="z1">kanbanE</div><div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von jb">jb</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Offen</h4>
+              <button class="spaltenlage-knopf" type="button" aria-expanded="false" aria-label="Spalte „Offen“, 1 Karte" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">1</span><span class="spaltenlage-name">Offen</span>
+              </button>
+            </section>
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">In Arbeit</h4>
+              <button class="spaltenlage-knopf zeigt-fokus" type="button" aria-expanded="false" aria-label="Spalte „In Arbeit“, 0 Karten" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">0</span><span class="spaltenlage-name">In Arbeit</span>
+              </button>
+            </section>
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Erledigt und zur abschließenden Freigabe übergeben</h4>
+              <button class="spaltenlage-knopf" type="button" aria-expanded="false" aria-label="Spalte „Erledigt und zur abschließenden Freigabe übergeben“, 7 Karten" title="Spalte aufklappen: Erledigt und zur abschließenden Freigabe übergeben">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">7</span><span class="spaltenlage-name">Erledigt und zur abschließenden Freigabe übergeben</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · Alle Spalten zu · 1 Karte, 0 Karten, langer Name</figcaption>
+      <div class="bild spaltenlage-bild" data-theme="dark" data-zustand="spaltenlage-alle-dunkel">
+        <header class="kz">
+          <div class="z1">kanbanE</div><div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von jb">jb</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Offen</h4>
+              <button class="spaltenlage-knopf" type="button" aria-expanded="false" aria-label="Spalte „Offen“, 1 Karte" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">1</span><span class="spaltenlage-name">Offen</span>
+              </button>
+            </section>
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">In Arbeit</h4>
+              <button class="spaltenlage-knopf zeigt-fokus" type="button" aria-expanded="false" aria-label="Spalte „In Arbeit“, 0 Karten" title="Spalte aufklappen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">0</span><span class="spaltenlage-name">In Arbeit</span>
+              </button>
+            </section>
+            <section class="bahn spaltenlage-zu">
+              <h4 class="nur-screen">Erledigt und zur abschließenden Freigabe übergeben</h4>
+              <button class="spaltenlage-knopf" type="button" aria-expanded="false" aria-label="Spalte „Erledigt und zur abschließenden Freigabe übergeben“, 7 Karten" title="Spalte aufklappen: Erledigt und zur abschließenden Freigabe übergeben">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg><span class="spaltenlage-zahl">7</span><span class="spaltenlage-name">Erledigt und zur abschließenden Freigabe übergeben</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <aside class="tasten" aria-label="Notiz für den Bau">
+    <b>Notiz für den Bau · R00115 / ADR-0076 / A00125</b>
+    <ol>
+      <li>Separater Kopfknopf rechts nach „+“ und Menü; Eingeladene sehen den Kopfknopf auch ohne diese Aktionen. Zugänglicher Name „Spalte „&lt;Name&gt;““, <code>aria-expanded="true"</code>. „Spalte zuklappen“ ist der Hinweistext zum Pfeil.</li>
+      <li>Der ganze Streifen ist der einzige Knopf der zugeklappten Spalte, mit <code>aria-expanded="false"</code> und dem Namen „Spalte „&lt;Name&gt;“, &lt;n&gt; Karten“ (bei 1: „1 Karte“). Pfeil und Zahl bleiben waagerecht, nur der Name läuft mit <code>writing-mode: vertical-rl</code>. Lange Namen erhalten sichtbar eine Ellipse und bleiben in Überschrift und Zugänglichkeitsname vollständig; der Hinweistext „Spalte aufklappen“ nennt bei abgeschnittenem Namen zusätzlich den vollen Namen.</li>
+      <li>Kopfknopf und Streifen mindestens 44 px, auf Touch mindestens 48 px. Fokus wandert nach Klick, <kbd>Enter</kbd> oder <kbd>Leertaste</kbd> zwischen Kopfknopf und Streifen derselben Spalte; innen liegender Ring bleibt am Scrollrand sichtbar.</li>
+      <li>Der Streifen enthält weder Kartenliste noch „+“ oder Menü. Die Lage bleibt nach dem Neuladen je Browser und Board erhalten. Die Zahl ändert sich ohne Ansage; neue Karten öffnen den Streifen nicht. Nach dem Schließen einer per Adresse geöffneten oder neu angelegten Karte liegt der Fokus auf dem Streifen ihrer zugeklappten Spalte. Er ist kein Ablageziel.</li>
+      <li>320/360 px zeigen dieselbe Board-Sicht mit Touch-Zielen, kein Vorgriff auf das eigenständige Handy-Layout I0073.</li>
+    </ol>
+  </aside>
 </section>
 
 </div>
