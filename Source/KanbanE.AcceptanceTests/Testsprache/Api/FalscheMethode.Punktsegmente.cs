@@ -234,7 +234,7 @@ internal sealed partial class FalscheMethode
         Assert.That(keys.Status, Is.EqualTo(200), "Positivkontrolle: die Keys sind lesbar");
     }
 
-    public async Task DannAntwortetDieNichtEingerichteteInstanzMit400StattMit409Async(Testinstanz instanz)
+    public static async Task DannAntwortetDieNichtEingerichteteInstanzMit400StattMit409Async(Testinstanz instanz)
     {
         var befunde = new List<string>();
         foreach (var (methode, ziel) in new[] { ("DELETE", Spaltenweg + "%2e%2e"), ("GET", "/x/%2e%2e/api/instanz"), ("GET", "/api/boards/%2e%2e") })

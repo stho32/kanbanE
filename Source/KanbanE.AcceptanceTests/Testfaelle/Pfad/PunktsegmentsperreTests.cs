@@ -87,4 +87,12 @@ public class PunktsegmentsperreTests
 
         await lauf.DannSchreibtJedesPunktzielGenauEineZeileNurMitDerLaengeAsync();
     }
+
+    [Test]
+    public async Task Wenn_die_instanz_noch_nicht_eingerichtet_ist_dann_antwortet_ein_punktziel_400_statt_409()
+    {
+        await using var lauf = await FalscheMethodeInDerEinrichtung.GegebenEineInstanzOhneEinrichtungAsync();
+
+        await FalscheMethode.DannAntwortetDieNichtEingerichteteInstanzMit400StattMit409Async(lauf.Instanz);
+    }
 }
