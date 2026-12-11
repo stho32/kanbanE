@@ -38,6 +38,8 @@ public sealed class BoardLoeschenImBrowserTests
         await altsystem.PruefeLoeschzoneNurFuerVerwalterAsync();
     }
 
+    [TestCase(true, 401, "anmeldung.erforderlich", "")]
+    [TestCase(false, 401, "anmeldung.erforderlich", "")]
     [TestCase(true, 403, "recht.fehlt", "Du darfst dieses Board nicht löschen.")]
     [TestCase(false, 403, "recht.fehlt", "Du darfst dieses Board nicht löschen.")]
     [TestCase(true, 403, "anmeldung.sitzung-erforderlich", "Zum Löschen musst du angemeldet sein.")]

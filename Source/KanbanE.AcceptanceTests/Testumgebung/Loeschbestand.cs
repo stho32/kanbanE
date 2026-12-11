@@ -68,6 +68,37 @@ internal static class Loeschbestand
         return (string)bestand!;
     }
 
+    public static async Task<string?> LiesKreisAsync(string verbindungszeichenfolge, string kennung)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            SELECT CONCAT(Art, N'|', Letzte)
+              FROM dbo.Nummernkreis
+             WHERE Kennung = @Kennung;
+            """;
+        befehl.Parameters.AddWithValue("@Kennung", kennung);
+        return (string?)await befehl.ExecuteScalarAsync();
+    }
+
+    public static async Task<string> BoardrechteAsync(string verbindungszeichenfolge, string slug)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            SELECT CONCAT((SELECT r.BoardId, r.BenutzerId, r.Stufe, r.StufeSeit
+                             FROM dbo.BoardRecht r
+                             JOIN dbo.Board b ON b.Id = r.BoardId
+                            WHERE b.Slug = @Slug
+                            ORDER BY r.BoardId, r.BenutzerId
+                              FOR JSON PATH, INCLUDE_NULL_VALUES), '');
+            """;
+        befehl.Parameters.AddWithValue("@Slug", slug);
+        return (string)(await befehl.ExecuteScalarAsync())!;
+    }
+
     public static async Task<string[]> HistorieAsync(string verbindungszeichenfolge)
     {
         await using var verbindung = new SqlConnection(verbindungszeichenfolge);

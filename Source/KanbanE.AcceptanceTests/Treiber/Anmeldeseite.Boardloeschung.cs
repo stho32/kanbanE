@@ -25,7 +25,14 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(ausloeser).ToBeFocusedAsync();
         Assert.That(ApiAnfragen, Has.None.EqualTo($"DELETE /api/boards/{slug}"));
         await OeffneLoeschdialogAsync(ausloeser);
+        await feld.FillAsync(slug);
+        await BetaetigeMitEnterAsync(dialog.GetByRole(AriaRole.Button, new() { Name = "Abbrechen", Exact = true }));
+        await Assertions.Expect(dialog).ToBeHiddenAsync();
+        await Assertions.Expect(ausloeser).ToBeFocusedAsync();
+        Assert.That(ApiAnfragen, Has.None.EqualTo($"DELETE /api/boards/{slug}"));
+        await OeffneLoeschdialogAsync(ausloeser);
         await Assertions.Expect(feld).ToBeFocusedAsync();
+        await Assertions.Expect(feld).ToHaveValueAsync("");
         Assert.That(await dialog.EvaluateAsync<bool>("dialog => dialog.scrollWidth <= dialog.clientWidth"), Is.True);
         await feld.FillAsync(slug);
         await feld.PressAsync("Enter");
@@ -36,6 +43,12 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(_seite.GetByText($"Board „{titel}“ gelöscht.", new() { Exact = true })).ToBeVisibleAsync();
         await Assertions.Expect(_seite.GetByRole(AriaRole.Button, new() { Name = "Rückgängig", Exact = true })).ToHaveCountAsync(0);
         Assert.That(ApiAnfragen.Count(anfrage => anfrage == $"DELETE /api/boards/{slug}"), Is.EqualTo(1));
+        var angesagt = _seite.Locator("[role=status]").Filter(new() { HasText = $"Board „{titel}“ gelöscht." });
+        await Assertions.Expect(angesagt.First).ToBeAttachedAsync();
+        Assert.That(await _seite.EvaluateAsync<string>("document.activeElement.tagName"), Is.Not.EqualTo("BODY"));
+        Assert.That(await _seite.EvaluateAsync<bool>("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), Is.True,
+            "kein waagerechtes Scrollen");
+        Assert.That(Konsolenfehler, Is.Empty);
         if (ausArchiv)
         {
             await PruefeArchivNachDemLoeschenAsync(titel, folgezeile);
@@ -174,11 +187,25 @@ internal sealed partial class Anmeldeseite
             var body = JsonSerializer.Serialize(new { fehler = code });
             await route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = body });
         });
+        if (status == 401 && folgen)
+        {
+            await BetaetigeMitEnterAsync(Loeschausloeser("Altsystem", false));
+            await Assertions.Expect(AnmeldeformularLocator).ToBeVisibleAsync();
+            return;
+        }
+
         var dialog = await OeffneLoeschdialogAsync(Loeschausloeser("Altsystem", false));
         if (!folgen)
         {
             await Loeschadresse(dialog).FillAsync(slug);
             await BetaetigeMitEnterAsync(Loeschknopf(dialog));
+        }
+
+        if (status == 401)
+        {
+            await Assertions.Expect(dialog).ToBeHiddenAsync();
+            await Assertions.Expect(AnmeldeformularLocator).ToBeVisibleAsync();
+            return;
         }
 
         var fehler = dialog.GetByRole(AriaRole.Alert);
@@ -201,14 +228,15 @@ internal sealed partial class Anmeldeseite
     {
         var dialog = await OeffneLoeschdialogAsync(Loeschausloeser(titel, false));
         await Assertions.Expect(dialog.GetByText(titel, new() { Exact = true })).ToBeVisibleAsync();
-        await Assertions.Expect(dialog.Locator("em")).ToHaveCountAsync(0);
+        await Assertions.Expect(dialog.Locator("img")).ToHaveCountAsync(0);
         await Assertions.Expect(dialog.GetByText("Keine Karten.", new() { Exact = false })).ToBeVisibleAsync();
         await Assertions.Expect(dialog.GetByText("bleibt ohne Board bestehen", new() { Exact = false })).ToHaveCountAsync(0);
         await Loeschadresse(dialog).FillAsync(slug);
         await BetaetigeMitEnterAsync(Loeschknopf(dialog));
         var hinweis = _seite.Locator("#archiv-hinweistext");
         await Assertions.Expect(hinweis).ToHaveTextAsync($"Board „{titel}“ gelöscht.");
-        await Assertions.Expect(hinweis.Locator("em")).ToHaveCountAsync(0);
+        await Assertions.Expect(hinweis.Locator("img")).ToHaveCountAsync(0);
+        Assert.That(await _seite.EvaluateAsync<string>("typeof window.__x"), Is.EqualTo("undefined"));
     }
     public async Task OeffneGemeinsameKarteFuerLoeschprobeAsync(Guid aufgabe, string weiteresBoard)
     {

@@ -17,6 +17,16 @@ public sealed class BoardLoeschenApiTests
         await altsystem.DannIstDasBoardWegAsync();
         await altsystem.DannBestehenAlleAufgabenWeiterAsync();
         await altsystem.DannBleibenDieEreignisseNachvollziehbarAsync();
+        await altsystem.DannHiesseDieNaechsteAufgabeImKreisAltsystemNummerVierAsync();
+    }
+
+    [Test]
+    public async Task Wenn_Altsystem_geloescht_ist_und_Mira_geloescht_wird_dann_nennt_keine_Verwaltungsliste_Altsystem()
+    {
+        await using var altsystem = await Boardloeschung.GegebenAltsystemMitDreiAufgabenAsync();
+        await altsystem.WennMiraDieLoeschfolgenLiestUndLoeschtAsync();
+
+        await altsystem.DannNenntKeineVerwaltungslisteNachLoeschenDerAdministratorinDasGeloeschteBoardAsync();
     }
 
     [Test]

@@ -182,6 +182,73 @@ public sealed class BoardloeschungIntegrationTests
     }
 
     [Test]
+    public async Task Wenn_ein_aktives_Board_geloescht_wird_dann_aendert_nur_die_Boardzeile_sich_und_die_Ereignisse_tragen_die_Folgen()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var altsystem = await welt.MiLegtAnAsync("Altsystem");
+        var bau = await welt.MiLegtAnAsync("Bau");
+        var erste = Guid.NewGuid();
+        var gemeinsame = Guid.NewGuid();
+        var dritte = Guid.NewGuid();
+        await welt.PlatziereAsync(altsystem, "Zu erledigen", 1024, erste);
+        await welt.PlatziereAsync(altsystem, "Zu erledigen", 2048, gemeinsame);
+        await welt.PlatziereAsync(altsystem, "Zu erledigen", 3072, dritte);
+        await welt.PlatziereAsync(bau, "Zu erledigen", 1024, gemeinsame);
+        var tabellenVorher = await LiesKindtabellenAsync(welt);
+        var boardVorher = await LiesBoardzeileOhneLoeschspurAsync(welt, altsystem.Id);
+        var frueher = await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.BoardEreignis;");
+        var aufgabenereignisseVorher = await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeEreignis;");
+        welt.Uhr.Jetzt = Boardwelt.Zehn.AddMinutes(7);
+        var loeschen = new BoardLoeschen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler());
+
+        var ergebnis = await loeschen.AusfuehrenAsync(welt.Mi, altsystem.Slug, default);
+
+        Assert.That(ergebnis, Is.EqualTo(new Boardloeschergebnis.Geloescht(altsystem.Id, altsystem.Slug, altsystem.Titel, new Loeschfolgen(3, 2))));
+        Assert.That(await LiesKindtabellenAsync(welt), Is.EqualTo(tabellenVorher));
+        Assert.That(await LiesBoardzeileOhneLoeschspurAsync(welt, altsystem.Id), Is.EqualTo(boardVorher));
+        Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, $"SELECT GeloeschtAm FROM dbo.Board WHERE Id = {altsystem.Id};"), Is.EqualTo(welt.Uhr.Jetzt));
+        Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, $"SELECT GeaendertAm FROM dbo.Board WHERE Id = {altsystem.Id};"), Is.EqualTo(welt.Uhr.Jetzt));
+        Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, $"SELECT GeaendertVonBenutzerId FROM dbo.Board WHERE Id = {altsystem.Id};"), Is.EqualTo(welt.Mi.Id));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.BoardEreignis;"), Is.EqualTo(frueher + 1));
+        Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, $"""
+            SELECT CONCAT(BenutzerId, N'|', AlterWert, N'|', NeuerWert)
+              FROM dbo.BoardEreignis
+             WHERE Art = 'board.geloescht'
+               AND BoardId = {altsystem.Id}
+               AND Zeitpunkt = '{welt.Uhr.Jetzt:yyyy-MM-dd HH:mm:ss.fffffffzzz}';
+            """), Is.EqualTo($$"""{{welt.Mi.Id}}|{"slug":"altsystem","titel":"Altsystem","archiviert":false}|{"karten":3,"nurHier":2}"""));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeEreignis;"), Is.EqualTo(aufgabenereignisseVorher + 3));
+        foreach (var (aufgabe, verbleibend) in new[] { (erste, 0), (gemeinsame, 1), (dritte, 0) })
+        {
+            Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, $"""
+                SELECT CONCAT(BoardId, N'|', NeuerWert)
+                  FROM dbo.AufgabeEreignis
+                 WHERE Art = 'aufgabe.board-entfernt'
+                   AND AufgabeId = '{aufgabe}';
+                """), Is.EqualTo($$"""{{altsystem.Id}}|{"verbleibend":{{verbleibend}}}"""), aufgabe.ToString());
+        }
+    }
+
+    private static async Task<string> LiesKindtabellenAsync(Boardwelt welt) => (string)(await Datenbank.LiesWertAsync(welt.Verbindung, """
+        SELECT CONCAT(
+           (SELECT BoardId, SpalteId, Position, AufgabeId FROM dbo.Platz ORDER BY BoardId, SpalteId, Position FOR JSON PATH), '|',
+           (SELECT BoardId, BenutzerId, Stufe, StufeSeit FROM dbo.BoardRecht ORDER BY BoardId, BenutzerId FOR JSON PATH, INCLUDE_NULL_VALUES), '|',
+           (SELECT Id, BoardId, Name, Position, EntferntAm FROM dbo.Spalte ORDER BY Id FOR JSON PATH, INCLUDE_NULL_VALUES), '|',
+           (SELECT BoardId, Text, Version FROM dbo.BoardInfo ORDER BY BoardId FOR JSON PATH, INCLUDE_NULL_VALUES), '|',
+           (SELECT BenutzerId, BoardId, ZuletztAm FROM dbo.BoardNutzung ORDER BY BenutzerId, BoardId FOR JSON PATH), '|',
+           (SELECT Id, NummernkreisId, Nummer, Titel, Version FROM dbo.Aufgabe ORDER BY Id FOR JSON PATH, INCLUDE_NULL_VALUES), '|',
+           (SELECT Id, Art, Kennung, Letzte FROM dbo.Nummernkreis ORDER BY Id FOR JSON PATH));
+        """))!;
+
+    private static async Task<string> LiesBoardzeileOhneLoeschspurAsync(Boardwelt welt, int boardId) =>
+        (string)(await Datenbank.LiesWertAsync(welt.Verbindung, $"""
+            SELECT (SELECT Id, Slug, Titel, StandardNummernkreisId, AngelegtAm, AngelegtVonBenutzerId, ArchiviertAm, ArchiviertVonBenutzerId
+                      FROM dbo.Board
+                     WHERE Id = {boardId}
+                       FOR JSON PATH, INCLUDE_NULL_VALUES);
+            """))!;
+
+    [Test]
     public async Task Wenn_ein_Board_tausend_Plaetze_hat_dann_entstehen_alle_Aufgabenereignisse_in_einer_Anweisung()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();

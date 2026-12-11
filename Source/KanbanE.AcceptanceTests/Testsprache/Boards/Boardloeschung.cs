@@ -1,6 +1,7 @@
 using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testsprache.Personen;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -86,6 +87,33 @@ internal sealed class Boardloeschung(Rechtevergabe welt, BoardLoeschApi api, Gui
         await api.PruefeAufgabeAsync(welt.Cookie("sa"), karten[0], "altsystem#1", []);
         await api.PruefeAufgabeAsync(welt.Cookie("tk"), karten[1], "altsystem#2", ["bau"]);
         await api.PruefeAufgabeAsync(welt.Cookie("sa"), karten[2], "altsystem#3", []);
+    }
+
+    public async Task DannHiesseDieNaechsteAufgabeImKreisAltsystemNummerVierAsync()
+    {
+        var kreis = await Loeschbestand.LiesKreisAsync(welt.Verbindung, Adresse);
+        Assert.That(kreis, Is.EqualTo("eigen|3"), "Der Kreis besteht weiter, drei Nummern sind vergeben; die nächste ist altsystem#4.");
+    }
+
+    public async Task DannNenntKeineVerwaltungslisteNachLoeschenDerAdministratorinDasGeloeschteBoardAsync()
+    {
+        var superadmin = welt.Cookie("sa");
+        var rechteVorher = await Loeschbestand.BoardrechteAsync(welt.Verbindung, Adresse);
+        var geloescht = await welt.SendeAsync(BenutzerverwaltungApi.Loeschen("mi", superadmin));
+        Assert.That(geloescht.Status, Is.EqualTo(200), geloescht.Inhalt);
+
+        var personen = await welt.SendeAsync(PersonenApi.Liste("?filter=alle", superadmin));
+        Assert.That(personen.Status, Is.EqualTo(200), personen.Inhalt);
+        var verwaiste = Anmeldeangaben.Eintrag(personen, "mi")["anmeldung"].GetProperty("verwaisteBoards").EnumerateArray()
+            .Select(board => board.GetProperty("titel").GetString()).ToArray();
+        Assert.That(verwaiste, Is.EqualTo(new[] { "Bau", "Entwicklung" }), "aktive Boards ohne Administrator bleiben verwaist gelistet, Altsystem ist gelöscht");
+        Assert.That(personen.Inhalt, Does.Not.Contain(Titel));
+
+        var kreise = await new NummernkreiseApi(welt.Instanz).LiesAsync(superadmin);
+        Assert.That(kreise.Status, Is.EqualTo(200), kreise.Inhalt);
+        Assert.That(kreise.Inhalt, Does.Not.Contain(Titel));
+        Assert.That(rechteVorher, Does.Contain("\"Stufe\":3"), "Mira war Administratorin von Altsystem");
+        Assert.That(await Loeschbestand.BoardrechteAsync(welt.Verbindung, Adresse), Is.EqualTo(rechteVorher));
     }
 
     public async Task DannBleibenDieEreignisseNachvollziehbarAsync()
@@ -306,7 +334,7 @@ internal sealed class Boardloeschung(Rechtevergabe welt, BoardLoeschApi api, Gui
 
     public static async Task PruefeTitelImBrowserAsync()
     {
-        const string titel = "<em>Altsystem</em>";
+        const string titel = "<img src=x onerror=\"window.__x=1\">";
         await using var aufgaben = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
         var slug = await aufgaben.GegebenMiHatBoardAngelegtAsync(titel);
         await using var mira = await aufgaben.GegebenMiImBrowserAufBoardAsync(slug);
