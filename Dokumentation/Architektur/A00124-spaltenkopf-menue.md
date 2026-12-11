@@ -18,6 +18,8 @@ verwandt:
   - A00080
   - A00116
   - A00123
+  - A00127
+  - A00128
 domaene: []
 ---
 
@@ -31,7 +33,7 @@ Das Menü am Kopf einer Spalte bietet je nach Recht und Zustand „Karte hinzuf�
 
 - eingehend (Oberfläche): Knopf im Spaltenkopf neben „+“ → `menue.oeffne` ([A00123](A00123-menue-baustein.md)) mit den Einträgen der reinen Funktion `spaltenMenueEintraege(recht, spalte, position, anzahlSpalten)`; Eintragsmatrix in ADR-0075 Entscheidung 2
 - eingehend (Server): `POST /api/boards/{slug}/spalten/{id}/archivierung` mit `{ "erwartet": n }` → `200 { archiviert, lauf, aufAnderenBoards }`, `409 spalte.geaendert`, `400 sammel.zu-gross`/Eingabe, 401, 403 `anmeldung.sitzung-erforderlich`/`recht.fehlt`, 404; `DELETE /api/boards/{slug}/spalten/{id}/archivierung/{lauf}` ohne Körper → `200 { zurueckgeholt, unveraendert }`, 404; nur Administrator oder Superadmin, nur Sitzung
-- ausgehend: `aufgabeNeu.oeffne(spalteId)` ([A00033](A00033-neue-aufgabe-dialog.md)); Adresse der Seite „Einrichten · Spalten“ (I0075); `spalte nach links/rechts` über den Weg von I0075; Hinweis `role="status"` mit „Rückgängig“ (Muster `archiv.js`, kein Zeitablauf); nach Antwort und bei `spalte.archiviert`/`spalte.zurueckgeholt` die Spalte neu lesen (jüngste Lesung gewinnt)
+- ausgehend: `aufgabeNeu.oeffne(spalteId)` ([A00033](A00033-neue-aufgabe-dialog.md)); Adresse der Seite „Einrichten · Spalten“ (I0075); `spalte nach links/rechts` über `PUT /api/boards/{slug}/spalten/{id}/stelle` mit dem Zielindex aus dem frischen Stand der Sicht ([A00127](A00127-spalten-einrichten.md), [ADR-0078](../ADRs/0078-spalten-einrichten-ein-weg-je-handlung-id-bleibt-dichte-position-entfernen-nur-ohne-plaetze-obergrenze-50-nur-administrator-mit-sitzung.md)), „Spalten einrichten“ öffnet die Seite [A00128](A00128-spalten-seite-der-oberflaeche.md); Hinweis `role="status"` mit „Rückgängig“ (Muster `archiv.js`, kein Zeitablauf); nach Antwort und bei `spalte.archiviert`/`spalte.zurueckgeholt` die Spalte neu lesen (jüngste Lesung gewinnt)
 - ausgehend (Server): Boardzeile sperren (`UPDLOCK, ROWLOCK`), `AufgabenArchivieren` aus dem Aufgaben-Topic (I0111; Ereignis `aufgabe.archiviert` je Aufgabe), `BoardEreignis` `spalte.archiviert`/`spalte.zurueckgeholt` (Spalte, Zahl, Lauf), nach dem Commit `IEreignisverteiler.MeldenAsync` ([A00080](A00080-ereignisverteiler.md)); Zeit über den Zeit-Provider
 
 ## Abhaengigkeiten
