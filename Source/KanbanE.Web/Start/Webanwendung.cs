@@ -91,7 +91,7 @@ internal static class Webanwendung
     private static WebApplication Baue(Startkonfiguration startkonfiguration, string zertifikatsordner, X509Certificate2 zertifikat)
     {
         var konfiguration = startkonfiguration.Werte;
-        var builder = WebApplication.CreateBuilder([]);
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = [], EnvironmentName = Environments.Production });
         builder.Logging.ClearProviders();
         builder.WebHost.PreferHostingUrls(false);
         builder.WebHost.ConfigureKestrel(kestrel => HttpsEndpunkt.Richte(kestrel, konfiguration.Adresse, konfiguration.Port, zertifikat));
@@ -238,7 +238,8 @@ internal static class Webanwendung
         app.Lifetime.ApplicationStarted.Register(() =>
         {
             ApiWege.Protokolliere(app);
-            Log.Information("start.bereit adresse={Adresse} port={Port} version={Version}", interactor.Adresse(), konfiguration.Port, version);
+            Log.Information("start.bereit adresse={Adresse} port={Port} version={Version} umgebung={Umgebung}", interactor.Adresse(), konfiguration.Port, version,
+                app.Environment.EnvironmentName);
         });
     }
 
