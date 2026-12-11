@@ -113,7 +113,7 @@ Als Administratorin eines Boards möchte ich Spalten entfernen, die niemand mehr
 
 **Szenario: gleichzeitig eine Karte hinein**
 - **Gegeben** die leere Spalte „Blockiert“
-- **Wenn** `mi` „Blockiert“ entfernt und im selben Moment `tk` eine Karte nach „Blockiert“ bewegt (oder dort anlegt)
+- **Wenn** `mi` „Blockiert“ entfernt und im selben Moment `tk` eine Karte nach „Blockiert“ bewegt (oder dort anlegt, eine Teilaufgabe dorthin ausgliedert oder „als neue Aufgabe“ dorthin übernimmt)
 - **Dann** gelingt genau eine der beiden Handlungen, die andere wird abgewiesen, und keine Karte liegt in einer entfernten Spalte
 
 ### US-4
@@ -148,10 +148,10 @@ Als Administratorin eines Boards möchte ich alle Spalten auf einer Seite sehen 
 - **Dann** sieht er keinen Zugang zu „Spalten“ bzw. die Meldung „kein Recht“ mit einem Weg zurück zum Board
 
 ## Funktionale Anforderungen
-- Vier Handlungen, je eine an der API: anlegen (mit optionaler Stelle), umbenennen, ordnen (Stelle), entfernen.
+- Vier Handlungen, je eine an der API: anlegen (mit optionaler Stelle), umbenennen, ordnen (Stelle), entfernen. Die Stelle ist eine ganze Zahl ab 0; eine Stelle über der Zahl der übrigen Spalten heißt „ans Ende“, beim Anlegen auch das Fehlen der Stelle.
 - Nur der Administrator des Boards und der Superadmin, nur mit Sitzung.
 - Die Spalte behält ihre Id; Umbenennen, Ordnen und Entfernen ändern nur Name, Stelle bzw. „entfernt“.
-- Name: eine Zeile, 1–100 Zeichen, unter den aktiven Spalten eines Boards eindeutig ohne Beachtung der Groß-/Kleinschreibung.
+- Name: eine Zeile, 1–100 Zeichen, unter den aktiven Spalten eines Boards eindeutig ohne Beachtung der Groß-/Kleinschreibung (Vergleich nach Unicode-Normalform NFC ohne Groß/Klein Zeichen für Zeichen; „ß“ und „SS“ bleiben verschieden).
 - Höchstens 50, mindestens 1 aktive Spalte je Board.
 - Entfernen nur ohne Karten (archivierte zählen mit) und ohne Verweis einer Einstellung; die Spalte bleibt für die Historie erhalten.
 - Jede Handlung, die etwas ändert, ist genau ein Ereignis und ein Weckruf ohne Spaltennamen; eine Handlung ohne Änderung schreibt nichts.
@@ -159,7 +159,7 @@ Als Administratorin eines Boards möchte ich alle Spalten auf einer Seite sehen 
 
 ## Nicht-funktionale Anforderungen
 - Performance: Ordnen, Anlegen, Entfernen und Boardlesen kosten bei 3 und bei 50 Spalten gleich viele Datenbankanweisungen (Mechanismus im Gate); Boardlesen bei 50 Spalten mit je 20 Karten im Median unter 1 s (Messung im Bericht, nicht im Gate; `rollen/planer/zeitkriterien.md`).
-- Sicherheit: Reihenfolge der Abweisung 401 → 400 Pfad → 404 Board → 403 → 415 → 413 → 400 → 404 Spalte → 409; Spalte eines anderen Boards byte-gleich zu „unbekannt“; Körper höchstens 2 KiB vor dem Puffern; Namen nur als Text dargestellt; keine Abweisung schreibt eine Zeile. Angriffsmatrix des security-reviewer vor dem Bau von F0078.
+- Sicherheit: Reihenfolge der Abweisung 401 → 403 Sitzung (Key, vor Pfad und Board) → 400 Pfad → 404 Board → 403 Recht → 415 → 413 → 400 → 404 Spalte → 409; ein Key erfährt nichts über die Existenz von Board und Spalte; Spalte eines anderen Boards byte-gleich zu „unbekannt“; Körper höchstens 2 KiB vor dem Puffern; Namen nur als Text dargestellt; keine Abweisung schreibt eine Zeile. Angriffsmatrix des security-reviewer vor dem Bau von F0078.
 - Benutzerfreundlichkeit: Seite bei 360 px ohne waagrechtes Scrollen, hell und dunkel mit Kontrast ≥ 4,5:1, Ordnen per Tastatur mit Ansage der neuen Stelle.
 
 ## Akzeptanzkriterien
@@ -176,8 +176,10 @@ Fertig-Kriterium (wörtlich): Gegeben „Entwicklung“ mit „Zu erledigen“, 
 - [ ] Gegeben die aktiven Spalten „Review“ und die entfernte „QA“, wenn `mi` „review“ anlegt, dann 409 `spalte.name-vergeben`; wenn „qa“, dann 201. (Integration)
 - [ ] Gegeben 50 aktive Spalten, wenn `mi` eine 51. anlegt, dann 409 `spalte.zu-viele`; Gegeben 49 aktive und 3 entfernte, dann 201. (Integration)
 - [ ] Gegeben ein Name aus 100 Zeichen (auch 100 Emoji), dann 201; aus 101 Zeichen 400 `spalte.name-zu-lang`; nur Leerzeichen 400 `spalte.name-leer`; mit Zeilenumbruch 400 `spalte.name-ungueltig`; „ Review “ wird als „Review“ gespeichert. (Unit für die Regel, ein Fall je Grund über den API-Treiber)
+- [ ] Gegeben die aktive Spalte „Straße“, wenn `mi` „STRASSE“ anlegt, dann 201; wenn „STRAßE“, dann 409 `spalte.name-vergeben`; Gegeben „Café“ mit é als ein Zeichen, wenn `mi` „Café“ aus e und Akzentzeichen anlegt, dann 409 `spalte.name-vergeben`. (Unit für den Vergleich, ein Fall über die Integration)
 - [ ] Gegeben zwei gleichzeitige Anlegen „QA“, dann eines 201, eines 409 `spalte.name-vergeben`, und es gibt genau eine „QA“. (Integration)
 - [ ] Gegeben `tk` (bearbeiten), `jb` (eingeladen), `ab` (kein Recht), der Key von `mi`, eine Spalten-Id eines anderen Boards, eine unbekannte Id und die Id „abc“, wenn sie anlegen bzw. umbenennen, dann 403 `recht.fehlt`, 403 `recht.fehlt`, 404 `board.nicht-gefunden`, 403 `anmeldung.sitzung-erforderlich`, 404 `spalte.nicht-gefunden` (byte-gleich für fremd und unbekannt), 400 `spalte.ungueltig`; die Zeilenzahl aller Tabellen ist vorher und nachher gleich, kein Weckruf. (API-Treiber)
+- [ ] Gegeben der Key von `mi`, wenn er mit einem unbekannten Slug, mit dem Slug eines archivierten Boards oder mit der Id „abc“ anlegt bzw. umbenennt, dann jedes Mal 403 `anmeldung.sitzung-erforderlich` byte-gleich zur Antwort auf „Entwicklung“. (API-Treiber)
 - [ ] Gegeben der Superadmin ohne eigenes Recht, wenn er umbenennt, dann 200. (API-Treiber)
 - [ ] Gegeben ein Körper von 2049 Byte per Content-Length und per chunked, dann 413 `anfrage.zu-gross`, nichts geschrieben; ohne JSON-Inhaltstyp 415. (API-Treiber)
 - [ ] Gegeben ein Umbenennen in „Geheimprojekt X“, dann enthält der Weckruf die Zeichenkette „Geheimprojekt“ nicht, aber die Id der Spalte. (Integration)
@@ -191,21 +193,22 @@ Fertig-Kriterium (wörtlich): Gegeben „Zu erledigen“, „Review“, „Erled
 - [ ] **Erster Test** (Integration gegen SQL Server, Probe (a) aus ADR-0078): Gegeben 4 Spalten, wenn die vierte an Stelle 0 und danach die erste ans Ende geordnet wird, dann gelingt jedes Ordnen ohne Verletzung der Eindeutigkeit der Positionen, und die Positionen sind dicht 1…4; Gegeben 50 Spalten und 100 Zufallsfolgen, dann ist jede Folge danach dicht 1…50. Scheitert eine einzige Anweisung, gilt der zweistufige Ersatz aus ADR-0078 ohne neue Entscheidung.
 - [ ] Gegeben [Zu erledigen, Review, Erledigt, Blockiert], wenn „Blockiert“ an 0 und „Zu erledigen“ an 9, dann [Blockiert, Review, Erledigt, Zu erledigen], zwei Ereignisse „Spalten geordnet“ mit der Folge vorher und nachher, zwei Weckrufe. (Integration)
 - [ ] Gegeben [Blockiert, Review, Erledigt, Zu erledigen], wenn „Zu erledigen“ an 3 oder an 9, dann 200, kein Ereignis, kein Weckruf. (Integration)
-- [ ] Gegeben die Stelle fehlt, ist −1, 1,5 oder der Text „1“, dann 400 `spalte.index-ungueltig`, nichts geschrieben. (API-Treiber)
+- [ ] Gegeben die Stelle fehlt beim Ordnen oder ist −1, `1.0`, `1.5`, `1e2`, `null`, der Text `"1"`, `true`, `9e999` oder `2147483648`, beim Ordnen wie beim Anlegen, dann 400 `spalte.index-ungueltig`, nichts geschrieben, kein Weckruf. (API-Treiber)
+- [ ] Gegeben [Zu erledigen, Review, Erledigt], wenn `mi` „Zu erledigen“ an Stelle 2147483647 ordnet, dann 200 und [Review, Erledigt, Zu erledigen]; wenn sie „QA“ mit Stelle 2147483647 anlegt, dann 201 und „QA“ am Ende. (API-Treiber)
 - [ ] Gegeben [Zu erledigen, Review, Erledigt], wenn „QA“ mit Stelle 2 angelegt wird, dann [Zu erledigen, Review, QA, Erledigt], Abschlussspalte „Erledigt“; ohne Stelle ans Ende. (Integration)
 - [ ] Gegeben 3 und 50 Spalten, wenn eine Spalte geordnet wird, dann ist die Zahl der Datenbankanweisungen gleich. (Integration, Befehls-Zähler)
 - [ ] Gegeben `tk`, der Key von `mi`, eine fremde Spalten-Id, dann 403 `recht.fehlt`, 403 `anmeldung.sitzung-erforderlich`, 404 `spalte.nicht-gefunden`, nichts geschrieben. (API-Treiber)
 
 ### Spalten über die API entfernen (F0080)
 
-Fertig-Kriterium (wörtlich): Gegeben „Review“ mit 2 Karten und die leere Spalte „Blockiert“, wenn `mi` „Review“ entfernen will, dann antwortet die API 409 `spalte.nicht-leer` mit `karten: 2` und nichts ändert sich; entfernt sie „Blockiert“, dann antwortet die API 204, die Spalte fehlt auf dem Board, die übrigen stehen dicht, ihre früheren Wechsel und Ereignisse bleiben lesbar, ein zweites Entfernen ist 404 `spalte.nicht-gefunden`, die letzte aktive Spalte ist 409 `spalte.letzte`; läuft das Entfernen gleichzeitig mit Bewegen oder Anlegen einer Karte in diese Spalte, wird genau eine der beiden Handlungen abgewiesen und kein Platz zeigt auf eine entfernte Spalte (50 Läufe je Reihenfolge, Haken nach der Zählung).
+Fertig-Kriterium (wörtlich): Gegeben „Review“ mit 2 Karten und die leere Spalte „Blockiert“, wenn `mi` „Review“ entfernen will, dann antwortet die API 409 `spalte.nicht-leer` mit `karten: 2` und nichts ändert sich; entfernt sie „Blockiert“, dann antwortet die API 204, die Spalte fehlt auf dem Board, die übrigen stehen dicht, ihre früheren Wechsel und Ereignisse bleiben lesbar, ein zweites Entfernen ist 404 `spalte.nicht-gefunden`, die letzte aktive Spalte ist 409 `spalte.letzte`; läuft das Entfernen gleichzeitig mit Bewegen, Anlegen, Ausgliedern oder „als neue Aufgabe“ einer Karte in diese Spalte, wird genau eine der beiden Handlungen abgewiesen und kein Platz zeigt auf eine entfernte Spalte — in beiden Haken-Reihenfolgen (Haken im Karten-Schreiber nach dem Lesen der Spalte; Haken im Entfernen nach der Zählung), je 50 Läufe, 0 Verklemmungen (1205), und der Mutant `XLOCK` → `UPDLOCK` an der Spaltenzeile des Entfernens macht die Probe rot.
 
 - [ ] **Erster Test** (Integration, aus A00127, Teil Entfernen): Gegeben „Review“ mit 2 Karten, wenn `mi` sie entfernen will, dann 409 `spalte.nicht-leer` mit `karten: 2`, Zeilenzahl aller Tabellen gleich; Gegeben eine leere vierte Spalte, dann 204, die Spalte ist als entfernt markiert und bleibt erhalten, die übrigen Positionen sind dicht, ein Ereignis „Spalte entfernt“, ein Weckruf.
 - [ ] Gegeben eine entfernte Spalte mit einem früheren Spaltenwechsel, wenn die Historie der Karte gelesen wird, dann nennt sie den Namen der Spalte. (Integration)
 - [ ] Gegeben eine schon entfernte Spalte, wenn sie noch einmal entfernt wird, dann 404 `spalte.nicht-gefunden`; Gegeben nur eine aktive Spalte, dann 409 `spalte.letzte`. (Integration)
 - [ ] Gegeben ein Verweis einer Einstellung auf die Spalte (Testeintrag im Register der Spaltenverweise), dann 409 `spalte.in-verwendung`. (Integration)
-- [ ] **Wettlauf** (Integration, Haken zwischen Zählung und Entfernen): Gegeben die leere Spalte „Blockiert“, wenn Entfernen gegen „Karte nach ‚Blockiert‘ bewegen“ und gegen „Aufgabe in ‚Blockiert‘ anlegen“ läuft, je in beiden Reihenfolgen, 50 Läufe, dann wird je Lauf genau eine Handlung abgewiesen (409 `spalte.nicht-leer` oder 400 `spalte.ungueltig`), und nach jedem Lauf liegen 0 Karten in entfernten Spalten; Rot-Beleg ohne die Sperre der Spaltenzeile.
-- [ ] Gegeben die Quelltexte, wenn der Architekturtest läuft, dann liest jede Stelle, die eine Karte in eine Spalte legt, die Spalte vorher gesperrt; Positivkontrolle: mindestens die heutigen Stellen (Bewegen, Anlegen, Ausgliedern, „als neue Aufgabe“). (Architekturtest)
+- [ ] **Wettlauf** (Integration, Haken): Gegeben die leere Spalte „Blockiert“, wenn Entfernen gegen „Karte nach ‚Blockiert‘ bewegen“, „Aufgabe in ‚Blockiert‘ anlegen“, „Teilaufgabe nach ‚Blockiert‘ ausgliedern“ und „als neue Aufgabe nach ‚Blockiert‘“ läuft, je in beiden Haken-Reihenfolgen — (a) Haken im Karten-Schreiber nach dem Lesen der Spalte, das Entfernen läuft bis zur Sperre der Spaltenzeile, dann Haken frei ⇒ Entfernen 409 `spalte.nicht-leer` mit `karten: 1`; (b) Haken im Entfernen nach der Zählung, der Karten-Schreiber läuft ⇒ 400 `spalte.ungueltig` —, je 50 Läufe, dann wird je Lauf genau eine Handlung abgewiesen, nach jedem Lauf liegen 0 Karten in Spalten mit „entfernt“, und es tritt keine Verklemmung auf (0× Fehler 1205, auch mit einer Karte in einer späteren Spalte, die nachrückt); Rot-Beleg: der Mutant `XLOCK` → `UPDLOCK` an der Spaltenzeile des Entfernens macht (a) und (b) rot.
+- [ ] Gegeben die Quelltexte, wenn der Architekturtest läuft, dann liest jede Stelle, die eine Karte in eine Spalte legt, die Spalte vorher gesperrt; Positivkontrolle: mindestens die heutigen Stellen (Bewegen, Anlegen, Ausgliedern, „als neue Aufgabe“); und die Anweisung des Entfernens, die die Spaltenzeile sperrt, trägt `XLOCK` (Rot-Beleg mit `UPDLOCK`). (Architekturtest)
 - [ ] Gegeben eine Tabelle mit Spaltenverweis ohne Eintrag im Register der Spaltenverweise, dann ist der Schemawächter rot; mit dem Bestand grün. (Integration gegen die migrierte Testdatenbank)
 - [ ] Gegeben `tk`, der Key von `mi`, eine fremde Spalten-Id, dann 403 `recht.fehlt`, 403 `anmeldung.sitzung-erforderlich`, 404 `spalte.nicht-gefunden` byte-gleich zu unbekannt, nichts geschrieben; die Abtastung der Zugangsgrenze führt alle vier Wege als „nur Sitzung“. (API-Treiber)
 
@@ -232,24 +235,24 @@ Logik im Themenordner `Source/KanbanE.BL/Boards/Spalten/` (A00127: je Handlung e
 
 ### Ablauf
 1. **Jede Handlung eine Transaktion** (ADR-0078 Entscheidungen 4, 8)
-   - 1.1 Pfad prüfen (Spalten-Id als Text, 400 `spalte.ungueltig`)
-   - 1.2 Boardzeile `UPDLOCK, ROWLOCK` sperren; nicht sichtbar, gelöscht, archiviert → 404
-   - 1.3 Recht Administrator/Superadmin → sonst 403; Sitzung → sonst 403 `anmeldung.sitzung-erforderlich`
-   - 1.4 Körper (415, 413 vor dem Puffern, 400)
+   - 1.1 Sitzung: Key → 403 `anmeldung.sitzung-erforderlich` in der Middleware, vor Pfad und Board (auch bei unbekanntem Slug, archiviertem Board, ungültiger Id); `Spaltenzugang` weist `Zugangsart.Key` zusätzlich ab, ohne `dbo.Board` zu lesen
+   - 1.2 Pfad prüfen (Spalten-Id als Text, 400 `spalte.ungueltig`)
+   - 1.3 Boardzeile `UPDLOCK, ROWLOCK` sperren; nicht sichtbar, gelöscht, archiviert → 404; Recht Administrator/Superadmin → sonst 403 `recht.fehlt`. Abweisungsfolge gesamt (ADR-0078 Entscheidung 8, revidiert): 401 → 403 Sitzung (Key, vor Pfad und Board) → 400 Pfad → 404 Board → 403 Recht → Körper (415 → 413 → 400) → 404 Spalte → 409
+   - 1.4 Körper (415, 413 vor dem Puffern, 400); `index` nur als ganze JSON-Zahl im `int`-Bereich, sonst 400 `spalte.index-ungueltig`; Zielindex mit `Math.Min(index, übrige)` begrenzt, kein `index + 1` in `int`
    - 1.5 Spalte dieses Boards suchen → sonst 404 byte-gleich
-   - 1.6 Regeln in der Sperre (Name, Eindeutigkeit, Obergrenze, Leere, letzte) → 409
+   - 1.6 Regeln in der Sperre (Name, Eindeutigkeit, Obergrenze, Leere, letzte) → 409; Namensvergleich in C# (NFC + `OrdinalIgnoreCase`), nie über die Kollation der Datenbank, kein eindeutiger Index auf `Name`
    - 1.7 schreiben, ein Ereignis, Commit, Weckruf
-2. **Entfernen** zusätzlich: Spaltenzeile `UPDLOCK, HOLDLOCK` → Zählung je Eintrag im Register `Spaltenverweise` mit `READCOMMITTEDLOCK` → `EntferntAm` → Positionen dicht
+2. **Entfernen** zusätzlich: Spaltenzeile `XLOCK, ROWLOCK, HOLDLOCK` (X verträgt die Lesesperre S der Karten-Schreiber nicht; `UPDLOCK` täte es) → Zählung je Eintrag im Register `Spaltenverweise` mit `READCOMMITTEDLOCK` → `EntferntAm` → Positionen dicht; Sperrfolge Board → Spalte → Platz, Spaltenschreiber schreiben die Boardzeile nie (ADR-0078 Entscheidung 5, revidiert)
 3. **Ordnen**: Zielfolge rechnen (pur) → ein mengenorientiertes `UPDATE` über `ROW_NUMBER()` (Probe (a); Ersatz zweistufig)
 
 ### Grobentwurf
 
 **Wichtige Einstiegsstellen:** vier Wege `POST /api/boards/{slug}/spalten`, `PUT …/spalten/{id}/name`, `PUT …/spalten/{id}/stelle`, `DELETE …/spalten/{id}` (ADR-0078 Entscheidung 1); Reiter „Spalten“ unter „Einrichten“ (D0008); Strom-Weckrufe `spalte.angelegt|umbenannt|geordnet|entfernt`.
 
-**Vorplanung** (Bubbles der WBS, B1189–B1212 — welche es am Ende werden, entscheidet der entwickler):
+**Vorplanung** (Bubbles der WBS, B1189–B1215 — welche es am Ende werden, entscheidet der entwickler):
 - F0078: Rohtext → `Spaltenname` (B1189) · BoardId → aktive Spalten; Name → Spaltenzeile (B1190) · Sitzung, Slug, Id → `Spaltenzugang` (B1191) · `SpalteAnlegen` (B1192) · `SpalteUmbenennen` (B1193) · Endpunkte (B1194) · Strommeldung ohne Namen (B1195) · Boardlesen bei 50 Spalten (B1196)
-- F0079: Probe (a) (B1197) · Folge, Spalte, Index → neue Folge (B1198) · `SpalteOrdnen` (B1199) · `index` beim Anlegen (B1200) · Endpunkt `…/stelle` (B1201)
-- F0080: Register und Schemawächter (B1202) · Entfernen im Repository (B1203) · `SpalteEntfernen` (B1204) · Wettlaufprobe mit Haken (B1205) · Architekturtest `HOLDLOCK` (B1206) · Endpunkt `DELETE` (B1207)
+- F0079: Probe (a) (B1197) · Folge, Spalte, Index → neue Folge (B1198) · `SpalteOrdnen` (B1199) · `index` beim Anlegen (B1200) · Endpunkt `…/stelle` (B1201) · Index-Form (B1215)
+- F0080: Register und Schemawächter (B1202) · Entfernen im Repository (B1203) · `SpalteEntfernen` (B1204) · Wettlaufprobe mit Haken (B1205) · Architekturtest `HOLDLOCK` (B1206) · Architekturtest `XLOCK` (B1213) · Kommentar am Anlageort (B1214) · Endpunkt `DELETE` (B1207)
 - F0081: Reiter und Liste (B1208) · Anlegen/Umbenennen (B1209) · Ordnen (B1210) · Entfernen (B1211) · Nachladen bei Weckruf (B1212)
 
 Klassen nach A00127/ADR-0078 Entscheidung 10:
@@ -302,4 +305,6 @@ Heute entstehen Spalten nur mit dem Board (drei Standardspalten oder als Kopie),
 - `PATCH` mit Name und Stelle — Teilerfolg nicht vermeidbar;
 - Reihenfolge als Raster mit Lücken oder verkettete Liste — für ≤ 50 Zeilen kein Gewinn, Leser müssten umgebaut werden.
 
-Umfang (Zählung aus der WBS, Untergrenze je Bubble 2): F0078 8 Bubbles, F0079 5, F0080 6, F0081 5 — 24 Bubbles, davon 5 mit Aufwand `2`, 19 mit `2-4` (gezählt; Bandbreite 48–86 Einheiten, Hypothese über die Bubble-Größe, kein Urteil).
+Umfang (Zählung aus der WBS, Untergrenze je Bubble 2): F0078 8 Bubbles, F0079 6, F0080 8, F0081 5 — 27 Bubbles, davon 8 mit Aufwand `2`, 19 mit `2-4` (gezählt; Bandbreite 54–92 Einheiten, Hypothese über die Bubble-Größe, kein Urteil).
+
+**Review 2026-12-11** (planer #75, Lauf 75-planer-2, nach der Revision von ADR-0078 durch Lauf 75-architekt-2 auf Muss 1 der Angriffsmatrix I0075): Abweisungsfolge mit Key vor Pfad und Board; Entfernen sperrt die Spaltenzeile mit `XLOCK` statt `UPDLOCK`; Wettlauf in beiden Haken-Reihenfolgen gegen vier Karten-Schreiber, 0 Verklemmungen, Mutant; Index-Form und Überlauf; Namensvergleich NFC ohne Groß/Klein in C#; Bubbles B1213–B1215 neu.
