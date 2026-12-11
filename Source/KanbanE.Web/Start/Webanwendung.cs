@@ -63,6 +63,7 @@ using KanbanE.Web.Benutzerverwaltung;
 using KanbanE.Web.Wege;
 using KanbanE.Web.Einrichtung;
 using KanbanE.Web.Instanz;
+using KanbanE.Web.Pfad;
 using KanbanE.Web.Personen;
 using KanbanE.Web.Klassenvorgabe;
 using KanbanE.Web.Anwendungsregister;
@@ -135,6 +136,7 @@ internal static class Webanwendung
         });
         var benutzerAnlegen = new BenutzerAnlegen(benutzerRepository, passwort, TimeProvider.System);
         Fehlerprotokoll.Setze(app);
+        Punktsegmentsperre.Setze(app);
         Ablageendpunkt.ProtokolliereAbweisung(app);
         Ablageverwaltungsendpunkt.ProtokolliereAbweisung(app);
         Einrichtungsfortschritt.Setze(app, gesundheit);

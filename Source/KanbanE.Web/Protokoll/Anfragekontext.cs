@@ -50,6 +50,13 @@ internal static class Anfragekontext
         var protokoll = MitZugangsfeldern(kontext);
         var anfrage = kontext.Request;
         var status = kontext.Response.StatusCode;
+        var istPunktziel = Abweisung.GrundVon(kontext) == Pfad.Punktsegmentsperre.Grund;
+        if (istPunktziel)
+        {
+            ProtokolliereEinPunktziel(protokoll, kontext, dauerMs, koerperGelesen);
+            return;
+        }
+
         var pfad = Pfadfeld.Standard(anfrage);
         var pfadLaenge = Pfadfeld.Laenge(anfrage.Path.Value);
         protokoll.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms} koerper_gelesen={koerper_gelesen}", status, Methodenfeld.Standard(anfrage.Method), pfad, pfadLaenge, dauerMs, koerperGelesen);
@@ -72,6 +79,17 @@ internal static class Anfragekontext
             protokoll.Information("anfrage.abgewiesen status={Status} grund={Grund} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}",
                 status, grund, Methodenfeld.Standard(anfrage.Method), pfad, pfadLaenge);
         }
+    }
+
+    // Der normalisierte Pfad nennt das Elternobjekt und täuscht, das Rohziel ist Fremdtext: beide fehlen, nur seine Länge steht in der Zeile.
+    private static void ProtokolliereEinPunktziel(Serilog.ILogger protokoll, HttpContext kontext, long dauerMs, long koerperGelesen)
+    {
+        var status = kontext.Response.StatusCode;
+        var rohzielLaenge = Pfad.Punktsegmentsperre.RohzielVon(kontext).Length;
+        protokoll.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms} koerper_gelesen={koerper_gelesen}",
+            status, Methodenfeld.Standard(kontext.Request.Method), rohzielLaenge, dauerMs, koerperGelesen);
+        protokoll.Information("anfrage.abgewiesen status={Status} grund={Grund} methode={Methode} pfad_laenge={pfad_laenge}",
+            status, Pfad.Punktsegmentsperre.Grund, Methodenfeld.Standard(kontext.Request.Method), rohzielLaenge);
     }
 
     private static Serilog.ILogger MitZugangsfeldern(HttpContext kontext)
