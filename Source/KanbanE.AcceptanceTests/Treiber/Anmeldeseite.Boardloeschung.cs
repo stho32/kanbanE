@@ -56,6 +56,9 @@ internal sealed partial class Anmeldeseite
         }
 
         Assert.That(new Uri(_seite.Url).Fragment, Is.EqualTo("#/"));
+        await BetaetigeMitEnterAsync(_seite.Locator("#board-umschalter"));
+        await Assertions.Expect(_seite.GetByRole(AriaRole.Option, new() { Name = titel })).ToHaveCountAsync(0);
+        await _seite.Keyboard.PressAsync("Escape");
         await OeffneHashAsync($"#/board/{slug}");
         await PruefeBoardNichtGefundenAsync();
     }
