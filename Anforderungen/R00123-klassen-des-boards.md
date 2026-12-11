@@ -53,6 +53,12 @@ Als Administratorin eines Boards möchte ich für mein Board eigene Klassen wäh
 - **Wenn** `mi` die Quelle „keine“ wählt und `tk` danach an einer Karte `bug` setzen will
 - **Dann** sind im Aufgabenfenster keine Klassen wählbar, und das Setzen wird mit 400 `klasse.unbekannt` abgewiesen
 
+**Szenario: Eigene Klassen ohne Einträge sind nicht „keine Klassen“**
+- **Gegeben** die Vorgabe der Instanz ist leer, „Entwicklung“ und „Betrieb“ folgen ihr
+- **Wenn** `mi` für „Entwicklung“ die Quelle „eigene“ und für „Betrieb“ die Quelle „keine“ wählt und beide danach neu liest
+- **Dann** meldet „Entwicklung“ Quelle `eigene` mit leerer Liste und „Betrieb“ Quelle `keine` mit leerer Liste
+- **Und** legt `mi` auf „Entwicklung“ `risiko` an und entfernt sie wieder, bleibt die Quelle `eigene`
+
 **Szenario: Zurück zur Vorgabe**
 - **Gegeben** „Entwicklung“ mit Quelle „keine“
 - **Wenn** `mi` die Quelle „vorgabe“ wählt
@@ -91,6 +97,12 @@ Als Administratorin eines Boards möchte ich eigene Klassen anlegen, umbenennen,
 - **Wenn** `mi` eine 51. anlegt
 - **Dann** antwortet die API 409 `klasse.zu-viele`
 - **Und** Gegeben die Instanz kennt 1000 Schlüssel, dann ist ein neuer Schlüssel auf einem Board mit 3 Klassen 409 `klasse.schluessel-erschoepft`, ein schon bekannter Schlüssel gelingt
+
+**Szenario: Ein Benutzer verbraucht den Schlüsselvorrat nicht allein**
+- **Gegeben** `mi` hat auf „Betrieb“ und „Geheim“ je 50 neue Schlüssel eingeführt (100) und die Instanz kennt weniger als 1000 Schlüssel
+- **Wenn** `mi` auf „Entwicklung“ den neuen Schlüssel `wartung` und danach den bekannten Schlüssel `bug` anlegt
+- **Dann** antwortet die API für `wartung` 409 `klasse.schluessel-erschoepft` und für `bug` 201
+- **Und** führt der Superadmin danach `wartung` über die Vorgabe ein, antwortet die API 201
 
 **Szenario: Board folgt der Vorgabe**
 - **Gegeben** „Betrieb“ ohne Wahl
@@ -135,20 +147,20 @@ Als Administratorin eines Boards möchte ich die Quelle und die Liste der Klasse
 - **Dann** sieht er keinen Zugang „Klassen“ bzw. die Meldung „kein Recht“ mit einem Weg zurück zum Board
 
 ## Funktionale Anforderungen
-- Je Board genau eine Quelle der Klassen: „vorgabe“ (folgt der Vorgabe der Instanz, Stand jedes bestehenden Boards), „eigene“ (eigene Liste, auch leer) oder „keine“.
+- Je Board genau eine Quelle der Klassen: „vorgabe“ (folgt der Vorgabe der Instanz, Stand jedes bestehenden Boards), „eigene“ (eigene Liste, auch leer) oder „keine“; „eigene“ mit leerer Liste und „keine“ sind zwei verschiedene, beim Lesen unterscheidbare Quellen (ADR-0082 N1).
 - Der Wechsel zu „eigene“ aus „vorgabe“ oder „keine“ kopiert die Vorgabe (Schlüssel, Bezeichnung, Farbe, Reihenfolge); danach keine Bindung an die Vorgabe. Der Wechsel zu „vorgabe“ oder „keine“ verwirft die eigene Liste. Dieselbe Quelle noch einmal ändert nichts.
 - Wirksam für ein Board ist genau eine Liste; Board-Antwort, Klassenprüfung beim Ändern einer Karte, wählbare Klassen und Klasse der Aufgabe im Aufgabenfenster lesen sie an derselben Stelle.
 - Eine Aufgabe auf mehreren Boards: wählbar und zulässig ist die Vereinigung der wirksamen Listen der Boards der Aufgabe, die der Aufrufer sieht; bei gleichem Schlüssel gelten Bezeichnung und Farbe des ersten dieser Boards (PO #77 (1)).
 - Eine Karte behält ihre Klasse immer; führt keines ihrer sichtbaren Boards den Schlüssel, erscheint er als Text ohne Farbe und darf unverändert gespeichert werden.
 - Eigene Liste: anlegen, Bezeichnung und Farbe ändern, entfernen; Reihenfolge = Anlegereihenfolge; Regeln für Schlüssel, Bezeichnung und Farbe wie bei der Vorgabe; Entfernen prüft keine Verwendung.
-- Höchstens 50 Klassen je Board und 1000 Schlüssel in der Instanz; ein schon bekannter Schlüssel zählt nicht neu (PO #77 (3)).
+- Höchstens 50 Klassen je Board und 1000 Schlüssel in der Instanz; ein schon bekannter Schlüssel zählt nicht neu (PO #77 (3)). Über die Wege eines Boards führt ein Benutzer höchstens 100 neue Schlüssel ein, alle Benutzer zusammen höchstens 900; die übrigen 100 bleiben der Pflege der Vorgabe; Einführungen bleiben gezählt, auch wenn Klasse oder Board später gelöscht werden; jede dieser Grenzen antwortet gleich mit 409 `klasse.schluessel-erschoepft` (PO #77 (5), ADR-0082 N2).
 - Nur Administrator des Boards und Superadmin, nur mit Sitzung; Lesen für jeden, der das Board sieht.
 - Jede Handlung, die etwas ändert, ist genau ein Ereignis und ein Weckruf ohne Bezeichnung; offene Sichten laden bei jedem Klassen-Weckruf nach.
-- Duplizieren kopiert Quelle und Liste; ein Board ohne Wahl ergibt eine Kopie ohne Wahl.
+- Duplizieren kopiert Quelle und Liste (auch „eigene“ mit leerer Liste und „keine“); ein Board ohne Wahl ergibt eine Kopie ohne Wahl.
 
 ## Nicht-funktionale Anforderungen
 - Performance: Anlegen und Lesen der wirksamen Liste kosten bei 1, 10 und 50 Klassen gleich viele Datenbankanweisungen (Mechanismus im Gate, Befehls-Zähler); keine Wanduhr im Gate (`rollen/planer/zeitkriterien.md`).
-- Sicherheit: Abweisungsfolge 401 → 403 Sitzung (Key, vor Pfad und Board) → 400 Pfad (`{schluessel}`, vor jeder Abfrage) → 404 Board → 403 Recht → 415 → 413 → 400 → 404 Klasse → 409; Körper höchstens 2 KiB vor dem Puffern; Klassen unsichtbarer Boards sind weder lesbar noch aus Fehlern ableitbar; Bezeichnungen nur als Text dargestellt; Grenzen unter Sperre gezählt; keine Abweisung schreibt eine Zeile. Angriffsmatrix des security-reviewer vor dem Bau von F0086 (Eckpunkte unter „Offene Fragen“).
+- Sicherheit: Abweisungsfolge 401 → 403 Sitzung (Key, vor Pfad und Board) → 400 Pfad (`{schluessel}`, vor jeder Abfrage) → 404 Board → 403 Recht → 415 → 413 → 400 → 404 Klasse → 409; Körper höchstens 2 KiB vor dem Puffern; Klassen unsichtbarer Boards sind weder lesbar noch aus Fehlern ableitbar; Bezeichnungen nur als Text dargestellt; Grenzen unter Sperre gezählt, die Grenze je Benutzer tabellenweit (zwei Boards desselben Benutzers gleichzeitig ergeben nie 101); welche Grenze greift, verrät die Antwort nicht; keine Abweisung schreibt eine Zeile. Angriffsmatrix des security-reviewer vor dem Bau von F0086 (Eckpunkte unter „Offene Fragen“).
 - Benutzerfreundlichkeit: Seite bei 360 px ohne waagrechtes Scrollen, hell und dunkel mit Kontrast ≥ 4,5:1, vollständig per Tastatur.
 
 ## Akzeptanzkriterien
@@ -157,11 +169,12 @@ Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige Ebene nennt d
 
 ### Klassenquelle eines Boards über die API wählen (F0086)
 
-Fertig-Kriterium (wörtlich): Gegeben die Vorgabe `bug` „Fehler“ und `feature` „Funktion“ und eine Karte auf „Entwicklung“ mit der Klasse `risiko`, die der Superadmin vorher aus der Vorgabe entfernt hat, wenn Administratorin `mi` mit Sitzung für „Entwicklung“ die Quelle „eigene“ wählt, dann antwortet die API 200 mit Quelle `eigene` und `bug`, `feature` mit Bezeichnung, Farbe und Reihenfolge der Vorgabe, ändert der Superadmin danach `bug` in der Vorgabe, bleibt die Liste von „Entwicklung“ gleich, und Board-Antwort, Klassenprüfung beim Ändern einer Karte und wählbare Klassen im Aufgabenfenster nennen für „Entwicklung“ genau `bug`, `feature`; die Karte nennt weiter `risiko`, `risiko` ist nicht wählbar und unverändert speicherbar; mit Quelle „keine“ ist keine Klasse wählbar und `bug` an einer Karte wird mit 400 `klasse.unbekannt` abgewiesen; „vorgabe“ stellt die Vorgabe wieder her; eine Kopie von „Entwicklung“ trägt Quelle und Liste, eine Kopie eines Boards ohne Wahl folgt der Vorgabe; Eingeladener `jb` liest Liste und Quelle; `tk` (bearbeiten) 403 `recht.fehlt`, der Key von `mi` 403 `anmeldung.sitzung-erforderlich`, und keine Abweisung schreibt eine Zeile.
+Fertig-Kriterium (wörtlich): Gegeben die Vorgabe `bug` „Fehler“ und `feature` „Funktion“ und eine Karte auf „Entwicklung“ mit der Klasse `risiko`, die der Superadmin vorher aus der Vorgabe entfernt hat, wenn Administratorin `mi` mit Sitzung für „Entwicklung“ die Quelle „eigene“ wählt, dann antwortet die API 200 mit Quelle `eigene` und `bug`, `feature` mit Bezeichnung, Farbe und Reihenfolge der Vorgabe, ändert der Superadmin danach `bug` in der Vorgabe, bleibt die Liste von „Entwicklung“ gleich, und Board-Antwort, Klassenprüfung beim Ändern einer Karte und wählbare Klassen im Aufgabenfenster nennen für „Entwicklung“ genau `bug`, `feature`; die Karte nennt weiter `risiko`, `risiko` ist nicht wählbar und unverändert speicherbar; mit Quelle „keine“ ist keine Klasse wählbar und `bug` an einer Karte wird mit 400 `klasse.unbekannt` abgewiesen; bei leerer Vorgabe meldet ein Board nach der Wahl „eigene“ Quelle `eigene` mit leerer Liste und ein Board nach der Wahl „keine“ Quelle `keine`, auch beim erneuten Lesen und in ihren Kopien; „vorgabe“ stellt die Vorgabe wieder her; eine Kopie von „Entwicklung“ trägt Quelle und Liste, eine Kopie eines Boards ohne Wahl folgt der Vorgabe; Eingeladener `jb` liest Liste und Quelle; `tk` (bearbeiten) 403 `recht.fehlt`, der Key von `mi` 403 `anmeldung.sitzung-erforderlich`, und keine Abweisung schreibt eine Zeile.
 
 - [ ] **Erster Test** (Integration gegen SQL Server): Gegeben ein Board ohne Wahl, eines mit eigener Liste, eines mit leerer eigener Liste und eines mit „keine“, wenn die wirksame Liste gelesen wird, dann meldet sie `vorgabe` mit der Vorgabe, `eigene` mit den eigenen Klassen, `eigene` leer bzw. `keine` leer; wechselt eine zweite Sitzung währenddessen zwischen „eigene“ und „vorgabe“ (beide Reihenfolgen, je 50 Läufe, Haken zwischen den Schreibschritten), dann liest keine Lesung `vorgabe` mit eigenen Zeilen oder `eigene` mit halber Liste.
 - [ ] Gegeben jedes Paar aus {vorgabe, eigene, keine} als Quelle vorher und nachher (9 Paare), wenn `mi` die Quelle wählt, dann ist der Zustand danach der aus ADR-0082 Entscheidung 2, ein Wechsel ergibt genau ein Ereignis „Quelle der Klassen gesetzt“ mit vorher und nachher und einen Weckruf, gleiche Quelle schreibt nichts, und keine Karte ändert sich. (Integration, Tabelle)
 - [ ] Gegeben „Entwicklung“ mit eigener Liste aus der Vorgabe, wenn der Superadmin `bug` in der Vorgabe in „Störung“ umbenennt oder `feature` aus der Vorgabe entfernt, dann bleibt die Liste von „Entwicklung“ byte-gleich; Gegeben eine leere Vorgabe, wenn `mi` „eigene“ wählt, dann ist die Liste leer und die Quelle `eigene`. (Integration)
+- [ ] **`eigene` (leer) unterscheidbar von `keine`**: Gegeben eine leere Vorgabe und die Boards „Eigen-leer“ und „Ohne“, wenn `mi` für „Eigen-leer“ „eigene“ und für „Ohne“ „keine“ wählt, dann meldet die Board-Antwort beim erneuten Lesen für „Eigen-leer“ `eigene` mit leerer Liste und für „Ohne“ `keine` mit leerer Liste; wechselt `mi` danach „Eigen-leer“ auf „keine“, nennt das Ereignis vorher `eigene` und nachher `keine`; wählt sie für „Eigen-leer“ noch einmal „eigene“, nachdem der Superadmin `bug` in die Vorgabe aufgenommen hat, bleibt die Liste leer (gleiche Quelle schreibt nichts); entfernt `mi` auf einem Board mit eigener Liste die letzte Klasse, bleibt die Quelle `eigene`; die Kopien von „Eigen-leer“ und „Ohne“ melden `eigene` bzw. `keine`. Abgelehnt wird die Lesart „Quelle aus der Zahl der Zeilen“ (die Probe ist dann rot). (Integration; Fixture mit leerer Vorgabe auch im Allquantor der vier Leser)
 - [ ] Gegeben Boards mit {ohne Wahl, eigene mit 2 Klassen, eigene leer, keine} und Aufgaben auf einem und auf zwei Boards, wenn Board-Antwort, Prüfung beim Ändern, wählbare Klassen und Klasse der Aufgabe im Fenster gelesen werden, dann liefern alle vier für jedes Board dieselbe Menge von Schlüsseln (Abtastung über alle Boards und Aufgaben der Testinstanz). (Integration, Allquantor)
 - [ ] Gegeben eine Aufgabe auf „Entwicklung“ (eigene: `bug` „Defekt“, `risiko`) und „Betrieb“ (Vorgabe: `bug` „Fehler“, `feature`), und „Entwicklung“ steht in der Leseantwort der Aufgabe vor „Betrieb“, wenn `tk` das Fenster öffnet, dann sind in dieser Reihenfolge `bug` „Defekt“, `risiko`, `feature` wählbar — Rechnung: „Entwicklung“ liefert [`bug` „Defekt“, `risiko`], „Betrieb“ [`bug` „Fehler“, `feature`]; `bug` ist schon da und behält „Defekt“, neu kommt nur `feature` ans Ende; liegt die Aufgabe zusätzlich auf „Geheim“ (eigene: `intern`), das `tk` nicht sieht, dann ist `intern` für `tk` weder wählbar noch setzbar (400 `klasse.unbekannt`), für `mi` schon. (Integration)
 - [ ] Gegeben Karte #7 mit `risiko` auf „Entwicklung“ (eigene: `bug`, `feature`), wenn `tk` den Titel ändert und die Klasse unverändert mitschickt, dann 200; setzt er `risiko` neu auf eine andere Karte, dann 400 `klasse.unbekannt`. (Integration)
@@ -176,15 +189,16 @@ Fertig-Kriterium (wörtlich): Gegeben die Vorgabe `bug` „Fehler“ und `featur
 
 ### Eigene Klassen eines Boards über die API pflegen (F0087)
 
-Fertig-Kriterium (wörtlich): Gegeben „Entwicklung“ mit Quelle „eigene“ und `bug`, `feature`, wenn `mi` mit Sitzung `risiko` „Risiko“ mit Farbe `orange` anlegt, `bug` in „Defekt“ umbenennt und `feature` entfernt, dann antwortet die API 201, 200 und 204, die Board-Antwort nennt `bug` „Defekt“ und `risiko` „Risiko“ in dieser Reihenfolge, eine Karte mit `feature` behält `feature` als Klasse ohne Farbe, und je Handlung entsteht genau ein Ereignis und ein Weckruf; `risiko` noch einmal oder „defekt“ als Bezeichnung ist 409 `klasse.schluessel-vergeben` bzw. `klasse.bezeichnung-vergeben`, die 51. Klasse 409 `klasse.zu-viele`, ein neuer Schlüssel bei 1000 Schlüsseln der Instanz 409 `klasse.schluessel-erschoepft` (ein schon bekannter Schlüssel gelingt), Anlegen auf einem Board mit Quelle „vorgabe“ 409 `klasse.vorgabe-gilt`, ein unbekannter Schlüssel 404 `klasse.unbekannt`, `..` oder `BUG` im Pfad 400 `klasse.schluessel-ungueltig`, eine Farbe ohne Kontrast 400 `klasse.farbe-kontrast`; `tk` 403 `recht.fehlt`, der Key von `mi` an allen drei Wegen 403 `anmeldung.sitzung-erforderlich`, und keine Abweisung schreibt eine Zeile.
+Fertig-Kriterium (wörtlich): Gegeben „Entwicklung“ mit Quelle „eigene“ und `bug`, `feature`, wenn `mi` mit Sitzung `risiko` „Risiko“ mit Farbe `orange` anlegt, `bug` in „Defekt“ umbenennt und `feature` entfernt, dann antwortet die API 201, 200 und 204, die Board-Antwort nennt `bug` „Defekt“ und `risiko` „Risiko“ in dieser Reihenfolge, eine Karte mit `feature` behält `feature` als Klasse ohne Farbe, und je Handlung entsteht genau ein Ereignis und ein Weckruf; `risiko` noch einmal oder „defekt“ als Bezeichnung ist 409 `klasse.schluessel-vergeben` bzw. `klasse.bezeichnung-vergeben`, die 51. Klasse 409 `klasse.zu-viele`, ein neuer Schlüssel bei 1000 Schlüsseln der Instanz 409 `klasse.schluessel-erschoepft` (ein schon bekannter Schlüssel gelingt), ebenso der 101. neue Schlüssel, den `mi` über ihre Boards einführt, während der Superadmin danach über die Vorgabe weiter einführt, Anlegen auf einem Board mit Quelle „vorgabe“ 409 `klasse.vorgabe-gilt`, ein unbekannter Schlüssel 404 `klasse.unbekannt`, `..` oder `BUG` im Pfad 400 `klasse.schluessel-ungueltig`, eine Farbe ohne Kontrast 400 `klasse.farbe-kontrast`; `tk` 403 `recht.fehlt`, der Key von `mi` an allen drei Wegen 403 `anmeldung.sitzung-erforderlich`, und keine Abweisung schreibt eine Zeile.
 
 - [ ] Gegeben „Entwicklung“ mit `bug`, `feature`, wenn `mi` `risiko` „Risiko“ `orange` anlegt, dann 201, `risiko` steht am Ende, ein Ereignis „Klasse angelegt“, ein Weckruf; ist `risiko` schon auf „Betrieb“ eigene Klasse, tragen beide dieselbe Identität. (Integration)
 - [ ] Gegeben `bug` „Fehler“, wenn `mi` sie in „Defekt“ umbenennt, dann 200 und ein Ereignis mit „Fehler“ und „Defekt“; mit denselben Werten 200 ohne Ereignis und ohne Weckruf. (Integration)
 - [ ] Gegeben eine Karte mit `feature`, wenn `mi` `feature` entfernt, dann 204, die Karte nennt `feature` ohne Bezeichnung und Farbe, und ihr Verlauf ist unverändert; ein zweites Entfernen 404 `klasse.unbekannt`. (Integration)
 - [ ] Gegeben 0, 9 und 49 eigene Klassen, wenn `mi` eine anlegt, dann 201; Gegeben 50, dann 409 `klasse.zu-viele`; die Zahl der Datenbankanweisungen beim Anlegen ist bei 1, 10 und 50 gleich. (Integration, Zählprobe)
 - [ ] Gegeben 999 Schlüssel in der Instanz, wenn `mi` einen neuen anlegt, dann 201; bei 1000 dann 409 `klasse.schluessel-erschoepft` für einen neuen und 201 für einen bekannten; nach 1, 10 und 30 abgewiesenen Versuchen kennt die Instanz höchstens 1000 Schlüssel; dieselbe Grenze gilt für die Vorgabe des Superadmin; zwei gleichzeitige neue Schlüssel bei 999 (Haken zwischen Zählung und Einfügen) ergeben genau ein 201 und ein 409. (Integration, Zählprobe und Haken)
+- [ ] **Grenze je Benutzer**: Gegeben `mi` hat über Boards 99 neue Schlüssel eingeführt, wenn sie einen neuen anlegt, dann 201 (100), beim nächsten neuen 409 `klasse.schluessel-erschoepft`, ein bekannter Schlüssel gelingt und zählt nicht (Rechnung: 99 + bekannt = 99, + neu = 100, + neu → 409); löscht sie das Board, auf dem sie die Schlüssel eingeführt hat, bleibt es bei 409. Gegeben 899 über Board-Wege eingeführte Schlüssel, dann gelingt ein neuer (900), danach 409 auch für einen Benutzer unter 100; Gegeben 900 über Board-Wege und 99 über die Vorgabe, dann führt der Superadmin über die Vorgabe den 1000. ein (201), danach auch dort 409; die Vorgabe zählt nie auf den Deckel eines Benutzers. Gegeben `mi` bei 99 und zwei gleichzeitige neue Schlüssel auf „Entwicklung“ und „Betrieb“ (Haken zwischen Zählung und Einfügen), dann genau ein 201 und ein 409, danach 100. Nach 20 Runden „50 anlegen, 50 entfernen“ hat `mi` höchstens 100 Schlüssel eingeführt. Die Antwort an der Benutzergrenze ist byte-gleich zu der an der Instanzgrenze. (Integration, Zählprobe und Haken; Antwortvergleich über den API-Treiber)
 - [ ] Gegeben zwei gleichzeitige Anlegen von `qa` auf „Entwicklung“, dann ein 201 und ein 409 `klasse.schluessel-vergeben`; auf „Entwicklung“ und „Betrieb“ zugleich, dann beide 201 mit einer Identität. (Integration)
-- [ ] Gegeben „Betrieb“ ohne Wahl, wenn `mi` dort anlegt, ändert oder entfernt, dann 409 `klasse.vorgabe-gilt`; Gegeben „Leer“ mit „keine“, wenn `mi` anlegt, dann 201. (Integration)
+- [ ] Gegeben „Betrieb“ ohne Wahl, wenn `mi` dort anlegt, ändert oder entfernt, dann 409 `klasse.vorgabe-gilt`; Gegeben „Leer“ mit „keine“, wenn `mi` anlegt, dann 201, und „Leer“ meldet danach Quelle `eigene` mit genau dieser Klasse. (Integration)
 - [ ] Gegeben der Pfadschlüssel `..`, `BUG`, `none` oder einer aus 25 Zeichen, dann 400 `klasse.schluessel-ungueltig` bzw. `klasse.schluessel-reserviert`, bevor ein Board gelesen wird. (API-Treiber)
 - [ ] Gegeben `tk`, `jb`, `ab`, der Key von `mi` an allen drei Wegen (auch mit `..`, unbekanntem Slug, archiviertem Board), dann 403 `recht.fehlt`, 403 `recht.fehlt`, 404 `board.nicht-gefunden`, 403 `anmeldung.sitzung-erforderlich` byte-gleich; Körper über 2 KiB 413; eine Farbe ohne Kontrast 400 `klasse.farbe-kontrast`; die Zeilenzahl aller Tabellen ist gleich, kein Weckruf; die Abtastung der Zugangsgrenze führt alle drei Wege als „nur Sitzung“. (API-Treiber)
 
@@ -196,6 +210,7 @@ Fertig-Kriterium (wörtlich): Gegeben „Entwicklung“ mit Quelle „vorgabe“
 - [ ] Gegeben `tk` im zweiten Fenster und Karte #7 mit `risiko` (Text ohne Farbe), wenn `mi` „Eigene Klassen“ wählt und `risiko` „Risiko“ in Orange anlegt, dann zeigt `tk`s Board die Karte #7 mit „Risiko“ in Orange ohne Neuladen; ein Weckruf „Spalte archiviert“ lädt die Klassen nicht (gezählt, Positivkontrolle „Klasse angelegt“). (Browser)
 - [ ] Gegeben 3 eigene Klassen, wenn `mi` „Keine Klassen“ oder „Vorgabe der Instanz folgen“ wählt, dann nennt die Rückfrage „3 eigene Klassen“ und die Folge für Karten; Abbrechen sendet nichts (gezählt, Positivkontrolle Bestätigen); aus einer leeren eigenen Liste fragt die Seite nicht. (Modultest, verzögert antwortender Fake)
 - [ ] Gegeben eine Klasse „Risiko“, wenn `mi` eine weitere mit „risiko“ anlegt, eine Farbe ohne Kontrast wählt oder die 51. Klasse anlegt, dann steht die passende Meldung an der Eingabe und die Eingabe bleibt stehen. (Modultest, verzögert antwortender Fake)
+- [ ] Gegeben eine leere Vorgabe, ein Board mit „eigene“ (leer), eines mit „keine“ und eines, das der Vorgabe folgt, wenn `mi` je die Seite öffnet, dann ist die gewählte Quelle verschieden und es stehen die drei Leerhinweise des Artboards D0008 `#klassen-eigene-leer` („Noch keine eigenen Klassen vorhanden.“ mit „Klasse anlegen“), `#klassen-keine` und `#klassen-leere-vorgabe`, nie zweimal derselbe; eine Abweisung `klasse.schluessel-erschoepft` zeigt den Wortlaut aus `#klassen-409-erschoepft`, gleich für Instanz- und Benutzergrenze. (Browser)
 - [ ] Gegeben eine Bezeichnung `<img src=x onerror=alert(1)>`, dann erscheint sie als Text auf der Seite und am Board, kein Skript läuft. (Browser)
 - [ ] Gegeben `tk` (bearbeiten), wenn er „Einrichten“ öffnet, dann gibt es keinen Zugang „Klassen“; ruft er die Adresse direkt auf, dann steht „kein Recht“ mit einem Weg zurück zum Board. (Browser)
 - [ ] Gegeben 360 px Breite, hell und dunkel, dann ist die Seite ohne waagrechtes Scrollen per Tastatur bedienbar, Ziele ≥ 44 px, Kontrast ≥ 4,5:1. (Browser)
@@ -213,7 +228,7 @@ Logik im Themenordner `Source/KanbanE.BL/Klassenvorgabe/Boardklassen/` (A00133: 
 2. **Liste pflegen** (Entscheidungen 5, 6)
    - 2.1 Pfadschlüssel prüfen vor jeder Abfrage
    - 2.2 Zugang wie 1.1; Quelle „vorgabe“ → 409 `klasse.vorgabe-gilt`
-   - 2.3 Grenze 50 in der Sperre der Boardzeile im einfügenden Schritt; neuer Schlüssel: Grenze 1000 unter `UPDLOCK, HOLDLOCK` am einzigen Schreiber von `dbo.Klasse`
+   - 2.3 Grenze 50 in der Sperre der Boardzeile im einfügenden Schritt; neuer Schlüssel: Grenzen 1000, je Benutzer 100 und Board-Wege 900 tabellenweit unter `UPDLOCK, HOLDLOCK` am einzigen Schreiber von `dbo.Klasse` (Zählspalte `ErstmalsVonBenutzerId`, ADR-0082 N2); unter Quelle „keine“ vorher Quelle auf „eigene“
    - 2.4 schreiben, ein Ereignis, Commit, Weckruf
 3. **Lesen** (Entscheidung 3): eine Anweisung „Quelle und Zeilen“; ein SQL-Baustein „wirksame Klassen von Boards“ für Board-Antwort, Prüfung beim Ändern und Aufgabenfenster, immer über die für den Aufrufer sichtbaren Boards
 4. **Duplizieren** (Entscheidung 7): Wahl vor Zeilen, je eine mengenorientierte Anweisung, gleiche `KlasseId`
@@ -222,9 +237,9 @@ Logik im Themenordner `Source/KanbanE.BL/Klassenvorgabe/Boardklassen/` (A00133: 
 
 **Wichtige Einstiegsstellen:** `PUT /api/boards/{slug}/klassenquelle`, `POST /api/boards/{slug}/klassen`, `PUT|DELETE /api/boards/{slug}/klassen/{schluessel}`; Feld `klassenquelle` in `GET /api/boards/{slug}`; Reiter „Klassen“ unter „Einrichten“ (D0008); Strom-Weckrufe `klassen.quelle-gesetzt`, `klasse.angelegt|geaendert|entfernt`.
 
-**Vorplanung** (Bubbles der WBS, B1249–B1266 — welche es am Ende werden, entscheidet der entwickler):
+**Vorplanung** (Bubbles der WBS, B1249–B1267 — welche es am Ende werden, entscheidet der entwickler):
 - F0086: Migration (B1249) · `Boardeinstellungszugang` (B1250) · Lesestelle „Quelle und Zeilen“, erster Test (B1251) · `KlassenquelleSetzen` mit Zustandstabelle (B1252) · drei Leser umstellen (B1253) · Allquantor-Probe vier Leser (B1254) · Duplizieren mit Wettlauf (B1255) · Endpunkt `…/klassenquelle` (B1256) · Strommeldungen ohne Inhalt (B1257)
-- F0087: Repository (B1258) · Zählprobe 1000 (B1259) · `BoardklasseAnlegen` (B1260) · `BoardklasseAendern`/`-Entfernen` (B1261) · Endpunkte (B1262)
+- F0087: Repository (B1258) · Zählprobe 1000 (B1259) · Grenze je Benutzer 100, Board-Wege 900 (B1267) · `BoardklasseAnlegen` (B1260) · `BoardklasseAendern`/`-Entfernen` (B1261) · Endpunkte (B1262)
 - F0088: Reiter, Quellenwahl, Liste (B1263) · Wechsel mit Rückfrage (B1264) · Anlegen/Ändern/Entfernen (B1265) · Nachladen bei Weckruf (B1266)
 
 Klassen nach A00133:
@@ -234,10 +249,10 @@ Klassen nach A00133:
 - `KlassenAuskunft.WirksamFuerBoardAsync` (bestehend, erweitert) → `Klassenliste` mit `Quelle`.
 - `BoardKlassenRepository` (Ressourcenzugriff) — einziger Schreiber von `dbo.BoardKlassenwahl` und `dbo.BoardKlasse`.
 
-Artboard: `Dokumentation/Wireframes/D0008.dc.html`, Abschnitt „Einrichten · Klassen“ (zeichnet der gestalter parallel; heute ist der Reiter deaktivierter Platzhalter) mit den Zuständen aus ADR-0082 Entscheidung 9; Farbfelder und Liste aus `D0004.dc.html` „Klassen-Vorgabe“.
+Artboard: `Dokumentation/Wireframes/D0008.dc.html`, Abschnitt „Einrichten · Klassen“ `#klassen`, freigegeben ohne Änderung mit allen Wortlauten aus `#klassen-notiz` (PO #77 (4), Commit 12cb9a29), Zustände nach ADR-0082 Entscheidung 9 und N1 (`#klassen-eigene-leer`, `#klassen-keine`, `#klassen-leere-vorgabe`), Aufgabenfenster `#klassen-aufgabe`; Farbfelder und Liste aus `D0004.dc.html` „Klassen-Vorgabe“.
 
 ### Änderungen an bestehenden Klassen
-- `Spaltenzugang` → `Boardeinstellungszugang` (verallgemeinert, Tests von #75 unverändert); `KlassenAuskunft` (Quelle); `KlassenwahlRepository.KlasseFuerBoardsAsync` und `AufgabenleseRepository.LiesFelder` (wirksame Listen der sichtbaren Boards statt Vorgabe); `Boardsichtantwort` (`klassenquelle`); `Boardteile` (zwei Einträge); `KlassenRepository` (Grenze 1000 auch für die Vorgabe); `Strommeldung` (vier Arten); `strom.js`; Abtastung der Zugangsgrenze (A00063); A00130 (Zeile `{schluessel}`, liegt auf `karte/276`).
+- `Spaltenzugang` → `Boardeinstellungszugang` (verallgemeinert, Tests von #75 unverändert); `KlassenAuskunft` (Quelle); `KlassenwahlRepository.KlasseFuerBoardsAsync` und `AufgabenleseRepository.LiesFelder` (wirksame Listen der sichtbaren Boards statt Vorgabe); `Boardsichtantwort` (`klassenquelle`); `Boardteile` (zwei Einträge); `KlassenRepository` (Grenze 1000 auch für die Vorgabe; `dbo.Klasse.ErstmalsVonBenutzerId` bleibt dort `NULL`); `Strommeldung` (vier Arten); `strom.js`; Abtastung der Zugangsgrenze (A00063); A00130 (Zeile `{schluessel}`, liegt auf `karte/276`).
 
 ## Tests
 Nach Skill `test-pyramide`: Unit für Zustandsregeln, die ohne Datenbank gelten; Integration gegen SQL Server für Lesestelle, Zustandstabelle, Allquantor über vier Leser, Grenzen (Zählproben, Haken), Duplizieren mit Wettlauf, Wächter; Akzeptanz über den API-Treiber für Wege, Abweisungsfolge, Körpergrenze, Zugangsgrenze; Browser nur für die Seite (zweites Fenster, Darstellung, Fremdtext, 360 px), Modultests mit verzögert antwortendem Fake für Rückfrage und Meldungen.
@@ -245,12 +260,12 @@ Nach Skill `test-pyramide`: Unit für Zustandsregeln, die ohne Datenbank gelten;
 ## Abhängigkeiten
 - Abhängig von: I0023 Klassen-Vorgabe (grün), I0050 Board ansehen (grün), I0075 Spalten einrichten (`Spaltenzugang` auf `main`), I0084 Board duplizieren (grün), I0101 Felder der Aufgabe bearbeiten (grün); innerhalb: F0087 braucht F0086, F0088 braucht F0086 und F0087.
 - Vor dem Bau von F0086: Angriffsmatrix (security-reviewer).
-- Vor dem Bau von F0088: Artboard D0008 „Einrichten · Klassen“ (gestalter, Freigabe product-owner).
+- Vor dem Bau von F0088: Artboard D0008 „Einrichten · Klassen“ — freigegeben (PO #77 (4)).
 - Hinweis: Pfadwertregeln A00130 liegen auf `karte/276`; wer F0087 nach #276 baut, trägt `{schluessel}` dort ein, wer davor, beim Zusammenführen.
 - Blockiert: I0046 (Abtastung der Klassenwege), I0064, I0066/I0067, I0151 lesen die wirksame Liste über dieselbe Stelle.
 
 ## Offene Fragen
-- PO #77 (1)–(3) sind entschieden (Vereinigung über sichtbare Boards, kein Ordnen, Grenzen 50/1000 mit 409 unter Sperre); die Kriterien folgen ihnen.
+- PO #77 (1)–(5) sind entschieden (Vereinigung über sichtbare Boards, kein Ordnen, Grenzen 50/1000 mit 409 unter Sperre, Artboard D0008 ohne Änderung, 100 neue Schlüssel je Benutzer und 900 für die Board-Wege); die Kriterien folgen ihnen.
 - Glossar: „Klasse“, „Klassen-Vorgabe“, „Quelle der Klassen“, „fremde Klasse“ — fachspezialist.
 - Eckpunkte für die Angriffsmatrix (security-reviewer, vor dem Bau von F0086), aus ADR-0082 und A00133: Key an den vier Wegen (403 vor Pfad und Board); Eingeladener, Bearbeiter, kein Recht, Superadmin; nicht sichtbares, archiviertes, gelöschtes Board (404 ohne Orakel); Klassen eines unsichtbaren Boards über Aufgabenfenster und Prüfung beim Ändern (KL3, KL4); fremder Schlüssel an einer Karte; Pfadwert `{schluessel}` (`..`, Großbuchstaben, `none`, Länge, Prozent-Kodierung); 999/1000/1001 Schlüssel und 50/51 Klassen, Zählung unter Sperre, Wiederverwendung; Farbe im `style`-Attribut (freies Hex, Kontrast); Bezeichnung als Text (Fremdtext); Körper 2 KiB, doppelte JSON-Felder, `quelle` als falscher Typ; Wettlauf Anlegen derselben Klasse auf zwei Boards; Wettlauf Wechsel gegen Duplizieren; Wettlauf Wechsel gegen Lesen (RCSI); Weckruf ohne Bezeichnung, Protokoll ohne Bezeichnung.
 
@@ -273,4 +288,6 @@ Heute gilt für jedes Board die Vorgabe der Instanz; ein Team, dessen Ablauf and
 
 **Schnitt** (planer #77): den Kern des architekt (F1) in zwei Slices geschnitten — F0086 „Quelle wählen“ erfüllt das Fertig-Kriterium von I0077 schon über die API und trägt Tabellen, Zugang, Lesestelle und Kopie; F0087 „Liste pflegen“ fügt Pflege und Grenzen hinzu. Zusammen wären es 14 Bubbles in einem Slice gewesen.
 
-Umfang (Zählung aus der WBS, Untergrenze je Bubble 2): F0086 9 Bubbles, F0087 5, F0088 4 — 18 Bubbles, davon 2 mit Aufwand `2`, 16 mit `2-4` (gezählt; Bandbreite 36–68 Einheiten, Hypothese über die Bubble-Größe, kein Urteil).
+Umfang (Zählung aus der WBS, Untergrenze je Bubble 2): F0086 9 Bubbles, F0087 6, F0088 4 — 19 Bubbles, davon 2 mit Aufwand `2`, 17 mit `2-4` (gezählt; Bandbreite 38–72 Einheiten, Hypothese über die Bubble-Größe, kein Urteil).
+
+**Nachtrag Detailplanung** (planer #77, Lauf 77-planer-2, 2026-12-11): nach ADR-0082 N1 und N2 und PO #77 (4), (5) ergänzt — Szenario und Kriterium „`eigene` (leer) unterscheidbar von `keine`“, Szenario und Kriterium „Grenze je Benutzer“, Fertig-Kriterien von F0086 und F0087 wörtlich wie in der WBS erweitert, Artboard-Anker für F0088, B1267 in der Vorplanung.
