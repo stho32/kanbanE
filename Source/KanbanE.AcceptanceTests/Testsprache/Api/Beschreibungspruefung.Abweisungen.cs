@@ -9,12 +9,15 @@ internal sealed partial class Beschreibungspruefung
         var dokument = await _api.DokumentAsync();
         var operationen = OperationenAus(dokument);
         var abweichungen = new List<string>();
+        var vorhandenesBoard = await _api.SendeJsonAsync("POST", BeschreibungApi.Boardanlageweg, """{"titel":"Vertrag"}""", _sitzung);
+        Assert.That(vorhandenesBoard.Status, Is.EqualTo(201), vorhandenesBoard.Inhalt);
         var stichproben = LeseAbweisungen().Concat(OhneAnmeldung(operationen)).ToArray();
         foreach (var (methode, pfad, abruf, koerper, cookie) in stichproben)
         {
             var antwort = await instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), abruf, koerper, koerper is null ? null : BeschreibungApi.Json,
                 Cookie: cookie, Accept: BeschreibungApi.Json));
             var code = Text(BeschreibungApi.LiesJson(antwort), "fehler");
+            abweichungen.AddRange(ZusatzfeldverstoesseDer(antwort, code).Select(verstoss => $"{methode} {abruf}: {verstoss}"));
             var antworten = operationen[(methode, pfad)].GetProperty("responses");
             var beschrieben = antworten.TryGetProperty(antwort.Status.ToString(), out var angabe)
                 ? Text(angabe, "description").Split(" | ")
@@ -25,8 +28,21 @@ internal sealed partial class Beschreibungspruefung
             }
         }
 
-        Assert.That(abweichungen, Is.Empty, "Abweisungen stehen mit Status und Code in der Beschreibung des Wegs.");
+        Assert.That(abweichungen, Is.Empty, "Abweisungen stehen mit Status und Code in der Beschreibung des Wegs und tragen nur Zusatzfelder aus der festen Liste an ihrem Code.");
         TestContext.Out.WriteLine($"{stichproben.Length} echte Abweisungen gegen die Beschreibung gehalten.");
+    }
+
+    private static IEnumerable<string> ZusatzfeldverstoesseDer(Apiantwort antwort, string code)
+    {
+        var felder = BeschreibungApi.LiesJson(antwort).EnumerateObject().Select(feld => feld.Name).Where(name => name != "fehler");
+        foreach (var feld in felder)
+        {
+            var verstoss = Zusatzfelder.Verstoss(code, feld);
+            if (verstoss is not null)
+            {
+                yield return verstoss;
+            }
+        }
     }
 
     private IEnumerable<Abweisung> LeseAbweisungen()
@@ -47,6 +63,8 @@ internal sealed partial class Beschreibungspruefung
         yield return new("GET", BeschreibungApi.Seitenweg, $"{boards}/unbekannt/spalten/1/karten", null, _sitzung);
         yield return new("GET", BeschreibungApi.Seitenweg, $"{boards}/unbekannt/spalten/1/karten?limit=0", null, _sitzung);
         yield return new("GET", BeschreibungApi.Seitenweg, $"{boards}/unbekannt/spalten/abc/karten", null, _sitzung);
+        yield return new("POST", boards, boards, """{"titel":"Vertrag"}""", _sitzung);
+        yield return new("POST", "/api/git-remotes", "/api/git-remotes", """{"kuerzel":"github","name":"GitHub","basis":"https://ghp_token@github.com/o/"}""", _sitzung);
         yield return new("GET", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", null, _sitzung);
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", """{"text":"x"}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", """{"version":1}""", _sitzung);
