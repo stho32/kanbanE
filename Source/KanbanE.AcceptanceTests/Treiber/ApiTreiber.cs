@@ -331,6 +331,28 @@ internal sealed class ApiTreiber
         return Rohantwort.Lies(puffer.ToArray());
     }
 
+    // Die Bytes gehen unverändert hinaus, ohne dass der Treiber sie zu einer Anfrage ergänzt: so lassen sich Anfragen senden, die Kestrel schon vor der
+    // Anwendung abweist. Gelesen wird bis zum Ende der Verbindung; bricht der Server sie vorher ab, zählt, was bis dahin ankam.
+    public async Task<byte[]> SendeBytesUnveraendertAsync(Uri adresse, byte[] bytes)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        using var tcp = new TcpClient();
+        await using var tls = await VerbindeTlsAsync(tcp, adresse, ende.Token);
+        using var puffer = new MemoryStream();
+        try
+        {
+            await tls.WriteAsync(bytes, ende.Token);
+            await tls.FlushAsync(ende.Token);
+            await tls.CopyToAsync(puffer, ende.Token);
+        }
+        catch (Exception fehler) when (fehler is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
+        {
+            // Der Server hat die Verbindung beendet, bevor alle Bytes draußen waren; die Antwort bis dahin gilt.
+        }
+
+        return puffer.ToArray();
+    }
+
     // Wie SendeRohAsync, aber mit Methode und Rumpf: das Request-Target geht Byte für Byte so hinaus, wie es dasteht — HttpClient und Uri
     // lösen Punktsegmente auf und dekodieren %2E, die Probe mäße sonst den Client (Angriffsmatrix I0108, Linie „L2 roh“).
     public async Task<Rohantwort> SendeRohMitMethodeAsync(Uri adresse, string methode, string ziel, IReadOnlyList<string> kopfzeilen, string? rumpf,

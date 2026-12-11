@@ -127,6 +127,9 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task<Rohantwort> SendeRohAsync(string pfad, params string[] kopfzeilen) =>
         _apiTreiber.SendeRohAsync(new Uri(Adresse), pfad, kopfzeilen);
 
+    public Task<byte[]> SendeBytesUnveraendertAsync(byte[] bytes) =>
+        _apiTreiber.SendeBytesUnveraendertAsync(new Uri(Adresse), bytes);
+
     public Task<Rohantwort> SendeRohMitMethodeAsync(string methode, string ziel, IReadOnlyList<string> kopfzeilen, string? rumpf = null,
         bool kopfAlsUtf8 = false) =>
         _apiTreiber.SendeRohMitMethodeAsync(new Uri(Adresse), methode, ziel, kopfzeilen, rumpf, kopfAlsUtf8);

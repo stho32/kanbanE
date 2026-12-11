@@ -117,4 +117,32 @@ public class FehlerformTests
             + string.Join(", ", gesehen.GroupBy(status => status).OrderBy(gruppe => gruppe.Key).Select(gruppe => $"{gruppe.Key}×{gruppe.Count()}")));
         Assert.That(Pflichtstatus.Fehlende(gesehen), Is.Empty, "jeder Pflichtstatus kommt im Lauf vor");
     }
+
+    [Test]
+    public async Task Wenn_kestrel_vor_der_anwendung_abweist_dann_sind_status_und_koerper_festgehalten_und_die_anwendung_antwortet_danach_normal()
+    {
+        await using var lauf = await Fehlerform.GegebenDieEingerichteteInstanzAsync();
+
+        var antworten = await lauf.SendeDieKestrelProbenAsync();
+        var folgeanfrage = await lauf.RufeDieInstanzAuskunftAsync();
+        var protokoll = await lauf.ProtokollNachDemEndeAsync();
+
+        foreach (var antwort in antworten)
+        {
+            TestContext.Out.WriteLine($"Kestrel: {antwort.Probe} → Status {antwort.Status?.ToString() ?? "keine Antwort"}, Körper {antwort.Koerperlaenge} Byte, Antwort insgesamt {antwort.Antwortlaenge} Byte");
+        }
+
+        Assert.That(antworten, Has.Count.EqualTo(5));
+        Assert.That(antworten.Select(antwort => antwort.Status), Has.All.Not.Null, "jede Probe wird beantwortet");
+        Assert.That(antworten.Select(antwort => antwort.Status!.Value), Has.All.InRange(400, 505), "jede Probe wird mit einem Status ab 400 abgewiesen");
+        Assert.That(antworten.Select(antwort => antwort.Koerper), Has.None.Contain("Exception"), "kein Ausnahmetext");
+        foreach (var antwort in antworten)
+        {
+            Assert.That(antwort.Koerper, Does.Not.Contain(antwort.Marke), $"{antwort.Probe}: die Marke der Eingabe steht nicht in der Antwort");
+            Assert.That(protokoll.Where(zeile => zeile.Roh.Contains(antwort.Marke, StringComparison.Ordinal)), Is.Empty, $"{antwort.Probe}: die Anwendung protokolliert nichts davon");
+        }
+
+        Assert.That(protokoll.Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Zahl("status") is 414 or 431 or 505), Is.Empty);
+        Assert.That(folgeanfrage, Is.EqualTo(200), "eine folgende normale Anfrage wird beantwortet");
+    }
 }
