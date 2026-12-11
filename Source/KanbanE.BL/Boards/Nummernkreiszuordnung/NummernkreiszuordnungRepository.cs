@@ -29,13 +29,13 @@ internal sealed class NummernkreiszuordnungRepository
            AND k.Kennung = @Slug;
         """;
 
-    private const string LiesGlobaleKreiseMitBoardzahl = """
+    private static readonly string LiesGlobaleKreiseMitBoardzahl = $$"""
         SELECT k.Id, k.Kennung, k.Letzte,
                (
                    SELECT COUNT(*)
                      FROM dbo.Board b
                     WHERE b.StandardNummernkreisId = k.Id
-                      AND b.GeloeschtAm IS NULL
+                      AND {{Boardzustand.NichtGeloescht("b")}}
                ) AS BoardZahl
           FROM dbo.Nummernkreis k
          WHERE k.Art = 'global'
@@ -43,7 +43,7 @@ internal sealed class NummernkreiszuordnungRepository
         """;
 
     // Eine Abfrage für die Seite der Boards aller Kreise: die Arbeit hängt nicht von der Zahl der Kreise oder Boards ab.
-    private const string LiesBoardseiteJeKreis = """
+    private static readonly string LiesBoardseiteJeKreis = $$"""
         SELECT x.KreisId, x.Slug, x.Titel
           FROM
                (
@@ -52,7 +52,7 @@ internal sealed class NummernkreiszuordnungRepository
                      FROM dbo.Board b
                      JOIN dbo.Nummernkreis k ON k.Id = b.StandardNummernkreisId
                     WHERE k.Art = 'global'
-                      AND b.GeloeschtAm IS NULL
+                      AND {{Boardzustand.NichtGeloescht("b")}}
                ) x
          WHERE x.Rang > @Von
            AND x.Rang <= @Bis

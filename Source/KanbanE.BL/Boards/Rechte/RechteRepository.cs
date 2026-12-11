@@ -16,12 +16,14 @@ public sealed partial class RechteRepository(string verbindung)
              VALUES (@BoardId, @BenutzerId, @Stufe, @StufeSeit);
         """;
 
-    private const string LiesAusreichendeRechte = """
-        SELECT Stufe
-          FROM dbo.BoardRecht
-         WHERE BoardId = @BoardId
-           AND BenutzerId = @BenutzerId
-           AND Stufe >= @Stufe;
+    private static readonly string LiesAusreichendeRechte = $$"""
+        SELECT r.Stufe
+          FROM dbo.BoardRecht r
+          JOIN dbo.Board b ON b.Id = r.BoardId
+         WHERE r.BoardId = @BoardId
+           AND r.BenutzerId = @BenutzerId
+           AND r.Stufe >= @Stufe
+           AND {{Boardzustand.NichtGeloescht("b")}};
         """;
 
     private static readonly string LiesSichtbaresBoard = $$"""
@@ -76,16 +78,19 @@ public sealed partial class RechteRepository(string verbindung)
            AND BenutzerId = @BenutzerId;
         """;
 
-    private const string LiesRechtzeilenDesBoards = """
-        SELECT BenutzerId, Stufe, StufeSeit
-          FROM dbo.BoardRecht
-         WHERE BoardId = @BoardId;
+    private static readonly string LiesRechtzeilenDesBoards = $$"""
+        SELECT r.BenutzerId, r.Stufe, r.StufeSeit
+          FROM dbo.BoardRecht r
+          JOIN dbo.Board b ON b.Id = r.BoardId
+         WHERE r.BoardId = @BoardId
+           AND {{Boardzustand.NichtGeloescht("b")}};
         """;
 
-    private const string SperreBoardsMitRechtDesBenutzers = """
+    private static readonly string SperreBoardsMitRechtDesBenutzers = $$"""
         SELECT b.Id
           FROM dbo.Board b WITH (UPDLOCK, ROWLOCK)
-         WHERE b.Id IN (SELECT r.BoardId
+         WHERE {{Boardzustand.NichtGeloescht("b")}}
+           AND b.Id IN (SELECT r.BoardId
                           FROM dbo.BoardRecht r
                          WHERE r.BenutzerId = @BenutzerId)
          ORDER BY b.Id;
@@ -104,11 +109,11 @@ public sealed partial class RechteRepository(string verbindung)
          ORDER BY BoardId;
         """;
 
-    private const string LiesBoardsOhneAdministrator = """
+    private static readonly string LiesBoardsOhneAdministrator = $$"""
         SELECT b.Id, b.Slug, b.Titel
           FROM OPENJSON(@BoardIds) WITH (Id INT '$') ids
           JOIN dbo.Board b ON b.Id = ids.Id
-         WHERE b.GeloeschtAm IS NULL
+         WHERE {{Boardzustand.NichtGeloescht("b")}}
            AND NOT EXISTS (SELECT 1
                              FROM dbo.BoardRecht r
                             WHERE r.BoardId = b.Id

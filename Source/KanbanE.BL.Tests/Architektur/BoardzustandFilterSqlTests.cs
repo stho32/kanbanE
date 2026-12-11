@@ -1,27 +1,22 @@
 using System.Text.RegularExpressions;
-using KanbanE.BL.Boards;
+using KanbanE.BL.Datenzugriff;
 
 namespace KanbanE.BL.Tests.Architektur;
 
 [TestFixture]
-public sealed class BoardzustandFilterSqlTests
+public sealed partial class BoardzustandFilterSqlTests
 {
     private static readonly Dictionary<string, string> Ausnahmen = new()
     {
         ["BoardRepository.cs/SperreArchivzustand"] = "Die Zustandsänderung braucht die Boardzeile auch im archivierten Zustand; Zugriffsprüfung unter der Sperre.",
-        ["BoardRepository.cs/sql/Slugaufloesung"] = "Die innere Abfrage liefert nur den Schlüssel für die gefilterte und gesperrte äußere Lesung.",
-        ["VerwaisteBoardsRepository.cs/LiesNochVerwaiste"] = "Der Superadmin muss auch verwaiste archivierte Boards wieder einem Administrator zuordnen können.",
-        ["RechteRepository.cs/LiesBoardsOhneAdministrator"] = "Beim Löschen eines Benutzers dürfen auch archivierte Boards nicht unbemerkt verwaisen.",
-        ["RechteRepository.cs/SperreBoardsMitRechtDesBenutzers"] = "Der Rechteentzug beim Löschen eines Benutzers erfasst auch archivierte Boards.",
-        ["NummernkreiszuordnungRepository.cs/LiesBoardseiteJeKreis"] = "Instanzverwaltung: Alle Zuordnungen eines Nummernkreises bleiben sichtbar.",
-        ["NummernkreiszuordnungRepository.cs/LiesGlobaleKreiseMitBoardzahl"] = "Instanzverwaltung: Ein verwendeter Nummernkreis darf nicht leer erscheinen."
+        ["BoardRepository.cs/sql/Slugaufloesung"] = "Die innere Abfrage liefert nur den Schlüssel für die gefilterte und gesperrte äußere Lesung."
     };
 
     private static readonly Regex SqlLiteral = new("(?:(?<name>\\w+)\\s*=\\s*)?\\$*\"\"\"(?<sql>.*?)\"\"\"|(?<sql>\"(?:[^\"\\\\\\r\\n]|\\\\.)*\")", RegexOptions.Singleline);
     private static readonly Regex Boardlesung = new(
         @"\b(?:FROM|JOIN)\s+(?:\[dbo\]|dbo)\s*\.\s*(?:\[Board\]|Board\b)(?:\s+(?:AS\s+)?\[?(?<alias>\w+)\]?)?",
         RegexOptions.IgnoreCase);
-    private static readonly Regex Filter = new("\\b(?:WHERE|AND)\\s+\\{\\{Boardzustand\\.(?:Aktiv|Archiviert)\\(\"(?<alias>[A-Za-z][A-Za-z0-9]*)\"\\)\\}\\}");
+    private static readonly Regex Filter = new("\\b(?<operator>WHERE|AND)\\s+\\{\\{Boardzustand\\.(?:Aktiv|Archiviert|NichtGeloescht)\\(\"(?<alias>[A-Za-z][A-Za-z0-9]*)\"\\)\\}\\}");
     private static readonly HashSet<string> SqlWoerter = new(StringComparer.OrdinalIgnoreCase)
     {
         "AS", "WITH", "WHERE", "INNER", "LEFT", "RIGHT", "FULL", "CROSS", "JOIN", "ON", "GROUP", "ORDER", "UNION", "OFFSET", "EXCEPT", "INTERSECT"
@@ -31,7 +26,8 @@ public sealed class BoardzustandFilterSqlTests
     public void Wenn_Produktionscode_Boards_liest_dann_sind_alle_Lesungen_gefiltert_oder_begruendet()
     {
         var quelltext = Quelltext.Finde();
-        var lesungen = new[] { "KanbanE.BL", "KanbanE.Web" }.SelectMany(projekt => LiesProjekt(quelltext, projekt)).ToArray();
+        var lesungen = new[] { "KanbanE.BL", "KanbanE.Web" }.SelectMany(projekt => LiesProjekt(quelltext, projekt))
+            .Where(lesung => lesung.Kindtabelle is null).ToArray();
         var ausgenommeneSchluessel = lesungen.Where(lesung => !lesung.IstGefiltert).Select(lesung => lesung.Schluessel).ToArray();
         var befunde = lesungen.Where(lesung => !lesung.IstGefiltert && !HatAusnahme(lesung.Schluessel));
 
@@ -53,6 +49,7 @@ public sealed class BoardzustandFilterSqlTests
     [TestCase("WHERE {{Boardzustand.Aktiv(\"b\")}} OR b.Id = @Id", false)]
     [TestCase("WHERE {{Boardzustand.Aktiv(\"b\")}} AND (b.Id = @Id OR b.Id = @AndereId)", true)]
     [TestCase("WHERE {{Boardzustand.Archiviert(\"b\")}}", true)]
+    [TestCase("WHERE {{Boardzustand.NichtGeloescht(\"b\")}}", true)]
     public void Wenn_ein_Boardfilter_nicht_die_Boardlesung_einschraenkt_dann_gilt_er_nicht(string bedingung, bool erwartet)
     {
         var lesung = LiesSql("Probe.cs", "Probe", $"SELECT b.Id FROM dbo.Board b {bedingung};").Single();
@@ -67,6 +64,7 @@ public sealed class BoardzustandFilterSqlTests
     {
         Assert.That(Boardzustand.Aktiv(alias), Is.EqualTo($"{alias}.GeloeschtAm IS NULL AND {alias}.ArchiviertAm IS NULL"));
         Assert.That(Boardzustand.Archiviert(alias), Is.EqualTo($"{alias}.GeloeschtAm IS NULL AND {alias}.ArchiviertAm IS NOT NULL"));
+        Assert.That(Boardzustand.NichtGeloescht(alias), Is.EqualTo($"{alias}.GeloeschtAm IS NULL"));
     }
 
     [TestCase("")]
@@ -77,11 +75,12 @@ public sealed class BoardzustandFilterSqlTests
     {
         Assert.Throws<ArgumentException>(() => Boardzustand.Aktiv(alias));
         Assert.Throws<ArgumentException>(() => Boardzustand.Archiviert(alias));
+        Assert.Throws<ArgumentException>(() => Boardzustand.NichtGeloescht(alias));
     }
 
     private static IEnumerable<Lesung> LiesProjekt(Quelltext quelltext, string projekt)
     {
-        foreach (var pfad in quelltext.QuelldateienMit(projekt, Boardlesung.IsMatch))
+        foreach (var pfad in quelltext.QuelldateienMit(projekt, text => Boardlesung.IsMatch(text) || Kindlesung.IsMatch(text)))
         {
             var datei = Path.Combine(quelltext.Wurzel.FullName, projekt, pfad);
             foreach (Match literal in SqlLiteral.Matches(File.ReadAllText(datei)))
@@ -117,6 +116,11 @@ public sealed class BoardzustandFilterSqlTests
                 }
 
                 yield return new Lesung(datei, schluessel, sql, HatFilter(anweisung, board.Index, alias));
+            }
+
+            foreach (var kind in LiesKindtabellen(datei, name, sql, anweisung))
+            {
+                yield return kind;
             }
         }
     }
@@ -162,5 +166,5 @@ public sealed class BoardzustandFilterSqlTests
     private static bool HatAusnahme(string schluessel) =>
         Ausnahmen.TryGetValue(schluessel, out var grund) && !string.IsNullOrWhiteSpace(grund);
 
-    private sealed record Lesung(string Datei, string Schluessel, string Sql, bool IstGefiltert);
+    private sealed record Lesung(string Datei, string Schluessel, string Sql, bool IstGefiltert, string? Kindtabelle = null);
 }

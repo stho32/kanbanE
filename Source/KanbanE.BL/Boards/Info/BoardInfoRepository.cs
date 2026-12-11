@@ -7,7 +7,7 @@ namespace KanbanE.BL.Boards.Info;
 
 internal sealed class BoardInfoRepository(string verbindung)
 {
-    private const string LiesStand = """
+    private static readonly string LiesStand = $$"""
         SELECT i.Text, i.Version, i.GeaendertAm, p.Kuerzel, p.Name,
                CASE
                    WHEN eigentuemer.Id = p.Id
@@ -20,10 +20,12 @@ internal sealed class BoardInfoRepository(string verbindung)
                    ELSE eigentuemer.Name
                END
           FROM dbo.BoardInfo i
+          JOIN dbo.Board board ON board.Id = i.BoardId
           JOIN dbo.Benutzer b ON b.Id = i.GeaendertVonBenutzerId
           JOIN dbo.Person p ON p.Id = COALESCE(i.GeaendertVonPersonId, b.PersonId)
           JOIN dbo.Person eigentuemer ON eigentuemer.Id = b.PersonId
-         WHERE i.BoardId = @BoardId;
+         WHERE i.BoardId = @BoardId
+           AND {{Boardzustand.NichtGeloescht("board")}};
         """;
 
     private const string SperreStand = """
@@ -53,7 +55,7 @@ internal sealed class BoardInfoRepository(string verbindung)
     internal Task<int> KopierenAsync(SqlTransaktion tx, int vorlageId, int boardId, AngemeldeterBenutzer benutzer,
         DateTimeOffset jetzt, CancellationToken ct)
     {
-        const string sql = """
+        const string KopiereVorlageninfo = """
             INSERT INTO dbo.BoardInfo (BoardId, Text, Version, GeaendertAm, GeaendertVonBenutzerId, GeaendertVonPersonId)
                  SELECT @BoardId, Text, 1, @Jetzt, @BenutzerId, @PersonId
                    FROM dbo.BoardInfo
@@ -70,7 +72,7 @@ internal sealed class BoardInfoRepository(string verbindung)
             new("@VorlageId", vorlageId), new("@BoardId", boardId), new("@Jetzt", jetzt),
             new("@BenutzerId", benutzer.Id), new("@PersonId", personId)
         ];
-        return tx.FuehreAusAsync(sql, parameter, ct);
+        return tx.FuehreAusAsync(KopiereVorlageninfo, parameter, ct);
     }
 
     public async Task<Infostand> LiesAsync(int boardId, CancellationToken ct)

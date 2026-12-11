@@ -10,7 +10,7 @@ internal sealed class TranskripterfassungRepository(string verbindungszeichenfol
     internal Task<int> WertKopierenAsync(SqlTransaktion tx, int vorlageId, int boardId, int benutzerId,
         DateTimeOffset jetzt, CancellationToken ct)
     {
-        const string sql = """
+        const string KopiereVorlagenwert = """
             INSERT INTO dbo.BoardTranskriptwert (BoardId, Erfassen, GesetztAm, GesetztVonBenutzerId)
                  SELECT @BoardId, Erfassen, @Jetzt, @BenutzerId
                    FROM dbo.BoardTranskriptwert
@@ -20,7 +20,7 @@ internal sealed class TranskripterfassungRepository(string verbindungszeichenfol
         [
             new("@VorlageId", vorlageId), new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId)
         ];
-        return tx.FuehreAusAsync(sql, parameter, ct);
+        return tx.FuehreAusAsync(KopiereVorlagenwert, parameter, ct);
     }
 
     internal async Task<Transkriptvorgabestand> LiesVorgabeAsync(CancellationToken ct)
@@ -64,14 +64,16 @@ internal sealed class TranskripterfassungRepository(string verbindungszeichenfol
     // Nur Boards mit eigenem Wert stehen im Ergebnis; ein fehlendes Board ist ungesetzt.
     internal async Task<IReadOnlyDictionary<int, bool>> LiesBoardwerteAsync(IReadOnlyCollection<int> boardIds, CancellationToken ct)
     {
-        const string sql = """
+        var boardwerte = $$"""
             SELECT w.BoardId, w.Erfassen
               FROM dbo.BoardTranskriptwert w
-              JOIN OPENJSON(@BoardIds) WITH (BoardId INT '$') ids ON ids.BoardId = w.BoardId;
+              JOIN dbo.Board b ON b.Id = w.BoardId
+              JOIN OPENJSON(@BoardIds) WITH (BoardId INT '$') ids ON ids.BoardId = w.BoardId
+             WHERE {{Boardzustand.NichtGeloescht("b")}};
             """;
         Abfrageparameter[] parameter = [new("@BoardIds", System.Text.Json.JsonSerializer.Serialize(boardIds))];
         var zeilen = await _zugriff.MitVerbindungAsync(verbindungszeichenfolge, verbindung =>
-            verbindung.LiesAsync(sql, parameter, leser => (BoardId: leser.GetInt32(0), Erfassen: leser.GetBoolean(1)), ct), ct);
+            verbindung.LiesAsync(boardwerte, parameter, leser => (BoardId: leser.GetInt32(0), Erfassen: leser.GetBoolean(1)), ct), ct);
         return zeilen.ToDictionary(zeile => zeile.BoardId, zeile => zeile.Erfassen);
     }
 

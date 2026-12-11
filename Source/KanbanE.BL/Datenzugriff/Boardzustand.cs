@@ -1,18 +1,20 @@
-namespace KanbanE.BL.Boards;
+namespace KanbanE.BL.Datenzugriff;
 
 internal static class Boardzustand
 {
     public static string Aktiv(string alias)
     {
-        var board = PruefeAlias(alias);
-        return $"{board}.GeloeschtAm IS NULL AND {board}.ArchiviertAm IS NULL";
+        var nichtGeloescht = NichtGeloescht(alias);
+        return $"{nichtGeloescht} AND {alias}.ArchiviertAm IS NULL";
     }
 
     public static string Archiviert(string alias)
     {
-        var board = PruefeAlias(alias);
-        return $"{board}.GeloeschtAm IS NULL AND {board}.ArchiviertAm IS NOT NULL";
+        var nichtGeloescht = NichtGeloescht(alias);
+        return $"{nichtGeloescht} AND {alias}.ArchiviertAm IS NOT NULL";
     }
+
+    public static string NichtGeloescht(string alias) => $"{PruefeAlias(alias)}.GeloeschtAm IS NULL";
 
     private static string PruefeAlias(string alias)
     {

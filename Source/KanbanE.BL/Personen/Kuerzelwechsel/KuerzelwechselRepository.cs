@@ -30,7 +30,7 @@ internal sealed class KuerzelwechselRepository
     // Eine Erwähnung ist @ und das Kürzel ohne Unterschied der Groß- und Kleinschreibung, danach Textende oder ein Zeichen
     // außer a–z und 0–9 (R00052, Angriffsmatrix E5). Das Muster entsteht aus dem gespeicherten
     // Kürzel der Person, nie aus der Eingabe (Z4), und enthält damit keine Platzhalter.
-    private const string ZaehleFolgen = """
+    private static readonly string ZaehleFolgen = $$"""
         SELECT (
                    SELECT COUNT(*)
                      FROM dbo.AufgabeZustaendige
@@ -47,9 +47,11 @@ internal sealed class KuerzelwechselRepository
                ),
                (
                    SELECT COUNT(*)
-                     FROM dbo.BoardInfo
-                    WHERE LOWER(Text) COLLATE Latin1_General_100_BIN2 LIKE @AmEnde
-                       OR LOWER(Text) COLLATE Latin1_General_100_BIN2 LIKE @MitFolge
+                     FROM dbo.BoardInfo i
+                     JOIN dbo.Board b ON b.Id = i.BoardId
+                    WHERE {{Boardzustand.NichtGeloescht("b")}}
+                      AND (LOWER(i.Text) COLLATE Latin1_General_100_BIN2 LIKE @AmEnde
+                       OR LOWER(i.Text) COLLATE Latin1_General_100_BIN2 LIKE @MitFolge)
                );
         """;
 

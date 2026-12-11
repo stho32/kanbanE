@@ -58,15 +58,16 @@ internal sealed class BoardleseRepository(string verbindung)
                      LEFT JOIN dbo.Klasse      kl ON kl.Id = a.KlasseId
         """;
 
-    private const string LiesSpaltenMitErsterSeite = $"""
+    private static readonly string LiesSpaltenMitErsterSeite = $$"""
         SELECT s.Id, s.Name,
                CASE
                    WHEN s.Position = MAX(s.Position) OVER ()
                    THEN CAST(1 AS BIT)
                    ELSE CAST(0 AS BIT)
                END AS IstAbschluss,
-               z.Anzahl, {Kartenspalten}
+               z.Anzahl, {{Kartenspalten}}
           FROM dbo.Spalte s
+          JOIN dbo.Board b ON b.Id = s.BoardId
          CROSS APPLY
                (
                    SELECT COUNT(*) AS Anzahl
@@ -76,20 +77,22 @@ internal sealed class BoardleseRepository(string verbindung)
                ) z
          OUTER APPLY
                (
-        {Kartenprojektion}
+        {{Kartenprojektion}}
                     WHERE p.BoardId = s.BoardId
                       AND p.SpalteId = s.Id
                     ORDER BY p.Position
                ) k
-          {Fortschrittszuordnung}
+          {{Fortschrittszuordnung}}
          WHERE s.BoardId = @BoardId
+           AND {{Boardzustand.Aktiv("b")}}
            AND s.EntferntAm IS NULL
          ORDER BY s.Position, k.Position;
         """;
 
-    private const string LiesErsteSeite = $"""
-        SELECT z.Anzahl, {Kartenspalten}
+    private static readonly string LiesErsteSeite = $$"""
+        SELECT z.Anzahl, {{Kartenspalten}}
           FROM dbo.Spalte s
+          JOIN dbo.Board b ON b.Id = s.BoardId
          CROSS APPLY
                (
                    SELECT COUNT(*) AS Anzahl
@@ -99,21 +102,23 @@ internal sealed class BoardleseRepository(string verbindung)
                ) z
          OUTER APPLY
                (
-        {Kartenprojektion}
+        {{Kartenprojektion}}
                     WHERE p.BoardId = s.BoardId
                       AND p.SpalteId = s.Id
                     ORDER BY p.Position
                ) k
-          {Fortschrittszuordnung}
+          {{Fortschrittszuordnung}}
          WHERE s.Id = @SpalteId
            AND s.BoardId = @BoardId
+           AND {{Boardzustand.Aktiv("b")}}
            AND s.EntferntAm IS NULL
          ORDER BY k.Position;
         """;
 
-    private const string LiesSeiteNachCursor = $"""
-        SELECT z.Anzahl, {Kartenspalten}
+    private static readonly string LiesSeiteNachCursor = $$"""
+        SELECT z.Anzahl, {{Kartenspalten}}
           FROM dbo.Spalte s
+          JOIN dbo.Board b ON b.Id = s.BoardId
          CROSS APPLY
                (
                    SELECT COUNT(*) AS Anzahl
@@ -123,15 +128,16 @@ internal sealed class BoardleseRepository(string verbindung)
                ) z
          OUTER APPLY
                (
-        {Kartenprojektion}
+        {{Kartenprojektion}}
                     WHERE p.BoardId = s.BoardId
                       AND p.SpalteId = s.Id
                       AND p.Position > @Nach
                     ORDER BY p.Position
                ) k
-          {Fortschrittszuordnung}
+          {{Fortschrittszuordnung}}
          WHERE s.Id = @SpalteId
            AND s.BoardId = @BoardId
+           AND {{Boardzustand.Aktiv("b")}}
            AND s.EntferntAm IS NULL
          ORDER BY k.Position;
         """;

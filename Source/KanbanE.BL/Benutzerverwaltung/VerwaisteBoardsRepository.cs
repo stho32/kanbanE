@@ -10,7 +10,7 @@ namespace KanbanE.BL.Benutzerverwaltung;
 // Administrator hat (ADR-0043); eine Abfrage je Seite, gleich wie viele Gelöschte darauf stehen.
 public sealed class VerwaisteBoardsRepository(string verbindungszeichenfolge) : IVerwaisteBoardsLeser
 {
-    private const string LiesNochVerwaiste = """
+    private static readonly string LiesNochVerwaiste = $$"""
         SELECT g.Id, b.Id, b.Slug, b.Titel
           FROM OPENJSON(@BenutzerIds) WITH (Id INT '$') g
          CROSS APPLY (SELECT TOP (1) e.NeuerWert
@@ -20,7 +20,7 @@ public sealed class VerwaisteBoardsRepository(string verbindungszeichenfolge) : 
                        ORDER BY e.Nr DESC) letztes
          CROSS APPLY OPENJSON(letztes.NeuerWert, '$.verwaisteBoardIds') WITH (BoardId INT '$') v
           JOIN dbo.Board b ON b.Id = v.BoardId
-         WHERE b.GeloeschtAm IS NULL
+         WHERE {{Boardzustand.NichtGeloescht("b")}}
            AND NOT EXISTS (SELECT 1
                              FROM dbo.BoardRecht r
                             WHERE r.BoardId = b.Id

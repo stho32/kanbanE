@@ -135,7 +135,8 @@ internal sealed class PlatzRepository
                    END AS BIT)
           FROM dbo.Platz  p
           JOIN dbo.Board  b ON b.Id = p.BoardId
-          JOIN dbo.Spalte s ON s.Id = p.SpalteId
+          JOIN dbo.Spalte s ON s.BoardId = b.Id
+                           AND s.Id = p.SpalteId
          WHERE p.AufgabeId = @AufgabeId
            AND {{Boardzustand.Aktiv("b")}}
            AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}

@@ -44,6 +44,14 @@ BoardteileTests = [
     "Source/KanbanE.BL/Migrationen/**",
     "Source/KanbanE.BL/Boardkopie/Boardteile.cs",
 ]
+GeloeschteBoardteileTests = [
+    "Source/KanbanE.BL/Datenzugriff/Boardzustand.cs",
+    "Source/KanbanE.BL/**/BoardleseRepository.cs",
+    "Source/KanbanE.BL/**/BoardInfoRepository.cs",
+    "Source/KanbanE.BL/**/RechteRepository.cs",
+    "Source/KanbanE.BL/**/TranskripterfassungRepository.cs",
+    "Source/KanbanE.BL/**/BoardnutzungRepository.cs",
+]
 FeldansichtenInventarTests = [
     "Source/KanbanE.Web/wwwroot/**/*.js",
     "Source/KanbanE.Web/wwwroot/**/*.html",

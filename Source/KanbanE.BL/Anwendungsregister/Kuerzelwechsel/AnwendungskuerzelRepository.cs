@@ -14,7 +14,7 @@ internal sealed class AnwendungskuerzelRepository(string verbindungszeichenfolge
          WHERE CONVERT(NVARCHAR(8), Kuerzel) COLLATE Latin1_General_100_BIN2 = @Kuerzel
            AND DATALENGTH(CONVERT(NVARCHAR(8), Kuerzel)) = DATALENGTH(@Kuerzel);
         """;
-    private const string ZaehleFolgen = """
+    private static readonly string ZaehleFolgen = $$"""
         SELECT (
                    SELECT COUNT(DISTINCT AufgabeId)
                      FROM dbo.AufgabeHerkunft
@@ -31,9 +31,11 @@ internal sealed class AnwendungskuerzelRepository(string verbindungszeichenfolge
                ),
                (
                    SELECT COUNT(*)
-                     FROM dbo.BoardInfo
-                    WHERE LOWER(Text) COLLATE Latin1_General_100_BIN2 LIKE @AmAnfang
-                       OR LOWER(Text) COLLATE Latin1_General_100_BIN2 LIKE @NachGrenze
+                     FROM dbo.BoardInfo i
+                     JOIN dbo.Board b ON b.Id = i.BoardId
+                    WHERE {{Boardzustand.NichtGeloescht("b")}}
+                      AND (LOWER(i.Text) COLLATE Latin1_General_100_BIN2 LIKE @AmAnfang
+                       OR LOWER(i.Text) COLLATE Latin1_General_100_BIN2 LIKE @NachGrenze)
                );
         """;
     private const string Wechsle = """
