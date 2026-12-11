@@ -255,7 +255,7 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         var wurzel = await _api.WeglisteWurzelAsync();
         Assert.That(wurzel.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "ausweis", "endpunkte" }));
         var ausweis = wurzel.GetProperty("ausweis");
-        Assert.That(ausweis.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "kopf", "form", "beispiel", "woher", "ohne", "nurSitzung" }));
+        Assert.That(ausweis.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "kopf", "form", "beispiel", "woher", "ohne", "nurSitzung", "wer" }));
         Assert.That(Text(ausweis, "kopf"), Is.EqualTo("Authorization"));
         Assert.That(Text(ausweis, "form"), Is.EqualTo("Bearer kbe_<43 Zeichen>"));
         Assert.That(Text(ausweis, "beispiel"), Is.EqualTo("GET /api/wer"));
@@ -335,7 +335,7 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         var parameter = OperationenAus(dokument)[("GET", BeschreibungApi.Seitenweg)].GetProperty("parameters");
         var limit = parameter.EnumerateArray().Single(eintrag => Text(eintrag, "name") == "limit");
         Assert.That(parameter.EnumerateArray().Select(eintrag => Text(eintrag, "name")),
-            Is.EquivalentTo(new[] { "slug", "id", "nach", "limit" }));
+            Is.EquivalentTo(new[] { "slug", "id", "nach", "limit", "X-KanbanE-Wer" }));
         var spaltenId = parameter.EnumerateArray().Single(eintrag => Text(eintrag, "name") == "id");
         Assert.That(Text(spaltenId, "in"), Is.EqualTo("path"));
         Assert.That(spaltenId.GetProperty("required").GetBoolean(), Is.True);

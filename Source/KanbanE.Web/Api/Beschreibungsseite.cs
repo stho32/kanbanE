@@ -20,6 +20,8 @@ internal static class Beschreibungsseite
             <p><a href="{ApiBeschreibung.Dokument}">OpenAPI-Dokument (JSON)</a> · <a href="{ApiBeschreibung.Liste}">Wegliste (JSON)</a></p>
             <h2 id="anmelden">Anmelden</h2>
             <p>{Kodiere(Ausweisangabe.Standard.Satz())}</p>
+            <h3 id="wer">Als Rolle auftreten</h3>
+            <p>{Kodiere(Ausweisangabe.Standard.Wer.Satz())}</p>
             <p>Ohne Key oder mit ungültigem Key: {Kodiere(Ausweisangabe.Standard.Ohne)}. Nur Sitzung: {Kodiere(Ausweisangabe.Standard.NurSitzung)}.</p>
             """);
 

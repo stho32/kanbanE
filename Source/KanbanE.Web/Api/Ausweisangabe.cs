@@ -12,5 +12,7 @@ internal sealed record Ausweisangabe(string Kopf, string Form, string Beispiel, 
         Ohne: "401 anmeldung.erforderlich mit WWW-Authenticate: Bearer realm=\"kanbanE\"; ohne Key oder mit ungültigem Key antworten nur die Wege mit Zugang „anonym“",
         NurSitzung: "403 anmeldung.sitzung-erforderlich an Wegen mit Zugang „sitzung“");
 
+    public Werangabe Wer { get; } = Werangabe.Standard;
+
     public string Satz() => $"Kopfzeile {Kopf}: {Form}; erster Aufruf {Beispiel}. Den Key legt der Benutzer an unter: {Woher}.";
 }

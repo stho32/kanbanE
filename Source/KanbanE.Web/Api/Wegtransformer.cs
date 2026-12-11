@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using KanbanE.BL.Benutzer.Handelnde;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Einrichtung;
 using Microsoft.AspNetCore.OpenApi;
@@ -22,6 +23,7 @@ internal static class Wegtransformer
         var zugangsgrenze = Zugangsgrenze.Von(metadaten);
         ErgaenzeZugang(operation, dokument, anonymitaet, zugangsgrenze);
         ErgaenzeAbfragen(operation, metadaten.OfType<Abfrageangabe>());
+        ErgaenzeWerkopf(operation, zugangsgrenze);
         var koerper = metadaten.OfType<Koerperangabe>().LastOrDefault();
         if (koerper is not null)
         {
@@ -66,6 +68,25 @@ internal static class Wegtransformer
         operation.Security.Add(new OpenApiSecurityRequirement
         {
             [new OpenApiSecuritySchemeReference(Dokumenttransformer.Sitzung, dokument)] = []
+        });
+    }
+
+    private static void ErgaenzeWerkopf(OpenApiOperation operation, string zugangsgrenze)
+    {
+        var nimmtKeyAn = zugangsgrenze == Zugangsgrenze.AuchKey;
+        if (!nimmtKeyAn)
+        {
+            return;
+        }
+
+        operation.Parameters ??= [];
+        operation.Parameters.Add(new OpenApiParameter
+        {
+            Name = Werangabe.Standard.Kopf,
+            In = ParameterLocation.Header,
+            Required = false,
+            Description = Werangabe.Standard.ParameterText(),
+            Schema = new OpenApiSchema { Type = JsonSchemaType.String, Pattern = "^[a-z0-9]{1,8}$" }
         });
     }
 
@@ -115,6 +136,13 @@ internal static class Wegtransformer
             var gruende = Einrichtungssperre.InAblageschrittFreigegeben(methode, pfad)
                 ? "einrichtung.offen" : "einrichtung.offen | einrichtung.ablage-fehlt";
             SetzeFehler(antworten, dokument, new(409, gruende), mitAllgemeinerFehlerform: true);
+        }
+
+        var nimmtKeyAn = zugangsgrenze == Zugangsgrenze.AuchKey;
+        if (nimmtKeyAn)
+        {
+            SetzeFehler(antworten, dokument, new(400, Wercodes.Ungueltig));
+            SetzeFehler(antworten, dokument, new(403, string.Join(" | ", Wercodes.Alle.Skip(1))));
         }
 
         var istUnterPasswortpflichtGesperrt = anonymitaet != Anonymitaet.Immer && !istFreiUnterPasswortpflicht;
