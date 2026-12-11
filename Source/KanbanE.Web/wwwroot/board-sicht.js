@@ -99,6 +99,7 @@
       return;
     }
 
+    kanbanE.menue.schliesse(true, bahnenDomElement);
     const aktivesDomElement = document.activeElement;
     const infoKnopfDomElement = document.getElementById("info-knopf");
     const fokusLiegtAufVerschwindendemKopfelement = aktivesDomElement === rechteLinkDomElement
@@ -364,7 +365,7 @@
     const liesTitelNach = kanbanE.boardTitel.nachlesen(board.slug, () => sichtGilt(sicht), antwort => uebernimmNeuenTitel(sicht, antwort));
     slugDesGezeigtenBoards = board.slug;
     bahnenDomElement.replaceChildren(...board.spalten.map(function (spalte) {
-      return baueBahn(spalte, board.slug, darfAnlegen);
+      return baueBahn(spalte, sicht);
     }));
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
     kanbanE.tasten.setzeOrt("board");
@@ -390,8 +391,7 @@
     const { titel, recht } = antwort.inhalt;
     if (sicht.recht !== recht) {
       sicht.recht = recht;
-      zeigeRechteeintrag(sicht);
-      kanbanE.boardAnlegen.nenneBoard(sicht.slug, titel, recht);
+      zeichneNachRechtewechsel(sicht, titel);
     }
     if (sicht.titel === titel) return;
 
@@ -402,7 +402,14 @@
     ansageDomElement.textContent = "Das Board heißt jetzt „" + titel + "“.";
   }
 
-  function baueBahn(spalte, slug, darfAnlegen) {
+  function zeichneNachRechtewechsel(sicht, titel) {
+    neueAufgabeDomElement.hidden = sicht.recht === "eingeladen";
+    zeigeRechteeintrag(sicht);
+    kanbanE.boardAnlegen.nenneBoard(sicht.slug, titel, sicht.recht);
+    zeichneProjektion(sicht, sicht.spalten.map(spalte => spalte.id));
+  }
+
+  function baueBahn(spalte, board) {
     const kopfId = "bahn-" + spalte.id + "-kopf";
     const bahnDomElement = document.createElement("section");
     bahnDomElement.className = "bahn";
@@ -411,11 +418,12 @@
     const kopfzeileDomElement = document.createElement("div");
     kopfzeileDomElement.className = "bahn-kopf";
     kopfzeileDomElement.append(baueKopf(spalte, kopfId));
-    if (darfAnlegen) {
+    if (board.recht !== "eingeladen") {
       kopfzeileDomElement.append(bauePlus(spalte));
     }
+    kanbanE.fuegeSpaltenmenueAn(kopfzeileDomElement, board, spalte);
 
-    bahnDomElement.append(kopfzeileDomElement, baueKartenliste(spalte.karten, kopfId, slug));
+    bahnDomElement.append(kopfzeileDomElement, baueKartenliste(spalte.karten, kopfId, board.slug));
     const fussDomElement = baueFuss(spalte);
     if (fussDomElement !== null) {
       bahnDomElement.append(fussDomElement);
@@ -450,6 +458,7 @@
   function baueKopf(spalte, kopfId) {
     const kopfDomElement = document.createElement("h2");
     kopfDomElement.className = "bahn-kopf-titel";
+    kopfDomElement.tabIndex = -1;
     kopfDomElement.id = kopfId;
     const nameDomElement = document.createElement("span");
     nameDomElement.className = "name";
@@ -1135,6 +1144,10 @@
       return { aufgabe: aktiv.dataset.aufgabeLink };
     }
 
+    if (aktiv.matches(".spaltenmenue-knopf, .bahn-kopf-titel")) {
+      return { selektor: ".spaltenmenue-knopf", ersatz: ".bahn-kopf-titel" };
+    }
+
     return { selektor: aktiv.classList.contains("plus") ? ".plus" : ".karten" };
   }
 
@@ -1158,7 +1171,7 @@
       return;
     }
 
-    const ziel = bahnDomElement.querySelector(stelle.selektor);
+    const ziel = bahnDomElement.querySelector(stelle.selektor) || bahnDomElement.querySelector(stelle.ersatz || ".bahn-kopf-titel");
     if (ziel !== null) {
       ziel.focus({ preventScroll: true });
     }
@@ -1323,6 +1336,7 @@
         ziehen.brichAb();
         setzeBewegungsfehler(null);
         laufendeKennung += 1;
+        kanbanE.menue.schliesse(false, bahnenDomElement);
         bahnenDomElement.replaceChildren();
         kanbanE.boardAnlegen.nenneKeinBoard();
         zeigeBoardNichtGefunden(true);
@@ -1343,6 +1357,7 @@
     ziehen.brichAb();
     setzeBewegungsfehler(null);
     laufendeKennung += 1;
+    kanbanE.menue.schliesse(false, bahnenDomElement);
     bahnenDomElement.replaceChildren();
     titelDomElement.textContent = "";
     kanbanE.boardAnlegen.nenneKeinBoard();
@@ -1371,6 +1386,7 @@
     juengsteSpaltenlesung.clear();
     verbergeSpaltenfehler();
     if (zustand !== "board") {
+      kanbanE.menue.schliesse(false, bahnenDomElement);
       vergissDasFenster();
       slugDesGezeigtenBoards = "";
       gezeigtesBoard = null;
@@ -1540,11 +1556,12 @@
   }
 
   function ersetzeBahn(board, spalte, alteBahnDomElement) {
+    kanbanE.menue.schliesse(true, alteBahnDomElement);
     const fokusUndStelle = merkeFokusInDerBahn(alteBahnDomElement);
     const alteListeDomElement = alteBahnDomElement.querySelector(".karten");
     const zuletztOben = alteListeDomElement.scrollTop;
     const anker = merkeAnkerkarte(alteListeDomElement, fokusUndStelle);
-    const neueBahnDomElement = baueBahn(spalte, board.slug, board.recht !== "eingeladen");
+    const neueBahnDomElement = baueBahn(spalte, board);
     alteBahnDomElement.replaceWith(neueBahnDomElement);
     const neueListeDomElement = neueBahnDomElement.querySelector(".karten");
     neueListeDomElement.scrollTop = zuletztOben;

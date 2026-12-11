@@ -13,7 +13,9 @@
 .bahn-kopf-titel{flex:1;display:flex;align-items:center;gap:var(--kd-s3);min-width:0;margin:0;font-size:12px;font-weight:600}
 .bahn-kopf-titel .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .bahn-kopf-titel .n{margin-left:auto;font-family:var(--kd-mono);font-weight:400;color:var(--kd-muted)}
+.bahn-kopf-titel:focus-visible{outline-offset:-2px}
 .plus{flex:none;display:inline-flex;align-items:center;justify-content:center;width:max(24px,var(--kd-ziel));height:max(24px,var(--kd-ziel));margin:0 -8px 0 0;padding:0;border:1px solid transparent;background:none;color:var(--kd-accent-ink);cursor:pointer}
+.plus:has(+.spaltenmenue-knopf){margin-inline-end:0}
 .plus:hover{background:var(--kd-accent-weak)}
 .plus:focus-visible{outline:2px solid var(--kd-accent);outline-offset:-2px}
 .plus svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square}
