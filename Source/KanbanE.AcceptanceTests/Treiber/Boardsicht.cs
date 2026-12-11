@@ -179,7 +179,9 @@ internal sealed partial class Boardsicht(IPage seite)
         await seite.GetByRole(AriaRole.Link, new() { Name = "Zur Startseite", Exact = true }).ClickAsync();
     }
 
-    public Task KeineSichtbareMeldungAsync() => Assertions.Expect(seite.Locator("[role=alert]:visible")).ToHaveCountAsync(0);
+    // Eine leere Ansagefläche (role=alert ohne Text, optisch auf 1 px beschnitten) ist keine Meldung: gezählt wird, was ein Mensch lesen könnte.
+    public Task KeineSichtbareMeldungAsync() =>
+        Assertions.Expect(seite.Locator("[role=alert]:visible").Filter(new() { HasTextRegex = new Regex(@"\S") })).ToHaveCountAsync(0);
 
     public async Task VersucheErneutAsync()
     {
