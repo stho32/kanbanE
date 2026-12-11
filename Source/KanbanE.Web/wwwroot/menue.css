@@ -1,0 +1,30 @@
+.aktionsmenue,.spaltenmenue-knopf{--menue-ziel:max(44px,var(--kd-ziel))}
+.aktionsmenue{
+  --menue-rand:8px;
+  --menue-abstand:6px;
+  position:fixed;z-index:25;inset:0 auto auto 0;
+  inline-size:224px;max-inline-size:calc(100vw - 2 * var(--menue-rand));
+  max-block-size:calc(100dvh - 2 * var(--menue-rand));
+  overflow:auto;overscroll-behavior:contain;padding:4px;
+  border:1px solid var(--kd-muted);background:var(--kd-surface);box-shadow:var(--kd-shadow)
+}
+.aktionsmenue [role=menuitem]{
+  display:block;inline-size:100%;min-block-size:var(--menue-ziel);
+  padding:0 12px;border:0;background:var(--kd-surface);color:var(--kd-text);
+  font:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer
+}
+.aktionsmenue [role=menuitem]:is(:focus,:hover),
+.spaltenmenue-knopf:is(:hover,[aria-expanded=true]){
+  background:var(--kd-accent-weak);color:var(--kd-accent-ink)
+}
+.aktionsmenue [role=menuitem]:focus,.spaltenmenue-knopf:focus-visible{
+  outline:2px solid var(--kd-accent-ink);outline-offset:-2px
+}
+.aktionsmenue [aria-disabled=true]{cursor:default}
+.menue-grund{display:block;padding:0 12px 4px;color:var(--kd-muted)}
+.spaltenmenue-knopf{
+  display:grid;place-items:center;flex:none;
+  inline-size:var(--menue-ziel);block-size:var(--menue-ziel);padding:0;
+  border:1px solid transparent;background:transparent;color:var(--kd-text);cursor:pointer
+}
+.spaltenmenue-knopf svg{width:16px;height:16px;fill:currentColor}

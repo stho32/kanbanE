@@ -83,4 +83,16 @@ public sealed class MenueBausteinImBrowserTests
 
         Assert.That(await probe.TexteFuerRechtAsync(recht), Is.EqualTo(texte));
     }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_der_Anker_am_Rand_steht_dann_bleiben_Menue_und_Ziel_im_Fenster(bool rechts)
+    {
+        await using var probe = await Menueprobe.StarteAsync();
+        await probe.SetzeAnkerAnFensterrandAsync(rechts);
+
+        await probe.OeffneAsync("Erstes Menü");
+
+        await probe.PasstAmFensterrandAsync(rechts);
+    }
 }

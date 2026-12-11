@@ -46,6 +46,14 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
 
         var web = Path.Combine(source?.FullName ?? throw new InvalidOperationException("Source/kanbanE.sln fehlt."), "KanbanE.Web", "wwwroot");
         var seitenquelltext = await File.ReadAllTextAsync(Path.Combine(web, "index.html"));
+        foreach (var datei in new[] { "kd-tokens.css", "kd-base.css", "menue.css" })
+        {
+            if (seitenquelltext.Contains($"href=\"/{datei}\"", StringComparison.Ordinal))
+            {
+                await seite.AddStyleTagAsync(new() { Path = Path.Combine(web, datei) });
+            }
+        }
+
         foreach (var datei in new[] { "menue.js", "spalten-menue.js" })
         {
             if (seitenquelltext.Contains($"src=\"/{datei}\"", StringComparison.Ordinal))
@@ -130,6 +138,33 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
 
     public Task<string[]?> TexteFuerRechtAsync(string recht) =>
         seite.EvaluateAsync<string[]?>("recht => window.kanbanE?.spaltenMenueEintraege?.(recht, { id: 2 }).map(eintrag => eintrag.text) ?? null", recht);
+
+    public async Task SetzeAnkerAnFensterrandAsync(bool rechts)
+    {
+        await seite.SetViewportSizeAsync(360, 640);
+        await Knopf("Erstes Menü").EvaluateAsync("""
+            (anker, rechts) => {
+                anker.style.position = 'fixed';
+                anker.style.top = '50px';
+                if (rechts) anker.style.right = '0';
+                else anker.style.left = '0';
+            }
+            """, rechts);
+    }
+
+    public async Task PasstAmFensterrandAsync(bool rechts)
+    {
+        var flaeche = await Menue.BoundingBoxAsync() ?? throw new AssertionException("Die Menüfläche fehlt.");
+        var eintrag = await Eintrag("Erste Aktion").BoundingBoxAsync() ?? throw new AssertionException("Der Eintrag fehlt.");
+        var rand = rechts ? 360 - flaeche.X - flaeche.Width : flaeche.X;
+        Assert.Multiple(() =>
+        {
+            Assert.That(rand, Is.EqualTo(8).Within(1));
+            Assert.That(flaeche.Width, Is.LessThanOrEqualTo(344));
+            Assert.That(eintrag.Width, Is.GreaterThanOrEqualTo(44));
+            Assert.That(eintrag.Height, Is.GreaterThanOrEqualTo(44));
+        });
+    }
 
     public async ValueTask DisposeAsync()
     {

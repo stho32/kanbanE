@@ -10,6 +10,7 @@
 
     const flaecheDomElement = document.createElement("div");
     flaecheDomElement.id = "aktionsmenue";
+    flaecheDomElement.className = "aktionsmenue";
     flaecheDomElement.setAttribute("role", "menu");
     flaecheDomElement.setAttribute("aria-label", anker.getAttribute("aria-label") || anker.textContent.trim());
     const knoepfe = eintraege.map(eintrag => baueEintrag(flaecheDomElement, eintrag));
@@ -19,6 +20,7 @@
     anker.setAttribute("aria-controls", flaecheDomElement.id);
     anker.setAttribute("aria-expanded", "true");
     bindeBedienung(offenesMenue, knoepfe);
+    bindeLage(offenesMenue);
     ersterMenuefokus(knoepfe, letzter).focus({ preventScroll: true });
   }
 
@@ -121,6 +123,35 @@
   function verbraucheTaste(ereignis) {
     ereignis.preventDefault();
     ereignis.stopPropagation();
+  }
+
+  function bindeLage({ anker, flaecheDomElement, hoerer }) {
+    const stil = getComputedStyle(flaecheDomElement);
+    const rand = parseFloat(stil.getPropertyValue("--menue-rand"));
+    const abstand = parseFloat(stil.getPropertyValue("--menue-abstand"));
+    function richteAmAnkerAus(ereignis) {
+      if (ereignis?.target === flaecheDomElement) return;
+      const { clientWidth, clientHeight } = document.documentElement;
+      const ankerRect = anker.getBoundingClientRect();
+      const menueRect = flaecheDomElement.getBoundingClientRect();
+      const links = begrenzeAufFenster(ankerRect.right - menueRect.width, menueRect.width, clientWidth, rand);
+      const unten = ankerRect.bottom + abstand;
+      const oben = ankerRect.top - abstand - menueRect.height;
+      const platzUnterhalb = clientHeight - rand - unten;
+      const passtOberhalb = oben >= rand;
+      let menueOben = unten;
+      if (platzUnterhalb < menueRect.height && passtOberhalb) menueOben = oben;
+      flaecheDomElement.style.left = links + "px";
+      flaecheDomElement.style.top = begrenzeAufFenster(menueOben, menueRect.height, clientHeight, rand) + "px";
+    }
+
+    richteAmAnkerAus();
+    window.addEventListener("resize", richteAmAnkerAus, { signal: hoerer.signal });
+    document.addEventListener("scroll", richteAmAnkerAus, { capture: true, passive: true, signal: hoerer.signal });
+  }
+
+  function begrenzeAufFenster(position, ausdehnung, fenstermass, rand) {
+    return Math.max(rand, Math.min(position, fenstermass - rand - ausdehnung));
   }
 
   kanbanE.menue = { oeffne, schliesse };
