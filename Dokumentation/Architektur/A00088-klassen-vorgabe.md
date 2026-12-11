@@ -14,6 +14,7 @@ verwandt:
   - A00021
   - A00028
   - A00087
+  - A00133
 domaene:
   - D00008
   - D00001
@@ -27,7 +28,7 @@ Das Topic Klassenvorgabe besitzt die in der Instanz eingerichteten Klassen (Schl
 
 ## Schnittstellen
 
-- eingehend: `KlassenAuskunft.LiesVorgabeAsync()` aus `GET /api/klassen` (jeder angemeldete Aufrufer); `KlassenAuskunft.WirksamFuerBoardAsync(boardId)` für [A00028 Board ansehen](A00028-board-ansehen.md) (Feld `klassen`; heute = Vorgabe, ab I0077 eigene Klassen des Boards vor der Vorgabe); auch für I0069, I0099
+- eingehend: `KlassenAuskunft.LiesVorgabeAsync()` aus `GET /api/klassen` (jeder angemeldete Aufrufer); `KlassenAuskunft.WirksamFuerBoardAsync(boardId)` für [A00028 Board ansehen](A00028-board-ansehen.md) (Feld `klassen`; heute = Vorgabe, ab I0077 die eigene Liste des Boards, wenn es eine hat, sonst die Vorgabe — [A00133](A00133-boardklassen.md)); auch für I0069, I0099
 - eingehend: `KlasseAnlegen`, `KlasseAendern`, `KlasseEntfernen` (je ein Einstieg, Ausgänge: `Angelegt | Geaendert | Entfernt | KeinRecht | SchluesselUngueltig | SchluesselReserviert | BezeichnungUngueltig | FarbeUngueltig | FarbeKontrast | Unbekannt | SchluesselVergeben | BezeichnungVergeben | ZuViele`) aus `POST/PUT/DELETE /api/klassen[/{schluessel}]` ([A00003](A00003-host-und-api.md))
 - ausgehend: `dbo.Klassenvorgabe` über [A00005 Datenzugriff](A00005-datenzugriff.md); `Instanzrecht.DarfKlassenvorgabePflegen(benutzer)` aus [A00021 Benutzer](A00021-benutzer.md) (rein, `IstSuperadmin`); Zeit über `TimeProvider`; Protokollzeilen `klasse.*` ([X00001](Aspekte/X00001-logging-und-diagnose.md))
 - rein: `Klassenschluessel`, `Klassenbezeichnung`, `Klassenfarbe` mit `Kontrastprobe` (WCAG-Verhältnis von `--kd-text` gegen `mix_sRGB(farbe, anteil, --kd-surface)`, je Thema, beide ≥ 4,5; Themenwerte als Daten, Test gegen `kd-tokens.css`) und die gemeinsame `Farbpalette` (16 Namen; auch von `Signalfarbe`, [A00087](A00087-signale.md))
@@ -45,6 +46,8 @@ Das Topic Klassenvorgabe besitzt die in der Instanz eingerichteten Klassen (Schl
 
 - [ADR-0039: Klassen-Vorgabe der Instanz pflegen](../ADRs/0039-klassen-vorgabe-der-instanz-pflegen-eigene-tabelle-freie-farbe-als-hex-mit-kontrastprobe-gegen-die-abgeleitete-kartenflaeche-vorgabe-gilt-live-fuer-boards-ohne-eigene-klassen-und-entfernen-laesst-karten-unberuehrt.md) — Akzeptiert, 2026-12-01
 - [ADR-0048: Aufgabenfenster — Dialog über dem Board, eine Leseantwort je Aufgabe, PATCH mit freiwilliger Version, Verweise per Primärschlüssel, Meldung je Board](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Klassen-Identität `dbo.Klasse`)
+
+- [ADR-0082: Klassen des Boards](../ADRs/0082-klassen-des-boards-eigene-liste-als-kopie-der-vorgabe-wahltabelle-und-zeilentabelle-beim-klassen-topic-wege-je-handlung-nur-administrator-mit-sitzung-wirksam-ist-eine-lesestelle-obergrenzen-50-je-board-und-1000-schluessel.md) — Akzeptiert, 2026-12-11 (Board-Listen als Unterbaustein [A00133](A00133-boardklassen.md); Obergrenze 1000 Schlüssel in `dbo.Klasse` gilt auch für die Pflege der Vorgabe)
 
 ## Offene Fragen
 

@@ -37,7 +37,7 @@ Das Topic Boardkopie legt aus einem Board, dessen Administrator der Aufrufer ist
   - Transkripterfassung: `TranskripterfassungRepository.WertKopierenAsync` (nur ein gesetzter Wert)
   - [A00015 Rechte](A00015-rechte.md): `GewaehrenAsync(Administrator)` für den Kopierer — sonst keine Zeile
   - [A00026 Ereignisse](A00026-ereignisse.md): `BoardDupliziertAnhaengenAsync` (Art `board.dupliziert`, `NeuerWert {titel, vorlageBoardId}`) in den Verlauf der Kopie; nach dem Commit `IEreignisverteiler.MeldenAsync`
-  - künftig je Teil: Klassen des Boards (I0077), Bindung (I0078), Termine (I0079), „Rechnen ab“ und „Erledigt heißt“ (I0080), Fever-Einstellungen (I0081), Berichtsfilter (I0137, I0149), Spalteneinstellungen (I0076, in `SpaltenKopierenAsync`)
+  - künftig je Teil: Klassen des Boards (I0077, Entwurf in [A00133](A00133-boardklassen.md): `BoardKlassenwahl` und `BoardKlasse`, Schritte `KlassenwahlKopierenAsync`, `KlassenKopierenAsync` beim Topic `Klassenvorgabe`), Bindung (I0078), Termine (I0079), „Rechnen ab“ und „Erledigt heißt“ (I0080), Fever-Einstellungen (I0081), Berichtsfilter (I0137, I0149), Spalteneinstellungen (I0076, in `SpaltenKopierenAsync`)
 - Zeit über den Zeit-Provider
 
 ## Abhaengigkeiten
