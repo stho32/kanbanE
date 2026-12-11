@@ -400,7 +400,8 @@
 <div><button id="keys-zugang-anmelden" class="btn" type="button">Zur Anmeldung</button></div>
 </div>
 <p id="keys-limit" class="hin" hidden></p>
-<table id="keys-liste" class="keys-tabelle" role="table" aria-label="Eigene API-Keys" hidden>
+<p id="keys-minutenhinweis" class="hin" hidden>„Handelte zuletzt als“ zeigt die Person des ersten zugelassenen Aufrufs in der letzten Minute, in der der Key benutzt wurde.</p>
+<table id="keys-liste" class="keys-tabelle" role="table" aria-label="Eigene API-Keys" aria-describedby="keys-minutenhinweis" hidden>
 <colgroup><col><col class="keys-spalte-zeit"><col class="keys-spalte-zeit"><col class="keys-spalte-person"><col class="keys-spalte-widerruf"></colgroup>
 <thead role="rowgroup">
 <tr role="row">

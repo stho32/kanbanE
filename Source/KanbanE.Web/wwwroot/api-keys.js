@@ -159,6 +159,7 @@
     }
 
     element("keys-limit").hidden = sichtbar !== "keys-liste";
+    element("keys-minutenhinweis").hidden = sichtbar !== "keys-liste";
     element("keys-laedt").setAttribute("aria-busy", String(sichtbar === "keys-laedt"));
     neuDomElement.disabled = sichtbar !== "keys-leer" && sichtbar !== "keys-liste";
   }
