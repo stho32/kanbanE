@@ -25,6 +25,7 @@ verwandt:
   - A00089
   - A00091
   - A00092
+  - A00120
 domaene: []
 ---
 
@@ -48,6 +49,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 - ausgehend (I0024): `Instanzrecht.DarfAnwendungsregisterPflegen(benutzer)` (rein, `IstSuperadmin`) für [A00089 Anwendungsregister](A00089-anwendungsregister.md)
 - eingehend (I0020, I0021, ADR-0043): `Benutzer.SetzePasswort`, `Benutzer.MarkiereGeloescht`, `Sitzungen.BeendeAlle` für [A00092 Benutzerverwaltung](A00092-benutzerverwaltung.md) mit der Transaktion des Aufrufers; `dbo.Benutzer.GeloeschtAm` (Stilllegen, Zeile bleibt); Auflösung, Anmeldung und Sitzungssperre prüfen `GeloeschtAm IS NULL`, ein Gelöschter ist „unbekannt“ (Scheinhash)
 - ausgehend: der aufgelöste Benutzer an [A00015 Rechte](A00015-rechte.md)
+- Soll (I0032, [ADR-0072](../ADRs/0072-als-agent-handeln-wer-kopf-nur-mit-key-in-der-anmeldepflicht-aufgeloest-kuerzel-exakt-eigene-person-oder-jeder-agent-fuenf-eigene-fehlercodes-handelnde-person-neben-dem-benutzer-historie-nennt-beides.md)): `AngemeldeterBenutzer.Handelnde` (Person der Handlung neben dem Eigentümer; `PersonId` heißt dann `EigenePersonId`) aus [A00120 Handelnde Person](A00120-handelnde-person.md); Rechte lesen den Wert nie
 - Soll (I0017, ADR-0045, Status Geplant): `Sitzung.Aufloesen` liest `Benutzer.MussPasswortAendern` mit (`GespeicherteSitzung`, `AngemeldeterBenutzer`, nie zwischengespeichert), wie die Key-Auflösung es schon tut; das Merkmal wird nur beim Anlegen und beim Neusetzen gesetzt (Neusetzen löscht in derselben Transaktion alle Sitzungen) und nur vom Wechsel unter der Pflicht ([A00041](A00041-passwort-aendern.md)) zurückgesetzt; Ist: Sitzungen tragen das Merkmal nie
 - ausgehend: `GET /api/wer` liefert mit I0094 zusätzlich `kuerzel` (nur neue Felder); eine Frage „gibt es dieses Kürzel?“ für `Aufgaben` ([ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md), Punkt 2); `AngemeldeterBenutzer` trägt `Id` (I0049) und `Kuerzel`
 - ausgehend: je Anmeldeversuch `Fehlversuchsbremse.Buche` ([A00046](A00046-fehlversuchsbremse.md)) mit dem Schlüssel aus `Anmeldeschluessel.Aus` vor dem Hash und `Pruefplatz.BelegeAsync` ([A00047](A00047-pruefplatz.md)) um den Hash; Ergebnisse „gesperrt“ (Wartezeit) und „überlastet“ ([ADR-0019](../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md))
@@ -63,6 +65,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 ## Entscheidungen
 
+- [ADR-0072: Als Agent handeln — Wer-Kopf, handelnde Person neben dem Benutzer](../ADRs/0072-als-agent-handeln-wer-kopf-nur-mit-key-in-der-anmeldepflicht-aufgeloest-kuerzel-exakt-eigene-person-oder-jeder-agent-fuenf-eigene-fehlercodes-handelnde-person-neben-dem-benutzer-historie-nennt-beides.md) — Akzeptiert, 2026-12-11
 - [ADR-0051: Anmeldung einrichten und entziehen — dieselbe Benutzerzeile an der Person, ein Zugangstor mit Grund, Rechte und Keys enden beim Entzug, Person bleibt aktiv](../ADRs/0051-anmeldung-einrichten-und-entziehen-gleiche-benutzerzeile-an-der-person-ein-zugangstor-mit-grund-rechte-und-keys-enden-person-bleibt-aktiv.md) — Akzeptiert, 2026-12-03
 - [ADR-0045: Vergebenes Passwort ersetzen — Sperre für jeden Weg in der Anmeldepflicht, 403 `passwort.wechsel-erforderlich`, Pflichtseite, Keys gesperrt](../ADRs/0045-vergebenes-passwort-ersetzen-sperre-fuer-jeden-weg-in-der-anmeldepflicht-freigabe-je-weg-403-passwort-wechsel-erforderlich-pflichtseite-statt-dialog-und-gesperrte-keys.md) — Akzeptiert, 2026-12-02
 - [ADR-0043: Benutzerverwaltung im Browser — Liste und Suche getrennt, Passwort neu setzen, Löschen als Stilllegen, eigenes Topic](../ADRs/0043-benutzerverwaltung-im-browser-liste-und-suche-getrennt-passwort-neu-setzen-loeschen-als-stilllegen-eigenes-topic-benutzerverwaltung.md) — Akzeptiert, 2026-12-01
