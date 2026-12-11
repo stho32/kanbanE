@@ -255,6 +255,10 @@
     }
   }
 
+  function spaltenlageschalter(spalteId) {
+    return bahnenDomElement.querySelector('section.bahn[data-spalte="' + spalteId + '"] .spaltenlage-knopf');
+  }
+
   async function oeffneZuletztBenutztes(kennung) {
     const loeschwechsel = startNachLoeschung;
     startNachLoeschung = null;
@@ -373,7 +377,9 @@
     titelDomElement.textContent = board.titel;
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
-    gezeigtesBoard = { ...board, kennung: laufendeKennung, offeneZuege: [], eigeneZuege: 0, spaltenlaeufe: new Map(), anlagelesungen: new Map() };
+    const zugeklappteSpalten = kanbanE.spaltenlage.lade(board.slug, board.spalten.map(spalte => spalte.id));
+    gezeigtesBoard = { ...board, kennung: laufendeKennung, offeneZuege: [], eigeneZuege: 0, spaltenlaeufe: new Map(),
+      anlagelesungen: new Map(), zugeklappteSpalten };
     const sicht = gezeigtesBoard;
     const liesTitelNach = kanbanE.boardTitel.nachlesen(board.slug, () => sichtGilt(sicht), antwort => uebernimmNeuenTitel(sicht, antwort));
     slugDesGezeigtenBoards = board.slug;
@@ -381,6 +387,7 @@
       return baueBahn(spalte, sicht);
     }));
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
+    aktualisiereStreifenhinweise();
     kanbanE.tasten.setzeOrt("board");
     folgenderFokus = null;
     kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, (istSchlussrahmen, ohneGrund) => beiZugriffsende(board.slug, istSchlussrahmen, ohneGrund),
@@ -428,6 +435,11 @@
     bahnDomElement.className = "bahn";
     bahnDomElement.dataset.spalte = String(spalte.id);
     bahnDomElement.setAttribute("aria-labelledby", kopfId);
+    if (board.zugeklappteSpalten.has(spalte.id)) {
+      zeichneStreifen(bahnDomElement, board, spalte, kopfId);
+      return bahnDomElement;
+    }
+
     const kopfzeileDomElement = document.createElement("div");
     kopfzeileDomElement.className = "bahn-kopf";
     kopfzeileDomElement.append(baueKopf(spalte, kopfId));
@@ -435,14 +447,96 @@
       kopfzeileDomElement.append(bauePlus(spalte));
     }
     kanbanE.fuegeSpaltenmenueAn(kopfzeileDomElement, board, spalte);
-
-    bahnDomElement.append(kopfzeileDomElement, baueKartenliste(spalte.karten, kopfId, board.slug));
+    const listeDomElement = baueKartenliste(spalte.karten, kopfId, board.slug);
+    const schalterDomElement = baueSpaltenlageschalter(board, spalte, false);
+    schalterDomElement.setAttribute("aria-controls", listeDomElement.id);
+    kopfzeileDomElement.append(schalterDomElement);
+    bahnDomElement.append(kopfzeileDomElement, listeDomElement);
     const fussDomElement = baueFuss(spalte);
     if (fussDomElement !== null) {
       bahnDomElement.append(fussDomElement);
     }
 
     return bahnDomElement;
+  }
+
+  function zeichneStreifen(bahnDomElement, board, spalte, kopfId) {
+    bahnDomElement.classList.add("spaltenlage-zu");
+    const kopfDomElement = document.createElement("h2");
+    kopfDomElement.className = "nur-screen";
+    kopfDomElement.id = kopfId;
+    kopfDomElement.textContent = spalte.name;
+    const schalterDomElement = baueSpaltenlageschalter(board, spalte, true);
+    const zahlDomElement = document.createElement("span");
+    zahlDomElement.className = "spaltenlage-zahl";
+    zahlDomElement.textContent = zahlformat.format(spalte.anzahl);
+    const nameDomElement = document.createElement("span");
+    nameDomElement.className = "spaltenlage-name";
+    nameDomElement.textContent = spalte.name;
+    schalterDomElement.append(zahlDomElement, nameDomElement);
+    bahnDomElement.append(kopfDomElement, schalterDomElement);
+  }
+
+  function baueSpaltenlageschalter(board, spalte, istZugeklappt) {
+    const schalterDomElement = document.createElement("button");
+    schalterDomElement.type = "button";
+    schalterDomElement.className = "spaltenlage-knopf";
+    schalterDomElement.setAttribute("aria-expanded", String(!istZugeklappt));
+    beschrifteSpaltenlageschalter(schalterDomElement, spalte, istZugeklappt);
+    schalterDomElement.addEventListener("keydown", ereignis => {
+      if (ereignis.repeat && ereignis.key === "Enter") ereignis.preventDefault();
+    });
+    schalterDomElement.addEventListener("click", ereignis => {
+      schalteSpaltenlage(board, spalte.id, !istZugeklappt, ereignis.currentTarget);
+    });
+    return schalterDomElement;
+  }
+
+  function beschrifteSpaltenlageschalter(schalterDomElement, spalte, istZugeklappt) {
+    let name = "Spalte „" + spalte.name + "“";
+    let pfeil = "M14 7l-5 5 5 5";
+    schalterDomElement.title = "Spalte zuklappen";
+    if (istZugeklappt) {
+      pfeil = "M10 7l5 5-5 5";
+      schalterDomElement.title = "Spalte aufklappen";
+      let einheit = " Karten";
+      if (spalte.anzahl === 1) einheit = " Karte";
+      name += ", " + zahlformat.format(spalte.anzahl) + einheit;
+    }
+    schalterDomElement.setAttribute("aria-label", name);
+    schalterDomElement.append(baueSpaltenlagepfeil(pfeil));
+  }
+
+  function baueSpaltenlagepfeil(pfeil) {
+    const svgNamensraum = "http://www.w3.org/2000/svg";
+    const symbolDomElement = document.createElementNS(svgNamensraum, "svg");
+    symbolDomElement.setAttribute("viewBox", "0 0 24 24");
+    symbolDomElement.setAttribute("aria-hidden", "true");
+    symbolDomElement.setAttribute("focusable", "false");
+    const pfadDomElement = document.createElementNS(svgNamensraum, "path");
+    pfadDomElement.setAttribute("d", pfeil);
+    symbolDomElement.append(pfadDomElement);
+    return symbolDomElement;
+  }
+
+  function schalteSpaltenlage(board, spalteId, zuklappen, schalterDomElement) {
+    if (!sichtGilt(board)) return;
+    schalterDomElement.focus({ preventScroll: true });
+    kanbanE.spaltenlage.setze(board.slug, spalteId, zuklappen);
+    zeichneProjektion(board, [spalteId]);
+    spaltenlageschalter(spalteId)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function aktualisiereStreifenhinweise() {
+    bahnenDomElement.querySelectorAll(".spaltenlage-name").forEach(setzeStreifenhinweis);
+  }
+
+  function setzeStreifenhinweis(nameDomElement) {
+    let hinweis = "Spalte aufklappen";
+    if (nameDomElement.scrollHeight > nameDomElement.clientHeight) {
+      hinweis += ": " + nameDomElement.textContent;
+    }
+    nameDomElement.parentElement.title = hinweis;
   }
 
   function baueFuss(spalte) {
@@ -489,6 +583,7 @@
   function baueKartenliste(karten, kopfId, slug) {
     const listeDomElement = document.createElement("ol");
     listeDomElement.className = "karten";
+    listeDomElement.id = kopfId + "-karten";
     listeDomElement.tabIndex = 0;
     listeDomElement.setAttribute("aria-labelledby", kopfId);
     karten.forEach(function (karte) {
@@ -1157,7 +1252,7 @@
       return { aufgabe: aktiv.dataset.aufgabeLink };
     }
 
-    const kopfselektor = [".spaltenmenue-knopf", ".plus", ".bahn-kopf-titel"].find(selektor => aktiv.matches(selektor));
+    const kopfselektor = [".spaltenmenue-knopf", ".plus", ".bahn-kopf-titel", ".spaltenlage-knopf"].find(selektor => aktiv.matches(selektor));
     return { selektor: kopfselektor || ".karten" };
   }
 
@@ -1177,11 +1272,11 @@
 
       // Die Karte hat die Bahn verlassen und ist noch nicht in ihrer neuen gezeichnet: bis dahin hält die Liste den Fokus, nie `body`.
       folgenderFokus = { aufgabe: stelle.aufgabe, spalte: bahnDomElement.dataset.spalte };
-      bahnDomElement.querySelector(".karten").focus({ preventScroll: true });
+      bahnDomElement.querySelector(".karten, .spaltenlage-zu .spaltenlage-knopf")?.focus({ preventScroll: true });
       return;
     }
 
-    const ziel = bahnDomElement.querySelector(stelle.selektor) || bahnDomElement.querySelector(".bahn-kopf-titel");
+    const ziel = bahnDomElement.querySelector(stelle.selektor) || bahnDomElement.querySelector(".bahn-kopf-titel, .spaltenlage-knopf");
     if (ziel !== null) {
       ziel.focus({ preventScroll: true });
     }
@@ -1571,21 +1666,26 @@
     kanbanE.menue.schliesse(true, alteBahnDomElement);
     const fokusUndStelle = merkeFokusInDerBahn(alteBahnDomElement);
     const alteListeDomElement = alteBahnDomElement.querySelector(".karten");
-    const zuletztOben = alteListeDomElement.scrollTop;
-    const anker = merkeAnkerkarte(alteListeDomElement, fokusUndStelle);
+    let zuletztOben = 0;
+    if (alteListeDomElement !== null) zuletztOben = alteListeDomElement.scrollTop;
+    const anker = merkeAnkerkarte(alteListeDomElement);
     const neueBahnDomElement = baueBahn(spalte, board);
     alteBahnDomElement.replaceWith(neueBahnDomElement);
     const neueListeDomElement = neueBahnDomElement.querySelector(".karten");
-    neueListeDomElement.scrollTop = zuletztOben;
+    if (neueListeDomElement !== null) {
+      neueListeDomElement.scrollTop = zuletztOben;
+    }
     stelleFokusWiederHer(neueBahnDomElement, fokusUndStelle);
-    haltAnkerkarteAmPlatz(neueListeDomElement, anker);
+    if (neueListeDomElement !== null) haltAnkerkarteAmPlatz(neueListeDomElement, anker);
+    const streifennameDomElement = neueBahnDomElement.querySelector(".spaltenlage-name");
+    if (streifennameDomElement !== null) setzeStreifenhinweis(streifennameDomElement);
     folgeDerKarteMitDemFokus();
   }
 
   // Wächst oder schrumpft eine Karte über der gezeigten, soll die gezeigte nicht wandern: die Karte mit dem Fokus, sonst die oberste sichtbare,
   // hält ihren Abstand zur Oberkante der Liste. Ganz oben gescrollt bleibt es beim Platz oben, dort darf Neues über allem erscheinen.
-  function merkeAnkerkarte(listeDomElement, fokusUndStelle) {
-    if (listeDomElement.scrollTop === 0) {
+  function merkeAnkerkarte(listeDomElement) {
+    if (listeDomElement === null || listeDomElement.scrollTop === 0) {
       return null;
     }
 
@@ -1647,6 +1747,7 @@
   }
 
   const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, beimZugende);
+  new ResizeObserver(aktualisiereStreifenhinweise).observe(bahnenDomElement);
   window.addEventListener("hashchange", beiAdresswechsel);
   erneutDomElement.addEventListener("click", function () {
     folgeDerAdresse(true);
