@@ -703,7 +703,7 @@ direkt = ["HandySichtImBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/spalten-waehler.test.cjs"]
 [[regeln]]
 muster = "Werkzeuge/Tests/spalten-waehler.test.cjs"
-wirkung = "neutral"
+wirkung = "kern"
 zusatz = ["node --test Werkzeuge/Tests/spalten-waehler.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/spaltenlage.js"
