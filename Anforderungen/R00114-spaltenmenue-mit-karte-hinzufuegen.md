@@ -1,6 +1,6 @@
 ---
 id: R00114
-status: Neu
+status: Erledigt
 datum: 2026-12-11
 ---
 
@@ -99,25 +99,25 @@ Als `jb`, der auf „Entwicklung“ nur eingeladen ist, möchte ich keine Bedien
 ## Akzeptanzkriterien
 
 ### Anlegen über das Menü
-- [ ] Gegeben `tk` (bearbeiten) auf „Entwicklung“, wenn er im Menü von „In Arbeit“ „Karte hinzufügen“ wählt und „Login prüfen“ anlegt, dann steht „Login prüfen“ oben in „In Arbeit“ — Ebene: Browser (Browser-Eigenes: Menü und Fokus; das Anlegen selbst prüft R00009).
-- [ ] Gegeben das Menü von „In Arbeit“ ist über Menüknopf, Rechtsklick, Menütaste bzw. Umschalt+F10 geöffnet, wenn „Karte hinzufügen“ gewählt wird, dann zeigt „Neue Aufgabe“ jeweils den Ort „Entwicklung · In Arbeit“ (vier Auslöser, je ein Fall) — Ebene: Browser.
-- [ ] Gegeben „Neue Aufgabe“ wurde aus dem Menü von „In Arbeit“ geöffnet, wenn der Dialog abgebrochen wird, dann liegt der Fokus auf dem Menüknopf von „In Arbeit“ und die Spalte zählt unverändert viele Karten — Ebene: Browser.
+- [x] Gegeben `tk` (bearbeiten) auf „Entwicklung“, wenn er im Menü von „In Arbeit“ „Karte hinzufügen“ wählt und „Login prüfen“ anlegt, dann steht „Login prüfen“ oben in „In Arbeit“ — Ebene: Browser (Browser-Eigenes: Menü und Fokus; das Anlegen selbst prüft R00009).
+- [x] Gegeben das Menü von „In Arbeit“ ist über Menüknopf, Rechtsklick, Menütaste bzw. Umschalt+F10 geöffnet, wenn „Karte hinzufügen“ gewählt wird, dann zeigt „Neue Aufgabe“ jeweils den Ort „Entwicklung · In Arbeit“ (vier Auslöser, je ein Fall) — Ebene: Browser.
+- [x] Gegeben „Neue Aufgabe“ wurde aus dem Menü von „In Arbeit“ geöffnet, wenn der Dialog abgebrochen wird, dann liegt der Fokus auf dem Menüknopf von „In Arbeit“ und die Spalte zählt unverändert viele Karten — Ebene: Browser.
 
 ### Tastatur
-- [ ] Gegeben der Fokus auf dem Menüknopf, wenn Enter, Leertaste bzw. ↓ gedrückt wird, dann ist das Menü offen und der Fokus liegt auf dem ersten bedienbaren Eintrag; bei ↑ auf dem letzten — Ebene: Browser.
-- [ ] Gegeben ein offenes Menü mit drei Einträgen (Testmenü am Baustein), wenn ↓ dreimal gedrückt wird, dann liegt der Fokus wieder auf dem ersten (zyklisch); Home und End springen auf den ersten bzw. letzten — Ebene: Browser, Baustein ohne Server.
-- [ ] Gegeben ein offenes Menü, wenn Escape gedrückt wird, dann ist es geschlossen, `aria-expanded` ist „false“ und der Fokus liegt auf dem Menüknopf; bei Tab ist es geschlossen und der Fokus liegt auf dem nächsten Element nach dem Menüknopf; bei einem Klick daneben ist es geschlossen und der Fokus bleibt beim Geklickten — Ebene: Browser.
-- [ ] Gegeben ein Testmenü mit einem deaktivierten Eintrag mit Grund „Die Spalte ist leer“, wenn der Fokus mit ↓ dorthin geht und Enter gedrückt wird, dann bleibt er fokussierbar, der Grund ist sichtbar und dem Eintrag zugeordnet, und die Aktion wurde 0-mal ausgelöst (Positivkontrolle: bedienbarer Eintrag 1-mal) — Ebene: Browser, Baustein ohne Server.
-- [ ] Gegeben ein offenes Menü an der Spalte „Offen“, wenn das Menü von „In Arbeit“ geöffnet wird, dann ist genau ein Menü offen — Ebene: Browser.
+- [x] Gegeben der Fokus auf dem Menüknopf, wenn Enter, Leertaste bzw. ↓ gedrückt wird, dann ist das Menü offen und der Fokus liegt auf dem ersten bedienbaren Eintrag; bei ↑ auf dem letzten — Ebene: Browser.
+- [x] Gegeben ein offenes Menü mit drei Einträgen (Testmenü am Baustein), wenn ↓ dreimal gedrückt wird, dann liegt der Fokus wieder auf dem ersten (zyklisch); Home und End springen auf den ersten bzw. letzten — Ebene: Browser, Baustein ohne Server.
+- [x] Gegeben ein offenes Menü, wenn Escape gedrückt wird, dann ist es geschlossen, `aria-expanded` ist „false“ und der Fokus liegt auf dem Menüknopf; bei Tab ist es geschlossen und der Fokus liegt auf dem nächsten Element nach dem Menüknopf; bei einem Klick daneben ist es geschlossen und der Fokus bleibt beim Geklickten — Ebene: Browser.
+- [x] Gegeben ein Testmenü mit einem deaktivierten Eintrag mit Grund „Die Spalte ist leer“, wenn der Fokus mit ↓ dorthin geht und Enter gedrückt wird, dann bleibt er fokussierbar, der Grund ist sichtbar und dem Eintrag zugeordnet, und die Aktion wurde 0-mal ausgelöst (Positivkontrolle: bedienbarer Eintrag 1-mal) — Ebene: Browser, Baustein ohne Server.
+- [x] Gegeben ein offenes Menü an der Spalte „Offen“, wenn das Menü von „In Arbeit“ geöffnet wird, dann ist genau ein Menü offen — Ebene: Browser.
 
 ### Rechte
-- [ ] Gegeben `jb` (eingeladen), wenn „Entwicklung“ gezeigt wird, dann hat keiner der Spaltenköpfe einen Menüknopf, und Rechtsklick, Menütaste und Umschalt+F10 im Spaltenkopf öffnen kein Spaltenmenü — Ebene: Browser; Positivkontrolle `tk` hat den Knopf.
-- [ ] Gegeben `tk`, `mi` bzw. der Superadmin, wenn das Menü von „In Arbeit“ geöffnet wird, dann enthält es genau den Eintrag „Karte hinzufügen“ — Ebene: Test der Eintragsfunktion je Stufe (eingeladen → leer, bearbeiten → 1, administrator → 1) plus ein Browserfall je Person.
-- [ ] Gegeben ein offenes Menü von `tk`, wenn sein Recht auf „eingeladen“ sinkt und die Sicht das erfährt, dann ist das Menü geschlossen und der Menüknopf verschwunden — Ebene: Browser.
+- [x] Gegeben `jb` (eingeladen), wenn „Entwicklung“ gezeigt wird, dann hat keiner der Spaltenköpfe einen Menüknopf, und Rechtsklick, Menütaste und Umschalt+F10 im Spaltenkopf öffnen kein Spaltenmenü — Ebene: Browser; Positivkontrolle `tk` hat den Knopf.
+- [x] Gegeben `tk`, `mi` bzw. der Superadmin, wenn das Menü von „In Arbeit“ geöffnet wird, dann enthält es genau den Eintrag „Karte hinzufügen“ — Ebene: Test der Eintragsfunktion je Stufe (eingeladen → leer, bearbeiten → 1, administrator → 1) plus ein Browserfall je Person.
+- [x] Gegeben ein offenes Menü von `tk`, wenn sein Recht auf „eingeladen“ sinkt und die Sicht das erfährt, dann ist das Menü geschlossen und der Menüknopf verschwunden — Ebene: Browser.
 
 ### Darstellung
-- [ ] Gegeben „Entwicklung“ mit 6 Spalten bei 360 px und bei 1280 px, hell und dunkel, wenn das Menü jeder der 6 Spalten nacheinander geöffnet wird, dann liegt es jedes Mal ganz im Fenster und jeder Eintrag ist mindestens 44 × 44 px groß (Abtastung aller Spalten, nicht nur der letzten) — Ebene: Browser.
-- [ ] Gegeben eine Spalte namens `<b>x</b>`, wenn ihr Menü geöffnet wird, dann nennt der Menüknopf „Menü der Spalte <b>x</b>“ als Text und es entsteht kein Element `b` — Ebene: Browser.
+- [x] Gegeben „Entwicklung“ mit 6 Spalten bei 360 px und bei 1280 px, hell und dunkel, wenn das Menü jeder der 6 Spalten nacheinander geöffnet wird, dann liegt es jedes Mal ganz im Fenster und jeder Eintrag ist mindestens 44 × 44 px groß (Abtastung aller Spalten, nicht nur der letzten) — Ebene: Browser.
+- [x] Gegeben eine Spalte namens `<b>x</b>`, wenn ihr Menü geöffnet wird, dann nennt der Menüknopf „Menü der Spalte <b>x</b>“ als Text und es entsteht kein Element `b` — Ebene: Browser.
 
 ## Betroffene Verzeichnisstruktur
 Oberfläche in `Source/KanbanE.Web/wwwroot/`: neuer Baustein `menue.js` mit `menue.css` (A00123), neue Eintragsfunktion `spalten-menue.js` (A00124), Einhängen in `board-sicht.js` (`baueBahn`); kein Server-Code. Tests in `Source/KanbanE.AcceptanceTests/` (Testfälle unter `Testfaelle/Boards/`, Treiberbausteine unter `Testsprache/`).

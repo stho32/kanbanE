@@ -5,9 +5,8 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrowserContext kontext, IPage seite) : IAsyncDisposable
 {
+    private const int Fensterbreite = 360;
     private ILocator Menue => seite.GetByRole(AriaRole.Menu);
-    private ILocator Knopf(string name) => seite.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
-    private ILocator Eintrag(string name) => Menue.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true });
 
     public static async Task<Menueprobe> StarteAsync([CallerFilePath] string dieseDatei = "")
     {
@@ -38,25 +37,44 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
             <button type="button" aria-haspopup="menu" aria-expanded="false">Zweites Menü</button>
             <output id="aktionen"></output>
             """);
-        var source = new FileInfo(dieseDatei).Directory;
-        while (source is not null && !File.Exists(Path.Combine(source.FullName, "kanbanE.sln")))
+        var web = FindeWebwurzel(dieseDatei);
+        var seitenquelltext = await File.ReadAllTextAsync(Path.Combine(web, "index.html"));
+        await LadeStileAsync(web, seitenquelltext);
+        await LadeSkripteAsync(web, seitenquelltext);
+    }
+
+    private static string FindeWebwurzel(string dieseDatei)
+    {
+        for (var source = new FileInfo(dieseDatei).Directory; source is not null; source = source.Parent)
         {
-            source = source.Parent;
+            var istSource = File.Exists(Path.Combine(source.FullName, "kanbanE.sln"));
+            if (istSource)
+            {
+                return Path.Combine(source.FullName, "KanbanE.Web", "wwwroot");
+            }
         }
 
-        var web = Path.Combine(source?.FullName ?? throw new InvalidOperationException("Source/kanbanE.sln fehlt."), "KanbanE.Web", "wwwroot");
-        var seitenquelltext = await File.ReadAllTextAsync(Path.Combine(web, "index.html"));
+        throw new InvalidOperationException("Source/kanbanE.sln fehlt.");
+    }
+
+    private async Task LadeStileAsync(string web, string seitenquelltext)
+    {
         foreach (var datei in new[] { "kd-tokens.css", "kd-base.css", "menue.css" })
         {
-            if (seitenquelltext.Contains($"href=\"/{datei}\"", StringComparison.Ordinal))
+            var gehoertZurSeite = seitenquelltext.Contains($"href=\"/{datei}\"", StringComparison.Ordinal);
+            if (gehoertZurSeite)
             {
                 await seite.AddStyleTagAsync(new() { Path = Path.Combine(web, datei) });
             }
         }
+    }
 
+    private async Task LadeSkripteAsync(string web, string seitenquelltext)
+    {
         foreach (var datei in new[] { "menue.js", "spalten-menue.js" })
         {
-            if (seitenquelltext.Contains($"src=\"/{datei}\"", StringComparison.Ordinal))
+            var gehoertZurSeite = seitenquelltext.Contains($"src=\"/{datei}\"", StringComparison.Ordinal);
+            if (gehoertZurSeite)
             {
                 await seite.AddScriptTagAsync(new() { Path = Path.Combine(web, datei) });
             }
@@ -141,7 +159,7 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
 
     public async Task SetzeAnkerAnFensterrandAsync(bool rechts)
     {
-        await seite.SetViewportSizeAsync(360, 640);
+        await seite.SetViewportSizeAsync(Fensterbreite, 640);
         await Knopf("Erstes Menü").EvaluateAsync("""
             (anker, rechts) => {
                 anker.style.position = 'fixed';
@@ -154,15 +172,24 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
 
     public async Task PasstAmFensterrandAsync(bool rechts)
     {
-        var flaeche = await Menue.BoundingBoxAsync() ?? throw new AssertionException("Die Menüfläche fehlt.");
-        var eintrag = await Eintrag("Erste Aktion").BoundingBoxAsync() ?? throw new AssertionException("Der Eintrag fehlt.");
-        var rand = rechts ? 360 - flaeche.X - flaeche.Width : flaeche.X;
+        var flaeche = await Menue.BoundingBoxAsync();
+        var eintrag = await Eintrag("Erste Aktion").BoundingBoxAsync();
+        Assert.That(flaeche, Is.Not.Null, "Die Menüfläche fehlt.");
+        Assert.That(eintrag, Is.Not.Null, "Der Eintrag fehlt.");
+        var rand = flaeche!.X;
+        if (rechts)
+        {
+            rand = Fensterbreite - flaeche.X - flaeche.Width;
+        }
+
+        const int fensterrand = 8;
+        const int mindestziel = 44;
         Assert.Multiple(() =>
         {
-            Assert.That(rand, Is.EqualTo(8).Within(1));
-            Assert.That(flaeche.Width, Is.LessThanOrEqualTo(344));
-            Assert.That(eintrag.Width, Is.GreaterThanOrEqualTo(44));
-            Assert.That(eintrag.Height, Is.GreaterThanOrEqualTo(44));
+            Assert.That(rand, Is.EqualTo(fensterrand).Within(1));
+            Assert.That(flaeche.Width, Is.LessThanOrEqualTo(Fensterbreite - 2 * fensterrand));
+            Assert.That(eintrag!.Width, Is.GreaterThanOrEqualTo(mindestziel));
+            Assert.That(eintrag.Height, Is.GreaterThanOrEqualTo(mindestziel));
         });
     }
 
@@ -172,4 +199,8 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
         await browser.DisposeAsync();
         playwright.Dispose();
     }
+
+    private ILocator Knopf(string name) => seite.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+
+    private ILocator Eintrag(string name) => Menue.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true });
 }

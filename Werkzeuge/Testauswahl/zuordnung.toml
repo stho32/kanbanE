@@ -601,6 +601,12 @@ thema = "Boards"
 flaeche = "browser"
 direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "SpaltenmenueImBrowserTests"]
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-sicht.css"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["SpaltenmenueImBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/menue.*"
 wirkung = "thema"
 thema = "Boards"

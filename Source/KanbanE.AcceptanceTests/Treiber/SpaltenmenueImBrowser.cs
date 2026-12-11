@@ -15,11 +15,6 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
     private ILocator AlleKoepfe => seite.Locator(".bahn-kopf");
     private ILocator Menue => seite.GetByRole(AriaRole.Menu);
     private ILocator Eintraege => Menue.GetByRole(AriaRole.Menuitem);
-    private ILocator Knopf(string spalte) => seite.GetByRole(AriaRole.Button, new() { Name = $"Menü der Spalte {spalte}", Exact = true });
-    private ILocator Kopf(string spalte) => AlleKoepfe.Filter(new()
-    {
-        Has = seite.Locator(".name").Filter(new() { HasTextRegex = new("^" + System.Text.RegularExpressions.Regex.Escape(spalte) + "$") })
-    });
 
     public async Task OeffneAsync(string spalte, Menueausloeser ausloeser)
     {
@@ -105,34 +100,72 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
 
     public async Task PasstInsFensterAsync(string spalte, int breite)
     {
-        var mindestziel = await seite.EvaluateAsync<bool>("matchMedia('(pointer: coarse)').matches") ? 48 : 44;
-        var menue = await Menue.BoundingBoxAsync() ?? throw new AssertionException("Das Menü fehlt.");
-        var eintrag = await Eintraege.First.BoundingBoxAsync() ?? throw new AssertionException("Der Eintrag fehlt.");
-        var knopf = await Knopf(spalte).BoundingBoxAsync() ?? throw new AssertionException("Der Menüknopf fehlt.");
+        var menue = await MissRechteckAsync(Menue, "Menü");
+        var knopf = await MissRechteckAsync(Knopf(spalte), "Menüknopf");
         var fensterbreite = await seite.EvaluateAsync<int>("document.documentElement.clientWidth");
+        PruefeLage(breite, fensterbreite, menue, knopf);
+
+        var eintrag = await MissRechteckAsync(Eintraege.First, "Menüeintrag");
+        var mindestziel = await MindestzielAsync();
+        PruefeZielgroesse(knopf, mindestziel, "Menüknopf");
+        PruefeZielgroesse(eintrag, mindestziel, "Menüeintrag");
+        await PruefeKontrastUndTreffbarkeitAsync();
+    }
+
+    private void PruefeLage(int breite, int fensterbreite, LocatorBoundingBoxResult menue, LocatorBoundingBoxResult knopf)
+    {
+        const int fensterrand = 8;
+        var letzteLinkeKante = breite - fensterrand - menue.Width;
+        Assert.That(letzteLinkeKante, Is.GreaterThanOrEqualTo(fensterrand), "Menübreite mit Rand");
+        Assert.Multiple(() =>
+        {
+            Assert.That(fensterbreite, Is.EqualTo(breite));
+            Assert.That(menue.X, Is.EqualTo(Math.Clamp(knopf.X + knopf.Width - menue.Width, fensterrand, letzteLinkeKante)).Within(1));
+            Assert.That(menue.Y, Is.GreaterThanOrEqualTo(knopf.Y + knopf.Height));
+            Assert.That(menue.Y + menue.Height, Is.LessThanOrEqualTo(seite.ViewportSize!.Height));
+        });
+    }
+
+    private static async Task<LocatorBoundingBoxResult> MissRechteckAsync(ILocator element, string name)
+    {
+        var rechteck = await element.BoundingBoxAsync();
+        Assert.That(rechteck, Is.Not.Null, $"{name} fehlt.");
+        return rechteck!;
+    }
+
+    private async Task<int> MindestzielAsync()
+    {
+        const int mindestzielZeiger = 44;
+        const int mindestzielTouch = 48;
+        var istTouch = await seite.EvaluateAsync<bool>("matchMedia('(pointer: coarse)').matches");
+        if (istTouch)
+        {
+            return mindestzielTouch;
+        }
+
+        return mindestzielZeiger;
+    }
+
+    private static void PruefeZielgroesse(LocatorBoundingBoxResult rechteck, int mindestziel, string name)
+    {
+        Assert.That(rechteck.Width, Is.GreaterThanOrEqualTo(mindestziel), $"Breite: {name}");
+        Assert.That(rechteck.Height, Is.GreaterThanOrEqualTo(mindestziel), $"Höhe: {name}");
+    }
+
+    private async Task PruefeKontrastUndTreffbarkeitAsync()
+    {
+        const double mindestkontrast = 4.5;
         var kontrast = await new FeldkontrastImBrowser(seite).MissTextkontrastAsync(".aktionsmenue [role=menuitem]");
+        Assert.That(kontrast, Has.Length.EqualTo(1));
+        Assert.That(kontrast[0].Kontrast, Is.GreaterThanOrEqualTo(mindestkontrast));
+
         var getroffen = await Eintraege.First.EvaluateAsync<bool>("""
             element => {
                 const rect = element.getBoundingClientRect();
                 return element.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
             }
             """);
-        Assert.Multiple(() =>
-        {
-            Assert.That(fensterbreite, Is.EqualTo(breite));
-            Assert.That(menue.X, Is.GreaterThanOrEqualTo(8));
-            Assert.That(menue.X + menue.Width, Is.LessThanOrEqualTo(breite - 8));
-            Assert.That(menue.X, Is.EqualTo(Math.Clamp(knopf.X + knopf.Width - menue.Width, 8, breite - 8 - menue.Width)).Within(1));
-            Assert.That(menue.Y, Is.GreaterThanOrEqualTo(knopf.Y + knopf.Height));
-            Assert.That(menue.Y + menue.Height, Is.LessThanOrEqualTo(seite.ViewportSize!.Height));
-            Assert.That(eintrag.Width, Is.GreaterThanOrEqualTo(mindestziel));
-            Assert.That(eintrag.Height, Is.GreaterThanOrEqualTo(mindestziel));
-            Assert.That(knopf.Width, Is.GreaterThanOrEqualTo(mindestziel));
-            Assert.That(knopf.Height, Is.GreaterThanOrEqualTo(mindestziel));
-            Assert.That(getroffen, Is.True, "Menüeintrag nicht abgeschnitten oder überdeckt");
-            Assert.That(kontrast, Has.Length.EqualTo(1));
-            Assert.That(kontrast.Single().Kontrast, Is.GreaterThanOrEqualTo(4.5));
-        });
+        Assert.That(getroffen, Is.True, "Menüeintrag nicht abgeschnitten oder überdeckt");
     }
 
     private async Task DrueckeImKopfAsync(string spalte, string taste)
@@ -152,4 +185,11 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
         await ueberschrift.ClickAsync(new() { Button = MouseButton.Right });
         await Assertions.Expect(ueberschrift).ToHaveAttributeAsync("data-test-kontextmenue", menueErwartet.ToString().ToLowerInvariant());
     }
+
+    private ILocator Knopf(string spalte) => seite.GetByRole(AriaRole.Button, new() { Name = $"Menü der Spalte {spalte}", Exact = true });
+
+    private ILocator Kopf(string spalte) => AlleKoepfe.Filter(new()
+    {
+        Has = seite.Locator(".name").Filter(new() { HasTextRegex = new("^" + System.Text.RegularExpressions.Regex.Escape(spalte) + "$") })
+    });
 }
