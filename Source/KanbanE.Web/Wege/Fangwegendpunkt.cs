@@ -11,12 +11,13 @@ internal static class Fangwegendpunkt
     public static void Bilde(IEndpointRouteBuilder app)
     {
         var wegmethoden = new Wegmethoden(app);
-        app.MapFallback("/api/{**rest}", async (HttpContext kontext) =>
+        Func<HttpContext, Task> fange = async kontext =>
         {
             var methoden = wegmethoden.DesPfads(kontext);
             var antwort = Fangweg.Entscheide(kontext.Request.Method, methoden);
             await SendeAsync(kontext, antwort);
-        }).AuchMitKey();
+        };
+        app.MapFallback("/api/{**rest}", fange).AuchMitKey();
     }
 
     private static async Task SendeAsync(HttpContext kontext, Fangantwort antwort)

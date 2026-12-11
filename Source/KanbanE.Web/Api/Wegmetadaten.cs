@@ -1,3 +1,6 @@
+using System.Reflection;
+using KanbanE.BL.Start;
+using KanbanE.BL.Wege;
 using Microsoft.OpenApi;
 
 namespace KanbanE.Web.Api;
@@ -10,6 +13,19 @@ internal static class Wegmetadaten
         foreach (var weg in wege)
         {
             PruefeFehlerstatusDesWegs(weg);
+        }
+    }
+
+    // Ein getypter Parameter ließe das Framework mit 400 ohne Körper antworten (ADR-0073): der Start verweigert solche Wege.
+    public static void PruefeHandlersignaturen(IEndpointRouteBuilder app)
+    {
+        var wege = app.DataSources.SelectMany(quelle => quelle.Endpoints).OfType<RouteEndpoint>();
+        var signaturen = wege.Select(LiesSignatur).ToList();
+        var verstoesse = Handlersignaturen.Verstoesse(signaturen, [typeof(HttpContext), typeof(string)]);
+        var hatVerstoesse = verstoesse.Count > 0;
+        if (hatVerstoesse)
+        {
+            throw new StartVerweigertException(Startcode.Unerwartet, string.Join(" ", verstoesse));
         }
     }
 
@@ -28,6 +44,42 @@ internal static class Wegmetadaten
     // Accepts<T> greift auch ins Routing ein; bei falschem Medientyp soll der Handler selbst antworten.
     public static RouteHandlerBuilder BeschreibeKoerper<T>(this RouteHandlerBuilder weg) =>
         weg.WithMetadata(new Koerperangabe(typeof(T)));
+
+    private static Wegsignatur LiesSignatur(RouteEndpoint weg)
+    {
+        var methoden = weg.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods;
+        var methode = "*";
+        var hatMethoden = methoden is { Count: > 0 };
+        if (hatMethoden)
+        {
+            methode = string.Join("|", methoden!);
+        }
+
+        var muster = weg.RoutePattern.RawText;
+        if (muster is null)
+        {
+            muster = weg.DisplayName;
+        }
+
+        var handler = weg.Metadata.GetMetadata<MethodInfo>();
+        if (handler is null)
+        {
+            return Wegsignatur.Unlesbar(methode, muster!);
+        }
+
+        var parameter = handler.GetParameters().Select(LiesParameter).ToList();
+        return new Wegsignatur(methode, muster!, parameter, true);
+    }
+
+    private static Handlerparameter LiesParameter(ParameterInfo parameter)
+    {
+        var bindungsangaben = parameter.GetCustomAttributes().Where(IstFrameworkBindung);
+        var hatBindungsangabe = bindungsangaben.Any();
+        return new Handlerparameter(parameter.Name!, parameter.ParameterType, hatBindungsangabe);
+    }
+
+    private static bool IstFrameworkBindung(Attribute angabe) =>
+        angabe.GetType().Namespace?.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal) == true;
 
     private static void PruefeFehlerstatusDesWegs(RouteEndpoint weg)
     {

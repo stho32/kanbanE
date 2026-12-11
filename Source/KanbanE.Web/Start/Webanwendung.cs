@@ -100,6 +100,7 @@ internal static class Webanwendung
         var ablage = new Ablageordner(konfiguration.Datenbank, startkonfiguration.Pfad, zertifikatsordner, konfiguration.Protokoll.Ordner);
         BindeEndpunkteAn(app, konfiguration, ablage, new Zertifikatsablage(zertifikatsordner));
         Wegmetadaten.PruefeEindeutigeFehlerstatus(app);
+        Wegmetadaten.PruefeHandlersignaturen(app);
         return app;
     }
 

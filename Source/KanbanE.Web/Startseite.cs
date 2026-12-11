@@ -34,13 +34,14 @@ internal sealed partial class Startseite
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet("/" + Dateiname, Beantworte);
+        Func<HttpContext, Task> beantworte = Beantworte;
+        app.MapGet("/" + Dateiname, beantworte);
 
         // Das Muster des Rückfalls ohne Angabe überspringt Adressen mit Dateiendung. Dieser zweite Rückfall beantwortet auch
         // eine Adresse auf ".js" ohne Datei mit der Startseite (200 statt 404); die Auslieferungsprüfung nutzt das als
         // Positivkontrolle. Andere Endungen ohne Datei bleiben bei 404.
-        app.MapFallback(@"/{**skript:regex(\.js$)}", Beantworte);
-        app.MapFallback(Beantworte);
+        app.MapFallback(@"/{**skript:regex(\.js$)}", beantworte);
+        app.MapFallback(beantworte);
     }
 
     private async Task Beantworte(HttpContext kontext)
