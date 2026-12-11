@@ -837,6 +837,55 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   .handy-abschnitt{margin-inline:-32px}
   .handy-abschnitt :is(.bst-kopf,.fall-titel){padding-inline:8px}
 }
+/* I0243: Zustandsbilder auf Basis des vorhandenen Spaltenmenüs. */
+#spaltenmenue-admin .fall{max-inline-size:100%}
+#spaltenmenue-admin .bst-kopf,.spaltenmenue-faelle,.spaltenmenue-admin-notiz{padding-inline:8px}
+.spaltenmenue-faelle{display:flex;flex-wrap:wrap;gap:4px 16px;margin-block:12px}
+.spaltenmenue-faelle a{text-decoration:underline}
+.spaltenmenue-admin-fall > h3{margin:24px 8px 0;font-size:14px}
+.spaltenmenue-admin .spaltenmenue-ausschnitt{container-type:inline-size}
+.spaltenmenue-admin .bahnen{height:156px}
+.spaltenmenue-admin.mit-menue .spaltenmenue-ausschnitt{
+  min-block-size:calc(var(--spaltenmenue-ziel) + 6px + var(--admin-menue-hoehe))
+}
+.spaltenmenue-admin.mit-menue{--admin-menue-hoehe:clamp(112px,calc(100dvh - 196px),286px)}
+.spaltenmenue-admin.mit-einem-eintrag{--admin-menue-hoehe:calc(var(--spaltenmenue-ziel) + 10px)}
+.spaltenmenue-admin .spaltenmenue-ausschnitt > *{
+  /* Das Bild zeigt den Board-Ausschnitt, nachdem der Menüknopf ins Bild gerollt wurde. */
+  --ausschnitt-versatz:clamp(0px,calc((var(--spaltenstelle) - 1) * 272px),
+    max(0px,calc(var(--spaltenzahl) * 272px - (100cqi - 2px))))
+}
+.spaltenmenue-admin .bahnreihe{margin-inline-start:calc(-1 * var(--ausschnitt-versatz))}
+.spaltenmenue-admin .bahn-kopf h4{margin:0;font:inherit}
+.spaltenmenue-admin.s360 .bahnen{direction:ltr}
+.spaltenmenue-admin .spaltenmenue-flaeche{
+  inset-inline-end:auto;
+  inset-inline-start:clamp(0px,calc(var(--spaltenstelle) * 272px - 8px - var(--ausschnitt-versatz) - 224px),
+    max(0px,calc(100% - 224px)));
+  max-inline-size:100%;max-block-size:var(--admin-menue-hoehe);
+  overflow:auto;overscroll-behavior:contain
+}
+.spaltenmenue-admin .spaltenmenue-eintrag{overflow-wrap:anywhere}
+.spaltenmenue-admin .spaltenmenue-eintrag[aria-disabled="true"]{color:var(--kd-muted);cursor:default}
+.spaltenmenue-admin .menue-grund{
+  display:block;padding:0 12px 4px;color:var(--kd-muted);overflow-wrap:anywhere
+}
+.spaltenmenue-admin.s360 .menue-grund{max-inline-size:18ch}
+.spaltenmenue-admin .spaltenmenue-knopf.zeigt-fokus,.spaltenmenue-admin .bordtitel.zeigt-fokus{
+  outline:2px solid var(--kd-accent-ink);outline-offset:-2px
+}
+.spaltenmenue-admin .bordtitel.zeigt-fokus{padding:4px 6px}
+.spaltenmenue-admin .meldung,.spaltenmenue-admin-status{margin:0;overflow-wrap:anywhere}
+.spaltenmenue-admin-status{
+  padding:8px 12px;border-inline-start:2px solid var(--kd-accent-ink);
+  color:var(--kd-accent-ink);background:var(--kd-accent-weak)
+}
+.spaltenmenue-admin-notiz{margin-top:24px}
+.spaltenmenue-admin-notiz .tasten{max-inline-size:780px}
+@media (max-width:600px){
+  #spaltenmenue-admin{margin-inline:-32px}
+  #spaltenmenue-admin .fall-titel{padding-inline:8px}
+}
 </style>
 </helmet>
 </head>
@@ -10011,13 +10060,9 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </div>
   <div class="buehne">
     <aside class="spaltenmenue-skizze" aria-labelledby="spaltenmenue-skizze-titel">
-      <h3 id="spaltenmenue-skizze-titel">Skizze: kommt mit I0242/I0243</h3>
-      <p>In I0058 nicht im Menü sichtbar.</p>
-      <ul>
-        <li>Alle n Karten archivieren (I0242)</li>
-        <li>Spalte nach links/rechts (I0243)</li>
-        <li>Spalten einrichten (I0243)</li>
-      </ul>
+      <h3 id="spaltenmenue-skizze-titel">Ausbau des Spaltenmenüs</h3>
+      <p><a href="#spaltenmenue-admin">Spaltenmenü des Administrators (I0243)</a></p>
+      <p>Später (I0242): „Alle n Karten archivieren“ folgt direkt auf „Karte hinzufügen“. Bis dahin bleibt der Eintrag unsichtbar.</p>
     </aside>
     <aside class="tasten" aria-label="Notiz für den Bau">
       <b>Notiz für den Bau · R00114 / A00123</b>
@@ -10026,6 +10071,1981 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <li>Fokus auf „Karte hinzufügen“; Pfeiltasten zyklisch, <kbd>Pos1</kbd>/<kbd>Ende</kbd> springen, <kbd>Enter</kbd>/<kbd>Leertaste</kbd> wählen. <kbd>Esc</kbd> schließt zum Knopf zurück; <kbd>Tab</kbd> schließt und geht weiter, Klick daneben stiehlt keinen Fokus.</li>
         <li>„Neue Aufgabe“ übernimmt die Spalte. Nach Abbrechen liegt der Fokus wieder auf dem Menüknopf derselben Spalte.</li>
         <li>Knopf und Eintrag mindestens 44 × 44 px (48 px auf Touch). Das Menü öffnet rechtsbündig unter dem Knopf, bleibt außerhalb des Spalten-Scrollbereichs und hält mindestens 8 px Abstand zum Fensterrand.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<section class="bst" id="spaltenmenue-admin" aria-labelledby="spaltenmenue-admin-titel">
+  <header class="bst-kopf">
+    <h2 id="spaltenmenue-admin-titel">Spaltenmenü des Administrators <span class="id">I0243 · #271</span></h2>
+    <p>Der Administrator und der Superadmin erhalten dieselben Aktionen. Fehlende Rechte blenden Einträge aus; die Position und eine laufende Änderung deaktivieren Einträge mit sichtbarem Grund.</p>
+  </header>
+  <nav class="spaltenmenue-faelle" aria-label="Zustände des Spaltenmenüs">
+    <a href="#sma-mitte">Administrator</a>
+    <a href="#sma-bearbeiter">Bearbeiter</a>
+    <a href="#sma-erste">erste Spalte</a>
+    <a href="#sma-letzte">letzte Spalte</a>
+    <a href="#sma-einzige">einzige Spalte</a>
+    <a href="#sma-laeuft">läuft</a>
+    <a href="#sma-verschoben">verschoben</a>
+    <a href="#sma-abschluss">Abschlussspalte</a>
+    <a href="#sma-fehler-403">403</a>
+    <a href="#sma-fehler-404-spalte">404 Spalte</a>
+    <a href="#sma-fehler-404-board">404 Board</a>
+    <a href="#sma-fehler-netz">Netz/5xx</a>
+  </nav>
+  <div class="spaltenmenue-admin-fall" id="sma-mitte">
+    <h3>Administrator · Menü in der mittleren Spalte</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="light" data-zustand="sma-mitte-1120-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-mitte-1120-light-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-mitte-1120-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-mitte-1120-light-menue" role="menu" aria-labelledby="sma-mitte-1120-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach links</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach rechts</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="dark" data-zustand="sma-mitte-1120-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-mitte-1120-dark-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-mitte-1120-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-mitte-1120-dark-menue" role="menu" aria-labelledby="sma-mitte-1120-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach links</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach rechts</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="light" data-zustand="sma-mitte-360-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-mitte-360-light-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-mitte-360-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-mitte-360-light-menue" role="menu" aria-labelledby="sma-mitte-360-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach links</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach rechts</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="dark" data-zustand="sma-mitte-360-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-mitte-360-dark-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-mitte-360-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-mitte-360-dark-menue" role="menu" aria-labelledby="sma-mitte-360-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach links</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach rechts</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-bearbeiter">
+    <h3>Bearbeiter · nur „Karte hinzufügen“</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue mit-einem-eintrag" data-theme="light" data-zustand="sma-bearbeiter-1120-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-bearbeiter-1120-light-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-bearbeiter-1120-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-bearbeiter-1120-light-menue" role="menu" aria-labelledby="sma-bearbeiter-1120-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue mit-einem-eintrag" data-theme="dark" data-zustand="sma-bearbeiter-1120-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-bearbeiter-1120-dark-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-bearbeiter-1120-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-bearbeiter-1120-dark-menue" role="menu" aria-labelledby="sma-bearbeiter-1120-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue mit-einem-eintrag" data-theme="light" data-zustand="sma-bearbeiter-360-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-bearbeiter-360-light-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-bearbeiter-360-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-bearbeiter-360-light-menue" role="menu" aria-labelledby="sma-bearbeiter-360-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue mit-einem-eintrag" data-theme="dark" data-zustand="sma-bearbeiter-360-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von tk">tk</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-bearbeiter-360-dark-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-bearbeiter-360-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-bearbeiter-360-dark-menue" role="menu" aria-labelledby="sma-bearbeiter-360-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-erste">
+    <h3>Erste Spalte · nach links deaktiviert</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="light" data-zustand="sma-erste-1120-light" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-erste-1120-light-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-erste-1120-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-erste-1120-light-menue" role="menu" aria-labelledby="sma-erste-1120-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-erste-1120-light-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-erste-1120-light-grund-1">Schon die erste Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach rechts</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="dark" data-zustand="sma-erste-1120-dark" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-erste-1120-dark-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-erste-1120-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-erste-1120-dark-menue" role="menu" aria-labelledby="sma-erste-1120-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-erste-1120-dark-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-erste-1120-dark-grund-1">Schon die erste Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach rechts</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="light" data-zustand="sma-erste-360-light" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-erste-360-light-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-erste-360-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-erste-360-light-menue" role="menu" aria-labelledby="sma-erste-360-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-erste-360-light-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-erste-360-light-grund-1">Schon die erste Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach rechts</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="dark" data-zustand="sma-erste-360-dark" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-erste-360-dark-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-erste-360-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-erste-360-dark-menue" role="menu" aria-labelledby="sma-erste-360-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-erste-360-dark-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-erste-360-dark-grund-1">Schon die erste Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach rechts</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-letzte">
+    <h3>Letzte Spalte · nach rechts deaktiviert</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="light" data-zustand="sma-letzte-1120-light" style="--spaltenstelle:3;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-letzte-1120-light-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-letzte-1120-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-letzte-1120-light-menue" role="menu" aria-labelledby="sma-letzte-1120-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach links</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-letzte-1120-light-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-letzte-1120-light-grund-2">Schon die letzte Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="dark" data-zustand="sma-letzte-1120-dark" style="--spaltenstelle:3;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-letzte-1120-dark-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-letzte-1120-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-letzte-1120-dark-menue" role="menu" aria-labelledby="sma-letzte-1120-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach links</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-letzte-1120-dark-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-letzte-1120-dark-grund-2">Schon die letzte Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="light" data-zustand="sma-letzte-360-light" style="--spaltenstelle:3;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-letzte-360-light-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-letzte-360-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-letzte-360-light-menue" role="menu" aria-labelledby="sma-letzte-360-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach links</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-letzte-360-light-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-letzte-360-light-grund-2">Schon die letzte Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="dark" data-zustand="sma-letzte-360-dark" style="--spaltenstelle:3;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-letzte-360-dark-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-letzte-360-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-letzte-360-dark-menue" role="menu" aria-labelledby="sma-letzte-360-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalte nach links</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-letzte-360-dark-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-letzte-360-dark-grund-2">Schon die letzte Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-einzige">
+    <h3>Einzige Spalte · beide Richtungen deaktiviert</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="light" data-zustand="sma-einzige-1120-light" style="--spaltenstelle:1;--spaltenzahl:1">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Solo <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Solo</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Alles</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Alles"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-einzige-1120-light-knopf" type="button" aria-label="Menü der Spalte Alles" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-einzige-1120-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-einzige-1120-light-menue" role="menu" aria-labelledby="sma-einzige-1120-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-einzige-1120-light-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-einzige-1120-light-grund-1">Schon die erste Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-einzige-1120-light-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-einzige-1120-light-grund-2">Schon die letzte Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="dark" data-zustand="sma-einzige-1120-dark" style="--spaltenstelle:1;--spaltenzahl:1">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Solo <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Solo</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Alles</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Alles"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-einzige-1120-dark-knopf" type="button" aria-label="Menü der Spalte Alles" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-einzige-1120-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-einzige-1120-dark-menue" role="menu" aria-labelledby="sma-einzige-1120-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-einzige-1120-dark-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-einzige-1120-dark-grund-1">Schon die erste Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-einzige-1120-dark-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-einzige-1120-dark-grund-2">Schon die letzte Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="light" data-zustand="sma-einzige-360-light" style="--spaltenstelle:1;--spaltenzahl:1">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Solo <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Solo</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Alles</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Alles"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-einzige-360-light-knopf" type="button" aria-label="Menü der Spalte Alles" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-einzige-360-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-einzige-360-light-menue" role="menu" aria-labelledby="sma-einzige-360-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-einzige-360-light-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-einzige-360-light-grund-1">Schon die erste Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-einzige-360-light-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-einzige-360-light-grund-2">Schon die letzte Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="dark" data-zustand="sma-einzige-360-dark" style="--spaltenstelle:1;--spaltenzahl:1">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Solo <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Solo</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Alles</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Alles"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-einzige-360-dark-knopf" type="button" aria-label="Menü der Spalte Alles" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-einzige-360-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-einzige-360-dark-menue" role="menu" aria-labelledby="sma-einzige-360-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-einzige-360-dark-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-einzige-360-dark-grund-1">Schon die erste Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-einzige-360-dark-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-einzige-360-dark-grund-2">Schon die letzte Spalte</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-laeuft">
+    <h3>Während des Verschiebens · beide Richtungen auch in der ersten Spalte deaktiviert</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="light" data-zustand="sma-laeuft-1120-light" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-laeuft-1120-light-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-laeuft-1120-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-laeuft-1120-light-menue" role="menu" aria-labelledby="sma-laeuft-1120-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-laeuft-1120-light-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-laeuft-1120-light-grund-1">Eine Änderung läuft</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-laeuft-1120-light-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-laeuft-1120-light-grund-2">Eine Änderung läuft</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin mit-menue" data-theme="dark" data-zustand="sma-laeuft-1120-dark" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-laeuft-1120-dark-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-laeuft-1120-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-laeuft-1120-dark-menue" role="menu" aria-labelledby="sma-laeuft-1120-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-laeuft-1120-dark-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-laeuft-1120-dark-grund-1">Eine Änderung läuft</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-laeuft-1120-dark-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-laeuft-1120-dark-grund-2">Eine Änderung läuft</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="light" data-zustand="sma-laeuft-360-light" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-laeuft-360-light-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-laeuft-360-light-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-laeuft-360-light-menue" role="menu" aria-labelledby="sma-laeuft-360-light-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-laeuft-360-light-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-laeuft-360-light-grund-1">Eine Änderung läuft</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-laeuft-360-light-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-laeuft-360-light-grund-2">Eine Änderung läuft</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch mit-menue" data-theme="dark" data-zustand="sma-laeuft-360-dark" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" id="sma-laeuft-360-dark-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="true" aria-controls="sma-laeuft-360-dark-menue"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+              <div class="spaltenmenue-flaeche" id="sma-laeuft-360-dark-menue" role="menu" aria-labelledby="sma-laeuft-360-dark-knopf">
+                <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-laeuft-360-dark-grund-1">Spalte nach links</button>
+                <span class="menue-grund" id="sma-laeuft-360-dark-grund-1">Eine Änderung läuft</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1" aria-disabled="true" aria-describedby="sma-laeuft-360-dark-grund-2">Spalte nach rechts</button>
+                <span class="menue-grund" id="sma-laeuft-360-dark-grund-2">Eine Änderung läuft</span>
+                <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1">Spalten einrichten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-verschoben">
+    <h3>Verschoben · Fokus wieder auf dem Menüknopf von „In Arbeit“</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="light" data-zustand="sma-verschoben-1120-light" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="nur-screen" role="status">In Arbeit an Stelle 1 von 3</div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="dark" data-zustand="sma-verschoben-1120-dark" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="nur-screen" role="status">In Arbeit an Stelle 1 von 3</div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="light" data-zustand="sma-verschoben-360-light" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="nur-screen" role="status">In Arbeit an Stelle 1 von 3</div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="dark" data-zustand="sma-verschoben-360-dark" style="--spaltenstelle:1;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="nur-screen" role="status">In Arbeit an Stelle 1 von 3</div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-abschluss">
+    <h3>Verschoben · Abschlussspalte wechselt</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="light" data-zustand="sma-abschluss-1120-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-admin-status" role="status"><span class="nur-screen">Erledigt an Stelle 2 von 3. </span>Abschlussspalte ist jetzt „In Arbeit“.</div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="dark" data-zustand="sma-abschluss-1120-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-admin-status" role="status"><span class="nur-screen">Erledigt an Stelle 2 von 3. </span>Abschlussspalte ist jetzt „In Arbeit“.</div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="light" data-zustand="sma-abschluss-360-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-admin-status" role="status"><span class="nur-screen">Erledigt an Stelle 2 von 3. </span>Abschlussspalte ist jetzt „In Arbeit“.</div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="dark" data-zustand="sma-abschluss-360-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <div class="spaltenmenue-admin-status" role="status"><span class="nur-screen">Erledigt an Stelle 2 von 3. </span>Abschlussspalte ist jetzt „In Arbeit“.</div>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-fehler-403">
+    <h3>403 · Das Recht zum Verschieben fehlt</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="light" data-zustand="sma-fehler-403-1120-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Dazu fehlt das Recht.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="dark" data-zustand="sma-fehler-403-1120-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Dazu fehlt das Recht.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="light" data-zustand="sma-fehler-403-360-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Dazu fehlt das Recht.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="dark" data-zustand="sma-fehler-403-360-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Dazu fehlt das Recht.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-fehler-404-spalte">
+    <h3>404 · Die Spalte fehlt nach dem Neulesen</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="light" data-zustand="sma-fehler-404-spalte-1120-light" style="--spaltenstelle:1;--spaltenzahl:2">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel zeigt-fokus" tabindex="-1">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Die Spalte gibt es nicht mehr. Die Sicht wurde aktualisiert.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="dark" data-zustand="sma-fehler-404-spalte-1120-dark" style="--spaltenstelle:1;--spaltenzahl:2">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel zeigt-fokus" tabindex="-1">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Die Spalte gibt es nicht mehr. Die Sicht wurde aktualisiert.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="light" data-zustand="sma-fehler-404-spalte-360-light" style="--spaltenstelle:1;--spaltenzahl:2">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel zeigt-fokus" tabindex="-1">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Die Spalte gibt es nicht mehr. Die Sicht wurde aktualisiert.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="dark" data-zustand="sma-fehler-404-spalte-360-dark" style="--spaltenstelle:1;--spaltenzahl:2">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel zeigt-fokus" tabindex="-1">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Die Spalte gibt es nicht mehr. Die Sicht wurde aktualisiert.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-fehler-404-board">
+    <h3>404 · Das Board ist nicht mehr verfügbar</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="light" data-zustand="sma-fehler-404-board-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Kein Board <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="hinweisseite">
+              <h4 class="bordtitel zeigt-fokus" tabindex="-1">Zugriff verloren</h4>
+              <p role="status">Du hast keinen Zugriff mehr auf dieses Board.</p>
+              <p><button class="btn" type="button">Zur Boardauswahl</button></p>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="dark" data-zustand="sma-fehler-404-board-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Kein Board <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="hinweisseite">
+              <h4 class="bordtitel zeigt-fokus" tabindex="-1">Zugriff verloren</h4>
+              <p role="status">Du hast keinen Zugriff mehr auf dieses Board.</p>
+              <p><button class="btn" type="button">Zur Boardauswahl</button></p>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="light" data-zustand="sma-fehler-404-board-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Kein Board <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="hinweisseite">
+              <h4 class="bordtitel zeigt-fokus" tabindex="-1">Zugriff verloren</h4>
+              <p role="status">Du hast keinen Zugriff mehr auf dieses Board.</p>
+              <p><button class="btn" type="button">Zur Boardauswahl</button></p>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="dark" data-zustand="sma-fehler-404-board-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Kein Board <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="hinweisseite">
+              <h4 class="bordtitel zeigt-fokus" tabindex="-1">Zugriff verloren</h4>
+              <p role="status">Du hast keinen Zugriff mehr auf dieses Board.</p>
+              <p><button class="btn" type="button">Zur Boardauswahl</button></p>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-fall" id="sma-fehler-netz">
+    <h3>Netz, Zeitüberschreitung oder 5xx · Änderung nicht bestätigt</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="light" data-zustand="sma-fehler-netz-1120-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Die Änderung konnte nicht bestätigt werden. Sie kann trotzdem erfolgt sein; die Sicht wird neu gelesen.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">1120 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin" data-theme="dark" data-zustand="sma-fehler-netz-1120-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Die Änderung konnte nicht bestätigt werden. Sie kann trotzdem erfolgt sein; die Sicht wird neu gelesen.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Hell</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="light" data-zustand="sma-fehler-netz-360-light" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Die Änderung konnte nicht bestätigt werden. Sie kann trotzdem erfolgt sein; die Sicht wird neu gelesen.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">360 px · Dunkel</figcaption>
+        <div class="bild spaltenmenue-bild spaltenmenue-admin s360 touch" data-theme="dark" data-zustand="sma-fehler-netz-360-dark" style="--spaltenstelle:2;--spaltenzahl:3">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button class="kz-btn" type="button">Entwicklung <span aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a class="an" href="#/board/entwicklung">Board</a></nav>
+            <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt">
+            <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4><button class="btn btn-haupt" type="button">+ Neue Aufgabe<kbd>n</kbd></button></div>
+            <p class="meldung" role="alert">Die Änderung konnte nicht bestätigt werden. Sie kann trotzdem erfolgt sein; die Sicht wird neu gelesen.</p>
+            <div class="spaltenmenue-ausschnitt">
+              <div class="bahnen"><div class="bahnreihe">
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Offen</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Offen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Offen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">In Arbeit</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf zeigt-fokus" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol>
+                </div>
+                <div class="bahn">
+                  <div class="bahn-kopf"><h4 class="name">Erledigt</h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+                    <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button>
+                    <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+                  </div>
+                  <ol class="karten"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span></li></ol>
+                </div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="spaltenmenue-admin-notiz">
+    <aside class="tasten" aria-label="Notiz für den Bau">
+      <b>Notiz für den Bau · ADR-0075, Ergänzung #271 · A00124</b>
+      <ol>
+        <li>Eingeladene sehen keinen Menüknopf (wie in <a href="#spaltenmenue">I0058</a>). „Alle n Karten archivieren“ folgt erst mit I0242 zwischen „Karte hinzufügen“ und den Richtungsaktionen; kein leerer Platz im sichtbaren Menü.</li>
+        <li>Bedienung wie I0058: erster bedienbarer Eintrag erhält den Fokus (bei Öffnen mit Pfeil hoch der letzte). Pfeiltasten erreichen auch deaktivierte Einträge: sichtbarer Grund darunter, per <code>aria-describedby</code> verbunden; <kbd>Enter</kbd>, <kbd>Leertaste</kbd> und Klick lösen dort nichts aus. Während einer laufenden Ordnungsanfrage ersetzt „Eine Änderung läuft“ auch den Randgrund. Es bleiben „Karte hinzufügen“ und „Spalten einrichten“ verfügbar.</li>
+        <li>Wählen schließt das Menü. Nach dem Neuzeichnen liegt der Fokus am Menüknopf derselben Spalten-Id, nicht an der alten Stelle; fehlt die Spalte, am Boardtitel. Das gilt auch beim Nachladen wegen eines Weckrufs. Die Erfolgsmeldung „&lt;Name&gt; an Stelle n von m“ steht im <code>role="status"</code>; der eigene Weckruf überschreibt sie nicht.</li>
+        <li>Wechselt die Abschlussspalte, ergänzt dieselbe Region die Ansage um den sichtbaren Hinweis „Abschlussspalte ist jetzt „X“.“. Keine Sperre und keine Vorab-Rückfrage.</li>
+        <li>„Spalten einrichten“ öffnet <code>#/board/&lt;slug&gt;/spalten</code> mit Fokus auf der Überschrift „Spalten“ (siehe <a href="D0008.dc.html#spalten">Einrichten · Spalten</a>); „Zurück zum Board“ oder die Browser-Rückwärtstaste führen zurück.</li>
+        <li>Nach 403, 404 der Spalte oder unbestätigter Antwort (Netz, Zeitüberschreitung, 5xx) die Sicht neu lesen und den Fehler als <code>role="alert"</code> zeigen. Nicht automatisch erneut senden. Bei 404 des Boards folgt die vorhandene Ansicht „Zugriff verloren“ mit Weg zur Boardauswahl; bei 401 folgt die Anmeldeseite.</li>
+        <li>Menü außerhalb der waagerecht rollenden Bahnen am Knopf verankern, mit mindestens 8 px Fensterrand. Ziele von Knopf und Einträgen mindestens 44 × 44 px (Touch: 48 px). Der Grund kann umbrochen werden; bei geringer Fensterhöhe scrollt nur das Menü senkrecht. Die schmalen Bilder zeigen den bereits zur gewählten Spalte gerollten Ausschnitt.</li>
       </ol>
     </aside>
   </div>
