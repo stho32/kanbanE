@@ -672,6 +672,14 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 @container (width < 600px){
   #ueber-key-von .aufgabe-x{--kd-ziel:48px}
 }
+/* I0241 · Fachlichen Zeitpunkt und Marke als Gruppe umbrechen. Der Fokushinweis überdeckt nichts. */
+.kommentar-zeitgruppe{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));align-items:baseline;
+  gap:var(--kd-s2);min-width:0;max-width:100%}
+.kommentar-nachgetragen{padding:var(--kd-s1) var(--kd-s2);font-size:12px;font-weight:600;
+  background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.kommentar-zeitgruppe:focus-visible{outline-offset:2px}
+.kommentar-schreibzeit{display:none;grid-column:1 / -1;color:var(--kd-muted);font-size:12px}
+.kommentar-zeitgruppe:focus .kommentar-schreibzeit{display:block}
 </style>
 </helmet>
 </head>
@@ -19145,6 +19153,7 @@ Sehr langes Label Sehr langes Label Sehr langes Label </textarea>
   </div>
   <ol class="verz">
     <li><a href="#kommentare-liste">Neueste Kommentare</a></li>
+    <li><a href="#kommentare-nachgetragen">Normale und nachgetragene Kommentare</a></li>
     <li><a href="#kommentare-frueher">Frühere Kommentare geladen</a></li>
     <li><a href="#kommentare-leer">Noch keine Kommentare</a></li>
     <li><a href="#kommentare-leer-abgewiesen">Eingabe nur aus Leerraum</a></li>
@@ -19331,6 +19340,326 @@ Sehr langes Label Sehr langes Label Sehr langes Label </textarea>
       </div>
     </figure>
   </div>
+</section>
+
+<section class="bst" id="kommentare-nachgetragen">
+  <div class="bst-kopf">
+    <h3>Normale und nachgetragene Kommentare <span class="id">#kommentare-nachgetragen</span></h3>
+    <p>I0241 · Eingangsreihenfolge bleibt erhalten. Der zuletzt eingegangene Kommentar zeigt den frühesten fachlichen Zeitpunkt.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-nachgetragen-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="nachtrag-hell-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="nachtrag-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="nachtrag-hell-1120-kopf">
+                    <div class="beschr-kopf"><h4 id="nachtrag-hell-1120-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext"><p>Ich stelle den Fehler nach.</p></div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">tk</bdi> <bdi>Toni Keller</bdi></strong>
+                          <time datetime="2026-12-02T10:15:00+01:00">02.12.2026, 10:15 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext"><p>Der Fehler tritt auch bei einer geöffneten Sitzung auf.</p></div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <div class="kommentar-zeitgruppe" role="group" tabindex="0"
+                            aria-labelledby="nachtrag-hell-1120-marke" aria-describedby="nachtrag-hell-1120-schreibzeit">
+                            <time datetime="2026-12-01T09:30:00+01:00">01.12.2026, 09:30 Uhr</time>
+                            <span class="kommentar-nachgetragen" id="nachtrag-hell-1120-marke"
+                              title="Geschrieben am 02.12.2026, 11:42 Uhr">nachgetragen</span>
+                            <span class="kommentar-schreibzeit" id="nachtrag-hell-1120-schreibzeit">Geschrieben am <time datetime="2026-12-02T11:42:00+01:00">02.12.2026, 11:42 Uhr</time></span>
+                          </div>
+                        </div>
+                        <div class="beschr-lesetext"><p>Erste Fehlermeldung aus dem alten Board übernommen.</p></div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="nachtrag-hell-1120-feld">Kommentar (Markdown)</label>
+                      <textarea id="nachtrag-hell-1120-feld" class="beschr-feld" aria-describedby="nachtrag-hell-1120-zaehler nachtrag-hell-1120-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="nachtrag-hell-1120-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="nachtrag-hell-1120-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-nachgetragen-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="nachtrag-dunkel-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="nachtrag-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="nachtrag-dunkel-1120-kopf">
+                    <div class="beschr-kopf"><h4 id="nachtrag-dunkel-1120-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext"><p>Ich stelle den Fehler nach.</p></div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">tk</bdi> <bdi>Toni Keller</bdi></strong>
+                          <time datetime="2026-12-02T10:15:00+01:00">02.12.2026, 10:15 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext"><p>Der Fehler tritt auch bei einer geöffneten Sitzung auf.</p></div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <div class="kommentar-zeitgruppe" role="group" tabindex="0"
+                            aria-labelledby="nachtrag-dunkel-1120-marke" aria-describedby="nachtrag-dunkel-1120-schreibzeit">
+                            <time datetime="2026-12-01T09:30:00+01:00">01.12.2026, 09:30 Uhr</time>
+                            <span class="kommentar-nachgetragen" id="nachtrag-dunkel-1120-marke"
+                              title="Geschrieben am 02.12.2026, 11:42 Uhr">nachgetragen</span>
+                            <span class="kommentar-schreibzeit" id="nachtrag-dunkel-1120-schreibzeit">Geschrieben am <time datetime="2026-12-02T11:42:00+01:00">02.12.2026, 11:42 Uhr</time></span>
+                          </div>
+                        </div>
+                        <div class="beschr-lesetext"><p>Erste Fehlermeldung aus dem alten Board übernommen.</p></div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="nachtrag-dunkel-1120-feld">Kommentar (Markdown)</label>
+                      <textarea id="nachtrag-dunkel-1120-feld" class="beschr-feld" aria-describedby="nachtrag-dunkel-1120-zaehler nachtrag-dunkel-1120-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="nachtrag-dunkel-1120-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="nachtrag-dunkel-1120-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild kommentar-bild s360 touch" data-theme="light" data-zustand="kommentare-nachgetragen-hell-360">
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="nachtrag-hell-360-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="nachtrag-hell-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="nachtrag-hell-360-kopf">
+                    <div class="beschr-kopf"><h4 id="nachtrag-hell-360-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext"><p>Ich stelle den Fehler nach.</p></div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">tk</bdi> <bdi>Toni Keller</bdi></strong>
+                          <time datetime="2026-12-02T10:15:00+01:00">02.12.2026, 10:15 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext"><p>Der Fehler tritt auch bei einer geöffneten Sitzung auf.</p></div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <div class="kommentar-zeitgruppe" role="group" tabindex="0"
+                            aria-labelledby="nachtrag-hell-360-marke" aria-describedby="nachtrag-hell-360-schreibzeit">
+                            <time datetime="2026-12-01T09:30:00+01:00">01.12.2026, 09:30 Uhr</time>
+                            <span class="kommentar-nachgetragen" id="nachtrag-hell-360-marke"
+                              title="Geschrieben am 02.12.2026, 11:42 Uhr">nachgetragen</span>
+                            <span class="kommentar-schreibzeit" id="nachtrag-hell-360-schreibzeit">Geschrieben am <time datetime="2026-12-02T11:42:00+01:00">02.12.2026, 11:42 Uhr</time></span>
+                          </div>
+                        </div>
+                        <div class="beschr-lesetext"><p>Erste Fehlermeldung aus dem alten Board übernommen.</p></div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="nachtrag-hell-360-feld">Kommentar (Markdown)</label>
+                      <textarea id="nachtrag-hell-360-feld" class="beschr-feld" aria-describedby="nachtrag-hell-360-zaehler nachtrag-hell-360-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="nachtrag-hell-360-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="nachtrag-hell-360-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild kommentar-bild s360 touch" data-theme="dark" data-zustand="kommentare-nachgetragen-dunkel-360">
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="nachtrag-dunkel-360-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="nachtrag-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="nachtrag-dunkel-360-kopf">
+                    <div class="beschr-kopf"><h4 id="nachtrag-dunkel-360-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext"><p>Ich stelle den Fehler nach.</p></div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">tk</bdi> <bdi>Toni Keller</bdi></strong>
+                          <time datetime="2026-12-02T10:15:00+01:00">02.12.2026, 10:15 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext"><p>Der Fehler tritt auch bei einer geöffneten Sitzung auf.</p></div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <div class="kommentar-zeitgruppe" role="group" tabindex="0"
+                            aria-labelledby="nachtrag-dunkel-360-marke" aria-describedby="nachtrag-dunkel-360-schreibzeit">
+                            <time datetime="2026-12-01T09:30:00+01:00">01.12.2026, 09:30 Uhr</time>
+                            <span class="kommentar-nachgetragen" id="nachtrag-dunkel-360-marke"
+                              title="Geschrieben am 02.12.2026, 11:42 Uhr">nachgetragen</span>
+                            <span class="kommentar-schreibzeit" id="nachtrag-dunkel-360-schreibzeit">Geschrieben am <time datetime="2026-12-02T11:42:00+01:00">02.12.2026, 11:42 Uhr</time></span>
+                          </div>
+                        </div>
+                        <div class="beschr-lesetext"><p>Erste Fehlermeldung aus dem alten Board übernommen.</p></div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="nachtrag-dunkel-360-feld">Kommentar (Markdown)</label>
+                      <textarea id="nachtrag-dunkel-360-feld" class="beschr-feld" aria-describedby="nachtrag-dunkel-360-zaehler nachtrag-dunkel-360-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="nachtrag-dunkel-360-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="nachtrag-dunkel-360-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <ul class="tasten">
+    <li><b>Anzeige:</b> Fachlicher Zeitpunkt als <code>&lt;time&gt;</code> in Ortszeit. Nur bei Nachträgen folgt die Textmarke. Sie ist keine Aktion. Zeiger: Browserhinweis (<code>title</code>); Tab: Fokusrahmen um die Zeitgruppe und Schreibzeit in der Folgezeile, zugänglich über <code>aria-describedby</code>. Beide Hinweise nennen dieselbe Schreibzeit.</li>
+    <li><b>Eingangsreihenfolge:</b> Nach Kommentar-ID, nicht nach fachlichem Zeitpunkt. Die Marke gehört auch in Ansichten ohne Schreibrecht. Die Oberfläche sendet <code>zeitpunkt</code> nie.</li>
+    <li><b>Wortlaut zur Freigabe:</b> „nachgetragen“; Hinweis „Geschrieben am 02.12.2026, 11:42 Uhr“ (Beispieldatum).</li>
+  </ul>
 </section>
 
 <section class="bst" id="kommentare-frueher">
