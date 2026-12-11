@@ -19,8 +19,25 @@
     knopfDomElement.setAttribute("aria-label", "Menü der Spalte " + spaltenname);
     knopfDomElement.setAttribute("aria-haspopup", "menu");
     knopfDomElement.setAttribute("aria-expanded", "false");
-    knopfDomElement.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>';
+    knopfDomElement.append(baueDreiPunkte());
     return knopfDomElement;
+  }
+
+  function baueDreiPunkte() {
+    const svgNamensraum = "http://www.w3.org/2000/svg";
+    const symbolDomElement = document.createElementNS(svgNamensraum, "svg");
+    symbolDomElement.setAttribute("viewBox", "0 0 16 16");
+    symbolDomElement.setAttribute("aria-hidden", "true");
+    symbolDomElement.setAttribute("focusable", "false");
+    for (const x of [3, 8, 13]) {
+      const punktDomElement = document.createElementNS(svgNamensraum, "circle");
+      punktDomElement.setAttribute("cx", String(x));
+      punktDomElement.setAttribute("cy", "8");
+      punktDomElement.setAttribute("r", "1.5");
+      symbolDomElement.append(punktDomElement);
+    }
+
+    return symbolDomElement;
   }
 
   function bindeAusloeser(kopfDomElement, anker, liesEintraege) {
