@@ -161,9 +161,10 @@
     }
 
     function zeichneOptionen(listentitel) {
-      const optionen = boards.map((board, index) => bildeOption(board, index));
+      const mitAdressen = kanbanE.boardEintrag.markiereGleichnamige(boards);
+      const optionen = boards.map((board, index) => bildeBoardoption(board, index, mitAdressen[index]));
       if (archivierte > 0) {
-        optionen.push(bildeOption({ titel: `Archivierte Boards (${archivierte})` }, optionen.length, oeffneArchiv));
+        optionen.push(bildeOption(`Archivierte Boards (${archivierte})`, optionen.length, oeffneArchiv));
       }
       const hatOptionen = optionen.length > 0;
       optionenDomElement.replaceChildren(...optionen);
@@ -178,12 +179,23 @@
       }
     }
 
-    function bildeOption(board, index, waehle = () => waehleBoard(board.slug)) {
+    function bildeBoardoption(board, index, mitAdresse) {
+      const inhaltDomElement = kanbanE.boardEintrag.baue(board, { mitAdresse });
+      if (inhaltDomElement.querySelector(".board-adresse")) {
+        const kommaDomElement = document.createElement("span");
+        kommaDomElement.className = "board-adresse-komma";
+        kommaDomElement.textContent = ",";
+        inhaltDomElement.firstElementChild.after(kommaDomElement);
+      }
+      return bildeOption(inhaltDomElement, index, () => waehleBoard(board.slug));
+    }
+
+    function bildeOption(inhalt, index, waehle) {
       const optionDomElement = document.createElement("li");
       optionDomElement.id = "board-option-" + index;
       optionDomElement.setAttribute("role", "option");
       optionDomElement.setAttribute("aria-selected", "false");
-      optionDomElement.textContent = board.titel;
+      optionDomElement.append(inhalt);
       optionDomElement.addEventListener("mousedown", ereignis => ereignis.preventDefault());
       optionDomElement.addEventListener("click", waehle);
       return optionDomElement;
@@ -202,13 +214,15 @@
     function scrolleOptionInDieListe(optionDomElement) {
       const listeRect = optionenDomElement.getBoundingClientRect();
       const optionRect = optionDomElement.getBoundingClientRect();
-      if (optionRect.top < listeRect.top) {
-        optionenDomElement.scrollTop += optionRect.top - listeRect.top;
+      const sichtOben = listeRect.top + optionenDomElement.clientTop;
+      const sichtUnten = sichtOben + optionenDomElement.clientHeight;
+      if (optionRect.top < sichtOben) {
+        optionenDomElement.scrollTop -= Math.ceil(sichtOben - optionRect.top);
         return;
       }
 
-      if (optionRect.bottom > listeRect.bottom) {
-        optionenDomElement.scrollTop += optionRect.bottom - listeRect.bottom;
+      if (optionRect.bottom > sichtUnten) {
+        optionenDomElement.scrollTop += Math.ceil(optionRect.bottom - sichtUnten);
       }
     }
 

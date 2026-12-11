@@ -562,7 +562,7 @@ muster = "Source/KanbanE.Web/wwwroot/board-eintrag.*"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardEintragTests"]
+direkt = ["BoardEintragTests", "BoardtitelImBrowserTests", "VerwaisteBoardsInDerListeImBrowserTests", "FelderImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-wechsel.*"
 wirkung = "thema"

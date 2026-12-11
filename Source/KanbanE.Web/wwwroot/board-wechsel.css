@@ -11,6 +11,8 @@
 #board-optionen li{min-block-size:var(--option-zeile);padding:var(--kd-s2) var(--kd-s3);overflow-wrap:anywhere;cursor:pointer}
 #board-optionen li[aria-selected="true"]{background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-weight:600;
   outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+#board-optionen li[aria-selected="true"] .board-adresse{color:var(--kd-accent-ink)}
+.board-adresse-komma{font-size:0}
 .board-suchaktion{align-self:flex-start;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;
   text-underline-offset:2px;cursor:pointer}
 .board-suchaktion[aria-disabled="true"]{cursor:wait}

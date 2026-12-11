@@ -1,9 +1,10 @@
 using System.Text.RegularExpressions;
+using System.Net;
 using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
-internal sealed class BoardwechselImBrowser(IPage seite)
+internal sealed partial class BoardwechselImBrowser(IPage seite)
 {
     private static readonly Regex Sammlungsadresse = new(@"/api/boards\?[^#]*\bq=");
     private ILocator Umschalter => seite.Locator("#board-umschalter");
@@ -28,6 +29,66 @@ internal sealed class BoardwechselImBrowser(IPage seite)
         {
             await Assertions.Expect(optionen).ToHaveTextAsync(titel);
         }
+    }
+
+    public async Task ZeigtBoardsMitAdressenAsync(params (string Titel, string? Adresse)[] erwartet)
+    {
+        var optionen = Popover.GetByRole(AriaRole.Option);
+        await Assertions.Expect(optionen).ToHaveCountAsync(erwartet.Length);
+        for (var index = 0; index < erwartet.Length; index++)
+        {
+            var (titel, adresse) = erwartet[index];
+            var option = optionen.Nth(index);
+            await Assertions.Expect(option).ToHaveAccessibleNameAsync(Optionsname(titel, adresse));
+            Assert.That(await option.GetAttributeAsync("aria-label"), Is.Null);
+        }
+        await NurDieseAdressenAsync(erwartet.Select(board => board.Adresse).OfType<string>().ToArray());
+    }
+
+    public Task ZeigtBoardMitAdresseAsync(string titel, string? adresse) =>
+        Assertions.Expect(Popover.GetByRole(AriaRole.Option, new() { Name = Optionsname(titel, adresse), Exact = true })).ToHaveCountAsync(1);
+
+    public async Task NurDieseAdressenAsync(string[] adressen)
+    {
+        var zeilen = Popover.Locator("[role=option] .board-adresse");
+        await Assertions.Expect(zeilen).ToHaveCountAsync(adressen.Length);
+        for (var index = 0; index < adressen.Length; index++)
+        {
+            await Assertions.Expect(zeilen.Nth(index)).ToHaveTextAsync("Adresse " + adressen[index]);
+            await Assertions.Expect(zeilen.Nth(index)).ToBeVisibleAsync();
+        }
+    }
+
+    public async Task AktiveOptionIstGanzSichtbarAsync(int index)
+    {
+        var option = Popover.GetByRole(AriaRole.Option).Nth(index);
+        var kennung = $"board-option-{index}";
+        await Assertions.Expect(option).ToHaveAttributeAsync("id", kennung);
+        await Assertions.Expect(Suche).ToHaveAttributeAsync("aria-activedescendant", kennung);
+        Assert.That(await option.EvaluateAsync<bool>("""
+            eintrag => {
+              const liste = eintrag.parentElement;
+              const listenRect = liste.getBoundingClientRect();
+              const oben = listenRect.top + liste.clientTop;
+              const eintragRect = eintrag.getBoundingClientRect();
+              return eintragRect.top >= oben - 1 && eintragRect.bottom <= oben + liste.clientHeight + 1;
+            }
+            """), Is.True);
+    }
+
+    public static Task AntworteMitZweiBauAsync(IRoute route) => route.FulfillAsync(new()
+    {
+        Status = (int)HttpStatusCode.OK,
+        Json = new { boards = new[] { new { slug = "entwicklung", titel = "Bau" }, new { slug = "personal", titel = "Bau" } }, weiter = false }
+    });
+
+    private static string Optionsname(string titel, string? adresse)
+    {
+        if (adresse is null)
+        {
+            return titel;
+        }
+        return $"{titel}, Adresse {adresse}";
     }
 
     public async Task ZeigtHinweisAsync(string text) =>

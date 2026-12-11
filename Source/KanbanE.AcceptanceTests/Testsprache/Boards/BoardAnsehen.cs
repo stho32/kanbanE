@@ -43,6 +43,33 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         }
     }
 
+    public static async Task<BoardAnsehen> GegebenMiHatZweiBauAsync()
+    {
+        var fall = await GegebenMiHatEntwicklungAngelegtAsync();
+        try
+        {
+            await fall.GegebenMiHatAngelegtAsync("Personal");
+            await fall.GegebenMiHatUmbenanntAsync("entwicklung", "Bau");
+            await fall.GegebenMiHatUmbenanntAsync("personal", "Bau");
+            return fall;
+        }
+        catch
+        {
+            await fall.DisposeAsync();
+            throw;
+        }
+    }
+
+    public async Task GegebenMiHatUmbenanntAsync(string slug, string titel) => await BenenneUmAsync(slug, titel, await MiAsync());
+
+    public async Task GegebenJbHatUmbenanntAsync(string slug, string titel) => await BenenneUmAsync(slug, titel, await JbAsync());
+
+    private async Task BenenneUmAsync(string slug, string titel, string cookie)
+    {
+        var antwort = await Api.SetzeTitelAsync(slug, cookie, JsonSerializer.Serialize(new { titel }));
+        BoardApi.PruefeTitelantwort(antwort, slug, titel);
+    }
+
     public static async Task<BoardAnsehen> GegebenMiHatVorDemUpgradeEntwicklungUndSpaeterPrivatAngelegtAsync()
     {
         var anmeldung = await AnmeldenUndAbmelden.GegebenMiMitEntwicklungUndPrivatVorDemUpgradeAsync(Jb, PasswortVonJb);
