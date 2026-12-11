@@ -3,7 +3,7 @@ id: D00003
 name: Spalte
 status: Aktiv
 sprache: de
-verwandt: [D00001, D00004, D00007, D00015, D00021, D00022, D00045, D00046]
+verwandt: [D00001, D00004, D00007, D00015, D00021, D00022, D00045, D00046, D00058]
 gebiet: Board
 code: [Spalte, dbo.Spalte]
 ---
@@ -33,7 +33,7 @@ Eine Spalte ist ein Fach auf dem Board, in dem die Karten untereinander hängen,
 ## Wechselwirkungen
 
 - Umbenennen ändert nur den Namen, nicht die Identität
-- Entfernen ist nur bei leerer Spalte erlaubt und markiert sie als entfernt; der Name bleibt für Historie und Berichte lesbar
+- Entfernen ist nur bei leerer Spalte erlaubt und markiert sie als [entfernt](D00058-entfernt-spalte.md); der Name bleibt für Historie und Berichte lesbar
 - Eigentümer `human` sperrt Agenten am Herausnehmen (403)
 - eine volle Spalte an der WIP-Grenze weist einen Agenten mit 409 ab, einen Menschen nicht
 - beim Zusammenklappen wird sie ein Streifen mit gedrehtem Namen und der Zahl der Karten
