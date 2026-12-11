@@ -560,6 +560,14 @@ internal sealed partial class Beschreibungspruefung
         private Task<Apiantwort> SendeAsync(string methode, string pfad, string koerper, bool anonym) =>
             api.SendeJsonAsync(methode, pfad, koerper, Sitzung(anonym));
 
+        // Der Weg einer Spalte, die ein früheres Beispiel über den Weg des Anlegens erzeugt hat.
+        public string Spaltenweg(string vorlage)
+        {
+            var angelegt = _antworten[("POST", BeschreibungApi.Spaltenweg)];
+            return vorlage.Replace("{slug}", Boardslug(), StringComparison.Ordinal)
+                .Replace("{id}", angelegt.GetProperty("id").GetInt32().ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        }
+
         public static IEnumerable<Koerperbeispiel> Beispiele(Koerperproben proben)
         {
             const string einrichtung = BeschreibungApi.Einrichtungsweg;
@@ -584,6 +592,14 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("PUT", BeschreibungApi.Boardtitelweg),
                 () => (BeschreibungApi.Boardtitelweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"titel":"Vertrag"}"""),
                 [("titel", Einzeilig)]);
+            // I0075: die Spalte des Anlegens heißt „Vertragsspalte“; Umbenennen und Ordnen arbeiten an ihr.
+            yield return new(("POST", BeschreibungApi.Spaltenweg),
+                () => (BeschreibungApi.Spaltenweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"name":"Vertragsspalte"}"""),
+                [("name", Einzeilig)]);
+            yield return new(("PUT", BeschreibungApi.Spaltennameweg),
+                () => (proben.Spaltenweg(BeschreibungApi.Spaltennameweg), """{"name":"Vertragsspalte"}"""), [("name", Einzeilig)]);
+            yield return new(("PUT", BeschreibungApi.Spaltenstelleweg),
+                () => (proben.Spaltenweg(BeschreibungApi.Spaltenstelleweg), """{"index":0}"""), []);
             yield return new(("POST", BeschreibungApi.Benutzerweg),
                 () => (BeschreibungApi.Benutzerweg, """{"anmeldename":"beispiel","kuerzel":"bs","name":"Beispiel","passwort":"probe-passwort-42"}"""),
                 [("anmeldename", Form), ("kuerzel", Form), ("name", Einzeilig), ("passwort", Geheim)]);

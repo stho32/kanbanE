@@ -49,6 +49,17 @@ internal sealed partial class Beschreibungspruefung
         var titel = await _api.SendeJsonAsync("PUT", BeschreibungApi.Boardtitelweg.Replace("{slug}", slug, StringComparison.Ordinal),
             """{"titel":"Vertrag"}""", _sitzung);
         antworten.Add(("PUT", BeschreibungApi.Boardtitelweg), titel);
+        var spaltenweg = BeschreibungApi.Spaltenweg.Replace("{slug}", slug, StringComparison.Ordinal);
+        var angelegteSpalte = await _api.SendeJsonAsync("POST", spaltenweg, """{"name":"Schemaspalte"}""", _sitzung);
+        Assert.That(angelegteSpalte.Status, Is.EqualTo(201), angelegteSpalte.Inhalt);
+        antworten.Add(("POST", BeschreibungApi.Spaltenweg), angelegteSpalte);
+        var spaltenkennung = BeschreibungApi.LiesJson(angelegteSpalte).GetProperty("id").GetInt32();
+        antworten.Add(("PUT", BeschreibungApi.Spaltennameweg),
+            await _api.SendeJsonAsync("PUT", $"{spaltenweg}/{spaltenkennung}/name", """{"name":"Schemaspalte 2"}""", _sitzung));
+        antworten.Add(("PUT", BeschreibungApi.Spaltenstelleweg),
+            await _api.SendeJsonAsync("PUT", $"{spaltenweg}/{spaltenkennung}/stelle", """{"index":0}""", _sitzung));
+        // DELETE antwortet 204 ohne Körper: es gibt kein Schema zu halten; die Probe räumt die Spalte weg, bevor das Board archiviert wird.
+        Assert.That((await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{spaltenweg}/{spaltenkennung}", Cookie: _sitzung))).Status, Is.EqualTo(204));
         var benutzer = await _api.SendeJsonAsync("POST", BeschreibungApi.Benutzerweg,
             """{"anmeldename":"schema-loeschen","kuerzel":"sl","name":"Schema","passwort":"probe-passwort-42"}""", _sitzung);
         Assert.That(benutzer.Status, Is.EqualTo(201), benutzer.Inhalt);

@@ -71,6 +71,13 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", """{"text":"x","version":-1}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", "[", _sitzung);
         yield return new("PUT", BeschreibungApi.Boardtitelweg, $"{boards}/unbekannt/titel", """{"titel":"Bau"}""", _sitzung);
+        yield return new("POST", BeschreibungApi.Spaltenweg, $"{boards}/unbekannt/spalten", """{"name":"Bau"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Spaltennameweg, $"{boards}/unbekannt/spalten/1/name", """{"name":"Bau"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Spaltennameweg, $"{boards}/unbekannt/spalten/abc/name", """{"name":"Bau"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Spaltenstelleweg, $"{boards}/unbekannt/spalten/1/stelle", """{"index":0}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Spaltenstelleweg, $"{boards}/unbekannt/spalten/abc/stelle", """{"index":0}""", _sitzung);
+        yield return new("DELETE", BeschreibungApi.Spaltenentfernenweg, $"{boards}/unbekannt/spalten/1", null, _sitzung);
+        yield return new("DELETE", BeschreibungApi.Spaltenentfernenweg, $"{boards}/unbekannt/spalten/abc", null, _sitzung);
         const string aufgabe = "/api/aufgaben/{guid}";
         var unbekannteAufgabe = "/api/aufgaben/" + Guid.Empty.ToString("D");
         yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"beschreibung":"x"}""", _sitzung);

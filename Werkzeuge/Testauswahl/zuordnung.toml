@@ -103,7 +103,8 @@ zieht = ["Benutzer"]
 [themen.Boards]
 leit = ["BoardWechselnApiTests", "BoardUmbenennenApiTests", "BoardUmbenennenImBrowserTests", "BoardDuplizierenTests", "BoardDuplizierenImBrowserTests",
     "BoardArchivierungApiTests", "BoardArchivierungImBrowserTests", "BoardarchivSperrenTests", "BoardarchivierungIntegrationTests",
-    "BoardLoeschenApiTests", "BoardLoeschenImBrowserTests", "BoardloeschungIntegrationTests"]
+    "BoardLoeschenApiTests", "BoardLoeschenImBrowserTests", "BoardloeschungIntegrationTests",
+    "SpaltenEinrichtenApiTests", "SpaltenAnlegenUmbenennenTests", "SpaltenOrdnenEntfernenTests", "SpalteEntfernenWettlaufTests"]
 zieht = ["Aufgaben"]
 [themen.Boardkopie]
 leit = ["BoardDuplizierenIntegrationTests", "BoardteileTests", "BoardkopiesperreTests", "KopiertitelTests"]
@@ -518,6 +519,17 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 direkt = ["BoardLoeschenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.BL/Boards/Spalten/*.cs"
+wirkung = "thema"
+thema = "Boards"
+direkt = ["SpaltenAnlegenUmbenennenTests", "SpaltenOrdnenEntfernenTests", "SpaltenOrdnenProbeTests", "SpalteEntfernenWettlaufTests",
+    "SpalteEntfernenAusgliedernWettlaufTests", "SpaltenverweiseTests", "SpaltenImBoardlesenTests", "SpaltenEinrichtenApiTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/Boards/Spaltenendpunkt.cs"
+wirkung = "thema"
+thema = "Boards"
+direkt = ["SpaltenEinrichtenApiTests"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Boards/Umbenennen/*.cs"
 wirkung = "thema"

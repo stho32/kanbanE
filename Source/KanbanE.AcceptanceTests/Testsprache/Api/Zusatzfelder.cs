@@ -12,7 +12,8 @@ internal static class Zusatzfelder
         ["anwendungen"] = code => code == "remote.verwendet",
         ["aufgaben"] = code => code == "anwendung.verwendet",
         ["kuerzel"] = code => code == "zustaendige.stillgelegt",
-        ["meldung"] = code => code == "remote.basis-zugangsdaten"
+        ["meldung"] = code => code == "remote.basis-zugangsdaten",
+        ["karten"] = code => code == "spalte.nicht-leer"
     }.ToImmutableDictionary();
 
     public static IReadOnlyList<string> Namen => [.. ErlaubtJeFeld.Keys];

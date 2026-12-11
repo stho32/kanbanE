@@ -163,6 +163,7 @@ public class FehlerforminvariantenTests
     [TestCase("remote.basis-zugangsdaten", "meldung")]
     [TestCase("anmeldung.warten", "wartezeitSekunden")]
     [TestCase("passwort.warten", "wartezeitSekunden")]
+    [TestCase("spalte.nicht-leer", "karten")]
     public void Wenn_ein_zusatzfeld_an_seinem_code_steht_dann_ist_es_erlaubt(string code, string feld)
     {
         Assert.That(Zusatzfelder.Verstoss(code, feld), Is.Null);
@@ -173,6 +174,7 @@ public class FehlerforminvariantenTests
     [TestCase("board.titel-leer", "slug")]
     [TestCase("anmeldung.ungueltig", "wartezeitSekunden")]
     [TestCase("remote.verwendet", "aufgaben")]
+    [TestCase("spalte.letzte", "karten")]
     public void Wenn_ein_zusatzfeld_ausserhalb_der_liste_oder_an_einem_anderen_code_steht_dann_ist_es_ein_verstoss(string code, string feld)
     {
         Assert.That(Zusatzfelder.Verstoss(code, feld), Is.Not.Null);

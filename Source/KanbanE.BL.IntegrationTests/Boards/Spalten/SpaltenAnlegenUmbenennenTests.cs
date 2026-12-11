@@ -208,6 +208,31 @@ public sealed class SpaltenAnlegenUmbenennenTests
         Assert.That(welt.Verteiler.Meldungen, Is.Empty);
     }
 
+    // Matrix I0075 A3: ein Key wird auch im Interactor abgewiesen, ohne dbo.Board zu lesen (Tiefenverteidigung neben der Middleware).
+    [Test]
+    public async Task Wenn_ein_Key_bis_in_die_Interactors_kommt_dann_wird_er_vor_jeder_Abfrage_abgewiesen_in_allen_vier()
+    {
+        await using var welt = await Spaltenwelt.MitBoardAsync();
+        var key = welt.Welt.Mi with { Zugang = Zugangsart.Key };
+        var erlaubt = await welt.ErlaubtAsync(welt.Welt.Mi);
+        var inArbeit = await welt.IdAsync("In Arbeit");
+        var vorher = await welt.ZeilenallerTabellenAsync();
+        using var befehle = new Befehlszaehler(welt.Verbindung);
+        var start = befehle.Stand;
+
+        var ergebnisse = new[]
+        {
+            await welt.Anlegen.AusfuehrenAsync(key, erlaubt, "Neu", null, default),
+            await welt.Umbenennen.AusfuehrenAsync(key, erlaubt, inArbeit, "Neu", default),
+            await welt.Ordnen.AusfuehrenAsync(key, erlaubt, inArbeit, 0, default),
+            await welt.Entfernen.AusfuehrenAsync(key, erlaubt, inArbeit, default)
+        };
+
+        Assert.That(ergebnisse, Is.All.TypeOf<Spaltenergebnis.SitzungErforderlich>());
+        Assert.That(befehle.Stand, Is.EqualTo(start), "keine Abfrage auf dbo.Board");
+        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher));
+    }
+
     [Test]
     public async Task Wenn_der_Superadmin_ohne_eigenes_Recht_umbenennt_dann_gelingt_es()
     {
