@@ -144,6 +144,19 @@ public sealed class BoardAnsehenTests
         Assert.That(limit, Is.EqualTo(new Kartenseitenergebnis.FalscheLeseform(Leseformgrund.Limit)));
     }
 
+    [TestCase("abc")]
+    [TestCase("01")]
+    [TestCase("2147483648")]
+    public async Task Wenn_die_Spalte_keine_Zahl_ist_dann_geht_ihre_Form_allen_anderen_Pruefungen_und_dem_Datenzugriff_voraus(string spalte)
+    {
+        const string unerreichbar = "Server=127.0.0.1,1;Database=x;User Id=x;Password=x;Connect Timeout=1;Encrypt=False";
+        var mi = new AngemeldeterBenutzer(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false, null, Zugangsart.Sitzung);
+
+        var ergebnis = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(mi, "entwicklung", spalte, new("kaputt", false), new("0", false));
+
+        Assert.That(ergebnis, Is.EqualTo(new Kartenseitenergebnis.FalscheLeseform(Leseformgrund.Spalte)));
+    }
+
     [Test]
     public async Task Wenn_die_Spalte_zu_einem_anderen_Board_gehoert_oder_entfernt_ist_dann_ist_sie_nicht_gefunden()
     {
