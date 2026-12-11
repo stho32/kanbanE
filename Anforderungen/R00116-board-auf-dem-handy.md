@@ -1,6 +1,6 @@
 ---
 id: R00116
-status: In Arbeit
+status: Erledigt
 datum: 2026-12-11
 ---
 
@@ -149,7 +149,7 @@ Als `mi`, die das Board auf dem Telefon nutzt, möchte ich, dass keine spätere 
 ## Akzeptanzkriterien
 
 ### Fertig-Kriterium I0073 (wörtlich)
-- [ ] Gegeben eine Breite von 320 px mit Touch, wenn das Board gezeigt wird, dann scrollt nichts quer, nichts ist abgeschnitten, jede Spalte ist erreichbar, und jedes Bedienziel misst mindestens 44 px. Lesart: die Seite scrollt nicht quer; quer scrollen dürfen nur die Spaltenreihe `#bahnen`, das Reiterband des Aufgabenfensters (Ergänzung 2026-12-11, PO #73 (6)) und die Fremdtext-Hüllen; abgenommen über den Wächter (Gruppe „Wächter“) — Ebene: Browser (Browser-Eigenes: Darstellung).
+- [x] Gegeben eine Breite von 320 px mit Touch, wenn das Board gezeigt wird, dann scrollt nichts quer, nichts ist abgeschnitten, jede Spalte ist erreichbar, und jedes Bedienziel misst mindestens 44 px. Lesart: die Seite scrollt nicht quer; quer scrollen dürfen nur die Spaltenreihe `#bahnen`, das Reiterband des Aufgabenfensters (Ergänzung 2026-12-11, PO #73 (6)) und die Fremdtext-Hüllen; abgenommen über den Wächter (Gruppe „Wächter“) — Ebene: Browser (Browser-Eigenes: Darstellung).
 
 ### Kopfzeile (F0073)
 - [x] Gegeben `mi` (Administratorin mit „Einrichten“, „Rechte“, „Info“) bei 320 px, wenn „Entwicklung“ gezeigt wird, dann ist die Seite nicht breiter als 320 px — heute rot (gerechnet ≈ 366 px, zuerst messen) — Ebene: Browser.
@@ -171,7 +171,7 @@ Als `mi`, die das Board auf dem Telefon nutzt, möchte ich, dass keine spätere 
 - [x] Gegeben eine der vier Spalten im Bild, wenn `tk` jede andere Spalte ansteuert, dann gelingt es per Menü mit zwei Aktionen und per ◀ ▶ zur Nachbarspalte mit einer (Abtastung aller 4 × 3 Paare über das Menü) — Ebene: Browser.
 - [x] Gegeben der Fokus auf dem Wählerknopf, wenn Enter, ↓ und Enter gedrückt werden, dann steht die gewählte Spalte im Bild und der Fokus liegt auf dem Wählerknopf; im geöffneten Menü trägt die gezeigte Spalte `aria-current` — Ebene: Browser.
 - [x] Gegeben „Zu erledigen“ im Bild und „In Arbeit“ mit 3 Karten bei 320 px, wenn `tk` „Nächste Spalte“ wählt, dann steht „In Arbeit“ voll im Bild, der Wählerknopf trägt den zugänglichen Namen „In Arbeit, 2 von 4, 3 Karten“, und die Live-Fläche sagt genau einmal `Spalte „In Arbeit“, 2 von 4, 3 Karten` an; die Wähler-Gruppe und das geöffnete Wähler-Menü tragen den zugänglichen Namen „Spalten“, die Pfeile „Vorige Spalte“ und „Nächste Spalte“ — Ebene: Browser (Wortlaute wörtlich, PO #73 (5)).
-- [ ] Gegeben ein Wechsel von „Zu erledigen“ über „In Arbeit“ nach „Prüfung“ mit einem Wisch, wenn die Reihe zur Ruhe kommt, dann sagt die Live-Fläche genau einmal „Spalte „Prüfung“, 3 von 4, …“ an und der Wähler nennt „Prüfung“ — Ebene: Browser.
+- [x] Gegeben ein Wechsel von „Zu erledigen“ über „In Arbeit“ nach „Prüfung“ mit einem Wisch, wenn die Reihe zur Ruhe kommt, dann sagt die Live-Fläche genau einmal „Spalte „Prüfung“, 3 von 4, …“ an und der Wähler nennt „Prüfung“ — Ebene: Browser.
 - [x] Gegeben eine Spalte namens `<b>x</b>`, wenn der Wähler sie nennt, dann als Text, und es entsteht kein Element `b` — Ebene: Browser.
 - [x] Gegeben eine Breite von 600 px oder mehr, wenn das Board gezeigt wird, dann gibt es keinen Spaltenwähler im Bild und im Tab-Weg — Ebene: Browser.
 
@@ -181,8 +181,8 @@ Als `mi`, die das Board auf dem Telefon nutzt, möchte ich, dass keine spätere 
 - [x] Gegeben ein Zug innerhalb von „In Arbeit“ bei 320 px, wenn X an Platz 2 gelegt wird, dann steht X an Platz 2 wie in der breiten Sicht — Ebene: Browser.
 
 ### Wächter (F0077)
-- [ ] Gegeben 320 und 360 px mit Touch, hell und dunkel, `mi`, der Superadmin, `jb` und der 64-Zeichen-Name, die Zustände Ruhe, Spaltenmenü offen, Umschalter offen, Wähler-Menü offen, Aufgabenfenster offen, Zug läuft, wenn jede Spalte per Wähler-Tipp, per ◀ ▶ und per Tastatur ins Bild geholt wird, dann meldet der Wächter 0 Verstöße bei mehr als 0 geprüften Zielen je Lauf — Ebene: Browser, Allquantor über Rolle × Zustand × Spalte.
-- [ ] Gegeben 320 und 360 px mit Touch, hell und dunkel, das Aufgabenfenster einer Aufgabe in „Entwicklung“ offen mit dem Reiter „Inhalt“ gewählt (Reiterband nach R00048 K6, „Verlauf“ am rechten Rand angeschnitten), wenn der Wächter läuft und danach jeder Reiter einmal per Wischen über das Reiterband und einmal per Pfeiltaste fokussiert und gewählt wird, dann scrollt die Seite nicht quer (`scrollWidth` ≤ `clientWidth` an Dokument und `body`), das Reiterband steht als erlaubter Behälter nicht unter den Verstößen, jeder Reiter liegt nach Fokus bzw. Wahl ganz in Sicht, der aktive Reiter liegt ganz in Sicht, jeder Reiter misst mindestens 48 × 48 px, und der angeschnittene „Verlauf“ in Ruhe ist kein Verstoß; ein Mutant, der einen Reiter unerreichbar macht (Reiterband `overflow-x:hidden`), macht den Wächter rot und nennt den Reiter — Ebene: Browser (Ergänzung 2026-12-11, PO #73 (6)).
+- [x] Gegeben 320 und 360 px mit Touch, hell und dunkel, `mi`, der Superadmin, `jb` und der 64-Zeichen-Name, die Zustände Ruhe, Spaltenmenü offen, Umschalter offen, Wähler-Menü offen, Aufgabenfenster offen, Zug läuft, wenn jede Spalte per Wähler-Tipp, per ◀ ▶ und per Tastatur ins Bild geholt wird, dann meldet der Wächter 0 Verstöße bei mehr als 0 geprüften Zielen je Lauf — Ebene: Browser, Allquantor über Rolle × Zustand × Spalte.
+- [x] Gegeben 320 und 360 px mit Touch, hell und dunkel, das Aufgabenfenster einer Aufgabe in „Entwicklung“ offen mit dem Reiter „Inhalt“ gewählt (Reiterband nach R00048 K6, „Verlauf“ am rechten Rand angeschnitten), wenn der Wächter läuft und danach jeder Reiter einmal per Wischen über das Reiterband und einmal per Pfeiltaste fokussiert und gewählt wird, dann scrollt die Seite nicht quer (`scrollWidth` ≤ `clientWidth` an Dokument und `body`), das Reiterband steht als erlaubter Behälter nicht unter den Verstößen, jeder Reiter liegt nach Fokus bzw. Wahl ganz in Sicht, der aktive Reiter liegt ganz in Sicht, jeder Reiter misst mindestens 48 × 48 px, und der angeschnittene „Verlauf“ in Ruhe ist kein Verstoß; ein Mutant, der einen Reiter unerreichbar macht (Reiterband `overflow-x:hidden`), macht den Wächter rot und nennt den Reiter — Ebene: Browser (Ergänzung 2026-12-11, PO #73 (6)).
 - [x] Gegeben der heutige Stand (vor F0073/F0074), wenn der Wächter für `mi` bei 320 px läuft, dann ist er rot (Seite zu breit, zweite Spalte angeschnitten) — Ebene: Browser (Rot-Beleg).
 - [x] Gegeben je einer der sechs Mutanten (Ziel 40 px; Spalte mit Mindestbreite 340 px; zusätzlicher Kopfeintrag; Titel ohne Umbruchregel; zusätzlicher quer scrollender Behälter; Überzug über „+“), wenn der Wächter läuft, dann ist er rot und nennt den Verstoß — Ebene: Browser, Probe des entwicklers mit Beleg im Bericht.
 
