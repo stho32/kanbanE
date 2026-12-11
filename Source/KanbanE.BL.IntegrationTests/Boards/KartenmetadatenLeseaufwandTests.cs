@@ -62,7 +62,7 @@ public sealed class KartenmetadatenLeseaufwandTests
     private static async Task<int> GeleseneFortschrittszeilenAsync(string ziel, int boardId, int spalteId, int seitengroesse)
     {
         var abfrage = typeof(BoardleseRepository).GetField("LiesErsteSeite", BindingFlags.NonPublic | BindingFlags.Static)
-            ?.GetRawConstantValue() as string;
+            ?.GetValue(null) as string;
         Assert.That(abfrage, Is.Not.Null, "Plan derselben Abfrage, die die Anwendung ausführt");
         await using var verbindung = new SqlConnection(ziel);
         await verbindung.OpenAsync();

@@ -50,13 +50,13 @@ public sealed partial class KuerzelvergleichBinaerTests
         foreach (var typ in assembly.GetTypes())
         {
             var felder = typ.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-            foreach (var feld in felder.Where(feld => feld.IsLiteral && feld.FieldType == typeof(string)))
+            foreach (var feld in felder.Where(feld => (feld.IsLiteral || feld.IsInitOnly) && feld.FieldType == typeof(string)))
             {
                 var ort = $"{typ.Name}.{feld.Name}";
                 var istSuche = SuchenOhneAufloesung.Any(praefix => ort.StartsWith(praefix, StringComparison.Ordinal));
                 if (!istSuche)
                 {
-                    vergleiche.AddRange(VergleicheIn(ort, (string)feld.GetRawConstantValue()!));
+                    vergleiche.AddRange(VergleicheIn(ort, (string)feld.GetValue(null)!));
                 }
             }
         }

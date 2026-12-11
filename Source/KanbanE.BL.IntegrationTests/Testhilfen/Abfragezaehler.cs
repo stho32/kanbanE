@@ -14,7 +14,7 @@ internal sealed class Abfragezaehler : IDisposable
     public const string Register = "Anwendungskuerzelregister";
     public const string Herkunft = "COUNT(DISTINCT AufgabeId)";
     public const string Aufgabentexte = "LOWER(a.Titel)";
-    public const string Infobereiche = "LOWER(Text)";
+    public const string Infobereiche = "LOWER(i.Text)";
     public const string Zuordnungslesen = "LEFT JOIN dbo.AnwendungRemote";
     public const string VerwaisteBoards = "dbo.BenutzerEreignis";
 

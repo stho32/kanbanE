@@ -59,6 +59,6 @@ public class AnmeldeangabenNurImZweigDesSuperadminSqlTests
 
     private static Dictionary<string, string> Konstanten() => typeof(PersonenverzeichnisRepository)
         .GetFields(BindingFlags.NonPublic | BindingFlags.Static)
-        .Where(feld => feld.IsLiteral && feld.FieldType == typeof(string))
-        .ToDictionary(feld => feld.Name, feld => (string)feld.GetRawConstantValue()!);
+        .Where(feld => (feld.IsLiteral || feld.IsInitOnly) && feld.FieldType == typeof(string))
+        .ToDictionary(feld => feld.Name, feld => (string)feld.GetValue(null)!);
 }
