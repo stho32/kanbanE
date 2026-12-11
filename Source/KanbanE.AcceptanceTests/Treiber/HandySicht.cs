@@ -160,6 +160,9 @@ internal sealed partial class HandySicht(IPage seite)
     public Task PruefeSichtbareStellungAsync(string stellung) =>
         Assertions.Expect(Waehler.Locator(".spalten-waehler-position")).ToHaveTextAsync(stellung);
 
+    public Task KartenlinkHatFokusAsync(string titel) =>
+        Assertions.Expect(Bahnen.GetByRole(AriaRole.Link).Filter(new() { HasTextString = titel })).ToBeFocusedAsync();
+
     public async Task PruefeAnzeigeUndAnsageAsync(string spalte, int stelle, int anzahl, string karten)
     {
         await Assertions.Expect(Waehler).ToHaveAccessibleNameAsync($"{spalte}, {stelle} von {anzahl}, {karten}");

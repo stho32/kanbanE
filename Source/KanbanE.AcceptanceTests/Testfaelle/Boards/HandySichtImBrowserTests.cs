@@ -12,7 +12,7 @@ public sealed class HandySichtImBrowserTests
     [TestCase(599)]
     [TestCase(600)]
     [TestCase(1280)]
-    public async Task Wenn_Das_Board_Offen_Ist_Dann_Passt_Die_Bahn_Zur_Breite(int breite)
+    public async Task Wenn_Das_Board_Offen_Ist_dann_Passt_Die_Bahn_Zur_Breite(int breite)
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         await welt.GegebenVierSpaltenAsync();
@@ -22,7 +22,7 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Tom_Wischt_Dann_Rastet_Die_Naechste_Spalte_Ein()
+    public async Task Wenn_Tom_Wischt_dann_Rastet_Die_Naechste_Spalte_Ein()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         await using var seite = await welt.WennEntwicklungOeffnetAsync("tk", 320);
@@ -34,7 +34,7 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Tom_In_Einer_Langen_Spalte_Scrollt_Dann_Bleiben_Die_Koepfe_Stehen()
+    public async Task Wenn_Tom_In_Einer_Langen_Spalte_Scrollt_dann_Bleiben_Die_Koepfe_Stehen()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         for (var nummer = 1; nummer <= 60; nummer++)
@@ -50,7 +50,7 @@ public sealed class HandySichtImBrowserTests
 
     [TestCase(false)]
     [TestCase(true)]
-    public async Task Wenn_Der_Spaltenname_Lang_Ist_Dann_Bleiben_Der_Name_Und_Die_Knoepfe_Erreichbar(bool dunkel)
+    public async Task Wenn_Der_Spaltenname_Lang_Ist_dann_Bleiben_Der_Name_Und_Die_Knoepfe_Erreichbar(bool dunkel)
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         var name = new string('W', 64);
@@ -61,7 +61,7 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Das_Fenster_Schmal_Wird_Dann_Bleibt_Die_Breite_Spaltenlage_Gespeichert()
+    public async Task Wenn_Das_Fenster_Schmal_Wird_dann_Bleibt_Die_Breite_Spaltenlage_Gespeichert()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         const string karte = "Fertige Aufgabe";
@@ -84,7 +84,7 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Tom_Per_Tastatur_Eine_Spalte_Waehlt_Dann_Folgen_Reihe_Ansage_Und_Fokus()
+    public async Task Wenn_Tom_Per_Tastatur_Eine_Spalte_Waehlt_dann_Folgen_Reihe_Ansage_Und_Fokus()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         await welt.GegebenVierSpaltenAsync();
@@ -108,7 +108,7 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Die_Reihe_Zur_Ruhe_Kommt_Dann_Wird_Nur_Die_Zielspalte_Angesagt()
+    public async Task Wenn_Die_Reihe_Zur_Ruhe_Kommt_dann_Wird_Nur_Die_Zielspalte_Angesagt()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         await welt.GegebenVierSpaltenAsync();
@@ -121,7 +121,7 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Tom_In_Die_Naechste_Spalte_Tabbt_Dann_Folgt_Der_Waehler()
+    public async Task Wenn_Tom_In_Die_Naechste_Spalte_Tabbt_dann_Folgt_Der_Waehler()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         await welt.GegebenKarteAsync("Zu erledigen", "Erste Aufgabe");
@@ -135,7 +135,37 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Tom_Blaettert_Oder_Eine_Spalte_Antippt_Dann_Erreicht_Er_Jede_Spalte()
+    public async Task Wenn_Das_Board_Nur_Eine_Spalte_Hat_dann_Bleiben_Beide_Pfeile_Fokussierbar_Aber_Ohne_Wirkung()
+    {
+        await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
+        await welt.GegebenNurDieErsteSpalteAsync();
+        await using var seite = await welt.WennEntwicklungOeffnetAsync("tk", 320);
+
+        await seite.HandySicht.PruefeWaehlernameAsync("Zu erledigen, 1 von 1, 0 Karten");
+        await seite.HandySicht.PruefeUnwirksamenRandpfeilAsync(vor: false, spalte: 0);
+        await seite.HandySicht.PruefeUnwirksamenRandpfeilAsync(vor: true, spalte: 0);
+    }
+
+    [Test]
+    public async Task Wenn_Tom_Eine_Karte_Per_Adresse_Oeffnet_Und_Schliesst_dann_Folgen_Fokus_Und_Waehler_Zur_Spalte()
+    {
+        await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
+        await welt.GegebenVierSpaltenAsync();
+        const string titel = "Aufgabe für die Prüfung";
+        var karte = await welt.GegebenKarteAsync("Prüfung", titel);
+        await using var seite = await welt.WennEntwicklungOeffnetAsync("tk", 320);
+
+        await seite.Spaltenlage.OeffneKartenadresseAsync(karte);
+        await seite.Aufgabenfenster.ZeigtKopfAsync("#1", titel);
+        await seite.Aufgabenfenster.KlickeSchliessenAsync();
+
+        await seite.HandySicht.IstEingerastetAsync(2);
+        await seite.HandySicht.KartenlinkHatFokusAsync(titel);
+        await seite.HandySicht.PruefeAnzeigeUndAnsageAsync("Prüfung", 3, 4, "1 Karte");
+    }
+
+    [Test]
+    public async Task Wenn_Tom_Blaettert_Oder_Eine_Spalte_Antippt_dann_Erreicht_Er_Jede_Spalte()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         await welt.GegebenVierSpaltenAsync();
@@ -169,7 +199,7 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Der_Waehler_Einen_Spaltennamen_Zeigt_Dann_Bleibt_Er_Text()
+    public async Task Wenn_Der_Waehler_Einen_Spaltennamen_Zeigt_dann_Bleibt_Er_Text()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         const string name = "<b>x</b>";
@@ -184,7 +214,7 @@ public sealed class HandySichtImBrowserTests
 
     [TestCase(320)]
     [TestCase(360)]
-    public async Task Wenn_Tom_Eine_Karte_Ueber_Den_Rand_Zieht_Dann_Rastet_Die_Zielspalte_Ein(int breite)
+    public async Task Wenn_Tom_Eine_Karte_Ueber_Den_Rand_Zieht_dann_Rastet_Die_Zielspalte_Ein(int breite)
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         await welt.GegebenVierSpaltenAsync();
@@ -201,7 +231,7 @@ public sealed class HandySichtImBrowserTests
 
     [TestCase(true)]
     [TestCase(false)]
-    public async Task Wenn_Tom_Den_Randzug_Abbricht_Dann_Bleibt_Die_Karte_In_Der_Quellspalte(bool mitEscape)
+    public async Task Wenn_Tom_Den_Randzug_Abbricht_dann_Bleibt_Die_Karte_In_Der_Quellspalte(bool mitEscape)
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         const string karte = "Login reparieren";
@@ -215,7 +245,7 @@ public sealed class HandySichtImBrowserTests
 
     [TestCase(true)]
     [TestCase(false)]
-    public async Task Wenn_Tom_Eine_Karte_In_Derselben_Spalte_Ablegt_Dann_Wird_Nur_Eine_Neue_Position_Gesendet(bool anAlteStelle)
+    public async Task Wenn_Tom_Eine_Karte_In_Derselben_Spalte_Ablegt_dann_Wird_Nur_Eine_Neue_Position_Gesendet(bool anAlteStelle)
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         const string karte = "Login reparieren";
@@ -231,7 +261,7 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Mira_Das_Handyboard_Sieht_Dann_Meldet_Der_Waechter_Keine_Verstoesse()
+    public async Task Wenn_Mira_Das_Handyboard_Sieht_dann_Meldet_Der_Waechter_Keine_Verstoesse()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         await welt.GegebenVierSpaltenAsync();
@@ -250,7 +280,7 @@ public sealed class HandySichtImBrowserTests
     [TestCase("lg", false)]
     [TestCase("lg", true)]
     [Description("Erwartet rot im Aufgabenfenster: R00048 K6 verlangt ein quer scrollendes Reiterband, R00116 lässt es nicht zu.")]
-    public async Task Wenn_Jede_Spalte_Auf_Dem_Handy_Bedient_Wird_Dann_Bleiben_Die_Ziele_Erreichbar(string rolle, bool dunkel)
+    public async Task Wenn_Jede_Spalte_Auf_Dem_Handy_Bedient_Wird_dann_Bleiben_Die_Ziele_Erreichbar(string rolle, bool dunkel)
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         if (rolle == "lg") await welt.GegebenLangerAnmeldenameAsync();
@@ -293,7 +323,7 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Eine_Handyregel_Gebrochen_Wird_Dann_Nennt_Der_Waechter_Den_Verstoss()
+    public async Task Wenn_Eine_Handyregel_Gebrochen_Wird_dann_Nennt_Der_Waechter_Den_Verstoss()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         await welt.GegebenVierSpaltenAsync();

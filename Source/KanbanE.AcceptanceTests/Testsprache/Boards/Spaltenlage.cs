@@ -55,6 +55,9 @@ internal sealed class Spaltenlage(Rechtevergabe rechte) : IAsyncDisposable
         await SpaltenmenueBestand.ErgaenzeSpaltenAsync(rechte.Verbindung, Rechtevergabe.Board, [Fertig]);
     }
 
+    public Task GegebenNurDieErsteSpalteAsync() =>
+        SpaltenmenueBestand.EntferneLeereNachbarspaltenAsync(rechte.Verbindung, Rechtevergabe.Board, Offen);
+
     public async Task GegebenLangerAnmeldenameAsync()
     {
         await rechte.GegebenBenutzerAsync("lg", "Langer Name", new string('w', 64));
