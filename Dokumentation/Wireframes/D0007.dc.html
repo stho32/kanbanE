@@ -640,6 +640,44 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 @media (max-width:600px){
   .gleichnamige-boards .board-optionen{max-height:calc(4.5 * var(--umschalter-zeile))}
 }
+/* I0086 · Vorschau; Farbtokens und eckige Form wie in I0085. */
+.i0086 .loesch-maske,.i0086 .loesch-gefahr{min-inline-size:0;overflow-wrap:anywhere}
+.i0086 .loesch-gefahr{border-inline-start:3px solid var(--kd-status-error-ink);margin-block-start:24px}
+.i0086 .loesch-gefahr h4{color:var(--kd-status-error-ink)}
+.i0086 .btn.loesch-destruktiv:not(:disabled):not([aria-disabled="true"]){
+  background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);border-color:currentColor
+}
+.i0086 .btn:disabled{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line)}
+.i0086 .loesch-ueberlagerung{display:grid;isolation:isolate}
+.i0086 .loesch-ueberlagerung > *{grid-area:1/1;min-inline-size:0}
+.i0086 .loesch-ueberlagerung > [inert]{position:relative;z-index:0}
+.i0086 .loesch-ueberlagerung > .loesch-scrim{position:relative;z-index:1}
+.i0086 .loesch-scrim{display:grid;align-items:start;justify-items:center;padding:clamp(12px,6cqi,64px) 12px 12px;
+  background:light-dark(oklch(.24 .02 255/.45),oklch(0 0 0/.55))}
+.i0086 .loesch-maske{display:grid;gap:12px;width:min(440px,100%);padding:16px;
+  color:var(--kd-text);background:var(--kd-surface);border:1px solid var(--kd-feld-rand);
+  box-shadow:0 12px 40px oklch(0 0 0/.35)}
+.i0086 .loesch-maske h4{font-size:18px;margin:0}
+.i0086 .loesch-identitaet{display:grid;gap:4px;margin:0}
+.i0086 .loesch-identitaet dd{margin:0}
+.i0086 .loesch-identitaet dt{font-weight:600}
+.i0086 .loesch-warnung,.i0086 .loesch-fehler{padding:8px;
+  color:var(--kd-status-error-ink);background:var(--kd-status-error-bg);border-inline-start:3px solid currentColor}
+.i0086 .loesch-feld{display:grid;gap:4px;min-inline-size:0}
+.i0086 .loesch-feld label{font-weight:600}
+.i0086 .loesch-feld input{min-inline-size:0;font:inherit;font-family:var(--kd-mono);border-color:var(--kd-feld-rand)}
+.i0086 .loesch-feld input[aria-invalid="true"]{border-color:var(--kd-status-error-ink)}
+.i0086 .loesch-aktionen{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.i0086 .i0085-bild .loesch-fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.i0086 .loesch-detail .loesch-scrim{padding-block:12px}
+.i0086 .loesch-erklaerung{margin-bottom:8px;color:var(--kd-muted)}
+.i0086 .loesch-zeilenaktionen{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.i0086 .archiv-identitaet code{overflow-wrap:anywhere}
+.i0086 .archiv-identitaet h5{margin-block-end:4px}
+.i0086 .loesch-ueberlagerung{container-type:inline-size}
+@media(max-width:600px){
+  .i0086 .loesch-erklaerung{padding-inline:8px}
+}
 
 /* I0058: Das Menü liegt über der Kartenliste, nicht im waagerechten Scrollbereich. */
 #spaltenmenue .fall{max-width:100%}
@@ -8963,6 +9001,722 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       </div>
     </figure>
   </div>
+</section>
+
+<section class="bst i0085 i0086" id="board-loeschen-archiv">
+  <header class="i0085-kopf">
+    <h2>Board löschen · Archiv und Erfolg</h2>
+    <p>I0086 · R00110 F0062 · Statisches Artboard. <a href="D0008.dc.html#board-loeschen-allgemein">Gefahrenzone, Maske und Zustände</a>.</p>
+    <nav class="i0085-index" aria-label="Zustände: Board löschen · Archiv und Erfolg">
+      <a href="#board-loeschen-archiv-einstieg">Liste · 2 archivierte Boards</a>
+      <a href="#board-loeschen-archiv-maske">Archiv · dieselbe Maske</a>
+      <a href="#board-loeschen-archiv-erfolg">Archiv · Zeile entfernt</a>
+      <a href="#board-loeschen-archiv-umschalter">Umschalter nach Löschen im Archiv</a>
+      <a href="#board-loeschen-archiv-leer">Archiv · letztes Board gelöscht</a>
+      <a href="#board-loeschen-start">Startseite · nach Löschen aus „Allgemein“</a>
+    </nav>
+  </header>
+  <section class="i0085-zustand" id="board-loeschen-archiv-einstieg">
+    <h3>Liste · 2 archivierte Boards</h3>
+    <p class="loesch-erklaerung">„Löschen …“ je Zeile, nach „Zurückholen“. Der Umschalter zählt „Archivierte Boards (2)“.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="board-loeschen-archiv-einstieg-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 tabindex="-1">Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">3 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Altsystem">Zurückholen</button><button type="button" class="btn loesch-destruktiv loesch-fokus" aria-label="Löschen …: Altsystem" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="board-loeschen-archiv-einstieg-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 tabindex="-1">Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">3 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Altsystem">Zurückholen</button><button type="button" class="btn loesch-destruktiv loesch-fokus" aria-label="Löschen …: Altsystem" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="board-loeschen-archiv-einstieg-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 tabindex="-1">Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">3 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Altsystem">Zurückholen</button><button type="button" class="btn loesch-destruktiv loesch-fokus" aria-label="Löschen …: Altsystem" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="board-loeschen-archiv-einstieg-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 tabindex="-1">Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">3 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Altsystem">Zurückholen</button><button type="button" class="btn loesch-destruktiv loesch-fokus" aria-label="Löschen …: Altsystem" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-archiv-maske">
+    <h3>Archiv · dieselbe Maske</h3>
+    <p class="loesch-erklaerung">Nach „Löschen …“ bei Altsystem. Alle Lade-, Eingabe-, Sende- und Fehlerzustände gelten wie in „Allgemein“.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="board-loeschen-archiv-maske-1120-light">
+          <div class="loesch-ueberlagerung">
+            <div inert>
+              <header class="kz">
+                <div class="z1">kanbanE</div>
+                <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+                <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+                <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+              </header>
+              <div class="haupt archiv-inhalt">
+                <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+                <ul class="archiv-liste" aria-label="Archivierte Boards">
+                  <li class="archiv-zeile">
+                    <div class="archiv-identitaet"><h5 tabindex="-1">Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+                    <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+                    <p class="mono archiv-anzahl">3 Karten</p>
+                    <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Altsystem">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Altsystem" aria-haspopup="dialog" aria-expanded="true">Löschen …</button></div>
+                  </li>
+                  <li class="archiv-zeile">
+                    <div class="archiv-identitaet"><h5 tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                    <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                    <p class="mono archiv-anzahl">12 Karten</p>
+                    <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="loesch-scrim">
+              <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-archiv-maske-1120-light-titel" aria-describedby="board-loeschen-archiv-maske-1120-light-warnung">
+                <h4 id="board-loeschen-archiv-maske-1120-light-titel">Board löschen</h4>
+                <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+                <p class="loesch-warnung" id="board-loeschen-archiv-maske-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+                <p id="board-loeschen-archiv-maske-1120-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+                <div class="loesch-feld">
+                  <label for="board-loeschen-archiv-maske-1120-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                  <input class="inp loesch-fokus" type="text" id="board-loeschen-archiv-maske-1120-light-eingabe" value="" aria-describedby="board-loeschen-archiv-maske-1120-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="board-loeschen-archiv-maske-1120-dark">
+          <div class="loesch-ueberlagerung">
+            <div inert>
+              <header class="kz">
+                <div class="z1">kanbanE</div>
+                <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+                <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+                <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+              </header>
+              <div class="haupt archiv-inhalt">
+                <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+                <ul class="archiv-liste" aria-label="Archivierte Boards">
+                  <li class="archiv-zeile">
+                    <div class="archiv-identitaet"><h5 tabindex="-1">Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+                    <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+                    <p class="mono archiv-anzahl">3 Karten</p>
+                    <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Altsystem">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Altsystem" aria-haspopup="dialog" aria-expanded="true">Löschen …</button></div>
+                  </li>
+                  <li class="archiv-zeile">
+                    <div class="archiv-identitaet"><h5 tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                    <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                    <p class="mono archiv-anzahl">12 Karten</p>
+                    <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="loesch-scrim">
+              <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-archiv-maske-1120-dark-titel" aria-describedby="board-loeschen-archiv-maske-1120-dark-warnung">
+                <h4 id="board-loeschen-archiv-maske-1120-dark-titel">Board löschen</h4>
+                <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+                <p class="loesch-warnung" id="board-loeschen-archiv-maske-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+                <p id="board-loeschen-archiv-maske-1120-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+                <div class="loesch-feld">
+                  <label for="board-loeschen-archiv-maske-1120-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                  <input class="inp loesch-fokus" type="text" id="board-loeschen-archiv-maske-1120-dark-eingabe" value="" aria-describedby="board-loeschen-archiv-maske-1120-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="board-loeschen-archiv-maske-360-light">
+          <div class="loesch-ueberlagerung">
+            <div inert>
+              <header class="kz">
+                <div class="z1">kanbanE</div>
+                <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+                <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+                <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+              </header>
+              <div class="haupt archiv-inhalt">
+                <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+                <ul class="archiv-liste" aria-label="Archivierte Boards">
+                  <li class="archiv-zeile">
+                    <div class="archiv-identitaet"><h5 tabindex="-1">Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+                    <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+                    <p class="mono archiv-anzahl">3 Karten</p>
+                    <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Altsystem">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Altsystem" aria-haspopup="dialog" aria-expanded="true">Löschen …</button></div>
+                  </li>
+                  <li class="archiv-zeile">
+                    <div class="archiv-identitaet"><h5 tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                    <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                    <p class="mono archiv-anzahl">12 Karten</p>
+                    <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="loesch-scrim">
+              <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-archiv-maske-360-light-titel" aria-describedby="board-loeschen-archiv-maske-360-light-warnung">
+                <h4 id="board-loeschen-archiv-maske-360-light-titel">Board löschen</h4>
+                <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+                <p class="loesch-warnung" id="board-loeschen-archiv-maske-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+                <p id="board-loeschen-archiv-maske-360-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+                <div class="loesch-feld">
+                  <label for="board-loeschen-archiv-maske-360-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                  <input class="inp loesch-fokus" type="text" id="board-loeschen-archiv-maske-360-light-eingabe" value="" aria-describedby="board-loeschen-archiv-maske-360-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="board-loeschen-archiv-maske-360-dark">
+          <div class="loesch-ueberlagerung">
+            <div inert>
+              <header class="kz">
+                <div class="z1">kanbanE</div>
+                <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+                <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+                <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+              </header>
+              <div class="haupt archiv-inhalt">
+                <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+                <ul class="archiv-liste" aria-label="Archivierte Boards">
+                  <li class="archiv-zeile">
+                    <div class="archiv-identitaet"><h5 tabindex="-1">Altsystem</h5><p class="archiv-meta">Adresse: <code>altsystem</code></p></div>
+                    <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-09T10:30:00">09.12.2026 um 10:30 Uhr</time></p>
+                    <p class="mono archiv-anzahl">3 Karten</p>
+                    <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Altsystem">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Altsystem" aria-haspopup="dialog" aria-expanded="true">Löschen …</button></div>
+                  </li>
+                  <li class="archiv-zeile">
+                    <div class="archiv-identitaet"><h5 tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                    <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                    <p class="mono archiv-anzahl">12 Karten</p>
+                    <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="loesch-scrim">
+              <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-archiv-maske-360-dark-titel" aria-describedby="board-loeschen-archiv-maske-360-dark-warnung">
+                <h4 id="board-loeschen-archiv-maske-360-dark-titel">Board löschen</h4>
+                <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+                <p class="loesch-warnung" id="board-loeschen-archiv-maske-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+                <p id="board-loeschen-archiv-maske-360-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+                <div class="loesch-feld">
+                  <label for="board-loeschen-archiv-maske-360-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                  <input class="inp loesch-fokus" type="text" id="board-loeschen-archiv-maske-360-dark-eingabe" value="" aria-describedby="board-loeschen-archiv-maske-360-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-archiv-erfolg">
+    <h3>Archiv · Zeile entfernt</h3>
+    <p class="loesch-erklaerung">Fokus auf den Titel der Folgezeile; der Umschalter zählt „Archivierte Boards (1)“.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="board-loeschen-archiv-erfolg-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 class="loesch-fokus" tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="board-loeschen-archiv-erfolg-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 class="loesch-fokus" tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="board-loeschen-archiv-erfolg-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 class="loesch-fokus" tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="board-loeschen-archiv-erfolg-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 class="loesch-fokus" tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-archiv-umschalter">
+    <h3>Umschalter nach Löschen im Archiv</h3>
+    <p class="loesch-erklaerung">Der Eintrag zählt eins weniger und zeigt keine Titel aus dem Archiv.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild archiv-umschalter" data-theme="light" id="board-loeschen-archiv-umschalter-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="true" aria-controls="board-loeschen-archiv-umschalter-1120-light-pop"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+            <div id="board-loeschen-archiv-umschalter-1120-light-pop" class="pop" role="dialog" aria-labelledby="board-loeschen-archiv-umschalter-1120-light-boards">
+              <h4 class="pop-kopf" id="board-loeschen-archiv-umschalter-1120-light-boards">Boards</h4>
+              <div class="pop-inhalt">
+                <div class="feld">
+                  <label for="board-loeschen-archiv-umschalter-1120-light-suche">Board suchen</label>
+                  <input class="inp loesch-fokus" id="board-loeschen-archiv-umschalter-1120-light-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="board-loeschen-archiv-umschalter-1120-light-liste" autocomplete="off" placeholder="Titel oder Adresse">
+                </div>
+                <p class="listen-titel" id="board-loeschen-archiv-umschalter-1120-light-zuletzt">Zuletzt benutzt</p>
+                <ul class="board-optionen" id="board-loeschen-archiv-umschalter-1120-light-liste" role="listbox" aria-labelledby="board-loeschen-archiv-umschalter-1120-light-zuletzt">
+                  <li class="board-option" role="option" aria-selected="false">Bau</li>
+                </ul>
+              </div>
+              <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+              <a class="pop-aktion" href="#/archiv">Archivierte Boards (1)</a>
+            </div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 class="loesch-fokus" tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild archiv-umschalter" data-theme="dark" id="board-loeschen-archiv-umschalter-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="true" aria-controls="board-loeschen-archiv-umschalter-1120-dark-pop"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+            <div id="board-loeschen-archiv-umschalter-1120-dark-pop" class="pop" role="dialog" aria-labelledby="board-loeschen-archiv-umschalter-1120-dark-boards">
+              <h4 class="pop-kopf" id="board-loeschen-archiv-umschalter-1120-dark-boards">Boards</h4>
+              <div class="pop-inhalt">
+                <div class="feld">
+                  <label for="board-loeschen-archiv-umschalter-1120-dark-suche">Board suchen</label>
+                  <input class="inp loesch-fokus" id="board-loeschen-archiv-umschalter-1120-dark-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="board-loeschen-archiv-umschalter-1120-dark-liste" autocomplete="off" placeholder="Titel oder Adresse">
+                </div>
+                <p class="listen-titel" id="board-loeschen-archiv-umschalter-1120-dark-zuletzt">Zuletzt benutzt</p>
+                <ul class="board-optionen" id="board-loeschen-archiv-umschalter-1120-dark-liste" role="listbox" aria-labelledby="board-loeschen-archiv-umschalter-1120-dark-zuletzt">
+                  <li class="board-option" role="option" aria-selected="false">Bau</li>
+                </ul>
+              </div>
+              <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+              <a class="pop-aktion" href="#/archiv">Archivierte Boards (1)</a>
+            </div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 class="loesch-fokus" tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 archiv-umschalter" data-theme="light" id="board-loeschen-archiv-umschalter-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="true" aria-controls="board-loeschen-archiv-umschalter-360-light-pop"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+            <div id="board-loeschen-archiv-umschalter-360-light-pop" class="pop" role="dialog" aria-labelledby="board-loeschen-archiv-umschalter-360-light-boards">
+              <h4 class="pop-kopf" id="board-loeschen-archiv-umschalter-360-light-boards">Boards</h4>
+              <div class="pop-inhalt">
+                <div class="feld">
+                  <label for="board-loeschen-archiv-umschalter-360-light-suche">Board suchen</label>
+                  <input class="inp loesch-fokus" id="board-loeschen-archiv-umschalter-360-light-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="board-loeschen-archiv-umschalter-360-light-liste" autocomplete="off" placeholder="Titel oder Adresse">
+                </div>
+                <p class="listen-titel" id="board-loeschen-archiv-umschalter-360-light-zuletzt">Zuletzt benutzt</p>
+                <ul class="board-optionen" id="board-loeschen-archiv-umschalter-360-light-liste" role="listbox" aria-labelledby="board-loeschen-archiv-umschalter-360-light-zuletzt">
+                  <li class="board-option" role="option" aria-selected="false">Bau</li>
+                </ul>
+              </div>
+              <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+              <a class="pop-aktion" href="#/archiv">Archivierte Boards (1)</a>
+            </div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 class="loesch-fokus" tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 archiv-umschalter" data-theme="dark" id="board-loeschen-archiv-umschalter-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="true" aria-controls="board-loeschen-archiv-umschalter-360-dark-pop"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+            <div id="board-loeschen-archiv-umschalter-360-dark-pop" class="pop" role="dialog" aria-labelledby="board-loeschen-archiv-umschalter-360-dark-boards">
+              <h4 class="pop-kopf" id="board-loeschen-archiv-umschalter-360-dark-boards">Boards</h4>
+              <div class="pop-inhalt">
+                <div class="feld">
+                  <label for="board-loeschen-archiv-umschalter-360-dark-suche">Board suchen</label>
+                  <input class="inp loesch-fokus" id="board-loeschen-archiv-umschalter-360-dark-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="board-loeschen-archiv-umschalter-360-dark-liste" autocomplete="off" placeholder="Titel oder Adresse">
+                </div>
+                <p class="listen-titel" id="board-loeschen-archiv-umschalter-360-dark-zuletzt">Zuletzt benutzt</p>
+                <ul class="board-optionen" id="board-loeschen-archiv-umschalter-360-dark-liste" role="listbox" aria-labelledby="board-loeschen-archiv-umschalter-360-dark-zuletzt">
+                  <li class="board-option" role="option" aria-selected="false">Bau</li>
+                </ul>
+              </div>
+              <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+              <a class="pop-aktion" href="#/archiv">Archivierte Boards (1)</a>
+            </div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel" tabindex="-1">Archivierte Boards</h4>
+            <ul class="archiv-liste" aria-label="Archivierte Boards">
+              <li class="archiv-zeile">
+                <div class="archiv-identitaet"><h5 class="loesch-fokus" tabindex="-1">Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</h5><p class="archiv-meta">Adresse: <code>bestandsdokumentation-auftragsverwaltung</code></p></div>
+                <p class="archiv-meta archiv-zeit">archiviert von Mira Imhof (mi) am <time datetime="2026-12-08T10:30:00">08.12.2026 um 10:30 Uhr</time></p>
+                <p class="mono archiv-anzahl">12 Karten</p>
+                <div class="loesch-zeilenaktionen"><button type="button" class="btn" aria-label="Zurückholen: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord">Zurückholen</button><button type="button" class="btn loesch-destruktiv" aria-label="Löschen …: Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord" aria-haspopup="dialog">Löschen …</button></div>
+              </li>
+            </ul>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-archiv-leer">
+    <h3>Archiv · letztes Board gelöscht</h3>
+    <p class="loesch-erklaerung">Fokus auf die Seitenüberschrift; im Umschalter fehlt der Archiveintrag.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="board-loeschen-archiv-leer-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel loesch-fokus" tabindex="-1">Archivierte Boards</h4>
+            <p>Kein archiviertes Board.</p>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="board-loeschen-archiv-leer-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel loesch-fokus" tabindex="-1">Archivierte Boards</h4>
+            <p>Kein archiviertes Board.</p>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="board-loeschen-archiv-leer-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel loesch-fokus" tabindex="-1">Archivierte Boards</h4>
+            <p>Kein archiviertes Board.</p>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="board-loeschen-archiv-leer-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Kein Board" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="archiv-seitentitel loesch-fokus" tabindex="-1">Archivierte Boards</h4>
+            <p>Kein archiviertes Board.</p>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-start">
+    <h3>Startseite · nach Löschen aus „Allgemein“</h3>
+    <p class="loesch-erklaerung">Kein Rückgängig; der Umschalter nennt nur das noch sichtbare Board (oder „Kein Board“).</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="board-loeschen-start-1120-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel loesch-fokus" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="board-loeschen-start-1120-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel loesch-fokus" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="board-loeschen-start-360-light">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel loesch-fokus" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="board-loeschen-start-360-dark">
+          <header class="kz">
+            <div class="z1">kanbanE</div>
+            <div class="wahl"><button type="button" class="kz-btn" aria-label="Board-Umschalter: Bau" aria-haspopup="dialog" aria-expanded="false"><span class="txt">Bau</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/">Board</a><a href="#/berichte">Berichte</a><a href="#/portfolio">Portfolio</a><a href="#">Mehr ▾</a></nav>
+            <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+          </header>
+          <div class="haupt archiv-inhalt">
+            <h4 class="bordtitel loesch-fokus" tabindex="-1">Bau</h4>
+            <div class="bahn-kopf" style="max-width:272px">Zu erledigen <span class="n">1</span></div>
+            <div class="archiv-status archiv-toast" role="status">Board „Altsystem“ gelöscht.</div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <aside class="i0085-notiz"><p><a href="D0008.dc.html#board-loeschen-notiz">Notiz für den Bau und Wortlaute zur PO-Freigabe</a>.</p></aside>
 </section>
 
 <section class="bst" id="spaltenmenue" aria-labelledby="spaltenmenue-titel">

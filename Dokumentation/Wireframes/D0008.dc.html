@@ -175,6 +175,41 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 }
 .i0085-ohne-aktion{padding:16px;min-height:180px}
 .i0085-ohne-aktion h3{margin-bottom:12px}
+/* I0086 · Vorschau; Farbtokens und eckige Form wie in I0085. */
+.i0086 .loesch-maske,.i0086 .loesch-gefahr{min-inline-size:0;overflow-wrap:anywhere}
+.i0086 .loesch-gefahr{border-inline-start:3px solid var(--kd-status-error-ink);margin-block-start:24px}
+.i0086 .loesch-gefahr h4{color:var(--kd-status-error-ink)}
+.i0086 .btn.loesch-destruktiv:not(:disabled):not([aria-disabled="true"]){
+  background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);border-color:currentColor
+}
+.i0086 .btn:disabled{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line)}
+.i0086 .loesch-ueberlagerung{display:grid;isolation:isolate}
+.i0086 .loesch-ueberlagerung > *{grid-area:1/1;min-inline-size:0}
+.i0086 .loesch-ueberlagerung > [inert]{position:relative;z-index:0}
+.i0086 .loesch-ueberlagerung > .loesch-scrim{position:relative;z-index:1}
+.i0086 .loesch-scrim{display:grid;align-items:start;justify-items:center;padding:clamp(12px,6cqi,64px) 12px 12px;
+  background:light-dark(oklch(.24 .02 255/.45),oklch(0 0 0/.55))}
+.i0086 .loesch-maske{display:grid;gap:12px;width:min(440px,100%);padding:16px;
+  color:var(--kd-text);background:var(--kd-surface);border:1px solid var(--kd-feld-rand);
+  box-shadow:0 12px 40px oklch(0 0 0/.35)}
+.i0086 .loesch-maske h4{font-size:18px;margin:0}
+.i0086 .loesch-identitaet{display:grid;gap:4px;margin:0}
+.i0086 .loesch-identitaet dd{margin:0}
+.i0086 .loesch-identitaet dt{font-weight:600}
+.i0086 .loesch-warnung,.i0086 .loesch-fehler{padding:8px;
+  color:var(--kd-status-error-ink);background:var(--kd-status-error-bg);border-inline-start:3px solid currentColor}
+.i0086 .loesch-feld{display:grid;gap:4px;min-inline-size:0}
+.i0086 .loesch-feld label{font-weight:600}
+.i0086 .loesch-feld input{min-inline-size:0;font:inherit;font-family:var(--kd-mono);border-color:var(--kd-feld-rand)}
+.i0086 .loesch-feld input[aria-invalid="true"]{border-color:var(--kd-status-error-ink)}
+.i0086 .loesch-aktionen{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.i0086 .i0085-bild .loesch-fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.i0086 .loesch-detail .loesch-scrim{padding-block:12px}
+.i0086 .loesch-erklaerung{margin-bottom:8px;color:var(--kd-muted)}
+.i0086 .loesch-ueberlagerung .inhalt > h3,.i0086 .archiv-einrichten .inhalt > h3{margin-bottom:12px}
+@media(max-width:360px){
+  .i0086 .i0085-zustand > h3,.i0086 .loesch-erklaerung{padding-inline:0}
+}
 </style>
 </helmet>
 </head>
@@ -1438,6 +1473,1216 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       <li><b>Platz und Recht:</b> Archivieren unter dem Duplizieren, getrennt vom Speichern des Titels. Ohne Administratorrecht kein Eintrag im Fokusverlauf. Einrichten selbst bleibt wie im Bestand Administratoren vorbehalten; das Gegenbild zeigt die Boardsicht von <code>tk</code>.</li>
       <li><b>Dialog:</b> Kleiner modaler Dialog, Hintergrund inaktiv. Anfangsfokus auf „Abbrechen“; Tab bleibt im Dialog. Abbrechen und Escape senden nichts und geben den Fokus an die Archivzeile zurück. Wird sie nicht mehr angeboten, Fokus auf den Umschalter.</li>
       <li><b>Senden:</b> Bestätigen nach A00105 ohne Fokusverlust sperren; Doppelklick und erneutes Bestätigen senden nichts zusätzlich. Währenddessen höflich ansagen. Schließen und Escape schließen nur den Dialog, die Anfrage läuft weiter; bei Schließen Fokus zurück zum Auslöser, ohne neuen Schreibversuch. Erst 200 führt zur Startseite. Fehler lassen die offene Rückfrage stehen; nach vorzeitigem Schließen Fehler im aktuellen Kontext melden. 5xx und Netz ermöglichen „Erneut versuchen“, 403 und 404 nicht. 401 und Sitzungsgrenze wie im Bestand.</li>
+    </ul>
+  </aside>
+</section>
+<section class="bst i0085 i0086" id="board-loeschen-allgemein">
+  <header class="i0085-kopf">
+    <h2>Einrichten · Allgemein — Board löschen</h2>
+    <p>I0086 · R00110 F0062 · Statisches Artboard. <a href="D0007.dc.html#board-loeschen-archiv">Einstieg im Archiv und Erfolg</a>.</p>
+    <nav class="i0085-index" aria-label="Zustände: Einrichten · Allgemein — Board löschen">
+      <a href="#board-loeschen-einstieg">Gefahrenzone</a>
+      <a href="#board-loeschen-ohne-recht">Ohne Administratorrecht</a>
+      <a href="#board-loeschen-laedt">Folgen laden</a>
+      <a href="#board-loeschen-folgen-fehler">Folgen nicht geladen · Netz oder 5xx</a>
+      <a href="#board-loeschen-leer">Maske geöffnet · Adresse leer</a>
+      <a href="#board-loeschen-falsch">Adresse stimmt nicht</a>
+      <a href="#board-loeschen-bereit">Adresse stimmt exakt</a>
+      <a href="#board-loeschen-lang">Langer Titel und lange Adresse</a>
+      <a href="#board-loeschen-null">Keine Aufgabe bleibt ohne Board</a>
+      <a href="#board-loeschen-sendet">Löschen läuft</a>
+      <a href="#board-loeschen-403">403 · Recht fehlt</a>
+      <a href="#board-loeschen-403-sitzung">403 · Sitzung erforderlich</a>
+      <a href="#board-loeschen-404">404 · Board nicht gefunden</a>
+      <a href="#board-loeschen-unbestaetigt">Löschen nicht bestätigt · Netz oder 5xx</a>
+    </nav>
+  </header>
+  <section class="i0085-zustand" id="board-loeschen-einstieg">
+    <h3>Gefahrenzone</h3>
+    <p class="loesch-erklaerung">Unter Archivieren, mit eigenem Abstand, eigener Überschrift und einer Warnung in Textform.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="board-loeschen-einstieg-1120-light">
+          <div class="archiv-einrichten">
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="board-loeschen-einstieg-1120-light-name">Titel</label><input id="board-loeschen-einstieg-1120-light-name" class="inp" value="Altsystem" aria-describedby="board-loeschen-einstieg-1120-light-adresse">
+                  <p class="hin" id="board-loeschen-einstieg-1120-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+                <div class="karte loesch-gefahr" role="region" aria-labelledby="board-loeschen-einstieg-1120-light-gefahrenzone">
+                  <h4 id="board-loeschen-einstieg-1120-light-gefahrenzone">Gefahrenzone</h4>
+                  <p>Gelöschte Boards lassen sich in der Anwendung nicht zurückholen. Aufgaben bleiben erhalten.</p>
+                  <button type="button" class="btn loesch-destruktiv loesch-fokus" aria-haspopup="dialog">Board löschen …</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="board-loeschen-einstieg-1120-dark">
+          <div class="archiv-einrichten">
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="board-loeschen-einstieg-1120-dark-name">Titel</label><input id="board-loeschen-einstieg-1120-dark-name" class="inp" value="Altsystem" aria-describedby="board-loeschen-einstieg-1120-dark-adresse">
+                  <p class="hin" id="board-loeschen-einstieg-1120-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+                <div class="karte loesch-gefahr" role="region" aria-labelledby="board-loeschen-einstieg-1120-dark-gefahrenzone">
+                  <h4 id="board-loeschen-einstieg-1120-dark-gefahrenzone">Gefahrenzone</h4>
+                  <p>Gelöschte Boards lassen sich in der Anwendung nicht zurückholen. Aufgaben bleiben erhalten.</p>
+                  <button type="button" class="btn loesch-destruktiv loesch-fokus" aria-haspopup="dialog">Board löschen …</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="board-loeschen-einstieg-360-light">
+          <div class="archiv-einrichten">
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="board-loeschen-einstieg-360-light-name">Titel</label><input id="board-loeschen-einstieg-360-light-name" class="inp" value="Altsystem" aria-describedby="board-loeschen-einstieg-360-light-adresse">
+                  <p class="hin" id="board-loeschen-einstieg-360-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+                <div class="karte loesch-gefahr" role="region" aria-labelledby="board-loeschen-einstieg-360-light-gefahrenzone">
+                  <h4 id="board-loeschen-einstieg-360-light-gefahrenzone">Gefahrenzone</h4>
+                  <p>Gelöschte Boards lassen sich in der Anwendung nicht zurückholen. Aufgaben bleiben erhalten.</p>
+                  <button type="button" class="btn loesch-destruktiv loesch-fokus" aria-haspopup="dialog">Board löschen …</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="board-loeschen-einstieg-360-dark">
+          <div class="archiv-einrichten">
+            <header class="kz">
+              <b class="marke">kanbanE</b>
+              <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+              <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+              <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+            </header>
+            <div class="seite">
+              <nav class="einrichten" aria-label="Einrichten">
+                <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+              </nav>
+              <div class="inhalt">
+                <h3>Allgemein</h3>
+                <div class="karte"><div class="feld">
+                  <label for="board-loeschen-einstieg-360-dark-name">Titel</label><input id="board-loeschen-einstieg-360-dark-name" class="inp" value="Altsystem" aria-describedby="board-loeschen-einstieg-360-dark-adresse">
+                  <p class="hin" id="board-loeschen-einstieg-360-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+                <div class="karte loesch-gefahr" role="region" aria-labelledby="board-loeschen-einstieg-360-dark-gefahrenzone">
+                  <h4 id="board-loeschen-einstieg-360-dark-gefahrenzone">Gefahrenzone</h4>
+                  <p>Gelöschte Boards lassen sich in der Anwendung nicht zurückholen. Aufgaben bleiben erhalten.</p>
+                  <button type="button" class="btn loesch-destruktiv loesch-fokus" aria-haspopup="dialog">Board löschen …</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-ohne-recht">
+    <h3>Ohne Administratorrecht</h3>
+    <p class="loesch-erklaerung">„Einrichten · Allgemein“ bleibt wie im Bestand Administratoren vorbehalten; in der Boardsicht kein Lösch-Einstieg.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="board-loeschen-ohne-recht-1120-light">
+          <header class="kz">
+            <b class="marke">kanbanE</b><button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+            <button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button>
+          </header>
+          <div class="i0085-ohne-aktion"><h3>Altsystem</h3><div class="karte">Zu erledigen · 3 Karten</div></div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="board-loeschen-ohne-recht-1120-dark">
+          <header class="kz">
+            <b class="marke">kanbanE</b><button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+            <button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button>
+          </header>
+          <div class="i0085-ohne-aktion"><h3>Altsystem</h3><div class="karte">Zu erledigen · 3 Karten</div></div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="board-loeschen-ohne-recht-360-light">
+          <header class="kz">
+            <b class="marke">kanbanE</b><button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+            <button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button>
+          </header>
+          <div class="i0085-ohne-aktion"><h3>Altsystem</h3><div class="karte">Zu erledigen · 3 Karten</div></div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="board-loeschen-ohne-recht-360-dark">
+          <header class="kz">
+            <b class="marke">kanbanE</b><button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+            <button type="button" class="kontoknopf" aria-label="Konto von tk">tk</button>
+          </header>
+          <div class="i0085-ohne-aktion"><h3>Altsystem</h3><div class="karte">Zu erledigen · 3 Karten</div></div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-laedt">
+    <h3>Folgen laden</h3>
+    <p class="loesch-erklaerung">Keine Zahlen und kein Löschen, solange die Vorschau lädt. Abbrechen bleibt möglich.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-laedt-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-laedt-1120-light-titel" aria-describedby="board-loeschen-laedt-1120-light-warnung">
+              <h4 id="board-loeschen-laedt-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-laedt-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p role="status">Folgen werden geladen …</p>
+              <div class="loesch-aktionen"><button type="button" class="btn loesch-fokus">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-laedt-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-laedt-1120-dark-titel" aria-describedby="board-loeschen-laedt-1120-dark-warnung">
+              <h4 id="board-loeschen-laedt-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-laedt-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p role="status">Folgen werden geladen …</p>
+              <div class="loesch-aktionen"><button type="button" class="btn loesch-fokus">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-laedt-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-laedt-360-light-titel" aria-describedby="board-loeschen-laedt-360-light-warnung">
+              <h4 id="board-loeschen-laedt-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-laedt-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p role="status">Folgen werden geladen …</p>
+              <div class="loesch-aktionen"><button type="button" class="btn loesch-fokus">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-laedt-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-laedt-360-dark-titel" aria-describedby="board-loeschen-laedt-360-dark-warnung">
+              <h4 id="board-loeschen-laedt-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-laedt-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p role="status">Folgen werden geladen …</p>
+              <div class="loesch-aktionen"><button type="button" class="btn loesch-fokus">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-folgen-fehler">
+    <h3>Folgen nicht geladen · Netz oder 5xx</h3>
+    <p class="loesch-erklaerung">„Erneut versuchen“ lädt die Folgen. Kein Löschen ohne Vorschau.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-folgen-fehler-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-folgen-fehler-1120-light-titel" aria-describedby="board-loeschen-folgen-fehler-1120-light-warnung">
+              <h4 id="board-loeschen-folgen-fehler-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-folgen-fehler-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Die Folgen konnten nicht geladen werden.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn">Erneut versuchen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-folgen-fehler-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-folgen-fehler-1120-dark-titel" aria-describedby="board-loeschen-folgen-fehler-1120-dark-warnung">
+              <h4 id="board-loeschen-folgen-fehler-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-folgen-fehler-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Die Folgen konnten nicht geladen werden.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn">Erneut versuchen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-folgen-fehler-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-folgen-fehler-360-light-titel" aria-describedby="board-loeschen-folgen-fehler-360-light-warnung">
+              <h4 id="board-loeschen-folgen-fehler-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-folgen-fehler-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Die Folgen konnten nicht geladen werden.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn">Erneut versuchen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-folgen-fehler-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-folgen-fehler-360-dark-titel" aria-describedby="board-loeschen-folgen-fehler-360-dark-warnung">
+              <h4 id="board-loeschen-folgen-fehler-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-folgen-fehler-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Die Folgen konnten nicht geladen werden.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn">Erneut versuchen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-leer">
+    <h3>Maske geöffnet · Adresse leer</h3>
+    <p class="loesch-erklaerung">Die Folgen sind geladen. Der Fokus steht im Feld, „Löschen“ ist noch gesperrt.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="light" id="board-loeschen-leer-1120-light">
+          <div class="loesch-ueberlagerung">
+            <div inert>
+              <div class="archiv-einrichten">
+                <header class="kz">
+                  <b class="marke">kanbanE</b>
+                  <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+                  <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+                  <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+                </header>
+                <div class="seite">
+                  <nav class="einrichten" aria-label="Einrichten">
+                    <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                    <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                    <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+                  </nav>
+                  <div class="inhalt">
+                    <h3>Allgemein</h3>
+                    <div class="karte"><div class="feld">
+                      <label for="board-loeschen-leer-1120-light-name">Titel</label><input id="board-loeschen-leer-1120-light-name" class="inp" value="Altsystem" aria-describedby="board-loeschen-leer-1120-light-adresse">
+                      <p class="hin" id="board-loeschen-leer-1120-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                    </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                    <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+                    <div class="karte loesch-gefahr" role="region" aria-labelledby="board-loeschen-leer-1120-light-gefahrenzone">
+                      <h4 id="board-loeschen-leer-1120-light-gefahrenzone">Gefahrenzone</h4>
+                      <p>Gelöschte Boards lassen sich in der Anwendung nicht zurückholen. Aufgaben bleiben erhalten.</p>
+                      <button type="button" class="btn loesch-destruktiv" aria-haspopup="dialog">Board löschen …</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="loesch-scrim">
+              <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-leer-1120-light-titel" aria-describedby="board-loeschen-leer-1120-light-warnung">
+                <h4 id="board-loeschen-leer-1120-light-titel">Board löschen</h4>
+                <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+                <p class="loesch-warnung" id="board-loeschen-leer-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+                <p id="board-loeschen-leer-1120-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+                <div class="loesch-feld">
+                  <label for="board-loeschen-leer-1120-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                  <input class="inp loesch-fokus" type="text" id="board-loeschen-leer-1120-light-eingabe" value="" aria-describedby="board-loeschen-leer-1120-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild" data-theme="dark" id="board-loeschen-leer-1120-dark">
+          <div class="loesch-ueberlagerung">
+            <div inert>
+              <div class="archiv-einrichten">
+                <header class="kz">
+                  <b class="marke">kanbanE</b>
+                  <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+                  <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+                  <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+                </header>
+                <div class="seite">
+                  <nav class="einrichten" aria-label="Einrichten">
+                    <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                    <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                    <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+                  </nav>
+                  <div class="inhalt">
+                    <h3>Allgemein</h3>
+                    <div class="karte"><div class="feld">
+                      <label for="board-loeschen-leer-1120-dark-name">Titel</label><input id="board-loeschen-leer-1120-dark-name" class="inp" value="Altsystem" aria-describedby="board-loeschen-leer-1120-dark-adresse">
+                      <p class="hin" id="board-loeschen-leer-1120-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                    </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                    <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+                    <div class="karte loesch-gefahr" role="region" aria-labelledby="board-loeschen-leer-1120-dark-gefahrenzone">
+                      <h4 id="board-loeschen-leer-1120-dark-gefahrenzone">Gefahrenzone</h4>
+                      <p>Gelöschte Boards lassen sich in der Anwendung nicht zurückholen. Aufgaben bleiben erhalten.</p>
+                      <button type="button" class="btn loesch-destruktiv" aria-haspopup="dialog">Board löschen …</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="loesch-scrim">
+              <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-leer-1120-dark-titel" aria-describedby="board-loeschen-leer-1120-dark-warnung">
+                <h4 id="board-loeschen-leer-1120-dark-titel">Board löschen</h4>
+                <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+                <p class="loesch-warnung" id="board-loeschen-leer-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+                <p id="board-loeschen-leer-1120-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+                <div class="loesch-feld">
+                  <label for="board-loeschen-leer-1120-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                  <input class="inp loesch-fokus" type="text" id="board-loeschen-leer-1120-dark-eingabe" value="" aria-describedby="board-loeschen-leer-1120-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="light" id="board-loeschen-leer-360-light">
+          <div class="loesch-ueberlagerung">
+            <div inert>
+              <div class="archiv-einrichten">
+                <header class="kz">
+                  <b class="marke">kanbanE</b>
+                  <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+                  <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+                  <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+                </header>
+                <div class="seite">
+                  <nav class="einrichten" aria-label="Einrichten">
+                    <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                    <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                    <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+                  </nav>
+                  <div class="inhalt">
+                    <h3>Allgemein</h3>
+                    <div class="karte"><div class="feld">
+                      <label for="board-loeschen-leer-360-light-name">Titel</label><input id="board-loeschen-leer-360-light-name" class="inp" value="Altsystem" aria-describedby="board-loeschen-leer-360-light-adresse">
+                      <p class="hin" id="board-loeschen-leer-360-light-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                    </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                    <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+                    <div class="karte loesch-gefahr" role="region" aria-labelledby="board-loeschen-leer-360-light-gefahrenzone">
+                      <h4 id="board-loeschen-leer-360-light-gefahrenzone">Gefahrenzone</h4>
+                      <p>Gelöschte Boards lassen sich in der Anwendung nicht zurückholen. Aufgaben bleiben erhalten.</p>
+                      <button type="button" class="btn loesch-destruktiv" aria-haspopup="dialog">Board löschen …</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="loesch-scrim">
+              <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-leer-360-light-titel" aria-describedby="board-loeschen-leer-360-light-warnung">
+                <h4 id="board-loeschen-leer-360-light-titel">Board löschen</h4>
+                <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+                <p class="loesch-warnung" id="board-loeschen-leer-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+                <p id="board-loeschen-leer-360-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+                <div class="loesch-feld">
+                  <label for="board-loeschen-leer-360-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                  <input class="inp loesch-fokus" type="text" id="board-loeschen-leer-360-light-eingabe" value="" aria-describedby="board-loeschen-leer-360-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360" data-theme="dark" id="board-loeschen-leer-360-dark">
+          <div class="loesch-ueberlagerung">
+            <div inert>
+              <div class="archiv-einrichten">
+                <header class="kz">
+                  <b class="marke">kanbanE</b>
+                  <button type="button" class="umschalter" aria-label="Board-Umschalter: Altsystem"><span>Altsystem</span></button>
+                  <a href="#archiv-allgemein" aria-current="page">Einrichten</a><a href="#allgemein-rechte">Rechte</a>
+                  <button type="button">Info</button><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button>
+                </header>
+                <div class="seite">
+                  <nav class="einrichten" aria-label="Einrichten">
+                    <b>Einrichten</b><span aria-current="page">Allgemein</span>
+                    <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+                    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+                    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+                    <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+                  </nav>
+                  <div class="inhalt">
+                    <h3>Allgemein</h3>
+                    <div class="karte"><div class="feld">
+                      <label for="board-loeschen-leer-360-dark-name">Titel</label><input id="board-loeschen-leer-360-dark-name" class="inp" value="Altsystem" aria-describedby="board-loeschen-leer-360-dark-adresse">
+                      <p class="hin" id="board-loeschen-leer-360-dark-adresse">Die Adresse <code>altsystem</code> und Aufgabennummern wie <code>altsystem#3</code> bleiben unverändert.</p>
+                    </div><button type="button" class="btn btn-haupt">Speichern</button></div>
+                    <div class="karte"><button type="button" class="btn">Board duplizieren …</button><button type="button" class="btn" aria-haspopup="dialog">Board archivieren …</button></div>
+                    <div class="karte loesch-gefahr" role="region" aria-labelledby="board-loeschen-leer-360-dark-gefahrenzone">
+                      <h4 id="board-loeschen-leer-360-dark-gefahrenzone">Gefahrenzone</h4>
+                      <p>Gelöschte Boards lassen sich in der Anwendung nicht zurückholen. Aufgaben bleiben erhalten.</p>
+                      <button type="button" class="btn loesch-destruktiv" aria-haspopup="dialog">Board löschen …</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="loesch-scrim">
+              <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-leer-360-dark-titel" aria-describedby="board-loeschen-leer-360-dark-warnung">
+                <h4 id="board-loeschen-leer-360-dark-titel">Board löschen</h4>
+                <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+                <p class="loesch-warnung" id="board-loeschen-leer-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+                <p id="board-loeschen-leer-360-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+                <div class="loesch-feld">
+                  <label for="board-loeschen-leer-360-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                  <input class="inp loesch-fokus" type="text" id="board-loeschen-leer-360-dark-eingabe" value="" aria-describedby="board-loeschen-leer-360-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-falsch">
+    <h3>Adresse stimmt nicht</h3>
+    <p class="loesch-erklaerung">Großschreibung, fehlende Zeichen oder Leerzeichen geben „Löschen“ nicht frei.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-falsch-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-falsch-1120-light-titel" aria-describedby="board-loeschen-falsch-1120-light-warnung">
+              <h4 id="board-loeschen-falsch-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-falsch-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-falsch-1120-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-falsch-1120-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-falsch-1120-light-eingabe" value="Altsystem" aria-describedby="board-loeschen-falsch-1120-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-invalid="true" aria-errormessage="board-loeschen-falsch-1120-light-abweichung">
+                <p class="loesch-fehler" id="board-loeschen-falsch-1120-light-abweichung">Die Adresse stimmt nicht überein.</p>
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-falsch-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-falsch-1120-dark-titel" aria-describedby="board-loeschen-falsch-1120-dark-warnung">
+              <h4 id="board-loeschen-falsch-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-falsch-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-falsch-1120-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-falsch-1120-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-falsch-1120-dark-eingabe" value="Altsystem" aria-describedby="board-loeschen-falsch-1120-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-invalid="true" aria-errormessage="board-loeschen-falsch-1120-dark-abweichung">
+                <p class="loesch-fehler" id="board-loeschen-falsch-1120-dark-abweichung">Die Adresse stimmt nicht überein.</p>
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-falsch-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-falsch-360-light-titel" aria-describedby="board-loeschen-falsch-360-light-warnung">
+              <h4 id="board-loeschen-falsch-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-falsch-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-falsch-360-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-falsch-360-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-falsch-360-light-eingabe" value="Altsystem" aria-describedby="board-loeschen-falsch-360-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-invalid="true" aria-errormessage="board-loeschen-falsch-360-light-abweichung">
+                <p class="loesch-fehler" id="board-loeschen-falsch-360-light-abweichung">Die Adresse stimmt nicht überein.</p>
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-falsch-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-falsch-360-dark-titel" aria-describedby="board-loeschen-falsch-360-dark-warnung">
+              <h4 id="board-loeschen-falsch-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-falsch-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-falsch-360-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-falsch-360-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-falsch-360-dark-eingabe" value="Altsystem" aria-describedby="board-loeschen-falsch-360-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-invalid="true" aria-errormessage="board-loeschen-falsch-360-dark-abweichung">
+                <p class="loesch-fehler" id="board-loeschen-falsch-360-dark-abweichung">Die Adresse stimmt nicht überein.</p>
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-bereit">
+    <h3>Adresse stimmt exakt</h3>
+    <p class="loesch-erklaerung">Nach Tab ist „Löschen“ fokussiert; erst die ausdrückliche Aktivierung sendet.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-bereit-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-bereit-1120-light-titel" aria-describedby="board-loeschen-bereit-1120-light-warnung">
+              <h4 id="board-loeschen-bereit-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-bereit-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-bereit-1120-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-bereit-1120-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp" type="text" id="board-loeschen-bereit-1120-light-eingabe" value="altsystem" aria-describedby="board-loeschen-bereit-1120-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv loesch-fokus">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-bereit-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-bereit-1120-dark-titel" aria-describedby="board-loeschen-bereit-1120-dark-warnung">
+              <h4 id="board-loeschen-bereit-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-bereit-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-bereit-1120-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-bereit-1120-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp" type="text" id="board-loeschen-bereit-1120-dark-eingabe" value="altsystem" aria-describedby="board-loeschen-bereit-1120-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv loesch-fokus">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-bereit-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-bereit-360-light-titel" aria-describedby="board-loeschen-bereit-360-light-warnung">
+              <h4 id="board-loeschen-bereit-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-bereit-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-bereit-360-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-bereit-360-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp" type="text" id="board-loeschen-bereit-360-light-eingabe" value="altsystem" aria-describedby="board-loeschen-bereit-360-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv loesch-fokus">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-bereit-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-bereit-360-dark-titel" aria-describedby="board-loeschen-bereit-360-dark-warnung">
+              <h4 id="board-loeschen-bereit-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-bereit-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-bereit-360-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-bereit-360-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp" type="text" id="board-loeschen-bereit-360-dark-eingabe" value="altsystem" aria-describedby="board-loeschen-bereit-360-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv loesch-fokus">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-lang">
+    <h3>Langer Titel und lange Adresse</h3>
+    <p class="loesch-erklaerung">Der vollständige Titel und die vollständige Adresse bleiben auch bei 360 px lesbar.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-lang-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-lang-1120-light-titel" aria-describedby="board-loeschen-lang-1120-light-warnung">
+              <h4 id="board-loeschen-lang-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</dd></div><div><dt>Adresse</dt><dd><code>bestandsdokumentation-auftragsverwaltung</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-lang-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-lang-1120-light-folgen">5 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-lang-1120-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-lang-1120-light-eingabe" value="bestandsdokumentation-auftragsverwaltung" aria-describedby="board-loeschen-lang-1120-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-lang-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-lang-1120-dark-titel" aria-describedby="board-loeschen-lang-1120-dark-warnung">
+              <h4 id="board-loeschen-lang-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</dd></div><div><dt>Adresse</dt><dd><code>bestandsdokumentation-auftragsverwaltung</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-lang-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-lang-1120-dark-folgen">5 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-lang-1120-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-lang-1120-dark-eingabe" value="bestandsdokumentation-auftragsverwaltung" aria-describedby="board-loeschen-lang-1120-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-lang-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-lang-360-light-titel" aria-describedby="board-loeschen-lang-360-light-warnung">
+              <h4 id="board-loeschen-lang-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</dd></div><div><dt>Adresse</dt><dd><code>bestandsdokumentation-auftragsverwaltung</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-lang-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-lang-360-light-folgen">5 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-lang-360-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-lang-360-light-eingabe" value="bestandsdokumentation-auftragsverwaltung" aria-describedby="board-loeschen-lang-360-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-lang-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-lang-360-dark-titel" aria-describedby="board-loeschen-lang-360-dark-warnung">
+              <h4 id="board-loeschen-lang-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Bestandsdokumentation der internen Werkzeuge und ihrer Schnittstellen zur Auftragsverwaltung Nord</dd></div><div><dt>Adresse</dt><dd><code>bestandsdokumentation-auftragsverwaltung</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-lang-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-lang-360-dark-folgen">5 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-lang-360-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-lang-360-dark-eingabe" value="bestandsdokumentation-auftragsverwaltung" aria-describedby="board-loeschen-lang-360-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-null">
+    <h3>Keine Aufgabe bleibt ohne Board</h3>
+    <p class="loesch-erklaerung">Bei nurHier = 0 entfällt der Satz über Aufgaben ohne Board.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-null-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-null-1120-light-titel" aria-describedby="board-loeschen-null-1120-light-warnung">
+              <h4 id="board-loeschen-null-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-null-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-null-1120-light-folgen">3 Karten liegen auf diesem Board. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-null-1120-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-null-1120-light-eingabe" value="" aria-describedby="board-loeschen-null-1120-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-null-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-null-1120-dark-titel" aria-describedby="board-loeschen-null-1120-dark-warnung">
+              <h4 id="board-loeschen-null-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-null-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-null-1120-dark-folgen">3 Karten liegen auf diesem Board. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-null-1120-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-null-1120-dark-eingabe" value="" aria-describedby="board-loeschen-null-1120-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-null-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-null-360-light-titel" aria-describedby="board-loeschen-null-360-light-warnung">
+              <h4 id="board-loeschen-null-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-null-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-null-360-light-folgen">3 Karten liegen auf diesem Board. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-null-360-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-null-360-light-eingabe" value="" aria-describedby="board-loeschen-null-360-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-null-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-null-360-dark-titel" aria-describedby="board-loeschen-null-360-dark-warnung">
+              <h4 id="board-loeschen-null-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-null-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-null-360-dark-folgen">3 Karten liegen auf diesem Board. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-null-360-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp loesch-fokus" type="text" id="board-loeschen-null-360-dark-eingabe" value="" aria-describedby="board-loeschen-null-360-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              </div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn loesch-destruktiv" disabled>Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-sendet">
+    <h3>Löschen läuft</h3>
+    <p class="loesch-erklaerung">Der betätigte Knopf behält den Fokus; ein weiterer Klick sendet nichts.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-sendet-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-sendet-1120-light-titel" aria-describedby="board-loeschen-sendet-1120-light-warnung">
+              <h4 id="board-loeschen-sendet-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-sendet-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-sendet-1120-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-sendet-1120-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp" type="text" id="board-loeschen-sendet-1120-light-eingabe" value="altsystem" aria-describedby="board-loeschen-sendet-1120-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly>
+              </div>
+              <div role="status"><p>Board wird gelöscht …</p><p>Die Anfrage läuft nach dem Schließen weiter.</p></div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button><button type="button" class="btn loesch-destruktiv loesch-fokus" aria-disabled="true">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-sendet-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-sendet-1120-dark-titel" aria-describedby="board-loeschen-sendet-1120-dark-warnung">
+              <h4 id="board-loeschen-sendet-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-sendet-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-sendet-1120-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-sendet-1120-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp" type="text" id="board-loeschen-sendet-1120-dark-eingabe" value="altsystem" aria-describedby="board-loeschen-sendet-1120-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly>
+              </div>
+              <div role="status"><p>Board wird gelöscht …</p><p>Die Anfrage läuft nach dem Schließen weiter.</p></div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button><button type="button" class="btn loesch-destruktiv loesch-fokus" aria-disabled="true">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-sendet-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-sendet-360-light-titel" aria-describedby="board-loeschen-sendet-360-light-warnung">
+              <h4 id="board-loeschen-sendet-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-sendet-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-sendet-360-light-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-sendet-360-light-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp" type="text" id="board-loeschen-sendet-360-light-eingabe" value="altsystem" aria-describedby="board-loeschen-sendet-360-light-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly>
+              </div>
+              <div role="status"><p>Board wird gelöscht …</p><p>Die Anfrage läuft nach dem Schließen weiter.</p></div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button><button type="button" class="btn loesch-destruktiv loesch-fokus" aria-disabled="true">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-sendet-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-sendet-360-dark-titel" aria-describedby="board-loeschen-sendet-360-dark-warnung">
+              <h4 id="board-loeschen-sendet-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-sendet-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p id="board-loeschen-sendet-360-dark-folgen">3 Karten liegen auf diesem Board. 2 Aufgaben liegen nur hier – sie bleiben ohne Board bestehen. Alle Aufgaben behalten ihre Nummern.</p>
+              <div class="loesch-feld">
+                <label for="board-loeschen-sendet-360-dark-eingabe">Adresse zum Bestätigen eintippen</label>
+                <input class="inp" type="text" id="board-loeschen-sendet-360-dark-eingabe" value="altsystem" aria-describedby="board-loeschen-sendet-360-dark-folgen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly>
+              </div>
+              <div role="status"><p>Board wird gelöscht …</p><p>Die Anfrage läuft nach dem Schließen weiter.</p></div>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button><button type="button" class="btn loesch-destruktiv loesch-fokus" aria-disabled="true">Löschen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-403">
+    <h3>403 · Recht fehlt</h3>
+    <p class="loesch-erklaerung">Wenn sich das Recht zwischen Öffnen und Folgen-Lesen oder Bestätigen ändert.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-403-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-403-1120-light-titel" aria-describedby="board-loeschen-403-1120-light-warnung">
+              <h4 id="board-loeschen-403-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-403-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Du darfst dieses Board nicht löschen.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-403-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-403-1120-dark-titel" aria-describedby="board-loeschen-403-1120-dark-warnung">
+              <h4 id="board-loeschen-403-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-403-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Du darfst dieses Board nicht löschen.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-403-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-403-360-light-titel" aria-describedby="board-loeschen-403-360-light-warnung">
+              <h4 id="board-loeschen-403-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-403-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Du darfst dieses Board nicht löschen.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-403-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-403-360-dark-titel" aria-describedby="board-loeschen-403-360-dark-warnung">
+              <h4 id="board-loeschen-403-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-403-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Du darfst dieses Board nicht löschen.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-403-sitzung">
+    <h3>403 · Sitzung erforderlich</h3>
+    <p class="loesch-erklaerung">Wenn der Vorgang an der Sitzungsgrenze abgewiesen wird.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-403-sitzung-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-403-sitzung-1120-light-titel" aria-describedby="board-loeschen-403-sitzung-1120-light-warnung">
+              <h4 id="board-loeschen-403-sitzung-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-403-sitzung-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Zum Löschen musst du angemeldet sein.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-403-sitzung-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-403-sitzung-1120-dark-titel" aria-describedby="board-loeschen-403-sitzung-1120-dark-warnung">
+              <h4 id="board-loeschen-403-sitzung-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-403-sitzung-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Zum Löschen musst du angemeldet sein.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-403-sitzung-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-403-sitzung-360-light-titel" aria-describedby="board-loeschen-403-sitzung-360-light-warnung">
+              <h4 id="board-loeschen-403-sitzung-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-403-sitzung-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Zum Löschen musst du angemeldet sein.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-403-sitzung-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-403-sitzung-360-dark-titel" aria-describedby="board-loeschen-403-sitzung-360-dark-warnung">
+              <h4 id="board-loeschen-403-sitzung-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-403-sitzung-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Zum Löschen musst du angemeldet sein.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-404">
+    <h3>404 · Board nicht gefunden</h3>
+    <p class="loesch-erklaerung">Für Folgenabruf und Löschen; keine Angabe, ob das Board schon gelöscht wurde.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-404-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-404-1120-light-titel" aria-describedby="board-loeschen-404-1120-light-warnung">
+              <h4 id="board-loeschen-404-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-404-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Board nicht gefunden.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-404-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-404-1120-dark-titel" aria-describedby="board-loeschen-404-1120-dark-warnung">
+              <h4 id="board-loeschen-404-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-404-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Board nicht gefunden.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-404-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-404-360-light-titel" aria-describedby="board-loeschen-404-360-light-warnung">
+              <h4 id="board-loeschen-404-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-404-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Board nicht gefunden.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-404-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-404-360-dark-titel" aria-describedby="board-loeschen-404-360-dark-warnung">
+              <h4 id="board-loeschen-404-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-404-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Board nicht gefunden.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Schließen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="i0085-zustand" id="board-loeschen-unbestaetigt">
+    <h3>Löschen nicht bestätigt · Netz oder 5xx</h3>
+    <p class="loesch-erklaerung">Mögliche Löschung transparent machen; vor einem neuen Versuch aktualisierte Folgen zeigen.</p>
+    <div class="i0085-buehne">
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="light" id="board-loeschen-unbestaetigt-1120-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-unbestaetigt-1120-light-titel" aria-describedby="board-loeschen-unbestaetigt-1120-light-warnung">
+              <h4 id="board-loeschen-unbestaetigt-1120-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-unbestaetigt-1120-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Das Löschen konnte nicht bestätigt werden. Das Board kann trotzdem gelöscht worden sein.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn">Erneut versuchen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w1120">
+        <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild i0085-bild loesch-detail" data-theme="dark" id="board-loeschen-unbestaetigt-1120-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-unbestaetigt-1120-dark-titel" aria-describedby="board-loeschen-unbestaetigt-1120-dark-warnung">
+              <h4 id="board-loeschen-unbestaetigt-1120-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-unbestaetigt-1120-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Das Löschen konnte nicht bestätigt werden. Das Board kann trotzdem gelöscht worden sein.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn">Erneut versuchen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="light" id="board-loeschen-unbestaetigt-360-light">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-unbestaetigt-360-light-titel" aria-describedby="board-loeschen-unbestaetigt-360-light-warnung">
+              <h4 id="board-loeschen-unbestaetigt-360-light-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-unbestaetigt-360-light-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Das Löschen konnte nicht bestätigt werden. Das Board kann trotzdem gelöscht worden sein.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn">Erneut versuchen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="i0085-fall i0085-w360">
+        <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild i0085-bild s360 loesch-detail" data-theme="dark" id="board-loeschen-unbestaetigt-360-dark">
+          <div class="loesch-scrim">
+            <div class="loesch-maske" role="dialog" aria-modal="true" aria-labelledby="board-loeschen-unbestaetigt-360-dark-titel" aria-describedby="board-loeschen-unbestaetigt-360-dark-warnung">
+              <h4 id="board-loeschen-unbestaetigt-360-dark-titel">Board löschen</h4>
+              <dl class="loesch-identitaet"><div><dt>Board</dt><dd>Altsystem</dd></div><div><dt>Adresse</dt><dd><code>altsystem</code></dd></div></dl>
+              <p class="loesch-warnung" id="board-loeschen-unbestaetigt-360-dark-warnung">Das Board verschwindet für alle. Du kannst es in der Anwendung nicht zurückholen. Seine Ereignisse bleiben erhalten.</p>
+              <p class="loesch-fehler loesch-fokus" role="alert" tabindex="-1">Das Löschen konnte nicht bestätigt werden. Das Board kann trotzdem gelöscht worden sein.</p>
+              <div class="loesch-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn">Erneut versuchen</button></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <aside class="i0085-notiz" id="board-loeschen-notiz">
+    <h3>Notiz für den Bau · Wortlaute zur PO-Freigabe</h3>
+    <ul>
+      <li><b>Einstiege:</b> Gefahrenzone nach Archivieren, nicht beim Speichern. „Löschen …“ im Archiv pro Zeile neben „Zurückholen“, mit Boardtitel im zugänglichen Namen. Nur Administratoren dieses Boards und Superadmin mit Sitzung; für Bearbeiter und Eingeladene fehlen Zone bzw. Aktion (keine deaktivierten Platzhalter). Beide öffnen dieselbe Maske.</li>
+      <li><b>Öffnen:</b> Modal, Hintergrund inaktiv; Tab und Umschalt+Tab bleiben in der Maske. Bei wenig Höhe (auch mit Bildschirmtastatur) die Maske vertikal scrollen lassen und den Fokus sichtbar halten. Im Ladezustand Fokus auf „Abbrechen“, danach ins Adressfeld, solange der Fokus nicht bewusst verschoben wurde. Folgen bei jedem Öffnen neu lesen; vor der Antwort keine Zahlen und kein Absenden. Lade- und Sendezustand höflich ansagen, Fehler als Meldung ansagen und fokussierbar machen.</li>
+      <li><b>Bestätigen:</b> Nur bei erfolgreich geladenen Folgen und exakt gleicher Adresse, ohne Kürzen, Groß-/Kleinschreibungsänderung oder Leerzeichenausgleich. Kein automatisches Absenden beim Eintippen oder mit Enter im Feld; Enter oder Leertaste auf „Löschen“ bestätigen. Kurze und lange Werte ohne Ellipse zeigen (Adressfeld selbst scrollt beim Eintippen). Keine Autokorrektur oder Großschreibung. Zahlen aus <code>loeschfolgen</code> (deutsch formatiert, Singular/Plural); bei <code>nurHier: 0</code> entfällt der Satz über Aufgaben ohne Board, bei leerem Board steht nach Laden „Keine Karten.“</li>
+      <li><b>Abbruch und Senden:</b> Vor dem Senden schließen Escape und „Abbrechen“ ohne <code>DELETE</code>; Fokus zurück zum Auslöser, ersatzweise zur nächsten Zeile/Überschrift bzw. zum Umschalter. Beim Senden bleibt der Fokus auf „Löschen“; A00105-Sperre mit <code>aria-disabled</code> statt <code>disabled</code> am fokussierten Knopf, Feld nur lesbar, Doppelklick sendet nicht erneut. Wie bei #85 schließt „Schließen“ (auch Escape) nur die Maske; die Anfrage läuft weiter. Ergebnis bei vorzeitigem Schließen sichtbar und hörbar im aktuellen Kontext melden.</li>
+      <li><b>Fehler:</b> Die Maske bleibt ohne Nutzeraktion offen. 403/404 sperren Bestätigen und lassen „Schließen“; bei 403 wegen Sitzungsgrenze gilt der gesonderte Wortlaut im Fehlerbild. 401 wie im Bestand zur Anmeldung. Bei Netz/5xx in beiden Phasen bietet „Erneut versuchen“ einen neuen Folgenabruf, kein direktes <code>DELETE</code>; nach einem unbestätigten Sendeversuch erst erneut Folgen lesen und bestätigen. Ein anschließendes 404 ist kein bestätigter Erfolg. Bei 404 keine Auskunft über frühere Existenz oder Löschung.</li>
+      <li><b>Erfolg:</b> Aus „Allgemein“ nach <code>#/</code>, Überschrift des sichtbaren Boards bzw. der Startseite fokussieren (ersatzweise Umschalter); aus dem Archiv dort bleiben, Zeile entfernen und Folgezeile am Zeilentitel fokussieren, falls keine folgt die Seitenüberschrift. Erfolg in beiden Fällen in <code>role="status"</code> ansagen, ohne „Rückgängig“. Umschalter und Suche ohne gelöschtes Board; Archivanzahl neu laden, bei null entfällt der Archiveintrag.</li>
+      <li><b>Offene Sichten:</b> Offenes gelöschtes Board zeigt den <a href="D0007.dc.html#zustand-board-nicht-gefunden">unveränderten Zustand „Board nicht gefunden“</a> mit „Zur Startseite“, auch nach Neuladen. Kein Hinweis auf die Löschung. Im offenen Aufgabenfenster auf einem anderen Board verschwindet das gelöschte aus „weitere Boards“ ohne Neuladen von Hand. Titel, Adresse und Meldung mit Titel immer als Text einsetzen.</li>
     </ul>
   </aside>
 </section>
