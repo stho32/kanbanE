@@ -6,6 +6,7 @@
   const bereichDomElement = document.getElementById("board-bereich");
   const titelDomElement = document.getElementById("boardsicht-titel");
   const bahnenDomElement = document.getElementById("bahnen");
+  const boardIstSchmal = window.matchMedia("(width < 600px)");
   const erneutDomElement = document.getElementById("board-erneut");
   const ansageDomElement = document.getElementById("board-ansage");
   const neueAufgabeDomElement = document.getElementById("aufgabe-neu-knopf");
@@ -391,7 +392,7 @@
     titelDomElement.textContent = board.titel;
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
-    const zugeklappteSpalten = kanbanE.spaltenlage.lade(board.slug, board.spalten.map(spalte => spalte.id));
+    const zugeklappteSpalten = gespeicherteSpaltenlage(board);
     gezeigtesBoard = { ...board, kennung: laufendeKennung, offeneZuege: [], eigeneZuege: 0, spaltenlaeufe: new Map(),
       anlagelesungen: new Map(), zugeklappteSpalten };
     const sicht = gezeigtesBoard;
@@ -481,7 +482,7 @@
     bahnDomElement.className = "bahn";
     bahnDomElement.dataset.spalte = String(spalte.id);
     bahnDomElement.setAttribute("aria-labelledby", kopfId);
-    if (board.zugeklappteSpalten.has(spalte.id)) {
+    if (!boardIstSchmal.matches && board.zugeklappteSpalten.has(spalte.id)) {
       zeichneStreifen(bahnDomElement, board, spalte, kopfId);
       return bahnDomElement;
     }
@@ -504,6 +505,32 @@
     }
 
     return bahnDomElement;
+  }
+
+  function gespeicherteSpaltenlage(board) {
+    if (boardIstSchmal.matches) return new Set();
+    return kanbanE.spaltenlage.lade(board.slug, board.spalten.map(spalte => spalte.id));
+  }
+
+  function wechsleDarstellungDerSpalten() {
+    const board = gezeigtesBoard;
+    if (board === null) return;
+    const aktiveBahnDomElement = document.activeElement.closest(".bahn");
+    const schalterHatFokus = document.activeElement.matches(".spaltenlage-knopf");
+    if (boardIstSchmal.matches && schalterHatFokus) {
+      titelDomElement.focus({ preventScroll: true });
+    }
+    ziehen.brichAb();
+    const neueLage = gespeicherteSpaltenlage(board);
+    const geaenderteSpalten = new Set([...board.zugeklappteSpalten, ...neueLage]);
+    board.zugeklappteSpalten = neueLage;
+    zeichneProjektion(board, geaenderteSpalten);
+    if (boardIstSchmal.matches && schalterHatFokus && aktiveBahnDomElement !== null) {
+      const id = aktiveBahnDomElement.dataset.spalte;
+      const kopfDomElement = document.getElementById("bahn-" + id + "-kopf");
+      kopfDomElement?.focus({ preventScroll: true });
+      kopfDomElement?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   }
 
   function zeichneStreifen(bahnDomElement, board, spalte, kopfId) {
@@ -1793,6 +1820,7 @@
   }
 
   const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, beimZugende);
+  boardIstSchmal.addEventListener("change", wechsleDarstellungDerSpalten);
   new ResizeObserver(aktualisiereStreifenhinweise).observe(bahnenDomElement);
   window.addEventListener("hashchange", beiAdresswechsel);
   erneutDomElement.addEventListener("click", function () {

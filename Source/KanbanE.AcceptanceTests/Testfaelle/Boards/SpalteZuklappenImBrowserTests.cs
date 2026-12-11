@@ -134,7 +134,7 @@ public sealed class SpalteZuklappenImBrowserTests
         var name = "<b>x</b>";
         if (istLang) name = new string('W', 180);
         await fall.BenenneUmAsync(Fertig, name);
-        await using var mira = await fall.WennEntwicklungOeffnetAsync("mi", 360);
+        await using var mira = await fall.WennEntwicklungOeffnetAsync("mi", 600);
 
         await mira.Spaltenlage.KlickeSchalterAsync(name);
 
@@ -184,10 +184,8 @@ public sealed class SpalteZuklappenImBrowserTests
         Assert.That(tom.Konsolenfehler, Is.Empty);
     }
 
-    [TestCase(320, false)]
-    [TestCase(320, true)]
-    [TestCase(360, false)]
-    [TestCase(360, true)]
+    [TestCase(600, false)]
+    [TestCase(600, true)]
     [TestCase(1280, false)]
     [TestCase(1280, true)]
     public async Task Wenn_alle_Spalten_zu_sind_dann_sind_Streifen_lesbar_und_bis_in_die_Ecken_bedienbar(int breite, bool dunkel)

@@ -14,6 +14,19 @@
 .bahn-kopf-titel .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .bahn-kopf-titel .n{margin-left:auto;font-family:var(--kd-mono);font-weight:400;color:var(--kd-muted)}
 .bahn-kopf-titel:focus-visible{outline-offset:-2px}
+@media (width < 600px){
+  .haupt:has(.board-bereich:not([hidden])){padding:0;gap:0}
+  .board-bereich{gap:0}
+  .board-bereich .titelzeile{flex:none;flex-wrap:nowrap;gap:8px;padding:4px 8px}
+  .board-bereich .bordtitel{min-width:0;overflow-wrap:anywhere;line-height:1.2}
+  .board-bereich .titelzeile .btn{flex:none;min-block-size:44px}
+  .bahnen{--spaltenlage-ziel:max(44px,var(--kd-ziel));min-height:0;border-inline:0;
+    scroll-snap-type:x mandatory;overscroll-behavior-x:contain;overflow-y:hidden;scrollbar-width:none}
+  .bahnen>.bahn{flex-basis:100%;scroll-snap-align:start}
+  .bahn-kopf{min-block-size:calc(var(--spaltenlage-ziel) + 1px);gap:4px;padding-inline:8px}
+  .bahn-kopf .plus{width:var(--spaltenlage-ziel);height:var(--spaltenlage-ziel);margin:0}
+  .bahn-kopf .spaltenlage-knopf{display:none}
+}
 .plus{flex:none;display:inline-flex;align-items:center;justify-content:center;width:max(24px,var(--kd-ziel));height:max(24px,var(--kd-ziel));margin:0 -8px 0 0;padding:0;border:1px solid transparent;background:none;color:var(--kd-accent-ink);cursor:pointer}
 .plus:has(+.spaltenmenue-knopf),.plus:has(+.spaltenlage-knopf){margin-inline-end:0}
 .plus:hover{background:var(--kd-accent-weak)}
@@ -45,6 +58,7 @@
 .ka .karte-link .titel{text-decoration:underline;text-underline-offset:2px}
 .ka .karte-link:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
 @media (pointer:coarse){.ka .karte-link{min-height:var(--kd-ziel);align-items:center}}
+@media (width < 600px){.ka .karte-link{min-block-size:max(44px,var(--kd-ziel));align-items:center}}
 .ka .r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .ka.karte-mit-klasse{background:var(--klasse-grund,var(--kd-surface));border-inline-start:3px solid var(--klasse-linie,var(--kd-line))}
 /* Auf dem Klassengrund trägt jeder Text die Textfarbe: nur sie ist gegen alle zulässigen Klassenfarben geprüft (Kontrastprobe, ≥ 4,5:1). */

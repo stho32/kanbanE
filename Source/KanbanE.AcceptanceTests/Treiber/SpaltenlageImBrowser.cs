@@ -105,6 +105,9 @@ internal sealed class SpaltenlageImBrowser(IPage seite)
     public Task VerfaelscheLageAsync(string roh) =>
         seite.EvaluateAsync("roh => localStorage.setItem('kanbanE.spalten.entwicklung', roh)", roh);
 
+    public Task<string?> GespeicherteLageAsync() =>
+        seite.EvaluateAsync<string?>("() => localStorage.getItem('kanbanE.spalten.entwicklung')");
+
     public async Task HalteBoardlesenUndBeobachteErstesZeichnenAsync(int spaltenId, Func<Task> neuLaden)
     {
         await BeobachteKartenBeimStartAsync(spaltenId);
