@@ -12,7 +12,7 @@ Auf einem Telefon mit 320 px Breite zeigt das Board je Bildschirm eine Spalte vo
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 7: „vollständig per Tastatur, barrierefrei, hell und dunkel, auf Desktop, Tablet und Handy“.
 
-Lesart des Fertig-Kriteriums von I0073 (Director, ADR-0077, PO-Frage 1 mit Empfehlung): „nichts scrollt quer“ heißt, die **Seite** scrollt nicht quer; die Reihe der Spalten ist der einzige Behälter, der quer scrollt (dazu die Hüllen für Tabellen und Code im Fremdtext, I0211).
+Lesart des Fertig-Kriteriums von I0073 (ADR-0077, entschieden vom product-owner 2026-12-11, PO #73 (1)): „nichts scrollt quer“ heißt, die **Seite** scrollt nicht quer; die Reihe der Spalten ist der einzige Behälter, der quer scrollt (dazu die Hüllen für Tabellen und Code im Fremdtext, I0211).
 
 Nicht Umfang: Weg ohne Ziehen auf Touch (Kartenmenü I0057, Tastatur I0063), Lang-Druck für Menüs, Merken der zuletzt gezeigten Spalte (PO-Frage 3), zugeklappte Spalten auf dem Handy (entfallen unter 600 px), ein Server-Weg.
 
@@ -135,7 +135,8 @@ Als `mi`, die das Board auf dem Telefon nutzt, möchte ich, dass keine spätere 
 - Ein Spaltenwähler aus „Vorige Spalte“, Wählerknopf (öffnet das Menü aller Spalten mit Name und Kartenzahl) und „Nächste Spalte“ führt zu jeder Spalte; die gezeigte Spalte wird aus der Reihe abgeleitet, nicht gespeichert.
 - Ein Wechsel der gezeigten Spalte wird einmal angesagt, Zwischenstände nicht.
 - Unter 600 px gibt es keine zugeklappten Spalten; die gespeicherte Lage bleibt unverändert und gilt wieder ab 600 px.
-- Die Kopfzeile hält ein Breitenbudget; reicht es nicht, stehen „Einrichten“ und „Rechte“ unter 600 px im Kontomenü.
+- Wortlaute (Artboard D0007 `#handy-ruhe` ff., freigegeben PO #73 (5)): Wähler-Gruppe und Wähler-Menü heißen „Spalten“; die Pfeile „Vorige Spalte“ und „Nächste Spalte“; der Wählerknopf trägt als zugänglichen Namen „‹Spalte›, ‹Stelle› von ‹Anzahl›, ‹n› Karten“ (Beispiel „In Arbeit, 2 von 4, 3 Karten“); die Ansage beim Wechsel lautet `Spalte „‹Spalte›“, ‹Stelle› von ‹Anzahl›, ‹n› Karten` (Beispiel `Spalte „In Arbeit“, 2 von 4, 3 Karten`).
+- Die Kopfzeile hält ein Breitenbudget; reicht es nicht, stehen „Einrichten“ und „Rechte“ unter 600 px im Kontomenü (Wortlaut unverändert), „Info“ bleibt im Kopf. Ob der Rückfall nötig ist, entscheidet allein die Messung B1165 (PO #73 (4)).
 - Ziehen in eine andere Spalte geht über den Rand; während des Zuges rastet die Reihe nicht ein, danach auf der Spalte unter dem Zeiger.
 
 ## Nicht-funktionale Anforderungen
@@ -153,6 +154,7 @@ Als `mi`, die das Board auf dem Telefon nutzt, möchte ich, dass keine spätere 
 - [ ] Gegeben `mi`, der Superadmin, `jb` und der 64-Zeichen-Name je auf „Entwicklung“, „Einrichten“ und „Rechte“ bei 320 und 360 px (12 Fälle je Breite), wenn die Seite gezeigt wird, dann misst jedes Kopfziel ≥ 44 × 44 px und sein Mittelpunkt trifft es selbst — Ebene: Browser, Abtastung Rolle × Seite.
 - [ ] Gegeben `mi` bei 320 px, wenn sie „Rechte“ öffnen will, dann gelingt es mit höchstens zwei Tipps; `jb` findet weder im Kopf noch im Kontomenü „Einrichten“ oder „Rechte“ — Ebene: Browser.
 - [ ] Gegeben `mi` bei 600 und 1280 px, wenn „Entwicklung“ gezeigt wird, dann stehen „Einrichten“ und „Rechte“ im Kopf wie heute und nicht im Kontomenü — Ebene: Browser (Positivkontrolle).
+- [ ] Gegeben die Messung B1165 nach dem Verdichten (B1166) für `mi` und den Superadmin mit 64-Zeichen-Name bei 320 und 360 px: misst sie einen Überlauf (Seite breiter als das Fenster), dann stehen unter 600 px „Einrichten“ und „Rechte“ mit unverändertem Wortlaut als Einträge im Kontomenü und nicht im Kopf, „Info“ bleibt im Kopf; misst sie keinen, stehen „Einrichten“, „Rechte“ und „Info“ im Kopf und das Kontomenü trägt keinen der beiden Einträge. Der Bericht des entwicklers nennt den gemessenen Zweig mit den Breiten aus B1165 — Ebene: Browser (PO #73 (4)).
 
 ### Eine Spalte je Bildschirm (F0074)
 - [ ] Gegeben „Entwicklung“ mit vier Spalten bei 320, 360 und 599 px, wenn das Board gezeigt wird, dann ist die gezeigte Spalte so breit wie die Reihe, keine zweite ragt ins Bild, und die Seite scrollt nicht quer; bei 600 px stehen mehrere Spalten nebeneinander wie heute (Grenzpaar 599/600) — Ebene: Browser.
@@ -166,6 +168,7 @@ Als `mi`, die das Board auf dem Telefon nutzt, möchte ich, dass keine spätere 
 - [ ] Gegeben „Zu erledigen“ im Bild, wenn `tk` im Wählermenü „Erledigt“ wählt, dann steht „Erledigt“ voll im Bild, der Wählerknopf nennt „Erledigt“ und „4/4“ (zugänglicher Name „Erledigt, 4 von 4, n Karten“), „Nächste Spalte“ ist `aria-disabled` und fokussierbar, und der Fokus liegt auf dem Wählerknopf — Ebene: Browser.
 - [ ] Gegeben eine der vier Spalten im Bild, wenn `tk` jede andere Spalte ansteuert, dann gelingt es per Menü mit zwei Aktionen und per ◀ ▶ zur Nachbarspalte mit einer (Abtastung aller 4 × 3 Paare über das Menü) — Ebene: Browser.
 - [ ] Gegeben der Fokus auf dem Wählerknopf, wenn Enter, ↓ und Enter gedrückt werden, dann steht die gewählte Spalte im Bild und der Fokus liegt auf dem Wählerknopf; im geöffneten Menü trägt die gezeigte Spalte `aria-current` — Ebene: Browser.
+- [ ] Gegeben „Zu erledigen“ im Bild und „In Arbeit“ mit 3 Karten bei 320 px, wenn `tk` „Nächste Spalte“ wählt, dann steht „In Arbeit“ voll im Bild, der Wählerknopf trägt den zugänglichen Namen „In Arbeit, 2 von 4, 3 Karten“, und die Live-Fläche sagt genau einmal `Spalte „In Arbeit“, 2 von 4, 3 Karten` an; die Wähler-Gruppe und das geöffnete Wähler-Menü tragen den zugänglichen Namen „Spalten“, die Pfeile „Vorige Spalte“ und „Nächste Spalte“ — Ebene: Browser (Wortlaute wörtlich, PO #73 (5)).
 - [ ] Gegeben ein Wechsel von „Zu erledigen“ über „In Arbeit“ nach „Prüfung“ mit einem Wisch, wenn die Reihe zur Ruhe kommt, dann sagt die Live-Fläche genau einmal „Spalte „Prüfung“, 3 von 4, …“ an und der Wähler nennt „Prüfung“ — Ebene: Browser.
 - [ ] Gegeben eine Spalte namens `<b>x</b>`, wenn der Wähler sie nennt, dann als Text, und es entsteht kein Element `b` — Ebene: Browser.
 - [ ] Gegeben eine Breite von 600 px oder mehr, wenn das Board gezeigt wird, dann gibt es keinen Spaltenwähler im Bild und im Tab-Weg — Ebene: Browser.
@@ -219,11 +222,13 @@ Nach Test-Pyramide: Unit für `aktiveSpalteAus` und die Einträge des Wählermen
 - Blockiert: nichts unmittelbar; Karten mit neuen Bedienzielen der Board-Sicht (I0053–I0057, I0059, I0066) erben den Wächter.
 
 ## Offene Fragen
-Fragen an den product-owner, ohne Antwort gilt die Empfehlung (ADR-0077):
-1. „Nichts scrollt quer“ für die Seite (Empfehlung) oder jedes Element (dann Umbau des Ziehens, B0198 und R00014 neu)?
-2. Wähler-Menü mit ◀ ▶ (Empfehlung) statt Reiterleiste?
-3. Gezeigte Spalte je Gerät merken? Empfehlung: nein in dieser Anforderung.
-4. Kopfzeile bei Überlauf: „Einrichten“ und „Rechte“ unter 600 px ins Kontomenü (Empfehlung, erst nach Messung; weicht von PO #206 ab)?
+Keine. Entschieden vom product-owner am 2026-12-11 (`AI-Team/po-entscheidungen.md`, Zeilen „#73 I0073 (1)–(5)“ und „Zusatz“; alle gleich der Empfehlung, nicht richtungsweisend, keine Story betroffen):
+1. ~~„Nichts scrollt quer“ für die Seite oder jedes Element?~~ — für die Seite; `#bahnen` darf einrastend quer wischen, Option C verworfen.
+2. ~~Wähler-Menü mit ◀ ▶ statt Reiterleiste?~~ — ja, Wähler-Menü (Neuauslegung über Material 3).
+3. ~~Gezeigte Spalte je Gerät merken?~~ — nein in dieser Anforderung; Sollte für später (Feld `aktiv` in `spaltenlage`), nur als eigene Anforderung.
+4. ~~Kopfzeile bei Überlauf: „Einrichten“ und „Rechte“ unter 600 px ins Kontomenü?~~ — ja, bedingt nach Messung B1165; „Info“ bleibt im Kopf. Weicht von PO #206 (2026-12-03, I0049) ab; Ergänzung in R00072 vom 2026-12-11.
+5. ~~Artboard D0007 `#handy-ruhe` ff. samt Wortlauten?~~ — freigegeben ohne Änderung; Wortlaute stehen wörtlich in den Funktionalen Anforderungen und unter „Spaltenwähler (F0075)“.
+6. ~~Touch-Auslöser des Kartenmenüs (Notiz an I0057)?~~ — sichtbarer Menüknopf (≥ 48 px), Lang-Druck bleibt dem Ziehen; gehört zu I0057, kein Bau hier.
 
 ## Manuelle Vorbereitungstätigkeiten
 - Artboard D0007, Handy-Abschnitte, durch den gestalter.
