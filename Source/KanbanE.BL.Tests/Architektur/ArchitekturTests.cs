@@ -102,7 +102,7 @@ public class ArchitekturTests
     }
 
     [Test]
-    public void R4_Platz_und_Aufgabe_werden_nur_im_Topic_Boards_gelesen_und_die_Folge_PlatzOben_zieht_nur_die_Platzierung()
+    public void R4_nur_Boards_und_Loeschhistorie_lesen_Plaetze_und_nur_die_Platzierung_zieht_PlatzOben()
     {
         var platzleser = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("FROM dbo.Platz", StringComparison.Ordinal));
         var aufgabenleser = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("JOIN dbo.Aufgabe ", StringComparison.Ordinal));
@@ -110,7 +110,8 @@ public class ArchitekturTests
 
         Assert.That(platzleser, Is.EquivalentTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs"),
             Path.Combine("Boards", "Archivierung", "ArchivierteBoardsRepository.cs"),
-            Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
+            Path.Combine("Boards", "Platzierung", "PlatzRepository.cs"),
+            Path.Combine("Ereignisse", "EreignisRepository.cs") }));
         Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
         Assert.That(folge, Is.EqualTo(new[] { Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
     }
@@ -159,6 +160,8 @@ public class ArchitekturTests
         var schreiber = dateien.Where(datei => SchreibtBoard(File.ReadAllText(datei))).ToArray();
         Assert.That(schreiber, Is.EquivalentTo(new[] { boardRepository }));
         Assert.That(File.ReadAllText(boardRepository), Does.Match(@"(?i)\bSET\s+Titel\s*="));
+        var loeschmarken = Regex.Matches(File.ReadAllText(boardRepository), @"(?i)\bGeloeschtAm\s*=");
+        Assert.That(loeschmarken, Has.Count.EqualTo(1), "Genau eine Schreibstelle für die Löschmarke des Boards.");
         Assert.That(dateien.Where(datei => SetztBoardSlug(File.ReadAllText(datei))), Is.Empty);
     }
 
@@ -238,6 +241,7 @@ public class ArchitekturTests
             Path.Combine("Benutzer", "NotwegBenutzerRepository.cs"),
             Path.Combine("Benutzerverwaltung", "Loeschen", "BenutzerLoeschen.cs"),
             Path.Combine("Boards", "Archivierung", "Boardarchivierung.cs"),
+            Path.Combine("Boards", "Loeschung", "BoardLoeschen.cs"),
             Path.Combine("Boards", "Bewegen", "KarteBewegen.cs"),
             Path.Combine("Boards", "BoardAnlegen.cs"),
             Path.Combine("Boards", "Nummernkreiszuordnung", "BoardNummernkreisSetzen.cs"),

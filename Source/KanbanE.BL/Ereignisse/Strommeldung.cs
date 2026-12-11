@@ -27,6 +27,8 @@ public static class Strommeldung
         ["board.angelegt"] = [],
         ["board.umbenannt"] = [],
         [EreignisRepository.BoardArchiviert] = [],
+        [EreignisRepository.BoardGeloescht] = [],
+        [EreignisRepository.BoardPlatzEntfernt] = [],
         ["board.dupliziert"] = [],
         ["recht.gewaehrt"] = [],
         ["recht.geaendert"] = [],

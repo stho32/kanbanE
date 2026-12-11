@@ -54,8 +54,8 @@ public sealed class BoardstromAbonnieren
 
     // Ein Rechteereignis kann den Betrachter selbst betreffen: dann wird die Sichtbarkeit sofort geprüft, nicht erst am Herzschlag.
     public static bool VerlangtSichtbarkeitspruefung(GeschriebenesEreignis ereignis) =>
-        IstArchivierungsereignis(ereignis) || ereignis.Art.StartsWith("recht.", StringComparison.Ordinal);
+        KannBoardVerbergen(ereignis) || ereignis.Art.StartsWith("recht.", StringComparison.Ordinal);
 
-    public static bool IstArchivierungsereignis(GeschriebenesEreignis ereignis) =>
-        ereignis.Art == EreignisRepository.BoardArchiviert;
+    public static bool KannBoardVerbergen(GeschriebenesEreignis ereignis) =>
+        ereignis.Art is EreignisRepository.BoardArchiviert or EreignisRepository.BoardGeloescht;
 }

@@ -16,8 +16,8 @@ internal sealed partial class FalscheMethode
         var karte = await _welt.GegebenKarteInSpalteAsync("Orakelprobe", "Zu erledigen");
         var paare = new (string Methode, string Sichtbar, string Anderes)[]
         {
-            ("DELETE", "/api/boards/entwicklung", "/api/boards/personal"),
-            ("DELETE", "/api/boards/entwicklung", "/api/boards/gibt-es-nicht"),
+            ("PATCH", "/api/boards/entwicklung", "/api/boards/personal"),
+            ("PATCH", "/api/boards/entwicklung", "/api/boards/gibt-es-nicht"),
             ("GET", "/api/benutzer/sa", $"/api/benutzer/{MarkeKuerzel}"),
             ("DELETE", $"/api/aufgaben/{karte}", $"/api/aufgaben/{Guid.NewGuid()}"),
             ("POST", "/api/boards/entwicklung/rechte", "/api/boards/personal/rechte"),
@@ -38,7 +38,7 @@ internal sealed partial class FalscheMethode
         }
         foreach (var slug in new[] { "entwicklung", "personal", "gibt-es-nicht" })
         {
-            Pruefe405(await RufeRohAsync("DELETE", $"/api/boards/{slug}", mi), "GET", $"DELETE /api/boards/{slug}");
+            Pruefe405(await RufeRohAsync("PATCH", $"/api/boards/{slug}", mi), Allow("GET", "DELETE"), $"PATCH /api/boards/{slug}");
         }
     }
 

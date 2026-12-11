@@ -29,6 +29,9 @@ public sealed partial class BoardzustandFilterSqlTests
         ["PlatzRepository.cs/LiesNachbarn/Platz"] = "Die Rangnachbarn werden beim Bewegen unter der Sperre des aktiven Boards gelesen.",
         ["PlatzRepository.cs/LiesZielspalte/Spalte"] = "Die Zielspalte wird beim Bewegen unter der Sperre des aktiven Boards gelesen.",
         ["PlatzRepository.cs/OrdneNeu/Platz"] = "Die Neunummerierung liest die Ränge unter der Sperre des aktiven Boards.",
+        ["PlatzRepository.cs/ZaehleLoeschfolgen/Platz/p"] = "Die äußere Lesung zählt die Plätze des geprüften Boards unter seiner Sperre, auch nach Setzen des Löschzeitpunkts.",
+        ["EreignisRepository.cs/FuegeBoardEntferntAn/Platz/p"] = "Die äußere Lesung schreibt die Historie aus den erhaltenen Plätzen des unter Sperre gelöschten Boards.",
+        ["EreignisRepository.cs/LiesRestboardWeckrufe/Platz/p"] = "Die innere Existenzprüfung liest nur die Plätze des unter Sperre gelöschten Boards.",
         ["PlatzRepository.cs/LiesSichtbarePlaetzeDerAufgabe/BoardRecht"] = "Die Existenzprüfung ist an das gefilterte Board der äußeren Leseanweisung gebunden.",
         ["RechteRepository.cs/SperreRechtzeile/BoardRecht"] = "Das Ändern der Rechte sperrt zuerst das aktive Board.",
         ["RechteRepository.cs/ZaehleAdministratorzeilen/BoardRecht"] = "Der Rechteentzug hält die Sperre des aktiven Boards.",
@@ -106,7 +109,14 @@ public sealed partial class BoardzustandFilterSqlTests
             var alias = LiesAlias(kind, tabelle);
             var zweig = LiesAbfragezweig(anweisung, kind.Index);
             var istGefiltert = HatEigenenBoardfilter(zweig, alias);
-            yield return new Lesung(datei, $"{Path.GetFileName(datei)}/{name}/{tabelle}", sql, istGefiltert, tabelle);
+            var schluessel = $"{Path.GetFileName(datei)}/{name}/{tabelle}";
+            var istLoeschlesung = name is "ZaehleLoeschfolgen" or "FuegeBoardEntferntAn" or "LiesRestboardWeckrufe";
+            if (istLoeschlesung)
+            {
+                schluessel += $"/{alias}";
+            }
+
+            yield return new Lesung(datei, schluessel, sql, istGefiltert, tabelle);
         }
     }
 

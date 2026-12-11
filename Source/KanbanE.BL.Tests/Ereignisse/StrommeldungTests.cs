@@ -22,6 +22,8 @@ public sealed class StrommeldungTests
         ("board.angelegt", ["id", "art", "board", "zeit"]),
         ("board.umbenannt", ["id", "art", "board", "zeit"]),
         ("board.archiviert", ["id", "art", "board", "zeit"]),
+        ("board.geloescht", ["id", "art", "board", "zeit"]),
+        ("board.platz-entfernt", ["id", "art", "board", "zeit"]),
         ("board.dupliziert", ["id", "art", "board", "zeit"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
@@ -51,6 +53,7 @@ public sealed class StrommeldungTests
         }
 
         Assert.That(Strommeldung.Felder("aufgabe.unbekannt"), Is.Null);
+        Assert.That(Strommeldung.Felder("aufgabe.board-entfernt"), Is.Null);
     }
 
     [Test]

@@ -35,6 +35,15 @@ internal sealed class BoardRepository
          WHERE Id = @BoardId;
         """;
 
+    private const string SetzeLoeschung = """
+        UPDATE dbo.Board
+           SET GeloeschtAm = @Jetzt,
+               GeaendertAm = @Jetzt,
+               GeaendertVonBenutzerId = @BenutzerId
+         WHERE Id = @BoardId
+           AND GeloeschtAm IS NULL;
+        """;
+
     internal async Task<Boardarchivstand?> SperreFuerArchivierungAsync(SqlTransaktion tx, string slug, CancellationToken ct)
     {
         var boards = await tx.LiesAsync(SperreArchivzustand, [new("@Slug", slug)], LiesArchivstand, ct);
@@ -46,6 +55,16 @@ internal sealed class BoardRepository
 
     internal Task ArchivierungAufhebenAsync(SqlTransaktion tx, int boardId, int benutzerId, DateTimeOffset jetzt, CancellationToken ct) =>
         SchreibeArchivzustandAsync(tx, HebeArchivierungAuf, boardId, benutzerId, jetzt, ct);
+
+    internal async Task LoeschungSetzenAsync(SqlTransaktion tx, int boardId, int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)];
+        var geaendert = await tx.FuehreAusAsync(SetzeLoeschung, parameter, ct);
+        if (geaendert != 1)
+        {
+            throw new InvalidOperationException($"Das Löschen sollte genau ein Board ändern, es waren {geaendert}.");
+        }
+    }
 
     private static async Task SchreibeArchivzustandAsync(SqlTransaktion tx, string sql, int boardId, int benutzerId,
         DateTimeOffset jetzt, CancellationToken ct)

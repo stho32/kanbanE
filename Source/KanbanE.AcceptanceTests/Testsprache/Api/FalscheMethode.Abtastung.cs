@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.RegularExpressions;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Api;
 
@@ -66,6 +67,7 @@ internal sealed partial class FalscheMethode
         Assert.That(muster, Does.Contain("/api/boards"));
         Assert.That(muster, Does.Contain("/api/benutzer-suche"));
         Assert.That(muster, Does.Contain("/api/boards/{slug}/spalten/{id:int}/karten"));
+        Assert.That(muster, Does.Contain(BeschreibungApi.Loeschfolgenweg));
         Assert.That(muster, Has.None.Contain("{**rest}"));
         Assert.That(Wege().Count(zeile => zeile.Text("methode") == "*"), Is.EqualTo(1), "genau eine Zeile mit Methode *");
     }

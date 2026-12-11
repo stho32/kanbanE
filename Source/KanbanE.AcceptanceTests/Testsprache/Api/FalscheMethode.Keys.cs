@@ -74,7 +74,8 @@ internal sealed partial class FalscheMethode
             Does.Contain("POST /api/boards/{slug}/kopien"));
         Assert.That(sitzungswege.Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}"), Is.SupersetOf(new[]
         {
-            $"PUT {BeschreibungApi.Archivierungsweg}", $"DELETE {BeschreibungApi.Archivierungsweg}", $"GET {BeschreibungApi.Archivliste}"
+            $"PUT {BeschreibungApi.Archivierungsweg}", $"DELETE {BeschreibungApi.Archivierungsweg}", $"GET {BeschreibungApi.Archivliste}",
+            $"DELETE {BeschreibungApi.Boardloeschweg}", $"GET {BeschreibungApi.Loeschfolgenweg}"
         }));
         var befunde = new List<string>();
         foreach (var weg in sitzungswege)

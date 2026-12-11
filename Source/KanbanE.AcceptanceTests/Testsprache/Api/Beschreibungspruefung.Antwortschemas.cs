@@ -99,6 +99,10 @@ internal sealed partial class Beschreibungspruefung
             await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, BeschreibungApi.Boardanlageweg + "?sortierung=zuletzt", Cookie: _sitzung)));
         antworten.Add(("DELETE", BeschreibungApi.Archivierungsweg),
             await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, archivierungsabruf, Cookie: _sitzung)));
+        antworten.Add(("GET", BeschreibungApi.Loeschfolgenweg),
+            await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{slug}/loeschfolgen", Cookie: _sitzung)));
+        antworten.Add(("DELETE", BeschreibungApi.Boardloeschweg),
+            await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"/api/boards/{slug}", Cookie: _sitzung)));
         return antworten;
     }
 

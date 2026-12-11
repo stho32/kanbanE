@@ -20,7 +20,8 @@ internal static class Aufgabenleseendpunkt
     public static void Bilde(IEndpointRouteBuilder app, AufgabeLesen lesen)
     {
         Func<HttpContext, string, Task<IResult>> liesAufgabe = (kontext, guid) => LiesAsync(kontext, guid, lesen);
-        app.MapGet(Pfad, liesAufgabe).AuchMitKey().Beschreibe("Liest eine Aufgabe, die auf mindestens einem für den Benutzer sichtbaren Board liegt.")
+        app.MapGet(Pfad, liesAufgabe).AuchMitKey()
+            .Beschreibe("Liest eine sichtbare Aufgabe über ihre GUID oder ihre Nummer im eigenen Kreis (slug%23nr).")
             .Produces<Aufgabenleseantwort>().Fehler(400, GrundUngueltig).Fehler(404, GrundNichtGefunden);
     }
 
@@ -46,7 +47,7 @@ internal static class Aufgabenleseendpunkt
 
     private static IResult AntworteNichtGefunden(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenleseergebnis.KeineSichtbareAufgabe nichtGefunden)
     {
-        Log.Information(Gelesen, benutzer.Id, nichtGefunden.Kennung.Text, "nicht-gefunden", Anmeldepflicht.Zugangstext(benutzer.Zugang),
+        Log.Information(Gelesen, benutzer.Id, nichtGefunden.Kennung?.Text, "nicht-gefunden", Anmeldepflicht.Zugangstext(benutzer.Zugang),
             nichtGefunden.Lesemass.Abfragen);
         return Results.Json(Abweisung.Merke(kontext, GrundNichtGefunden), statusCode: StatusCodes.Status404NotFound);
     }

@@ -16,12 +16,31 @@ public sealed class AufgabeLesen(string verbindung)
     public async Task<Aufgabenleseergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string? kennungAusDerAdresse, CancellationToken ct = default)
     {
         var kennung = Aufgabenkennung.Aus(kennungAusDerAdresse);
-        if (kennung is null)
+        if (kennung is not null)
+        {
+            return await _sql.MitVerbindungAsync(verbindung, sql => LiesGezaehltAsync(sql, benutzer, kennung, ct), ct);
+        }
+
+        var eigeneAdresse = EigeneAufgabenadresse.Aus(kennungAusDerAdresse);
+        if (eigeneAdresse is null)
         {
             return new Aufgabenleseergebnis.UngueltigeAufgabenkennung();
         }
 
-        return await _sql.MitVerbindungAsync(verbindung, sql => LiesGezaehltAsync(sql, benutzer, kennung, ct), ct);
+        return await _sql.MitVerbindungAsync(verbindung, sql => LiesUeberEigeneAdresseAsync(sql, benutzer, eigeneAdresse, ct), ct);
+    }
+
+    private async Task<Aufgabenleseergebnis> LiesUeberEigeneAdresseAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer,
+        EigeneAufgabenadresse adresse, CancellationToken ct)
+    {
+        sql.ZaehleGelieferteZeilen();
+        var kennung = await _aufgaben.LiesKennungAsync(sql, adresse, ct);
+        if (kennung is null)
+        {
+            return new Aufgabenleseergebnis.KeineSichtbareAufgabe(null, Lesemass(sql));
+        }
+
+        return await LiesGezaehltAsync(sql, benutzer, kennung, ct);
     }
 
     private async Task<Aufgabenleseergebnis> LiesGezaehltAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung,

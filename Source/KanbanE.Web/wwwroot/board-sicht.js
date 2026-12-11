@@ -20,6 +20,7 @@
   let istAngemeldet = false;
   let gefolgteAdresse = null;
   let fokusGehoertDerSicht = false;
+  let startNachLoeschung = null;
   let fokuszielBeiKopie = null;
   let ladeansageSteht = false;
   let laufendeKennung = 0;
@@ -255,6 +256,8 @@
   }
 
   async function oeffneZuletztBenutztes(kennung) {
+    const loeschwechsel = startNachLoeschung;
+    startNachLoeschung = null;
     zeigeZustand("start", []);
     const antwort = await seite.frage("/api/boards?sortierung=zuletzt&proSeite=1", undefined, FRIST_IN_MILLISEKUNDEN);
     if (kennung !== laufendeKennung) {
@@ -275,11 +278,21 @@
 
     if (boards.length === 0 || typeof boards[0].slug !== "string") {
       kanbanE.boardAnlegen.nenneKeinBoard();
-      zeigeHinweis("kein-board", "Noch kein Board", "Über den Board-Umschalter oben legst du ein Board an.", false, "");
+      const fokusFolgt = loeschwechsel?.fokusFolgt === true;
+      zeigeHinweis("kein-board", "Noch kein Board", "Über den Board-Umschalter oben legst du ein Board an.", false, "", fokusFolgt);
+      return;
+    }
+
+    if (loeschwechsel !== null) {
+      await ladeBoard(boards[0].slug, kennung, loeschwechsel.fokusFolgt);
       return;
     }
 
     window.location.replace("#/board/" + encodeURIComponent(boards[0].slug));
+  }
+
+  function merkeStartNachLoeschung(fokusFolgt) {
+    startNachLoeschung = { fokusFolgt };
   }
 
   async function ladeBoard(slug, kennung, fokusAufBoard) {
@@ -1657,6 +1670,7 @@
     fokussiereAnlegeausloeser: fokussiereAnlegeausloeser,
     nummerAlsText: nummerAlsText,
     bestimmeZiel: bestimmeZiel,
-    merkeZugriffVerloren: merkeZugriffVerloren
+    merkeZugriffVerloren: merkeZugriffVerloren,
+    merkeStartNachLoeschung: merkeStartNachLoeschung
   };
 }());

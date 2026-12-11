@@ -8,6 +8,15 @@ namespace KanbanE.BL.Aufgaben.Lesen;
 // Ob der Benutzer die Aufgabe sehen darf, entscheidet der Aufrufer vorher.
 internal sealed class AufgabenleseRepository
 {
+    private const string LiesKennungImEigenenKreis = """
+        SELECT a.Id
+          FROM dbo.Aufgabe      a
+          JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
+         WHERE n.Art = 'eigen'
+           AND n.Kennung = CONVERT(VARCHAR(40), @Kreis)
+           AND a.Nummer = @Nummer;
+        """;
+
     // Der Rückverweis (ADR-0056 Festlegung 7) hängt am Kopf: dieselbe Abfrage, keine weitere. Hier steht nur, was die Quelle ist; ob der Leser sie sehen darf,
     // entscheidet AufgabeLesen über die Plätze der Quelle (Platz und Aufgabe werden nur im Topic Boards gejoint, ArchitekturTests R4).
     private const string LiesKopf = """
@@ -110,6 +119,13 @@ internal sealed class AufgabenleseRepository
                   END,
                   e.Position, s.Schluessel;
         """;
+
+    internal async Task<Aufgabenkennung?> LiesKennungAsync(SqlVerbindung sql, EigeneAufgabenadresse adresse, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@Kreis", adresse.Kreis), new("@Nummer", adresse.Nummer)];
+        var aufgaben = await sql.LiesAsync(LiesKennungImEigenenKreis, parameter, leser => new Aufgabenkennung(leser.GetGuid(0)), ct);
+        return aufgaben.SingleOrDefault();
+    }
 
     public async Task<Aufgabenkopf?> LiesKopfAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
     {

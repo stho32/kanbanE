@@ -89,7 +89,7 @@ zieht = ["Ablage", "Zertifikate"]
 
 [themen.Aufgaben]
 leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests", "FortschrittUeberDieApiTests", "FortschrittImBrowserTests",
-    "FortschrittSchreibenTests", "FortschrittspruefungTests"]
+    "FortschrittSchreibenTests", "FortschrittspruefungTests", "EigeneAufgabenadresseTests"]
 [themen.Benutzer]
 leit = ["BenutzerAnlegenTests", "EigenesPasswortBrowserTests"]
 [themen.Keys]
@@ -102,7 +102,8 @@ leit = ["BenutzerSuchenApiTests"]
 zieht = ["Benutzer"]
 [themen.Boards]
 leit = ["BoardWechselnApiTests", "BoardUmbenennenApiTests", "BoardUmbenennenImBrowserTests", "BoardDuplizierenTests", "BoardDuplizierenImBrowserTests",
-    "BoardArchivierungApiTests", "BoardArchivierungImBrowserTests", "BoardarchivSperrenTests", "BoardarchivierungIntegrationTests"]
+    "BoardArchivierungApiTests", "BoardArchivierungImBrowserTests", "BoardarchivSperrenTests", "BoardarchivierungIntegrationTests",
+    "BoardLoeschenApiTests", "BoardLoeschenImBrowserTests", "BoardloeschungIntegrationTests"]
 zieht = ["Aufgaben"]
 [themen.Boardkopie]
 leit = ["BoardDuplizierenIntegrationTests", "BoardteileTests", "BoardkopiesperreTests", "KopiertitelTests"]
@@ -511,6 +512,12 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 direkt = ["BoardArchivierungImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-loeschen.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardLoeschenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Boards/Umbenennen/*.cs"
 wirkung = "thema"

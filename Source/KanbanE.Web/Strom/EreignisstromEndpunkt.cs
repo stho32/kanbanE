@@ -159,7 +159,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
                     var grund = await PruefeBeiRechteereignisAsync(ereignis, benutzer, slug, boardId, ct);
                     if (grund is not null)
                     {
-                        var ohneGrund = BoardstromAbonnieren.IstArchivierungsereignis(ereignis);
+                        var ohneGrund = BoardstromAbonnieren.KannBoardVerbergen(ereignis);
                         await SchreibeSchlussrahmenAsync(antwort, grund, ct, ohneGrund);
                         return grund;
                     }
@@ -174,7 +174,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
 
     private static async Task MeldeSichtbaresEreignisAsync(HttpResponse antwort, GeschriebenesEreignis ereignis, string slug, CancellationToken ct)
     {
-        if (BoardstromAbonnieren.IstArchivierungsereignis(ereignis))
+        if (BoardstromAbonnieren.KannBoardVerbergen(ereignis))
         {
             return;
         }

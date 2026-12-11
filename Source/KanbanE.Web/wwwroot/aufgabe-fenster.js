@@ -545,6 +545,10 @@
     return beiAenderung(kennung, true);
   }
 
+  function beiPlatzentfernung(slug) {
+    if (offen?.slug === slug) return beiAenderung(offen.kennung);
+  }
+
   async function beiAenderung(kennung, nurFortschritt = false) {
     const auftrag = offen;
     const betrifftDieOffeneAufgabe = auftrag !== null && auftrag.kennung === pruefeKennung(kennung);
@@ -903,6 +907,6 @@
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
     haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, beiFortschritt: beiFortschritt, kopfplatz: kopfplatz, uebernimmStand: uebernimmStand,
     gibDenStandFrei: gibDenZurueckgehaltenenStandFrei, liesNachNichtGefunden: liesNachNichtGefunden, meldeEigenenStand: meldeEigenenStand,
-    uebernimmFortschritt: uebernimmFortschritt,
+    uebernimmFortschritt: uebernimmFortschritt, beiPlatzentfernung: beiPlatzentfernung,
     bestimmeAngeboteneAnsichten: bestimmeAngeboteneAnsichten };
 }());

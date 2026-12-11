@@ -20,6 +20,13 @@
     }
   });
 
+  element("loeschen").addEventListener("click", ereignis => {
+    if (!ansicht || !gilt(ansicht) || element("loeschzeile").hidden) return;
+    element("loeschfehler").textContent = "";
+    kanbanE.boardLoeschen.oeffne(ansicht.slug, ansicht.titel, ereignis.currentTarget, kanbanE.archiv.zeigeGeloescht,
+      text => { element("loeschfehler").textContent = text; }, () => ueberschriftDomElement);
+  });
+
   function istRoute() {
     return routenmuster.test(window.location.hash);
   }
@@ -58,6 +65,9 @@
     element("duplizierzeile").hidden = true;
     element("archivzeile").hidden = true;
     element("archivfehler").textContent = "";
+    element("loeschzeile").hidden = true;
+    element("loeschfehler").textContent = "";
+    kanbanE.boardLoeschen.verwirf();
     kanbanE.archivDialog.verwirf();
     element("neuladen").hidden = true;
     element("boardauswahl").hidden = true;
@@ -93,6 +103,7 @@
     formularDomElement.hidden = false;
     element("duplizierzeile").hidden = false;
     element("archivzeile").hidden = false;
+    element("loeschzeile").hidden = false;
     abonniereTitel(kontext);
   }
 
@@ -293,6 +304,7 @@
     formularDomElement.hidden = true;
     element("duplizierzeile").hidden = true;
     element("archivzeile").hidden = true;
+    element("loeschzeile").hidden = true;
     feldDomElement.value = "";
     element("navigation").hidden = true;
     element("live").textContent = "";

@@ -74,6 +74,43 @@ internal sealed class EreignisRepository
           FROM @Geschrieben;
         """;
 
+    private static readonly string FuegeBoardEntferntAn = $$"""
+        INSERT INTO dbo.AufgabeEreignis (Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId,
+                                        Art, AufgabeId, BoardId, NeuerWert)
+             SELECT @Jetzt, @Jetzt, 0, @BenutzerId, @PersonId, @Art, p.AufgabeId, p.BoardId,
+                    JSON_MODIFY(N'{}', '$.verbleibend', rest.Anzahl)
+               FROM dbo.Platz p
+              CROSS APPLY
+                    (
+                        SELECT COUNT(*) AS Anzahl
+                          FROM dbo.Platz r
+                          JOIN dbo.Board b ON b.Id = r.BoardId
+                         WHERE r.AufgabeId = p.AufgabeId
+                           AND r.BoardId <> p.BoardId
+                           AND {{Boardzustand.NichtGeloescht("b")}}
+                    ) rest
+              WHERE p.BoardId = @BoardId;
+        """;
+
+    private static readonly string LiesRestboardWeckrufe = $$"""
+        SELECT rest.BoardId, NEXT VALUE FOR dbo.EreignisNr
+          FROM
+               (
+                   SELECT DISTINCT r.BoardId
+                     FROM dbo.Platz r
+                     JOIN dbo.Board b ON b.Id = r.BoardId
+                    WHERE r.BoardId <> @BoardId
+                      AND {{Boardzustand.NichtGeloescht("b")}}
+                      AND EXISTS
+                          (
+                              SELECT 1
+                                FROM dbo.Platz p
+                               WHERE p.BoardId = @BoardId
+                                 AND p.AufgabeId = r.AufgabeId
+                          )
+               ) rest;
+        """;
+
     // Der Wert hält Titel, Zuständige (Person-Ids), Board und Spalte fest; die Nummer steht in der Zeile der Aufgabe (ADR-0049).
     public async Task<GeschriebenesEreignis> AufgabeAngelegtAnhaengenAsync(SqlTransaktion transaktion, Aufgabenanlage anlage,
         CancellationToken ct)
@@ -344,6 +381,41 @@ internal sealed class EreignisRepository
 
     internal const string BoardArchiviert = "board.archiviert";
     internal const string BoardZurueckgeholt = "board.zurueckgeholt";
+    internal const string BoardGeloescht = "board.geloescht";
+    internal const string BoardPlatzEntfernt = "board.platz-entfernt";
+
+    internal async Task<GeschriebenesEreignis> BoardGeloeschtAnhaengenAsync(SqlTransaktion tx, int boardId,
+        int benutzerId, int? personId, object alterWert, object neuerWert, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId),
+            new("@PersonId", OptionaleId(personId)), new("@Art", BoardGeloescht),
+            new("@AlterWert", JsonSerializer.Serialize(alterWert)), new("@NeuerWert", JsonSerializer.Serialize(neuerWert))
+        ];
+        var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), boardId, BoardGeloescht, jetzt);
+    }
+
+    internal Task AufgabeBoardEntferntAnhaengenAsync(SqlTransaktion tx, int boardId, int benutzerId, int? personId,
+        DateTimeOffset jetzt, CancellationToken ct)
+    {
+        const string art = "aufgabe.board-entfernt";
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId),
+            new("@PersonId", OptionaleId(personId)), new("@Art", art)
+        ];
+        return tx.FuehreAusAsync(FuegeBoardEntferntAn, parameter, ct);
+    }
+
+    internal async Task<GeschriebenesEreignis[]> RestboardWeckrufeVormerkenAsync(SqlTransaktion tx, int boardId,
+        DateTimeOffset jetzt, CancellationToken ct)
+    {
+        var weckrufe = await tx.LiesAsync(LiesRestboardWeckrufe, [new("@BoardId", boardId)],
+            leser => new GeschriebenesEreignis(leser.GetInt64(1), leser.GetInt32(0), BoardPlatzEntfernt, jetzt), ct);
+        return [.. weckrufe];
+    }
 
     internal Task<GeschriebenesEreignis> BoardArchiviertAnhaengenAsync(SqlTransaktion tx, int boardId,
         Benutzer.AngemeldeterBenutzer benutzer, DateTimeOffset jetzt, CancellationToken ct) =>

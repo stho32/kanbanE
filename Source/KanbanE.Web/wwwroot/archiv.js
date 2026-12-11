@@ -39,6 +39,7 @@
 
   function verwirf() {
     ansicht = null;
+    kanbanE.boardLoeschen.verwirf();
     element("seite").hidden = true;
     listenDomElement.replaceChildren();
     element("ansage").textContent = "";
@@ -106,7 +107,9 @@
     const datenDomElement = document.createElement("div");
     const adresseDomElement = bildeText("p", "Adresse: ");
     adresseDomElement.append(bildeText("code", board.slug));
-    datenDomElement.append(bildeText("h2", board.titel), adresseDomElement);
+    const boardtitelDomElement = bildeText("h2", board.titel);
+    boardtitelDomElement.tabIndex = -1;
+    datenDomElement.append(boardtitelDomElement, adresseDomElement);
     const aktionDomElement = document.createElement("div");
     const fehlerDomElement = bildeText("p", "");
     fehlerDomElement.setAttribute("role", "alert");
@@ -115,9 +118,39 @@
     knopfDomElement.className = "btn";
     knopfDomElement.setAttribute("aria-label", `${board.titel} zurückholen`);
     knopfDomElement.addEventListener("click", () => holeZeileZurueck(sicht, board, zeileDomElement, knopfDomElement, fehlerDomElement));
-    aktionDomElement.append(fehlerDomElement, knopfDomElement);
+    const loeschenDomElement = bildeLoeschknopf(sicht, board, zeileDomElement, fehlerDomElement);
+    aktionDomElement.className = "archiv-loeschaktionen";
+    aktionDomElement.append(fehlerDomElement, knopfDomElement, loeschenDomElement);
     zeileDomElement.append(datenDomElement, bildeText("p", archivierungszeit(board)), bildeText("p", `${board.karten} Karten`), aktionDomElement);
     return zeileDomElement;
+  }
+
+  function bildeLoeschknopf(sicht, board, zeileDomElement, fehlerDomElement) {
+    const knopfDomElement = bildeText("button", "Löschen …");
+    knopfDomElement.type = "button";
+    knopfDomElement.className = "btn loesch-destruktiv";
+    knopfDomElement.setAttribute("aria-haspopup", "dialog");
+    knopfDomElement.setAttribute("aria-label", `Löschen …: ${board.titel}`);
+    knopfDomElement.addEventListener("click", () => {
+      fehlerDomElement.textContent = "";
+      kanbanE.boardLoeschen.oeffne(board.slug, board.titel, knopfDomElement,
+        (titel, fokusFolgt) => entferneGeloeschtesBoard(sicht, zeileDomElement, titel, fokusFolgt),
+        text => { fehlerDomElement.textContent = text; }, () => naechsterZeilentitel(zeileDomElement));
+    });
+    return knopfDomElement;
+  }
+
+  function entferneGeloeschtesBoard(sicht, zeileDomElement, titel, fokusFolgt) {
+    if (ansicht !== sicht || !istRoute()) return;
+    if (fokusFolgt) fokussiereZeile(naechsterZeilentitel(zeileDomElement));
+    zeileDomElement.remove();
+    element("leer").hidden = listenDomElement.children.length > 0;
+    element("oeffnen").hidden = true;
+    element("ansage").textContent = loeschmeldung(titel);
+  }
+
+  function naechsterZeilentitel(zeileDomElement) {
+    return zeileDomElement.nextElementSibling?.querySelector("h2") || titelDomElement;
   }
 
   function archivierungszeit(board) {
@@ -195,6 +228,21 @@
     aktualisiereHinweisSichtbarkeit();
   }
 
+  function zeigeGeloescht(titel, fokusFolgt) {
+    rueckgaengig = null;
+    element("rueckgaengig").hidden = true;
+    element("hinweistext").textContent = loeschmeldung(titel);
+    const umschalterDomElement = document.getElementById("board-umschalter");
+    if (fokusFolgt) umschalterDomElement.focus({ preventScroll: true });
+    kanbanE.boardsicht.merkeStartNachLoeschung(fokusFolgt);
+    location.hash = "#/";
+    aktualisiereHinweisSichtbarkeit();
+  }
+
+  function loeschmeldung(titel) {
+    return `Board „${titel}“ gelöscht.`;
+  }
+
   function aktualisiereHinweisSichtbarkeit() {
     const istStartseite = ["", "#", "#/"].includes(location.hash);
     element("hinweis").hidden = !istStartseite || element("hinweistext").textContent === "";
@@ -241,5 +289,5 @@
   element("erneut").addEventListener("click", () => ladeSeite(ansicht));
   element("rueckgaengig").addEventListener("click", macheArchivierungRueckgaengig);
   window.addEventListener("hashchange", aktualisiereHinweisSichtbarkeit);
-  kanbanE.archiv = { istRoute, zeige, verwirf, zeigeArchiviert, beendeSitzung };
+  kanbanE.archiv = { istRoute, zeige, verwirf, zeigeArchiviert, zeigeGeloescht, beendeSitzung };
 }());

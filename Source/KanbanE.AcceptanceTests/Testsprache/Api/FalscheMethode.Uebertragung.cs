@@ -60,7 +60,8 @@ internal sealed partial class FalscheMethode
         Assert.That(offen, Does.StartWith("HTTP/1.1 405 "), "gestückelt und offen");
 
         Pruefe405(await RufeAsync("PUT", "/api/boards", mi, inhalt: "{\"titel\":\"Probe\"}"), Allow("GET", "POST"), "PUT /api/boards");
-        Pruefe405(await RufeAsync("PATCH", "/api/boards/entwicklung", mi, inhalt: "{\"titel\":\"X\"}"), "GET", "PATCH /api/boards/entwicklung");
+        Pruefe405(await RufeAsync("PATCH", "/api/boards/entwicklung", mi, inhalt: "{\"titel\":\"X\"}"),
+            Allow("GET", "DELETE"), "PATCH /api/boards/entwicklung");
         var gelesen = await RufeAsync("GET", "/api/boards/entwicklung", mi);
         Assert.That(gelesen.Inhalt, Does.Contain("\"titel\":\"Entwicklung\""), "der Titel blieb");
         Assert.That(BoardSlugs(await RufeAsync("GET", "/api/boards" + Alle, Superadmin)), Is.EquivalentTo(new[] { "entwicklung", "personal" }));

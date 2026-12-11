@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache;
+using KanbanE.AcceptanceTests.Testumgebung;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
@@ -24,7 +25,7 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
             new("PUT", boardpfad + "/nummernkreis", """{"kreis":"eigen"}""", NurSuperadmin: true)
         };
         var wege = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.endpunkt" &&
-            zeile.Text("pfad")?.StartsWith(boardpfad, StringComparison.Ordinal) == true && zeile.Text("pfad") != BeschreibungApi.Archivierungsweg).ToArray();
+            zeile.Text("pfad")?.StartsWith(boardpfad, StringComparison.Ordinal) == true && !IstVerwaltungsweg(zeile)).ToArray();
         Assert.That(wege.Select(weg => (weg.Text("methode"), weg.Text("pfad"))),
             Is.EquivalentTo(muster.Select(weg => (weg.Methode, weg.Route))));
         foreach (var weg in muster)
@@ -48,6 +49,11 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
             await PruefeVerborgenAsync(weg, slug, null, key, statusMitKey);
         }
     }
+
+    // Administratoren dürfen archivierte Boards ausdrücklich verwalten; diese Wege haben eigene Rollenproben.
+    private static bool IstVerwaltungsweg(Protokollzeile zeile) =>
+        zeile.Text("pfad") is BeschreibungApi.Archivierungsweg or BeschreibungApi.Loeschfolgenweg
+        || (zeile.Text("pfad") == BeschreibungApi.Boardloeschweg && zeile.Text("methode") == "DELETE");
 
     private async Task PruefeVerborgenAsync(Archivroute weg, string slug, string? cookie, string? key, int status) =>
         await PruefeGleichAsync($"{weg.Methode} {weg.Route}", FrageBoardwegAsync(weg, slug, cookie, key),

@@ -46,12 +46,18 @@
       beiZugriffsende,
       beiTitel: boardMeldungen.beiTitel,
       beiRechten: boardMeldungen.beiTitel,
+      beiPlatzentfernung: () => liesAufgabenfensterNach(kontext),
       beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, boardMeldungen.beiAufgabe),
       beiZug: zug => verteileZug(kontext, zug, boardMeldungen.beiZug),
       beiAnlage: anlage => verteileAnlage(kontext, anlage, boardMeldungen.beiAnlage),
       beiFortschritt: kennung => verteileFortschritt(kontext, kennung, boardMeldungen.beiAufgabe),
       beiKommentar: kennung => kanbanE.aufgabenfenster.beiKommentar(kennung)
     });
+  }
+
+  function liesAufgabenfensterNach(kontext) {
+    if (sicht !== kontext) return;
+    kanbanE.aufgabenfenster.beiPlatzentfernung(kontext.slug);
   }
 
   function verteileAufgabenaenderung(kontext, roh, beiAufgabenaenderung) {

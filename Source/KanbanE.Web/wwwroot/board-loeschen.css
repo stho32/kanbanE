@@ -1,0 +1,67 @@
+.loesch-gefahrenzone {
+  border-color: var(--kd-c-red-line);
+  overflow-wrap: anywhere;
+}
+
+.loesch-gefahrenzone h3,
+.loesch-dialog h2 {
+  margin-block: 0 var(--kd-s2);
+}
+
+.loesch-destruktiv {
+  color: var(--kd-fehler-text);
+  background: var(--kd-fehler-flaeche);
+  border-color: var(--kd-c-red-line);
+}
+
+.loesch-dialog {
+  box-sizing: border-box;
+  inline-size: min(32rem, calc(100% - 2rem));
+  max-block-size: calc(100dvb - 2rem);
+  overflow: auto;
+}
+
+.loesch-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.loesch-bedienung {
+  display: contents;
+}
+
+.loesch-dialog .loesch-ausgang {
+  order: 1;
+}
+
+.loesch-dialog .loesch-aktionen {
+  order: 2;
+}
+
+.loesch-identitaet {
+  display: grid;
+  gap: var(--kd-s2);
+}
+
+.loesch-identitaet dd {
+  margin: 0;
+}
+
+.loesch-identitaet dt {
+  font-weight: 600;
+}
+
+.loesch-dialog .inp {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+}
+
+.loesch-fehler {
+  color: var(--kd-fehler-text);
+}
+
+.archiv-loeschaktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2);
+}

@@ -16,6 +16,33 @@ internal sealed class PlatzRepository
     private static readonly Meter Messungen = new("KanbanE.Platzierung");
     private static readonly Counter<long> Neuordnungen = Messungen.CreateCounter<long>("kanbanE.platz.neuordnungen");
 
+    private static readonly string ZaehleLoeschfolgen = $$"""
+        SELECT COUNT(*),
+               COUNT(
+                   CASE
+                       WHEN rest.Anzahl = 0
+                       THEN 1
+                   END)
+          FROM dbo.Platz p
+         CROSS APPLY
+               (
+                   SELECT COUNT(*) AS Anzahl
+                     FROM dbo.Platz r
+                     JOIN dbo.Board b ON b.Id = r.BoardId
+                    WHERE r.AufgabeId = p.AufgabeId
+                      AND r.BoardId <> p.BoardId
+                      AND {{Boardzustand.NichtGeloescht("b")}}
+               ) rest
+         WHERE p.BoardId = @BoardId;
+        """;
+
+    internal async Task<Loeschfolgen> ZaehleLoeschfolgenAsync(SqlTransaktion tx, int boardId, CancellationToken ct)
+    {
+        var zahlen = await tx.LiesAsync(ZaehleLoeschfolgen, [new("@BoardId", boardId)],
+            leser => new Loeschfolgen(leser.GetInt32(0), leser.GetInt32(1)), ct);
+        return zahlen.Single();
+    }
+
     private static readonly string SperreBoard = $$"""
         SELECT Id
           FROM dbo.Board b WITH (UPDLOCK, ROWLOCK)

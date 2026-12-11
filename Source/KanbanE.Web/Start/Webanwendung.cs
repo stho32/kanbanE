@@ -26,6 +26,7 @@ using KanbanE.BL.Boards.Archivierung;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Bewegen;
 using KanbanE.BL.Boards.Info;
+using KanbanE.BL.Boards.Loeschung;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Boards.Strom;
 using KanbanE.BL.Boards.Nutzung;
@@ -174,6 +175,8 @@ internal static class Webanwendung
         Boardtitelendpunkt.Bilde(app, new BoardUmbenennen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Archivierungsendpunkt.Bilde(app, new Boardarchivierung(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new ArchivierteBoardsLesen(konfiguration.Datenbank));
+        Loeschendpunkt.Bilde(app, new BoardLoeschen(konfiguration.Datenbank, TimeProvider.System, verteiler),
+            new LoeschfolgenLesen(konfiguration.Datenbank));
         new Rechteendpunkt(new RechteLesen(konfiguration.Datenbank), new RechtSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new RechtEntziehen(konfiguration.Datenbank, TimeProvider.System, verteiler)).Bilde(app);
         new EreignisstromEndpunkt(info, new Ausweispruefung(sitzung, schluesselaufloesung), new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping,

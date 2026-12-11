@@ -67,6 +67,7 @@
     });
     strom.addEventListener("info.geaendert", beiInfo);
     if (weitere.beiTitel) strom.addEventListener("board.umbenannt", weitere.beiTitel);
+    if (weitere.beiPlatzentfernung) strom.addEventListener("board.platz-entfernt", weitere.beiPlatzentfernung);
     strom.addEventListener("aufgabe.fortschritt", function (ereignis) {
       const kennung = pruefeKennung(leseRahmen(ereignis)?.aufgabe);
       if (kennung !== "" && weitere.beiFortschritt) {
