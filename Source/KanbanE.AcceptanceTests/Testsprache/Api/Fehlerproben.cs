@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Api;
@@ -11,7 +12,7 @@ internal static class Fehlerproben
     private const string NilGuid = "00000000-0000-0000-0000-000000000000";
     private const string FehlendesZiel = "nicht-da";
 
-    private static readonly string[] Wurzelwerte = ["[]", "\"WERT\"", "123", "null", "{", "", "{\"WERT\":1}"];
+    private static readonly ImmutableArray<string> Wurzelwerte = ["[]", "\"WERT\"", "123", "null", "{", "", "{\"WERT\":1}"];
 
     public static IReadOnlyList<Fehlerprobe> Bilde(IReadOnlyList<Fehlerweg> wege)
     {

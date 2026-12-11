@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -12,7 +13,7 @@ internal static partial class Fehlerinvarianten
 
     private const string JsonTyp = "content-type: application/json; charset=utf-8";
     private const string KeinCache = "cache-control: no-store";
-    private static readonly string[] Ausnahmespuren = ["Exception", "StackTrace", "System.", "Microsoft.", "   at ", ".cs:", "SELECT ", "Stapel"];
+    private static readonly ImmutableArray<string> Ausnahmespuren = ["Exception", "StackTrace", "System.", "Microsoft.", "   at ", ".cs:", "SELECT ", "Stapel"];
 
     public static IReadOnlyList<string> Pruefe(Fehlerprobe probe, Rohantwort antwort, string? gemerkterGrund, Rohantwort? wiederholung)
     {

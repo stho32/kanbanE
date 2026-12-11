@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Api;
 using KanbanE.AcceptanceTests.Testumgebung;
@@ -21,7 +22,7 @@ public class FehlerformPruefmengeTests
         }}}
         """;
 
-    private static readonly string[] Zeilen =
+    private static readonly ImmutableArray<string> Zeilen =
     [
         Zeile("GET", "/api/instanz", "immer", "keine"),
         Zeile("GET", "/api/aufgaben/{guid}", "nein", "auch-key"),
