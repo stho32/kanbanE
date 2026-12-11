@@ -1576,3 +1576,16 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-11 | #73 | Detailplanung | architekt | bestanden | 0 min | claude · sonnet · Lauf 73-architekt-2 |
 | 2026-12-11 | #73 | Detailplanung | planer | bestanden | 2 min | claude · opus · Lauf 73-planer-2 |
 | 2026-12-11 | #60 | Auto-Reviews | ux-reviewer | bestanden | 29 min | opencode · openai/gpt-6.2-sol · Lauf 60-ux-reviewer-1 · 1,42 $ · Karte gesamt 5,41 $ |
+| 2026-12-11 | #34 | Kennzahlen | — | — | 6 h 39 min | Läufe 9 (bestanden 9) · Rollenzeit 4 h 37 min · Wartezeit 1 min · Nacharbeiten 0 · Kosten 3,23 $ · Durchlauf 6 h 39 min |
+| 2026-12-11 | #60 | Entwicklertest | entwicklertester | bestanden | 10 min | opencode · openai/gpt-6.2-sol · Lauf 60-entwicklertester-1 · 0,71 $ · Karte gesamt 6,12 $ |
+| 2026-12-11 | #75 | Architektur | architekt | bestanden | 8 min | claude · sonnet · Lauf 75-architekt-1 |
+| 2026-12-11 | #75 | Detailplanung | planer | bestanden | 7 min | claude · opus · Lauf 75-planer-1 |
+| 2026-12-11 | #75 | Detailplanung | fachspezialist | bestanden | 0 min | claude · sonnet · Lauf 75-fachspezialist-1 |
+| 2026-12-11 | #60 | Entwicklertest | entwickler | bestanden | 19 min | claude · sonnet · Lauf 60-entwickler-2 |
+| 2026-12-11 | #75 | Detailplanung | security-reviewer | befund | 6 min | claude · opus · Lauf 75-security-reviewer-1 |
+| 2026-12-11 | #75 | Detailplanung | gestalter | bestanden | 10 min | opencode · openai/gpt-6.2-sol · Lauf 75-gestalter-1 · 0,97 $ · Karte gesamt 0,97 $ |
+| 2026-12-11 | #75 | Detailplanung | architekt | bestanden | 3 min | claude · sonnet · Lauf 75-architekt-2 |
+| 2026-12-11 | #75 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 75-product-owner-1 |
+| 2026-12-11 | #75 | Detailplanung | planer | bestanden | 3 min | claude · opus · Lauf 75-planer-2 |
+| 2026-12-11 | #41 | Entwicklung | entwickler | bestanden | 1 h 13 min | claude · sonnet · Lauf 41-entwickler-1 |
+| 2026-12-11 | #41 | Auto-Reviews | security-reviewer | bestanden | 9 min | claude · opus · Lauf 41-security-reviewer-3 |
