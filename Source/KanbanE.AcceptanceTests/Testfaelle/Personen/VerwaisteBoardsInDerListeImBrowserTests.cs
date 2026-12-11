@@ -11,6 +11,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 public class VerwaisteBoardsInDerListeImBrowserTests
 {
     private const string Satzende = "“ verwaltest du, bis ein Admin benannt ist.";
+    private const string ArchivjahrImTesttitel = "2019";
     private static string Satz(string titel) => $"Board „{titel}{Satzende}";
 
     // Kriterium 3: nach dem Neuladen steht der Satz je Board in der Zeile von `al`, in Titelreihenfolge, unter „Alle“, „Stillgelegte“ und in der Suche; „Entwicklung“ nicht.
@@ -101,9 +102,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Boardfolgen).ToHaveCountAsync(0);
-        var behalten = await maske.BehaltenesAsync();
-        Assert.That(new[] { "Altsystem", "Archiv", "2019", "verwaltest du", "personen-folge", verzeichnis.BoardKurznamen[Personenverzeichnis.Altsystem] }
-            .Where(begriff => behalten.Contains(begriff, StringComparison.OrdinalIgnoreCase)), Is.Empty);
+        await KeineVerwaistenBoarddatenZurueckAsync(maske, verzeichnis);
         Assert.That(browser.Konsolenfehler, Is.Empty);
     }
 
@@ -116,6 +115,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         var maske = browser.Personen;
         await maske.OeffneUeberKontomenueAsync();
         await Expect(maske.BoardfolgenDerZeile("al")).ToHaveCountAsync(2);
+        Assert.That(await maske.BehaltenesAsync(), Does.Contain(ArchivjahrImTesttitel));
 
         await browser.MeldeAbAsync();
         await browser.MeldeAnAsync(Personenverzeichnis.Mi, Personenverzeichnis.PasswortVonMi);
@@ -123,8 +123,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Boardfolgen).ToHaveCountAsync(0);
-        var behalten = await maske.BehaltenesAsync();
-        Assert.That(new[] { "Altsystem", "Archiv", "2019", "verwaltest du" }.Where(begriff => behalten.Contains(begriff, StringComparison.OrdinalIgnoreCase)), Is.Empty);
+        await KeineVerwaistenBoarddatenZurueckAsync(maske, verzeichnis);
     }
 
     // O12: läuft die Sitzung beim Nachladen ab (401), verwirft die Seite die Zeilen samt Sätzen.
@@ -136,14 +135,27 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         var maske = browser.Personen;
         await maske.OeffneUeberKontomenueAsync();
         await Expect(maske.BoardfolgenDerZeile("al")).ToHaveCountAsync(2);
+        Assert.That(await maske.BehaltenesAsync(), Does.Contain(ArchivjahrImTesttitel));
         await maske.Seite.Page.RouteAsync(new System.Text.RegularExpressions.Regex("/api/personen\\?"), route =>
             route.FulfillAsync(new Microsoft.Playwright.RouteFulfillOptions { Status = 401, ContentType = "application/json", Body = """{"fehler":"anmeldung.erforderlich"}""" }));
 
         await maske.Filter("Stillgelegte").ClickAsync();
 
         await Expect(maske.Anmeldeseite).ToBeVisibleAsync();
+        await KeineVerwaistenBoarddatenZurueckAsync(maske, verzeichnis);
+    }
+
+    private static async Task KeineVerwaistenBoarddatenZurueckAsync(Personenmaske maske, Personenverzeichnis verzeichnis)
+    {
+        // „Archiv“ selbst steht seit #85 im statischen HTML, ohne einen Boardtitel zu verraten.
+        string[] boardmarken =
+        [
+            Personenverzeichnis.Altsystem, ArchivjahrImTesttitel, "verwaltest du", "personen-folge",
+            verzeichnis.BoardKurznamen[Personenverzeichnis.Altsystem], verzeichnis.BoardKurznamen[Personenverzeichnis.Archiv]
+        ];
         var behalten = await maske.BehaltenesAsync();
-        Assert.That(new[] { "Altsystem", "Archiv", "verwaltest du" }.Where(begriff => behalten.Contains(begriff, StringComparison.OrdinalIgnoreCase)), Is.Empty);
+        var verbliebeneBoardmarken = boardmarken.Where(marke => behalten.Contains(marke, StringComparison.OrdinalIgnoreCase));
+        Assert.That(verbliebeneBoardmarken, Is.Empty, "Dokument, Speicher, Adresse und Verlaufszustand");
     }
 
     // O11: jeder Fremdtext im Titel bleibt Text — in der Zeile wie in der Statuszeile nach dem Löschen; die Statuszeile und die Zeile nennen dieselben Sätze, je einmal (O13).
@@ -199,6 +211,24 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await maske.OeffneUeberKontomenueAsync();
         await Expect(navigation.Erfolg).ToHaveTextAsync("");
         await Expect(maske.Boardfolgen).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    public async Task Wenn_zwei_Boards_ohne_Admin_Bau_heissen_dann_nennen_Zeile_und_Status_ihre_Adressen()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenMitGleichnamigenBoardsVonAlVorDemLoeschenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
+        var navigation = browser.Benutzer;
+        await navigation.OeffneAdresseAsync("#/benutzer");
+        var maske = browser.Personen;
+        await Expect(maske.BoardfolgenDerZeile("al")).ToHaveCountAsync(0);
+
+        await navigation.LoeschenKnopf("al").ClickAsync();
+        await navigation.LoeschenBestaetigen.ClickAsync();
+
+        var adressen = new[] { verzeichnis.BoardKurznamen[Personenverzeichnis.Altsystem], verzeichnis.BoardKurznamen[Personenverzeichnis.Archiv] };
+        await navigation.ZeigtBoardfolgenImStatusAsync(["Bau", "Bau", "Test"], adressen);
+        await maske.ZeigtBoardfolgenDerZeileAsync("al", ["Bau", "Bau", "Test"], adressen);
     }
 
     // Kriterium „Benutzerfreundlichkeit“ (Artboard): hell und dunkel, 1120 und 360 px — der Satz ist Text und bleibt ganz lesbar, die Zeile wächst mit.

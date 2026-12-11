@@ -24,6 +24,8 @@
 .personen-anmeldung,.personen-anmeldedaten{min-inline-size:0}
 /* R00095, Artboard D0015: je Board ohne Administrator ein Satz unter dem Zustand der gelöschten Person; die Zeile wächst mit, nichts wird abgeschnitten. */
 .personen-folge{display:block;margin-block-start:4px;overflow-wrap:anywhere}
+.personen-erfolg:not(:has(.board-adresse)) .personen-folge{display:inline}
+.personen-erfolg .board-adresse{color:inherit}
 .personen-zeile:has(.personen-folge){align-items:start}
 .personen-avatar{display:grid;place-items:center;min-block-size:24px;background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-weight:600}
 .personen-agent .personen-avatar,.personen-chip.personen-agent{background:var(--kd-agent-weak);color:var(--kd-agent-ink)}

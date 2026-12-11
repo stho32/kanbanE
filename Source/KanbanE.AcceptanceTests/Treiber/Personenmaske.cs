@@ -75,6 +75,24 @@ internal sealed class Personenmaske(IPage seite)
     // R00095: die Sätze zu Boards ohne Administrator in der Zeile der gelöschten Person (Artboard D0015) — nirgends sonst auf der Seite.
     public ILocator Boardfolgen => seite.Locator("#personen-zeilen .personen-folge");
 
+    public Task ZeigtBoardfolgenDerZeileAsync(string kuerzel, string[] titel, string[] adressen) =>
+        ZeigtBoardfolgenAsync(BoardfolgenDerZeile(kuerzel), titel, adressen);
+
+    internal static async Task ZeigtBoardfolgenAsync(ILocator saetze, string[] titel, string[] adressen)
+    {
+        await Expect(saetze).ToHaveCountAsync(titel.Length);
+        await Expect(saetze.Locator("bdi")).ToHaveTextAsync(titel);
+        var nebenzeilen = saetze.Locator(".board-adresse");
+        await Expect(nebenzeilen).ToHaveTextAsync(adressen.Select(adresse => "Adresse " + adresse));
+        for (var index = 0; index < titel.Length; index++)
+        {
+            var satz = saetze.Nth(index);
+            await Expect(satz).ToContainTextAsync($"Board „{titel[index]}“ verwaltest du, bis ein Admin benannt ist.");
+            var istGleichnamig = index < adressen.Length;
+            await Expect(satz.Locator(".board-adresse")).ToHaveCountAsync(Convert.ToInt32(istGleichnamig));
+        }
+    }
+
     public ILocator BoardfolgenDerZeile(string kuerzel) => ZeileMitKuerzel(kuerzel).Locator(".personen-folge");
 
     public ILocator AnmeldezellenDerZeile(string kuerzel) => ZeileMitKuerzel(kuerzel).Locator(".personen-anmeldedaten");

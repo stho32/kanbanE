@@ -19,6 +19,9 @@ internal sealed partial class Benutzermaske(IPage seite)
     public ILocator Laedt => seite.Locator("#personen-laedt");
     public ILocator Leer => seite.Locator("#personen-leer");
     public ILocator Ladefehler => seite.Locator("#personen-ladefehler");
+    public Task ZeigtBoardfolgenImStatusAsync(string[] titel, string[] adressen) =>
+        Personenmaske.ZeigtBoardfolgenAsync(Erfolg.Locator(".personen-folge"), titel, adressen);
+
     public ILocator Erfolg => seite.Locator("#personen-status");
     public ILocator Dialogmeldung => seite.Locator("#personen-dialogmeldung");
     public ILocator Abbrechenknopf => seite.Locator("#personen-abbrechen");

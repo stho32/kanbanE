@@ -734,12 +734,9 @@
   function zeigeVerwaltungserfolg(text, verwaisteBoards) {
     const statusDomElement = element("personen-status");
     statusDomElement.textContent = text;
-    if (!Array.isArray(verwaisteBoards)) {
-      return;
-    }
-
-    for (const board of verwaisteBoards) {
-      statusDomElement.append(" ", ...kanbanE.personenAnmeldung.verwaistesBoardsatz(neuesElement, board.titel));
+    const saetze = kanbanE.personenAnmeldung.verwaisteSaetze(verwaisteBoards, neuesElement);
+    for (const satzDomElement of saetze) {
+      statusDomElement.append(" ", satzDomElement);
     }
   }
 

@@ -33,23 +33,22 @@
     kopfDomElement.querySelector("#personen-aktionen-kopf").before(...kopfspalten);
   }
 
-  // Der Satz zu einem Board ohne Administrator (R00037 US-2, R00095, Artboard D0015): der Titel steht als Text in `bdi`, nie als HTML — `bdi` hält auch einen Titel
-  // mit umgekehrter Schreibrichtung in seinem Satz. Die Zeile der gelöschten Person und die Statuszeile nach dem Löschen setzen ihn beide aus dieser Stelle zusammen.
-  function verwaistesBoardsatz(neuesElement, titel) {
-    return ["Board „", neuesElement("bdi", "", String(titel)), "“ verwaltest du, bis ein Admin benannt ist."];
-  }
-
-  // Je Board der gelöschten Person ein Satz in der Reihenfolge der Antwort (nach Titel geordnet); ohne Boards oder ohne das Feld nichts, auch keine leere Hülle.
-  function verwaisteSaetze(angaben, neuesElement) {
-    if (!Array.isArray(angaben.verwaisteBoards)) {
+  function verwaisteSaetze(verwaisteBoards, neuesElement) {
+    if (!Array.isArray(verwaisteBoards)) {
       return [];
     }
 
-    return angaben.verwaisteBoards.filter(board => board !== null && typeof board === "object" && typeof board.titel === "string").map(board => {
-      const satzDomElement = neuesElement("span", "personen-folge", "");
-      satzDomElement.append(...verwaistesBoardsatz(neuesElement, board.titel));
-      return satzDomElement;
-    });
+    const boards = verwaisteBoards.filter(board => typeof board?.titel === "string");
+    const mitAdressen = kanbanE.boardEintrag.markiereGleichnamige(boards);
+    return boards.map((board, index) => verwaistesBoardsatz(board, mitAdressen[index], neuesElement));
+  }
+
+  function verwaistesBoardsatz(board, mitAdresse, neuesElement) {
+    const satzDomElement = neuesElement("span", "personen-folge", "");
+    const boardDomElement = kanbanE.boardEintrag.baue(board, { mitAdresse });
+    boardDomElement.firstElementChild.after("“ verwaltest du, bis ein Admin benannt ist.");
+    satzDomElement.append("Board „", boardDomElement);
+    return satzDomElement;
   }
 
   // Die drei Zellen einer Zeile; zelle(klasse, feldname, ...inhalte) und neuesElement(tag, klasse, text) liefert die Seite.
@@ -64,7 +63,7 @@
       anmeldename.push(" ", neuesElement("span", "personen-chip", "Superadmin"));
     }
 
-    const saetze = verwaisteSaetze(angaben, neuesElement);
+    const saetze = verwaisteSaetze(angaben.verwaisteBoards, neuesElement);
     let zustandsklasse = "personen-anmeldedaten";
     if (saetze.length > 0) {
       zustandsklasse += " personen-anmeldezustand-mit-folge";
@@ -110,5 +109,5 @@
     return datum.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
   }
 
-  kanbanE.personenAnmeldung = { tragtAnmeldung, setzeKopf, setzeSuchhinweis, baueZellen, verwaistesBoardsatz };
+  kanbanE.personenAnmeldung = { tragtAnmeldung, setzeKopf, setzeSuchhinweis, baueZellen, verwaisteSaetze };
 }());

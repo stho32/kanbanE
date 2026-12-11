@@ -36,6 +36,27 @@ internal static class DieSechsPersonen
     // `al` mit den Boards, aber noch nicht gelöscht: der Test löscht sie über die Seite und sieht die Meldung des Löschens.
     public static Task<Personenverzeichnis> GegebenMitBoardsVonAlVorDemLoeschenAsync() => GegebenAsync(null, mitBoardsVonAl: true, alLoeschen: false);
 
+    public static async Task<Personenverzeichnis> GegebenMitGleichnamigenBoardsVonAlVorDemLoeschenAsync()
+    {
+        var verzeichnis = await GegebenAsync(null, mitBoardsVonAl: true, weitereTitelVonAl: ["Test"], alLoeschen: false);
+        try
+        {
+            var api = new BoardApi(verzeichnis.Instanz);
+            foreach (var titel in new[] { Personenverzeichnis.Altsystem, Personenverzeichnis.Archiv })
+            {
+                var slug = verzeichnis.BoardKurznamen[titel];
+                var antwort = await api.SetzeTitelAsync(slug, verzeichnis.CookieDesSuperadmins, """{"titel":"Bau"}""");
+                BoardApi.PruefeTitelantwort(antwort, slug, "Bau");
+            }
+            return verzeichnis;
+        }
+        catch
+        {
+            await verzeichnis.DisposeAsync();
+            throw;
+        }
+    }
+
     public static async Task<Personenverzeichnis> GegebenAsync(string? logStufe = null, bool mitBoardsVonAl = false, string[]? weitereTitelVonAl = null, bool alLoeschen = true)
     {
         var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync(logStufe);
