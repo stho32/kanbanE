@@ -3,8 +3,9 @@
 
   const kanbanE = window.kanbanE;
 
-  function bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, beimZugende) {
+  function bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, beimZugende, zeigeAblage) {
     let zug = null;
+    const zugklasse = "bahnzug-laeuft";
     const markeDomElement = document.createElement("div");
     markeDomElement.className = "zieh-einfuegemarke";
     markeDomElement.setAttribute("aria-hidden", "true");
@@ -12,6 +13,7 @@
     return { brichAb: brichGesteAb, nachNeuzeichnen, haeltZug: () => zug !== null };
 
     function greife(karteDomElement, anfang) {
+      bahnenDomElement.classList.add(zugklasse);
       const karteRect = karteDomElement.getBoundingClientRect();
       const kopieDomElement = karteDomElement.cloneNode(true);
       kopieDomElement.classList.add("zieh-karte");
@@ -51,6 +53,7 @@
       listeDomElement.append(markeDomElement);
       if (vorher?.spalte !== spalte || vorher?.index !== index) {
         const name = listeDomElement.closest(".bahn").querySelector(".name").textContent;
+        zeigeAblage(spalte);
         sageEinfuegestelle(index, name);
       }
     }
@@ -102,19 +105,19 @@
 
     function lasseFallen(punkt) {
       const stelle = liesEinfuegestelle(bahnenDomElement, zug.karteDomElement, punkt);
-      if (stelle === null) {
+      if (stelle === null || istAlteStelleAufDemHandy(stelle, zug.karteDomElement)) {
         brichAb();
         return;
       }
 
       const aufgabe = zug.aufgabe;
       const spalte = stelle.spalte;
-      raeumeZugAuf();
+      raeumeZugAuf(stelle.listeDomElement.closest(".bahn"));
       bewegeKarte(aufgabe, spalte, stelle.index);
     }
 
     function brichAb() {
-      raeumeZugAuf();
+      raeumeZugAuf(zug.karteDomElement.closest(".bahn"));
       ansageDomElement.textContent = "Bewegen abgebrochen.";
     }
 
@@ -136,14 +139,32 @@
       zeichneMarke(zug.punkt);
     }
 
-    function raeumeZugAuf() {
+    function raeumeZugAuf(zielbahnDomElement) {
       window.cancelAnimationFrame(zug.bild);
       zug.karteDomElement.classList.remove("ka-gezogen");
       zug.kopieDomElement.remove();
       markeDomElement.remove();
+      rasteNachZugEin(zielbahnDomElement);
       zug = null;
       beimZugende();
     }
+
+    function rasteNachZugEin(bahnDomElement) {
+      if (istEinrastendeBahn(bahnDomElement)) bahnenDomElement.scrollLeft = bahnDomElement.offsetLeft;
+      bahnenDomElement.classList.remove(zugklasse);
+    }
+  }
+
+  function istAlteStelleAufDemHandy(stelle, karteDomElement) {
+    const listeDomElement = stelle.listeDomElement;
+    if (karteDomElement.parentElement !== listeDomElement) return false;
+    if (!istEinrastendeBahn(listeDomElement.closest(".bahn"))) return false;
+    const karten = Array.from(listeDomElement.querySelectorAll(".ka"));
+    return karten.indexOf(karteDomElement) === stelle.index;
+  }
+
+  function istEinrastendeBahn(bahnDomElement) {
+    return bahnDomElement !== null && getComputedStyle(bahnDomElement).scrollSnapAlign === "start";
   }
 
   function liesEinfuegestelle(bahnenDomElement, karteDomElement, punkt) {

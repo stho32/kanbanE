@@ -50,18 +50,143 @@ internal sealed partial class Boardsicht
         var start = await ErmittleStartAsync(0, titel);
         var bahnen = await Bereich.Locator(".bahnen").BoundingBoxAsync() ?? throw new InvalidOperationException("Die Bahnen fehlen.");
         var rand = new Zeigerpunkt(bahnen.X + bahnen.Width - 4, start.Y);
+        await BeobachteRandbildlaufAsync();
         var sitzung = await seite.Context.NewCDPSessionAsync(seite);
         try
         {
             await GreifeUndZieheAsync(start, rand, sitzung);
+            await Assertions.Expect(Bereich.Locator(".bahnen")).ToHaveCSSAsync("scroll-snap-type", "none");
             await Assertions.Expect(Spalten.Nth(zielspalte).Locator(".zieh-einfuegemarke")).ToBeVisibleAsync(new() { Timeout = 8000 });
+            await Assertions.Expect(seite.Locator("#spalten-waehler [aria-haspopup=menu]")).ToHaveAccessibleNameAsync(
+                new System.Text.RegularExpressions.Regex("^Erledigt, "));
+            await Assertions.Expect(seite.Locator("#spalten-waehler [role=status]")).ToBeEmptyAsync();
+            await PruefeStetigenRandbildlaufAsync(zielspalte);
             await SendeTouchAsync(sitzung, "touchEnd", []);
             await Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync($"„{titel}“ liegt jetzt in „Erledigt“ an Platz 1.");
             await ZeigtKartenAsync(zielspalte, titel);
+            await Assertions.Expect(Bereich.Locator(".bahnen")).ToHaveCSSAsync("scroll-snap-type", "x mandatory");
         }
         finally
         {
             await sitzung.DetachAsync();
+        }
+    }
+
+    private Task BeobachteRandbildlaufAsync() => Bereich.Locator(".bahnen").EvaluateAsync("""
+        reihe => {
+            window.randbildlauf = [0];
+            reihe.addEventListener("scroll", () => window.randbildlauf.push(reihe.scrollLeft / reihe.clientWidth));
+        }
+        """);
+
+    private async Task PruefeStetigenRandbildlaufAsync(int zielspalte)
+    {
+        await seite.WaitForFunctionAsync("""
+            ziel => {
+                const reihe = document.getElementById("bahnen");
+                return reihe.scrollLeft / reihe.clientWidth >= ziel - 0.25;
+            }
+            """, zielspalte, new() { Timeout = 8000 });
+        var werte = await seite.EvaluateAsync<double[]>("() => window.randbildlauf");
+        var schritte = werte.Zip(werte.Skip(1), (vorher, nachher) => nachher - vorher);
+        Assert.That(schritte, Is.All.InRange(0d, 0.99d));
+        var durchfahreneSpalten = werte.Select(wert => (int)Math.Round(wert)).Distinct().ToArray();
+        Assert.That(durchfahreneSpalten, Is.EqualTo(Enumerable.Range(0, zielspalte + 1)));
+        TestContext.Out.WriteLine($"Randbildlauf: {werte.Length} Messpunkte, Spalten {string.Join(", ", durchfahreneSpalten)}");
+    }
+
+    public async Task BrichZugInBenachbarterSpalteAbAsync(string titel, bool mitEscape)
+    {
+        var start = await ErmittleStartAsync(0, titel);
+        var bahnen = await Bereich.Locator(".bahnen").BoundingBoxAsync();
+        Assert.That(bahnen, Is.Not.Null);
+        var zuege = 0;
+        const string bewegungsweg = "**/api/boards/entwicklung/bewegen";
+        await seite.RouteAsync(bewegungsweg, async route =>
+        {
+            Interlocked.Increment(ref zuege);
+            await route.ContinueAsync();
+        });
+        var sitzung = await seite.Context.NewCDPSessionAsync(seite);
+        try
+        {
+            var rand = new Zeigerpunkt(bahnen!.X + bahnen.Width - 4, start.Y);
+            await GreifeUndZieheAsync(start, rand, sitzung);
+            await Assertions.Expect(Spalten.Nth(1).Locator(".zieh-einfuegemarke")).ToBeVisibleAsync();
+            if (mitEscape)
+            {
+                await seite.Keyboard.PressAsync("Escape");
+                await SendeTouchAsync(sitzung, "touchEnd", []);
+            }
+            else
+            {
+                await SendeTouchAsync(sitzung, "touchCancel", []);
+            }
+            await Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync("Bewegen abgebrochen.");
+            await Assertions.Expect(Bereich.Locator(".bahnen")).ToHaveCSSAsync("scroll-snap-type", "x mandatory");
+            await ZeigtKartenAsync(0, titel);
+            Assert.That(Volatile.Read(ref zuege), Is.Zero);
+        }
+        finally
+        {
+            await sitzung.DetachAsync();
+            await seite.UnrouteAsync(bewegungsweg);
+        }
+    }
+
+    public async Task BeiGegriffenerKarteAsync(int spalte, string titel, Func<Task> pruefe)
+    {
+        var start = await ErmittleStartAsync(spalte, titel);
+        var sitzung = await seite.Context.NewCDPSessionAsync(seite);
+        try
+        {
+            await SendeTouchAsync(sitzung, "touchStart", [new { x = start.X, y = start.Y }]);
+            await Assertions.Expect(Bereich.Locator(".zieh-karte")).ToHaveCountAsync(1);
+            await pruefe();
+        }
+        finally
+        {
+            await SendeTouchAsync(sitzung, "touchCancel", []);
+            await sitzung.DetachAsync();
+        }
+        await Assertions.Expect(Bereich.Locator(".zieh-karte")).ToHaveCountAsync(0);
+    }
+
+    public async Task LegeTouchkarteInArbeitAbAsync(string titel, bool anAlteStelle)
+    {
+        var start = await ErmittleStartAsync(1, titel);
+        var nachbarkarte = await ErmittleStartAsync(1, "Nachbarkarte");
+        var ziel = start;
+        if (!anAlteStelle) ziel = new(start.X, nachbarkarte.Y + 8);
+        var postanzahl = 0;
+        const string bewegungsweg = "**/api/boards/entwicklung/bewegen";
+        await seite.RouteAsync(bewegungsweg, async route =>
+        {
+            Interlocked.Increment(ref postanzahl);
+            await route.ContinueAsync();
+        });
+        var sitzung = await seite.Context.NewCDPSessionAsync(seite);
+        try
+        {
+            await GreifeUndZieheAsync(start, ziel, sitzung);
+            await SendeTouchAsync(sitzung, "touchEnd", []);
+            if (anAlteStelle)
+            {
+                await Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync("Bewegen abgebrochen.");
+                await ZeigtKartenAsync(1, titel, "Nachbarkarte");
+                Assert.That(Volatile.Read(ref postanzahl), Is.Zero);
+            }
+            else
+            {
+                await Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync($"„{titel}“ liegt jetzt in „In Arbeit“ an Platz 2.");
+                await ZeigtKartenAsync(1, "Nachbarkarte", titel);
+                Assert.That(Volatile.Read(ref postanzahl), Is.EqualTo(1));
+            }
+        }
+        finally
+        {
+            await sitzung.DetachAsync();
+            await seite.UnrouteAsync(bewegungsweg);
         }
     }
 
@@ -128,7 +253,7 @@ internal sealed partial class Boardsicht
         var istTouch = eingabe == Zieheingabe.Touch;
         if (istTouch)
         {
-            await seite.SetViewportSizeAsync(360, 700);
+            await ZeigeZweiBahnenBeiTouchAsync();
         }
 
         var ersterPostIstDa = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -221,14 +346,14 @@ internal sealed partial class Boardsicht
     }
 
     // Der Zeiger bleibt, wo er war: Der Ablagepunkt wird vor der Fehlerantwort ermittelt und danach nicht neu gemessen.
-    // Touch zielt auf „In Arbeit“ (bei 360 px steht „Erledigt“ nicht im Bild), Maus auf „Erledigt“.
+    // Touch zielt auf die sichtbare Nachbarspalte, Maus auf „Erledigt“.
     public async Task ZieheWaehrendDerFehlerantwortOhneNeuMessungAsync(Fehlerantwort antwort, Zieheingabe eingabe, Haltepunkt haltepunkt,
         Zugende ende, string erste, string zweite)
     {
         var istTouch = eingabe == Zieheingabe.Touch;
         if (istTouch)
         {
-            await seite.SetViewportSizeAsync(360, 700);
+            await ZeigeZweiBahnenBeiTouchAsync();
         }
 
         var zielspalte = 2;
@@ -640,7 +765,7 @@ internal sealed partial class Boardsicht
     {
         if (eingabe == Zieheingabe.Touch)
         {
-            await seite.SetViewportSizeAsync(360, 700);
+            await ZeigeZweiBahnenBeiTouchAsync();
         }
 
         var standVorher = ausgang == Bewegungsausgang.Bleibt;
@@ -744,12 +869,20 @@ internal sealed partial class Boardsicht
         }
     }
 
+    private Task ZeigeZweiBahnenBeiTouchAsync() => seite.SetViewportSizeAsync(640, 700);
+
     private async Task<Zeigerpunkt> ErmittleStartAsync(int spalte, string titel)
     {
         var karte = Spalten.Nth(spalte).Locator("li.ka").Filter(new() { HasText = titel });
-        var rect = await karte.BoundingBoxAsync() ?? throw new InvalidOperationException("Die Testkarte fehlt.");
+        await Assertions.Expect(karte).ToBeVisibleAsync();
+        var mitte = await karte.EvaluateAsync<float[]>("""
+            karte => {
+                const rect = karte.getBoundingClientRect();
+                return [rect.x + rect.width / 2, rect.y + rect.height / 2];
+            }
+            """);
         var bahnen = await Bereich.Locator(".bahnen").BoundingBoxAsync() ?? throw new InvalidOperationException("Die Bahnen fehlen.");
-        return new(Math.Min(rect.X + rect.Width / 2, bahnen.X + bahnen.Width - 52), rect.Y + rect.Height / 2);
+        return new(Math.Min(mitte[0], bahnen.X + bahnen.Width - 52), mitte[1]);
     }
 
     private async Task<Zeigerpunkt> ErmittlePlatzZweiAsync(bool standVorher)

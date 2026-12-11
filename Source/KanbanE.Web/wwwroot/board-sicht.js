@@ -1310,6 +1310,8 @@
   }
 
   function beimZugende() {
+    spaltenWaehler.zeichne();
+    spaltenWaehler.meldeWechsel();
     zeichneBewegungsfehler();
     if (zugende === null) return;
     zugende.meldeEnde();
@@ -1824,7 +1826,7 @@
   }
 
   const spaltenWaehler = kanbanE.spaltenWaehler.bindeSicht(bahnenDomElement, document.getElementById("spalten-waehler"), boardIstSchmal);
-  const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, beimZugende);
+  const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, beimZugende, spaltenWaehler.zeigeAblage);
   boardIstSchmal.addEventListener("change", wechsleDarstellungDerSpalten);
   new ResizeObserver(aktualisiereStreifenhinweise).observe(bahnenDomElement);
   window.addEventListener("hashchange", beiAdresswechsel);

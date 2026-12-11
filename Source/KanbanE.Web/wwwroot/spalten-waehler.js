@@ -26,7 +26,7 @@
     waehlerDomElement.addEventListener("keydown", oeffneMitPfeiltaste);
     bahnenDomElement.addEventListener("scroll", beimBildlauf, { passive: true });
     bahnenDomElement.addEventListener("scrollend", meldeWechsel);
-    return { zeichne, verberge, meldeWechsel };
+    return { zeichne, verberge, meldeWechsel, zeigeAblage };
 
     function zeichne() {
       if (!boardIstSchmal.matches || bahnenDomElement.children.length === 0) {
@@ -73,6 +73,13 @@
       waehlerDomElement.setAttribute("aria-label", beschriftung);
       vorigeDomElement.setAttribute("aria-disabled", String(index === 0));
       naechsteDomElement.setAttribute("aria-disabled", String(index === anzahl - 1));
+    }
+
+    function zeigeAblage(spalteId) {
+      if (gruppeDomElement.hidden) return;
+      const bahnen = Array.from(bahnenDomElement.children);
+      const index = bahnen.findIndex(bahnDomElement => Number(bahnDomElement.dataset.spalte) === spalteId);
+      if (index >= 0) zeichneAktuelleSpalte(liesSpalte(bahnen[index], index, bahnen.length));
     }
 
     function blaettere(richtung) {
