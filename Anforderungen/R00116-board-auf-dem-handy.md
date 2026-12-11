@@ -1,6 +1,6 @@
 ---
 id: R00116
-status: Neu
+status: In Arbeit
 datum: 2026-12-11
 ---
 
@@ -150,38 +150,38 @@ Als `mi`, die das Board auf dem Telefon nutzt, möchte ich, dass keine spätere 
 - [ ] Gegeben eine Breite von 320 px mit Touch, wenn das Board gezeigt wird, dann scrollt nichts quer, nichts ist abgeschnitten, jede Spalte ist erreichbar, und jedes Bedienziel misst mindestens 44 px. Lesart: die Seite scrollt nicht quer, einziger quer scrollender Behälter ist die Spaltenreihe (plus Fremdtext-Hüllen); abgenommen über den Wächter (Gruppe „Wächter“) — Ebene: Browser (Browser-Eigenes: Darstellung).
 
 ### Kopfzeile (F0073)
-- [ ] Gegeben `mi` (Administratorin mit „Einrichten“, „Rechte“, „Info“) bei 320 px, wenn „Entwicklung“ gezeigt wird, dann ist die Seite nicht breiter als 320 px — heute rot (gerechnet ≈ 366 px, zuerst messen) — Ebene: Browser.
-- [ ] Gegeben `mi`, der Superadmin, `jb` und der 64-Zeichen-Name je auf „Entwicklung“, „Einrichten“ und „Rechte“ bei 320 und 360 px (12 Fälle je Breite), wenn die Seite gezeigt wird, dann misst jedes Kopfziel ≥ 44 × 44 px und sein Mittelpunkt trifft es selbst — Ebene: Browser, Abtastung Rolle × Seite.
-- [ ] Gegeben `mi` bei 320 px, wenn sie „Rechte“ öffnen will, dann gelingt es mit höchstens zwei Tipps; `jb` findet weder im Kopf noch im Kontomenü „Einrichten“ oder „Rechte“ — Ebene: Browser.
-- [ ] Gegeben `mi` bei 600 und 1280 px, wenn „Entwicklung“ gezeigt wird, dann stehen „Einrichten“ und „Rechte“ im Kopf wie heute und nicht im Kontomenü — Ebene: Browser (Positivkontrolle).
-- [ ] Gegeben die Messung B1165 nach dem Verdichten (B1166) für `mi` und den Superadmin mit 64-Zeichen-Name bei 320 und 360 px: misst sie einen Überlauf (Seite breiter als das Fenster), dann stehen unter 600 px „Einrichten“ und „Rechte“ mit unverändertem Wortlaut als Einträge im Kontomenü und nicht im Kopf, „Info“ bleibt im Kopf; misst sie keinen, stehen „Einrichten“, „Rechte“ und „Info“ im Kopf und das Kontomenü trägt keinen der beiden Einträge. Der Bericht des entwicklers nennt den gemessenen Zweig mit den Breiten aus B1165 — Ebene: Browser (PO #73 (4)).
+- [x] Gegeben `mi` (Administratorin mit „Einrichten“, „Rechte“, „Info“) bei 320 px, wenn „Entwicklung“ gezeigt wird, dann ist die Seite nicht breiter als 320 px — heute rot (gerechnet ≈ 366 px, zuerst messen) — Ebene: Browser.
+- [x] Gegeben `mi`, der Superadmin, `jb` und der 64-Zeichen-Name je auf „Entwicklung“, „Einrichten“ und „Rechte“ bei 320 und 360 px (12 Fälle je Breite), wenn die Seite gezeigt wird, dann misst jedes Kopfziel ≥ 44 × 44 px und sein Mittelpunkt trifft es selbst — Ebene: Browser, Abtastung Rolle × Seite.
+- [x] Gegeben `mi` bei 320 px, wenn sie „Rechte“ öffnen will, dann gelingt es mit höchstens zwei Tipps; `jb` findet weder im Kopf noch im Kontomenü „Einrichten“ oder „Rechte“ — Ebene: Browser.
+- [x] Gegeben `mi` bei 600 und 1280 px, wenn „Entwicklung“ gezeigt wird, dann stehen „Einrichten“ und „Rechte“ im Kopf wie heute und nicht im Kontomenü — Ebene: Browser (Positivkontrolle).
+- [x] Gegeben die Messung B1165 nach dem Verdichten (B1166) für `mi` und den Superadmin mit 64-Zeichen-Name bei 320 und 360 px: misst sie einen Überlauf (Seite breiter als das Fenster), dann stehen unter 600 px „Einrichten“ und „Rechte“ mit unverändertem Wortlaut als Einträge im Kontomenü und nicht im Kopf, „Info“ bleibt im Kopf; misst sie keinen, stehen „Einrichten“, „Rechte“ und „Info“ im Kopf und das Kontomenü trägt keinen der beiden Einträge. Der Bericht des entwicklers nennt den gemessenen Zweig mit den Breiten aus B1165 — Ebene: Browser (PO #73 (4)).
 
 ### Eine Spalte je Bildschirm (F0074)
-- [ ] Gegeben „Entwicklung“ mit vier Spalten bei 320, 360 und 599 px, wenn das Board gezeigt wird, dann ist die gezeigte Spalte so breit wie die Reihe, keine zweite ragt ins Bild, und die Seite scrollt nicht quer; bei 600 px stehen mehrere Spalten nebeneinander wie heute (Grenzpaar 599/600) — Ebene: Browser.
-- [ ] Gegeben „Zu erledigen“ im Bild, wenn `tk` nach links wischt, dann rastet „In Arbeit“ ein (linker Rand der Spalte = linker Rand der Reihe) — Ebene: Browser mit Touch.
-- [ ] Gegeben „In Arbeit“ mit 60 Karten bei 320 × 640 px, wenn die Spalte 2000 px nach unten gescrollt wird, dann liegen Kopfzeile und Spaltenkopf an derselben Stelle wie vorher, und die Seite selbst hat nicht gescrollt — Ebene: Browser.
-- [ ] Gegeben ein Spaltenname aus 64 Zeichen ohne Leerzeichen bei 320 px, wenn die Spalte gezeigt wird, dann bleibt der Kopf im Bild, der Name bricht um oder endet mit Ellipse und steht voll im zugänglichen Namen, „+“ und Menüknopf messen je ≥ 44 × 44 px — Ebene: Browser.
-- [ ] Gegeben „Erledigt“ ist in der breiten Sicht zugeklappt, wenn das Board bei 320 px gezeigt wird, dann ist „Erledigt“ offen mit ihren Karten, kein Schalter „zuklappen“ ist im Bild oder im Tab-Weg, die gespeicherte Lage ist vorher und nachher gleich, und nach Vergrößern auf 1280 px ist „Erledigt“ wieder zugeklappt — Ebene: Browser.
+- [x] Gegeben „Entwicklung“ mit vier Spalten bei 320, 360 und 599 px, wenn das Board gezeigt wird, dann ist die gezeigte Spalte so breit wie die Reihe, keine zweite ragt ins Bild, und die Seite scrollt nicht quer; bei 600 px stehen mehrere Spalten nebeneinander wie heute (Grenzpaar 599/600) — Ebene: Browser.
+- [x] Gegeben „Zu erledigen“ im Bild, wenn `tk` nach links wischt, dann rastet „In Arbeit“ ein (linker Rand der Spalte = linker Rand der Reihe) — Ebene: Browser mit Touch.
+- [x] Gegeben „In Arbeit“ mit 60 Karten bei 320 × 640 px, wenn die Spalte 2000 px nach unten gescrollt wird, dann liegen Kopfzeile und Spaltenkopf an derselben Stelle wie vorher, und die Seite selbst hat nicht gescrollt — Ebene: Browser.
+- [x] Gegeben ein Spaltenname aus 64 Zeichen ohne Leerzeichen bei 320 px, wenn die Spalte gezeigt wird, dann bleibt der Kopf im Bild, der Name bricht um oder endet mit Ellipse und steht voll im zugänglichen Namen, „+“ und Menüknopf messen je ≥ 44 × 44 px — Ebene: Browser.
+- [x] Gegeben „Erledigt“ ist in der breiten Sicht zugeklappt, wenn das Board bei 320 px gezeigt wird, dann ist „Erledigt“ offen mit ihren Karten, kein Schalter „zuklappen“ ist im Bild oder im Tab-Weg, die gespeicherte Lage ist vorher und nachher gleich, und nach Vergrößern auf 1280 px ist „Erledigt“ wieder zugeklappt — Ebene: Browser.
 
 ### Spaltenwähler (F0075)
-- [ ] Gegeben `scrollLeft` 0 / 320 / 959 / 960 bei Breite 320 und 4 Spalten, wenn die gezeigte Spalte abgeleitet wird, dann ist es die 1. / 2. / 4. / 4. (gerundet auf die nächste ganze Spalte: 959 / 320 = 2,997 → 3, also die 4.); bei Breite 0 keine — Ebene: Test der reinen Funktion.
-- [ ] Gegeben „Zu erledigen“ im Bild, wenn `tk` im Wählermenü „Erledigt“ wählt, dann steht „Erledigt“ voll im Bild, der Wählerknopf nennt „Erledigt“ und „4/4“ (zugänglicher Name „Erledigt, 4 von 4, n Karten“), „Nächste Spalte“ ist `aria-disabled` und fokussierbar, und der Fokus liegt auf dem Wählerknopf — Ebene: Browser.
-- [ ] Gegeben eine der vier Spalten im Bild, wenn `tk` jede andere Spalte ansteuert, dann gelingt es per Menü mit zwei Aktionen und per ◀ ▶ zur Nachbarspalte mit einer (Abtastung aller 4 × 3 Paare über das Menü) — Ebene: Browser.
-- [ ] Gegeben der Fokus auf dem Wählerknopf, wenn Enter, ↓ und Enter gedrückt werden, dann steht die gewählte Spalte im Bild und der Fokus liegt auf dem Wählerknopf; im geöffneten Menü trägt die gezeigte Spalte `aria-current` — Ebene: Browser.
-- [ ] Gegeben „Zu erledigen“ im Bild und „In Arbeit“ mit 3 Karten bei 320 px, wenn `tk` „Nächste Spalte“ wählt, dann steht „In Arbeit“ voll im Bild, der Wählerknopf trägt den zugänglichen Namen „In Arbeit, 2 von 4, 3 Karten“, und die Live-Fläche sagt genau einmal `Spalte „In Arbeit“, 2 von 4, 3 Karten` an; die Wähler-Gruppe und das geöffnete Wähler-Menü tragen den zugänglichen Namen „Spalten“, die Pfeile „Vorige Spalte“ und „Nächste Spalte“ — Ebene: Browser (Wortlaute wörtlich, PO #73 (5)).
+- [x] Gegeben `scrollLeft` 0 / 320 / 959 / 960 bei Breite 320 und 4 Spalten, wenn die gezeigte Spalte abgeleitet wird, dann ist es die 1. / 2. / 4. / 4. (gerundet auf die nächste ganze Spalte: 959 / 320 = 2,997 → 3, also die 4.); bei Breite 0 keine — Ebene: Test der reinen Funktion.
+- [x] Gegeben „Zu erledigen“ im Bild, wenn `tk` im Wählermenü „Erledigt“ wählt, dann steht „Erledigt“ voll im Bild, der Wählerknopf nennt „Erledigt“ und „4/4“ (zugänglicher Name „Erledigt, 4 von 4, n Karten“), „Nächste Spalte“ ist `aria-disabled` und fokussierbar, und der Fokus liegt auf dem Wählerknopf — Ebene: Browser.
+- [x] Gegeben eine der vier Spalten im Bild, wenn `tk` jede andere Spalte ansteuert, dann gelingt es per Menü mit zwei Aktionen und per ◀ ▶ zur Nachbarspalte mit einer (Abtastung aller 4 × 3 Paare über das Menü) — Ebene: Browser.
+- [x] Gegeben der Fokus auf dem Wählerknopf, wenn Enter, ↓ und Enter gedrückt werden, dann steht die gewählte Spalte im Bild und der Fokus liegt auf dem Wählerknopf; im geöffneten Menü trägt die gezeigte Spalte `aria-current` — Ebene: Browser.
+- [x] Gegeben „Zu erledigen“ im Bild und „In Arbeit“ mit 3 Karten bei 320 px, wenn `tk` „Nächste Spalte“ wählt, dann steht „In Arbeit“ voll im Bild, der Wählerknopf trägt den zugänglichen Namen „In Arbeit, 2 von 4, 3 Karten“, und die Live-Fläche sagt genau einmal `Spalte „In Arbeit“, 2 von 4, 3 Karten` an; die Wähler-Gruppe und das geöffnete Wähler-Menü tragen den zugänglichen Namen „Spalten“, die Pfeile „Vorige Spalte“ und „Nächste Spalte“ — Ebene: Browser (Wortlaute wörtlich, PO #73 (5)).
 - [ ] Gegeben ein Wechsel von „Zu erledigen“ über „In Arbeit“ nach „Prüfung“ mit einem Wisch, wenn die Reihe zur Ruhe kommt, dann sagt die Live-Fläche genau einmal „Spalte „Prüfung“, 3 von 4, …“ an und der Wähler nennt „Prüfung“ — Ebene: Browser.
-- [ ] Gegeben eine Spalte namens `<b>x</b>`, wenn der Wähler sie nennt, dann als Text, und es entsteht kein Element `b` — Ebene: Browser.
-- [ ] Gegeben eine Breite von 600 px oder mehr, wenn das Board gezeigt wird, dann gibt es keinen Spaltenwähler im Bild und im Tab-Weg — Ebene: Browser.
+- [x] Gegeben eine Spalte namens `<b>x</b>`, wenn der Wähler sie nennt, dann als Text, und es entsteht kein Element `b` — Ebene: Browser.
+- [x] Gegeben eine Breite von 600 px oder mehr, wenn das Board gezeigt wird, dann gibt es keinen Spaltenwähler im Bild und im Tab-Weg — Ebene: Browser.
 
 ### Ziehen auf dem Handy (F0076)
-- [ ] Gegeben X oben in „Zu erledigen“ bei 320 und bei 360 px mit Touch, wenn `tk` X hält, am rechten Rand verweilt, bis „Erledigt“ im Bild steht, und loslässt, dann steht X oben in „Erledigt“, die Reihe steht ganz auf „Erledigt“, und der Wähler nennt „Erledigt“ — Ebene: Browser mit Touch (Hot Path; B0198 bleibt grün).
-- [ ] Gegeben ein laufender Zug, wenn er mit Escape oder durch Zurücklegen an die alte Stelle endet, dann steht X unverändert, es ging 0-mal ein Bewegen an den Server (Positivkontrolle: gelungener Zug 1-mal), und die Reihe steht auf einer ganzen Spalte — Ebene: Browser.
-- [ ] Gegeben ein Zug innerhalb von „In Arbeit“ bei 320 px, wenn X an Platz 2 gelegt wird, dann steht X an Platz 2 wie in der breiten Sicht — Ebene: Browser.
+- [x] Gegeben X oben in „Zu erledigen“ bei 320 und bei 360 px mit Touch, wenn `tk` X hält, am rechten Rand verweilt, bis „Erledigt“ im Bild steht, und loslässt, dann steht X oben in „Erledigt“, die Reihe steht ganz auf „Erledigt“, und der Wähler nennt „Erledigt“ — Ebene: Browser mit Touch (Hot Path; B0198 bleibt grün).
+- [x] Gegeben ein laufender Zug, wenn er mit Escape oder durch Zurücklegen an die alte Stelle endet, dann steht X unverändert, es ging 0-mal ein Bewegen an den Server (Positivkontrolle: gelungener Zug 1-mal), und die Reihe steht auf einer ganzen Spalte — Ebene: Browser.
+- [x] Gegeben ein Zug innerhalb von „In Arbeit“ bei 320 px, wenn X an Platz 2 gelegt wird, dann steht X an Platz 2 wie in der breiten Sicht — Ebene: Browser.
 
 ### Wächter (F0077)
 - [ ] Gegeben 320 und 360 px mit Touch, hell und dunkel, `mi`, der Superadmin, `jb` und der 64-Zeichen-Name, die Zustände Ruhe, Spaltenmenü offen, Umschalter offen, Wähler-Menü offen, Aufgabenfenster offen, Zug läuft, wenn jede Spalte per Wähler-Tipp, per ◀ ▶ und per Tastatur ins Bild geholt wird, dann meldet der Wächter 0 Verstöße bei mehr als 0 geprüften Zielen je Lauf — Ebene: Browser, Allquantor über Rolle × Zustand × Spalte.
-- [ ] Gegeben der heutige Stand (vor F0073/F0074), wenn der Wächter für `mi` bei 320 px läuft, dann ist er rot (Seite zu breit, zweite Spalte angeschnitten) — Ebene: Browser (Rot-Beleg).
-- [ ] Gegeben je einer der sechs Mutanten (Ziel 40 px; Spalte mit Mindestbreite 340 px; zusätzlicher Kopfeintrag; Titel ohne Umbruchregel; zusätzlicher quer scrollender Behälter; Überzug über „+“), wenn der Wächter läuft, dann ist er rot und nennt den Verstoß — Ebene: Browser, Probe des entwicklers mit Beleg im Bericht.
+- [x] Gegeben der heutige Stand (vor F0073/F0074), wenn der Wächter für `mi` bei 320 px läuft, dann ist er rot (Seite zu breit, zweite Spalte angeschnitten) — Ebene: Browser (Rot-Beleg).
+- [x] Gegeben je einer der sechs Mutanten (Ziel 40 px; Spalte mit Mindestbreite 340 px; zusätzlicher Kopfeintrag; Titel ohne Umbruchregel; zusätzlicher quer scrollender Behälter; Überzug über „+“), wenn der Wächter läuft, dann ist er rot und nennt den Verstoß — Ebene: Browser, Probe des entwicklers mit Beleg im Bericht.
 
 ## Betroffene Verzeichnisstruktur
 Oberfläche unter `Source/KanbanE.Web/wwwroot/` (Board-Sicht, neuer Baustein des Spaltenwählers, Menü-Baustein, Ziehen, Kopfzeilen-CSS); Akzeptanztests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Boards/` mit dem Wächter im Treiber; kein Server-Code, keine Migration.
