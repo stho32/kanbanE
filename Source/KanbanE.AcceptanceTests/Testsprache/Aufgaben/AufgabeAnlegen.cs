@@ -103,6 +103,8 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         await Aufgabenbestand.GewaehreAsync(Verbindung, Board, Tk, 2);
     }
 
+    public async Task<string> TkAsync() => await AngemeldetAsync(Tk, PasswortVonTk);
+
     public Task<Anmeldeseite> GegebenTkImBrowserAufEntwicklungAsync() => ImBrowserAufEntwicklungAsync(Tk, PasswortVonTk, null);
 
     public async Task WennMiDenBoardtitelUeberDieApiSpeichertAsync(string titel)

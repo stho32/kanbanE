@@ -109,6 +109,13 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Agent_an_irgendeinen_anderen_Weg_mit_Koerper_zeitpunkt_sendet_dann_400_anfrage_ungueltig_und_nichts_veraendert()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeNachtragUeberJedenWegAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_in_irgendein_einzeiliges_Feld_Richtungs_Nullbreiten_Trenn_oder_Steuerzeichen_sendet_dann_400_mit_dem_Code_des_Felds()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();

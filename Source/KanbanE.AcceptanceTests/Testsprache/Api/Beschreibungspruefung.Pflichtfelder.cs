@@ -24,6 +24,16 @@ internal sealed partial class Beschreibungspruefung
         proben.DannStehtJedeAbweisungOhneFehlschlagImProtokoll();
     }
 
+    // R00113 (I0041) Angriffsmatrix G1/G2: jeder andere Weg mit Körper weist `zeitpunkt` ab, auch null und die Schreibvariante des Namens;
+    // die Fälle kommen aus der Wegeliste der Beschreibung, nicht aus Beispielen.
+    public async Task PruefeNachtragUeberJedenWegAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var proben = new Koerperproben(_api, instanz);
+        await proben.PruefeAsync(dokument, proben.TasteDenNachtragAb);
+        proben.DannWurdeJederAndereWegDreimalAbgetastet();
+    }
+
     // R00061 K5, Abtastung (d): jedes als einzeilig markierte Feld jedes Wegs mit Körper.
     public async Task PruefeEinzeilerUeberJedesFeldAsync()
     {
@@ -217,6 +227,45 @@ internal sealed partial class Beschreibungspruefung
             }
 
             Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
+        }
+
+        private int _nachtragsproben;
+        private int _wegeMitNachtrag;
+
+        private static readonly ImmutableArray<(string Name, string Wert)> Nachtragsvarianten =
+        [
+            ("zeitpunkt", "\"2026-03-01T08:00:00Z\""), ("zeitpunkt", "null"), ("Zeitpunkt", "\"2026-03-01T08:00:00Z\""), ("ZEITPUNKT", "null")
+        ];
+
+        public async Task TasteDenNachtragAb(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
+        {
+            var weg = $"{beispiel.Weg.Methode} {pfad}";
+            var liestDenNachtrag = beispiel.Weg == ("POST", BeschreibungApi.Aufgabenweg) || beispiel.Weg == ("POST", BeschreibungApi.Bewegungsroute);
+            if (liestDenNachtrag)
+            {
+                return;
+            }
+
+            _wegeMitNachtrag++;
+            var vorher = await LesesichtAsync(dokument);
+            foreach (var (name, wert) in Nachtragsvarianten)
+            {
+                var koerper = vollstaendig[..vollstaendig.LastIndexOf('}')].TrimEnd();
+                var trenner = koerper.EndsWith('{') ? "" : ",";
+                var mitFeld = Koerper.Text($"{koerper}{trenner}\"{name}\":{wert}}}");
+                var antwort = await api.SendeBytesAsync(beispiel.Weg.Methode, pfad, mitFeld, Sitzung(beispiel.Anonym));
+                Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((400, """{"fehler":"anfrage.ungueltig"}""")), $"{weg} mit {name}={wert}");
+                _nachtragsproben++;
+            }
+
+            Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
+        }
+
+        public void DannWurdeJederAndereWegDreimalAbgetastet()
+        {
+            var mitKoerper = Beispiele(this).Count() - 2;
+            Assert.That(_wegeMitNachtrag, Is.EqualTo(mitKoerper), "Positivkontrolle: jeder Weg mit Körper außer Anlegen und Bewegen");
+            Assert.That(_nachtragsproben, Is.EqualTo(Nachtragsvarianten.Length * mitKoerper));
         }
 
         private static bool IstTeilaufgabenaenderung(Koerperbeispiel beispiel) =>
@@ -554,7 +603,7 @@ internal sealed partial class Beschreibungspruefung
                 [("neu", Form)]);
             yield return new(("POST", BeschreibungApi.Aufgabenweg),
                 () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{proben.Boardslug()}}"}"""),
-                [("titel", Einzeilig), ("board", Form), ("zustaendige", Form)]);
+                [("titel", Einzeilig), ("board", Form), ("zustaendige", Form), ("zeitpunkt", Form)]);
             yield return new(("PATCH", "/api/aufgaben/{guid}"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""),
                 [("beschreibung", Mehrzeilig), ("titel", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form)]);
@@ -586,7 +635,7 @@ internal sealed partial class Beschreibungspruefung
                     + Text(proben._antworten[("POST", "/api/aufgaben/{guid}/teilaufgaben")], "id") + "/ausgliedern",
                     $$"""{"board":"{{proben.Boardslug()}}","version":3}"""),
                 [("board", Form)]);
-            yield return new(("POST", BeschreibungApi.Bewegungsroute), () => proben.Bewegung(), [("aufgabe", Form)]);
+            yield return new(("POST", BeschreibungApi.Bewegungsroute), () => proben.Bewegung(), [("aufgabe", Form), ("zeitpunkt", Form)]);
             yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""),
                 [("schluessel", Form), ("bezeichnung", Einzeilig), ("farbe", Form)]);
             yield return new(("PUT", SignalApi.Einzelpfad), () => (SignalApi.Einzelweg("probe"), """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""),
