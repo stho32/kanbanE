@@ -138,7 +138,7 @@ public sealed class AufgabeAnlegenTests
         var x = Angelegt(await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("X", ["mi", "jb"])));
         var y = Angelegt(await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("Y", [])));
         var sicht = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new("3", false));
-        var folge = await new KartenSeiteLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(board, "Zu erledigen").Id,
+        var folge = await new KartenSeiteLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", $"{Boardwelt.Spalte(board, "Zu erledigen").Id}",
             new(null, false), new("1", false));
 
         var gefunden = (Boardleseergebnis.Gefunden)sicht;
@@ -174,9 +174,9 @@ public sealed class AufgabeAnlegenTests
         var spalteId = Boardwelt.Spalte(board, "Zu erledigen").Id;
         var lesen = new KartenSeiteLesen(welt.Verbindung);
 
-        var erste = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(null, false), new("1", false)));
-        var zweite = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(erste.Weiter!.AlsText(), false), new("1", false)));
-        var dritte = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(zweite.Weiter!.AlsText(), false), new("1", false)));
+        var erste = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", $"{spalteId}", new(null, false), new("1", false)));
+        var zweite = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", $"{spalteId}", new(erste.Weiter!.AlsText(), false), new("1", false)));
+        var dritte = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", $"{spalteId}", new(zweite.Weiter!.AlsText(), false), new("1", false)));
 
         Assert.That(Karten(erste).Single(), Is.EqualTo(Karten(erste).Single() with { Aufgabe = c.Id, Nummer = new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 3),
             Titel = "Mit einer Zuständigen" }));

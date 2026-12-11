@@ -46,6 +46,7 @@ internal sealed partial class Beschreibungspruefung
         yield return new("GET", board, $"{boards}/unbekannt?kartenProSpalte=999", null, _sitzung);
         yield return new("GET", BeschreibungApi.Seitenweg, $"{boards}/unbekannt/spalten/1/karten", null, _sitzung);
         yield return new("GET", BeschreibungApi.Seitenweg, $"{boards}/unbekannt/spalten/1/karten?limit=0", null, _sitzung);
+        yield return new("GET", BeschreibungApi.Seitenweg, $"{boards}/unbekannt/spalten/abc/karten", null, _sitzung);
         yield return new("GET", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", null, _sitzung);
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", """{"text":"x"}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", """{"version":1}""", _sitzung);

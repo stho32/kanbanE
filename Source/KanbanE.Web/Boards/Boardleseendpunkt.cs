@@ -23,7 +23,7 @@ internal static class Boardleseendpunkt
     {
         Func<HttpContext, Task<IResult>> liesSammlung = kontext => LiesSammlungAsync(kontext, sammlung);
         Func<HttpContext, string, Task<IResult>> liesBoard = (kontext, slug) => LiesBoardAsync(kontext, slug, ansehen, klassen, signale);
-        Func<HttpContext, string, int, Task<IResult>> liesSeite = (kontext, slug, id) => LiesSeiteAsync(kontext, slug, id, seiten);
+        Func<HttpContext, string, string, Task<IResult>> liesSeite = (kontext, slug, id) => LiesSeiteAsync(kontext, slug, id, seiten);
         Func<HttpContext, string, Task<IResult>> merke = (kontext, slug) => MerkeAsync(kontext, slug, merken);
         app.MapGet(Pfad, liesSammlung).AuchMitKey().Beschreibe("Liest eine Seite der sichtbaren Boards, optional passend zur Suche.")
             .Abfrage("sortierung", "Erlaubt ist „zuletzt“. Nicht zusammen mit einem nicht leeren Suchtext verwenden.")
@@ -35,10 +35,10 @@ internal static class Boardleseendpunkt
         app.MapGet(Pfad + "/{slug}", liesBoard).AuchMitKey().Beschreibe("Liest das sichtbare Board mit Spalten und erster Kartenseite je Spalte." + Kartenmetadaten)
             .Abfragezahl("kartenProSpalte", "0 bis 200 Karten je Spalte (Vorgabe 50).")
             .Produces<Boardsichtantwort>().Fehler(400, "lesen.karten-pro-spalte-ungueltig").Fehler(404, GrundNichtGefunden);
-        app.MapGet(Pfad + "/{slug}/spalten/{id:int}/karten", liesSeite).AuchMitKey().Beschreibe("Liest eine Kartenseite innerhalb der angegebenen Spalte." + Kartenmetadaten)
+        app.MapGet(Pfad + "/{slug}/spalten/{id}/karten", liesSeite).AuchMitKey().Beschreibe("Liest eine Kartenseite innerhalb der angegebenen Spalte." + Kartenmetadaten)
             .Abfrage("nach", "Optionaler Cursor aus „weiter“ einer vorigen Seite derselben Spalte.")
             .Abfragezahl("limit", "Kartenzahl je Seite: 1 <= limit <= 200 (Vorgabe 50).")
-            .Produces<Kartenseitenantwort>().Fehler(400, "lesen.limit-ungueltig | lesen.cursor-ungueltig").Fehler(404, GrundNichtGefunden);
+            .Produces<Kartenseitenantwort>().Fehler(400, "spalte.ungueltig | lesen.limit-ungueltig | lesen.cursor-ungueltig").Fehler(404, GrundNichtGefunden);
         app.MapPost(Pfad + "/{slug}/benutzt", merke).Beschreibe("Merkt das sichtbare Board als benutzt. Der Aufruf hat keinen Körper.")
             .Produces(204).Fehler(404, GrundNichtGefunden).Fehler(413, "anfrage.zu-gross");
     }
@@ -96,26 +96,26 @@ internal static class Boardleseendpunkt
         return Results.Ok(Boardsichtantwort.Aus(gefunden.Sicht, wirksameKlassen, eingerichteteSignale));
     }
 
-    private static async Task<IResult> LiesSeiteAsync(HttpContext kontext, string slug, int spalteId, KartenSeiteLesen seiten)
+    private static async Task<IResult> LiesSeiteAsync(HttpContext kontext, string slug, string spalte, KartenSeiteLesen seiten)
     {
         var abfrage = kontext.Request.Query;
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        var ergebnis = await seiten.AusfuehrenAsync(benutzer, slug, spalteId, Abfragewert.Aus(abfrage["nach"]), Abfragewert.Aus(abfrage["limit"]),
+        var ergebnis = await seiten.AusfuehrenAsync(benutzer, slug, spalte, Abfragewert.Aus(abfrage["nach"]), Abfragewert.Aus(abfrage["limit"]),
             kontext.RequestAborted);
         return ergebnis switch
         {
-            Kartenseitenergebnis.Gefunden gefunden => AntworteMitSeite(gefunden, spalteId, benutzer),
+            Kartenseitenergebnis.Gefunden gefunden => AntworteMitSeite(gefunden, benutzer),
             Kartenseitenergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "seite"),
             Kartenseitenergebnis.FalscheLeseform ungueltig => FalscheLeseform(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens einer Kartenseite ist unbekannt.")
         };
     }
 
-    private static IResult AntworteMitSeite(Kartenseitenergebnis.Gefunden gefunden, int spalteId, AngemeldeterBenutzer benutzer)
+    private static IResult AntworteMitSeite(Kartenseitenergebnis.Gefunden gefunden, AngemeldeterBenutzer benutzer)
     {
         var mitCursor = gefunden.Form.Nach is not null;
         Log.Information("karten.gelesen benutzerId={BenutzerId} boardId={BoardId} spalteId={SpalteId} limit={Limit} mitCursor={MitCursor} zeilen={Zeilen}",
-            benutzer.Id, gefunden.BoardId, spalteId, gefunden.Form.Limit, mitCursor, gefunden.GelieferteZeilen);
+            benutzer.Id, gefunden.BoardId, gefunden.SpalteId, gefunden.Form.Limit, mitCursor, gefunden.GelieferteZeilen);
         return Results.Ok(Kartenseitenantwort.Aus(gefunden.Seite));
     }
 
@@ -175,6 +175,7 @@ internal static class Boardleseendpunkt
     {
         var fehler = grund switch
         {
+            Leseformgrund.Spalte => "spalte.ungueltig",
             Leseformgrund.KartenProSpalte => "lesen.karten-pro-spalte-ungueltig",
             Leseformgrund.Limit => "lesen.limit-ungueltig",
             Leseformgrund.Cursor => "lesen.cursor-ungueltig",

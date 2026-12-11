@@ -22,7 +22,7 @@ public sealed class KartensignaleTests
         await TrageAsync(welt.Verbindung, mit, "fragen", "alt", "zeta", "b-weg", "wartet");
 
         var sicht = Gefunden(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false)));
-        var seite = await new KartenSeiteLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(board, "Zu erledigen").Id,
+        var seite = await new KartenSeiteLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", $"{Boardwelt.Spalte(board, "Zu erledigen").Id}",
             new(null, false), new("1", false));
 
         Assert.That(Signale(sicht.Sicht), Is.EqualTo(new[] { "zeta,wartet,fragen,alt,b-weg", "" }));

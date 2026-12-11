@@ -9,9 +9,17 @@ public sealed class KartenSeiteLesen(string verbindung)
     private readonly RechteRepository _rechte = new(verbindung);
     private readonly BoardleseRepository _boards = new(verbindung);
 
-    public async Task<Kartenseitenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, int spalteId, Abfragewert nach,
+    public async Task<Kartenseitenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, string spalte, Abfragewert nach,
         Abfragewert limit, CancellationToken ct = default)
     {
+        var nummer = Spaltennummer.Lies(spalte);
+        var istSpalteFormfehler = nummer is null;
+        if (istSpalteFormfehler)
+        {
+            return new Kartenseitenergebnis.FalscheLeseform(Leseformgrund.Spalte);
+        }
+
+        var spalteId = nummer!.Value;
         var form = Leseformpruefung.PruefeKartenseite(spalteId, nach, limit);
         if (form is LeseformUngueltig ungueltig)
         {
@@ -31,6 +39,6 @@ public sealed class KartenSeiteLesen(string verbindung)
             return new Kartenseitenergebnis.NichtGefunden();
         }
 
-        return new Kartenseitenergebnis.Gefunden(board.Id, seitenform, seite, gelieferteZeilen);
+        return new Kartenseitenergebnis.Gefunden(board.Id, spalteId, seitenform, seite, gelieferteZeilen);
     }
 }
