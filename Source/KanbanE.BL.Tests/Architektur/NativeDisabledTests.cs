@@ -59,6 +59,8 @@ public sealed partial class NativeDisabledTests
     [
         ("maske-bausteine.js", "knopfDomElement.disabled = istGesperrt;"),
         ("aufgabe-herkunft.js", "auswahlDomElement.disabled = istGesperrt && document.activeElement !== auswahlDomElement;"),
+        ("board-loeschen.js", "sendenDomElement.disabled = true;"),
+        ("board-loeschen.js", "sendenDomElement.disabled = !bestaetigt;"),
         ("kuerzel-aendern.js", """element("kuerzel-pruefen").disabled = false;"""),
         ("kuerzel-aendern.js", """element("kuerzel-aendern").disabled = true;"""),
         ("kuerzel-aendern.js", """element("kuerzel-abbrechen").disabled = false;"""),

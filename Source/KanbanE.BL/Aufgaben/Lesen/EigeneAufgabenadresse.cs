@@ -1,4 +1,4 @@
-using System.Globalization;
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Boards;
 
 namespace KanbanE.BL.Aufgaben.Lesen;
@@ -33,21 +33,18 @@ internal sealed record EigeneAufgabenadresse(string Kreis, long Nummer)
 
     private static EigeneAufgabenadresse? LiesNummer(string kreis, ReadOnlySpan<char> zahl)
     {
-        var istFormgueltig = Boardslug.KannEinSlugSein(kreis) && HatKanonischeZiffern(zahl);
-        if (!istFormgueltig)
+        var istKreisgueltig = Boardslug.KannEinSlugSein(kreis);
+        if (!istKreisgueltig)
         {
             return null;
         }
 
-        var hatGueltigeZahl = long.TryParse(zahl, NumberStyles.None, CultureInfo.InvariantCulture, out var nummer);
-        if (!hatGueltigeZahl)
+        var nummer = Ziffernspanne.Lies(new Abfragewert(zahl.ToString(), false), vorgabe: 1, kleinste: 1, groesste: long.MaxValue);
+        if (nummer is null)
         {
             return null;
         }
 
-        return new EigeneAufgabenadresse(kreis, nummer);
+        return new EigeneAufgabenadresse(kreis, nummer.Value);
     }
-
-    private static bool HatKanonischeZiffern(ReadOnlySpan<char> zahl) =>
-        !zahl.IsEmpty && zahl[0] != '0' && zahl.IndexOfAnyExceptInRange('0', '9') < 0;
 }

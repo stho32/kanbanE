@@ -249,6 +249,30 @@ public sealed class BoardloeschungIntegrationTests
             """))!;
 
     [Test]
+    public async Task Wenn_das_Schreiben_der_Aufgabenereignisse_scheitert_dann_bleibt_das_Board_unveraendert_und_nichts_wird_geweckt()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var board = await welt.MiLegtAnAsync("Altsystem");
+        await welt.PlatziereAsync(board, "Zu erledigen", 1024, Guid.NewGuid());
+        await Datenbank.FuehreAusAsync(welt.Verbindung, """
+            EXEC(N'CREATE TRIGGER dbo.TR_Loeschabbruch ON dbo.AufgabeEreignis AFTER INSERT
+            AS
+            BEGIN
+                IF EXISTS (SELECT 1 FROM inserted WHERE Art = ''aufgabe.board-entfernt'')
+                    THROW 50001, N''Abbruch der Probe'', 1;
+            END;');
+            """);
+        var verteiler = new Loeschbeobachter(welt.Verbindung);
+        var loeschen = new BoardLoeschen(welt.Verbindung, welt.Uhr, verteiler);
+
+        Assert.CatchAsync(async () => await loeschen.AusfuehrenAsync(welt.Mi, board.Slug, default));
+
+        Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, "SELECT GeloeschtAm FROM dbo.Board WHERE Slug = 'altsystem';"), Is.EqualTo(DBNull.Value));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.BoardEreignis WHERE Art = 'board.geloescht';"), Is.Zero);
+        Assert.That(verteiler.Gemeldet, Is.Empty);
+    }
+
+    [Test]
     public async Task Wenn_ein_Board_tausend_Plaetze_hat_dann_entstehen_alle_Aufgabenereignisse_in_einer_Anweisung()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();

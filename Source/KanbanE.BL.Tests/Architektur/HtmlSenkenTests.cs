@@ -33,6 +33,7 @@ public sealed partial class HtmlSenkenTests
             ("board-sicht.js", "window.location.hash = gewuenscht;"),
             ("archiv.js", """linkDomElement.href = "#/board/" + encodeURIComponent(board.slug);"""),
             ("archiv.js", """location.hash = "#/";"""),
+            ("archiv.js", """location.hash = "#/";"""),
             ("board-anlegen.js", """if (!istSchonOffen) window.location.hash = "#/archiv";"""),
             ("markdown-senke.js", "zielDomElement.innerHTML = window.markdownHtml(text, ueberschriftstufe);"),
             ("markdown-senke.js", "zielDomElement.innerHTML = window.markdownInline(text);")

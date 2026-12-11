@@ -17,6 +17,7 @@ public class GeloeschtFilterSqlTests
         ["NotwegBenutzerRepository.cs/ErsetzeSuperadminHash"] = "der Superadmin ist nie gelöscht",
         ["BenutzerRepository.Stilllegung.cs/SperreZielNachKuerzel"] = "Löschen liest Gelöschte, um „bereits gelöscht“ (409) statt „unbekannt“ zu melden",
         ["BenutzeranzeigeRepository.cs/LiesAnzeigenNachIds"] = "Namensauflösung der Spur: Gelöschte bleiben mit Kürzel und Name lesbar",
+        ["ArchivierteBoardsRepository.cs/LiesArchivierteSeite"] = "Spur: die archivierende Person bleibt auch als gelöschter Benutzer mit Kürzel und Name lesbar (JOIN auf die Spur, kein Filter)",
         ["BoardInfoRepository.cs/LiesStand"] = "Spur: der letzte Änderer bleibt lesbar",
         ["FortschrittRepository.cs/SperreStand"] = "Spur: der Eigentümer des Keys bleibt als „über Key von“ lesbar, auch wenn sein Benutzer gelöscht wurde (R00111 K12).",
         ["AufgabenleseRepository.cs/LiesKopf"] = "Spur: der Eigentümer des Keys bleibt als „über Key von“ lesbar, auch wenn sein Benutzer gelöscht wurde (R00111 K12).",
@@ -161,7 +162,7 @@ public class GeloeschtFilterSqlTests
                 .Where(datei => !datei.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
             {
                 var inhalt = File.ReadAllText(datei);
-                foreach (Match treffer in Regex.Matches(inhalt, "const string (\\w+) = \\$*\"\"\"(.*?)\"\"\"", RegexOptions.Singleline))
+                foreach (Match treffer in Regex.Matches(inhalt, "(?:const|static readonly) string (\\w+) = \\$*\"\"\"(.*?)\"\"\"", RegexOptions.Singleline))
                 {
                     var nenntBenutzertabelle = Regex.IsMatch(treffer.Groups[2].Value, @"dbo\.Benutzer\b");
                     if (nenntBenutzertabelle)
