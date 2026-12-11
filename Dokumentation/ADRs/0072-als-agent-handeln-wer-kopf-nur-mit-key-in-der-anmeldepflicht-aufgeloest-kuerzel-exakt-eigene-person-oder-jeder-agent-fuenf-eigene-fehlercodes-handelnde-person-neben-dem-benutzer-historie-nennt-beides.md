@@ -1,6 +1,6 @@
 # ADR-0072: Als Agent handeln — Wer-Kopf nur mit Key, in der Anmeldepflicht aufgelöst, Kürzel exakt, eigene Person oder jeder Agent, fünf eigene Fehlercodes, handelnde Person neben dem Benutzer, Historie nennt beides
 
-**Status**: Akzeptiert — Fragen an den PO unten mit Empfehlung (ohne Antwort gilt die Empfehlung)
+**Status**: Akzeptiert — PO-Entscheidungen 1–10 vom 2026-12-11 eingearbeitet (`AI-Team/po-entscheidungen.md`, Zeilen „#32 I0032 (1)–(10)“); Frage 6 und 7 weichen vom ersten Entwurf ab (Frage 2 „Rand-Leerraum“, Frage 8, Festlegung 1 und 9)
 **Datum**: 2026-12-11
 **Entscheider**: Claude (autonom, architekt, Karte #32 I0032, Lauf 32-architekt-1)
 **Kontext-Anforderung**: — (WBS I0032 Als Agent handeln, Zusatz aus #202 I0199; Auftrag Abschnitte „Identität“, „Regeln für Agenten“, „Agenten“; Vision Leitplanken 2, 6, 7, 11)
@@ -37,6 +37,8 @@
 | **A** | **Kopf `X-KanbanE-Wer` (Name ohne Beachtung der Schreibweise, wie jeder Kopf), Wert das Kürzel der Person, exakt wie gespeichert: 1–8 Zeichen aus `a–z0–9`, ordinal verglichen (Kürzelregel, BIN2, auch die Länge); höchstens einmal; leerer Wert, Leerraum im Inneren, Großbuchstaben, Zeichen außerhalb der Regel, zweimal gesendet oder mit Komma ⇒ 400 `wer.ungueltig`.** Gewählt | gleiche Regel und gleicher Vergleich wie die Zuständigen (Matrix I0196 A1–A6); „leer“ ist nie „nicht gesendet“; kein Kürzelwert gelangt unvalidiert in SQL, Protokoll oder Antwort | `ENTW` ist ein Fehler, kein Treffer auf `entw` (ein Agent mit falscher Schreibweise wird sofort laut) |
 | B | Die Person-Id statt des Kürzels | überlebt Umbenennen | der Auftrag nennt das Kürzel; Agenten wüssten ihre Id nicht ohne Nachschlagen; ADR-0049 hat die Folge für den Kopf ausdrücklich als „abweisen“ entschieden |
 | C | Großschreibung und Leerraum verzeihen | freundlich für Handarbeit | zwei Schreibweisen für dieselbe Person im Protokoll der Agenten; ein Sonderfall mehr im Vergleich (`MI`-Problem aus Matrix I0196) |
+
+**Rand-Leerraum (PO 6, 2026-12-11)**: Leerraum am Anfang oder Ende des Wertes (`entw `, ` entw`) ⇒ 400 `wer.ungueltig` **in der Einheit und über HTTP/2**; über **HTTP/1.1 schneidet Kestrel den Rand-Leerraum ab**, der Wert gilt dann als das Kürzel ohne Leerraum (`entw`) — kein Sicherheitsverlust, denn der Wert ist nach dem Abschneiden ein gültiges Kürzel, und ob der Eigentümer als diese Person handeln darf, entscheidet Frage 3 unverändert. Alle übrigen Formfälle (leer, doppelt, Komma, Großbuchstaben, 9 Zeichen, `%65ntw`, Zeichen außerhalb `a–z0–9`) bleiben über **beide** Protokolle 400. Folge für die Prüfung: ein Kriterium „Rand-Leerraum ⇒ 400“ ist über HTTP/1.1 nicht prüfbar und gehört nur in die Einheit und in einen HTTP/2-Test.
 
 ### Frage 3 — Wen darf ein Key vertreten
 
@@ -83,9 +85,19 @@ Auflösungsfolge: Form → Person mit diesem Kürzel (`Art`, `StillgelegtAm`) �
 
 **Lesen**: Antworten, die „wer“ nennen (Kommentare, Fortschritt, Board-Info), bekommen additiv `ueber` (`{kuerzel, name}` des Eigentümers, `null` wenn Handelnder und Eigentümer dieselbe Person sind). Der Verlauf der Aufgabe (I0113) und das Lesen der Spaltenwechsel (I0043) tragen `ueber` ab ihrer Karte; die Spalten dafür (`BenutzerId` + `PersonId`) sind vorhanden.
 
-### Frage 8 — Letzte Nutzung (ADR-0063)
+### Frage 8 — Letzte Nutzung (ADR-0063), PO-Entscheidungen 5 und 7
 
-Der Nutzungsvermerk zieht aus der Auflösung heraus: `Schluesselaufloesung.AufloesenAsync` liefert den Eigentümer **ohne** Vermerk; `Anmeldepflicht` ruft nach der Auflösung des Kopfes `Vermerke(key, handelndePersonId)` — und nur, wenn der Aufruf als Handelnder zugelassen ist (der Wert „zuletzt als“ ist wahr, ein abgewiesener Kopf handelte nicht; die Abweisung steht im Protokoll). **Änderung der Bedingung**: bisher schreibt `UPDATE … WHERE … OR (ZuletztBenutztAm = @Minute AND ZuletztAlsPersonId <> @PersonId)` bei jedem Wechsel der Person; ADR-0063 nimmt an, das sei „durch die Zahl der Agenten je Key begrenzt“ — das stimmt nicht: wechseln zehn Rollen am selben Key, schreibt **jeder Aufruf** (A, B, A, B …). Neu: nur `ZuletztBenutztAm < @Minute` schreibt; „zuletzt als“ ist die Person des **ersten Aufrufs der letzten Minute mit Nutzung**. Das ist ungenauer, aber wahr, billig (höchstens ein Schreiben je Key und Minute, wie ADR-0063 es zusagt) und durch PO-Frage 5 ausdrücklich bestätigt.
+**Reihenfolge (PO 7)**: Der Zeitpunkt „zuletzt benutzt“ wird nach **gültigem Key** vermerkt, **auch wenn Freigabe, Passwortpflicht oder Kopf abweisen** — wie im Bestand (`Schluesselaufloesung.cs:61`, der Vermerk liegt vor der Freigabeprüfung). Ein Dieb, der mit einem gestohlenen Key nur Abweisungen erzeugt, bliebe sonst in der Key-Liste unsichtbar; das Aufspüren ist der Zweck des Vermerks (R00102). „Handelte zuletzt als“ ändert **nur ein zugelassener Aufruf**, nie ein abgewiesener Kopf.
+
+**Wahl: eine Schreibung je Key und Minute.** `Anmeldepflicht` löst den Key auf (ohne Vermerk), prüft Freigabe und Passwortpflicht, löst — nur wenn beide bestanden — den Kopf auf (reines Lesen), ruft danach **genau einmal** `VermerkeNutzung(key, personId?)` und erst dann gibt sie die erste Abweisung zurück oder den Aufruf frei; `personId` ist die Person des zugelassenen Aufrufs, bei jeder Abweisung `null`. Die Anweisung:
+
+`UPDATE dbo.ApiKey SET ZuletztBenutztAm = @Minute, ZuletztAlsPersonId = COALESCE(@PersonId, ZuletztAlsPersonId) WHERE KeyId = @KeyId AND (ZuletztBenutztAm IS NULL OR ZuletztBenutztAm < @Minute)`
+
+Folgen: (a) abgewiesener **erster** Aufruf der Minute schreibt nur den Zeitpunkt, die Person bleibt; (b) jeder spätere Aufruf derselben Minute, zugelassen oder nicht, schreibt nicht nach (Zähler bleibt 1); (c) zugelassener erster Aufruf schreibt Zeitpunkt und Person; (d) die Bedingung „Person gewechselt“ aus ADR-0063 entfällt — sie schriebe bei zehn Rollen an einem Key bei **jedem** Aufruf (A, B, A, B …), die Annahme „durch die Zahl der Agenten je Key begrenzt“ stimmte nicht. **Obergrenze für die Tests: höchstens 1 `UPDATE` je Key und Minute in jeder Mischung** aus zugelassenen und abgewiesenen Aufrufen (K15-Zähler ≤ 1).
+
+**Benannte Schwäche**: ist der erste Aufruf einer Minute abgewiesen, zeigt „zuletzt als“ in dieser Minute die Person einer früheren Minute (bei einem Dieb ist das gewollt, bei einem Agenten mit Tippfehler im Kopf ein kurzer Irrtum); der Hinweis in der Maske sagt bereits „erster Aufruf der letzten Nutzungsminute“ (D0005, PO 11).
+
+**Verworfen**: *höchstens zwei Schreibungen je Minute* (abgewiesener Erster schreibt den Zeitpunkt, ein späterer zugelassener Aufruf derselben Minute schreibt die Person nach). Genauer („zuletzt als“ zeigt dann die Person des ersten **zugelassenen** Aufrufs), aber zwei Bedingungen im `UPDATE` (Zeitpunkt noch nicht Minute oder Person leer), ein zweiter Zweig im Test und die Zusage „höchstens ein Schreiben je Key und Minute“ aus ADR-0063 fiele. Der PO hat die einfachere Fassung freigegeben, wenn sie reicht; sie reicht, weil der Hinweis eine Näherung auf die Minute ist (PO 5).
 
 ### Frage 9 — `GET /api/wer`
 
@@ -97,7 +109,7 @@ Der Nutzungsvermerk zieht aus der Auflösung heraus: `Schluesselaufloesung.Auflo
 
 ### Festlegungen
 
-1. **Ort und Reihenfolge**: `Anmeldepflicht` prüft nach dem Ausweis in dieser Reihenfolge: 401 (Ausweis) → 403 `anmeldung.sitzung-erforderlich` (Freigabe) → 403 `passwort.wechsel-erforderlich` → **Kopf** (400 `wer.ungueltig`, 403 `wer.unbekannt`/`wer.keine-vertretung`/`wer.stillgelegt`/`wer.umbenannt`) → Vermerk → Endpunkt. Ein Aufruf ohne gültigen Ausweis lernt nie etwas über den Kopf. Anonyme Wege lesen den Kopf nicht.
+1. **Ort und Reihenfolge**: `Anmeldepflicht` prüft nach dem Ausweis in dieser Reihenfolge: 401 (Ausweis) → 403 `anmeldung.sitzung-erforderlich` (Freigabe) → 403 `passwort.wechsel-erforderlich` → **Kopf** (400 `wer.ungueltig`, 403 `wer.unbekannt`/`wer.keine-vertretung`/`wer.stillgelegt`/`wer.umbenannt`) → Endpunkt. Der **Nutzungsvermerk** (Frage 8) liegt zwischen Auflösung und Antwort: einmal nach gültigem Key, auch wenn eine der Prüfungen abweist (die Abweisung wird erst danach geschickt); der Kopf wird nur aufgelöst, wenn Freigabe und Passwortpflicht bestanden sind. Ein Aufruf ohne gültigen Ausweis lernt nie etwas über den Kopf. Anonyme Wege lesen den Kopf nicht.
 2. **Auflösung** (`Handelndenaufloesung` im Topic Benutzer, [A00120](../Architektur/A00120-handelnde-person.md)): `AufloesenAsync(AngemeldeterBenutzer key, StringValues kopf, ct)` → `Handelnder | Abweisung(code)`; keine Datenbank vor der Formprüfung; je Aufruf höchstens eine Abfrage auf `dbo.Person` über den eindeutigen Schlüssel und, nur bei Fehlen, eine auf `dbo.Kuerzelregister`; **kein Zwischenspeicher** (Stilllegen, Umbenennen und Zurückholen wirken am nächsten Aufruf, wie der Widerruf in ADR-0062). Der Lesezugriff auf `Person` und `Kuerzelregister` geht über eine Lesefrage des Topics Personen ([A00052](../Architektur/A00052-personen.md)); die Vergleichsfunktion Kürzel → Person ist **dieselbe**, die Zuständige und Anwendungen nutzen (eine Funktion, Matrix I0196).
 3. **Wert im Aufruf**: `Handelnde` an `AngemeldeterBenutzer` (Frage 6 A); `Anmeldepflicht` setzt sie je Aufruf — für Sitzung und ohne Kopf die eigene Person, mit gültigem Kopf die gewählte. Keine Eigenschaft hat einen stillen Vorgabewert für „fremd“; die eigene Person ist die einzige Vorgabe und sie ist die sichere. `EigenePersonId` bleibt für Eigentum und Anzeige.
 4. **Schreibstellen**: jede Zeile mit Personenspalte nimmt `Handelnde.PersonId`; `KommentarRepository`, `TeilaufgabenRepository` (drei Statements), `FortschrittRepository` und die Lesestelle von `AufgabenleseRepository` bekommen die Person als Parameter statt `b.PersonId`; `BoardInfoRepository` liest `GeaendertVonPersonId`. Migration `0036` für `AufgabeFortschritt` (Frage 7). **Durchsetzung (Architekturtest, Quelltextabtastung wie die Schemaregel aus ADR-0049)**: in `KanbanE.BL` außerhalb von `Benutzer`, `Benutzerverwaltung` und `Personen` kommt `b.PersonId` bzw. `benutzer.EigenePersonId` in keinem `INSERT`/`UPDATE` und in keiner Schreibanweisung vor; eine Ausnahme ist eine benannte Zeile in der Liste des Tests.
@@ -105,7 +117,7 @@ Der Nutzungsvermerk zieht aus der Auflösung heraus: `Schluesselaufloesung.Auflo
 6. **Ereignisstrom**: der Kopf wird beim Öffnen wie bei jedem Key-Aufruf ausgewertet (ein ungültiger Kopf öffnet keinen Strom); der Herzschlag prüft nur den Ausweis (A00115) und liest den Kopf nicht neu — ein Strom liest, die Person ist ohne Wirkung. Stromplätze zählen weiter je Benutzer.
 7. **Protokoll**: `api.endpunkt` trägt zusätzlich das Feld `handelnde` (die **Id** der Person, nicht das Kürzel) bei Zugang Key; Abweisungen tragen nur den Code als `grund` (`anfrage.abgewiesen`) und `key.ausgewiesen`-Felder; der Kopfwert steht nie in einer Zeile (Leitplanke 11, Test der Abweisung A00037 um den Kopf erweitert, Positivkontrolle).
 8. **API-Beschreibung**: der Kopf `X-KanbanE-Wer` steht in `GET /api/endpunkte` im Kopf `ausweis` (Form, Regeln, die fünf Codes, Beispiel) und in `info.description`/der Seite; in `openapi.json` als Parameter `in: header` an jedem Weg mit Key-Freigabe (`$ref`, wie die Alternativen aus ADR-0064) und mit den Antworten 400/403 je Weg. Der Beschreibungstest (A00063) prüft Dokument, Liste und Protokollzeile gegeneinander (Dokument und Wahrheit bleiben unabhängig).
-9. **Vermerk und A00110**: Frage 8; `ZuletztAlsPersonId` bekommt die handelnde Person; die Auflösung liefert den Keybenutzer ohne Nutzungsvermerk, ein neuer Aufruf `VermerkeNutzung(key, personId)` nach der Auflösung des Kopfes.
+9. **Vermerk und A00110**: Frage 8; `Schluesselaufloesung.AufloesenAsync` liefert den Keybenutzer ohne Nutzungsvermerk; `VermerkeNutzung(key, personId?)` läuft genau einmal je Aufruf, nach der Kopfauflösung und vor der Abweisung (`personId` nur bei zugelassenem Aufruf); eine Schreibung je Key und Minute, `COALESCE` hält die Person bei Abweisung.
 10. **Betrieb**: keine Konfiguration, kein Start- oder Gesundheitsschritt; Fehlerpfad Datenbank nicht erreichbar bei der Auflösung des Kopfes ⇒ derselbe wie bei der Auflösung des Keys (500/503 nach Bestand, kein eigener Pfad); eine Abfrage mehr je Aufruf mit Kopf, keine ohne.
 
 ## Konsequenzen
@@ -119,18 +131,29 @@ Der Nutzungsvermerk zieht aus der Auflösung heraus: `Schluesselaufloesung.Auflo
   - *…weil* der Kopf `X-KanbanE-Wer:` leer gesendet und als „kein Kopf“ behandelt wurde (Skriptvariable leer). Früh-Indikator: Testzeile „leerer Wert ⇒ 400“ mit Mutant („leer = nicht vorhanden“). Gegenmittel: Festlegung 2 A, `StringValues.Count`.
   - *…weil* `Handelnde` in eine Rechteprüfung geriet und ein Agent mehr durfte als sein Eigentümer. Früh-Indikator: Architekturtest (c); Allquantor „gleicher Key, Kopf ändert die Antwort der Rechteprüfung nie“ (Statuscode und Körper gleich für jeden gültigen Kopf an Wegen ohne Agentenregel). Gegenmittel: Festlegung 5.
   - *…weil* die Auflösung zwischengespeichert wurde und ein stillgelegter Agent weiterlief. Früh-Indikator: Test „Stilllegen, nächster Aufruf desselben Keys ⇒ 403“. Gegenmittel: Festlegung 2 (kein Zwischenspeicher).
-  - *…weil* der Vermerk bei jedem Rollenwechsel schrieb und die Datenbank unter einer Factory mit zehn Rollen litt. Früh-Indikator: Zähler der `UPDATE`-Aufrufe je Key und Minute (≤ 1) im Test mit wechselnden Personen. Gegenmittel: Frage 8.
+  - *…weil* der Vermerk bei jedem Rollenwechsel schrieb und die Datenbank unter einer Factory mit zehn Rollen litt. Früh-Indikator: Zähler der `UPDATE`-Aufrufe je Key und Minute (≤ 1) im Test mit wechselnden Personen und mit abgewiesenem Kopf als erstem Aufruf. Gegenmittel: Frage 8.
   - *…weil* das Kürzel eines umbenannten Agenten wegen Umleitung unter dem neuen Namen weiterarbeitete. Früh-Indikator: Abnahme #202 (Frage 4, `wer.umbenannt`). Gegenmittel: Auflösung ohne Umleitung, Register nur zum Abweisen.
 - **Offenes Fenster, benannt**: Skripte mit Sitzung und Kopf handeln als der Benutzer (Frage 5 A); `GET /api/wer` und die Beschreibung machen es sichtbar.
 - **Kein neues Muster nötig außer einem**: Identität und Vertretung neben dem Ausweis (Person an jeder Schreibstelle; Ableitung der Person im SQL; Standardwert) — siehe Bericht, Trainer-Anfrage.
 
-## Fragen an den PO (mit Empfehlung)
+## Entscheidungen des PO (2026-12-11, alle gleich der Empfehlung, keine richtungsweisend)
 
-1. **Wen darf ein Key vertreten?** Jeder aktive Agent der Instanz oder nur die vom Eigentümer angelegten? Empfehlung: **jeder aktive Agent** (Auftrag wörtlich; die Historie nennt den Eigentümer immer mit; eine Rolle von Hand anzulegen und von der Factory nutzen zu lassen bleibt möglich). Härtung auf „nur eigene“ wäre eine eigene Karte mit Zuordnung (Variante C).
-2. **Wer sieht „über Key von …“?** In Kommentaren, Fortschritt, Board-Info und später im Verlauf: allen mit Leserecht am Board oder nur Administratoren? Empfehlung: **allen mit Leserecht** (Personen sind ohnehin für jeden Angemeldeten sichtbar; Zurechenbarkeit; nie der Anmeldename, nur Kürzel und Name der Person des Eigentümers).
-3. **Nennt die Abweisung `wer.umbenannt` das neue Kürzel?** Empfehlung: **nein** (Auftrag „nie Umleitung“; der Mensch ändert die Konfiguration des Agenten bewusst; das neue Kürzel steht in der Personenliste).
-4. **Kopf bei Sitzung**: ignorieren (Empfehlung) oder 400? Empfehlung: **ignorieren** — der Browser sendet den Kopf nie, die Matrix-Zeilen „Kopf ohne Wirkung“ bleiben gültig; ein Skript mit Cookie ist nicht der vorgesehene Weg.
-5. **„Zuletzt als“ in der Key-Liste**: die Person des **ersten** Aufrufs der letzten Minute (Empfehlung) statt des letzten Aufrufs (nicht ohne ein Schreiben je Aufruf bei mehreren Rollen am Key möglich)? Empfehlung: **ja, ungenau und wahr**.
+Quelle: `AI-Team/po-entscheidungen.md`, Zeilen „2026-12-11 | #32 I0032 (1)–(11)“; Bericht 32-product-owner-1.
+
+| Nr | Frage | entschieden | wirkt in |
+|---|---|---|---|
+| 1 | Wen darf ein Key vertreten | eigene Person und jeden aktiven Agenten der Instanz, nie einen anderen Menschen (`wer.keine-vertretung`) | Frage 3 A |
+| 2 | Wer sieht „über Key von …“ | alle mit Leserecht, nur Kürzel und Name des Eigentümers, nie Anmeldename oder Key | Frage 7 „Lesen“ |
+| 3 | Nennt `wer.umbenannt` das neue Kürzel | nein | Frage 4 |
+| 4 | Kopf bei Sitzung | nicht lesen, nicht prüfen | Frage 5 A |
+| 5 | „Zuletzt als“ | Person des ersten Aufrufs der letzten Minute | Frage 8 |
+| 6 | K3 Rand-Leerraum | 400 in Einheit und HTTP/2, über HTTP/1.1 gilt das Kürzel ohne Leerraum | Frage 2 „Rand-Leerraum“ |
+| 7 | Zeitpunkt bei abgewiesenem Kopf | ja vermerken, Person nur durch zugelassenen Aufruf; **ich wähle eine Schreibung je Minute** | Frage 8, Festlegung 1 und 9 |
+| 8 | E3: Kopfprüfung an `GET /api/wer` bei Passwortpflicht | ja, Reihenfolge 401 → Freigabe → Passwortpflicht → Kopf | Festlegung 1, Frage 9 |
+| 9 | E4: offener Strom nach Stilllegung der vertretenen Person | läuft weiter; nächster Aufruf mit Kopf ⇒ `wer.stillgelegt` | Festlegung 6 |
+| 10 | E5: `wer.umbenannt` verrät frühere Vergabe | ja (nur für authentifizierte Key-Inhaber; Unterscheidung von „unbekannt“ nach #202) | Frage 4 |
+
+Frage 11 (Artboards D0011, D0005) betrifft das Modell nicht.
 
 ## Quellen / Bezüge
 
