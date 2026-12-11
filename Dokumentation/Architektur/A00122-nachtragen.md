@@ -31,12 +31,12 @@ Die Komponente liest den Wunsch `zeitpunkt` einer schreibenden Anfrage, entschei
 
 ## Schnittstellen
 
-- eingehend: `Nachtragswunsch.Lies(JsonElement? feld)` → `kein Wunsch` (Feld fehlt oder `null`) | `Wunsch(UTC-Zeitpunkt)` | `zeitpunkt.ungueltig` (RFC 3339 mit Versatz, feste Formate, 0–7 Nachkommastellen; [ADR-0074](../ADRs/0074-nachtragen-feld-zeitpunkt-im-koerper-von-anlegen-und-bewegen-nur-administrator-monoton-je-aufgabe-und-board-zukunft-mit-60-s-toleranz.md) Festlegung 3)
+- eingehend: `Nachtragswunsch.Lies(JsonElement? feld)` → `kein Wunsch` (Feld fehlt oder `null`) | `Wunsch(UTC-Zeitpunkt)` | `zeitpunkt.ungueltig` (RFC 3339 mit Versatz, feste Formate mit `T` und `Z`/Versatz, 0–7 Nachkommastellen; streng: kleines `t`/`z`, Leerzeichen statt `T`, doppelter Schlüssel und Schreibvarianten des Namens sind ungültig, der Leser erkennt Doppelte selbst, weil `Jsonkoerper.LiesObjekt` sie zulässt; `null` nur an Anlegen und Bewegen „kein Wunsch“, an anderen Wegen 400 `anfrage.ungueltig`; [ADR-0074](../ADRs/0074-nachtragen-feld-zeitpunkt-im-koerper-von-anlegen-und-bewegen-nur-administrator-monoton-je-aufgabe-und-board-zukunft-mit-60-s-toleranz.md) Festlegung 3)
 - eingehend: `Nachtragsentscheidung.Treffe(wunsch, geschriebenAm, darfAdministrieren)` → `Zeitangabe(Zeitpunkt, GeschriebenAm, Nachgetragen)` | `OhneRecht` (403 `zeitpunkt.recht-fehlt`) | `Zukunft` (über +60 s) | `ZuFrueh` (vor 2000-01-01Z); rein, ohne Datenbank und Uhr — beides kommt als Wert
 - eingehend: `Verlaufsgrenze.PruefeAsync(tx, aufgabe, board, zeitpunkt)` → ok | `VorVerlauf` (409 `zeitpunkt.vor-verlauf`): der größte `Zeitpunkt` der `Spaltenwechsel` von Aufgabe und Board, in der Transaktion des Bewegens unter der Boardsperre gelesen; entfällt beim Anlegen (neue Aufgabe)
 - ausgehend: nur Werte an `AufgabeAnlegen` ([A00031](A00031-aufgaben.md)) und `KarteBewegen` ([A00055](A00055-karte-bewegen.md)); diese reichen `Zeitangabe` an `EreignisRepository` ([A00026](A00026-ereignisse.md)), das `Zeitpunkt`, `GeschriebenAm` und `Nachgetragen` schreibt
 - ausgehend: die Recht-Frage beantwortet der Aufrufer mit `RechteRepository.Darf(benutzer, board, Boardstufe.Administrator)` ([A00015](A00015-rechte.md)); die Komponente liest keine Rechte
-- Reihenfolge der Prüfungen am Weg: Sicht (404) → Form (400) → Bearbeitungsrecht (403) → **Nachtragsrecht (403)** → Zeitinhalt (400) → Zustand und Verlaufsgrenze (404/409); ein Nichtadministrator erfährt nichts über Uhr, Grenzen oder Verlauf
+- Reihenfolge der Prüfungen am Weg (Bestand: Form vor Sicht, ADR-0073 Szenario 5): Form (400, ungültiger Wert für jeden, auch `ab` ohne Sicht) → Sicht (404, auch `ab` mit gültigem Wert) → Bearbeitungsrecht (403) → **Nachtragsrecht (403)** → Zeitinhalt (400) → Zustand und Verlaufsgrenze (404/409); ein Nichtadministrator erfährt nichts über Uhr, Grenzen oder Verlauf
 
 ## Abhaengigkeiten
 
@@ -52,7 +52,7 @@ Die Komponente liest den Wunsch `zeitpunkt` einer schreibenden Anfrage, entschei
 
 ## Offene Fragen
 
-- PO-Fragen 1–3 aus ADR-0074 (Kommentieren, Archivieren, weitere Felder), je mit Empfehlung; ohne Antwort gilt die Empfehlung.
+- keine. PO-Fragen 1–3 aus ADR-0074 sind beantwortet (`AI-Team/po-entscheidungen.md`, #41 I0041 (1)–(3)): Kommentieren ja, aber als eigene Interaction I0241 (erweitert diese Komponente später um einen dritten Aufrufer); Archivieren und weitere Feldänderungen nein.
 
 ## Notizen / Quellen
 
