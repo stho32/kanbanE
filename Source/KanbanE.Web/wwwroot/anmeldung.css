@@ -47,3 +47,9 @@
 .kz .rechts .kontoknopf{min-width:var(--kd-ziel);justify-content:center;padding:0 var(--kd-s3)}
 .kontoknopf #kontoname{display:none}
 }
+@media (width < 600px){
+  .kz{min-height:44px}
+  .kz :is(.kontoknopf,.konto-eintrag,.info-knopf){min-block-size:44px}
+  .kz :is(.info-knopf,.kontoknopf){min-inline-size:44px}
+  .kz .kontomenue{max-block-size:calc(100dvh - max(44px,var(--kd-head-h)) - var(--kd-s3));overflow:auto}
+}

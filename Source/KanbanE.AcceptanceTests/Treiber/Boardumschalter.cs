@@ -243,7 +243,13 @@ internal sealed class Boardumschalter(IPage seite)
     public async Task<IReadOnlyList<string>> UnerreichbareKopfelementeAsync()
     {
         var unerreichbar = new List<string>();
-        foreach (var auswahl in new[] { "#board-umschalter", "#board-einrichten-link", "#rechte-link", "#info-knopf", "#kontoknopf" })
+        var auswahlImKopf = new List<string> { "#board-umschalter", "#info-knopf", "#kontoknopf" };
+        var verwaltungStehtImKopf = await seite.EvaluateAsync<bool>("() => innerWidth >= 600");
+        if (verwaltungStehtImKopf)
+        {
+            auswahlImKopf.AddRange(["#board-einrichten-link", "#rechte-link"]);
+        }
+        foreach (var auswahl in auswahlImKopf)
         {
             await Assertions.Expect(seite.Locator(auswahl)).ToBeVisibleAsync();
             if (!await TrifftMittelpunktAsync(auswahl) || !await IstMindestensZielgrossAsync(auswahl))
@@ -261,7 +267,7 @@ internal sealed class Boardumschalter(IPage seite)
     public Task<string> VermesseKopfzeileAsync() => seite.EvaluateAsync<string>("""
         () => {
             const wurzel = document.documentElement;
-            const kopfeintraege = document.querySelectorAll(".kz .z1, #board-umschalter, .kz .rechts > a, #info-knopf, #kontoknopf");
+            const kopfeintraege = document.querySelectorAll(".kz .z1, #board-umschalter, #board-einrichten-link, #rechte-link, #info-knopf, #kontoknopf");
             const breiten = [...kopfeintraege].map(element => {
                 const breite = element.getBoundingClientRect().width;
                 return `${element.id || "Marke"}: ${breite}px`;
@@ -319,7 +325,8 @@ internal sealed class Boardumschalter(IPage seite)
         await Assertions.Expect(knopf).ToHaveAccessibleNameAsync($"Konto von {anmeldename}");
         await knopf.ClickAsync(new() { Timeout = 3000 });
         await Assertions.Expect(seite.Locator("#kontomenue > :first-child")).ToHaveTextAsync(anmeldename);
-        await Assertions.Expect(seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
+        var ersterEintrag = seite.Locator("#kontomenue [role=menuitem]:visible").First;
+        await Assertions.Expect(ersterEintrag).ToBeFocusedAsync();
         Assert.That(await TrifftMittelpunktAsync("#kontomenue > :first-child"), Is.True, "Der Anmeldename im Kontomenü ist verdeckt");
         Assert.That(await TrifftMittelpunktAsync("#abmelden"), Is.True, "„Abmelden“ ist verdeckt");
     }

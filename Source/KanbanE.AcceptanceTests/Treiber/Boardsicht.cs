@@ -17,12 +17,12 @@ internal sealed partial class Boardsicht(IPage seite)
 
     public Task IstImZustandAsync(string zustand) => Assertions.Expect(Bereich).ToHaveAttributeAsync("data-zustand", zustand);
 
-    // Die Kopfzeile ist fertig gezeichnet, wenn die Board-Sicht geladen ist und „Rechte“ sichtbar steht (kommt erst nach dem Lesen des Boards).
+    // „Rechte“ ist erst nach dem Lesen des Boards freigegeben; am Handy kann das Kontomenü noch geschlossen sein.
     public async Task IstMitFertigerKopfzeileGeladenAsync()
     {
         await Assertions.Expect(Bereich)
             .ToHaveAttributeAsync("data-zustand", "board", new() { Timeout = BrowserLesefrist.AufgabeUndBoardInMillisekunden });
-        await Assertions.Expect(seite.GetByRole(AriaRole.Link, new() { Name = "Rechte", Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(seite.Locator("#rechte-link:not([hidden])")).ToHaveCountAsync(1);
     }
 
     public async Task AdresseEndetAufAsync(string hash)

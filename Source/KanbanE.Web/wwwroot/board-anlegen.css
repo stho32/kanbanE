@@ -29,3 +29,7 @@
 @media (pointer:coarse){
   .board-umschalter,.board-eintrag,#board-anlegen .inp,#board-anlegen .btn{min-height:var(--kd-ziel)}
 }
+@media (width < 600px){
+  .board-wahl,.board-umschalter{min-inline-size:max(44px,var(--kd-ziel))}
+  .board-umschalter{width:100%;min-block-size:44px;justify-content:space-between}
+}
