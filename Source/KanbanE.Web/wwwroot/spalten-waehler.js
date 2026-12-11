@@ -123,7 +123,7 @@
     function beimBildlauf() {
       if (gruppeDomElement.hidden) return;
       zeichne();
-      if ("onscrollend" in bahnenDomElement) return;
+      // Aufeinanderfolgende programmatische Wechsel können dasselbe native Scrollende teilen.
       window.clearTimeout(scrollruhe);
       scrollruhe = window.setTimeout(meldeWechsel, 160);
     }
@@ -132,6 +132,8 @@
       if (zugLaeuft()) return;
       const spalte = liesAktuelleSpalte();
       if (spalte === null || spalte.id === zuletztAngesagteSpalte) return;
+      const zielLinks = spalte.index * bahnenDomElement.clientWidth;
+      if (Math.abs(bahnenDomElement.scrollLeft - zielLinks) >= 1) return;
       zuletztAngesagteSpalte = spalte.id;
       ansageDomElement.textContent = "Spalte „" + spalte.name + "“, " + spalte.stelleUndKarten;
     }
