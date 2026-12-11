@@ -36,6 +36,18 @@ internal sealed class Kommentarabschnitt(IPage seite)
     public async Task<string[]> KoepfeAsync() => await Eintraege.Locator(".kommentar-metadaten").EvaluateAllAsync<string[]>(
         "koepfe => koepfe.map(kopf => kopf.textContent)");
 
+    // R00111 K14: „entw · über Key von mi“ an Kommentar und Fortschritt, als sichtbarer Text und als Name für Bildschirmleser.
+    public async Task<string[]> UrheberTexteAsync() => await seite.Locator("#aufgabe-fenster .key-urheber").EvaluateAllAsync<string[]>(
+        "elemente => elemente.map(element => element.innerText.replace(/\\s+/g, ' ').trim())");
+
+    public async Task<string[]> UrheberNamenAsync() => await seite.Locator("#aufgabe-fenster .key-urheber").EvaluateAllAsync<string[]>(
+        "elemente => elemente.map(element => element.getAttribute('aria-label'))");
+
+    public async Task<int> ElementeImFensterAsync(string selektor) => await seite.Locator("#aufgabe-fenster " + selektor).CountAsync();
+
+    public async Task<bool> HatWaagerechtesScrollenAsync() =>
+        await seite.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > document.documentElement.clientWidth");
+
     public async Task<int> ElementeImLetztenAsync(string selektor) => await Eintraege.Last.Locator(".beschr-lesetext " + selektor).CountAsync();
 
     public async Task<string> TextImLetztenAsync(string selektor) =>

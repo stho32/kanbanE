@@ -55,14 +55,24 @@
   }
 
   function baueSetzende(stand) {
-    const zeileDomElement = text("p", "fortschritt-neben", "Gesetzt von ");
-    const personDomElement = text("bdi", "", stand.von.name + " (" + stand.von.kuerzel + ")");
     const gesetztAm = new Date(stand.gesetztAm);
     const datum = datumformat.format(gesetztAm);
     const uhrzeit = zeitformat.format(gesetztAm);
     const alter = anzeige.alter(stand.gesetztAm, Date.now());
     const zeitDomElement = text("time", "", alter + " · " + datum + " um " + uhrzeit + " Uhr");
     zeitDomElement.dateTime = stand.gesetztAm;
+    const handeltUeberFremdenKey = typeof stand.ueber === "object" && stand.ueber !== null;
+    if (handeltUeberFremdenKey) {
+      const zeitzeileDomElement = text("p", "fortschritt-neben", "");
+      zeitzeileDomElement.append(zeitDomElement);
+      const urheberDomElement = kanbanE.aufgabeurheber.baue("Gesetzt von", stand.von, stand.ueber);
+      const fragment = document.createDocumentFragment();
+      fragment.append(urheberDomElement, zeitzeileDomElement);
+      return fragment;
+    }
+
+    const zeileDomElement = text("p", "fortschritt-neben", "Gesetzt von ");
+    const personDomElement = text("bdi", "", stand.von.name + " (" + stand.von.kuerzel + ")");
     zeileDomElement.append(personDomElement, " · ", zeitDomElement);
     return zeileDomElement;
   }

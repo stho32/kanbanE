@@ -229,6 +229,12 @@
   function baueMetadaten(kommentar) {
     const metadatenDomElement = document.createElement("div");
     metadatenDomElement.className = "kommentar-metadaten";
+    const handeltUeberFremdenKey = typeof kommentar.ueber === "object" && kommentar.ueber !== null;
+    if (handeltUeberFremdenKey) {
+      metadatenDomElement.append(kanbanE.aufgabeurheber.baue("", kommentar.person, kommentar.ueber), baueZeitpunkt(kommentar.zeitpunkt));
+      return metadatenDomElement;
+    }
+
     const personDomElement = document.createElement("strong");
     const kuerzelDomElement = document.createElement("bdi");
     kuerzelDomElement.className = "person-kuerzel mono";

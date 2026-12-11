@@ -61,6 +61,8 @@ internal sealed partial class AufgabeLesen : IAsyncDisposable
 
     public string Superadmin => _welt.Superadmin;
 
+    public string Testdatenbank => _welt.Testdatenbank;
+
     public Task<Apiantwort> WennGelesenWirdAsync(string? cookie, string kennung, string? autorisierung = null, string? herkunft = null,
         string? accept = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
         Api.LiesAsync(cookie, kennung, autorisierung, herkunft, accept, zusatzkoepfe);
