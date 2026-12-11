@@ -30,6 +30,8 @@ public class ZustandNurInDerAuswahlSqlTests
         ["PersonenverzeichnisRepository.cs/Filter"] = Verwendung.ListenfilterNachWahl,
         // R00096: die Leseantwort nennt je Zuständige den Zustand („stillgelegt“); gefiltert wird dort nie, eine Stillgelegte bleibt lesbar und entfernbar.
         ["AufgabenleseRepository.cs/LiesZustaendigeMitNamen"] = Verwendung.NenntNurDenZustand,
+        // R00111: der Kopf X-KanbanE-Wer liest den Zustand, um einen stillgelegten Agenten abzuweisen (403 wer.stillgelegt); gefiltert wird nie.
+        ["PersonenkuerzelRepository.cs/LiesPerson"] = Verwendung.NenntNurDenZustand,
         ["PersonenRepository.cs/LegeNochAktiveStill"] = Verwendung.SchreibtDenZustand,
         ["PersonenRepository.Zustand.cs/LegeNochStillgelegteZurueck"] = Verwendung.SchreibtDenZustand
     };
@@ -40,7 +42,7 @@ public class ZustandNurInDerAuswahlSqlTests
         var gefunden = SqlTexteUeberStillgelegtAm().Select(text => text.Schluessel).ToList();
 
         Assert.That(gefunden, Is.EquivalentTo(Fundstellen.Keys), "neuer Text über StillgelegtAm ohne Eintrag, oder Eintrag ohne Text");
-        Assert.That(gefunden, Has.Count.EqualTo(10), "Positivkontrolle: die Abtastung findet die bekannten Fundstellen");
+        Assert.That(gefunden, Has.Count.EqualTo(11), "Positivkontrolle: die Abtastung findet die bekannten Fundstellen");
     }
 
     [Test]

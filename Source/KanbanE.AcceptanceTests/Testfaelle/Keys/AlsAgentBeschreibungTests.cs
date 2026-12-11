@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 using KanbanE.AcceptanceTests.Treiber;
@@ -11,7 +12,7 @@ public sealed class AlsAgentBeschreibungTests
 {
     private const int GrenzeOpenapiInByte = 327_680;
     private const int GrenzeEndpunkteInByte = 32_768;
-    private static readonly string[] Codes = ["wer.ungueltig", "wer.unbekannt", "wer.keine-vertretung", "wer.stillgelegt", "wer.umbenannt"];
+    private static readonly ImmutableArray<string> Codes = ["wer.ungueltig", "wer.unbekannt", "wer.keine-vertretung", "wer.stillgelegt", "wer.umbenannt"];
 
     [Test]
     public async Task Wenn_ein_Agent_die_Wege_nachliest_dann_nennt_jeder_Key_Weg_den_Kopf_samt_400_und_403_und_die_Grenzen_halten()
