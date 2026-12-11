@@ -5,6 +5,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using KanbanE.BL.Nummernkreise;
 using Serilog;
 
@@ -106,7 +107,7 @@ public sealed class TeilaufgabeAusgliedern
         var jetzt = _uhr.GetUtcNow();
         var teilaufgabe = plan.Entfernungen.Single().Zeile.Eintrag.Id;
         var labels = await _aufgaben.LiesLabelsAsync(tx, quelle.Wert, ct);
-        var angelegt = await _anlegen.LegeAnAsync(tx, ort, neueAufgabe, benutzer, inhalt.Titel, [], jetzt, ct);
+        var angelegt = await _anlegen.LegeAnAsync(tx, ort, neueAufgabe, benutzer, inhalt.Titel, [], Zeitangabe.Jetzt(jetzt), ct);
         await _aufgaben.SchreibeUebernahmeAsync(tx, neueAufgabe, stand.KlasseId, labels, inhalt.Beschreibung, ct);
         await _historie.HaengeUebernahmeAnAsync(tx, neueAufgabe, benutzer, stand.KlasseId, labels, inhalt.Beschreibung, jetzt, ct);
         await RufeAsync(_haken.NachDemAnlegen, ct);

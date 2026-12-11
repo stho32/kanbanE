@@ -1,5 +1,6 @@
 using System.Text.Json;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse.Nachtragen;
 
 namespace KanbanE.BL.Ereignisse;
 
@@ -19,6 +20,19 @@ internal sealed class EreignisRepository
                                         Art, AufgabeId, BoardId, AlterWert, NeuerWert)
              OUTPUT INSERTED.Nr INTO @Geschrieben
              VALUES (@Jetzt, @Jetzt, 0, @BenutzerId, @PersonId, @Art, @AufgabeId, @BoardId, @AlterWert, @NeuerWert);
+
+        SELECT Nr
+          FROM @Geschrieben;
+        """;
+
+    // Das Anlegen trägt den fachlichen Zeitpunkt, die wahre Schreibzeit und das Kennzeichen „nachgetragen“ (ADR-0074).
+    private const string FuegeAufgabeAngelegtAn = """
+        DECLARE @Geschrieben TABLE (Nr BIGINT NOT NULL);
+
+        INSERT INTO dbo.AufgabeEreignis (Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId,
+                                        Art, AufgabeId, BoardId, AlterWert, NeuerWert)
+             OUTPUT INSERTED.Nr INTO @Geschrieben
+             VALUES (@Zeitpunkt, @GeschriebenAm, @Nachgetragen, @BenutzerId, @PersonId, @Art, @AufgabeId, @BoardId, @AlterWert, @NeuerWert);
 
         SELECT Nr
           FROM @Geschrieben;
@@ -68,7 +82,7 @@ internal sealed class EreignisRepository
         INSERT INTO dbo.Spaltenwechsel (Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId,
                                        AufgabeId, BoardId, VonSpalteId, NachSpalteId)
              OUTPUT INSERTED.Nr INTO @Geschrieben
-             VALUES (@Jetzt, @Jetzt, 0, @BenutzerId, @PersonId, @AufgabeId, @BoardId, @VonSpalteId, @NachSpalteId);
+             VALUES (@Zeitpunkt, @GeschriebenAm, @Nachgetragen, @BenutzerId, @PersonId, @AufgabeId, @BoardId, @VonSpalteId, @NachSpalteId);
 
         SELECT Nr
           FROM @Geschrieben;
@@ -125,12 +139,14 @@ internal sealed class EreignisRepository
         });
         Abfrageparameter[] parameter =
         [
-            new("@Jetzt", anlage.Zeitpunkt), new("@BenutzerId", anlage.BenutzerId), new("@Art", art),
+            new("@Zeitpunkt", anlage.Zeit.Zeitpunkt), new("@GeschriebenAm", anlage.Zeit.GeschriebenAm), new("@Nachgetragen", anlage.Zeit.Nachgetragen),
+            new("@BenutzerId", anlage.BenutzerId), new("@Art", art),
             new("@AufgabeId", anlage.AufgabeId), new("@BoardId", anlage.BoardId), new("@AlterWert", DBNull.Value), new("@NeuerWert", wert),
             new("@PersonId", OptionaleId(anlage.PersonId))
         ];
-        var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
-        return new GeschriebenesEreignis(nummern.Single(), anlage.BoardId, art, anlage.Zeitpunkt, anlage.AufgabeId, anlage.SpalteId);
+        var nummern = await transaktion.LiesAsync(FuegeAufgabeAngelegtAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), anlage.BoardId, art, anlage.Zeit.Zeitpunkt, anlage.AufgabeId, anlage.SpalteId,
+            GeschriebenAm: anlage.Zeit.GeschriebenAm);
     }
 
     // Der neue Text steht vollständig in der Zeile, ohne alten Wert; Benutzer und Person per Primärschlüssel (ADR-0048 Entscheidung 7).
@@ -240,18 +256,20 @@ internal sealed class EreignisRepository
     // Ein Zugang ist ein Spaltenwechsel ohne Herkunftsspalte: die Aufgabe kommt auf das Board.
     public Task<long> ZugangAnhaengenAsync(SqlTransaktion transaktion, Aufgabenanlage anlage, CancellationToken ct) =>
         FuegeWechselAnAsync(transaktion, new Wechsel(anlage.AufgabeId, anlage.BoardId, null, anlage.SpalteId,
-            anlage.BenutzerId, anlage.PersonId, anlage.Zeitpunkt), ct);
+            anlage.BenutzerId, anlage.PersonId, anlage.Zeit), ct);
 
     internal async Task<GeschriebenesEreignis> WechselAnhaengenAsync(SqlTransaktion transaktion, Wechsel wechsel, CancellationToken ct)
     {
         var nummer = await FuegeWechselAnAsync(transaktion, wechsel, ct);
-        return new(nummer, wechsel.BoardId, "aufgabe.bewegt", wechsel.Zeitpunkt, wechsel.AufgabeId, wechsel.Nach, wechsel.Von);
+        return new(nummer, wechsel.BoardId, "aufgabe.bewegt", wechsel.Zeit.Zeitpunkt, wechsel.AufgabeId, wechsel.Nach, wechsel.Von,
+            wechsel.Zeit.GeschriebenAm);
     }
 
     internal async Task<GeschriebenesEreignis> UmgeordnetMeldenAsync(SqlTransaktion transaktion, Wechsel wechsel, CancellationToken ct)
     {
         var nummer = await NaechsteMeldungsnummerAsync(transaktion, ct);
-        return new(nummer, wechsel.BoardId, "aufgabe.umgeordnet", wechsel.Zeitpunkt, wechsel.AufgabeId, wechsel.Nach, wechsel.Von);
+        return new(nummer, wechsel.BoardId, "aufgabe.umgeordnet", wechsel.Zeit.Zeitpunkt, wechsel.AufgabeId, wechsel.Nach, wechsel.Von,
+            wechsel.Zeit.GeschriebenAm);
     }
 
     internal static async Task<long> NaechsteMeldungsnummerAsync(SqlTransaktion transaktion, CancellationToken ct)
@@ -264,7 +282,8 @@ internal sealed class EreignisRepository
     {
         Abfrageparameter[] parameter =
         [
-            new("@Jetzt", wechsel.Zeitpunkt), new("@BenutzerId", wechsel.BenutzerId), new("@AufgabeId", wechsel.AufgabeId),
+            new("@Zeitpunkt", wechsel.Zeit.Zeitpunkt), new("@GeschriebenAm", wechsel.Zeit.GeschriebenAm), new("@Nachgetragen", wechsel.Zeit.Nachgetragen),
+            new("@BenutzerId", wechsel.BenutzerId), new("@AufgabeId", wechsel.AufgabeId),
             new("@BoardId", wechsel.BoardId), new("@NachSpalteId", wechsel.Nach), new("@VonSpalteId", OptionaleId(wechsel.Von)),
             new("@PersonId", OptionaleId(wechsel.PersonId))
         ];
@@ -453,4 +472,4 @@ internal sealed class EreignisRepository
     }
 }
 
-internal sealed record Wechsel(Guid AufgabeId, int BoardId, int? Von, int Nach, int BenutzerId, int? PersonId, DateTimeOffset Zeitpunkt);
+internal sealed record Wechsel(Guid AufgabeId, int BoardId, int? Von, int Nach, int BenutzerId, int? PersonId, Zeitangabe Zeit);

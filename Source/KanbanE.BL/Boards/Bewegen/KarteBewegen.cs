@@ -4,6 +4,7 @@ using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Ereignisse.Nachtragen;
 
 namespace KanbanE.BL.Boards.Bewegen;
 
@@ -13,6 +14,7 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
     private readonly SqlZugriff _sql = new();
     private readonly PlatzRepository _plaetze = new();
     private readonly EreignisRepository _ereignisse = new();
+    private readonly VerlaufsgrenzeRepository _verlauf = new();
 
     public Task<Bewegungsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, JsonElement roh, CancellationToken ct = default) =>
         AusfuehrenAsync(benutzer, slug, roh, null, ct);
@@ -45,8 +47,18 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
             return new Bewegungsergebnis.ZugOhneBearbeitungsrecht(board.Id, anfrage.Aufgabe);
         }
 
+        // Nachtragsrecht und Zeitinhalt vor jeder Zustandsprüfung (ADR-0074): ein Nichtadministrator erfährt über Uhr und Verlauf nichts.
+        var geschriebenAm = uhr.GetUtcNow();
+        var darfAdministrieren = RechteRepository.Darf(benutzer, board, Boardstufe.Administrator);
+        var entscheidung = Nachtragsentscheidung.Treffe(anfrage.Nachtrag, geschriebenAm, darfAdministrieren);
+        if (entscheidung is not Nachtragsergebnis.Entschieden entschieden)
+        {
+            return WeiseNachtragAb(entscheidung, board.Id, anfrage.Aufgabe);
+        }
+
+        var zeit = entschieden.Zeitangabe;
         var gespeichert = await _sql.MitVerbindungAsync(verbindung, sql => sql.InTransaktionAsync(
-            tx => SpeichereAsync(tx, benutzer, board.Id, anfrage, schritte, ct), ct), ct);
+            tx => SpeichereAsync(tx, benutzer, board.Id, anfrage, zeit, schritte, ct), ct), ct);
         if (gespeichert.Ereignis is not null)
         {
             await verteiler.MeldenAsync(gespeichert.Ereignis);
@@ -55,8 +67,16 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
         return gespeichert.Ergebnis;
     }
 
+    private static Bewegungsergebnis WeiseNachtragAb(Nachtragsergebnis entscheidung, int board, Guid aufgabe) => entscheidung switch
+    {
+        Nachtragsergebnis.OhneRecht => new Bewegungsergebnis.ZugOhneNachtragsrecht(board, aufgabe),
+        Nachtragsergebnis.Zukunft => new Bewegungsergebnis.ZugMitAbgewiesenemZeitpunkt(Nachtragscodes.Zukunft, board, aufgabe),
+        Nachtragsergebnis.ZuFrueh => new Bewegungsergebnis.ZugMitAbgewiesenemZeitpunkt(Nachtragscodes.ZuFrueh, board, aufgabe),
+        _ => throw new InvalidOperationException("Der Ausgang der Nachtragsentscheidung ist unbekannt.")
+    };
+
     private async Task<GespeicherterZug> SpeichereAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int board,
-        Bewegungsanfrage anfrage, Bewegungsschritte? schritte, CancellationToken ct)
+        Bewegungsanfrage anfrage, Zeitangabe zeit, Bewegungsschritte? schritte, CancellationToken ct)
     {
         var hatBoard = await _plaetze.SperreBoardAsync(tx, board, ct);
         if (!hatBoard)
@@ -81,16 +101,24 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
             await schritte.NachDemLesen(tx);
         }
 
-        return await VerlegeMitEreignisAsync(tx, benutzer, board, anfrage, ort, schritte, ct);
+        // Gelesen unter der Boardsperre: ein gleichzeitiger Nachtrag derselben Aufgabe ist damit schon geschrieben oder wartet.
+        var liegtVorDemVerlauf = zeit.Nachgetragen && await _verlauf.LiegtVorVerlaufAsync(tx, anfrage.Aufgabe, board, zeit.Zeitpunkt, ct);
+        if (liegtVorDemVerlauf)
+        {
+            return new(new Bewegungsergebnis.ZugVorDemVerlauf(board, anfrage.Aufgabe), null);
+        }
+
+        return await VerlegeMitEreignisAsync(tx, benutzer, board, anfrage, ort, zeit, schritte, ct);
     }
 
     private async Task<GespeicherterZug> VerlegeMitEreignisAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int board,
-        Bewegungsanfrage anfrage, Bewegungsort ort, Bewegungsschritte? schritte, CancellationToken ct)
+        Bewegungsanfrage anfrage, Bewegungsort ort, Zeitangabe zeit, Bewegungsschritte? schritte, CancellationToken ct)
     {
         var platzieren = new Platzieren(_plaetze);
         var wurdeVerlegt = await platzieren.AnAsync(tx, board, anfrage.Aufgabe, ort, anfrage.Index, ct);
+        var schreibtNachgetragenenWechsel = wurdeVerlegt && zeit.Nachgetragen && ort.Von.Id != ort.Nach.Id;
         var ergebnis = new Bewegungsergebnis.Bewegt(board, anfrage.Aufgabe, new(ort.Von.Id, ort.Von.Name),
-            new(ort.Nach.Id, ort.Nach.Name), wurdeVerlegt);
+            new(ort.Nach.Id, ort.Nach.Name), wurdeVerlegt, schreibtNachgetragenenWechsel);
         if (!wurdeVerlegt)
         {
             return new(ergebnis, null);
@@ -101,7 +129,7 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
             await schritte.NachDemVerlegen(tx);
         }
 
-        var wechsel = new Wechsel(anfrage.Aufgabe, board, ort.Von.Id, ort.Nach.Id, benutzer.Id, benutzer.HandelndePersonId, uhr.GetUtcNow());
+        var wechsel = new Wechsel(anfrage.Aufgabe, board, ort.Von.Id, ort.Nach.Id, benutzer.Id, benutzer.HandelndePersonId, zeit);
         var ereignis = await HaengeWechselAnOderMeldeUmsortierenAsync(tx, wechsel, ct);
         return new(ergebnis, ereignis);
     }

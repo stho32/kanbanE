@@ -3,6 +3,7 @@ using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using KanbanE.BL.Nummernkreise;
 using KanbanE.BL.Personen;
 
@@ -43,13 +44,23 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
             return new Aufgabenanlageergebnis.OhneBearbeitungsrecht(board.Id);
         }
 
+        // Nachtragsrecht und Zeitinhalt vor dem Wert (ADR-0074): ein Nichtadministrator erfährt über Uhr und Grenzen nichts.
+        var geschriebenAm = uhr.GetUtcNow();
+        var darfAdministrieren = RechteRepository.Darf(benutzer, board, Boardstufe.Administrator);
+        var entscheidung = Nachtragsentscheidung.Treffe(anfrage.Nachtrag, geschriebenAm, darfAdministrieren);
+        if (entscheidung is not Nachtragsergebnis.Entschieden entschieden)
+        {
+            return WeiseNachtragAb(entscheidung, board.Id);
+        }
+
         if (geprueft.Abweisung is not null)
         {
             return geprueft.Abweisung;
         }
 
+        var zeit = entschieden.Zeitangabe;
         var gespeichert = await _sql.MitVerbindungAsync(verbindung,
-            sql => sql.InTransaktionAsync(tx => SpeichereAsync(tx, benutzer, board.Id, anfrage.Spalte, geprueft.Eingabe!, ct), ct), ct);
+            sql => sql.InTransaktionAsync(tx => SpeichereAsync(tx, benutzer, board.Id, anfrage.Spalte, geprueft.Eingabe!, zeit, ct), ct), ct);
         if (gespeichert.Ereignis is not null)
         {
             await verteiler.MeldenAsync(gespeichert.Ereignis);
@@ -57,6 +68,14 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
 
         return gespeichert.Ergebnis;
     }
+
+    private static Aufgabenanlageergebnis WeiseNachtragAb(Nachtragsergebnis entscheidung, int boardId) => entscheidung switch
+    {
+        Nachtragsergebnis.OhneRecht => new Aufgabenanlageergebnis.OhneNachtragsrecht(boardId),
+        Nachtragsergebnis.Zukunft => new Aufgabenanlageergebnis.ZeitpunktAbgewiesen(Nachtragscodes.Zukunft, boardId),
+        Nachtragsergebnis.ZuFrueh => new Aufgabenanlageergebnis.ZeitpunktAbgewiesen(Nachtragscodes.ZuFrueh, boardId),
+        _ => throw new InvalidOperationException("Der Ausgang der Nachtragsentscheidung ist unbekannt.")
+    };
 
     private static (Aufgabenanlageergebnis? Abweisung, Aufgabeneingabe? Eingabe) PruefeEingabe(Aufgabenanfrage anfrage)
     {
@@ -81,7 +100,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
     }
 
     private async Task<Gespeichert> SpeichereAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int boardId, int? spalteId,
-        Aufgabeneingabe eingabe, CancellationToken ct)
+        Aufgabeneingabe eingabe, Zeitangabe zeit, CancellationToken ct)
     {
         var ort = await _plaetze.LiesAnlageortAsync(tx, boardId, spalteId, ct);
         if (ort is null)
@@ -110,11 +129,10 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         }
 
         var id = neueKennung();
-        var jetzt = uhr.GetUtcNow();
-        var ereignis = await _schritt.LegeAnAsync(tx, ort, id, benutzer, eingabe.Titel, zustaendige.PersonIds, jetzt, ct);
+        var ereignis = await _schritt.LegeAnAsync(tx, ort, id, benutzer, eingabe.Titel, zustaendige.PersonIds, zeit, ct);
         var nummer = await _schritt.NummeriereAsync(tx, ort, id, ct);
         var aufgabe = new AngelegteAufgabe(id, ort.Kreis, nummer, eingabe.Titel, ort.BoardId, ort.Slug, ort.SpalteId, ort.Spaltenname, eingabe.Zustaendige,
-            ort.KreisArt);
+            ort.KreisArt, zeit.Nachgetragen);
         return new Gespeichert(new Aufgabenanlageergebnis.AufgabeAngelegt(aufgabe), ereignis);
     }
 

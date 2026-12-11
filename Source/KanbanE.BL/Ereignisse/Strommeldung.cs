@@ -60,7 +60,7 @@ public static class Strommeldung
 
         var daten = new Dictionary<string, object>
         {
-            ["id"] = ereignis.Nr, ["art"] = ereignis.Art, ["board"] = slug, ["zeit"] = ereignis.Zeitpunkt
+            ["id"] = ereignis.Nr, ["art"] = ereignis.Art, ["board"] = slug, ["zeit"] = ereignis.Schreibzeit
         };
         foreach (var feld in zusatz)
         {

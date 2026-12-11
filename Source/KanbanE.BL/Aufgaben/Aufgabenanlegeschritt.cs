@@ -2,6 +2,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using KanbanE.BL.Nummernkreise;
 
 namespace KanbanE.BL.Aufgaben;
@@ -18,10 +19,10 @@ internal sealed class Aufgabenanlegeschritt
 
     // Aufgabe, Zuständige, Platz oben, `aufgabe.angelegt` und Zugang; das Ergebnis ist die Meldung, die der Aufrufer nach dem Commit abschickt.
     public async Task<GeschriebenesEreignis> LegeAnAsync(SqlTransaktion tx, Anlageort ort, Guid id, AngemeldeterBenutzer benutzer, string titel,
-        IReadOnlyList<int> zustaendigePersonIds, DateTimeOffset jetzt, CancellationToken ct)
+        IReadOnlyList<int> zustaendigePersonIds, Zeitangabe zeit, CancellationToken ct)
     {
-        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.HandelndePersonId, titel, zustaendigePersonIds, jetzt);
-        await _aufgaben.EinfuegenAsync(tx, id, titel, zustaendigePersonIds, benutzer.Id, jetzt, ct);
+        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.HandelndePersonId, titel, zustaendigePersonIds, zeit);
+        await _aufgaben.EinfuegenAsync(tx, id, titel, zustaendigePersonIds, benutzer.Id, zeit.GeschriebenAm, ct);
         await _plaetze.PlatziereObenAsync(tx, ort, id, ct);
         var ereignis = await _ereignisse.AufgabeAngelegtAnhaengenAsync(tx, anlage, ct);
         await _ereignisse.ZugangAnhaengenAsync(tx, anlage, ct);

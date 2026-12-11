@@ -98,12 +98,16 @@ public sealed partial class JsonleserTests
         var quelle = Quelltext.Finde();
 
         var ohneTuer = quelle.DateienMitText("KanbanE.Web", "Jsonanfrage.Textfeld(")
-            .Where(datei => !File.ReadAllText(Path.Combine(quelle.Wurzel.FullName, "KanbanE.Web", datei)).Contains("Jsonanfrage.LiesObjekt(", StringComparison.Ordinal))
+            .Where(datei => !HoltDokumentHinterDerTuer(File.ReadAllText(Path.Combine(quelle.Wurzel.FullName, "KanbanE.Web", datei))))
             .ToList();
 
         Assert.That(quelle.DateienMitText("KanbanE.Web", "Jsonanfrage.Textfeld("), Is.Not.Empty, "Positivkontrolle: es gibt Aufrufer");
         Assert.That(ohneTuer, Is.Empty);
     }
+
+    // Zwei Türen, dieselbe Zusage (gültiges Unicode): die zweite lässt nur das Feld `zeitpunkt` durch, damit Anlegen und Bewegen es lesen können (ADR-0074).
+    private static bool HoltDokumentHinterDerTuer(string quelltext) =>
+        quelltext.Contains("Jsonanfrage.LiesObjekt(", StringComparison.Ordinal) || quelltext.Contains("Jsonanfrage.LiesObjektMitNachtrag(", StringComparison.Ordinal);
 
     // Eine Kommentarzeile liest nichts: sie zählt nicht als Fundstelle.
     private static IEnumerable<Fundstelle> Lesestellen(Quelltext quelle, string projekt) =>

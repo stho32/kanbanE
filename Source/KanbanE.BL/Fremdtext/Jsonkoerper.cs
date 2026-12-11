@@ -8,6 +8,9 @@ namespace KanbanE.BL.Fremdtext;
 // Danach können GetString, Name, NameEquals und TryGetProperty nicht mehr werfen. Nichtzeichen sind gültige Skalarwerte und gehen durch.
 public static class Jsonkoerper
 {
+    // Der eine Name des Nachtragsfeldes (ADR-0074); der Leser des Wunsches und diese Tür lesen ihn von hier.
+    public const string Nachtragsfeld = "zeitpunkt";
+
     private static readonly JsonDocumentOptions Dokumentoptionen = new();
 
     private static readonly JsonReaderOptions Leseoptionen = new()
@@ -17,9 +20,14 @@ public static class Jsonkoerper
         AllowTrailingCommas = Dokumentoptionen.AllowTrailingCommas
     };
 
+    // Die Tür aller Wege außer Anlegen und Bewegen: ein Körper mit dem Feld `zeitpunkt` (in jeder Schreibweise, mit jedem Wert, auch null)
+    // ist kein Körper dieser Wege (ADR-0074 Festlegung 2), damit kein Weg es still überliest.
     public static JsonDocument? LiesObjekt(byte[] inhalt) => LiesObjekt(inhalt, IstTextgueltig);
 
-    internal static JsonDocument? LiesObjekt(byte[] inhalt, Textpruefung pruefe)
+    // Die Tür der zwei Wege, die einen Nachtrag lesen dürfen; ihr Leser (`Nachtragswunsch.Lies`) urteilt über das Feld.
+    public static JsonDocument? LiesObjektMitNachtrag(byte[] inhalt) => LiesObjekt(inhalt, IstTextgueltig, nachtragErlaubt: true);
+
+    internal static JsonDocument? LiesObjekt(byte[] inhalt, Textpruefung pruefe, bool nachtragErlaubt = false)
     {
         var istText = pruefe(inhalt);
         if (!istText)
@@ -31,7 +39,8 @@ public static class Jsonkoerper
         {
             var dokument = JsonDocument.Parse(inhalt, Dokumentoptionen);
             var istObjekt = dokument.RootElement.ValueKind == JsonValueKind.Object;
-            if (!istObjekt)
+            var tragtFremdesNachtragsfeld = istObjekt && !nachtragErlaubt && EnthaeltNachtragsfeld(dokument.RootElement);
+            if (!istObjekt || tragtFremdesNachtragsfeld)
             {
                 dokument.Dispose();
                 return null;
@@ -43,6 +52,20 @@ public static class Jsonkoerper
         {
             return null;
         }
+    }
+
+    private static bool EnthaeltNachtragsfeld(JsonElement objekt)
+    {
+        foreach (var eigenschaft in objekt.EnumerateObject())
+        {
+            var heisstWieDasNachtragsfeld = string.Equals(eigenschaft.Name, Nachtragsfeld, StringComparison.OrdinalIgnoreCase);
+            if (heisstWieDasNachtragsfeld)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static bool IstTextgueltig(ReadOnlySpan<byte> inhalt)

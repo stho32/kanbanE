@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using KanbanE.BL.Fremdtext;
 
 namespace KanbanE.BL.Ereignisse.Nachtragen;
 
@@ -9,7 +10,7 @@ namespace KanbanE.BL.Ereignisse.Nachtragen;
 // `JsonElement.TryGetProperty` nähme bei doppeltem Schlüssel den letzten; darum zählt der Leser die Eigenschaften selbst.
 public sealed partial record Nachtragswunsch(DateTimeOffset Zeitpunkt)
 {
-    public const string Feldname = "zeitpunkt";
+    public const string Feldname = Jsonkoerper.Nachtragsfeld;
 
     private static readonly string[] Formen = ["yyyy-MM-dd'T'HH:mm:ss.FFFFFFFK", "yyyy-MM-dd'T'HH:mm:ssK"];
 

@@ -44,6 +44,23 @@ public sealed class StrommeldungTests
     }
 
     [Test]
+    public void Wenn_das_Ereignis_nachgetragen_ist_dann_meldet_der_Rahmen_die_Schreibzeit_und_nie_den_fachlichen_Zeitpunkt()
+    {
+        var nachgetragen = new DateTimeOffset(2026, 3, 1, 8, 0, 0, TimeSpan.Zero);
+        var ereignis = new GeschriebenesEreignis(7, 1, "aufgabe.bewegt", nachgetragen, Aufgabe, 5, 3, GeschriebenAm: Zeit);
+        var heute = new GeschriebenesEreignis(8, 1, "aufgabe.bewegt", Zeit, Aufgabe, 5, 3);
+
+        var rahmen = Strommeldung.Bilde(ereignis, "entwicklung")!;
+        var daten = Daten(rahmen);
+
+        Assert.That(daten.GetProperty("zeit").GetDateTimeOffset(), Is.EqualTo(Zeit));
+        Assert.That(rahmen, Does.Not.Contain("2026-03-01"));
+        Assert.That(rahmen, Does.StartWith("id: 7\n"));
+        Assert.That(daten.EnumerateObject().Select(feld => feld.Name), Is.EqualTo(Daten(Strommeldung.Bilde(heute, "entwicklung")!).EnumerateObject().Select(feld => feld.Name)),
+            "kein zeitpunkt, kein nachgetragen: dieselbe Felderliste wie ohne Nachtrag");
+    }
+
+    [Test]
     public void R1_Wenn_die_Felderliste_abgefragt_wird_dann_stimmt_sie_mit_den_gebauten_Rahmen_ueberein()
     {
         Assert.That(Strommeldung.Arten, Is.EquivalentTo(FelderJeArt.Select(eintrag => eintrag.Art)));

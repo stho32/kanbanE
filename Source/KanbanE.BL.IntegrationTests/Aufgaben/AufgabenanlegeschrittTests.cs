@@ -1,5 +1,6 @@
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using KanbanE.BL.IntegrationTests.Boards;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 
@@ -53,7 +54,7 @@ public sealed class AufgabenanlegeschrittTests
         await new SqlZugriff().MitVerbindungAsync(welt.Verbindung, sql => sql.InTransaktionAsync(async tx =>
         {
             var ort = (await plaetze.LiesAnlageortAsync(tx, boardId, null, CancellationToken.None))!;
-            await schritt.LegeAnAsync(tx, ort, id, welt.Mi, "Schrittprobe", [], welt.Uhr.GetUtcNow(), CancellationToken.None);
+            await schritt.LegeAnAsync(tx, ort, id, welt.Mi, "Schrittprobe", [], Zeitangabe.Jetzt(welt.Uhr.GetUtcNow()), CancellationToken.None);
             await schritt.NummeriereAsync(tx, ort, id, CancellationToken.None);
             if (wirft)
             {

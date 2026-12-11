@@ -1,4 +1,5 @@
 using System.Text.Json;
+using KanbanE.BL.Ereignisse.Nachtragen;
 
 namespace KanbanE.BL.Boards.Bewegen;
 
@@ -25,10 +26,17 @@ internal static class Bewegungsform
             return (null, "spalte.ungueltig");
         }
 
+        var nachtrag = Nachtragswunsch.Lies(roh);
+        if (nachtrag is Nachtragslesung.Ungueltig)
+        {
+            return (null, Nachtragscodes.Ungueltig);
+        }
+
+        var wunsch = (nachtrag as Nachtragslesung.Gelesen)?.Wunsch;
         var hatIndex = roh.TryGetProperty("index", out var index) && index.ValueKind != JsonValueKind.Null;
         if (!hatIndex)
         {
-            return (new(aufgabe.Value, spalte.GetInt32(), 0), null);
+            return (new(aufgabe.Value, spalte.GetInt32(), 0, wunsch), null);
         }
 
         var istGueltigerIndex = index.ValueKind == JsonValueKind.Number && index.TryGetInt32(out _) && index.GetInt32() >= 0;
@@ -37,7 +45,7 @@ internal static class Bewegungsform
             return (null, "index.ungueltig");
         }
 
-        return (new(aufgabe.Value, spalte.GetInt32(), index.GetInt32()), null);
+        return (new(aufgabe.Value, spalte.GetInt32(), index.GetInt32(), wunsch), null);
     }
 
     private static Guid? LiesAufgabe(JsonElement roh)
@@ -64,4 +72,4 @@ internal static class Bewegungsform
     }
 }
 
-internal sealed record Bewegungsanfrage(Guid Aufgabe, int Spalte, int Index);
+internal sealed record Bewegungsanfrage(Guid Aufgabe, int Spalte, int Index, Nachtragswunsch? Nachtrag = null);
