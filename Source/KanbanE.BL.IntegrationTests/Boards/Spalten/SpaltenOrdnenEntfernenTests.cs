@@ -104,6 +104,22 @@ public sealed class SpaltenOrdnenEntfernenTests
     }
 
     [Test]
+    public async Task Wenn_die_Spalte_schon_an_der_Stelle_steht_und_Positionen_Luecken_haben_dann_macht_Ordnen_sie_dicht_ohne_Ereignis()
+    {
+        await using var welt = await Spaltenwelt.MitBoardAsync();
+        await Datenbank.FuehreAusAsync(welt.Verbindung, $"UPDATE dbo.Spalte SET Position = Position * 10 WHERE BoardId = {welt.Board.Id};");
+        welt.Verteiler.Meldungen.Clear();
+        var ereignisse = await welt.ZeilenAsync("dbo.BoardEreignis");
+
+        var ergebnis = await welt.OrdneAsync(await welt.IdAsync("Erledigt"), int.MaxValue);
+
+        Assert.That(ergebnis, Is.TypeOf<Spaltenergebnis.StelleUnveraendert>());
+        Assert.That(await welt.PositionenAsync(), Is.EqualTo("1,2,3"));
+        Assert.That(await welt.ZeilenAsync("dbo.BoardEreignis"), Is.EqualTo(ereignisse), "kein Ereignis, die Folge blieb");
+        Assert.That(welt.Verteiler.Meldungen, Is.Empty);
+    }
+
+    [Test]
     public async Task Wenn_das_Board_3_oder_50_Spalten_hat_dann_kostet_Ordnen_und_Entfernen_gleich_viele_Anweisungen()
     {
         await using var welt = await Spaltenwelt.MitBoardAsync();

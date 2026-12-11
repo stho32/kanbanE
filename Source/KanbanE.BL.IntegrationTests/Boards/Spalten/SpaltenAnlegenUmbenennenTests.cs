@@ -260,6 +260,36 @@ public sealed class SpaltenAnlegenUmbenennenTests
     }
 
     [Test]
+    public async Task Wenn_dem_Benutzer_zwischen_Vorpruefung_und_Sperre_jedes_Recht_entzogen_wird_dann_ist_das_Board_fuer_ihn_unbekannt()
+    {
+        await using var welt = await Spaltenwelt.MitBoardAsync();
+        await welt.Welt.GewaehreAsync(welt.Board, welt.Welt.Jb, 3);
+        var zugriff = await welt.ErlaubtAsync(welt.Welt.Jb);
+        var umbenennen = new SpalteUmbenennen(welt.Zugang, welt.Welt.Uhr, welt.Verteiler, _ => welt.Welt.EntziehAsync(welt.Board, welt.Welt.Jb));
+        var spaltenvorher = await welt.SpaltenzeilenAsync();
+
+        var ergebnis = await umbenennen.AusfuehrenAsync(welt.Welt.Jb, zugriff, await welt.IdAsync("Erledigt"), "Fertig", default);
+
+        Assert.That(ergebnis, Is.TypeOf<Spaltenergebnis.BoardUnbekannt>(), "wer das Board nicht mehr sieht, erfährt nichts darüber");
+        Assert.That(await welt.SpaltenzeilenAsync(), Is.EqualTo(spaltenvorher));
+        Assert.That(welt.Verteiler.Meldungen, Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_ein_ungueltiger_Name_gesendet_wird_dann_ist_Umbenennen_abgewiesen_und_nichts_geschrieben()
+    {
+        await using var welt = await Spaltenwelt.MitBoardAsync();
+        var vorher = await welt.ZeilenallerTabellenAsync();
+
+        var leer = await welt.BenenneUmAsync(await welt.IdAsync("In Arbeit"), "  ");
+        var lang = await welt.BenenneUmAsync(await welt.IdAsync("In Arbeit"), new string('x', 101));
+
+        Assert.That(leer, Is.EqualTo(new Spaltenergebnis.NameAbgewiesen(welt.Board.Id, Spaltennamengrund.Leer)));
+        Assert.That(lang, Is.EqualTo(new Spaltenergebnis.NameAbgewiesen(welt.Board.Id, Spaltennamengrund.ZuLang)));
+        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher));
+    }
+
+    [Test]
     public async Task Wenn_das_Board_zwischen_Vorpruefung_und_Sperre_archiviert_wird_dann_ist_es_unbekannt()
     {
         await using var welt = await Spaltenwelt.MitBoardAsync();
