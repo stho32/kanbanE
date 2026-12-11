@@ -640,7 +640,24 @@ muster = "Source/KanbanE.Web/wwwroot/strom.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "ZugUndAnlageImStromTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "ZugUndAnlageImStromTests", "SpaltenEinrichtenImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/strom-spalten.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/strom-spalten.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/strom-spalten.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-spalten.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["SpaltenEinrichtenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Spalten.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["SpaltenEinrichtenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/favicon.svg"
 wirkung = "stichprobe"

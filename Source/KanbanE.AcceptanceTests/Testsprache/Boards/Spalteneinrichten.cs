@@ -214,15 +214,23 @@ internal sealed class Spalteneinrichten(Rechtevergabe vergabe) : IAsyncDisposabl
             }
         }
 
-        foreach (var id in new[] { "abc", "0", "-1", "+1", "01", "1.0", "1e3", "２", "2147483648", "%20" })
+        var abweichungen = new List<string>();
+        foreach (var id in new[] { "abc", "0", "-1", "+1", "01", "1.0", "1e3", "%EF%BC%92", "2147483648", "%20" })
         {
             foreach (var wer in new[] { Mi, vergabe.Cookie("ab") })
             {
-                SpaltenApi.PruefeFehler(await _api.BenenneUmAsync(Slug, id, wer, """{"name":"Neu"}"""), 400, "spalte.ungueltig");
-                SpaltenApi.PruefeFehler(await _api.OrdneAsync(Slug, id, wer, """{"index":0}"""), 400, "spalte.ungueltig");
-                SpaltenApi.PruefeFehler(await _api.EntferneAsync(Slug, id, wer), 400, "spalte.ungueltig");
+                var antworten = new[]
+                {
+                    await _api.BenenneUmAsync(Slug, id, wer, """{"name":"Neu"}"""),
+                    await _api.OrdneAsync(Slug, id, wer, """{"index":0}"""),
+                    await _api.EntferneAsync(Slug, id, wer)
+                };
+                abweichungen.AddRange(antworten.Where(antwort => antwort.Status != 400 || antwort.Inhalt != """{"fehler":"spalte.ungueltig"}""")
+                    .Select(antwort => $"Id „{id}“: {antwort.Status} {antwort.Inhalt}"));
             }
         }
+
+        Assert.That(abweichungen, Is.Empty, "eine ungültig geschriebene Id ist 400 spalte.ungueltig vor jeder Abfrage, nie eine andere Spalte, nie 500");
 
         Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher));
         Assert.That(await Zeilenbestand.DerSpaltenAsync(vergabe.Verbindung), Is.EqualTo(spaltenvorher), "weder die fremde noch die entfernte Spalte änderte sich");
