@@ -74,7 +74,7 @@ public class ArchitekturTests
     }
 
     [TestCase("Board", "Boards/BoardRepository.cs")]
-    [TestCase("Spalte", "Boards/BoardRepository.cs")]
+    // dbo.Spalte schreiben zwei Stellen (Anlegen des Boards, Spalten einrichten): SpaltenSperrenTests.
     [TestCase("BoardRecht", "Boards/Rechte/RechteRepository.cs")]
     [TestCase("Nummernkreis", "Nummernkreise/NummernkreisRepository.cs")]
     [TestCase("BoardEreignis", "Ereignisse/EreignisRepository.cs")]
@@ -102,7 +102,7 @@ public class ArchitekturTests
     }
 
     [Test]
-    public void R4_nur_Boards_und_Loeschhistorie_lesen_Plaetze_und_nur_die_Platzierung_zieht_PlatzOben()
+    public void R4_nur_Boards_Spaltenverweise_und_Loeschhistorie_lesen_Plaetze_und_nur_die_Platzierung_zieht_PlatzOben()
     {
         var platzleser = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("FROM dbo.Platz", StringComparison.Ordinal));
         var aufgabenleser = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("JOIN dbo.Aufgabe ", StringComparison.Ordinal));
@@ -111,6 +111,7 @@ public class ArchitekturTests
         Assert.That(platzleser, Is.EquivalentTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs"),
             Path.Combine("Boards", "Archivierung", "ArchivierteBoardsRepository.cs"),
             Path.Combine("Boards", "Platzierung", "PlatzRepository.cs"),
+            Path.Combine("Boards", "Spalten", "Spaltenverweise.cs"),
             Path.Combine("Ereignisse", "EreignisRepository.cs") }));
         Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
         Assert.That(folge, Is.EqualTo(new[] { Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
@@ -248,6 +249,10 @@ public class ArchitekturTests
             Path.Combine("Boards", "Rechte", "Verwaltung", "AlleRechteEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtSetzen.cs"),
+            Path.Combine("Boards", "Spalten", "SpalteAnlegen.cs"),
+            Path.Combine("Boards", "Spalten", "SpalteEntfernen.cs"),
+            Path.Combine("Boards", "Spalten", "SpalteOrdnen.cs"),
+            Path.Combine("Boards", "Spalten", "SpalteUmbenennen.cs"),
             Path.Combine("Boards", "Umbenennen", "BoardUmbenennen.cs"),
             Path.Combine("Boardkopie", "BoardDuplizieren.cs"),
             Path.Combine("Personen", "Kuerzelwechsel", "KuerzelwechselRepository.cs")

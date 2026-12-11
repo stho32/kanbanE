@@ -25,6 +25,10 @@ public sealed class StrommeldungTests
         ("board.geloescht", ["id", "art", "board", "zeit"]),
         ("board.platz-entfernt", ["id", "art", "board", "zeit"]),
         ("board.dupliziert", ["id", "art", "board", "zeit"]),
+        ("spalte.angelegt", ["id", "art", "board", "zeit", "spalte"]),
+        ("spalte.umbenannt", ["id", "art", "board", "zeit", "spalte"]),
+        ("spalte.geordnet", ["id", "art", "board", "zeit", "spalte"]),
+        ("spalte.entfernt", ["id", "art", "board", "zeit", "spalte"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
         ("recht.entzogen", ["id", "art", "board", "zeit"])
