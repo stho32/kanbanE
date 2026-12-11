@@ -17,7 +17,8 @@
 .felder-meldung{padding:8px;margin:0;font-size:13px;font-weight:400}
 .felder-aktionen{justify-content:flex-start;gap:4px}
 .felder-liste,.felder-andere{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
-.felder-andere{display:grid;gap:2px;font-size:12px}
+.felder-andere{display:grid;gap:2px;font-size:12px;overflow-wrap:anywhere}
+.felder-andere:has(.board-adresse){gap:4px}
 .felder-chip,.felder-klasse{display:inline-block;max-width:100%;width:fit-content;padding:1px 6px;overflow-wrap:anywhere;unicode-bidi:isolate}
 .felder-chip{background:var(--kd-sunken);border:1px solid var(--kd-line)}
 .felder-klasse{color:var(--kd-text);background:var(--klasse-grund,var(--kd-sunken));border:1px solid var(--kd-line);

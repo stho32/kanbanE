@@ -291,6 +291,20 @@ public sealed partial class FelderImBrowserTests
         Assert.That(await seite.Felder.ScrolltDasFensterWaagerechtAsync(), Is.False);
     }
 
+    [TestCase("Bau", "personal")]
+    [TestCase("Test", null)]
+    public async Task Wenn_mi_die_Aufgabe_oeffnet_dann_zaehlt_das_Board_der_Fensteradresse_mit(string andererTitel, string? adresse)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenLoginLiegtAuchAufPersonalAsync();
+        await fall.GegebenMiSiehtPersonalMitTitelAsync(andererTitel);
+        await using var seite = await fall.WennMiDasFensterOeffnetAsync(fall.Login);
+
+        await seite.Felder.IstGeladenAsync();
+
+        await seite.Felder.ZeigtAnderePlatzierungAsync(andererTitel, "Zu erledigen", adresse);
+    }
+
     private static async Task<AufgabeLesen> GegebenAsync()
     {
         var fall = await AufgabeLesen.GegebenDieTestweltAsync();

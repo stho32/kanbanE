@@ -20,6 +20,16 @@ internal sealed partial class AufgabeLesen
     // R00045: entwicklung#1 liegt auch auf „Personal“; die Testumgebung stellt den zweiten Platz her, bis I0129 den Weg bietet.
     public Task GegebenLoginLiegtAuchAufPersonalAsync() => Zweitplatz.PlatziereAuchAsync(_welt.Testdatenbank, Login, "personal", "Zu erledigen");
 
+    public async Task GegebenMiSiehtPersonalMitTitelAsync(string titel)
+    {
+        var boards = new BoardApi(_welt.Instanz);
+        var entwicklung = await boards.SetzeTitelAsync("entwicklung", Superadmin, """{"titel":"Bau"}""");
+        BoardApi.PruefeTitelantwort(entwicklung, "entwicklung", "Bau");
+        var personal = await boards.SetzeTitelAsync("personal", Superadmin, JsonSerializer.Serialize(new { titel }));
+        BoardApi.PruefeTitelantwort(personal, "personal", titel);
+        await Aufgabenbestand.GewaehreAsync(_welt.Testdatenbank, "personal", "mi", 1);
+    }
+
     // Angriffsmatrix I0101 MP: Recht an der Aufgabe über „Personal“, auf „Entwicklung“ nur eingeladen.
     public Task GegebenJbBearbeitetPersonalAsync() => Aufgabenbestand.GewaehreAsync(_welt.Testdatenbank, "personal", AufgabeAnlegen.Jb, 2);
 

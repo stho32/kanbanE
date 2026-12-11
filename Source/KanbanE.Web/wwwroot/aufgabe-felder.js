@@ -696,28 +696,36 @@
       }
     }
 
-    const andereDomElement = document.createElement("ul");
-    andereDomElement.className = "felder-andere";
-    aufgabe.boards.forEach(function (anderer) {
-      if (anderer.slug === slug) {
-        return;
-      }
-
-      const eintragDomElement = document.createElement("li");
-      eintragDomElement.className = "felder-platz";
-      const boardDomElement = document.createElement("bdi");
-      boardDomElement.textContent = anderer.titel;
-      const spalteDomElement = document.createElement("bdi");
-      spalteDomElement.textContent = anderer.spalte.name;
-      eintragDomElement.append(boardDomElement, ": ", spalteDomElement);
-      andereDomElement.append(eintragDomElement);
-    });
+    const andereDomElement = baueAnderePlatzierungen(aufgabe.boards, slug);
     if (andereDomElement.childElementCount > 0) {
       gruppeDomElement.append(andereDomElement);
     }
 
     wahlmeldungen("spalte", gruppeDomElement);
     return gruppeDomElement;
+  }
+
+  function baueAnderePlatzierungen(boards, slugDerFensteradresse) {
+    const andereDomElement = document.createElement("ul");
+    andereDomElement.className = "felder-andere";
+    const mitAdressen = kanbanE.boardEintrag.markiereGleichnamige(boards);
+    boards.forEach((board, index) => {
+      if (board.slug !== slugDerFensteradresse) {
+        andereDomElement.append(baueAnderePlatzierung(board, mitAdressen[index]));
+      }
+    });
+    return andereDomElement;
+  }
+
+  function baueAnderePlatzierung(board, mitAdresse) {
+    const platzDomElement = document.createElement("li");
+    platzDomElement.className = "felder-platz";
+    const boardDomElement = kanbanE.boardEintrag.baue(board, { mitAdresse });
+    const spalteDomElement = document.createElement("bdi");
+    spalteDomElement.textContent = board.spalte.name;
+    boardDomElement.firstElementChild.after(": ", spalteDomElement);
+    platzDomElement.append(boardDomElement);
+    return platzDomElement;
   }
 
   function spaltenoptionen(board, platz) {

@@ -53,6 +53,20 @@ internal sealed class Felderabschnitt(IPage seite)
     public async Task<string[]> AnderePlatzierungenAsync() =>
         (await Gruppe("spalte").Locator(".felder-andere li").AllTextContentsAsync()).ToArray();
 
+    public async Task ZeigtAnderePlatzierungAsync(string titel, string spalte, string? adresse)
+    {
+        var zeilen = Gruppe("spalte").Locator(".felder-andere li");
+        await Assertions.Expect(zeilen).ToHaveCountAsync(1);
+        await Assertions.Expect(zeilen.Locator("bdi")).ToHaveTextAsync([titel, spalte]);
+        var nebenzeile = zeilen.Locator(".board-adresse");
+        if (adresse is null)
+        {
+            await Assertions.Expect(nebenzeile).ToHaveCountAsync(0);
+            return;
+        }
+        await Assertions.Expect(nebenzeile).ToHaveTextAsync("Adresse " + adresse);
+    }
+
     public async Task<string[]> PlatzierungenAsync() => await Gruppe("spalte").EvaluateAsync<string[]>("""
         gruppe => {
             const eigene = gruppe.querySelector(".felder-wahl, .felder-platz:not(li)");
