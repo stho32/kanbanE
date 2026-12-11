@@ -170,7 +170,8 @@ internal sealed class PlatzRepository
          ORDER BY b.Titel, b.Slug;
         """;
 
-    // Die Spalte bleibt bis zum Ende der Transaktion unter Lesesperre: ein gleichzeitiges Entfernen wartet.
+    // Die Spalte bleibt bis zum Ende der Transaktion unter Lesesperre (S): das Entfernen sperrt sie mit XLOCK und wartet deshalb auf diese Transaktion;
+    // mit UPDLOCK würde es nicht warten (U verträgt S) und könnte eine Karte in einer entfernten Spalte zurücklassen (ADR-0078 Entscheidung 5).
     public async Task<Anlageort?> LiesAnlageortAsync(SqlTransaktion transaktion, int boardId, int? spalteId, CancellationToken ct)
     {
         var sql = LiesErsteSpalte;
