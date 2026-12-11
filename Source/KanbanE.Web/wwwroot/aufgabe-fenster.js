@@ -89,6 +89,11 @@
     tasten.schliesseFenster(ORT);
   }
 
+  function spalteAuf(slug) {
+    const platz = gezeigteAufgabe?.boards.find(eintrag => eintrag?.slug === slug);
+    return platz?.spalte?.id;
+  }
+
   async function lies(auftrag) {
     auftrag.liestErstmals = true;
     const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
@@ -904,7 +909,7 @@
   }
 
   ansicht({ name: INHALT, titel: "Inhalt", zeige: zeigeInhalt });
-  kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
+  kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, spalteAuf, ansicht: ansicht, abschnitt: abschnitt,
     haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, beiFortschritt: beiFortschritt, kopfplatz: kopfplatz, uebernimmStand: uebernimmStand,
     gibDenStandFrei: gibDenZurueckgehaltenenStandFrei, liesNachNichtGefunden: liesNachNichtGefunden, meldeEigenenStand: meldeEigenenStand,
     uebernimmFortschritt: uebernimmFortschritt, beiPlatzentfernung: beiPlatzentfernung,

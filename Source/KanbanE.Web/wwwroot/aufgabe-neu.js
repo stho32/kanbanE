@@ -29,6 +29,7 @@
   });
   let anlegeort = null;
   let ausloeser = null;
+  let zuletztAngelegtIn = null;
   let laeuft = false;
   let letzterWunschIstOffenLassen = false;
   let kuerzelDerAnlegenden = null;
@@ -44,6 +45,7 @@
 
     anlegeort = bestimmeAnlegeort(board, spalteId);
     ausloeser = { element: document.activeElement, spalteId: spalteId };
+    zuletztAngelegtIn = null;
     document.getElementById("aufgabe-neu-ort").textContent = board.titel + " · " + anlegeort.spaltenname;
     titelDomElement.value = "";
     zustaendigeDomElement.value = "";
@@ -208,7 +210,8 @@
   }
 
   function zeigeAngelegt(aufgabe, offenLassen) {
-    const gelesen = kanbanE.boardsicht.aktualisiereSpalte(spalteDerAntwort(aufgabe), true);
+    zuletztAngelegtIn = spalteDerAntwort(aufgabe);
+    const gelesen = kanbanE.boardsicht.aktualisiereSpalte(zuletztAngelegtIn, true);
     if (!offenLassen) {
       schliesse();
       return;
@@ -325,9 +328,12 @@
 
   // Nach dem Neuzeichnen kennt der Browser nur noch den alten, abgehängten Auslöser.
   function gibDenFokusZurueck() {
-    const verwaist = ausloeser !== null && ausloeser.spalteId !== null && !ausloeser.element.isConnected;
     const aktiv = document.activeElement;
     const istFokusFrei = aktiv === null || aktiv === document.body || fensterDomElement.contains(aktiv);
+    const stehtAmAusloeser = aktiv === ausloeser?.element;
+    if ((istFokusFrei || stehtAmAusloeser) && kanbanE.boardsicht.fokussiereZugeklappteSpalte(zuletztAngelegtIn)) return;
+
+    const verwaist = ausloeser !== null && ausloeser.spalteId !== null && !ausloeser.element.isConnected;
     if (verwaist && istFokusFrei) {
       kanbanE.boardsicht.fokussiereAnlegeausloeser(ausloeser.spalteId, ausloeser.element);
     }

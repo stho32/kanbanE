@@ -224,8 +224,10 @@
 
   function schliesseDasFenster() {
     const geschlosseneAufgabe = offeneAufgabe;
+    const spalteId = fenster.spalteAuf(slugDesGezeigtenBoards);
     vergissDasFenster();
     if (geschlosseneAufgabe !== "") {
+      if (fokussiereZugeklappteSpalte(spalteId)) return;
       fokussiereKarteDerAufgabe(geschlosseneAufgabe);
     }
   }
@@ -245,6 +247,9 @@
       return linkDomElement.dataset.aufgabeLink === aufgabe;
     });
     if (kartenlinkDomElement === undefined) {
+      const board = aktuellesBoard();
+      const spalte = board && spalteDerGezeigtenKarte(board, aufgabe);
+      if (fokussiereZugeklappteSpalte(spalte?.id)) return;
       titelDomElement.focus();
       return;
     }
@@ -253,6 +258,15 @@
     if (sichtbarMachen) {
       kartenlinkDomElement.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
+  }
+
+  function fokussiereZugeklappteSpalte(spalteId) {
+    if (!gezeigtesBoard?.zugeklappteSpalten.has(spalteId)) return false;
+    const schalterDomElement = spaltenlageschalter(spalteId);
+    if (schalterDomElement === null) return false;
+    schalterDomElement.focus({ preventScroll: true });
+    schalterDomElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+    return true;
   }
 
   function spaltenlageschalter(spalteId) {
@@ -1769,6 +1783,7 @@
     aktualisiereSpalte: aktualisiereSpalte,
     liesKarteNach: liesKarteNach,
     fokussiereAnlegeausloeser: fokussiereAnlegeausloeser,
+    fokussiereZugeklappteSpalte: fokussiereZugeklappteSpalte,
     nummerAlsText: nummerAlsText,
     bestimmeZiel: bestimmeZiel,
     merkeZugriffVerloren: merkeZugriffVerloren,
