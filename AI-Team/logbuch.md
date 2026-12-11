@@ -1549,3 +1549,14 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-11 | #58 | Detailplanung | gestalter | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 58-gestalter-1 · 1,06 $ · Karte gesamt 1,06 $ |
 | 2026-12-11 | #32 | Entwicklertest | entwicklertester | bestanden | 18 min | opencode · openai/gpt-6.2-sol · Lauf 32-entwicklertester-1 · 0,93 $ · Karte gesamt 5,74 $ |
 | 2026-12-11 | #58 | Detailplanung | product-owner | bestanden | 16 min | claude · sonnet · Lauf 58-product-owner-1 |
+| 2026-12-11 | #32 | Kennzahlen | — | — | 3 h 45 min | Läufe 13 (bestanden 13) · Rollenzeit 4 h 0 min · Wartezeit 3 min · Nacharbeiten 0 · Kosten 5,74 $ · Durchlauf 3 h 45 min |
+| 2026-12-11 | #58 | Entwicklung | entwickler | bestanden | 1 h 3 min | opencode · openai/gpt-6.2-sol · Lauf 58-entwickler-1 · 3,37 $ · Karte gesamt 4,43 $ |
+| 2026-12-11 | #58 | Auto-Reviews | code-reviewer | bestanden | 1 min | claude · sonnet · Lauf 58-code-reviewer-1 |
+| 2026-12-11 | #58 | Auto-Reviews | ux-reviewer | bestanden | 16 min | opencode · openai/gpt-6.2-sol · Lauf 58-ux-reviewer-1 · 2,41 $ · Karte gesamt 6,84 $ |
+| 2026-12-11 | #58 | Entwicklertest | entwicklertester | bestanden | 8 min | opencode · openai/gpt-6.2-sol · Lauf 58-entwicklertester-1 · 0,63 $ · Karte gesamt 7,47 $ |
+| 2026-12-11 | #34 | Detailplanung | entwickler | bestanden | 2 h 45 min | claude · sonnet · Lauf 34-entwickler-1 |
+| 2026-12-11 | #60 | Architektur | architekt | bestanden | 3 min | claude · sonnet · Lauf 60-architekt-1 |
+| 2026-12-11 | #60 | Detailplanung | planer | bestanden | 3 min | claude · opus · Lauf 60-planer-1 |
+| 2026-12-11 | #34 | Auto-Reviews | security-reviewer | bestanden | 11 min | claude · sonnet · Lauf 34-security-reviewer-2 |
+| 2026-12-11 | #60 | Detailplanung | gestalter | bestanden | 7 min | opencode · openai/gpt-6.2-sol · Lauf 60-gestalter-1 · 0,88 $ · Karte gesamt 0,88 $ |
+| 2026-12-11 | #60 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 60-product-owner-1 |
