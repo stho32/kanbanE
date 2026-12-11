@@ -47,21 +47,63 @@ internal sealed partial class HandySicht(IPage seite)
         var sitzung = await seite.Context.NewCDPSessionAsync(seite);
         try
         {
-            await sitzung.SendAsync("Input.synthesizeScrollGesture", new Dictionary<string, object>
+            var startX = rahmen!.X + 0.80 * rahmen.Width;
+            var y = rahmen.Y + 60;
+            await SendeTouchAsync(sitzung, "touchStart", [new { x = startX, y }]);
+            for (var schritt = 1; schritt <= 10; schritt++)
             {
-                ["x"] = rahmen!.X + 0.8 * rahmen.Width,
-                ["y"] = rahmen.Y + 24,
-                ["xDistance"] = -0.65 * rahmen.Width,
-                ["speed"] = 450,
-                ["preventFling"] = true,
-                ["gestureSourceType"] = "touch"
-            });
+                var x = startX - schritt * 0.065 * rahmen.Width;
+                await SendeTouchAsync(sitzung, "touchMove", [new { x, y }]);
+            }
+            await SendeTouchAsync(sitzung, "touchEnd", []);
         }
         finally
         {
             await sitzung.DetachAsync();
         }
     }
+
+    private static Task SendeTouchAsync(ICDPSession sitzung, string typ, object[] punkte) =>
+        sitzung.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object> { ["type"] = typ, ["touchPoints"] = punkte });
+
+    public async Task PruefeSenkrechtenBildlaufAsync(int index)
+    {
+        await seite.SetViewportSizeAsync(320, 640);
+        var liste = Bahnen.Locator(".karten").Nth(index);
+        var vorher = await LiesKopflageAsync(index);
+        await liste.EvaluateAsync("liste => { liste.scrollTop = 2000; }");
+        var bildlauf = await liste.EvaluateAsync<int>("liste => liste.scrollTop");
+        Assert.That(bildlauf, Is.GreaterThan(1000));
+        Assert.That(await LiesKopflageAsync(index), Is.EqualTo(vorher));
+        Assert.That(await seite.EvaluateAsync<int>("() => document.scrollingElement.scrollTop"), Is.Zero);
+    }
+
+    private Task<double[]> LiesKopflageAsync(int index) =>
+        seite.Locator($".kz, .bahn:nth-child({index + 1}) .bahn-kopf").EvaluateAllAsync<double[]>(
+            "koepfe => koepfe.map(kopf => kopf.getBoundingClientRect().top)");
+
+    public async Task PruefeLangenSpaltenkopfAsync(string name)
+    {
+        var kopf = Bahnen.Locator(".bahn-kopf").First;
+        await Assertions.Expect(kopf.GetByRole(AriaRole.Heading)).ToHaveAccessibleNameAsync(new System.Text.RegularExpressions.Regex("^" + name + "\\b"));
+        var verstosse = await kopf.EvaluateAsync<string[]>("""
+            kopf => [...kopf.querySelectorAll("button:not(.spaltenlage-knopf)")].filter(knopf => {
+                const rect = knopf.getBoundingClientRect();
+                return rect.width < 44 || rect.height < 44 || rect.right > innerWidth || rect.left < 0;
+            }).map(knopf => knopf.className)
+            """);
+        Assert.That(await kopf.GetByRole(AriaRole.Button).CountAsync(), Is.EqualTo(2));
+        Assert.That(verstosse, Is.Empty);
+    }
+
+    public async Task PruefeHandyOhneStreifenAsync()
+    {
+        await seite.SetViewportSizeAsync(320, 640);
+        await Assertions.Expect(Bahnen.Locator(".spaltenlage-zu")).ToHaveCountAsync(0);
+        await Assertions.Expect(Bahnen.Locator(".spaltenlage-knopf:visible")).ToHaveCountAsync(0);
+    }
+
+    public Task VerbreitereSichtAsync() => seite.SetViewportSizeAsync(1280, 800);
 
     public async Task WaehleZweiteSpalteMitTastaturAsync()
     {
@@ -73,44 +115,114 @@ internal sealed partial class HandySicht(IPage seite)
         await Assertions.Expect(Waehler).ToBeFocusedAsync();
     }
 
+    public async Task WaehlePerTippAsync(string spalte)
+    {
+        await Waehler.TapAsync();
+        await Menue.GetByRole(AriaRole.Menuitem).Filter(new() { HasTextString = spalte + " · " }).TapAsync();
+        await Assertions.Expect(Waehler).ToBeFocusedAsync();
+    }
+
+    public async Task BlaetterePerTippAsync(bool vor)
+    {
+        var pfeil = Pfeil(vor);
+        await pfeil.TapAsync();
+    }
+
+    public async Task PruefeUnwirksamenRandpfeilAsync(bool vor, int spalte)
+    {
+        var pfeil = Pfeil(vor);
+        await Assertions.Expect(pfeil).ToHaveAttributeAsync("aria-disabled", "true");
+        await pfeil.FocusAsync();
+        await seite.Keyboard.PressAsync("Enter");
+        await Assertions.Expect(pfeil).ToBeFocusedAsync();
+        await IstEingerastetAsync(spalte);
+    }
+
+    private ILocator Pfeil(bool vor)
+    {
+        var name = "Vorige Spalte";
+        if (vor) name = "Nächste Spalte";
+        return Gruppe.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+    }
+
+    public async Task PruefeSpaltennameAlsTextAsync(string name)
+    {
+        await Waehler.TapAsync();
+        await Assertions.Expect(Menue.GetByText(name + " · 0 Karten", new() { Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(Menue.Locator("b")).ToHaveCountAsync(0);
+        await seite.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(Waehler).ToBeFocusedAsync();
+    }
+
+    public Task PruefeWaehlernameAsync(string name) =>
+        Assertions.Expect(Waehler).ToHaveAccessibleNameAsync(name);
+
+    public Task PruefeSichtbareStellungAsync(string stellung) =>
+        Assertions.Expect(Waehler.Locator(".spalten-waehler-position")).ToHaveTextAsync(stellung);
+
     public async Task PruefeAnzeigeUndAnsageAsync(string spalte, int stelle, int anzahl, string karten)
     {
         await Assertions.Expect(Waehler).ToHaveAccessibleNameAsync($"{spalte}, {stelle} von {anzahl}, {karten}");
         await Assertions.Expect(Gruppe.GetByRole(AriaRole.Status)).ToHaveTextAsync($"Spalte „{spalte}“, {stelle} von {anzahl}, {karten}");
     }
 
-    public async Task PruefeSichtAsync()
+    public async Task BeobachteSpaltenansagenAsync()
     {
-        var verstosse = await seite.EvaluateAsync<string[]>(MissVerstoesse);
-        Assert.That(verstosse, Is.Empty, string.Join("; ", verstosse));
+        await Gruppe.GetByRole(AriaRole.Status).EvaluateAsync("""
+            region => {
+                window.spaltenansagen = [];
+                const beobachter = new MutationObserver(() => window.spaltenansagen.push(region.textContent));
+                beobachter.observe(region, { childList: true });
+            }
+            """);
     }
 
-    private const string MissVerstoesse = """
-        () => {
-            const wurzel = document.documentElement;
-            const breite = wurzel.clientWidth;
-            const verstosse = [];
-            for (const flaeche of [wurzel, document.body]) {
-                if (flaeche.scrollWidth > flaeche.clientWidth) {
-                    verstosse.push(`Seitenüberlauf: ${flaeche.tagName} ${flaeche.scrollWidth}/${flaeche.clientWidth}`);
-                }
+    public async Task PruefeEinzelneAnsageAsync(string ansage)
+    {
+        await Assertions.Expect(Gruppe.GetByRole(AriaRole.Status)).ToHaveTextAsync(ansage);
+        var meldungen = await seite.EvaluateAsync<string[]>("() => window.spaltenansagen");
+        Assert.That(meldungen, Is.EqualTo(new[] { ansage }));
+    }
+
+    public async Task RolleUeberZweiSpaltenAsync()
+    {
+        await Bahnen.EvaluateAsync("reihe => reihe.scrollTo({ left: 2 * reihe.clientWidth, behavior: 'smooth' })");
+        await IstEingerastetAsync(2);
+    }
+
+    public async Task TabbeZurNaechstenSpalteAsync()
+    {
+        await Bahnen.Locator(".bahn:first-child a.karte-link").Last.FocusAsync();
+        await seite.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(Bahnen.Locator(".bahn").Nth(1).Locator(".plus")).ToBeFocusedAsync();
+        await IstEingerastetAsync(1);
+    }
+
+    public async Task BlaettereOhneAnimationZurueckAsync()
+    {
+        await seite.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        var gezeichnetePosition = await Pfeil(vor: false).EvaluateAsync<int>("""
+            async pfeil => {
+                pfeil.click();
+                await new Promise(resolve => requestAnimationFrame(resolve));
+                return document.getElementById("bahnen").scrollLeft;
             }
-            const reihe = document.getElementById("bahnen");
-            const reihenRect = reihe.getBoundingClientRect();
-            const volleBahnen = [...reihe.children].filter(bahn => {
-                const rect = bahn.getBoundingClientRect();
-                return Math.abs(rect.left - reihenRect.left - reihe.clientLeft) < 1 &&
-                    Math.abs(rect.width - reihe.clientWidth) < 1;
-            });
-            if (volleBahnen.length !== 1) verstosse.push("Keine ganze Spalte im Bild");
-            for (const element of document.body.querySelectorAll("*")) {
-                if (element.matches("#bahnen, .md-tab, pre[tabindex]")) continue;
-                const stil = getComputedStyle(element);
-                if (["auto", "scroll"].includes(stil.overflowX) && element.scrollWidth > element.clientWidth) {
-                    verstosse.push(`Quer scrollender Behälter: ${element.id || element.className || element.tagName}`);
-                }
-            }
-            return verstosse;
+            """);
+        Assert.That(gezeichnetePosition, Is.Zero);
+        await IstEingerastetAsync(0);
+    }
+
+    public async Task WaehlePerTastaturAsync(int index)
+    {
+        await Waehler.FocusAsync();
+        await seite.Keyboard.PressAsync("Enter");
+        await seite.Keyboard.PressAsync("Home");
+        for (var schritt = 0; schritt < index; schritt++)
+        {
+            await seite.Keyboard.PressAsync("ArrowDown");
         }
-        """;
+        await seite.Keyboard.PressAsync("Enter");
+        await Assertions.Expect(Waehler).ToBeFocusedAsync();
+    }
+
 }

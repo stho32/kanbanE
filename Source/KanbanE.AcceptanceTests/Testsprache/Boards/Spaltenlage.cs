@@ -61,6 +61,22 @@ internal sealed class Spaltenlage(Rechtevergabe rechte) : IAsyncDisposable
         await rechte.GegebenHatAsync("lg", "administrator");
     }
 
+    public async Task GegebenMerkmaleDerKarteAsync(Guid karte)
+    {
+        const string schluessel = "handyprobe";
+        var superadmin = rechte.Cookie("sa");
+        var klasse = await new KlassenApi(rechte.Instanz).LegeAnAsync(superadmin, new Klassenzeile(schluessel, "Fehler", "red"));
+        Assert.That(klasse.Status, Is.EqualTo(201), klasse.Inhalt);
+        var signal = await new SignalApi(rechte.Instanz).AnlegenAsync(superadmin, schluessel, "Wichtig", "blue");
+        Assert.That(signal.Status, Is.EqualTo(201), signal.Inhalt);
+        var mira = rechte.Cookie("mi");
+        var klassifiziert = await new AufgabeApi(rechte.Instanz).RufeKennungMitMethodeAsync(HttpMethod.Patch, mira, karte.ToString("D"),
+            JsonSerializer.Serialize(new { klasse = schluessel }));
+        Assert.That(klassifiziert.Status, Is.EqualTo(200), klassifiziert.Inhalt);
+        var markiert = await rechte.SendeAsync(new Apianfrage(HttpMethod.Put, $"/api/aufgaben/{karte:D}/signale/{schluessel}", Cookie: mira));
+        Assert.That(markiert.Status, Is.EqualTo(200), markiert.Inhalt);
+    }
+
     public async Task<string[]> GegebenSiebenFertigeKartenAsync()
     {
         string[] titel = [.. Enumerable.Range(1, 7).Select(nummer => $"Fertige Karte {nummer}")];
