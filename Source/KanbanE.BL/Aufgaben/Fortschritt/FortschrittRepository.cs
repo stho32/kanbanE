@@ -8,14 +8,13 @@ internal sealed class FortschrittRepository
     private const string SperreStand = """
         SELECT f.Prozent, f.Kurzstatus, f.GesetztAm, p.Kuerzel, p.Name
           FROM dbo.AufgabeFortschritt f WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
-          JOIN dbo.Benutzer           b ON b.Id = f.GesetztVonBenutzerId
-          JOIN dbo.Person             p ON p.Id = b.PersonId
+          JOIN dbo.Person             p ON p.Id = f.GesetztVonPersonId
          WHERE f.AufgabeId = @AufgabeId;
         """;
 
     private const string FuegeEin = """
-        INSERT INTO dbo.AufgabeFortschritt (AufgabeId, Prozent, Kurzstatus, GesetztAm, GesetztVonBenutzerId)
-             VALUES (@AufgabeId, @Prozent, @Kurzstatus, @GesetztAm, @BenutzerId);
+        INSERT INTO dbo.AufgabeFortschritt (AufgabeId, Prozent, Kurzstatus, GesetztAm, GesetztVonBenutzerId, GesetztVonPersonId)
+             VALUES (@AufgabeId, @Prozent, @Kurzstatus, @GesetztAm, @BenutzerId, @PersonId);
         """;
 
     private const string Ersetze = """
@@ -23,7 +22,8 @@ internal sealed class FortschrittRepository
            SET Prozent = @Prozent,
                Kurzstatus = @Kurzstatus,
                GesetztAm = @GesetztAm,
-               GesetztVonBenutzerId = @BenutzerId
+               GesetztVonBenutzerId = @BenutzerId,
+               GesetztVonPersonId = @PersonId
          WHERE AufgabeId = @AufgabeId;
         """;
 
@@ -39,7 +39,7 @@ internal sealed class FortschrittRepository
         return staende.SingleOrDefault();
     }
 
-    public Task SchreibeAsync(SqlTransaktion tx, Guid aufgabeId, Fortschrittsanfrage anfrage, DateTimeOffset jetzt, int benutzerId,
+    public Task SchreibeAsync(SqlTransaktion tx, Guid aufgabeId, Fortschrittsanfrage anfrage, DateTimeOffset jetzt, int benutzerId, int personId,
         bool warGesetzt, CancellationToken ct)
     {
         var sql = FuegeEin;
@@ -63,7 +63,7 @@ internal sealed class FortschrittRepository
         Abfrageparameter[] parameter =
         [
             new("@AufgabeId", aufgabeId), new("@Prozent", prozent), new("@Kurzstatus", kurzstatus),
-            new("@GesetztAm", jetzt), new("@BenutzerId", benutzerId)
+            new("@GesetztAm", jetzt), new("@BenutzerId", benutzerId), new("@PersonId", personId)
         ];
         return tx.FuehreAusAsync(sql, parameter, ct);
     }

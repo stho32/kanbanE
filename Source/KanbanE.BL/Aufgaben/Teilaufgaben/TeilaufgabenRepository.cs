@@ -31,7 +31,7 @@ internal sealed class TeilaufgabenRepository
     private const string FuegeEin = """
         INSERT INTO dbo.AufgabeTeilaufgabe (Id, AufgabeId, Position, Text, Erledigt, Version, AngelegtAm, AngelegtVonBenutzerId, AngelegtVonPersonId,
                                             GeaendertAm, GeaendertVonBenutzerId, GeaendertVonPersonId)
-        SELECT @Id, @AufgabeId, @Position, @Text, 0, 1, @Jetzt, b.Id, b.PersonId, @Jetzt, b.Id, b.PersonId
+        SELECT @Id, @AufgabeId, @Position, @Text, 0, 1, @Jetzt, b.Id, @PersonId, @Jetzt, b.Id, @PersonId
           FROM dbo.Benutzer b
          WHERE b.Id          = @BenutzerId
            AND b.GeloeschtAm IS NULL;
@@ -44,7 +44,7 @@ internal sealed class TeilaufgabenRepository
                Version                = t.Version + 1,
                GeaendertAm            = @Jetzt,
                GeaendertVonBenutzerId = b.Id,
-               GeaendertVonPersonId   = b.PersonId
+               GeaendertVonPersonId   = @PersonId
           FROM dbo.AufgabeTeilaufgabe t
           JOIN dbo.Benutzer           b ON b.Id = @BenutzerId
          WHERE b.GeloeschtAm IS NULL
@@ -149,7 +149,7 @@ internal sealed class TeilaufgabenRepository
     private const string FuegeWiederEin = """
         INSERT INTO dbo.AufgabeTeilaufgabe (Id, AufgabeId, Position, Text, Erledigt, Version, AngelegtAm, AngelegtVonBenutzerId, AngelegtVonPersonId,
                                             GeaendertAm, GeaendertVonBenutzerId, GeaendertVonPersonId)
-        SELECT @Id, @AufgabeId, @Position, @Text, @Erledigt, @Version, @Jetzt, b.Id, b.PersonId, @Jetzt, b.Id, b.PersonId
+        SELECT @Id, @AufgabeId, @Position, @Text, @Erledigt, @Version, @Jetzt, b.Id, @PersonId, @Jetzt, b.Id, @PersonId
           FROM dbo.Benutzer b
          WHERE b.Id          = @BenutzerId
            AND b.GeloeschtAm IS NULL;
@@ -193,12 +193,12 @@ internal sealed class TeilaufgabenRepository
         return bestaende.Single();
     }
 
-    public async Task<bool> FuegeEinAsync(SqlTransaktion tx, Guid aufgabe, Guid id, int position, string text, int benutzerId, DateTimeOffset jetzt,
+    public async Task<bool> FuegeEinAsync(SqlTransaktion tx, Guid aufgabe, Guid id, int position, string text, int benutzerId, int personId, DateTimeOffset jetzt,
         CancellationToken ct)
     {
         Abfrageparameter[] parameter =
         [
-            new("@Id", id), new("@AufgabeId", aufgabe), new("@Position", position), new("@Text", text), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId)
+            new("@Id", id), new("@AufgabeId", aufgabe), new("@Position", position), new("@Text", text), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId), new("@PersonId", personId)
         ];
         try
         {
@@ -218,13 +218,13 @@ internal sealed class TeilaufgabenRepository
         }
     }
 
-    public async Task<bool> AendereAsync(SqlTransaktion tx, Guid aufgabe, Guid id, string text, bool erledigt, int gelesenerStand, int benutzerId,
+    public async Task<bool> AendereAsync(SqlTransaktion tx, Guid aufgabe, Guid id, string text, bool erledigt, int gelesenerStand, int benutzerId, int personId,
         DateTimeOffset jetzt, CancellationToken ct)
     {
         Abfrageparameter[] parameter =
         [
             new("@Id", id), new("@AufgabeId", aufgabe), new("@Text", text), new("@Erledigt", erledigt), new("@Version", gelesenerStand),
-            new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)
+            new("@BenutzerId", benutzerId), new("@PersonId", personId), new("@Jetzt", jetzt)
         ];
         var zeilen = await tx.FuehreAusAsync(Aendere, parameter, ct);
         return zeilen == 1;
@@ -268,13 +268,13 @@ internal sealed class TeilaufgabenRepository
     }
 
     // Legt eine wiederhergestellte Teilaufgabe mit ihrem alten Haken und dem neuen Stand an, vorläufig hinter allen; false heißt: die Kennung ist inzwischen anderswo vergeben.
-    public async Task<bool> FuegeWiederEinAsync(SqlTransaktion tx, Guid aufgabe, Einfuegung einfuegung, int position, int benutzerId, DateTimeOffset jetzt,
+    public async Task<bool> FuegeWiederEinAsync(SqlTransaktion tx, Guid aufgabe, Einfuegung einfuegung, int position, int benutzerId, int personId, DateTimeOffset jetzt,
         CancellationToken ct)
     {
         Abfrageparameter[] parameter =
         [
             new("@Id", einfuegung.Spur.Id), new("@AufgabeId", aufgabe), new("@Position", position), new("@Text", einfuegung.Text),
-            new("@Erledigt", einfuegung.Spur.Erledigt), new("@Version", einfuegung.Spur.Version + 1), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId)
+            new("@Erledigt", einfuegung.Spur.Erledigt), new("@Version", einfuegung.Spur.Version + 1), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId), new("@PersonId", personId)
         ];
         try
         {

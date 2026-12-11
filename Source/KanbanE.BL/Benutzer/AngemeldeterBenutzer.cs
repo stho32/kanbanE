@@ -8,6 +8,9 @@ namespace KanbanE.BL.Benutzer;
 public sealed record AngemeldeterBenutzer(int Id, string Anmeldename, string Kuerzel, bool IstSuperadmin,
     string IdHash, bool MussPasswortAendern, int? EigenePersonId, Zugangsart Zugang, Guid? KeyId = null, Handelnder? Handelnde = null)
 {
+    public int HandelndePersonIdPflicht =>
+        HandelndePersonId ?? throw new InvalidOperationException("Der angemeldete Benutzer hat keine Person.");
+
     public int? HandelndePersonId
     {
         get

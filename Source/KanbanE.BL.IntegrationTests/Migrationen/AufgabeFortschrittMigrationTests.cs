@@ -33,9 +33,10 @@ public sealed class AufgabeFortschrittMigrationTests
         await verbindung.OpenAsync();
         await using var einfuegen = verbindung.CreateCommand();
         einfuegen.CommandText = """
-            INSERT INTO dbo.AufgabeFortschritt (AufgabeId, Prozent, Kurzstatus, GesetztAm, GesetztVonBenutzerId)
-                 SELECT a.Id, @Prozent, @Kurzstatus, a.AngelegtAm, a.AngelegtVonBenutzerId + @Benutzerversatz
-                   FROM dbo.Aufgabe a;
+            INSERT INTO dbo.AufgabeFortschritt (AufgabeId, Prozent, Kurzstatus, GesetztAm, GesetztVonBenutzerId, GesetztVonPersonId)
+                 SELECT a.Id, @Prozent, @Kurzstatus, a.AngelegtAm, a.AngelegtVonBenutzerId + @Benutzerversatz, p.Id
+                   FROM dbo.Aufgabe a
+                   CROSS JOIN dbo.Person p;
             """;
         var prozent = einfuegen.Parameters.Add("@Prozent", SqlDbType.Int);
         var kurzstatus = einfuegen.Parameters.Add("@Kurzstatus", SqlDbType.NVarChar, -1);

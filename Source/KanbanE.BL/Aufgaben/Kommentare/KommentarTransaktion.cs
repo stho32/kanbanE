@@ -35,7 +35,7 @@ internal sealed class KommentarTransaktion(string verbindung, Kommentarhaken hak
             return Kommentarschreibung.Ohne(ausgang);
         }
 
-        var kommentar = await _kommentare.HaengeAnAsync(tx, kennung.Wert, benutzer.Id, text.Text, jetzt, ct);
+        var kommentar = await _kommentare.HaengeAnAsync(tx, kennung.Wert, benutzer.Id, benutzer.HandelndePersonIdPflicht, text.Text, jetzt, ct);
         await RufeHakenAsync(haken.NachDemEinfuegen, ct);
         var boards = await _plaetze.LiesBoardsDerAufgabeAsync(tx, kennung.Wert, ct);
         var meldungen = boards.Select(board => new GeschriebenesEreignis(kommentar.Id, board, Meldungsart, jetzt, kennung.Wert));

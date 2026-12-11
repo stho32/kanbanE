@@ -19,8 +19,7 @@ internal sealed class AufgabenleseRepository
           LEFT JOIN dbo.AufgabeBeschreibung b ON b.AufgabeId = a.Id
           LEFT JOIN dbo.AufgabeAusgliederung g ON g.AufgabeId = a.Id
           LEFT JOIN dbo.AufgabeFortschritt  f ON f.AufgabeId = a.Id
-          LEFT JOIN dbo.Benutzer           u ON u.Id = f.GesetztVonBenutzerId
-          LEFT JOIN dbo.Person             p ON p.Id = u.PersonId
+          LEFT JOIN dbo.Person             p ON p.Id = f.GesetztVonPersonId
          OUTER APPLY
                (
                    SELECT q.Titel, qn.Kennung AS Kreis, q.Nummer, qn.Art

@@ -76,7 +76,7 @@ internal sealed partial class Teilaufgabentransaktion(string verbindung, Teilauf
         }
 
         await RufeHakenAsync(haken.VorDemSchreiben, ct);
-        var istEingefuegt = await _teilaufgaben.FuegeEinAsync(tx, kennung.Wert, id, bestand.HoechstePosition + 1, text, benutzer.Id, jetzt, ct);
+        var istEingefuegt = await _teilaufgaben.FuegeEinAsync(tx, kennung.Wert, id, bestand.HoechstePosition + 1, text, benutzer.Id, benutzer.HandelndePersonIdPflicht, jetzt, ct);
         if (!istEingefuegt)
         {
             return Teilaufgabenschreibung.Ohne(Teilaufgabenausgang.KennungVergeben);
@@ -192,7 +192,7 @@ internal sealed partial class Teilaufgabentransaktion(string verbindung, Teilauf
     {
         await RufeHakenAsync(haken.VorDemSchreiben, ct);
         var alt = zeile.Eintrag;
-        var istGeschrieben = await _teilaufgaben.AendereAsync(tx, kennung.Wert, alt.Id, plan.NeuerText, plan.NeuErledigt, alt.Version, benutzer.Id, jetzt, ct);
+        var istGeschrieben = await _teilaufgaben.AendereAsync(tx, kennung.Wert, alt.Id, plan.NeuerText, plan.NeuErledigt, alt.Version, benutzer.Id, benutzer.HandelndePersonIdPflicht, jetzt, ct);
         if (!istGeschrieben)
         {
             return Teilaufgabenschreibung.Ohne(Teilaufgabenausgang.Veraltet);

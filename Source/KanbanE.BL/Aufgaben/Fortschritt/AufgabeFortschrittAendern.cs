@@ -63,7 +63,7 @@ internal sealed class AufgabeFortschrittAendern(string verbindung, TimeProvider 
             return Schreibung.OhneMeldungen(new Fortschrittsergebnis.OhneBearbeitungsrecht());
         }
 
-        var ergebnis = await SchreibeStandAsync(tx, aufgabeId, benutzer.Id, anfrage, ct);
+        var ergebnis = await SchreibeStandAsync(tx, aufgabeId, benutzer.Id, benutzer.HandelndePersonIdPflicht, anfrage, ct);
         if (ergebnis is Fortschrittsergebnis.Unveraendert)
         {
             return Schreibung.OhneMeldungen(ergebnis);
@@ -78,7 +78,7 @@ internal sealed class AufgabeFortschrittAendern(string verbindung, TimeProvider 
         return new Schreibung(ergebnis, meldungen);
     }
 
-    private async Task<Fortschrittsergebnis> SchreibeStandAsync(SqlTransaktion tx, Guid aufgabeId, int benutzerId,
+    private async Task<Fortschrittsergebnis> SchreibeStandAsync(SqlTransaktion tx, Guid aufgabeId, int benutzerId, int personId,
         Fortschrittsanfrage? anfrage, CancellationToken ct)
     {
         if (anfrage is null)
@@ -86,7 +86,7 @@ internal sealed class AufgabeFortschrittAendern(string verbindung, TimeProvider 
             return await EntferneStandAsync(tx, aufgabeId, ct);
         }
 
-        return await SetzeStandAsync(tx, aufgabeId, benutzerId, anfrage, ct);
+        return await SetzeStandAsync(tx, aufgabeId, benutzerId, personId, anfrage, ct);
     }
 
     private async Task<Fortschrittsergebnis> EntferneStandAsync(SqlTransaktion tx, Guid aufgabeId, CancellationToken ct)
@@ -100,7 +100,7 @@ internal sealed class AufgabeFortschrittAendern(string verbindung, TimeProvider 
         return new Fortschrittsergebnis.Unveraendert(null);
     }
 
-    private async Task<Fortschrittsergebnis> SetzeStandAsync(SqlTransaktion tx, Guid aufgabeId, int benutzerId,
+    private async Task<Fortschrittsergebnis> SetzeStandAsync(SqlTransaktion tx, Guid aufgabeId, int benutzerId, int personId,
         Fortschrittsanfrage anfrage, CancellationToken ct)
     {
         var alterStand = await _fortschritt.SperreStandAsync(tx, aufgabeId, ct);
@@ -116,7 +116,7 @@ internal sealed class AufgabeFortschrittAendern(string verbindung, TimeProvider 
             await _vorErstemEinfuegen(ct);
         }
 
-        await _fortschritt.SchreibeAsync(tx, aufgabeId, anfrage, uhr.GetUtcNow(), benutzerId, alterStand is not null, ct);
+        await _fortschritt.SchreibeAsync(tx, aufgabeId, anfrage, uhr.GetUtcNow(), benutzerId, personId, alterStand is not null, ct);
         var bild = await _fortschritt.SperreStandAsync(tx, aufgabeId, ct);
         if (bild is null)
         {

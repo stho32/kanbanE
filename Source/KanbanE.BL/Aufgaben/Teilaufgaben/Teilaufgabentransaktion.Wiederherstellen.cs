@@ -70,7 +70,7 @@ internal sealed partial class Teilaufgabentransaktion
         foreach (var einfuegung in plan.Einfuegungen)
         {
             position++;
-            var istEingefuegt = await _teilaufgaben.FuegeWiederEinAsync(tx, kennung.Wert, einfuegung, position, benutzer.Id, jetzt, ct);
+            var istEingefuegt = await _teilaufgaben.FuegeWiederEinAsync(tx, kennung.Wert, einfuegung, position, benutzer.Id, benutzer.HandelndePersonIdPflicht, jetzt, ct);
             if (!istEingefuegt)
             {
                 return false;

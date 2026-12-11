@@ -53,9 +53,10 @@ public sealed class KartenmetadatenLeseaufwandTests
 
     private static Task BelegeFortschrittAsync(string verbindung) =>
         Datenbank.FuehreAusAsync(verbindung, """
-            INSERT INTO dbo.AufgabeFortschritt (AufgabeId, Prozent, Kurzstatus, GesetztAm, GesetztVonBenutzerId)
-                 SELECT a.Id, 0, N'Offen', a.AngelegtAm, a.AngelegtVonBenutzerId
-                   FROM dbo.Aufgabe a;
+            INSERT INTO dbo.AufgabeFortschritt (AufgabeId, Prozent, Kurzstatus, GesetztAm, GesetztVonBenutzerId, GesetztVonPersonId)
+                 SELECT a.Id, 0, N'Offen', a.AngelegtAm, a.AngelegtVonBenutzerId, b.PersonId
+                   FROM dbo.Aufgabe a
+                   JOIN dbo.Benutzer b ON b.Id = a.AngelegtVonBenutzerId;
             """);
 
     private static async Task<int> GeleseneFortschrittszeilenAsync(string ziel, int boardId, int spalteId, int seitengroesse)
