@@ -6,9 +6,21 @@ namespace KanbanE.BL.Aufgaben.Fortschritt;
 internal sealed class FortschrittRepository
 {
     private const string SperreStand = """
-        SELECT f.Prozent, f.Kurzstatus, f.GesetztAm, p.Kuerzel, p.Name
+        SELECT f.Prozent, f.Kurzstatus, f.GesetztAm, p.Kuerzel, p.Name,
+               CASE
+                   WHEN eigentuemer.Id = p.Id
+                   THEN NULL
+                   ELSE eigentuemer.Kuerzel
+               END,
+               CASE
+                   WHEN eigentuemer.Id = p.Id
+                   THEN NULL
+                   ELSE eigentuemer.Name
+               END
           FROM dbo.AufgabeFortschritt f WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
-          JOIN dbo.Person             p ON p.Id = f.GesetztVonPersonId
+          JOIN dbo.Person             p           ON p.Id = f.GesetztVonPersonId
+          JOIN dbo.Benutzer           b           ON b.Id = f.GesetztVonBenutzerId
+          JOIN dbo.Person             eigentuemer ON eigentuemer.Id = b.PersonId
          WHERE f.AufgabeId = @AufgabeId;
         """;
 

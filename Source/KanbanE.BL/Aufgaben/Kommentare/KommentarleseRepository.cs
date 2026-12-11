@@ -8,9 +8,21 @@ internal sealed class KommentarleseRepository
 {
     private const string LiesSeiteRueckwaerts = """
         SELECT TOP (@Mehr)
-               k.Id, k.Text, k.Zeitpunkt, p.Kuerzel, p.Name
+               k.Id, k.Text, k.Zeitpunkt, p.Kuerzel, p.Name,
+               CASE
+                   WHEN eigentuemer.Id = p.Id
+                   THEN NULL
+                   ELSE eigentuemer.Kuerzel
+               END AS UeberKuerzel,
+               CASE
+                   WHEN eigentuemer.Id = p.Id
+                   THEN NULL
+                   ELSE eigentuemer.Name
+               END AS UeberName
           FROM dbo.AufgabeKommentar k
-          JOIN dbo.Person           p ON p.Id = k.PersonId
+          JOIN dbo.Person           p           ON p.Id = k.PersonId
+          JOIN dbo.Benutzer         b           ON b.Id = k.BenutzerId
+          JOIN dbo.Person           eigentuemer ON eigentuemer.Id = b.PersonId
          WHERE k.AufgabeId = @AufgabeId
            AND k.Id        < @Frueher
          ORDER BY k.Id DESC;
@@ -47,6 +59,16 @@ internal sealed class KommentarleseRepository
         return anzahlen.Single() == 1;
     }
 
-    private static Kommentar LiesKommentar(SqlDataReader leser) =>
-        new(leser.GetInt64(0), leser.GetString(1), new Kommentarperson(leser.GetString(3), leser.GetString(4)), leser.GetDateTimeOffset(2));
+    private static Kommentar LiesKommentar(SqlDataReader leser)
+    {
+        Kommentarperson? ueber = null;
+        var hatFremdenEigentuemer = !leser.IsDBNull(5);
+        if (hatFremdenEigentuemer)
+        {
+            ueber = new Kommentarperson(leser.GetString(5), leser.GetString(6));
+        }
+
+        return new Kommentar(leser.GetInt64(0), leser.GetString(1), new Kommentarperson(leser.GetString(3), leser.GetString(4)),
+            leser.GetDateTimeOffset(2), ueber);
+    }
 }

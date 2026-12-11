@@ -8,10 +8,21 @@ namespace KanbanE.BL.Boards.Info;
 internal sealed class BoardInfoRepository(string verbindung)
 {
     private const string LiesStand = """
-        SELECT i.Text, i.Version, i.GeaendertAm, p.Kuerzel, p.Name
+        SELECT i.Text, i.Version, i.GeaendertAm, p.Kuerzel, p.Name,
+               CASE
+                   WHEN eigentuemer.Id = p.Id
+                   THEN NULL
+                   ELSE eigentuemer.Kuerzel
+               END,
+               CASE
+                   WHEN eigentuemer.Id = p.Id
+                   THEN NULL
+                   ELSE eigentuemer.Name
+               END
           FROM dbo.BoardInfo i
           JOIN dbo.Benutzer b ON b.Id = i.GeaendertVonBenutzerId
           JOIN dbo.Person p ON p.Id = COALESCE(i.GeaendertVonPersonId, b.PersonId)
+          JOIN dbo.Person eigentuemer ON eigentuemer.Id = b.PersonId
          WHERE i.BoardId = @BoardId;
         """;
 
@@ -140,8 +151,17 @@ internal sealed class BoardInfoRepository(string verbindung)
         return zeilen.Single();
     }
 
-    private static Infostand LiesZeile(SqlDataReader leser) =>
-        new(leser.GetString(0), leser.GetInt32(1), leser.GetDateTimeOffset(2), new(leser.GetString(3), leser.GetString(4)));
+    private static Infostand LiesZeile(SqlDataReader leser)
+    {
+        Infobearbeiter? ueber = null;
+        var hatFremdenEigentuemer = !leser.IsDBNull(5);
+        if (hatFremdenEigentuemer)
+        {
+            ueber = new Infobearbeiter(leser.GetString(5), leser.GetString(6));
+        }
+
+        return new Infostand(leser.GetString(0), leser.GetInt32(1), leser.GetDateTimeOffset(2), new(leser.GetString(3), leser.GetString(4)), ueber);
+    }
 
     private static GesperrterInfotext LiesGesperrtenStand(SqlDataReader leser) => new(leser.GetString(0), leser.GetInt32(1));
 

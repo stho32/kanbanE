@@ -25,6 +25,13 @@ internal static class Fortschrittsbildzeile
         }
 
         var von = new Fortschrittsbild.Person(leser.GetString(start + 3), leser.GetString(start + 4));
-        return new Fortschrittsbild(prozent, kurzstatus, leser.GetFieldValue<DateTimeOffset>(start + 2), von);
+        Fortschrittsbild.Person? ueber = null;
+        var hatFremdenEigentuemer = !leser.IsDBNull(start + 5);
+        if (hatFremdenEigentuemer)
+        {
+            ueber = new Fortschrittsbild.Person(leser.GetString(start + 5), leser.GetString(start + 6));
+        }
+
+        return new Fortschrittsbild(prozent, kurzstatus, leser.GetFieldValue<DateTimeOffset>(start + 2), von, ueber);
     }
 }

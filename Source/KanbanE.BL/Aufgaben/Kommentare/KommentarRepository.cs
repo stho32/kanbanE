@@ -15,17 +15,41 @@ internal sealed class KommentarRepository
           WHERE b.Id          = @BenutzerId
             AND b.GeloeschtAm IS NULL;
 
-         SELECT g.Id, p.Kuerzel, p.Name
+         SELECT g.Id, p.Kuerzel, p.Name,
+                CASE
+                    WHEN eigentuemer.Id = p.Id
+                    THEN NULL
+                    ELSE eigentuemer.Kuerzel
+                END,
+                CASE
+                    WHEN eigentuemer.Id = p.Id
+                    THEN NULL
+                    ELSE eigentuemer.Name
+                END
            FROM @Geschrieben g
-           JOIN dbo.Person   p ON p.Id = g.PersonId;
+           JOIN dbo.Person   p           ON p.Id = g.PersonId
+           JOIN dbo.Benutzer b           ON b.Id = @BenutzerId
+                                        AND b.GeloeschtAm IS NULL
+           JOIN dbo.Person   eigentuemer ON eigentuemer.Id = b.PersonId;
         """;
 
     public async Task<Kommentar> HaengeAnAsync(SqlTransaktion tx, Guid aufgabe, int benutzerId, int personId, string text, DateTimeOffset jetzt,
         CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@AufgabeId", aufgabe), new("@Text", text), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId), new("@PersonId", personId)];
-        var kommentare = await tx.LiesAsync(HaengeAn, parameter,
-            leser => new Kommentar(leser.GetInt64(0), text, new Kommentarperson(leser.GetString(1), leser.GetString(2)), jetzt), ct);
+        var kommentare = await tx.LiesAsync(HaengeAn, parameter, leser => LiesKommentar(leser, text, jetzt), ct);
         return kommentare.Single();
+    }
+
+    private static Kommentar LiesKommentar(Microsoft.Data.SqlClient.SqlDataReader leser, string text, DateTimeOffset jetzt)
+    {
+        Kommentarperson? ueber = null;
+        var hatFremdenEigentuemer = !leser.IsDBNull(3);
+        if (hatFremdenEigentuemer)
+        {
+            ueber = new Kommentarperson(leser.GetString(3), leser.GetString(4));
+        }
+
+        return new Kommentar(leser.GetInt64(0), text, new Kommentarperson(leser.GetString(1), leser.GetString(2)), jetzt, ueber);
     }
 }

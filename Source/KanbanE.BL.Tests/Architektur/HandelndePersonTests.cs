@@ -55,6 +55,7 @@ public class HandelndePersonTests
     [TestCase("INSERT INTO dbo.X (A, P) SELECT @A, @PersonId FROM dbo.Benutzer b WHERE b.Id = @B;", false)]
     [TestCase("SELECT p.Kuerzel FROM dbo.Benutzer b JOIN dbo.Person p ON p.Id = b.PersonId;", false)]
     [TestCase("INSERT INTO dbo.X (A) VALUES (@A); -- b.PersonId", false)]
+    [TestCase("INSERT INTO dbo.X (A) VALUES (@A);\nSELECT p.Id FROM dbo.Benutzer b JOIN dbo.Person p ON p.Id = b.PersonId;", false)]
     public void Wenn_die_Pruefung_eine_Anweisung_sieht_dann_erkennt_sie_die_Ableitung_der_Person_aus_dem_Benutzer(string sql, bool erwartet)
     {
         Assert.That(LeitetPersonAusBenutzerAb(sql), Is.EqualTo(erwartet));
@@ -108,16 +109,23 @@ public class HandelndePersonTests
     private static bool IstInOrdnerDerPersonenableitung(string datei) =>
         OrdnerDerPersonenableitung.Any(ordner => datei.StartsWith(ordner + Path.DirectorySeparatorChar, StringComparison.Ordinal));
 
+    // Nur Anweisungen, die schreiben, zählen: ein lesendes SELECT darf die Person des Benutzers nennen (Anzeige „über Key von“).
     private static bool LeitetPersonAusBenutzerAb(string sql)
     {
         var ohneKommentare = Regex.Replace(sql, @"--[^\r\n]*", "");
-        var schreibt = Regex.IsMatch(ohneKommentare, @"\b(INSERT|UPDATE|MERGE)\b", RegexOptions.IgnoreCase);
+        var anweisungen = ohneKommentare.Split(';');
+        return anweisungen.Any(LeitetEineSchreibanweisungDiePersonAusDemBenutzerAb);
+    }
+
+    private static bool LeitetEineSchreibanweisungDiePersonAusDemBenutzerAb(string anweisung)
+    {
+        var schreibt = Regex.IsMatch(anweisung, @"\b(INSERT|UPDATE|MERGE)\b", RegexOptions.IgnoreCase);
         if (!schreibt)
         {
             return false;
         }
 
-        foreach (Match alias in Regex.Matches(ohneKommentare, @"dbo\.Benutzer\s+(?:AS\s+)?(?<alias>\w+)", RegexOptions.IgnoreCase))
+        foreach (Match alias in Regex.Matches(anweisung, @"dbo\.Benutzer\s+(?:AS\s+)?(?<alias>\w+)", RegexOptions.IgnoreCase))
         {
             var name = alias.Groups["alias"].Value;
             var istSchluesselwort = Regex.IsMatch(name, @"^(WITH|ON|WHERE|JOIN|SET|INNER|LEFT|CROSS|OUTPUT)$", RegexOptions.IgnoreCase);
@@ -126,7 +134,7 @@ public class HandelndePersonTests
                 continue;
             }
 
-            var leitetAb = Regex.IsMatch(ohneKommentare, $@"\b{Regex.Escape(name)}\.PersonId\b", RegexOptions.IgnoreCase);
+            var leitetAb = Regex.IsMatch(anweisung, $@"\b{Regex.Escape(name)}\.PersonId\b", RegexOptions.IgnoreCase);
             if (leitetAb)
             {
                 return true;

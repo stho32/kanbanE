@@ -13,13 +13,25 @@ internal sealed class AufgabenleseRepository
     private const string LiesKopf = """
         SELECT a.Titel, n.Kennung, a.Nummer, ISNULL(b.Text, N''), a.Version, g.QuelleAufgabeId,
                quelle.Titel, quelle.Kreis, quelle.Nummer, n.Art, quelle.Art,
-               f.Prozent, f.Kurzstatus, f.GesetztAm, p.Kuerzel, p.Name
+               f.Prozent, f.Kurzstatus, f.GesetztAm, p.Kuerzel, p.Name,
+               CASE
+                   WHEN eigentuemer.Id = p.Id
+                   THEN NULL
+                   ELSE eigentuemer.Kuerzel
+               END,
+               CASE
+                   WHEN eigentuemer.Id = p.Id
+                   THEN NULL
+                   ELSE eigentuemer.Name
+               END
           FROM dbo.Aufgabe                  a
           LEFT JOIN dbo.Nummernkreis        n ON n.Id = a.NummernkreisId
           LEFT JOIN dbo.AufgabeBeschreibung b ON b.AufgabeId = a.Id
           LEFT JOIN dbo.AufgabeAusgliederung g ON g.AufgabeId = a.Id
           LEFT JOIN dbo.AufgabeFortschritt  f ON f.AufgabeId = a.Id
           LEFT JOIN dbo.Person             p ON p.Id = f.GesetztVonPersonId
+          LEFT JOIN dbo.Benutzer           u ON u.Id = f.GesetztVonBenutzerId
+          LEFT JOIN dbo.Person             eigentuemer ON eigentuemer.Id = u.PersonId
          OUTER APPLY
                (
                    SELECT q.Titel, qn.Kennung AS Kreis, q.Nummer, qn.Art
