@@ -95,6 +95,26 @@ internal sealed class ApiTreiber
         return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies, kopfzeilen, koerperbytes);
     }
 
+    // HTTP/2 schneidet Leerraum am Rand eines Kopfwerts nicht ab (anders als Kestrel über HTTP/1.1, PO 6 zu I0032).
+    public async Task<Apiantwort> SendeHttp2Async(string adresse, string pfad, string autorisierung, IReadOnlyList<KeyValuePair<string, string>> koepfe)
+    {
+        using var client = ErzeugeClient();
+        using var anfrage = new HttpRequestMessage(HttpMethod.Get, adresse + pfad)
+        {
+            Version = HttpVersion.Version20,
+            VersionPolicy = HttpVersionPolicy.RequestVersionExact
+        };
+        anfrage.Headers.TryAddWithoutValidation("Authorization", autorisierung);
+        foreach (var kopf in koepfe)
+        {
+            anfrage.Headers.TryAddWithoutValidation(kopf.Key, kopf.Value);
+        }
+
+        using var antwort = await client.SendAsync(anfrage);
+        Assert.That(antwort.Version, Is.EqualTo(HttpVersion.Version20));
+        return new Apiantwort((int)antwort.StatusCode, await antwort.Content.ReadAsStringAsync(), [], []);
+    }
+
     public async Task LiesStromAsync(string adresse, string pfad, string cookie, Func<Func<Task<string>>, Task> pruefe, int fristInSekunden)
     {
         using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(fristInSekunden));

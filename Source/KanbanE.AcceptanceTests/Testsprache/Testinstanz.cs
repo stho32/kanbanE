@@ -121,6 +121,9 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task<string?> SendeErwartungVorRumpfAsync(string pfad, string? autorisierung, string? cookie) =>
         _apiTreiber.SendeErwartungVorRumpfAsync(new Uri(Adresse), pfad, autorisierung, cookie);
 
+    public Task<Apiantwort> SendeHttp2Async(string pfad, string autorisierung, params KeyValuePair<string, string>[] koepfe) =>
+        _apiTreiber.SendeHttp2Async(Adresse, pfad, autorisierung, koepfe);
+
     public Task<Rohantwort> SendeRohAsync(string pfad, params string[] kopfzeilen) =>
         _apiTreiber.SendeRohAsync(new Uri(Adresse), pfad, kopfzeilen);
 

@@ -326,7 +326,7 @@ internal sealed partial class KeyAufrufe
         return (await Bewegungshistorie.LiesEinzigenWechselAsync(_welt.Testdatenbank, id)).Person;
     }
 
-    private static string Koerper(object inhalt) => JsonSerializer.Serialize(inhalt);
+    internal static string Koerper(object inhalt) => JsonSerializer.Serialize(inhalt);
 
     private static string FehlercodeOderLeer(Apiantwort antwort)
     {

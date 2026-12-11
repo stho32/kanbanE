@@ -31,6 +31,8 @@ internal sealed partial class KeyAufrufe : IAsyncDisposable
 
     public Testinstanz Instanz => _welt.Instanz;
 
+    public string Testdatenbank => _welt.Testdatenbank;
+
     public string Factory => _factory;
 
     public string Admin => _admin;
@@ -55,9 +57,17 @@ internal sealed partial class KeyAufrufe : IAsyncDisposable
         return await LegeZielAnAsync("vergleich", cookie);
     }
 
-    public static async Task<KeyAufrufe> GegebenDieEingerichteteInstanzAsync(IReadOnlyDictionary<string, string>? umgebung = null)
+    public static Task<KeyAufrufe> GegebenDieEingerichteteInstanzAsync(IReadOnlyDictionary<string, string>? umgebung = null) =>
+        GegebenAsync(false, umgebung);
+
+    // Anmeldename und Kürzel sind verschieden (michaela, Kürzel mi): der Anmeldename darf nirgends als „über Key von“ auftauchen (Matrix I0032 H1).
+    public static Task<KeyAufrufe> GegebenDieEingerichteteInstanzMitMichaelaAsync() => GegebenAsync(true, null);
+
+    private static async Task<KeyAufrufe> GegebenAsync(bool mitMichaela, IReadOnlyDictionary<string, string>? umgebung)
     {
-        var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync("Debug", umgebung);
+        var welt = mitMichaela
+            ? await AufgabeAnlegen.GegebenMichaelaMitKuerzelMiAufEntwicklungAsync()
+            : await AufgabeAnlegen.GegebenMiAufEntwicklungAsync("Debug", umgebung);
         var fall = new KeyAufrufe(welt);
         try
         {
