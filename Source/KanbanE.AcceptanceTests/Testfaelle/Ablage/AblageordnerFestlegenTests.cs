@@ -212,13 +212,14 @@ public sealed class AblageordnerFestlegenTests
         var registrierte = einrichtung.RegistrierteApiWege().Except(frei).ToArray();
         Assert.That(registrierte.Length, Is.GreaterThanOrEqualTo(3));
         Assert.That(registrierte, Is.SupersetOf(["GET /api/signale", "POST /api/signale", "PUT /api/signale/{schluessel}", "DELETE /api/signale/{schluessel}"]));
-        var wege = registrierte.Concat(["GET /API/boards", "GET /api/boards/", "GET /api/instanz/../boards", "PUT /api/einrichtung/ablage"]);
+        var wege = registrierte.Concat(["GET /API/boards", "GET /api/boards/", "PUT /api/einrichtung/ablage"]);
         foreach (var weg in wege)
         {
             var teile = weg.Split(' ', 2);
             var konkreterPfad = Regex.Replace(teile[1], "\\{[^}]+\\}", "beispiel");
             PruefeFehler(await einrichtung.WennEinClientRuftAsync(teile[0], konkreterPfad, cookie), 409, "einrichtung.ablage-fehlt");
         }
+        PruefeFehler(await einrichtung.WennEinClientRuftAsync("GET", "/api/instanz/../boards", cookie), 400, "pfad.ungueltig");
         Assert.That((await einrichtung.WennEinClientRuftAsync("HEAD", "/api/boards", cookie)).Status, Is.EqualTo(409));
         var doppelterTrenner = await einrichtung.WennEinClientRuftAsync("GET", "//api/boards", cookie);
         Assert.That(doppelterTrenner.Inhalt, Does.Not.Contain("\"boards\":"));

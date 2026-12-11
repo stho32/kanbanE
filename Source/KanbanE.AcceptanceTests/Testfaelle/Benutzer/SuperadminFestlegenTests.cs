@@ -48,7 +48,7 @@ public class SuperadminFestlegenTests
         var abtastung = new List<string>
         {
             "GET /api/boards", "POST /api/aufgaben", "DELETE /api/boards/entwicklung", "GET /api/wer",
-            "GET /api/gibt-es-nicht", "GET /API/boards", "GET /api/instanz/../boards", "POST /api/instanz",
+            "GET /api/gibt-es-nicht", "GET /API/boards", "POST /api/instanz",
             "GET /api/einrichtung/superadmin", "GET /api/instanz/", "PUT /api/einrichtung/superadmin"
         };
         abtastung.AddRange(registrierte.Except(freigegeben).Select(SetzeBeispielwerteEin));
@@ -64,6 +64,9 @@ public class SuperadminFestlegenTests
             Assert.That(antwort.Inhalt, Is.EqualTo("{\"fehler\":\"einrichtung.offen\"}"), weg);
         }
 
+        var punktziel = await einrichtung.WennEinClientRuftAsync("GET", "/api/instanz/../boards");
+        Assert.That(punktziel.Status, Is.EqualTo(400), "ein Punktsegment gilt auch vor der Einrichtung: dieselbe Antwort, nicht 409");
+        Assert.That(punktziel.Inhalt, Is.EqualTo("{\"fehler\":\"pfad.ungueltig\"}"));
         Assert.That(startseite.Status, Is.EqualTo(200));
         Assert.That(startseite.Inhalt, Does.Contain("<title>kanbanE</title>"));
     }

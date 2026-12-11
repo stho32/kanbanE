@@ -32,6 +32,32 @@ internal sealed partial class Beschreibungspruefung
         TestContext.Out.WriteLine($"{stichproben.Length} echte Abweisungen gegen die Beschreibung gehalten.");
     }
 
+    // R00118 K10: pfad.ungueltig ist ein Randcode des Hosts wie herkunft.unzulaessig; die echte Abweisung trägt ihn, kein einzelner Weg beschreibt ihn.
+    public async Task PruefePfadUngueltigStehtAnKeinemWegAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var operationen = OperationenAus(dokument);
+        var befunde = new List<string>();
+        foreach (var ((methode, pfad), operation) in operationen)
+        {
+            foreach (var antwort in operation.GetProperty("responses").EnumerateObject())
+            {
+                var beschreibung = Text(antwort.Value, "description");
+                var nenntRandcode = beschreibung.Contains("pfad.ungueltig", StringComparison.Ordinal);
+                if (nenntRandcode)
+                {
+                    befunde.Add($"{methode} {pfad} {antwort.Name}: {beschreibung}");
+                }
+            }
+        }
+
+        var abweisung = await instanz.SendeRohMitMethodeAsync("GET", "/api/boards/%2e%2e", [], null);
+        Assert.That(operationen.Count, Is.GreaterThan(20), "Positivkontrolle: die Beschreibung wurde gelesen");
+        Assert.That(befunde, Is.Empty, "der Randcode steht an keinem einzelnen Weg");
+        Assert.That(abweisung.Status, Is.EqualTo(400), "die echte Abweisung trägt ihn");
+        Assert.That(System.Text.Encoding.UTF8.GetString(abweisung.Koerper), Is.EqualTo("{\"fehler\":\"pfad.ungueltig\"}"));
+    }
+
     private static IEnumerable<string> ZusatzfeldverstoesseDer(Apiantwort antwort, string code)
     {
         var felder = BeschreibungApi.LiesJson(antwort).EnumerateObject().Select(feld => feld.Name).Where(name => name != "fehler");

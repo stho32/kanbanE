@@ -61,6 +61,12 @@ internal sealed partial class VergebenesPasswort
         foreach (var pfad in varianten)
         {
             var antwort = await _api.RufeAsync("GET", pfad, cookieVonJb);
+            var hatPunktsegment = System.Text.RegularExpressions.Regex.IsMatch(pfad.Split('?')[0], @"/(\.|%2[eE]){1,2}(/|$)");
+            if (hatPunktsegment)
+            {
+                Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), $"{pfad}: ein Punktsegment kommt nie bis zur Pflicht");
+            }
+
             Assert.That(antwort.Inhalt, Does.Not.Contain("\"slug\""), $"{pfad} liefert keine Boardliste");
             var istStartseiteOderAbweisung = antwort.Status != 200 || antwort.Inhalt.Contains("<!doctype html", StringComparison.OrdinalIgnoreCase);
             Assert.That(istStartseiteOderAbweisung, Is.True, $"{pfad}: {antwort.Status}");

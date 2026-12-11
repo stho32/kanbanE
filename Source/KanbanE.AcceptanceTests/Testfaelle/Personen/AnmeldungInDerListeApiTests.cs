@@ -290,6 +290,12 @@ public class AnmeldungInDerListeApiTests
             {
                 var antwort = await verzeichnis.Instanz.SendeRohMitMethodeAsync("GET", ziel, [ausweis], null);
                 lecks.AddRange(Anmeldeangaben.Lecks(System.Text.Encoding.UTF8.GetString(antwort.Koerper)).Select(leck => $"{zugang} GET {ziel}: {leck}"));
+                var hatPunktsegment = System.Text.RegularExpressions.Regex.IsMatch(ziel.Split('?')[0], @"/(\.|%2[eE]){1,2}(/|$)");
+                if (hatPunktsegment)
+                {
+                    Assert.That((antwort.Status, System.Text.Encoding.UTF8.GetString(antwort.Koerper)), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), $"{zugang} {ziel}");
+                }
+
                 var istVerwaltungsweg = ziel.EndsWith("/benutzer", StringComparison.Ordinal);
                 if (istVerwaltungsweg)
                 {

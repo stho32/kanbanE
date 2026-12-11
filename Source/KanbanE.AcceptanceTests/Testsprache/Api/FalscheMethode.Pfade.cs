@@ -10,8 +10,13 @@ internal sealed partial class FalscheMethode
     // Pfade, die das Routing dem Muster /api/boards zuordnet (geprobt: GET ergibt dort 200): PUT ist ein 405 mit Allow.
     private static readonly ImmutableArray<string> BoardsPfadeImRouting =
     [
-        "/API/BOARDS", "/api/boards/", "/api/boards/.", "/api/./boards", "/./api/boards", "/api/x/../boards",
-        "/api/%2e%2e/api/boards", "/api/board%73"
+        "/API/BOARDS", "/api/boards/", "/api/board%73"
+    ];
+
+    // Seit R00118 erreicht ein Punktsegment das Routing nie: jede Methode bekommt 400 pfad.ungueltig, nie 405 mit Allow.
+    private static readonly ImmutableArray<string> BoardsPfadeMitPunktsegment =
+    [
+        "/api/boards/.", "/api/./boards", "/./api/boards", "/api/x/../boards", "/api/%2e%2e/api/boards"
     ];
 
     // Pfade, die das Routing nicht zuordnet: GET landet im Fangweg, ein 405 mit Allow GET wäre gelogen.
@@ -30,6 +35,13 @@ internal sealed partial class FalscheMethode
         {
             Pruefe405(await RufeRohAsync("PUT", pfad, cookie), Allow("GET", "POST"), $"PUT {pfad}");
             Assert.That((await RufeRohAsync("GET", pfad, cookie)).Status, Is.EqualTo(200), $"GET {pfad} erreicht den echten Weg");
+        }
+        foreach (var pfad in BoardsPfadeMitPunktsegment)
+        {
+            foreach (var methode in new[] { "PUT", "GET" })
+            {
+                Assert.That(PfadUngueltigBefunde(await RufeRohAsync(methode, pfad, cookie), methode, pfad), Is.Empty, $"{methode} {pfad}");
+            }
         }
         foreach (var pfad in BoardsPfadeNebenDemRouting)
         {

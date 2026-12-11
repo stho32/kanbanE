@@ -232,6 +232,12 @@ public sealed class ThemaAusweisApiTests
             Assert.That(mitKey.Status, Is.Not.EqualTo(200), $"{variante}: nie mit Key");
         }
 
+        foreach (var punktziel in new[] { "/api/wer/./vorlieben", "/api/wer/../wer/vorlieben" })
+        {
+            var antwort = await welt.RohAsync("PATCH", punktziel, welt.RohkoepfeFuer(welt.Mi), Koerper("dunkel"));
+            Assert.That((antwort.Status, System.Text.Encoding.UTF8.GetString(antwort.Koerper)), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), punktziel);
+        }
+
         Assert.That(await welt.ZustandAsync(), Is.EqualTo("1|mi=|jb=hell"), "D3–D5: nichts geschrieben");
         var erfundener = await welt.PatchAsync(welt.Mi, Koerper("dunkel"), pfad: "/api/wer/erfunden");
         var ohneAusweis2 = await welt.PatchAsync(null, Koerper("dunkel"), pfad: "/api/wer/erfunden");

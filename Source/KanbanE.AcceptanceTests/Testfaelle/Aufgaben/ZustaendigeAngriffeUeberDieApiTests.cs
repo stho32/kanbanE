@@ -216,7 +216,7 @@ public sealed class ZustaendigeAngriffeUeberDieApiTests
             $"{AufgabeLesen.Pfadanfang}{login}/../{gehalt}/zustaendige/entw", $"{AufgabeLesen.Pfadanfang}{login}/%2e%2e/{gehalt}/zustaendige/entw",
             $"{AufgabeLesen.Pfadanfang}{gehalt}/../{login}/../{gehalt}/zustaendige/entw"
         ];
-        // Kestrel löst Punktsegmente vor dem Routing auf: Kennung und Kürzel kommen aus derselben aufgelösten Route (Matrix P7).
+        // Ein Punktsegment erreicht nie das Routing (R00118): auch die Ziele, die Kestrel auf eine gültige Route auflösen würde, bekommen 400.
         (string Ziel, string Person)[] aufgeloest =
         [
             (AufgabeLesen.Zustaendigenweg(login, "./entw"), "entw"), (AufgabeLesen.Zustaendigenweg(login, "entw/../ck"), "ck"),
@@ -237,23 +237,36 @@ public sealed class ZustaendigeAngriffeUeberDieApiTests
         var abfrage = await fall.WennZustaendigeGesetztWirdAsync(mi, login, "entw?kuerzel=acht8888");
         var schraegstrich = await fall.WennHerkunftGerufenWirdAsync("PUT", mi, AufgabeLesen.Zustaendigenweg(login, "xy/"));
 
-        Assert.That(ohneWeg.Select(antwort => antwort.Status), Is.All.AnyOf(400, 404, 405), "kein Weg auf irgendeine Person");
+        for (var nummer = 0; nummer < ohneWeg.Count; nummer++)
+        {
+            var hatPunktsegment = System.Text.RegularExpressions.Regex.IsMatch(keinWeg[nummer], @"/(\.|%2[eE]){1,2}(/|$)");
+            if (hatPunktsegment)
+            {
+                AufgabeLesen.DannWurdeRohAbgewiesen(ohneWeg[nummer], 400, "pfad.ungueltig");
+            }
+            else
+            {
+                Assert.That(ohneWeg[nummer].Status, Is.AnyOf(400, 404, 405), "kein Weg auf irgendeine Person: " + keinWeg[nummer]);
+            }
+        }
+
         foreach (var antwort in fremd)
         {
-            AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 404, "aufgabe.nicht-gefunden");
+            AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 400, "pfad.ungueltig");
         }
 
         Assert.That(await fall.ZustaendigeKuerzelVonAsync(login), Is.EqualTo("entw,mi"), "die Abfrage ändert nicht die Person: nur entw kam hinzu");
         Assert.That(abfrage.Status, Is.EqualTo(200));
         Assert.That(schraegstrich.Status, Is.AnyOf(400, 404, 405), "xy/ wirkt nie auf eine andere Person");
+        var kuerzelVorDenPunktzielen = await fall.ZustaendigeKuerzelVonAsync(login);
         foreach (var (ziel, person) in aufgeloest)
         {
             var antwort = await fall.WennHerkunftGerufenWirdAsync("PUT", mi, ziel);
-            Assert.That(antwort.Status, Is.EqualTo(200), ziel);
-            Assert.That(await fall.ZustaendigeKuerzelVonAsync(login), Does.Contain(person), "genau das Kürzel der aufgelösten Route");
+            AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 400, "pfad.ungueltig");
+            Assert.That(await fall.ZustaendigeKuerzelVonAsync(login), Is.EqualTo(kuerzelVorDenPunktzielen), $"auch die aufgelöste Route für {person} wirkt nicht");
         }
 
-        Assert.That(await fall.ZustaendigeKuerzelVonAsync(login), Is.EqualTo("ck,entw,mi,pk,vl"), "nur die vier aufgelösten Routen und entw wirkten");
+        Assert.That(await fall.ZustaendigeKuerzelVonAsync(login), Is.EqualTo("entw,mi"), "nur die Abfrage-Probe wirkte (entw), kein Punktziel");
         Assert.That(await fall.ZustaendigenbestandVonAsync(gehalt), Is.EqualTo("1|0|0|1"), "nie ein Schreiben an Gehalt prüfen durch mi");
     }
 

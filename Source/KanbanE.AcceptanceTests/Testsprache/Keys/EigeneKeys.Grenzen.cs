@@ -87,7 +87,12 @@ internal sealed partial class EigeneKeys
         foreach (var aufruf in _api.RufePfadUndMethodenvariantenAsync(Bearer))
         {
             var antwort = await aufruf;
-            Assert.That(antwort.Status, Is.AnyOf(403, 404, 405));
+            Assert.That(antwort.Status, Is.AnyOf(400, 403, 404, 405));
+            if (antwort.Status == 400)
+            {
+                Assert.That(antwort.Inhalt, Is.EqualTo("{\"fehler\":\"pfad.ungueltig\"}"), "400 gibt es hier nur für das Punktsegment");
+            }
+
             Assert.That(antwort.GesetzteCookies, Is.Empty);
         }
         Assert.That(await LiesSchutzbestandAsync() == vorher, Is.True);

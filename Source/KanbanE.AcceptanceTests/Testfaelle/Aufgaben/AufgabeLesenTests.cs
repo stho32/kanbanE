@@ -215,11 +215,23 @@ public sealed class AufgabeLesenTests
         foreach (var pfad in pfade(fall.Gehalt))
         {
             var ohne = await fall.WennRohGelesenWirdAsync(pfad);
+            var hatPunktsegment = System.Text.RegularExpressions.Regex.IsMatch(pfad, @"/\.{1,2}(/|$)");
             var erwartet = pfad.StartsWith("//", StringComparison.Ordinal) ? 404 : pfad.Contains("%00", StringComparison.Ordinal) ? 400 : 401;
+            if (hatPunktsegment)
+            {
+                erwartet = 400;
+                Assert.That(System.Text.Encoding.UTF8.GetString(ohne.Koerper), Is.EqualTo("{\"fehler\":\"pfad.ungueltig\"}"), pfad);
+            }
+
             Assert.That(ohne.Status, Is.EqualTo(erwartet), pfad);
             Assert.That(System.Text.Encoding.UTF8.GetString(ohne.Koerper), Does.Not.Contain(Marke), pfad);
             var alsMi = await fall.WennRohGelesenWirdAsync(pfad, "Cookie: " + mi);
             Assert.That(alsMi.Status, Is.Not.EqualTo(200), pfad);
+            if (hatPunktsegment)
+            {
+                Assert.That((alsMi.Status, System.Text.Encoding.UTF8.GetString(alsMi.Koerper)), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), pfad);
+            }
+
             Assert.That(System.Text.Encoding.UTF8.GetString(alsMi.Koerper), Does.Not.Contain(Marke), pfad);
         }
 

@@ -7,9 +7,15 @@ internal sealed partial class FalscheMethode
     // Seit I0031 ist GET /api/boards ein Key-Weg; die Varianten stehen an echten Sitzungswegen (Angriffsmatrix I0031 B6, B7).
     private static readonly ImmutableArray<string> SitzungswegeInPfadvarianten =
     [
-        "/API/WER/KEYS", "/api/wer/keys/", "/api/wer/./keys", "/api/x/../wer/keys", "/api/%2e%2e/api/wer/keys", "/api/wer/key%73",
-        "/API/BOARDS/ENTWICKLUNG/RECHTE", "/api/boards/entwicklung/rechte/", "/api/boards/entwicklung/./rechte",
+        "/API/WER/KEYS", "/api/wer/keys/", "/api/wer/key%73",
+        "/API/BOARDS/ENTWICKLUNG/RECHTE", "/api/boards/entwicklung/rechte/",
         "/API/Benutzer", "/api/benutzer/"
+    ];
+
+    // Mit Punktsegment kommt die Anfrage nie bis zum Routing (R00118): auch ein Key sieht 400 pfad.ungueltig, nicht 403.
+    private static readonly ImmutableArray<string> SitzungswegeMitPunktsegment =
+    [
+        "/api/wer/./keys", "/api/x/../wer/keys", "/api/%2e%2e/api/wer/keys", "/api/boards/entwicklung/./rechte"
     ];
 
     private static readonly ImmutableArray<string> SitzungswegeNebenDemRouting =
@@ -99,6 +105,11 @@ internal sealed partial class FalscheMethode
             var antwort = await RufeRohAsync("GET", pfad, null, Bearer);
             Assert.That(antwort.Status, Is.EqualTo(403), pfad);
             Assert.That(Fehler(antwort), Is.EqualTo(Sitzungskopf), pfad);
+        }
+        foreach (var pfad in SitzungswegeMitPunktsegment)
+        {
+            var antwort = await RufeRohAsync("GET", pfad, null, Bearer);
+            Assert.That(PfadUngueltigBefunde(antwort, "GET", pfad), Is.Empty, pfad);
         }
         foreach (var pfad in SitzungswegeNebenDemRouting)
         {

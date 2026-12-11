@@ -1,7 +1,7 @@
 using KanbanE.AcceptanceTests.Testsprache.Api;
 using KanbanE.BL.Pfad;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Api;
+namespace KanbanE.AcceptanceTests.Testfaelle.Pfadproben;
 
 // R00118 K7: die Rohprobe am echten Kestrel. Die Sperre muss mindestens so viel treffen, wie Kestrel auflöst, und nichts darüber hinaus.
 [TestFixture]

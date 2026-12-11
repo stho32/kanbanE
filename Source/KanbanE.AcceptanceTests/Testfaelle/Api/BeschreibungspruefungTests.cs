@@ -31,6 +31,13 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_ziel_mit_punktsegment_abgewiesen_wird_dann_steht_pfad_ungueltig_als_randcode_an_keinem_weg()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefePfadUngueltigStehtAnKeinemWegAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_die_Wege_nachliest_dann_sind_alle_Operationen_beschrieben()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();

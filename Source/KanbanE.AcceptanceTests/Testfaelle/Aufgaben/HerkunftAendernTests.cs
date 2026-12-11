@@ -282,9 +282,17 @@ public sealed class HerkunftAendernTests
 
         Assert.That(kopfZuGross, Does.StartWith("HTTP/1.1 413 "), "Content-Length über 16 KiB ohne Lesen");
         Assert.That(chunkZuGross, Does.StartWith("HTTP/1.1 413 "), "chunked 1 MiB");
-        foreach (var antwort in punkte)
+        for (var nummer = 0; nummer < punkte.Count; nummer++)
         {
-            Assert.That(antwort.Status, Is.EqualTo(404), AufgabeLesen.Text(antwort));
+            var hatPunktsegment = System.Text.RegularExpressions.Regex.IsMatch(keinWeg[nummer], @"/(\.|%2[eE]){1,2}(/|$)");
+            if (hatPunktsegment)
+            {
+                Assert.That((punkte[nummer].Status, AufgabeLesen.Text(punkte[nummer])), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), keinWeg[nummer]);
+            }
+            else
+            {
+                Assert.That(punkte[nummer].Status, Is.EqualTo(404), keinWeg[nummer] + " " + AufgabeLesen.Text(punkte[nummer]));
+            }
         }
 
         Assert.That(await fall.HerkunftsbestandVonAsync(fall.Login), Is.EqualTo("1|0|0"));

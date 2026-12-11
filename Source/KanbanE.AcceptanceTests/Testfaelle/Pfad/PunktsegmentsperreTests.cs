@@ -1,6 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Api;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Api;
+namespace KanbanE.AcceptanceTests.Testfaelle.Pfadproben;
 
 // R00118 / I0244: Punktsegmente im Pfad (ADR-0079, Angriffsmatrix-I0244). Rohanfragen auf dem Socket gegen das echte Programm.
 [TestFixture]

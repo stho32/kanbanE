@@ -197,6 +197,9 @@ public class BenutzerAuflistenApiTests
             pfadantworten.Add(await verwaltung.SendeAsync(new Apianfrage(HttpMethod.Get, pfad)));
         }
 
+        var punktantworten = pfadantworten.Where((_, nummer) => pfade[nummer / 2] is "/api/benutzer/." or "/api/Benutzer/%2e").ToArray();
+        Assert.That(punktantworten, Has.Length.EqualTo(4), "Positivkontrolle: zwei Punktziele, je mit und ohne Anmeldung");
+        Assert.That(punktantworten.Select(antwort => (antwort.Status, antwort.Inhalt)), Is.All.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), "ein Punktsegment erreicht nie die Liste");
         Assert.That(methoden.Select(antwort => antwort.Status), Is.All.AnyOf(404, 405));
         Assert.That(methoden.Where(antwort => antwort.Inhalt.Contains("anmeldename", StringComparison.Ordinal)), Is.Empty);
         Assert.That(kopfAlsMi.Status, Is.AnyOf(403, 404, 405));

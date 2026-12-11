@@ -281,11 +281,11 @@ public sealed class AnmeldungEinrichtenApiTests
             Assert.That(antwort.Koerper, Is.EqualTo(unbekannt.Koerper), $"{kuerzel}: jede nicht auflösbare Form antwortet byte-gleich");
         }
 
-        foreach (var ziel in new[] { "pk%2Fanmeldung", "%2e%2e/anmeldung" })
-        {
-            var antwort = await welt.SendeRohAsync("POST", $"/api/personen/{ziel}", welt.Superadmin, gueltig);
-            Assert.That(antwort.Status, Is.EqualTo(404), ziel);
-        }
+        var kodierterSchraegstrich = await welt.SendeRohAsync("POST", "/api/personen/pk%2Fanmeldung", welt.Superadmin, gueltig);
+        Assert.That(kodierterSchraegstrich.Status, Is.EqualTo(404), "pk%2Fanmeldung");
+        var punktsegment = await welt.SendeRohAsync("POST", "/api/personen/%2e%2e/anmeldung", welt.Superadmin, gueltig);
+        Assert.That(punktsegment.Status, Is.EqualTo(400), "%2e%2e/anmeldung: ein Punktsegment erreicht nie den Weg (R00118)");
+        Assert.That(System.Text.Encoding.UTF8.GetString(punktsegment.Koerper), Is.EqualTo("{\"fehler\":\"pfad.ungueltig\"}"));
 
         var nullbyte = await welt.SendeRohAsync("POST", "/api/personen/pk%00/anmeldung", welt.Superadmin, gueltig);
         Assert.That(nullbyte.Status, Is.AnyOf(400, 404));

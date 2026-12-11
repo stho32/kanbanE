@@ -433,5 +433,11 @@ public sealed class NummernkreiseApiTests
         Assert.That(System.Text.Encoding.UTF8.GetString(anonym.Koerper), Does.Not.Contain("NUM"));
         Assert.That(System.Text.Encoding.UTF8.GetString(vonMi.Koerper), Does.Not.Contain("\"kreise\""), pfad);
         Assert.That(vonMi.Status, Is.Not.EqualTo(500), pfad);
+        var hatPunktsegment = System.Text.RegularExpressions.Regex.IsMatch(pfad, @"/(\.|%2[eE]){1,2}(/|$)");
+        if (hatPunktsegment)
+        {
+            Assert.That((anonym.Status, System.Text.Encoding.UTF8.GetString(anonym.Koerper)), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), pfad);
+            Assert.That((vonMi.Status, System.Text.Encoding.UTF8.GetString(vonMi.Koerper)), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), pfad);
+        }
     }
 }

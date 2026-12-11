@@ -96,13 +96,17 @@ public sealed class RechteApiTests
 
         var unbekannt = await vergabe.SendeAsync(RechteApi.Setze(Board, "zz87zz", RechteApi.Stufe("eingeladen"), mi));
         Rechtevergabe.DannAbgewiesen(unbekannt, 404, "benutzer.unbekannt", "zz87zz");
-        // Punktsegmente (%2e%2e) löst Kestrel vor dem Routing auf: der Aufruf erreicht den Rechteweg nie und ändert nichts.
+        // Ein Punktsegment (%2e%2e) erreicht den Rechteweg nie (R00118): 400 pfad.ungueltig, nichts ändert sich.
         // Kestrel weist ein Nullzeichen im Pfad selbst mit 400 ab.
         foreach (var punktsegment in new[] { "%2e%2e", "..", "%2e", "jb%00" })
         {
             var antwort = await vergabe.SendeAsync(RechteApi.Setze(Board, punktsegment, RechteApi.Stufe("eingeladen"), mi));
-            var erwartet = punktsegment.Contains("%00", StringComparison.Ordinal) ? 400 : 405;
-            Assert.That(antwort.Status, Is.EqualTo(erwartet), $"{punktsegment}: Kestrel löst Punktsegmente auf, der Pfad ist dann ein Weg mit anderer Methode");
+            var weistKestrelAb = punktsegment.Contains("%00", StringComparison.Ordinal);
+            Assert.That(antwort.Status, Is.EqualTo(400), $"{punktsegment}: Punktsegment 400 pfad.ungueltig, Nullzeichen 400 von Kestrel");
+            if (!weistKestrelAb)
+            {
+                Assert.That(antwort.Inhalt, Is.EqualTo("{\"fehler\":\"pfad.ungueltig\"}"), punktsegment);
+            }
         }
 
         foreach (var kuerzel in new[] { "JB", "..%2F", "abcdefghi", "jb%0a", "jb'--", "marke-kuerzel-87", "%C3%9F", "j%20b" })

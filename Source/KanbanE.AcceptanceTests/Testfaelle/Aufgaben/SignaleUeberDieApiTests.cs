@@ -302,8 +302,8 @@ public sealed class SignaleUeberDieApiTests
         AufgabeLesen.DannTraegtDieAufgabeDieSignale(leer, 1);
     }
 
-    // Kestrel löst Punktsegmente vor dem Routing auf; Kennung und Schlüssel kommen aus derselben aufgelösten Route (E2) — mi schreibt nie
-    // an „Gehalt prüfen“, und was nicht auf einen Signalweg führt, ist 404 oder 405.
+    // Ein Punktsegment erreicht nie das Routing (R00118): 400 pfad.ungueltig, nichts wirkt, weder am Eltern- noch am Geschwisterweg. Was kein
+    // Punktsegment trägt und nicht auf einen Signalweg führt, ist 404 oder 405.
     [Test]
     public async Task P7_P8_Wenn_Punktsegmente_oder_leere_Abschnitte_im_Pfad_stehen_dann_wirkt_nur_die_aufgeloeste_Route_und_nie_an_einer_fremden_Aufgabe()
     {
@@ -328,6 +328,7 @@ public sealed class SignaleUeberDieApiTests
             AufgabeLesen.Signalweg(login, "../signale/fragen")
         ];
 
+        var signaleVorher = AufgabeLesen.Signale(AufgabeLesen.DannIstGelesen(await fall.WennGelesenWirdAsync(mi, login.ToString())));
         var ohneWeg = new List<Rohantwort>();
         foreach (var ziel in keinSignalweg)
         {
@@ -346,16 +347,28 @@ public sealed class SignaleUeberDieApiTests
             aufgeloest.Add(await fall.WennHerkunftGerufenWirdAsync("PUT", mi, ziel));
         }
 
-        Assert.That(ohneWeg.Select(antwort => antwort.Status), Is.All.AnyOf(404, 405));
-        foreach (var antwort in fremd)
+        for (var nummer = 0; nummer < ohneWeg.Count; nummer++)
         {
-            AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 404, "aufgabe.nicht-gefunden");
+            var hatPunktsegment = System.Text.RegularExpressions.Regex.IsMatch(keinSignalweg[nummer], @"/(\.|%2[eE]){1,2}(/|$)");
+            if (hatPunktsegment)
+            {
+                AufgabeLesen.DannWurdeRohAbgewiesen(ohneWeg[nummer], 400, "pfad.ungueltig");
+            }
+            else
+            {
+                Assert.That(ohneWeg[nummer].Status, Is.AnyOf(404, 405), keinSignalweg[nummer]);
+            }
         }
 
-        Assert.That(aufgeloest.Select(antwort => antwort.Status), Is.All.EqualTo(200));
+        foreach (var antwort in fremd.Concat(aufgeloest))
+        {
+            AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 400, "pfad.ungueltig");
+        }
+
+        Assert.That(fremd, Has.Count.EqualTo(anGehalt.Length), "Positivkontrolle: alle Ziele wurden gesendet");
         Assert.That(await fall.SignalbestandVonAsync(gehalt), Is.EqualTo("1|0|0"), "nie ein Schreiben an Gehalt prüfen durch mi");
         Assert.That(AufgabeLesen.Signale(AufgabeLesen.DannIstGelesen(await fall.WennGelesenWirdAsync(mi, login.ToString()))),
-            Is.EqualTo(new[] { "fragen|Ich habe Fragen|violet", "wartet|Wartet auf Systemressourcen|grey" }), "genau die Schlüssel der aufgelösten Routen");
+            Is.EqualTo(signaleVorher), "kein Weg hat ein Signal gesetzt, auch nicht der aufgelöste");
     }
 
     [Test]

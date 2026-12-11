@@ -335,8 +335,9 @@ public sealed class TeilaufgabenUeberDieApiTests
         Assert.That(formantworten.Where(antwort => antwort.Status == 400).Select(antwort => AufgabeLesen.Text(antwort)),
             Is.All.EqualTo("{\"fehler\":\"teilaufgabe.kennung-ungueltig\"}"));
         Assert.That(aufgabenformen.Select(antwort => antwort.Status), Is.All.AnyOf(400, 404));
-        Assert.That(punktantworten.Select(antwort => antwort.Status), Is.EqualTo(new[] { 200, 404, 404, 404, 404 }),
-            "P4/P5: wer bei T1 landet, handelt wie direkt, wer bei T3 landet, bekommt 404 — nie das Recht von T1 an T3");
+        Assert.That(punktantworten.Select(antwort => (antwort.Status, AufgabeLesen.Text(antwort))), Is.All.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")),
+            "P4/P5: ein Punktsegment erreicht nie das Routing (R00118), weder bei T1 noch bei T3");
+        Assert.That(punktantworten, Has.Count.EqualTo(punkte.Length), "Positivkontrolle: alle Punktziele wurden gesendet");
         Assert.That(abfrage.Select(antwort => antwort.Status), Is.All.AnyOf(200, 404), "P6: Abfrage ohne Wirkung, Zusatz und leere Segmente 404");
         Assert.That(abfrage[1].Status, Is.EqualTo(404));
         Assert.That(widerspruechlich.Select(antwort => antwort.Status), Is.All.EqualTo(400));

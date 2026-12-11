@@ -317,6 +317,11 @@ public class PersonenAuflistenApiTests
             mitAusweis.Add((pfad, await verzeichnis.SendeRohAsync(pfad, "Cookie: " + mi)));
         }
 
+        foreach (var (punktpfad, antwort) in ohneAusweis.Concat(mitAusweis).Where(eintrag => System.Text.RegularExpressions.Regex.IsMatch(eintrag.Pfad.Split('?')[0], @"/(\.|%2[eE]){1,2}(/|$)")))
+        {
+            Assert.That((antwort.Status, System.Text.Encoding.UTF8.GetString(antwort.Koerper)), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), punktpfad);
+        }
+
         var fremd = await verzeichnis.SendeRohAsync(PersonenApi.Listenweg, "Cookie: " + verzeichnis.CookieDesSuperadmins, "Origin: https://boese.example",
             "Sec-Fetch-Site: cross-site");
         var suche = await verzeichnis.WennMiSuchtAsync("?q=suche");

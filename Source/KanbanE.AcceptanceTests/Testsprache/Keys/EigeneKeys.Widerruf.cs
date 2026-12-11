@@ -254,7 +254,9 @@ internal sealed partial class EigeneKeys
             var mitSitzung = await _api.RufeKeyPfadAsync("DELETE", variante, mi);
             Assert.That(mitSitzung.Status, Is.AnyOf(404, 405), variante);
         }
-        foreach (var variante in new[] { pfad.ToUpperInvariant(), pfad + "/", "/" + pfad, pfad.Replace("/keys/", "/keys/./"), pfad + "%2F", ApiKeyApi.Keys })
+        var mitPunktsegment = await _api.RufeKeyPfadAsync("DELETE", pfad.Replace("/keys/", "/keys/./"), null, admin.Bearer);
+        Assert.That((mitPunktsegment.Status, mitPunktsegment.Inhalt), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), "ein Punktsegment erreicht nie den Widerruf");
+        foreach (var variante in new[] { pfad.ToUpperInvariant(), pfad + "/", "/" + pfad, pfad + "%2F", ApiKeyApi.Keys })
         {
             var mitKey = await _api.RufeKeyPfadAsync("DELETE", variante, null, admin.Bearer);
             Assert.That(mitKey.Status, Is.AnyOf(403, 404, 405), variante);

@@ -350,6 +350,9 @@ public sealed class KommentareUeberDieApiTests
         Assert.That(antworten.Where(antwort => antwort.Status is >= 200 and < 300 or >= 500).ToArray(), Is.Empty,
             "keine Variante liest oder schreibt an der unsichtbaren Aufgabe, keine endet in 500");
         Assert.That(antworten.Where(antwort => antwort.Text.Contains("Marke", StringComparison.Ordinal)), Is.Empty);
+        var punktantworten = antworten.Where(antwort => System.Text.RegularExpressions.Regex.IsMatch(antwort.Weg, @"/(\.|%2[eE]){1,2}(/|$)")).ToArray();
+        Assert.That(punktantworten, Has.Length.EqualTo(8), "Positivkontrolle: zwei Punktziele × zwei Zugänge × GET und POST");
+        Assert.That(punktantworten.Select(antwort => (antwort.Status, antwort.Text)), Is.All.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), "ein Punktsegment erreicht nie den Kommentarweg");
         Assert.That(widerspruechlich.Select(antwort => antwort.Status), Is.All.EqualTo(400), "nie halber Kommentar, nie 500");
         Assert.That(await fall.KommentarbestandVonAsync(fall.Login), Does.EndWith("|0"));
         Assert.That(await fall.KommentarbestandVonAsync(fall.Gehalt), Does.EndWith("|2"));

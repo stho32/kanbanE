@@ -32,7 +32,8 @@ internal sealed partial class FalscheMethode
         {
             var h1 = await RufeRohAsync("GET", "/" + form, mi);
             var h2 = await Instanz.SendeHttp2RohAsync(adresse, "GET", "/" + form);
-            var istGleich = h1.Status == h2.Status && Encoding.UTF8.GetString(h1.Koerper) == h2.Koerper;
+            var hatKoerperZumVergleich = h1.Status is 400 or 404;
+            var istGleich = h1.Status == h2.Status && (!hatKoerperZumVergleich || Encoding.UTF8.GetString(h1.Koerper) == h2.Koerper);
             if (!istGleich)
             {
                 befunde.Add($"GET /{form}: HTTP/1.1 {h1.Status}, h2 {h2.Status}");

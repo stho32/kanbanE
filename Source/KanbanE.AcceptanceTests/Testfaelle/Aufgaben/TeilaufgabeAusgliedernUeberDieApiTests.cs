@@ -489,6 +489,14 @@ public sealed class TeilaufgabeAusgliedernUeberDieApiTests
             var vorFall = (await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung)).Split('~').Select(zeile => zeile.Split('|')[1]).ToArray();
             var antwort = await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync("POST", mi, pfad, json, Koerper);
             var nachFall = (await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung)).Split('~').Where(zeile => zeile.Length > 0).Select(zeile => zeile.Split('|')[1]).ToArray();
+            var hatPunktsegment = System.Text.RegularExpressions.Regex.IsMatch(pfad, @"/(\.|%2[eE]){1,2}(/|$)");
+            if (hatPunktsegment)
+            {
+                Assert.That((antwort.Status, AufgabeLesen.Text(antwort)), Is.EqualTo((400, "{\"fehler\":\"pfad.ungueltig\"}")), $"{name}: ein Punktsegment erreicht nie den Weg (R00118)");
+                Assert.That(nachFall, Is.EqualTo(vorFall), $"{name}: nichts verändert");
+                continue;
+            }
+
             if (antwort.Status == 201)
             {
                 Assert.That(vorFall.Except(nachFall), Is.EqualTo(new[] { b }), $"{name}: ausgegliedert wird genau die Teilaufgabe des aufgelösten Pfads");

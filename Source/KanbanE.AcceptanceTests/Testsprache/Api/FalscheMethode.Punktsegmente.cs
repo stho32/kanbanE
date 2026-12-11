@@ -74,7 +74,7 @@ internal sealed partial class FalscheMethode
             ("GET", "/..?", null), ("GET", "/api/zz274zz-1/..", null),
             ("GET", "/index.html/%2e%2e/%2e%2e/appsettings.json", null), ("GET", "/static/%2e%2e/%2e%2e/etc/passwd", null),
             ("GET", $"https://{new Uri(Instanz.Adresse).Authority}/api/%2e%2e/x", null),
-            ("GET", "/api/%2e%2e%0d%0a/x", null), ("GET", "/api/zz274zz/%2e%2e/%1b[31m", null)
+            ("GET", "/api/%0d%0a/%2e%2e", null), ("GET", "/api/zz274zz/%2e%2e/%1b[31m", null)
         };
         foreach (var form in Punktformen)
         {
