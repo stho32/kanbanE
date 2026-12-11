@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Handelnde;
 using KanbanE.BL.Benutzer.Keys;
 using KanbanE.Web.Protokoll;
 using Microsoft.Extensions.Primitives;
@@ -10,9 +11,10 @@ internal static class Anmeldepflicht
 {
     private const string Schluessel = "kanbanE.angemeldeter-benutzer";
     private const string Zutrittsfehler = "anmeldung.erforderlich";
+    private const string WerKopf = "X-KanbanE-Wer";
 
     public static void Setze(IApplicationBuilder app, BL.Benutzer.Einrichtung einrichtung, Sitzung sitzung,
-        Schluesselaufloesung keys)
+        Schluesselaufloesung keys, Handelndenaufloesung handelnde)
     {
         app.Use(async (kontext, weiter) =>
         {
@@ -55,9 +57,51 @@ internal static class Anmeldepflicht
                 return;
             }
 
-            kontext.Items[Schluessel] = benutzer;
+            var mitHandelnden = await LoeseHandelndeAufAsync(kontext, benutzer, handelnde);
+            if (mitHandelnden is null)
+            {
+                return;
+            }
+
+            kontext.Items[Schluessel] = mitHandelnden;
             await weiter(kontext);
         });
+    }
+
+    // Der Kopf wird nur bei Zugang mit Key gelesen, nach 401, Key-Freigabe und Passwortpflicht; bei einer Sitzung nie (ADR-0072 Festlegung 1).
+    private static async Task<AngemeldeterBenutzer?> LoeseHandelndeAufAsync(HttpContext kontext, AngemeldeterBenutzer benutzer,
+        Handelndenaufloesung handelnde)
+    {
+        var kommtMitKey = benutzer.Zugang == Zugangsart.Key;
+        if (!kommtMitKey)
+        {
+            return benutzer;
+        }
+
+        var kopfwerte = Array.Empty<string>();
+        var hatKopf = kontext.Request.Headers.TryGetValue(WerKopf, out var gesendet);
+        if (hatKopf)
+        {
+            kopfwerte = gesendet.ToArray()!;
+        }
+
+        var ergebnis = await handelnde.AufloesenAsync(benutzer, kopfwerte, kontext.RequestAborted);
+        if (ergebnis.IstAbgewiesen)
+        {
+            var status = StatusCodes.Status403Forbidden;
+            var istFormfehler = ergebnis.Abweisungscode == Wercodes.Ungueltig;
+            if (istFormfehler)
+            {
+                status = StatusCodes.Status400BadRequest;
+            }
+
+            await WeiseAbAsync(kontext, status, ergebnis.Abweisungscode!);
+            return null;
+        }
+
+        var mitHandelnden = benutzer with { Handelnde = ergebnis.Handelnder };
+        Anfragekontext.MerkeHandelnde(kontext, mitHandelnden.HandelndePersonId);
+        return mitHandelnden;
     }
 
     public static string Zugangstext(Zugangsart zugang) => zugang switch

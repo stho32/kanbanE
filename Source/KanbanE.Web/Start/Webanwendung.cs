@@ -20,6 +20,7 @@ using KanbanE.BL.Benutzerverwaltung.Verlauf;
 using KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Benutzer.Bremse;
+using KanbanE.BL.Benutzer.Handelnde;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Archivierung;
 using KanbanE.BL.Boards.Ansicht;
@@ -148,7 +149,8 @@ internal static class Webanwendung
         app.UseRouting();
         var keys = new ApiKeyRepository(konfiguration.Datenbank);
         var schluesselaufloesung = new Schluesselaufloesung(keys, TimeProvider.System, Log.Logger);
-        Anmeldepflicht.Setze(app, einrichtung, sitzung, schluesselaufloesung);
+        var handelndenaufloesung = new Handelndenaufloesung(new PersonenkuerzelRepository(konfiguration.Datenbank));
+        Anmeldepflicht.Setze(app, einrichtung, sitzung, schluesselaufloesung, handelndenaufloesung);
 
         var version = Programmversion.Lies();
         var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
@@ -159,7 +161,7 @@ internal static class Webanwendung
         Ablageendpunkt.Bilde(app, ablage);
         Ablageverwaltungsendpunkt.Bilde(app, ablage);
         var vorliebenzugriff = new VorliebenRepository(konfiguration.Datenbank);
-        Anmeldeendpunkt.Bilde(app, new VorliebenAuskunft(vorliebenzugriff));
+        Anmeldeendpunkt.Bilde(app, new VorliebenAuskunft(vorliebenzugriff), handelndenaufloesung);
         new Vorliebenendpunkt(new VorliebenSetzen(vorliebenzugriff, TimeProvider.System)).Bilde(app);
         Keyendpunkt.Bilde(app, new ApiKeyAnlegen(keys, zufall, TimeProvider.System, Log.Logger),
             new ApiKeyWiderrufen(keys, TimeProvider.System, Log.Logger));

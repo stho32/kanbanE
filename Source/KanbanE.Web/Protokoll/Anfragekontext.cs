@@ -13,6 +13,7 @@ internal static class Anfragekontext
     private const int LetzteAbweisung = 499;
     private const long LangsamAbMillisekunden = 1000;
     private static readonly object Zugangsschluessel = new();
+    private static readonly object Handelndenschluessel = new();
 
     public static void Setze(IApplicationBuilder app)
     {
@@ -36,6 +37,11 @@ internal static class Anfragekontext
     public static void MerkeZugang(HttpContext kontext, string zugang, Guid? keyId)
     {
         kontext.Items[Zugangsschluessel] = new Zugangsfelder(zugang, keyId);
+    }
+
+    public static void MerkeHandelnde(HttpContext kontext, int? personId)
+    {
+        kontext.Items[Handelndenschluessel] = personId;
     }
 
     // Nur feste Felder: Rumpf, Köpfe und Abfragezeichenkette gelangen nie in eine Zeile.
@@ -79,8 +85,15 @@ internal static class Anfragekontext
         var protokoll = Log.ForContext("zugang", felder.Zugang);
         if (felder.KeyId is Guid keyId)
         {
-            return protokoll.ForContext("keyId", keyId);
+            protokoll = protokoll.ForContext("keyId", keyId);
         }
+
+        var hatHandelnde = kontext.Items.TryGetValue(Handelndenschluessel, out var handelnde) && handelnde is int;
+        if (hatHandelnde)
+        {
+            protokoll = protokoll.ForContext("handelnde", (int)handelnde!);
+        }
+
         return protokoll;
     }
 
