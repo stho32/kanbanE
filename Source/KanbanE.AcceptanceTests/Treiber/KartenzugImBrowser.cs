@@ -44,9 +44,9 @@ internal sealed partial class Boardsicht
         }
     }
 
-    public async Task ZieheAmRechtenRandBisErledigtAsync(string titel)
+    public async Task ZieheAmRechtenRandBisErledigtAsync(string titel, int breite = 360, int zielspalte = 2)
     {
-        await seite.SetViewportSizeAsync(360, 700);
+        await seite.SetViewportSizeAsync(breite, 700);
         var start = await ErmittleStartAsync(0, titel);
         var bahnen = await Bereich.Locator(".bahnen").BoundingBoxAsync() ?? throw new InvalidOperationException("Die Bahnen fehlen.");
         var rand = new Zeigerpunkt(bahnen.X + bahnen.Width - 4, start.Y);
@@ -54,10 +54,10 @@ internal sealed partial class Boardsicht
         try
         {
             await GreifeUndZieheAsync(start, rand, sitzung);
-            await Assertions.Expect(Spalten.Nth(2).Locator(".zieh-einfuegemarke")).ToBeVisibleAsync(new() { Timeout = 8000 });
+            await Assertions.Expect(Spalten.Nth(zielspalte).Locator(".zieh-einfuegemarke")).ToBeVisibleAsync(new() { Timeout = 8000 });
             await SendeTouchAsync(sitzung, "touchEnd", []);
             await Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync($"„{titel}“ liegt jetzt in „Erledigt“ an Platz 1.");
-            await ZeigtKartenAsync(2, titel);
+            await ZeigtKartenAsync(zielspalte, titel);
         }
         finally
         {

@@ -270,6 +270,37 @@ internal sealed class Boardumschalter(IPage seite)
         }
         """);
 
+    public async Task PruefeWegeZurVerwaltungAsync(bool imKontomenue)
+    {
+        var konto = seite.GetByRole(AriaRole.Button, new() { NameRegex = new("^Konto von ") });
+        var info = seite.GetByRole(AriaRole.Button, new() { Name = "Info", Exact = true });
+        await Assertions.Expect(info).ToBeVisibleAsync();
+        foreach (var (name, seitenadresse) in new[] { ("Einrichten", "allgemein"), ("Rechte", "rechte") })
+        {
+            var kopflink = seite.GetByRole(AriaRole.Link, new() { Name = name, Exact = true });
+            var menueeintrag = seite.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true });
+            var adresse = $"#/board/entwicklung/{seitenadresse}";
+            if (imKontomenue)
+            {
+                await Assertions.Expect(kopflink).ToHaveCountAsync(0);
+                await konto.TapAsync();
+                await Assertions.Expect(menueeintrag).ToHaveAttributeAsync("href", adresse);
+                await menueeintrag.TapAsync();
+                await Assertions.Expect(seite).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(adresse + "$"));
+                await Assertions.Expect(konto).ToHaveAttributeAsync("aria-expanded", "false");
+                await new Boardsicht(seite).WechsleZurAdresseAsync("#/board/entwicklung");
+                await new Boardsicht(seite).ZeigtTitelAsync("Entwicklung");
+            }
+            else
+            {
+                await Assertions.Expect(kopflink).ToHaveAttributeAsync("href", adresse);
+                await konto.TapAsync();
+                await Assertions.Expect(menueeintrag).ToHaveCountAsync(0);
+                await seite.Keyboard.PressAsync("Escape");
+            }
+        }
+    }
+
     private Task<bool> IstMindestensZielgrossAsync(string auswahl) => seite.Locator(auswahl).EvaluateAsync<bool>("""
         element => element.getBoundingClientRect().width >=
             parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kd-ziel'))

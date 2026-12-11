@@ -25,6 +25,18 @@ public sealed class KopfzeileSchmalImBrowserTests
         Assert.That(await seite.Boardumschalter.SeiteScrolltNichtQuerAsync(), Is.True, "Die Seite ist breiter als das Fenster.");
     }
 
+    [TestCase(320)]
+    [TestCase(360)]
+    [TestCase(600)]
+    [TestCase(1280)]
+    public async Task Wenn_Mira_Das_Board_Verwaltet_Dann_Liegen_Einrichten_Und_Rechte_Am_Richtigen_Ort(int breite)
+    {
+        await using var fall = await KopfzeileSchmal.GegebenEntwicklungMitSichtbarerKopfzeileAsync(Kopfrolle.Mi);
+        await using var seite = await fall.WennDieKopfzeileBeiBreiteGeladenIstAsync(breite, touch: true);
+
+        await seite.Boardumschalter.PruefeWegeZurVerwaltungAsync(breite < 600);
+    }
+
     // Abtastung (600/601 px = beidseits des Umbruchpunkts der schmalen Kopfzeile): Breite × Rolle × Zeigerart (grob = Handy mit Zielgröße 48 px, fein = Maus mit 24 px).
     public static IEnumerable<TestCaseData> BreiteMalRolleMalZeiger()
     {
