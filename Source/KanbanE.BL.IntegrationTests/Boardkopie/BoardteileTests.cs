@@ -39,6 +39,34 @@ public sealed class BoardteileTests
         }));
     }
 
+    [Test]
+    public async Task Wenn_Tabellen_nur_indirekt_zum_Board_gehoeren_dann_meldet_der_Waechter_sie()
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var verbindung = datenbank.Verbindungszeichenfolge;
+        var vorher = await BefundeAsync(verbindung);
+        Assert.That(vorher, Is.Empty);
+
+        await Datenbank.FuehreAusAsync(verbindung, """
+            CREATE TABLE dbo.SpaltenverweisProbe
+            (
+                Id INT PRIMARY KEY,
+                Herkunft INT REFERENCES dbo.Spalte(Id)
+            );
+            CREATE TABLE dbo.IndirekterVerweisProbe (Herkunft INT REFERENCES dbo.SpaltenverweisProbe(Id));
+            CREATE TABLE dbo.BoardIdSuffixProbe (ZielBoardId INT NOT NULL);
+            """);
+
+        var nachher = await BefundeAsync(verbindung);
+
+        Assert.That(nachher, Is.EquivalentTo(new[]
+        {
+            "dbo.SpaltenverweisProbe: Eintrag in Boardteile fehlt — kopieren oder Grund nennen",
+            "dbo.IndirekterVerweisProbe: Eintrag in Boardteile fehlt — kopieren oder Grund nennen",
+            "dbo.BoardIdSuffixProbe: Eintrag in Boardteile fehlt — kopieren oder Grund nennen"
+        }));
+    }
+
     private static async Task<string[]> BefundeAsync(string verbindung)
     {
         var schema = await LiesKopierschemaAsync(verbindung);
@@ -72,6 +100,12 @@ public sealed class BoardteileTests
             {
                 befunde.Add($"{teil.Tabelle}: Grund fürs Nichtkopieren fehlt");
             }
+
+            var fehltLoeschgrund = string.IsNullOrWhiteSpace(teil.BleibtBeimLoeschenWeil);
+            if (fehltLoeschgrund)
+            {
+                befunde.Add($"{teil.Tabelle}: Grund fürs Beibehalten beim Löschen fehlt");
+            }
         }
 
         return befunde.ToArray();
@@ -86,30 +120,50 @@ public sealed class BoardteileTests
         befunde.AddRange(doppelte.Select(gruppe => $"{teil.Tabelle}.{gruppe.Key}: mehrfach deklariert"));
     }
 
-    private static Task<List<(string Tabelle, string Spalte)>> LiesKopierschemaAsync(string verbindung)
+    private static async Task<(string Tabelle, string Spalte)[]> LiesKopierschemaAsync(string verbindung)
     {
-        const string sql = """
-            SELECT s.name + N'.' + t.name, c.name
+        const string spaltenSql = """
+            SELECT t.object_id, s.name + N'.' + t.name, c.name
               FROM sys.tables t
               JOIN sys.schemas s ON s.schema_id = t.schema_id
-              JOIN sys.columns c ON c.object_id = t.object_id
-             WHERE t.object_id = OBJECT_ID(N'dbo.Board')
-                OR EXISTS
-                   (
-                       SELECT 1
-                         FROM sys.columns k
-                        WHERE k.object_id = t.object_id
-                          AND k.name = N'BoardId'
-                   )
-                OR EXISTS
-                   (
-                       SELECT 1
-                         FROM sys.foreign_keys fk
-                        WHERE fk.parent_object_id = t.object_id
-                          AND fk.referenced_object_id = OBJECT_ID(N'dbo.Board')
-                   );
+              JOIN sys.columns c ON c.object_id = t.object_id;
             """;
-        return new SqlZugriff().MitVerbindungAsync(verbindung,
-            db => db.LiesAsync(sql, [], leser => (leser.GetString(0), leser.GetString(1)), CancellationToken.None));
+        const string fremdschluesselSql = """
+            SELECT fk.parent_object_id, fk.referenced_object_id
+              FROM sys.foreign_keys fk;
+            """;
+        return await new SqlZugriff().MitVerbindungAsync(verbindung, async db =>
+        {
+            var spalten = await db.LiesAsync(spaltenSql, [],
+                leser => (Id: leser.GetInt32(0), Tabelle: leser.GetString(1), Spalte: leser.GetString(2)),
+                CancellationToken.None);
+            var fremdschluessel = await db.LiesAsync(fremdschluesselSql, [],
+                leser => (Kind: leser.GetInt32(0), Eltern: leser.GetInt32(1)), CancellationToken.None);
+            var wurzeln = spalten.Where(zeile => zeile.Tabelle is "dbo.Board" or "dbo.Spalte"
+                || zeile.Spalte.EndsWith("BoardId", StringComparison.Ordinal));
+            var tabellenIds = FindeBoardtabellen(wurzeln.Select(zeile => zeile.Id), fremdschluessel);
+            var boardspalten = spalten.Where(zeile => tabellenIds.Contains(zeile.Id));
+            return boardspalten.Select(zeile => (zeile.Tabelle, zeile.Spalte)).ToArray();
+        });
+    }
+
+    private static HashSet<int> FindeBoardtabellen(IEnumerable<int> wurzeln, IEnumerable<(int Kind, int Eltern)> fremdschluessel)
+    {
+        var gefunden = wurzeln.ToHashSet();
+        var kinderJeTabelle = fremdschluessel.ToLookup(schluessel => schluessel.Eltern, schluessel => schluessel.Kind);
+        var zuBesuchen = new Queue<int>(gefunden);
+        while (zuBesuchen.TryDequeue(out var tabelle))
+        {
+            foreach (var kind in kinderJeTabelle[tabelle])
+            {
+                var istNeu = gefunden.Add(kind);
+                if (istNeu)
+                {
+                    zuBesuchen.Enqueue(kind);
+                }
+            }
+        }
+
+        return gefunden;
     }
 }

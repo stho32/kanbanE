@@ -5,33 +5,42 @@ internal static class Boardteile
     public static IEnumerable<Boardteil> Alle()
     {
         yield return new NichtKopiert("dbo.Board",
-            "Titel, Adresse, Nummernkreis und Audit gehören der Kopie. ArchiviertAm und ArchiviertVonBenutzerId fehlen: Die Kopie ist aktiv.");
-        yield return new KopierterBoardteil("dbo.Spalte", "SpaltenKopierenAsync",
+            "Titel, Adresse, Nummernkreis und Audit gehören der Kopie. ArchiviertAm und ArchiviertVonBenutzerId fehlen: Die Kopie ist aktiv.",
+            "Adresse und Nummernkreis bleiben belegt; die Zeile trägt Löschzeitpunkt und Audit.");
+        yield return new KopierterBoardteil("dbo.Spalte", "SpaltenKopierenAsync", "Platzierungen behalten ihren Spaltenbezug.",
             ["Name", "Position"], ["Id", "BoardId", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId", "EntferntAm"]);
-        yield return new KopierterBoardteil("dbo.BoardInfo", "KopierenAsync",
+        yield return new KopierterBoardteil("dbo.BoardInfo", "KopierenAsync", "Die Board-Information bleibt erhalten und ist nicht mehr lesbar.",
             ["Text"], ["BoardId", "Version", "GeaendertAm", "GeaendertVonBenutzerId", "GeaendertVonPersonId"]);
-        yield return new KopierterBoardteil("dbo.BoardTranskriptwert", "WertKopierenAsync",
+        yield return new KopierterBoardteil("dbo.BoardTranskriptwert", "WertKopierenAsync", "Die gespeicherte Vorgabe bleibt erhalten und ist unwirksam.",
             ["Erfassen"], ["BoardId", "GesetztAm", "GesetztVonBenutzerId"]);
-        yield return new NichtKopiert("dbo.BoardRecht", "Die Kopie hat nur den Kopierer als Administrator.");
-        yield return new NichtKopiert("dbo.BoardNutzung", "Nutzung ist personenbezogen und beginnt beim Öffnen.");
-        yield return new NichtKopiert("dbo.Platz", "Die Kopie beginnt ohne Aufgaben.");
-        yield return new NichtKopiert("dbo.BoardEreignis", "Die Historie der Kopie beginnt mit ihrem eigenen Ereignis.");
-        yield return new NichtKopiert("dbo.AufgabeEreignis", "Die Kopie beginnt ohne Aufgabenverlauf.");
-        yield return new NichtKopiert("dbo.Spaltenwechsel", "Die Kopie beginnt ohne Spaltenwechsel.");
+        yield return new NichtKopiert("dbo.BoardRecht", "Die Kopie hat nur den Kopierer als Administrator.",
+            "Gespeicherte Rechte verleihen keinen Zugriff auf das gelöschte Board.");
+        yield return new NichtKopiert("dbo.BoardNutzung", "Nutzung ist personenbezogen und beginnt beim Öffnen.",
+            "Bisherige Nutzung bleibt erhalten; das Board fällt aus der Anzeige.");
+        yield return new NichtKopiert("dbo.Platz", "Die Kopie beginnt ohne Aufgaben.",
+            "Die Zuordnung bleibt gespeichert, erscheint aber nicht mehr als Platz der Aufgabe.");
+        yield return new NichtKopiert("dbo.BoardEreignis", "Die Historie der Kopie beginnt mit ihrem eigenen Ereignis.",
+            "Der Boardverlauf bleibt unverändert; das Löschen wird angehängt.");
+        yield return new NichtKopiert("dbo.AufgabeEreignis", "Die Kopie beginnt ohne Aufgabenverlauf.",
+            "Der Aufgabenverlauf bleibt unverändert; das Entfernen vom Board wird angehängt.");
+        yield return new NichtKopiert("dbo.Spaltenwechsel", "Die Kopie beginnt ohne Spaltenwechsel.",
+            "Vergangene Spaltenwechsel bleiben nachvollziehbar.");
     }
 }
 
-internal abstract record Boardteil(string Tabelle);
+internal abstract record Boardteil(string Tabelle, string BleibtBeimLoeschenWeil);
 
-internal sealed record NichtKopiert(string Tabelle, string Grund) : Boardteil(Tabelle);
+internal sealed record NichtKopiert(string Tabelle, string Grund, string BleibtBeimLoeschenWeil)
+    : Boardteil(Tabelle, BleibtBeimLoeschenWeil);
 
 internal sealed record KopierterBoardteil : Boardteil
 {
     private readonly string[] _kopiert;
     private readonly string[] _ersetzt;
 
-    public KopierterBoardteil(string tabelle, string schritt, IEnumerable<string> kopiert, IEnumerable<string> ersetzt)
-        : base(tabelle)
+    public KopierterBoardteil(
+        string tabelle, string schritt, string bleibtBeimLoeschenWeil, IEnumerable<string> kopiert, IEnumerable<string> ersetzt)
+        : base(tabelle, bleibtBeimLoeschenWeil)
     {
         Schritt = schritt;
         _kopiert = kopiert.ToArray();
