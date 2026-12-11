@@ -123,8 +123,9 @@ internal sealed partial class FalscheMethode
         Assert.That(await ZustandAsync(), Is.EqualTo(vorher));
     }
 
-    // Allquantor über die Zeilen api.endpunkt (ohne Fangweg): jeder Weg × jede Stelle × Formen × Methoden. Löschende Methoden zuletzt,
-    // denn ein Treffer am Elternweg löschte sonst die Gegenstände der folgenden Proben.
+    // Allquantor über die Zeilen api.endpunkt (ohne Fangweg): jeder Weg × jede Stelle × Formen × Methoden, mit der Sitzung von mi, denn ein Key darf
+    // viele schreibende Wege nicht: erst die Sitzung lässt einen Treffer am Elternweg wirklich schreiben. Löschende Methoden zuletzt, denn ein
+    // Treffer am Elternweg löschte sonst die Gegenstände der folgenden Proben.
     public async Task DannWeistJederWegAnJederStelleMitJederFormUndMethodeEinPunktsegmentAbAsync()
     {
         var mi = await MiAsync();
@@ -138,7 +139,7 @@ internal sealed partial class FalscheMethode
         {
             foreach (var ziel in ziele)
             {
-                var kopfzeilen = new List<string> { $"Authorization: {Bearer}" };
+                var kopfzeilen = new List<string> { $"Cookie: {mi}" };
                 string? rumpf = null;
                 var hatRumpf = methode != "GET";
                 if (hatRumpf)
