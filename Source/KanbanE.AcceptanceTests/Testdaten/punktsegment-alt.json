@@ -1,0 +1,779 @@
+[
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2%65%2e",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%20..",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%252e",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%252e%252e",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2e%2e%00",
+    "Status": 400,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2e%2e%09",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2e%2e%0a",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2e%2e%20",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2e%2e%2F",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2e%2e%2e",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2e%2e%2f",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2e%2e%3F",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2e%2e;x",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%2ea",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%5c..%5c",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%C0%AE%C0%AE",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%EF%BC%8E%EF%BC%8E",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/%u002e%u002e",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/..#f",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/..%2f..",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/..%3Fx",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/..%3f",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/...",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/....",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/..;",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/..;/x",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/..\\",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/..a",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/.a",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten///",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten////",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/\\..\\x",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/a%2f%2e%2e%2fb",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/a.",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/a..",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/a.b",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "DELETE /api/boards/entwicklung/spalten/e//spalten",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /%2%65%2e",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /%20..",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /%252e",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /%252e%252e",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /%2e%2e%00",
+    "Status": 400,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%2e%2e%09",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%2e%2e%0a",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%2e%2e%20",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%2e%2e%2F",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%2e%2e%2e",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /%2e%2e%2f",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%2e%2e%3F",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%2e%2e;x",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%2ea",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%5c..%5c",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /%C0%AE%C0%AE",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /%EF%BC%8E%EF%BC%8E",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /%u002e%u002e",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /..#f",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /..%2f..",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /..%3Fx",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /..%3f",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /...",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /....",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /..;",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /..;/x",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /..\\",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /..a",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /.a",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET ///",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET ////",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /\\..\\x",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /a%2f%2e%2e%2fb",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /a.",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /a..",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  },
+  {
+    "Ziel": "GET /a.b",
+    "Status": 404,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /api/wer/%2%65%2e/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%20../vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%252e%252e/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%252e/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%2e%2e%00/vorlieben",
+    "Status": 400,
+    "Laenge": 0,
+    "Pruefsumme": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "Anfang": ""
+  },
+  {
+    "Ziel": "GET /api/wer/%2e%2e%09/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%2e%2e%0a/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%2e%2e%20/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%2e%2e%2F/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%2e%2e%2e/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%2e%2e%2f/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%2e%2e%3F/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%2e%2e;x/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%2ea/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%5c..%5c/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%C0%AE%C0%AE/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%EF%BC%8E%EF%BC%8E/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/%u002e%u002e/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/..#f/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/..%2f../vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/..%3Fx/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/..%3f/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/..../vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/.../vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/..;/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/..;/x/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/..\\/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/..a/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/.a/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/////vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer////vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/\\..\\x/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/a%2f%2e%2e%2fb/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/a../vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/a./vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/a.b/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /api/wer/e//spalten/vorlieben",
+    "Status": 404,
+    "Laenge": 26,
+    "Pruefsumme": "B081015B9DF8945AD4254FE0F05D5514C8C78ED22BE3D74AD422F72416D18F5D",
+    "Anfang": "{\"fehler\":\"weg.unbekannt\"}"
+  },
+  {
+    "Ziel": "GET /e//spalten",
+    "Status": 200,
+    "Laenge": 94415,
+    "Pruefsumme": "830F25CD07809DCFFAEFD7004F53A6094F752E41D86D948108B56C13032D2B63",
+    "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
+  }
+]

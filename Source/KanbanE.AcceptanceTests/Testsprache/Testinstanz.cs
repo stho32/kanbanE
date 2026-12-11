@@ -124,6 +124,9 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task<Apiantwort> SendeHttp2Async(string pfad, string autorisierung, params KeyValuePair<string, string>[] koepfe) =>
         _apiTreiber.SendeHttp2Async(Adresse, pfad, autorisierung, koepfe);
 
+    public Task<Http2Antwort> SendeHttp2RohAsync(Uri adresse, string methode, string pfad) =>
+        _apiTreiber.SendeHttp2RohAsync(adresse, methode, pfad);
+
     public Task<Rohantwort> SendeRohAsync(string pfad, params string[] kopfzeilen) =>
         _apiTreiber.SendeRohAsync(new Uri(Adresse), pfad, kopfzeilen);
 

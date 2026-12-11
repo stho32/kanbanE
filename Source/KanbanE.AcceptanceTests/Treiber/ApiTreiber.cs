@@ -393,6 +393,20 @@ internal sealed class ApiTreiber
         return [.. bytes];
     }
 
+    // Eine h2-Anfrage mit Rohrahmen: `:path` geht unverändert hinaus (HttpClient löste `..` selbst auf); der Aushandlung per ALPN wird vertraut und belegt.
+    public async Task<Http2Antwort> SendeHttp2RohAsync(Uri adresse, string methode, string pfad)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");
+        using var ca = X509Certificate2.CreateFromPem(File.ReadAllText(caPfad));
+        using var tcp = new TcpClient();
+        await tcp.ConnectAsync(adresse.Host, adresse.Port, ende.Token);
+        await using var tls = new SslStream(tcp.GetStream(), false, (_, zertifikat, _, fehler) => PruefeGegenStammzertifikat(ca, zertifikat, fehler));
+        await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = adresse.Host, ApplicationProtocols = [SslApplicationProtocol.Http2] }, ende.Token);
+        Assert.That(tls.NegotiatedApplicationProtocol, Is.EqualTo(SslApplicationProtocol.Http2), "die Anwendung bietet h2 an HTTPS an");
+        return await Http2Rohprobe.SendeAsync(tls, methode, adresse.Authority, pfad, ende.Token);
+    }
+
     public Task<SslStream> VerbindeRohAsync(TcpClient tcp, Uri adresse, CancellationToken ct) => VerbindeTlsAsync(tcp, adresse, ct);
 
     private async Task<SslStream> VerbindeTlsAsync(TcpClient tcp, Uri adresse, CancellationToken ct)

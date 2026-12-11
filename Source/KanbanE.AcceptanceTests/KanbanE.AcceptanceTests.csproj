@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="Testdaten/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../KanbanE.BL.Tests/Aufgaben/Teilaufgaben/Textregelfaelle.json" Link="Textregelfaelle.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

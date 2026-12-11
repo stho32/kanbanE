@@ -38,9 +38,9 @@ internal sealed partial class FalscheMethode : IAsyncDisposable
 
     public string Bearer => $"Bearer {_schluessel}";
 
-    public static async Task<FalscheMethode> GegebenDieEingerichteteInstanzAsync()
+    public static async Task<FalscheMethode> GegebenDieEingerichteteInstanzAsync(string logStufe = "Information")
     {
-        var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync("Information");
+        var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(logStufe);
         try
         {
             var personal = await new BoardApi(welt.Instanz).LegeAnAsync("Personal", welt.Superadmin);
