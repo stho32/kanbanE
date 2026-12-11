@@ -1269,7 +1269,8 @@ a { color: var(--kd-accent-ink); }
       <h3>Eigene API-Keys</h3><button type="button" class="btn nutzung-haupt">Key anlegen</button>
     </div>
     <p class="leise">Du kannst bis zu 20 aktive API-Keys haben. Widerrufene Keys zählen nicht mit.</p>
-    <table class="liste nutzung-liste" role="table" aria-label="Eigene API-Keys">
+    <p class="leise" id="nutzung-minutenhinweis">„Handelte zuletzt als“ zeigt die Person des ersten Aufrufs in der letzten Minute, in der der Key benutzt wurde.</p>
+    <table class="liste nutzung-liste" role="table" aria-label="Eigene API-Keys" aria-describedby="nutzung-minutenhinweis">
       <colgroup><col><col class="zeit"><col class="zeit"><col class="person"><col class="widerruf"></colgroup>
       <thead role="rowgroup">
         <tr role="row">
@@ -1288,7 +1289,7 @@ a { color: var(--kd-accent-ink); }
           <td role="cell"><span class="nutzung-label" aria-hidden="true">Zuletzt benutzt</span>
             <time datetime="2026-12-08T09:34:00Z">08.12.2026, 10:34</time></td>
           <td role="cell"><span class="nutzung-label" aria-hidden="true">Handelte zuletzt als</span>
-            <span><bdi class="mono">mi</bdi> <span class="nutzung-art">Mensch</span></span></td>
+            <span><bdi class="mono">entw</bdi> <span class="nutzung-art">Agent</span></span></td>
           <td role="cell"><span class="nutzung-label" aria-hidden="true">Widerruf</span>
             <span><button type="button" class="btn" aria-label="Widerrufen: factory, angelegt am 08.12.2026 um 10:15 Uhr">Widerrufen</button></span></td>
         </tr>
@@ -1324,7 +1325,9 @@ a { color: var(--kd-accent-ink); }
         „factory“ erscheint in New York als „08.12.2026, 04:34“. Ohne erfasste Nutzung: „nie“ und „–“;
         Nutzungen vor der Einführung werden nicht nachgetragen.</li>
       <li><strong>Person:</strong> Aktuelles Kürzel als Text, Personenart als lesbarer Zusatz
-        („Mensch“), nicht allein über Farbe. Bis I0032 ist die handelnde Person die des Key-Benutzers.</li>
+        („Agent“ oder „Mensch“), nicht allein über Farbe. In I0032 zählt der erste zugelassene Aufruf
+        der letzten Minute mit Nutzung; weitere Aufrufe derselben Minute wechseln die Anzeige nicht.
+        Der Minutenhinweis und der Zusatz „Agent“ sind Vorschläge zur PO-Freigabe.</li>
       <li><strong>Zusammenspiel:</strong> Aktive zuerst. „Widerruf“ bleibt rechts bzw. am Kartenende.
         Widerrufene Zeilen bleiben mit letztem Zeitpunkt und Person sichtbar, ohne Widerrufsknopf.</li>
       <li><strong>Vorschau:</strong> Bei 1120 px als Tabelle, bei 320 px als Karten mit sichtbaren Feldnamen

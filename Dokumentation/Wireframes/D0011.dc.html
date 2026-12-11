@@ -666,6 +666,12 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .gleichnamige-platzierungen .felder-platz{position:relative;overflow-wrap:anywhere}
 .gleichnamige-platzierungen .board-adresse{display:block;color:var(--kd-muted);
   font:400 12px/16px var(--kd-mono);overflow-wrap:anywhere}
+/* I0032 · Vertretung bleibt lesbarer Text, auch wenn Namen umbrechen. */
+#ueber-key-von .key-urheber{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#ueber-key-von .key-namen{display:block;color:var(--kd-muted);font-size:12px}
+@container (width < 600px){
+  #ueber-key-von .aufgabe-x{--kd-ziel:48px}
+}
 </style>
 </helmet>
 </head>
@@ -19150,6 +19156,7 @@ Sehr langes Label Sehr langes Label Sehr langes Label </textarea>
     <li><a href="#kommentare-ohne-recht">Nur lesen</a></li>
     <li><a href="#kommentare-gesendet">Kommentar gesendet</a></li>
     <li><a href="#kommentare-notiz">Notiz für den Bau</a></li>
+    <li><a href="#ueber-key-von">Kommentar · über Key von …</a></li>
   </ol>
 </section>
 
@@ -45994,8 +46001,137 @@ Entwurf: Rücksprache mit dem Support.</textarea><div class="beschr-aktionen"><b
     <li><a href="#fortschritt-404">404 · Aufgabe nicht gefunden</a></li>
     <li><a href="#fortschritt-netz">Netz oder Serverfehler · Ausgang unbestätigt</a></li>
     <li><a href="#fortschritt-notiz">Notiz für den Bau</a></li>
+    <li><a href="#ueber-key-von">Gesetzt von · über Key von …</a></li>
     <li><a href="D0007.dc.html#fortschritt">D0007 · Karte</a></li>
   </ul>
+</section>
+<section class="bst" id="ueber-key-von" aria-labelledby="ueber-key-von-titel">
+  <div class="bst-kopf">
+    <h2 id="ueber-key-von-titel">Über Key von … <span class="id">I0032 · F0066</span></h2>
+    <p>Ausschnitt aus „Inhalt“: <bdi class="mono">entw</bdi> setzt den Fortschritt und kommentiert;
+      <bdi class="mono">st</bdi> kommentiert auch selbst. Die folgende Anzeige gilt allen mit Leserecht.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="ueber-key-von-light">
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="key-light-1120-aufgabe">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="key-light-1120-aufgabe"><span class="aufgabe-nr mono">#1</span> Release prüfen</h3>
+              <div class="aufgabe-knopfleiste"><button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen"><span aria-hidden="true">✕</span></button></div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-frei">
+              <section class="fortschritt-abschnitt" aria-labelledby="key-light-1120-fortschritt">
+                <div class="fortschritt-kopf"><h4 id="key-light-1120-fortschritt">Fortschritt</h4></div>
+                <div class="fortschritt-stand">
+                  <div class="fortschritt-balkenzeile">
+                    <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+                      <span class="fortschritt-fuellung" style="--fortschritt-wert:75%" aria-hidden="true"></span>
+                    </div><span class="fortschritt-prozent mono" aria-hidden="true">75 %</span>
+                  </div>
+                  <p>Tests laufen</p>
+                  <div class="key-urheber" role="group" aria-label="Gesetzt von entw, Entwicklungskoordination für die automatisierte Releaseprüfung &lt;b&gt;x&lt;/b&gt;; über Key von st, Stefanie Winter">
+                    <span aria-hidden="true">Gesetzt von <bdi class="mono">entw</bdi> · über Key von <bdi class="mono">st</bdi></span>
+                    <span class="key-namen" aria-hidden="true"><bdi>Entwicklungskoordination für die automatisierte Releaseprüfung &lt;b&gt;x&lt;/b&gt;</bdi> · <bdi>Stefanie Winter</bdi></span>
+                  </div>
+                  <p class="fortschritt-neben"><time datetime="2026-12-11T09:34:00+01:00">vor 5 min · 11.12.2026 um 9:34 Uhr</time></p>
+                </div>
+              </section>
+              <section class="beschr kommentar-abschnitt" aria-labelledby="key-light-1120-kommentare">
+                <div class="beschr-kopf"><h4 id="key-light-1120-kommentare">Kommentare</h4></div>
+                <ol class="kommentar-liste" role="list">
+                  <li class="kommentar-eintrag">
+                    <div class="kommentar-metadaten">
+                      <div class="key-urheber" role="group" aria-label="Kommentar von entw, Entwicklungskoordination für die automatisierte Releaseprüfung &lt;b&gt;x&lt;/b&gt;; über Key von st, Stefanie Winter">
+                        <span aria-hidden="true"><bdi class="mono">entw</bdi> · über Key von <bdi class="mono">st</bdi></span>
+                        <span class="key-namen" aria-hidden="true"><bdi>Entwicklungskoordination für die automatisierte Releaseprüfung &lt;b&gt;x&lt;/b&gt;</bdi> · <bdi>Stefanie Winter</bdi></span>
+                      </div>
+                      <time datetime="2026-12-11T09:34:00+01:00">11.12.2026, 9:34 Uhr</time>
+                    </div>
+                    <div class="beschr-lesetext"><p>Build grün</p></div>
+                  </li>
+                  <li class="kommentar-eintrag">
+                    <div class="kommentar-metadaten"><strong><bdi class="person-kuerzel mono">st</bdi></strong>
+                      <time datetime="2026-12-11T09:38:00+01:00">11.12.2026, 9:38 Uhr</time></div>
+                    <div class="beschr-lesetext"><p>Freigabe</p></div>
+                  </li>
+                </ol>
+              </section>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="ueber-key-von-dark">
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="key-dark-1120-aufgabe">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="key-dark-1120-aufgabe"><span class="aufgabe-nr mono">#1</span> Release prüfen</h3>
+              <div class="aufgabe-knopfleiste"><button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen"><span aria-hidden="true">✕</span></button></div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-frei">
+              <section class="fortschritt-abschnitt" aria-labelledby="key-dark-1120-fortschritt">
+                <div class="fortschritt-kopf"><h4 id="key-dark-1120-fortschritt">Fortschritt</h4></div>
+                <div class="fortschritt-stand">
+                  <div class="fortschritt-balkenzeile">
+                    <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+                      <span class="fortschritt-fuellung" style="--fortschritt-wert:75%" aria-hidden="true"></span>
+                    </div><span class="fortschritt-prozent mono" aria-hidden="true">75 %</span>
+                  </div>
+                  <p>Tests laufen</p>
+                  <div class="key-urheber" role="group" aria-label="Gesetzt von entw, Entwicklungskoordination für die automatisierte Releaseprüfung &lt;b&gt;x&lt;/b&gt;; über Key von st, Stefanie Winter">
+                    <span aria-hidden="true">Gesetzt von <bdi class="mono">entw</bdi> · über Key von <bdi class="mono">st</bdi></span>
+                    <span class="key-namen" aria-hidden="true"><bdi>Entwicklungskoordination für die automatisierte Releaseprüfung &lt;b&gt;x&lt;/b&gt;</bdi> · <bdi>Stefanie Winter</bdi></span>
+                  </div>
+                  <p class="fortschritt-neben"><time datetime="2026-12-11T09:34:00+01:00">vor 5 min · 11.12.2026 um 9:34 Uhr</time></p>
+                </div>
+              </section>
+              <section class="beschr kommentar-abschnitt" aria-labelledby="key-dark-1120-kommentare">
+                <div class="beschr-kopf"><h4 id="key-dark-1120-kommentare">Kommentare</h4></div>
+                <ol class="kommentar-liste" role="list">
+                  <li class="kommentar-eintrag">
+                    <div class="kommentar-metadaten">
+                      <div class="key-urheber" role="group" aria-label="Kommentar von entw, Entwicklungskoordination für die automatisierte Releaseprüfung &lt;b&gt;x&lt;/b&gt;; über Key von st, Stefanie Winter">
+                        <span aria-hidden="true"><bdi class="mono">entw</bdi> · über Key von <bdi class="mono">st</bdi></span>
+                        <span class="key-namen" aria-hidden="true"><bdi>Entwicklungskoordination für die automatisierte Releaseprüfung &lt;b&gt;x&lt;/b&gt;</bdi> · <bdi>Stefanie Winter</bdi></span>
+                      </div>
+                      <time datetime="2026-12-11T09:34:00+01:00">11.12.2026, 9:34 Uhr</time>
+                    </div>
+                    <div class="beschr-lesetext"><p>Build grün</p></div>
+                  </li>
+                  <li class="kommentar-eintrag">
+                    <div class="kommentar-metadaten"><strong><bdi class="person-kuerzel mono">st</bdi></strong>
+                      <time datetime="2026-12-11T09:38:00+01:00">11.12.2026, 9:38 Uhr</time></div>
+                    <div class="beschr-lesetext"><p>Freigabe</p></div>
+                  </li>
+                </ol>
+              </section>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <div class="notiz">
+    <p><strong>Für den Bau:</strong> Bei Vertretung nennt die erste Zeile Handelnden und Key-Inhaber mit
+      Kürzeln, die zweite ihre Personennamen in derselben Reihenfolge. Beide Namen dürfen vollständig
+      umbrechen; weder Key-Bezeichnung noch Anmeldename werden angezeigt. Der Zugänglichkeitsname
+      nennt beide Personen einmal in derselben Reihenfolge und unterscheidet „Kommentar von …“
+      und „Gesetzt von …“. Personennamen sind Text, kein Markup.</p>
+    <p>Ohne <code>ueber</code> bleibt die bisherige Zuschreibung ohne Zusatz erhalten (hier der Kommentar
+      „Freigabe“ von <bdi class="mono">st</bdi>; entsprechend „Gesetzt von st“ beim Fortschritt).
+      Der <a href="#ansichten-verlauf">Verlauf</a> enthält im Artboard noch keine Einträge;
+      bei I0113 dieselbe Zuschreibung an den Einträgen verwenden.</p>
+  </div>
 </section>
 <section class="bst" id="fortschritt-anzeige">
   <div class="bst-kopf"><h2>Anzeige <span class="id">Fortschritt</span></h2><p>Der bestätigte Stand zeigt Balken, vollen Kurzstatus, Alter, Setzende und genauen Zeitpunkt.</p></div>
