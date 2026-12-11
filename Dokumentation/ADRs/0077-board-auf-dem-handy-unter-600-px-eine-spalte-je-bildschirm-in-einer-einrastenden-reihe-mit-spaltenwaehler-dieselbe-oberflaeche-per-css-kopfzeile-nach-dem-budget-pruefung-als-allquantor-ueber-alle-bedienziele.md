@@ -1,11 +1,11 @@
 # ADR-0077: Board auf dem Handy — unter 600 px eine Spalte je Bildschirm in einer einrastenden Reihe mit Spaltenwähler, dieselbe Oberfläche per CSS, Kopfzeile nach dem Budget, Prüfung als Allquantor über alle Bedienziele
 
-**Status**: Akzeptiert — Fragen an den PO unten mit Empfehlung (ohne Antwort gilt die Empfehlung); die Randzonen-Probe (Entscheidung 4) ist die erste Bubble des Ziehens auf dem Handy
+**Status**: Akzeptiert — die fünf Fragen an den PO sind am 2026-12-11 entschieden (alle gleich der Empfehlung, `AI-Team/po-entscheidungen.md` Z. 416–421); die Randzonen-Probe (Entscheidung 4) ist die erste Bubble des Ziehens auf dem Handy
 **Datum**: 2026-12-11
 **Entscheider**: Claude (autonom, architekt, Karte #73, Lauf 73-architekt-1)
 **Kontext-Anforderung**: — (WBS I0073 Board auf dem Handy, D0007; kein Requirement)
 **Erprobt durch**: — (Bestand am Quelltext von `karte/73` = `main` 0ecdf802 gelesen; nichts gebaut, nichts gemessen; die Kopfzeilenbreite ist gerechnet, nicht gemessen — Konsequenzen, Durchsetzung (b))
-**Ergänzt**: ADR-0022 (Ziehen per Zeiger), ADR-0075 (Spaltenmenü, Ziele ≥ 44 px), ADR-0076 (Spalte zusammenklappen, `karte/60`, noch nicht auf `main`: dort steht „I0073 erbt den Zustand, nicht die Gestalt“); PO-Entscheidung 2026-12-03 (#206 I0049, Kopfzeile verdichten)
+**Ergänzt**: ADR-0022 (Ziehen per Zeiger), ADR-0075 (Spaltenmenü, Ziele ≥ 44 px), ADR-0076 (Spalte zusammenklappen, `karte/60`, noch nicht auf `main`: dort steht „I0073 erbt den Zustand, nicht die Gestalt“); PO-Entscheidung 2026-12-03 (#206 I0049, Kopfzeile verdichten) — **abgewichen** für „Einrichten“ und „Rechte“ unter Bedingung, siehe Frage 4
 
 ## Kontext
 
@@ -130,13 +130,15 @@ Fixture: Board mit vier Spalten, in einer 60 Karten (senkrechtes Scrollen), Kart
 - *Ein späteres Ziel unter 44 px wird nicht bemerkt, weil der Wächter es nicht trifft* — Menge = alles Fokussierbare plus `:where`-Verzeichnis, nicht eine Liste; Mutant „Ziel 40 px“.
 - *Fremdtext mit breiter Tabelle verbreitert die Seite* — Hüllen sind in I0211 geregelt; der Wächter lässt sie als einzige Allowlist-Hülle zu und prüft die Seite danach trotzdem.
 
-## Fragen an den PO — mit Empfehlung (ohne Antwort gilt die Empfehlung)
+## Fragen an den PO — entschieden am 2026-12-11
 
-1. „Nichts scrollt quer“ (I0073): gilt es für die **Seite** (Empfehlung, Lesart des Directors; `#bahnen` darf als einziger Behälter quer scrollen) oder für **jedes Element** (dann Option C, Umbau von Ziehen und R00014-Satz)? Empfehlung: Seite.
-2. Spaltenwahl als **Wähler-Menü mit ◀ ▶** (Empfehlung) statt der Reiterleiste von `BoardHandy.html` (die selbst quer scrollt oder mehrzeilig umbricht)? Das Wireframe ist Auftragsvorlage, kein freigegebenes Artboard.
-3. Soll das Handy die zuletzt gezeigte Spalte je Gerät und Board merken? Empfehlung: nein in I0073 (Neuladen beginnt bei der ersten Spalte); als Sollte ein Feld `aktiv` in `spaltenlage`.
-4. Kopfzeile: bei Überlauf „Einrichten“ und „Rechte“ unter 600 px ins Kontomenü (Empfehlung; weicht von PO #206 ab, der „Rechte“ sichtbar ließ, weil „Einrichten“ damals nicht zusammentraf) oder Symbole in der Kopfzeile oder das „≡“-Menü des Wireframes?
-5. Touch: Auslöser des **Kartenmenüs** (I0057) — sichtbarer Menüknopf auf der Karte (Empfehlung, Lang-Druck bleibt dem Ziehen) oder Lang-Druck mit Auswahl (Menü) vs. Ziehen (Bewegung)?
+Alle fünf nach Empfehlung entschieden (PO-Zeilen `AI-Team/po-entscheidungen.md` Z. 416–421, Lauf 73-product-owner-1); keine ist richtungsweisend, keine Story betroffen.
+
+1. „Nichts scrollt quer“: **Seite**, nicht jedes Element; `#bahnen` ist der einzige quer scrollende Behälter (dazu die Hüllen für Tabellen und Code, I0211). Option C verworfen, der Umbau von Ziehen und R00014-Satz entfällt (PO Z. 416).
+2. Spaltenwahl als **Wähler-Menü mit ◀ ▶**, nicht als Reiterleiste von `BoardHandy.html` (PO Z. 417).
+3. **Nicht merken** in I0073; die aktive Spalte bleibt abgeleitet. Sollte für später: Feld `aktiv` in `spaltenlage`, als eigene Anforderung (PO Z. 418).
+4. Kopfzeile: „Einrichten“ und „Rechte“ unter 600 px **ins Kontomenü, bedingt** — nur wenn die Messung B1165 (320 und 360 px, Administrator und Superadmin, 64-Zeichen-Name) zeigt, dass Verdichten nach #206 nicht reicht; Wortlaut unverändert, „Info“ bleibt im Kopf, ab 600 px alles wie heute; misst B1165 keinen Überlauf, bleibt alles in der Kopfzeile (B1166 verdichten, sonst B1167 Kontomenü) (PO Z. 419). **Abweichung von PO #206 (2026-12-03, I0049)**: dort blieben „Rechte“ und „Info“ sichtbar, „Kein Menü, kein Umbruch“; „Einrichten“ kam in der Rechnung nicht vor (gerechnet ≈ 366 px bei 360 px). #206 und #227 gelten für alles übrige weiter (Kontoknopf nur Symbol, Umschalter mit Mindestbreite).
+5. Touch: **sichtbarer Menüknopf** (≥ 48 px) öffnet das Kartenmenü, Lang-Druck (350 ms) bleibt dem Ziehen; gehört zu I0057, kein Bau in I0073 (PO Z. 421 mit Artboard-Freigabe Z. 420: D0007 `#handy-ruhe` bindend, Wortlaute und Ansage wie gezeichnet).
 
 ## Quellen / Bezüge
 
