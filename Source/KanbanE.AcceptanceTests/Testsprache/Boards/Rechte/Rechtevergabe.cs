@@ -91,6 +91,15 @@ internal sealed class Rechtevergabe : IAsyncDisposable
             await seite.Rechte.StellBreiteEinAsync(breite);
             await seite.OeffneAsync(pfad);
             await seite.MeldeAnAsync(AnmeldenameVon(kuerzel), Passwort);
+            await seite.OeffneAsync("/");
+            if (kuerzel == "superadmin")
+            {
+                await seite.MeldeAnAsync(kuerzel, SuperadminFestlegen.Beispielpasswort);
+            }
+            else
+            {
+                await seite.MeldeAnAsync(AnmeldenameVon(kuerzel), Passwort);
+            }
             return seite;
         }
         catch

@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache.Boards;
+using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
@@ -7,6 +8,23 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Browser")]
 public sealed class KopfzeileSchmalImBrowserTests
 {
+    [TestCase("mi", 320)]
+    [TestCase("mi", 360)]
+    [TestCase("jb", 320)]
+    [TestCase("superadmin", 320)]
+    [TestCase("superadmin", 360)]
+    public async Task Wenn_Entwicklung_Am_Handy_Offen_Ist_Dann_Passt_Der_Kopf_Ins_Fenster(string rolle, int breite)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await welt.GegebenHatAsync("jb", "eingeladen");
+        await using var seite = await welt.MeldeImBrowserAnAsync(rolle, breite: breite);
+        await seite.Boardsicht.WechsleZurAdresseAsync("#/board/entwicklung");
+        await seite.Boardsicht.ZeigtTitelAsync("Entwicklung");
+
+        TestContext.Out.WriteLine(await seite.Boardumschalter.VermesseKopfzeileAsync());
+        Assert.That(await seite.Boardumschalter.SeiteScrolltNichtQuerAsync(), Is.True, "Die Seite ist breiter als das Fenster.");
+    }
+
     // Abtastung (600/601 px = beidseits des Umbruchpunkts der schmalen Kopfzeile): Breite × Rolle × Zeigerart (grob = Handy mit Zielgröße 48 px, fein = Maus mit 24 px).
     public static IEnumerable<TestCaseData> BreiteMalRolleMalZeiger()
     {

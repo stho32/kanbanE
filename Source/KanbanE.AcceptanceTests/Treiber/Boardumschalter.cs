@@ -258,6 +258,18 @@ internal sealed class Boardumschalter(IPage seite)
     public Task<bool> SeiteScrolltNichtQuerAsync() => seite.EvaluateAsync<bool>(
         "() => document.documentElement.scrollWidth === document.documentElement.clientWidth");
 
+    public Task<string> VermesseKopfzeileAsync() => seite.EvaluateAsync<string>("""
+        () => {
+            const wurzel = document.documentElement;
+            const kopfeintraege = document.querySelectorAll(".kz .z1, #board-umschalter, .kz .rechts > a, #info-knopf, #kontoknopf");
+            const breiten = [...kopfeintraege].map(element => {
+                const breite = element.getBoundingClientRect().width;
+                return `${element.id || "Marke"}: ${breite}px`;
+            });
+            return `Seite: ${wurzel.scrollWidth}px / Fenster: ${wurzel.clientWidth}px; ${breiten.join(", ")}`;
+        }
+        """);
+
     private Task<bool> IstMindestensZielgrossAsync(string auswahl) => seite.Locator(auswahl).EvaluateAsync<bool>("""
         element => element.getBoundingClientRect().width >=
             parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kd-ziel'))
