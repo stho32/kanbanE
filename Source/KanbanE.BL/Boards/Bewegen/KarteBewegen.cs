@@ -47,18 +47,22 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
             return new Bewegungsergebnis.ZugOhneBearbeitungsrecht(board.Id, anfrage.Aufgabe);
         }
 
-        // Nachtragsrecht und Zeitinhalt vor jeder Zustandsprüfung (ADR-0074): ein Nichtadministrator erfährt über Uhr und Verlauf nichts.
-        var geschriebenAm = uhr.GetUtcNow();
+        // Nachtragsrecht vor jeder Zustandsprüfung (ADR-0074): ein Nichtadministrator erfährt über Uhr und Verlauf nichts.
+        // Die Uhr liest erst SpeichereAsync unter der Boardsperre: sonst überholt ein später gestarteter Zug den früheren und schreibt mit älterem Zeitpunkt (Muss B1).
         var darfAdministrieren = RechteRepository.Darf(benutzer, board, Boardstufe.Administrator);
-        var entscheidung = Nachtragsentscheidung.Treffe(anfrage.Nachtrag, geschriebenAm, darfAdministrieren);
-        if (entscheidung is not Nachtragsergebnis.Entschieden entschieden)
+        var fehltDasNachtragsrecht = anfrage.Nachtrag is not null && !darfAdministrieren;
+        if (fehltDasNachtragsrecht)
         {
-            return WeiseNachtragAb(entscheidung, board.Id, anfrage.Aufgabe);
+            return new Bewegungsergebnis.ZugOhneNachtragsrecht(board.Id, anfrage.Aufgabe);
         }
 
-        var zeit = entschieden.Zeitangabe;
+        if (schritte?.VorDerBoardsperre is not null)
+        {
+            await schritte.VorDerBoardsperre();
+        }
+
         var gespeichert = await _sql.MitVerbindungAsync(verbindung, sql => sql.InTransaktionAsync(
-            tx => SpeichereAsync(tx, benutzer, board.Id, anfrage, zeit, schritte, ct), ct), ct);
+            tx => SpeichereAsync(tx, benutzer, board.Id, anfrage, schritte, ct), ct), ct);
         if (gespeichert.Ereignis is not null)
         {
             await verteiler.MeldenAsync(gespeichert.Ereignis);
@@ -76,13 +80,22 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
     };
 
     private async Task<GespeicherterZug> SpeichereAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int board,
-        Bewegungsanfrage anfrage, Zeitangabe zeit, Bewegungsschritte? schritte, CancellationToken ct)
+        Bewegungsanfrage anfrage, Bewegungsschritte? schritte, CancellationToken ct)
     {
         var hatBoard = await _plaetze.SperreBoardAsync(tx, board, ct);
         if (!hatBoard)
         {
             return new(new Bewegungsergebnis.ZugOhneSichtbaresBoard(), null);
         }
+
+        // Schreibzeit und Zeitpunkt entstehen unter der Sperre, in der Reihenfolge der Schreibung; der Toleranzfall (bis 60 s vor der Schreibzeit gilt als Schreibzeit) auch.
+        var entscheidung = Nachtragsentscheidung.Treffe(anfrage.Nachtrag, uhr.GetUtcNow(), darfAdministrieren: true);
+        if (entscheidung is not Nachtragsergebnis.Entschieden entschieden)
+        {
+            return new(WeiseNachtragAb(entscheidung, board, anfrage.Aufgabe), null);
+        }
+
+        var zeit = entschieden.Zeitangabe;
 
         var ziel = await _plaetze.LiesZielspalteAsync(tx, board, anfrage.Spalte, ct);
         if (ziel is null)
@@ -148,4 +161,4 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
     private sealed record GespeicherterZug(Bewegungsergebnis Ergebnis, GeschriebenesEreignis? Ereignis);
 }
 
-internal sealed record Bewegungsschritte(Func<SqlTransaktion, Task> NachDemLesen, Func<SqlTransaktion, Task> NachDemVerlegen);
+internal sealed record Bewegungsschritte(Func<SqlTransaktion, Task> NachDemLesen, Func<SqlTransaktion, Task> NachDemVerlegen, Func<Task>? VorDerBoardsperre = null);

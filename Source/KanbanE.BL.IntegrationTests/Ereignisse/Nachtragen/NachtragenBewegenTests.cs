@@ -179,13 +179,30 @@ public sealed class NachtragenBewegenTests
     {
         await using var welt = await Nachtragswelt.StarteAsync();
         var interactor = new KarteBewegen(welt.Welt.Verbindung, welt.Welt.Uhr, new LeererEreignisverteiler());
-        var aufgabe = await welt.LegeAnOhneNachtragAsync("Altlast", Nachtragswelt.Fruehjahr);
+        var altlast = await welt.LegeAnOhneNachtragAsync("Altlast", Nachtragswelt.Fruehjahr);
+        var heute = await welt.LegeAnOhneNachtragAsync("Heute");
         var vorher = await welt.ZaehleAsync("dbo.Spaltenwechsel");
+        Assert.That(await ReihenfolgeAsync(welt), Is.EqualTo($"{heute};{altlast}"), "neue Karten kommen oben: Heute vor Altlast");
 
-        var ergebnis = await interactor.AusfuehrenAsync(welt.Welt.Mi, "entwicklung", Nachtragswelt.Zug(aufgabe, welt.Spalte("Zu erledigen"), Mars2));
+        var ergebnis = await interactor.AusfuehrenAsync(welt.Welt.Mi, "entwicklung", Nachtragswelt.Zug(altlast, welt.Spalte("Zu erledigen"), Mars2));
 
-        Assert.That(((Bewegungsergebnis.Bewegt)ergebnis).Nachgetragen, Is.False, "ohne neue Zeile gibt es nichts zu vermerken");
+        var bewegt = (Bewegungsergebnis.Bewegt)ergebnis;
+        Assert.That(bewegt.HatSichBewegt, Is.True, "ein echter Platzwechsel innerhalb der Spalte");
+        Assert.That(bewegt.Nachgetragen, Is.False, "ohne neue Zeile gibt es nichts zu vermerken");
+        Assert.That(await ReihenfolgeAsync(welt), Is.EqualTo($"{altlast};{heute}"));
         Assert.That(await welt.ZaehleAsync("dbo.Spaltenwechsel"), Is.EqualTo(vorher));
+    }
+
+    // Kleingeschrieben wie Guid.ToString(): SQL Server liefert Großbuchstaben.
+    private static async Task<string> ReihenfolgeAsync(Nachtragswelt welt)
+    {
+        var wert = await Datenbank.LiesWertAsync(welt.Welt.Verbindung, $"""
+            SELECT STRING_AGG(CONVERT(VARCHAR(36), AufgabeId), ';') WITHIN GROUP (ORDER BY Position)
+              FROM dbo.Platz
+             WHERE BoardId = {welt.Board.Id}
+               AND SpalteId = {welt.Spalte("Zu erledigen")};
+            """);
+        return ((string)wert!).ToLowerInvariant();
     }
 
     [Test]
@@ -249,6 +266,40 @@ public sealed class NachtragenBewegenTests
         await interactor.AusfuehrenAsync(welt.Welt.Mi, "entwicklung", Nachtragswelt.Zug(aufgabe, welt.Spalte("In Arbeit"), Mars2));
 
         Assert.That(uhr.Aufrufe, Is.EqualTo(1));
+    }
+
+    // Muss B1 (Code-Review I0041): Die Uhr wird erst unter der Boardsperre gelesen, auch im Toleranzfall (Zeitpunkt bis 60 s vor der Schreibzeit zählt als Schreibzeit).
+    [TestCase(null, TestName = "Wenn_ein_Zug_vor_der_Boardsperre_haelt_und_ein_zweiter_ihn_ueberholt_dann_steht_die_Kette_in_Schreibfolge_ohne_Zeitpunkt")]
+    [TestCase("T+30s", TestName = "Wenn_ein_Zug_vor_der_Boardsperre_haelt_und_ein_zweiter_ihn_ueberholt_dann_steht_die_Kette_in_Schreibfolge_mit_Zeitpunkt_in_der_Toleranz")]
+    public async Task Wenn_ein_Zug_vor_der_Boardsperre_haelt_und_ein_zweiter_ihn_ueberholt_dann_steht_die_Kette_in_Schreibfolge(string? zeitpunktA)
+    {
+        await using var welt = await Nachtragswelt.StarteAsync();
+        var aufgabe = await welt.LegeAnOhneNachtragAsync("Wettlauf");
+        var interactor = new KarteBewegen(welt.Welt.Verbindung, welt.Welt.Uhr, new LeererEreignisverteiler());
+        var inArbeit = welt.Spalte("In Arbeit");
+        var erledigt = welt.Spalte("Erledigt");
+        Task<Bewegungsergebnis>? zugB = null;
+        var haken = new Bewegungsschritte(_ => Task.CompletedTask, _ => Task.CompletedTask, async () =>
+        {
+            welt.Welt.Uhr.Jetzt = T.AddSeconds(2);
+            zugB = interactor.AusfuehrenAsync(welt.Welt.Mi, "entwicklung", Nachtragswelt.Zug(aufgabe, inArbeit));
+            await zugB;
+            welt.Welt.Uhr.Jetzt = T.AddSeconds(3);
+        });
+        var wert = zeitpunktA is null ? null : T.AddSeconds(30).ToString("O");
+
+        var zugA = await interactor.AusfuehrenAsync(welt.Welt.Mi, "entwicklung", Nachtragswelt.Zug(aufgabe, erledigt, wert), haken);
+
+        Assert.That(zugA, Is.TypeOf<Bewegungsergebnis.Bewegt>());
+        Assert.That(await zugB!, Is.TypeOf<Bewegungsergebnis.Bewegt>());
+        var kette = await Datenbank.LiesWertAsync(welt.Welt.Verbindung, $"""
+            SELECT STRING_AGG(CONCAT(VonSpalteId, '>', NachSpalteId, '@', DATEDIFF(SECOND, '{T:O}', Zeitpunkt)), ';') WITHIN GROUP (ORDER BY Zeitpunkt, Nr)
+              FROM dbo.Spaltenwechsel
+             WHERE AufgabeId = '{aufgabe}'
+               AND VonSpalteId IS NOT NULL;
+            """);
+        Assert.That(kette, Is.EqualTo($"{welt.Spalte("Zu erledigen")}>{inArbeit}@2;{inArbeit}>{erledigt}@3"),
+            "nach (Zeitpunkt, Nr) gelesen: Zu erledigen → In Arbeit → Erledigt, Zeitpunkte in Schreibfolge");
     }
 
     // Der erste Zug hält die Boardsperre, bis der zweite nachweislich daran wartet; erst dann liest und schreibt der erste weiter.
