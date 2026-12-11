@@ -262,6 +262,38 @@ internal sealed partial class FalscheMethode
         Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
     }
 
+    // K6 (Schutzziel 4): je Abweisung genau eine Zeile mit der Länge des Rohziels; weder die Marke noch der normalisierte Pfad steht irgendwo.
+    public async Task DannSchreibtJedesPunktzielGenauEineZeileNurMitDerLaengeAsync()
+    {
+        var mi = await MiAsync();
+        var gewoehnlich = "/api/zz274zz-0";
+        await RufeRohAsync("GET", gewoehnlich, mi);
+        var ziele = new[]
+        {
+            "/api/zz274zz-1/%2e%2e/x", "/api/zz274zz-2/..", "/x/zz274zz-3/%2E/", "/zz274zz-4/%2e%2e?y=zz274zz-5", "/.",
+            "/api/" + new string('z', 7000) + "/%2e%2e"
+        };
+        foreach (var ziel in ziele)
+        {
+            await RufeRohAsync("GET", ziel, mi);
+        }
+
+        await Instanz.BeendeGeordnetAsync();
+        var abgewiesen = Instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("grund") == "pfad.ungueltig").ToList();
+        var alleZeilen = Instanz.Konsolenausgabe().Concat(Instanz.RoheDateizeilen()).ToList();
+        Assert.That(alleZeilen.Count(zeile => zeile.Contains("zz274zz-0", StringComparison.Ordinal)), Is.GreaterThan(0), "Positivkontrolle: die Suche findet eine Marke, die der Server schreibt");
+        Assert.That(abgewiesen.Select(zeile => zeile.Zahl("pfad_laenge")), Is.EqualTo(ziele.Select(ziel => (int?)ziel.Length)), "genau eine Zeile je Abweisung, pfad_laenge ist die Länge des Rohziels");
+        Assert.That(abgewiesen.Select(zeile => zeile.Zahl("status")), Has.All.EqualTo(400));
+        Assert.That(abgewiesen.Select(zeile => zeile.Text("pfad")), Has.All.Null, "kein Pfad in der Zeile, weder Rohziel noch normalisiert");
+        foreach (var marke in new[] { "zz274zz-1", "zz274zz-2", "zz274zz-3", "zz274zz-4", "zz274zz-5", "zzzzzzzzzz" })
+        {
+            Assert.That(alleZeilen.Where(zeile => zeile.Contains(marke, StringComparison.Ordinal)), Is.Empty, marke);
+        }
+
+        var zeilenZuDenPunktzielen = Instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis is "herkunft.abgewiesen" or "anfrage.fehlgeschlagen" or "api.weg.unbekannt").ToList();
+        Assert.That(zeilenZuDenPunktzielen, Is.Empty, "keine zweite Zeile zur selben Anfrage");
+    }
+
     private async Task<string> ZustandAsync()
     {
         var mi = await MiAsync();

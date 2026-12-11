@@ -79,4 +79,12 @@ public class PunktsegmentsperreTests
 
         await lauf.DannWeistH2DieselbenFormenAbWieHttp1Async();
     }
+
+    [Test]
+    public async Task Wenn_ein_punktziel_abgewiesen_wird_dann_steht_genau_eine_zeile_nur_mit_der_laenge_im_protokoll()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync("Debug");
+
+        await lauf.DannSchreibtJedesPunktzielGenauEineZeileNurMitDerLaengeAsync();
+    }
 }
