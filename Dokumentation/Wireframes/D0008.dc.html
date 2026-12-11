@@ -254,6 +254,113 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 @media(width <= 360px){
   .spalten-tafel .bild{margin-inline:-8px}
 }
+/* I0077 · Klassen-Einrichtung. Rahmen aus I0075, Palette und Mini-Karten aus D0004. */
+.klassen-tafel{background:var(--kd-bg);color:var(--kd-text);
+  --kd-line-strong:light-dark(oklch(.76 .014 250),oklch(.42 .018 255));
+  --kd-c-yellow:light-dark(oklch(0.97 0.06 98),oklch(0.31 0.045 98));
+  --kd-c-yellow-line:light-dark(oklch(0.8 0.14 95),oklch(0.72 0.14 98));
+  --kd-c-amber:light-dark(oklch(0.955 0.05 80),oklch(0.31 0.045 75));
+  --kd-c-amber-line:light-dark(oklch(0.72 0.14 70),oklch(0.72 0.14 75));
+  --kd-c-orange:light-dark(oklch(0.95 0.045 55),oklch(0.31 0.045 52));
+  --kd-c-orange-line:light-dark(oklch(0.66 0.16 50),oklch(0.72 0.14 52));
+  --kd-c-red:light-dark(oklch(0.95 0.04 25),oklch(0.31 0.045 27));
+  --kd-c-red-line:light-dark(oklch(0.58 0.19 27),oklch(0.72 0.14 27));
+  --kd-c-rose:light-dark(oklch(0.95 0.035 5),oklch(0.31 0.045 5));
+  --kd-c-rose-line:light-dark(oklch(0.6 0.17 5),oklch(0.72 0.14 5));
+  --kd-c-pink:light-dark(oklch(0.95 0.035 345),oklch(0.31 0.045 345));
+  --kd-c-pink-line:light-dark(oklch(0.64 0.18 345),oklch(0.72 0.14 345));
+  --kd-c-magenta:light-dark(oklch(0.95 0.035 325),oklch(0.31 0.045 325));
+  --kd-c-magenta-line:light-dark(oklch(0.56 0.18 325),oklch(0.72 0.14 325));
+  --kd-c-violet:light-dark(oklch(0.95 0.03 300),oklch(0.31 0.045 300));
+  --kd-c-violet-line:light-dark(oklch(0.54 0.15 300),oklch(0.72 0.14 300));
+  --kd-c-indigo:light-dark(oklch(0.95 0.03 275),oklch(0.31 0.045 275));
+  --kd-c-indigo-line:light-dark(oklch(0.5 0.15 275),oklch(0.72 0.14 275));
+  --kd-c-blue:light-dark(oklch(0.95 0.03 250),oklch(0.31 0.045 250));
+  --kd-c-blue-line:light-dark(oklch(0.56 0.14 250),oklch(0.72 0.14 250));
+  --kd-c-sky:light-dark(oklch(0.955 0.03 230),oklch(0.31 0.045 230));
+  --kd-c-sky-line:light-dark(oklch(0.66 0.12 230),oklch(0.72 0.14 230));
+  --kd-c-cyan:light-dark(oklch(0.955 0.03 205),oklch(0.31 0.045 205));
+  --kd-c-cyan-line:light-dark(oklch(0.66 0.11 205),oklch(0.72 0.14 205));
+  --kd-c-teal:light-dark(oklch(0.955 0.03 180),oklch(0.31 0.045 180));
+  --kd-c-teal-line:light-dark(oklch(0.6 0.1 180),oklch(0.72 0.14 180));
+  --kd-c-green:light-dark(oklch(0.955 0.04 150),oklch(0.31 0.045 150));
+  --kd-c-green-line:light-dark(oklch(0.6 0.13 150),oklch(0.72 0.14 150));
+  --kd-c-lime:light-dark(oklch(0.96 0.05 125),oklch(0.31 0.045 125));
+  --kd-c-lime-line:light-dark(oklch(0.7 0.16 125),oklch(0.72 0.14 125));
+  --kd-c-grey:light-dark(oklch(0.935 0.006 250),oklch(0.3 0.006 250));
+  --kd-c-grey-line:light-dark(oklch(0.58 0.012 250),oklch(0.66 0.012 250));
+}
+.klassen-tafel:has(#klassen-hell:checked){color-scheme:light}
+.klassen-tafel:has(#klassen-dunkel:checked){color-scheme:dark}
+.klassen-tafel .vorschau-wahl{margin-block:12px}
+.klassen-buehne{max-inline-size:1120px}
+.klassen-tafel:has(#klassen-schmal:checked) .klassen-buehne{max-inline-size:360px;--kd-ziel:48px}
+.klassen-buehne figure{margin-block:20px}
+.klassen-buehne .bild{outline-offset:-1px;overflow-wrap:anywhere}
+.klassen-buehne .bild :is(a,button){min-inline-size:var(--kd-ziel)}
+.klassen-buehne :is(.inhalt,.karte,.feld,.kl-quelle,.kl-palette){min-inline-size:0}
+.klassen-buehne .kz .kontoknopf{color:var(--kd-head-text)}
+.kl-ausschnitt{padding:var(--kd-s5)}
+.kl-ausschnitt > h3{margin-block-end:var(--kd-s3)}
+.kl-quelle,.kl-palette{margin:0;padding:0;border:0}
+.kl-quelle legend,.kl-palette legend{padding:0;font-weight:600}
+.kl-quelle label,.kl-palette label{display:flex;align-items:center;gap:6px;min-block-size:max(var(--kd-ziel),var(--kd-row))}
+.klassen-buehne input[type=radio]{margin:0;accent-color:var(--kd-accent-ink)}
+.kl-aktionen{display:flex;flex-wrap:wrap;align-items:center;gap:var(--kd-s3)}
+.kl-aktionen a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.klassen-buehne .kl-haupt{background:var(--kd-accent-weak);color:var(--kd-accent-ink);border-color:currentColor}
+.klassen-buehne .kl-gefahr{background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);border-color:currentColor}
+.kl-liste{list-style:none;padding:0;margin:var(--kd-s3) 0}
+.kl-zeile{display:grid;grid-template-columns:14px minmax(100px,1fr) minmax(0,2fr) auto;
+  gap:var(--kd-s3);align-items:center;padding:var(--kd-s3) var(--kd-s4);
+  border:1px solid var(--kd-line);background:var(--kd-surface)}
+.kl-zeile+.kl-zeile{border-block-start:0}
+.kl-name{display:grid;gap:2px;min-inline-size:0}
+.kl-farbpunkt{display:inline-block;width:14px;height:14px;flex:none;background:var(--cl);border:1px solid var(--kd-text)}
+.kl-miniaturen{display:flex;gap:var(--kd-s3);min-inline-size:0}
+.kl-mini{flex:1;min-inline-size:0;max-inline-size:176px;color:var(--kd-muted);font-size:11px}
+.kl-mini-karte{padding:4px 8px;background:var(--c);color:var(--kd-text);border:1px solid var(--cl);
+  border-inline-start-width:3px;font-size:12px}
+.kl-mini-hell{color-scheme:light;--kd-klasse-anteil:14%}
+.kl-mini-dunkel{color-scheme:dark;--kd-klasse-anteil:30%}
+.kl-abstand{margin-block-start:var(--kd-s4)}
+.kl-formular{max-inline-size:560px}
+.klassen-buehne input[readonly]{background:var(--kd-sunken)}
+.kl-farben{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:0 8px}
+.kl-hex{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:8px}
+.kl-hex input[type=color]{inline-size:max(40px,var(--kd-ziel));block-size:max(var(--kd-row),var(--kd-ziel));
+  background:var(--kd-surface);border:1px solid var(--kd-feld-rand)}
+.kl-ueberlagerung{display:grid;isolation:isolate}
+.kl-ueberlagerung > *{grid-area:1/1;min-inline-size:0}
+.kl-ueberlagerung > [inert]{position:relative;z-index:0}
+.kl-schleier{z-index:1;display:grid;justify-items:center;align-items:center;padding:var(--kd-s4);
+  background:light-dark(oklch(.24 .02 255/.45),oklch(0 0 0/.55))}
+.kl-dialog{max-inline-size:440px;padding:var(--kd-s5);border-color:var(--kd-feld-rand)}
+.kl-dialog h4{font-size:18px}
+.kl-dialog .kl-aktionen{justify-self:end}
+.kl-aufgabe{inline-size:min(100%,980px);background:var(--kd-surface);border:1px solid var(--kd-line-strong);
+  border-block-start-width:4px}
+.kl-aufgaben-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;
+  padding:8px 12px 8px 16px;background:var(--kd-sunken);border-block-end:1px solid var(--kd-line)}
+.kl-aufgaben-kopf h4{font-size:15px;align-self:center}
+.kl-fremd{display:inline-block;padding-inline:5px;border:1px dashed var(--kd-line-strong);font:11px/1.5 var(--kd-mono)}
+.kl-aufgaben-inhalt{padding:var(--kd-s5)}
+.kl-aufgaben-inhalt dt{font-weight:600}
+.kl-aufgaben-inhalt dd{margin:0}
+@container (width < 600px){
+  .klassen-buehne .bild{--kd-ziel:48px}
+  .klassen-buehne .kz{grid-template-columns:auto minmax(0,1fr) repeat(3,auto)}
+  .klassen-buehne .kz .umschalter{min-inline-size:0}
+  .kl-ausschnitt{padding:var(--kd-s4)}
+  .kl-zeile{grid-template-columns:14px minmax(0,1fr)}
+  .kl-zeile :is(.kl-miniaturen,.kl-aktionen){grid-column:2}
+  .kl-aufgabe-schleier{padding:0}
+  .kl-aufgabe{min-block-size:400px;border-inline:0}
+  .kl-aufgaben-kopf h4{display:grid;justify-items:start;gap:4px}
+}
+@media(width <= 360px){
+  .klassen-buehne .bild{margin-inline:-8px}
+}
 </style>
 </helmet>
 </head>
@@ -3060,6 +3167,1037 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       <li><b>Ordnen:</b> Pfeile sind bedienbare Schaltflächen, kein Ziehen. Bei erster/letzter Spalte ist die jeweilige Randrichtung deaktiviert und sendet nichts. Alt+↑ / Alt+↓ an den Pfeilen ordnet um eine Stelle, auch ohne Maus. Der Fokus bleibt nach Erfolg am Pfeil der bewegten Spalte (über ihre Id), Ansage in <code>role="status"</code>: „&lt;Name&gt; an Stelle n von m“. Wechselt der Abschluss, benennt der Hinweis den neuen Abschluss <em>vor</em> dem Senden (am Anlegefeld bzw. inline am Ordnen-Griff); beim Ordnen führt erst die beschriftete Aktion weiter. Escape/Abbrechen zurück an den Pfeil, ohne Anfrage. Keine Sperre des Abschlusswechsels.</li>
       <li><b>Entfernen:</b> Rückfrage mit Spaltenname und gelesener Kartenzahl, auch bei einer belegten Spalte; dann statt des Satzes zum Verschwinden: „Nur leere Spalten lassen sich entfernen.“ Der Server entscheidet mit aktueller Zahl. Modal mit inaktivem Hintergrund, Tab/Umschalt+Tab bleiben darin, Escape/Abbrechen (Startfokus) sendet nichts und führt zum Auslöser. Beim Entfernen der Abschlussspalte nennt die Rückfrage den neuen Abschluss, sofern einer übrig bleibt. 409 schließt die Rückfrage, lässt die Zeile stehen und meldet dort den Grund: Kartenzahl (auch archivierte), „Mindestens eine Spalte muss bleiben.“ oder „Eine Board-Einstellung verwendet diese Spalte.“ Nach Erfolg Fokus auf die nächste bzw. vorige Zeile.</li>
       <li><b>Senden und Nachladen:</b> Eingabe und Fokus bleiben sichtbar, schreibende Bedienelemente vorübergehend <code>aria-disabled</code> und gegen erneutes Auslösen abgesichert; Eingabe schreibgeschützt. Senden höflich ansagen, z. B. „Spalte wird angelegt …“, „Spalte wird geordnet …“, „Spalte wird entfernt …“. Jede Antwort und die vier Spaltenweckrufe lesen nach, jüngste Lesung gewinnt; „Spalte archiviert“ löst dies nicht aus. Beim Nachladen offene Entwürfe und Fokus über die Spalten-Id erhalten; fehlt die Spalte danach, mit der 404-Spaltenmeldung zum nächsten sinnvollen Fokusziel. Bei fremder Änderung danach dieselbe neue Reihenfolge, aber ohne Ansage eines eigenen Ordnens und ohne zusätzlich gesetzten Ring. Nachladestand und Ansage sind kein Seitenreload.</li>
+    </ul>
+  </aside>
+</section>
+<section class="bst klassen-tafel" id="klassen" aria-labelledby="klassen-tafel-titel">
+  <h2 id="klassen-tafel-titel">Einrichten · Klassen</h2>
+  <p class="unter">I0077 · Quelle und eigene Klassen des Boards „Entwicklung“ · Statische Vorschau</p>
+  <nav class="verz" aria-label="Zustände der Klassen-Einrichtung">
+    <a href="#klassen-vorgabe">Vorgabe folgen</a>
+    <a href="#klassen-eigene">Eigene Klassen</a>
+    <a href="#klassen-keine">Keine Klassen</a>
+    <a href="#klassen-leere-vorgabe">Vorgabe leer</a>
+    <a href="#klassen-eigene-leer">Eigene Liste leer</a>
+    <a href="#klassen-anlegen">Anlegen</a>
+    <a href="#klassen-aendern">Ändern</a>
+    <a href="#klassen-entfernen">Entfernen</a>
+    <a href="#klassen-wechsel-vorgabe">Wechsel zur Vorgabe</a>
+    <a href="#klassen-wechsel-keine">Wechsel zu „Keine Klassen“</a>
+    <a href="#klassen-sendet">Sendet</a>
+    <a href="#klassen-400-form">400: Form</a>
+    <a href="#klassen-400-kontrast">400: Kontrast</a>
+    <a href="#klassen-403">403: Kein Recht</a>
+    <a href="#klassen-404">404: Board</a>
+    <a href="#klassen-404-klasse">404: Klasse</a>
+    <a href="#klassen-409-vergeben">409: Schlüssel vergeben</a>
+    <a href="#klassen-409-grenze">409: 50 erreicht</a>
+    <a href="#klassen-409-erschoepft">409: Instanzgrenze</a>
+    <a href="#klassen-409-name">409: Bezeichnung vergeben</a>
+    <a href="#klassen-409-vorgabe">409: Vorgabe gilt</a>
+    <a href="#klassen-live">Fremde Änderung</a>
+    <a href="#klassen-ohne-recht">Bearbeiter / Eingeladene</a>
+    <a href="#klassen-aufgabe">Aufgabe mit „risiko“</a>
+    <a href="#klassen-notiz">Notiz für den Bau</a>
+  </nav>
+  <fieldset class="vorschau-wahl">
+    <legend>Vorschau der Klassen-Einrichtung</legend>
+    <label><input id="klassen-hell" type="radio" name="klassen-thema" checked> Hell</label>
+    <label><input id="klassen-dunkel" type="radio" name="klassen-thema"> Dunkel</label>
+    <label><input id="klassen-breit" type="radio" name="klassen-breite" checked> 1120 px</label>
+    <label><input id="klassen-schmal" type="radio" name="klassen-breite"> 360 px</label>
+  </fieldset>
+  <div class="klassen-buehne">
+    <figure id="klassen-vorgabe">
+      <figcaption>Administratorin · Vorgabe der Instanz, Liste nur lesbar · Fokus auf der gewählten Quelle</figcaption>
+      <div class="bild">
+<header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="#klassen-vorgabe">Einrichten</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+</header>
+<div class="seite">
+  <nav class="einrichten" aria-label="Einrichten">
+    <b>Einrichten</b>
+    <a href="#allgemein-einstieg">Allgemein</a>
+    <a href="#spalten-liste">Spalten</a>
+    <a href="#klassen-vorgabe" aria-current="page">Klassen</a>
+    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span>
+    <a href="#allgemein-rechte">Rechte</a>
+  </nav>
+  <div class="inhalt"><h3>Klassen</h3>
+<div class="karte">
+  <fieldset class="kl-quelle" aria-describedby="klassen-vorgabe-quellenhilfe">
+    <legend>Quelle der Klassen</legend>
+    <label><input type="radio" name="klassen-vorgabe-quelle" value="vorgabe" checked class="fokus"> Vorgabe der Instanz folgen</label>
+<label><input type="radio" name="klassen-vorgabe-quelle" value="eigene"> Eigene Klassen</label>
+<label><input type="radio" name="klassen-vorgabe-quelle" value="keine"> Keine Klassen</label>
+  </fieldset>
+  <p class="hin" id="klassen-vorgabe-quellenhilfe">Eigene Klassen beginnen als Kopie der Vorgabe. Spätere Änderungen der Vorgabe wirken sich auf diese Kopie nicht aus.</p>
+  <p>Aktiv: <b>Vorgabe der Instanz folgen</b></p>
+  <button type="button" class="btn kl-haupt">Quelle übernehmen</button>
+</div><div class="kl-aktionen kl-abstand"><h4>Vorgabe der Instanz · nur lesbar</h4></div>
+<ul class="kl-liste" aria-label="Vorgabe der Instanz · nur lesbar">
+<li class="kl-zeile" style="--cl:var(--kd-c-red-line)">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Fehler</b><code>bug</code><span>Farbe: Rot</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+  </div>
+</li>
+<li class="kl-zeile" style="--cl:#b04a8c">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Funktion</b><code>feature</code><span>Farbe: #b04a8c</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+  </div>
+</li>
+</ul>
+  </div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-eigene">
+      <figcaption>Nach „Quelle übernehmen“ · die eigene Liste beginnt als Kopie der Vorgabe</figcaption>
+      <div class="bild">
+<header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="#klassen-vorgabe">Einrichten</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+</header>
+<div class="seite">
+  <nav class="einrichten" aria-label="Einrichten">
+    <b>Einrichten</b>
+    <a href="#allgemein-einstieg">Allgemein</a>
+    <a href="#spalten-liste">Spalten</a>
+    <a href="#klassen-eigene" aria-current="page">Klassen</a>
+    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span>
+    <a href="#allgemein-rechte">Rechte</a>
+  </nav>
+  <div class="inhalt"><h3>Klassen</h3>
+<div class="karte">
+  <fieldset class="kl-quelle" aria-describedby="klassen-eigene-quellenhilfe">
+    <legend>Quelle der Klassen</legend>
+    <label><input type="radio" name="klassen-eigene-quelle" value="vorgabe"> Vorgabe der Instanz folgen</label>
+<label><input type="radio" name="klassen-eigene-quelle" value="eigene" checked> Eigene Klassen</label>
+<label><input type="radio" name="klassen-eigene-quelle" value="keine"> Keine Klassen</label>
+  </fieldset>
+  <p class="hin" id="klassen-eigene-quellenhilfe">Eigene Klassen beginnen als Kopie der Vorgabe. Spätere Änderungen der Vorgabe wirken sich auf diese Kopie nicht aus.</p>
+  <p>Aktiv: <b>Eigene Klassen</b></p>
+  <button type="button" class="btn kl-haupt">Quelle übernehmen</button>
+</div><div class="kl-aktionen kl-abstand"><h4>Eigene Klassen</h4><a href="#klassen-anlegen" class="btn kl-haupt">Klasse anlegen</a></div>
+<ul class="kl-liste" aria-label="Eigene Klassen">
+<li class="kl-zeile" style="--cl:var(--kd-c-red-line)">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Fehler</b><code>bug</code><span>Farbe: Rot</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+  </div>
+  <div class="kl-aktionen"><a href="#klassen-aendern" class="btn" aria-label="Klasse „Fehler“ ändern">Ändern</a> <a href="#klassen-entfernen" class="btn" aria-label="Klasse „Fehler“ entfernen">Entfernen</a></div>
+</li>
+<li class="kl-zeile" style="--cl:#b04a8c">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Funktion</b><code>feature</code><span>Farbe: #b04a8c</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+  </div>
+  <div class="kl-aktionen"><button type="button" class="btn" aria-label="Klasse „Funktion“ ändern">Ändern</button> <button type="button" class="btn" aria-label="Klasse „Funktion“ entfernen">Entfernen</button></div>
+</li>
+</ul>
+  </div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-keine">
+      <figcaption>Keine Klassen · an Karten bleibt der gespeicherte Schlüssel erhalten</figcaption>
+      <div class="bild">
+<header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="#klassen-vorgabe">Einrichten</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+</header>
+<div class="seite">
+  <nav class="einrichten" aria-label="Einrichten">
+    <b>Einrichten</b>
+    <a href="#allgemein-einstieg">Allgemein</a>
+    <a href="#spalten-liste">Spalten</a>
+    <a href="#klassen-keine" aria-current="page">Klassen</a>
+    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span>
+    <a href="#allgemein-rechte">Rechte</a>
+  </nav>
+  <div class="inhalt"><h3>Klassen</h3>
+<div class="karte">
+  <fieldset class="kl-quelle" aria-describedby="klassen-keine-quellenhilfe">
+    <legend>Quelle der Klassen</legend>
+    <label><input type="radio" name="klassen-keine-quelle" value="vorgabe"> Vorgabe der Instanz folgen</label>
+<label><input type="radio" name="klassen-keine-quelle" value="eigene"> Eigene Klassen</label>
+<label><input type="radio" name="klassen-keine-quelle" value="keine" checked> Keine Klassen</label>
+  </fieldset>
+  <p class="hin" id="klassen-keine-quellenhilfe">Eigene Klassen beginnen als Kopie der Vorgabe. Spätere Änderungen der Vorgabe wirken sich auf diese Kopie nicht aus.</p>
+  <p>Aktiv: <b>Keine Klassen</b></p>
+  <button type="button" class="btn kl-haupt">Quelle übernehmen</button>
+</div><p class="meldung hinweis kl-abstand">Dieses Board führt keine Klassen. Vorhandene Karten behalten ihre Klasse. Sie erscheint auf diesem Board als Text ohne Farbe.</p>
+  </div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-leere-vorgabe">
+      <figcaption>Die Instanzvorgabe ist leer · das Board folgt ihr weiterhin</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte">
+  <fieldset class="kl-quelle" aria-describedby="klassen-leere-vorgabe-quellenhilfe">
+    <legend>Quelle der Klassen</legend>
+    <label><input type="radio" name="klassen-leere-vorgabe-quelle" value="vorgabe" checked> Vorgabe der Instanz folgen</label>
+<label><input type="radio" name="klassen-leere-vorgabe-quelle" value="eigene"> Eigene Klassen</label>
+<label><input type="radio" name="klassen-leere-vorgabe-quelle" value="keine"> Keine Klassen</label>
+  </fieldset>
+  <p class="hin" id="klassen-leere-vorgabe-quellenhilfe">Eigene Klassen beginnen als Kopie der Vorgabe. Spätere Änderungen der Vorgabe wirken sich auf diese Kopie nicht aus.</p>
+  <p>Aktiv: <b>Vorgabe der Instanz folgen</b></p>
+  <button type="button" class="btn kl-haupt">Quelle übernehmen</button>
+</div><div class="kl-aktionen kl-abstand"><h4>Vorgabe der Instanz · nur lesbar</h4></div>
+<p class="hin kl-abstand">Die Instanz hat noch keine Klassen vorgegeben.</p>
+      </div>
+    </figure>
+
+    <figure id="klassen-eigene-leer">
+      <figcaption>Leere eigene Liste nach R00123 · keine Klasse wirksam, Anlegen bleibt möglich</figcaption>
+      <div class="bild">
+<header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="#klassen-vorgabe">Einrichten</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+</header>
+<div class="seite">
+  <nav class="einrichten" aria-label="Einrichten">
+    <b>Einrichten</b>
+    <a href="#allgemein-einstieg">Allgemein</a>
+    <a href="#spalten-liste">Spalten</a>
+    <a href="#klassen-eigene-leer" aria-current="page">Klassen</a>
+    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span>
+    <a href="#allgemein-rechte">Rechte</a>
+  </nav>
+  <div class="inhalt"><h3>Klassen</h3>
+<div class="karte">
+  <fieldset class="kl-quelle" aria-describedby="klassen-eigene-leer-quellenhilfe">
+    <legend>Quelle der Klassen</legend>
+    <label><input type="radio" name="klassen-eigene-leer-quelle" value="vorgabe"> Vorgabe der Instanz folgen</label>
+<label><input type="radio" name="klassen-eigene-leer-quelle" value="eigene" checked> Eigene Klassen</label>
+<label><input type="radio" name="klassen-eigene-leer-quelle" value="keine"> Keine Klassen</label>
+  </fieldset>
+  <p class="hin" id="klassen-eigene-leer-quellenhilfe">Eigene Klassen beginnen als Kopie der Vorgabe. Spätere Änderungen der Vorgabe wirken sich auf diese Kopie nicht aus.</p>
+  <p>Aktiv: <b>Eigene Klassen</b></p>
+  <button type="button" class="btn kl-haupt">Quelle übernehmen</button>
+</div><p class="hin kl-abstand">Noch keine eigenen Klassen vorhanden.</p><div class="kl-aktionen kl-abstand"><a href="#klassen-anlegen" class="btn kl-haupt">Klasse anlegen</a></div>
+  </div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-anlegen">
+      <figcaption>Eigene Liste · Anlegen beginnt am Schlüssel</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte kl-formular" aria-labelledby="klassen-anlegen-titel">
+  <h3 id="klassen-anlegen-titel">Klasse anlegen</h3>
+  <div class="feld">
+    <label for="klassen-anlegen-schluessel">Schlüssel</label>
+    <input id="klassen-anlegen-schluessel" class="inp fokus" value="wartung" spellcheck="false" aria-describedby="klassen-anlegen-schluesselhilfe">
+    <p class="hin" id="klassen-anlegen-schluesselhilfe">1 bis 24 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche. Beginnt mit einem Buchstaben und endet nicht mit einem Bindestrich.</p>
+  </div>
+  <div class="feld">
+    <label for="klassen-anlegen-name">Bezeichnung</label>
+    <input id="klassen-anlegen-name" class="inp" value="Wartung" aria-describedby="klassen-anlegen-namehilfe">
+    <p class="hin" id="klassen-anlegen-namehilfe">1 bis 60 Zeichen in einer Zeile.</p>
+  </div>
+  <fieldset class="kl-palette">
+  <legend>Farbe</legend>
+  <div class="kl-farben">
+    <label style="--cl:var(--kd-c-yellow-line)"><input type="radio" name="klassen-anlegen-farbe" value="yellow"><span class="kl-farbpunkt" aria-hidden="true"></span>Gelb</label>
+    <label style="--cl:var(--kd-c-amber-line)"><input type="radio" name="klassen-anlegen-farbe" value="amber"><span class="kl-farbpunkt" aria-hidden="true"></span>Bernstein</label>
+    <label style="--cl:var(--kd-c-orange-line)"><input type="radio" name="klassen-anlegen-farbe" value="orange"><span class="kl-farbpunkt" aria-hidden="true"></span>Orange</label>
+    <label style="--cl:var(--kd-c-red-line)"><input type="radio" name="klassen-anlegen-farbe" value="red" checked><span class="kl-farbpunkt" aria-hidden="true"></span>Rot</label>
+    <label style="--cl:var(--kd-c-rose-line)"><input type="radio" name="klassen-anlegen-farbe" value="rose"><span class="kl-farbpunkt" aria-hidden="true"></span>Rosé</label>
+    <label style="--cl:var(--kd-c-pink-line)"><input type="radio" name="klassen-anlegen-farbe" value="pink"><span class="kl-farbpunkt" aria-hidden="true"></span>Pink</label>
+    <label style="--cl:var(--kd-c-magenta-line)"><input type="radio" name="klassen-anlegen-farbe" value="magenta"><span class="kl-farbpunkt" aria-hidden="true"></span>Magenta</label>
+    <label style="--cl:var(--kd-c-violet-line)"><input type="radio" name="klassen-anlegen-farbe" value="violet"><span class="kl-farbpunkt" aria-hidden="true"></span>Violett</label>
+    <label style="--cl:var(--kd-c-indigo-line)"><input type="radio" name="klassen-anlegen-farbe" value="indigo"><span class="kl-farbpunkt" aria-hidden="true"></span>Indigo</label>
+    <label style="--cl:var(--kd-c-blue-line)"><input type="radio" name="klassen-anlegen-farbe" value="blue"><span class="kl-farbpunkt" aria-hidden="true"></span>Blau</label>
+    <label style="--cl:var(--kd-c-sky-line)"><input type="radio" name="klassen-anlegen-farbe" value="sky"><span class="kl-farbpunkt" aria-hidden="true"></span>Himmelblau</label>
+    <label style="--cl:var(--kd-c-cyan-line)"><input type="radio" name="klassen-anlegen-farbe" value="cyan"><span class="kl-farbpunkt" aria-hidden="true"></span>Türkis</label>
+    <label style="--cl:var(--kd-c-teal-line)"><input type="radio" name="klassen-anlegen-farbe" value="teal"><span class="kl-farbpunkt" aria-hidden="true"></span>Petrol</label>
+    <label style="--cl:var(--kd-c-green-line)"><input type="radio" name="klassen-anlegen-farbe" value="green"><span class="kl-farbpunkt" aria-hidden="true"></span>Grün</label>
+    <label style="--cl:var(--kd-c-lime-line)"><input type="radio" name="klassen-anlegen-farbe" value="lime"><span class="kl-farbpunkt" aria-hidden="true"></span>Limette</label>
+    <label style="--cl:var(--kd-c-grey-line)"><input type="radio" name="klassen-anlegen-farbe" value="grey"><span class="kl-farbpunkt" aria-hidden="true"></span>Grau</label>
+  </div>
+  <label><input type="radio" name="klassen-anlegen-farbe" value="eigen"> Eigene Farbe</label>
+  <div class="kl-hex">
+    <input type="color" value="#b04a8c" aria-label="Eigene Farbe auswählen" disabled>
+    <div class="feld">
+      <label for="klassen-anlegen-hex">Hex-Wert</label>
+      <input id="klassen-anlegen-hex" class="inp" value="" placeholder="#rrggbb"  disabled aria-describedby="klassen-anlegen-farbhilfe">
+    </div>
+  </div>
+  <p class="hin" id="klassen-anlegen-farbhilfe">Eigene Farbe: # und sechs Hexziffern (z. B. #b04a8c).</p>
+</fieldset>
+  <div class="kl-aktionen"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn kl-haupt">Anlegen</button></div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-aendern">
+      <figcaption>Eigene Liste · Bezeichnung und Farbe ändern, Schlüssel bleibt fest</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte kl-formular" aria-labelledby="klassen-aendern-titel">
+  <h3 id="klassen-aendern-titel">Klasse ändern</h3>
+  <div class="feld">
+    <label for="klassen-aendern-schluessel">Schlüssel</label>
+    <input id="klassen-aendern-schluessel" class="inp" value="bug" spellcheck="false" readonly aria-describedby="klassen-aendern-schluesselhilfe">
+    <p class="hin" id="klassen-aendern-schluesselhilfe">Schlüssel bleibt unverändert.</p>
+  </div>
+  <div class="feld">
+    <label for="klassen-aendern-name">Bezeichnung</label>
+    <input id="klassen-aendern-name" class="inp fokus" value="Fehler" aria-describedby="klassen-aendern-namehilfe">
+    <p class="hin" id="klassen-aendern-namehilfe">1 bis 60 Zeichen in einer Zeile.</p>
+  </div>
+  <fieldset class="kl-palette">
+  <legend>Farbe</legend>
+  <div class="kl-farben">
+    <label style="--cl:var(--kd-c-yellow-line)"><input type="radio" name="klassen-aendern-farbe" value="yellow"><span class="kl-farbpunkt" aria-hidden="true"></span>Gelb</label>
+    <label style="--cl:var(--kd-c-amber-line)"><input type="radio" name="klassen-aendern-farbe" value="amber"><span class="kl-farbpunkt" aria-hidden="true"></span>Bernstein</label>
+    <label style="--cl:var(--kd-c-orange-line)"><input type="radio" name="klassen-aendern-farbe" value="orange"><span class="kl-farbpunkt" aria-hidden="true"></span>Orange</label>
+    <label style="--cl:var(--kd-c-red-line)"><input type="radio" name="klassen-aendern-farbe" value="red"><span class="kl-farbpunkt" aria-hidden="true"></span>Rot</label>
+    <label style="--cl:var(--kd-c-rose-line)"><input type="radio" name="klassen-aendern-farbe" value="rose"><span class="kl-farbpunkt" aria-hidden="true"></span>Rosé</label>
+    <label style="--cl:var(--kd-c-pink-line)"><input type="radio" name="klassen-aendern-farbe" value="pink"><span class="kl-farbpunkt" aria-hidden="true"></span>Pink</label>
+    <label style="--cl:var(--kd-c-magenta-line)"><input type="radio" name="klassen-aendern-farbe" value="magenta"><span class="kl-farbpunkt" aria-hidden="true"></span>Magenta</label>
+    <label style="--cl:var(--kd-c-violet-line)"><input type="radio" name="klassen-aendern-farbe" value="violet"><span class="kl-farbpunkt" aria-hidden="true"></span>Violett</label>
+    <label style="--cl:var(--kd-c-indigo-line)"><input type="radio" name="klassen-aendern-farbe" value="indigo"><span class="kl-farbpunkt" aria-hidden="true"></span>Indigo</label>
+    <label style="--cl:var(--kd-c-blue-line)"><input type="radio" name="klassen-aendern-farbe" value="blue"><span class="kl-farbpunkt" aria-hidden="true"></span>Blau</label>
+    <label style="--cl:var(--kd-c-sky-line)"><input type="radio" name="klassen-aendern-farbe" value="sky"><span class="kl-farbpunkt" aria-hidden="true"></span>Himmelblau</label>
+    <label style="--cl:var(--kd-c-cyan-line)"><input type="radio" name="klassen-aendern-farbe" value="cyan"><span class="kl-farbpunkt" aria-hidden="true"></span>Türkis</label>
+    <label style="--cl:var(--kd-c-teal-line)"><input type="radio" name="klassen-aendern-farbe" value="teal"><span class="kl-farbpunkt" aria-hidden="true"></span>Petrol</label>
+    <label style="--cl:var(--kd-c-green-line)"><input type="radio" name="klassen-aendern-farbe" value="green"><span class="kl-farbpunkt" aria-hidden="true"></span>Grün</label>
+    <label style="--cl:var(--kd-c-lime-line)"><input type="radio" name="klassen-aendern-farbe" value="lime"><span class="kl-farbpunkt" aria-hidden="true"></span>Limette</label>
+    <label style="--cl:var(--kd-c-grey-line)"><input type="radio" name="klassen-aendern-farbe" value="grey"><span class="kl-farbpunkt" aria-hidden="true"></span>Grau</label>
+  </div>
+  <label><input type="radio" name="klassen-aendern-farbe" value="eigen" checked> Eigene Farbe</label>
+  <div class="kl-hex">
+    <input type="color" value="#b04a8c" aria-label="Eigene Farbe auswählen">
+    <div class="feld">
+      <label for="klassen-aendern-hex">Hex-Wert</label>
+      <input id="klassen-aendern-hex" class="inp" value="#b04a8c" placeholder="#rrggbb"  aria-describedby="klassen-aendern-farbhilfe">
+    </div>
+  </div>
+  <p class="hin" id="klassen-aendern-farbhilfe">Eigene Farbe: # und sechs Hexziffern (z. B. #b04a8c).</p>
+</fieldset>
+  <div class="kl-aktionen"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn kl-haupt">Speichern</button></div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-entfernen">
+      <figcaption>Rückfrage · Fokus zunächst auf „Abbrechen“</figcaption>
+      <div class="bild">
+<div class="kl-ueberlagerung">
+  <div inert>
+<header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="#klassen-vorgabe">Einrichten</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+</header>
+<div class="seite">
+  <nav class="einrichten" aria-label="Einrichten">
+    <b>Einrichten</b>
+    <a href="#allgemein-einstieg">Allgemein</a>
+    <a href="#spalten-liste">Spalten</a>
+    <a href="#klassen-entfernen" aria-current="page">Klassen</a>
+    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span>
+    <a href="#allgemein-rechte">Rechte</a>
+  </nav>
+  <div class="inhalt"><h3>Klassen</h3>
+<div class="karte">
+  <fieldset class="kl-quelle" aria-describedby="klassen-entfernen-quellenhilfe">
+    <legend>Quelle der Klassen</legend>
+    <label><input type="radio" name="klassen-entfernen-quelle" value="vorgabe"> Vorgabe der Instanz folgen</label>
+<label><input type="radio" name="klassen-entfernen-quelle" value="eigene" checked> Eigene Klassen</label>
+<label><input type="radio" name="klassen-entfernen-quelle" value="keine"> Keine Klassen</label>
+  </fieldset>
+  <p class="hin" id="klassen-entfernen-quellenhilfe">Eigene Klassen beginnen als Kopie der Vorgabe. Spätere Änderungen der Vorgabe wirken sich auf diese Kopie nicht aus.</p>
+  <p>Aktiv: <b>Eigene Klassen</b></p>
+  <button type="button" class="btn kl-haupt">Quelle übernehmen</button>
+</div><div class="kl-aktionen kl-abstand"><h4>Eigene Klassen</h4><a href="#klassen-anlegen" class="btn kl-haupt">Klasse anlegen</a></div>
+<ul class="kl-liste" aria-label="Eigene Klassen">
+<li class="kl-zeile" style="--cl:var(--kd-c-red-line)">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Fehler</b><code>bug</code><span>Farbe: Rot</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+  </div>
+  <div class="kl-aktionen"><a href="#klassen-aendern" class="btn" aria-label="Klasse „Fehler“ ändern">Ändern</a> <a href="#klassen-entfernen" class="btn" aria-label="Klasse „Fehler“ entfernen">Entfernen</a></div>
+</li>
+<li class="kl-zeile" style="--cl:#b04a8c">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Funktion</b><code>feature</code><span>Farbe: #b04a8c</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+  </div>
+  <div class="kl-aktionen"><button type="button" class="btn" aria-label="Klasse „Funktion“ ändern">Ändern</button> <button type="button" class="btn" aria-label="Klasse „Funktion“ entfernen">Entfernen</button></div>
+</li>
+</ul>
+  </div>
+</div>
+  </div>
+  <div class="kl-schleier">
+    <div class="karte kl-dialog" role="dialog" aria-modal="true" aria-labelledby="klassen-entfernen-titel" aria-describedby="klassen-entfernen-folge">
+      <h4 id="klassen-entfernen-titel">Klasse „Fehler“ entfernen?</h4>
+      <p id="klassen-entfernen-folge">Die Klasse wird nur aus der Liste dieses Boards entfernt. Betroffene Karten zeigen hier weiterhin den Schlüssel „bug“, aber ohne Farbe.</p>
+      <div class="kl-aktionen"><button type="button" class="btn fokus">Abbrechen</button> <button type="button" class="btn kl-gefahr">Klasse entfernen</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-wechsel-vorgabe">
+      <figcaption>Rückfrage · vom Board zur Vorgabe</figcaption>
+      <div class="bild">
+<div class="kl-ueberlagerung">
+  <div inert>
+<header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="#klassen-vorgabe">Einrichten</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+</header>
+<div class="seite">
+  <nav class="einrichten" aria-label="Einrichten">
+    <b>Einrichten</b>
+    <a href="#allgemein-einstieg">Allgemein</a>
+    <a href="#spalten-liste">Spalten</a>
+    <a href="#klassen-wechsel-vorgabe" aria-current="page">Klassen</a>
+    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span>
+    <a href="#allgemein-rechte">Rechte</a>
+  </nav>
+  <div class="inhalt"><h3>Klassen</h3>
+<div class="karte">
+  <fieldset class="kl-quelle" aria-describedby="klassen-wechsel-vorgabe-quellenhilfe">
+    <legend>Quelle der Klassen</legend>
+    <label><input type="radio" name="klassen-wechsel-vorgabe-quelle" value="vorgabe" checked> Vorgabe der Instanz folgen</label>
+<label><input type="radio" name="klassen-wechsel-vorgabe-quelle" value="eigene"> Eigene Klassen</label>
+<label><input type="radio" name="klassen-wechsel-vorgabe-quelle" value="keine"> Keine Klassen</label>
+  </fieldset>
+  <p class="hin" id="klassen-wechsel-vorgabe-quellenhilfe">Eigene Klassen beginnen als Kopie der Vorgabe. Spätere Änderungen der Vorgabe wirken sich auf diese Kopie nicht aus.</p>
+  <p>Aktiv: <b>Eigene Klassen</b></p>
+  <button type="button" class="btn kl-haupt">Quelle übernehmen</button>
+</div><div class="kl-aktionen kl-abstand"><h4>Eigene Klassen</h4><a href="#klassen-anlegen" class="btn kl-haupt">Klasse anlegen</a></div>
+<ul class="kl-liste" aria-label="Eigene Klassen">
+<li class="kl-zeile" style="--cl:var(--kd-c-red-line)">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Fehler</b><code>bug</code><span>Farbe: Rot</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+  </div>
+  <div class="kl-aktionen"><a href="#klassen-aendern" class="btn" aria-label="Klasse „Fehler“ ändern">Ändern</a> <a href="#klassen-entfernen" class="btn" aria-label="Klasse „Fehler“ entfernen">Entfernen</a></div>
+</li>
+<li class="kl-zeile" style="--cl:#b04a8c">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Funktion</b><code>feature</code><span>Farbe: #b04a8c</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+  </div>
+  <div class="kl-aktionen"><button type="button" class="btn" aria-label="Klasse „Funktion“ ändern">Ändern</button> <button type="button" class="btn" aria-label="Klasse „Funktion“ entfernen">Entfernen</button></div>
+</li>
+</ul>
+  </div>
+</div>
+  </div>
+  <div class="kl-schleier">
+    <div class="karte kl-dialog" role="dialog" aria-modal="true" aria-labelledby="klassen-wechsel-vorgabe-titel" aria-describedby="klassen-wechsel-vorgabe-folge">
+      <h4 id="klassen-wechsel-vorgabe-titel">Zur Vorgabe wechseln?</h4>
+      <p id="klassen-wechsel-vorgabe-folge">Die 2 eigenen Klassen samt Bezeichnungen und Farben gehen verloren. Karten behalten ihre Klasse. Fehlt der Schlüssel in der Vorgabe, erscheint er auf diesem Board als Text ohne Farbe.</p>
+      <div class="kl-aktionen"><button type="button" class="btn fokus">Abbrechen</button> <button type="button" class="btn kl-gefahr">Zur Vorgabe wechseln</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-wechsel-keine">
+      <figcaption>Rückfrage · vom Board zu „Keine Klassen“</figcaption>
+      <div class="bild">
+<div class="kl-ueberlagerung">
+  <div inert>
+<header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="#klassen-vorgabe">Einrichten</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+</header>
+<div class="seite">
+  <nav class="einrichten" aria-label="Einrichten">
+    <b>Einrichten</b>
+    <a href="#allgemein-einstieg">Allgemein</a>
+    <a href="#spalten-liste">Spalten</a>
+    <a href="#klassen-wechsel-keine" aria-current="page">Klassen</a>
+    <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span>
+    <a href="#allgemein-rechte">Rechte</a>
+  </nav>
+  <div class="inhalt"><h3>Klassen</h3>
+<div class="karte">
+  <fieldset class="kl-quelle" aria-describedby="klassen-wechsel-keine-quellenhilfe">
+    <legend>Quelle der Klassen</legend>
+    <label><input type="radio" name="klassen-wechsel-keine-quelle" value="vorgabe"> Vorgabe der Instanz folgen</label>
+<label><input type="radio" name="klassen-wechsel-keine-quelle" value="eigene"> Eigene Klassen</label>
+<label><input type="radio" name="klassen-wechsel-keine-quelle" value="keine" checked> Keine Klassen</label>
+  </fieldset>
+  <p class="hin" id="klassen-wechsel-keine-quellenhilfe">Eigene Klassen beginnen als Kopie der Vorgabe. Spätere Änderungen der Vorgabe wirken sich auf diese Kopie nicht aus.</p>
+  <p>Aktiv: <b>Eigene Klassen</b></p>
+  <button type="button" class="btn kl-haupt">Quelle übernehmen</button>
+</div><div class="kl-aktionen kl-abstand"><h4>Eigene Klassen</h4><a href="#klassen-anlegen" class="btn kl-haupt">Klasse anlegen</a></div>
+<ul class="kl-liste" aria-label="Eigene Klassen">
+<li class="kl-zeile" style="--cl:var(--kd-c-red-line)">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Fehler</b><code>bug</code><span>Farbe: Rot</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+  </div>
+  <div class="kl-aktionen"><a href="#klassen-aendern" class="btn" aria-label="Klasse „Fehler“ ändern">Ändern</a> <a href="#klassen-entfernen" class="btn" aria-label="Klasse „Fehler“ entfernen">Entfernen</a></div>
+</li>
+<li class="kl-zeile" style="--cl:#b04a8c">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Funktion</b><code>feature</code><span>Farbe: #b04a8c</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+  </div>
+  <div class="kl-aktionen"><button type="button" class="btn" aria-label="Klasse „Funktion“ ändern">Ändern</button> <button type="button" class="btn" aria-label="Klasse „Funktion“ entfernen">Entfernen</button></div>
+</li>
+</ul>
+  </div>
+</div>
+  </div>
+  <div class="kl-schleier">
+    <div class="karte kl-dialog" role="dialog" aria-modal="true" aria-labelledby="klassen-wechsel-keine-titel" aria-describedby="klassen-wechsel-keine-folge">
+      <h4 id="klassen-wechsel-keine-titel">Keine Klassen mehr führen?</h4>
+      <p id="klassen-wechsel-keine-folge">Die 2 eigenen Klassen samt Bezeichnungen und Farben gehen verloren. Karten behalten ihre Klasse. Sie erscheint auf diesem Board als Text ohne Farbe.</p>
+      <div class="kl-aktionen"><button type="button" class="btn fokus">Abbrechen</button> <button type="button" class="btn kl-gefahr">Keine Klassen führen</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-sendet">
+      <figcaption>Senden · Entwurf bleibt sichtbar, Fokus bleibt auf „Anlegen“</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte kl-formular" aria-labelledby="klassen-sendet-titel">
+  <h3 id="klassen-sendet-titel">Klasse anlegen</h3>
+  <div class="feld">
+    <label for="klassen-sendet-schluessel">Schlüssel</label>
+    <input id="klassen-sendet-schluessel" class="inp" value="wartung" spellcheck="false" readonly aria-describedby="klassen-sendet-schluesselhilfe">
+    <p class="hin" id="klassen-sendet-schluesselhilfe">1 bis 24 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche. Beginnt mit einem Buchstaben und endet nicht mit einem Bindestrich.</p>
+  </div>
+  <div class="feld">
+    <label for="klassen-sendet-name">Bezeichnung</label>
+    <input id="klassen-sendet-name" class="inp" value="Wartung" readonly aria-describedby="klassen-sendet-namehilfe">
+    <p class="hin" id="klassen-sendet-namehilfe">1 bis 60 Zeichen in einer Zeile.</p>
+  </div>
+  <fieldset class="kl-palette" disabled>
+  <legend>Farbe</legend>
+  <div class="kl-farben">
+    <label style="--cl:var(--kd-c-yellow-line)"><input type="radio" name="klassen-sendet-farbe" value="yellow"><span class="kl-farbpunkt" aria-hidden="true"></span>Gelb</label>
+    <label style="--cl:var(--kd-c-amber-line)"><input type="radio" name="klassen-sendet-farbe" value="amber"><span class="kl-farbpunkt" aria-hidden="true"></span>Bernstein</label>
+    <label style="--cl:var(--kd-c-orange-line)"><input type="radio" name="klassen-sendet-farbe" value="orange"><span class="kl-farbpunkt" aria-hidden="true"></span>Orange</label>
+    <label style="--cl:var(--kd-c-red-line)"><input type="radio" name="klassen-sendet-farbe" value="red" checked><span class="kl-farbpunkt" aria-hidden="true"></span>Rot</label>
+    <label style="--cl:var(--kd-c-rose-line)"><input type="radio" name="klassen-sendet-farbe" value="rose"><span class="kl-farbpunkt" aria-hidden="true"></span>Rosé</label>
+    <label style="--cl:var(--kd-c-pink-line)"><input type="radio" name="klassen-sendet-farbe" value="pink"><span class="kl-farbpunkt" aria-hidden="true"></span>Pink</label>
+    <label style="--cl:var(--kd-c-magenta-line)"><input type="radio" name="klassen-sendet-farbe" value="magenta"><span class="kl-farbpunkt" aria-hidden="true"></span>Magenta</label>
+    <label style="--cl:var(--kd-c-violet-line)"><input type="radio" name="klassen-sendet-farbe" value="violet"><span class="kl-farbpunkt" aria-hidden="true"></span>Violett</label>
+    <label style="--cl:var(--kd-c-indigo-line)"><input type="radio" name="klassen-sendet-farbe" value="indigo"><span class="kl-farbpunkt" aria-hidden="true"></span>Indigo</label>
+    <label style="--cl:var(--kd-c-blue-line)"><input type="radio" name="klassen-sendet-farbe" value="blue"><span class="kl-farbpunkt" aria-hidden="true"></span>Blau</label>
+    <label style="--cl:var(--kd-c-sky-line)"><input type="radio" name="klassen-sendet-farbe" value="sky"><span class="kl-farbpunkt" aria-hidden="true"></span>Himmelblau</label>
+    <label style="--cl:var(--kd-c-cyan-line)"><input type="radio" name="klassen-sendet-farbe" value="cyan"><span class="kl-farbpunkt" aria-hidden="true"></span>Türkis</label>
+    <label style="--cl:var(--kd-c-teal-line)"><input type="radio" name="klassen-sendet-farbe" value="teal"><span class="kl-farbpunkt" aria-hidden="true"></span>Petrol</label>
+    <label style="--cl:var(--kd-c-green-line)"><input type="radio" name="klassen-sendet-farbe" value="green"><span class="kl-farbpunkt" aria-hidden="true"></span>Grün</label>
+    <label style="--cl:var(--kd-c-lime-line)"><input type="radio" name="klassen-sendet-farbe" value="lime"><span class="kl-farbpunkt" aria-hidden="true"></span>Limette</label>
+    <label style="--cl:var(--kd-c-grey-line)"><input type="radio" name="klassen-sendet-farbe" value="grey"><span class="kl-farbpunkt" aria-hidden="true"></span>Grau</label>
+  </div>
+  <label><input type="radio" name="klassen-sendet-farbe" value="eigen"> Eigene Farbe</label>
+  <div class="kl-hex">
+    <input type="color" value="#b04a8c" aria-label="Eigene Farbe auswählen" disabled>
+    <div class="feld">
+      <label for="klassen-sendet-hex">Hex-Wert</label>
+      <input id="klassen-sendet-hex" class="inp" value="" placeholder="#rrggbb"  disabled aria-describedby="klassen-sendet-farbhilfe">
+    </div>
+  </div>
+  <p class="hin" id="klassen-sendet-farbhilfe">Eigene Farbe: # und sechs Hexziffern (z. B. #b04a8c).</p>
+</fieldset>
+  <p class="meldung hinweis" role="status">Klasse wird angelegt …</p>
+  <div class="kl-aktionen"><button type="button" class="btn" aria-disabled="true">Abbrechen</button> <button type="button" class="btn fokus" aria-disabled="true">Anlegen</button></div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-400-form">
+      <figcaption>400 · Feldfehler: reservierter Schlüssel; Name und Farbwahl bleiben</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte kl-formular" aria-labelledby="klassen-400-form-titel">
+  <h3 id="klassen-400-form-titel">Klasse anlegen</h3>
+  <div class="feld">
+    <label for="klassen-400-form-schluessel">Schlüssel</label>
+    <input id="klassen-400-form-schluessel" class="inp fokus" value="none" spellcheck="false" aria-invalid="true" aria-describedby="klassen-400-form-schluesselhilfe klassen-400-form-schluesselfehler">
+    <p class="hin" id="klassen-400-form-schluesselhilfe">1 bis 24 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche. Beginnt mit einem Buchstaben und endet nicht mit einem Bindestrich.</p>
+    <p class="meldung fehler" role="alert" id="klassen-400-form-schluesselfehler">Gib einen gültigen Schlüssel ein. „none“ ist reserviert.</p>
+  </div>
+  <div class="feld">
+    <label for="klassen-400-form-name">Bezeichnung</label>
+    <input id="klassen-400-form-name" class="inp" value="Wartung" aria-describedby="klassen-400-form-namehilfe">
+    <p class="hin" id="klassen-400-form-namehilfe">1 bis 60 Zeichen in einer Zeile.</p>
+  </div>
+  <fieldset class="kl-palette">
+  <legend>Farbe</legend>
+  <div class="kl-farben">
+    <label style="--cl:var(--kd-c-yellow-line)"><input type="radio" name="klassen-400-form-farbe" value="yellow"><span class="kl-farbpunkt" aria-hidden="true"></span>Gelb</label>
+    <label style="--cl:var(--kd-c-amber-line)"><input type="radio" name="klassen-400-form-farbe" value="amber"><span class="kl-farbpunkt" aria-hidden="true"></span>Bernstein</label>
+    <label style="--cl:var(--kd-c-orange-line)"><input type="radio" name="klassen-400-form-farbe" value="orange"><span class="kl-farbpunkt" aria-hidden="true"></span>Orange</label>
+    <label style="--cl:var(--kd-c-red-line)"><input type="radio" name="klassen-400-form-farbe" value="red" checked><span class="kl-farbpunkt" aria-hidden="true"></span>Rot</label>
+    <label style="--cl:var(--kd-c-rose-line)"><input type="radio" name="klassen-400-form-farbe" value="rose"><span class="kl-farbpunkt" aria-hidden="true"></span>Rosé</label>
+    <label style="--cl:var(--kd-c-pink-line)"><input type="radio" name="klassen-400-form-farbe" value="pink"><span class="kl-farbpunkt" aria-hidden="true"></span>Pink</label>
+    <label style="--cl:var(--kd-c-magenta-line)"><input type="radio" name="klassen-400-form-farbe" value="magenta"><span class="kl-farbpunkt" aria-hidden="true"></span>Magenta</label>
+    <label style="--cl:var(--kd-c-violet-line)"><input type="radio" name="klassen-400-form-farbe" value="violet"><span class="kl-farbpunkt" aria-hidden="true"></span>Violett</label>
+    <label style="--cl:var(--kd-c-indigo-line)"><input type="radio" name="klassen-400-form-farbe" value="indigo"><span class="kl-farbpunkt" aria-hidden="true"></span>Indigo</label>
+    <label style="--cl:var(--kd-c-blue-line)"><input type="radio" name="klassen-400-form-farbe" value="blue"><span class="kl-farbpunkt" aria-hidden="true"></span>Blau</label>
+    <label style="--cl:var(--kd-c-sky-line)"><input type="radio" name="klassen-400-form-farbe" value="sky"><span class="kl-farbpunkt" aria-hidden="true"></span>Himmelblau</label>
+    <label style="--cl:var(--kd-c-cyan-line)"><input type="radio" name="klassen-400-form-farbe" value="cyan"><span class="kl-farbpunkt" aria-hidden="true"></span>Türkis</label>
+    <label style="--cl:var(--kd-c-teal-line)"><input type="radio" name="klassen-400-form-farbe" value="teal"><span class="kl-farbpunkt" aria-hidden="true"></span>Petrol</label>
+    <label style="--cl:var(--kd-c-green-line)"><input type="radio" name="klassen-400-form-farbe" value="green"><span class="kl-farbpunkt" aria-hidden="true"></span>Grün</label>
+    <label style="--cl:var(--kd-c-lime-line)"><input type="radio" name="klassen-400-form-farbe" value="lime"><span class="kl-farbpunkt" aria-hidden="true"></span>Limette</label>
+    <label style="--cl:var(--kd-c-grey-line)"><input type="radio" name="klassen-400-form-farbe" value="grey"><span class="kl-farbpunkt" aria-hidden="true"></span>Grau</label>
+  </div>
+  <label><input type="radio" name="klassen-400-form-farbe" value="eigen"> Eigene Farbe</label>
+  <div class="kl-hex">
+    <input type="color" value="#b04a8c" aria-label="Eigene Farbe auswählen" disabled>
+    <div class="feld">
+      <label for="klassen-400-form-hex">Hex-Wert</label>
+      <input id="klassen-400-form-hex" class="inp" value="" placeholder="#rrggbb"  disabled aria-describedby="klassen-400-form-farbhilfe">
+    </div>
+  </div>
+  <p class="hin" id="klassen-400-form-farbhilfe">Eigene Farbe: # und sechs Hexziffern (z. B. #b04a8c).</p>
+</fieldset>
+  <div class="kl-aktionen"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn kl-haupt">Anlegen</button></div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-400-kontrast">
+      <figcaption>400 · Feldfehler: freie Farbe; Fokus am Hex-Wert</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte kl-formular" aria-labelledby="klassen-400-kontrast-titel">
+  <h3 id="klassen-400-kontrast-titel">Klasse anlegen</h3>
+  <div class="feld">
+    <label for="klassen-400-kontrast-schluessel">Schlüssel</label>
+    <input id="klassen-400-kontrast-schluessel" class="inp" value="wartung" spellcheck="false" aria-describedby="klassen-400-kontrast-schluesselhilfe">
+    <p class="hin" id="klassen-400-kontrast-schluesselhilfe">1 bis 24 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche. Beginnt mit einem Buchstaben und endet nicht mit einem Bindestrich.</p>
+  </div>
+  <div class="feld">
+    <label for="klassen-400-kontrast-name">Bezeichnung</label>
+    <input id="klassen-400-kontrast-name" class="inp" value="Wartung" aria-describedby="klassen-400-kontrast-namehilfe">
+    <p class="hin" id="klassen-400-kontrast-namehilfe">1 bis 60 Zeichen in einer Zeile.</p>
+  </div>
+  <fieldset class="kl-palette">
+  <legend>Farbe</legend>
+  <div class="kl-farben">
+    <label style="--cl:var(--kd-c-yellow-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="yellow"><span class="kl-farbpunkt" aria-hidden="true"></span>Gelb</label>
+    <label style="--cl:var(--kd-c-amber-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="amber"><span class="kl-farbpunkt" aria-hidden="true"></span>Bernstein</label>
+    <label style="--cl:var(--kd-c-orange-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="orange"><span class="kl-farbpunkt" aria-hidden="true"></span>Orange</label>
+    <label style="--cl:var(--kd-c-red-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="red"><span class="kl-farbpunkt" aria-hidden="true"></span>Rot</label>
+    <label style="--cl:var(--kd-c-rose-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="rose"><span class="kl-farbpunkt" aria-hidden="true"></span>Rosé</label>
+    <label style="--cl:var(--kd-c-pink-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="pink"><span class="kl-farbpunkt" aria-hidden="true"></span>Pink</label>
+    <label style="--cl:var(--kd-c-magenta-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="magenta"><span class="kl-farbpunkt" aria-hidden="true"></span>Magenta</label>
+    <label style="--cl:var(--kd-c-violet-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="violet"><span class="kl-farbpunkt" aria-hidden="true"></span>Violett</label>
+    <label style="--cl:var(--kd-c-indigo-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="indigo"><span class="kl-farbpunkt" aria-hidden="true"></span>Indigo</label>
+    <label style="--cl:var(--kd-c-blue-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="blue"><span class="kl-farbpunkt" aria-hidden="true"></span>Blau</label>
+    <label style="--cl:var(--kd-c-sky-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="sky"><span class="kl-farbpunkt" aria-hidden="true"></span>Himmelblau</label>
+    <label style="--cl:var(--kd-c-cyan-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="cyan"><span class="kl-farbpunkt" aria-hidden="true"></span>Türkis</label>
+    <label style="--cl:var(--kd-c-teal-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="teal"><span class="kl-farbpunkt" aria-hidden="true"></span>Petrol</label>
+    <label style="--cl:var(--kd-c-green-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="green"><span class="kl-farbpunkt" aria-hidden="true"></span>Grün</label>
+    <label style="--cl:var(--kd-c-lime-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="lime"><span class="kl-farbpunkt" aria-hidden="true"></span>Limette</label>
+    <label style="--cl:var(--kd-c-grey-line)"><input type="radio" name="klassen-400-kontrast-farbe" value="grey"><span class="kl-farbpunkt" aria-hidden="true"></span>Grau</label>
+  </div>
+  <label><input type="radio" name="klassen-400-kontrast-farbe" value="eigen" checked> Eigene Farbe</label>
+  <div class="kl-hex">
+    <input type="color" value="#808080" aria-label="Eigene Farbe auswählen">
+    <div class="feld">
+      <label for="klassen-400-kontrast-hex">Hex-Wert</label>
+      <input id="klassen-400-kontrast-hex" class="inp fokus" value="#808080" placeholder="#rrggbb" aria-invalid="true" aria-describedby="klassen-400-kontrast-farbhilfe klassen-400-kontrast-farbfehler">
+    </div>
+  </div>
+  <p class="hin" id="klassen-400-kontrast-farbhilfe">Eigene Farbe: # und sechs Hexziffern (z. B. #b04a8c).</p>
+  <p class="meldung fehler" role="alert" id="klassen-400-kontrast-farbfehler">Auf dieser Farbe ist Text in einem der beiden Themen schlecht lesbar. Wähle eine andere Farbe.</p>
+</fieldset>
+  <div class="kl-aktionen"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn kl-haupt">Anlegen</button></div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-403">
+      <figcaption>403 · Das Board ist sichtbar, Klassen-Einrichtung fehlt</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte"><h3 class="fokus" tabindex="-1">Kein Recht</h3><p class="meldung fehler" role="alert">Du darfst die Klassen dieses Boards nicht einrichten.</p><a href="D0007.dc.html#zustand-board-aufgaben" class="textlink">Zurück zum Board</a></div>
+      </div>
+    </figure>
+
+    <figure id="klassen-404">
+      <figcaption>404 · Keine Angaben zum Board</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte"><h3 class="fokus" tabindex="-1">Board nicht gefunden</h3><p class="meldung fehler" role="alert">Das Board ist nicht verfügbar.</p><a href="D0007.dc.html#zustand-board-kein-board" class="textlink">Zur Startseite</a></div>
+      </div>
+    </figure>
+
+    <figure id="klassen-404-klasse">
+      <figcaption>404 · Eine Klasse fehlt nach dem Nachladen</figcaption>
+      <div class="bild kl-ausschnitt">
+<h3>Klassen</h3><p class="meldung fehler fokus" role="alert" tabindex="-1">Klasse nicht gefunden. Die Liste wurde aktualisiert.</p><div class="kl-aktionen kl-abstand"><h4>Eigene Klassen</h4><a href="#klassen-anlegen" class="btn kl-haupt">Klasse anlegen</a></div>
+<ul class="kl-liste" aria-label="Eigene Klassen">
+<li class="kl-zeile" style="--cl:#b04a8c">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Funktion</b><code>feature</code><span>Farbe: #b04a8c</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+  </div>
+  <div class="kl-aktionen"><button type="button" class="btn" aria-label="Klasse „Funktion“ ändern">Ändern</button> <button type="button" class="btn" aria-label="Klasse „Funktion“ entfernen">Entfernen</button></div>
+</li>
+</ul>
+      </div>
+    </figure>
+
+    <figure id="klassen-409-vergeben">
+      <figcaption>409 · Eingaben bleiben; Fokus auf dem Schlüssel</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte kl-formular" aria-labelledby="klassen-409-vergeben-titel">
+  <h3 id="klassen-409-vergeben-titel">Klasse anlegen</h3>
+  <div class="feld">
+    <label for="klassen-409-vergeben-schluessel">Schlüssel</label>
+    <input id="klassen-409-vergeben-schluessel" class="inp fokus" value="bug" spellcheck="false" aria-invalid="true" aria-describedby="klassen-409-vergeben-schluesselhilfe klassen-409-vergeben-schluesselfehler">
+    <p class="hin" id="klassen-409-vergeben-schluesselhilfe">1 bis 24 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche. Beginnt mit einem Buchstaben und endet nicht mit einem Bindestrich.</p>
+    <p class="meldung fehler" role="alert" id="klassen-409-vergeben-schluesselfehler">Dieser Schlüssel ist auf diesem Board schon vergeben. Wähle einen anderen.</p>
+  </div>
+  <div class="feld">
+    <label for="klassen-409-vergeben-name">Bezeichnung</label>
+    <input id="klassen-409-vergeben-name" class="inp" value="Wartung" aria-describedby="klassen-409-vergeben-namehilfe">
+    <p class="hin" id="klassen-409-vergeben-namehilfe">1 bis 60 Zeichen in einer Zeile.</p>
+  </div>
+  <fieldset class="kl-palette">
+  <legend>Farbe</legend>
+  <div class="kl-farben">
+    <label style="--cl:var(--kd-c-yellow-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="yellow"><span class="kl-farbpunkt" aria-hidden="true"></span>Gelb</label>
+    <label style="--cl:var(--kd-c-amber-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="amber"><span class="kl-farbpunkt" aria-hidden="true"></span>Bernstein</label>
+    <label style="--cl:var(--kd-c-orange-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="orange"><span class="kl-farbpunkt" aria-hidden="true"></span>Orange</label>
+    <label style="--cl:var(--kd-c-red-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="red" checked><span class="kl-farbpunkt" aria-hidden="true"></span>Rot</label>
+    <label style="--cl:var(--kd-c-rose-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="rose"><span class="kl-farbpunkt" aria-hidden="true"></span>Rosé</label>
+    <label style="--cl:var(--kd-c-pink-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="pink"><span class="kl-farbpunkt" aria-hidden="true"></span>Pink</label>
+    <label style="--cl:var(--kd-c-magenta-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="magenta"><span class="kl-farbpunkt" aria-hidden="true"></span>Magenta</label>
+    <label style="--cl:var(--kd-c-violet-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="violet"><span class="kl-farbpunkt" aria-hidden="true"></span>Violett</label>
+    <label style="--cl:var(--kd-c-indigo-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="indigo"><span class="kl-farbpunkt" aria-hidden="true"></span>Indigo</label>
+    <label style="--cl:var(--kd-c-blue-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="blue"><span class="kl-farbpunkt" aria-hidden="true"></span>Blau</label>
+    <label style="--cl:var(--kd-c-sky-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="sky"><span class="kl-farbpunkt" aria-hidden="true"></span>Himmelblau</label>
+    <label style="--cl:var(--kd-c-cyan-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="cyan"><span class="kl-farbpunkt" aria-hidden="true"></span>Türkis</label>
+    <label style="--cl:var(--kd-c-teal-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="teal"><span class="kl-farbpunkt" aria-hidden="true"></span>Petrol</label>
+    <label style="--cl:var(--kd-c-green-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="green"><span class="kl-farbpunkt" aria-hidden="true"></span>Grün</label>
+    <label style="--cl:var(--kd-c-lime-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="lime"><span class="kl-farbpunkt" aria-hidden="true"></span>Limette</label>
+    <label style="--cl:var(--kd-c-grey-line)"><input type="radio" name="klassen-409-vergeben-farbe" value="grey"><span class="kl-farbpunkt" aria-hidden="true"></span>Grau</label>
+  </div>
+  <label><input type="radio" name="klassen-409-vergeben-farbe" value="eigen"> Eigene Farbe</label>
+  <div class="kl-hex">
+    <input type="color" value="#b04a8c" aria-label="Eigene Farbe auswählen" disabled>
+    <div class="feld">
+      <label for="klassen-409-vergeben-hex">Hex-Wert</label>
+      <input id="klassen-409-vergeben-hex" class="inp" value="" placeholder="#rrggbb"  disabled aria-describedby="klassen-409-vergeben-farbhilfe">
+    </div>
+  </div>
+  <p class="hin" id="klassen-409-vergeben-farbhilfe">Eigene Farbe: # und sechs Hexziffern (z. B. #b04a8c).</p>
+</fieldset>
+  <div class="kl-aktionen"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn kl-haupt">Anlegen</button></div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-409-grenze">
+      <figcaption>409 · Grenze von 50 erreicht; keine Vorab-Sperre im Client</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte kl-formular" aria-labelledby="klassen-409-grenze-titel">
+  <h3 id="klassen-409-grenze-titel">Klasse anlegen</h3>
+  <p class="meldung fehler fokus" role="alert" tabindex="-1">Auf diesem Board sind bereits 50 Klassen eingerichtet. Entferne eine, bevor du eine weitere anlegst.</p>
+  <div class="feld">
+    <label for="klassen-409-grenze-schluessel">Schlüssel</label>
+    <input id="klassen-409-grenze-schluessel" class="inp" value="wartung" spellcheck="false" aria-describedby="klassen-409-grenze-schluesselhilfe">
+    <p class="hin" id="klassen-409-grenze-schluesselhilfe">1 bis 24 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche. Beginnt mit einem Buchstaben und endet nicht mit einem Bindestrich.</p>
+  </div>
+  <div class="feld">
+    <label for="klassen-409-grenze-name">Bezeichnung</label>
+    <input id="klassen-409-grenze-name" class="inp" value="Wartung" aria-describedby="klassen-409-grenze-namehilfe">
+    <p class="hin" id="klassen-409-grenze-namehilfe">1 bis 60 Zeichen in einer Zeile.</p>
+  </div>
+  <fieldset class="kl-palette">
+  <legend>Farbe</legend>
+  <div class="kl-farben">
+    <label style="--cl:var(--kd-c-yellow-line)"><input type="radio" name="klassen-409-grenze-farbe" value="yellow"><span class="kl-farbpunkt" aria-hidden="true"></span>Gelb</label>
+    <label style="--cl:var(--kd-c-amber-line)"><input type="radio" name="klassen-409-grenze-farbe" value="amber"><span class="kl-farbpunkt" aria-hidden="true"></span>Bernstein</label>
+    <label style="--cl:var(--kd-c-orange-line)"><input type="radio" name="klassen-409-grenze-farbe" value="orange"><span class="kl-farbpunkt" aria-hidden="true"></span>Orange</label>
+    <label style="--cl:var(--kd-c-red-line)"><input type="radio" name="klassen-409-grenze-farbe" value="red" checked><span class="kl-farbpunkt" aria-hidden="true"></span>Rot</label>
+    <label style="--cl:var(--kd-c-rose-line)"><input type="radio" name="klassen-409-grenze-farbe" value="rose"><span class="kl-farbpunkt" aria-hidden="true"></span>Rosé</label>
+    <label style="--cl:var(--kd-c-pink-line)"><input type="radio" name="klassen-409-grenze-farbe" value="pink"><span class="kl-farbpunkt" aria-hidden="true"></span>Pink</label>
+    <label style="--cl:var(--kd-c-magenta-line)"><input type="radio" name="klassen-409-grenze-farbe" value="magenta"><span class="kl-farbpunkt" aria-hidden="true"></span>Magenta</label>
+    <label style="--cl:var(--kd-c-violet-line)"><input type="radio" name="klassen-409-grenze-farbe" value="violet"><span class="kl-farbpunkt" aria-hidden="true"></span>Violett</label>
+    <label style="--cl:var(--kd-c-indigo-line)"><input type="radio" name="klassen-409-grenze-farbe" value="indigo"><span class="kl-farbpunkt" aria-hidden="true"></span>Indigo</label>
+    <label style="--cl:var(--kd-c-blue-line)"><input type="radio" name="klassen-409-grenze-farbe" value="blue"><span class="kl-farbpunkt" aria-hidden="true"></span>Blau</label>
+    <label style="--cl:var(--kd-c-sky-line)"><input type="radio" name="klassen-409-grenze-farbe" value="sky"><span class="kl-farbpunkt" aria-hidden="true"></span>Himmelblau</label>
+    <label style="--cl:var(--kd-c-cyan-line)"><input type="radio" name="klassen-409-grenze-farbe" value="cyan"><span class="kl-farbpunkt" aria-hidden="true"></span>Türkis</label>
+    <label style="--cl:var(--kd-c-teal-line)"><input type="radio" name="klassen-409-grenze-farbe" value="teal"><span class="kl-farbpunkt" aria-hidden="true"></span>Petrol</label>
+    <label style="--cl:var(--kd-c-green-line)"><input type="radio" name="klassen-409-grenze-farbe" value="green"><span class="kl-farbpunkt" aria-hidden="true"></span>Grün</label>
+    <label style="--cl:var(--kd-c-lime-line)"><input type="radio" name="klassen-409-grenze-farbe" value="lime"><span class="kl-farbpunkt" aria-hidden="true"></span>Limette</label>
+    <label style="--cl:var(--kd-c-grey-line)"><input type="radio" name="klassen-409-grenze-farbe" value="grey"><span class="kl-farbpunkt" aria-hidden="true"></span>Grau</label>
+  </div>
+  <label><input type="radio" name="klassen-409-grenze-farbe" value="eigen"> Eigene Farbe</label>
+  <div class="kl-hex">
+    <input type="color" value="#b04a8c" aria-label="Eigene Farbe auswählen" disabled>
+    <div class="feld">
+      <label for="klassen-409-grenze-hex">Hex-Wert</label>
+      <input id="klassen-409-grenze-hex" class="inp" value="" placeholder="#rrggbb"  disabled aria-describedby="klassen-409-grenze-farbhilfe">
+    </div>
+  </div>
+  <p class="hin" id="klassen-409-grenze-farbhilfe">Eigene Farbe: # und sechs Hexziffern (z. B. #b04a8c).</p>
+</fieldset>
+  <div class="kl-aktionen"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn kl-haupt">Anlegen</button></div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-409-erschoepft">
+      <figcaption>409 · Die Instanz nimmt keine neuen Schlüssel an</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte kl-formular" aria-labelledby="klassen-409-erschoepft-titel">
+  <h3 id="klassen-409-erschoepft-titel">Klasse anlegen</h3>
+  <p class="meldung fehler fokus" role="alert" tabindex="-1">Die Instanz hat die Grenze für neue Klassenschlüssel erreicht. Verwende einen bekannten Schlüssel.</p>
+  <div class="feld">
+    <label for="klassen-409-erschoepft-schluessel">Schlüssel</label>
+    <input id="klassen-409-erschoepft-schluessel" class="inp" value="wartung" spellcheck="false" aria-describedby="klassen-409-erschoepft-schluesselhilfe">
+    <p class="hin" id="klassen-409-erschoepft-schluesselhilfe">1 bis 24 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche. Beginnt mit einem Buchstaben und endet nicht mit einem Bindestrich.</p>
+  </div>
+  <div class="feld">
+    <label for="klassen-409-erschoepft-name">Bezeichnung</label>
+    <input id="klassen-409-erschoepft-name" class="inp" value="Wartung" aria-describedby="klassen-409-erschoepft-namehilfe">
+    <p class="hin" id="klassen-409-erschoepft-namehilfe">1 bis 60 Zeichen in einer Zeile.</p>
+  </div>
+  <fieldset class="kl-palette">
+  <legend>Farbe</legend>
+  <div class="kl-farben">
+    <label style="--cl:var(--kd-c-yellow-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="yellow"><span class="kl-farbpunkt" aria-hidden="true"></span>Gelb</label>
+    <label style="--cl:var(--kd-c-amber-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="amber"><span class="kl-farbpunkt" aria-hidden="true"></span>Bernstein</label>
+    <label style="--cl:var(--kd-c-orange-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="orange"><span class="kl-farbpunkt" aria-hidden="true"></span>Orange</label>
+    <label style="--cl:var(--kd-c-red-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="red" checked><span class="kl-farbpunkt" aria-hidden="true"></span>Rot</label>
+    <label style="--cl:var(--kd-c-rose-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="rose"><span class="kl-farbpunkt" aria-hidden="true"></span>Rosé</label>
+    <label style="--cl:var(--kd-c-pink-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="pink"><span class="kl-farbpunkt" aria-hidden="true"></span>Pink</label>
+    <label style="--cl:var(--kd-c-magenta-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="magenta"><span class="kl-farbpunkt" aria-hidden="true"></span>Magenta</label>
+    <label style="--cl:var(--kd-c-violet-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="violet"><span class="kl-farbpunkt" aria-hidden="true"></span>Violett</label>
+    <label style="--cl:var(--kd-c-indigo-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="indigo"><span class="kl-farbpunkt" aria-hidden="true"></span>Indigo</label>
+    <label style="--cl:var(--kd-c-blue-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="blue"><span class="kl-farbpunkt" aria-hidden="true"></span>Blau</label>
+    <label style="--cl:var(--kd-c-sky-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="sky"><span class="kl-farbpunkt" aria-hidden="true"></span>Himmelblau</label>
+    <label style="--cl:var(--kd-c-cyan-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="cyan"><span class="kl-farbpunkt" aria-hidden="true"></span>Türkis</label>
+    <label style="--cl:var(--kd-c-teal-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="teal"><span class="kl-farbpunkt" aria-hidden="true"></span>Petrol</label>
+    <label style="--cl:var(--kd-c-green-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="green"><span class="kl-farbpunkt" aria-hidden="true"></span>Grün</label>
+    <label style="--cl:var(--kd-c-lime-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="lime"><span class="kl-farbpunkt" aria-hidden="true"></span>Limette</label>
+    <label style="--cl:var(--kd-c-grey-line)"><input type="radio" name="klassen-409-erschoepft-farbe" value="grey"><span class="kl-farbpunkt" aria-hidden="true"></span>Grau</label>
+  </div>
+  <label><input type="radio" name="klassen-409-erschoepft-farbe" value="eigen"> Eigene Farbe</label>
+  <div class="kl-hex">
+    <input type="color" value="#b04a8c" aria-label="Eigene Farbe auswählen" disabled>
+    <div class="feld">
+      <label for="klassen-409-erschoepft-hex">Hex-Wert</label>
+      <input id="klassen-409-erschoepft-hex" class="inp" value="" placeholder="#rrggbb"  disabled aria-describedby="klassen-409-erschoepft-farbhilfe">
+    </div>
+  </div>
+  <p class="hin" id="klassen-409-erschoepft-farbhilfe">Eigene Farbe: # und sechs Hexziffern (z. B. #b04a8c).</p>
+</fieldset>
+  <div class="kl-aktionen"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn kl-haupt">Anlegen</button></div>
+</div>
+      </div>
+    </figure>
+
+    <figure id="klassen-409-name">
+      <figcaption>409 · Feldfehler an der Bezeichnung</figcaption>
+      <div class="bild kl-ausschnitt">
+<div class="karte"><h3>Klasse ändern</h3><div class="feld"><label for="klassen-name-belegt">Bezeichnung</label><input id="klassen-name-belegt" class="inp fokus" value="Funktion" aria-invalid="true" aria-describedby="klassen-409-name-text"><p class="meldung fehler" role="alert" id="klassen-409-name-text">Diese Bezeichnung ist auf diesem Board schon vergeben. Wähle eine andere.</p></div><div class="kl-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn kl-haupt">Speichern</button></div></div>
+      </div>
+    </figure>
+
+    <figure id="klassen-409-vorgabe">
+      <figcaption>409 · Inzwischen gilt die Vorgabe; die Liste ist wieder nur lesbar</figcaption>
+      <div class="bild kl-ausschnitt">
+<h3>Klassen</h3><p class="meldung fehler fokus" role="alert" tabindex="-1">Dieses Board folgt jetzt der Vorgabe. Wähle „Eigene Klassen“, um die Liste zu bearbeiten.</p><div class="kl-abstand"><div class="karte">
+  <fieldset class="kl-quelle" aria-describedby="klassen-409-vorgabe-quellenhilfe">
+    <legend>Quelle der Klassen</legend>
+    <label><input type="radio" name="klassen-409-vorgabe-quelle" value="vorgabe" checked> Vorgabe der Instanz folgen</label>
+<label><input type="radio" name="klassen-409-vorgabe-quelle" value="eigene"> Eigene Klassen</label>
+<label><input type="radio" name="klassen-409-vorgabe-quelle" value="keine"> Keine Klassen</label>
+  </fieldset>
+  <p class="hin" id="klassen-409-vorgabe-quellenhilfe">Eigene Klassen beginnen als Kopie der Vorgabe. Spätere Änderungen der Vorgabe wirken sich auf diese Kopie nicht aus.</p>
+  <p>Aktiv: <b>Vorgabe der Instanz folgen</b></p>
+  <button type="button" class="btn kl-haupt">Quelle übernehmen</button>
+</div></div><div class="kl-aktionen kl-abstand"><h4>Vorgabe der Instanz · nur lesbar</h4></div>
+<ul class="kl-liste" aria-label="Vorgabe der Instanz · nur lesbar">
+<li class="kl-zeile" style="--cl:var(--kd-c-red-line)">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Fehler</b><code>bug</code><span>Farbe: Rot</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:var(--kd-c-red)"><code>#12</code> Login reparieren</div></div>
+  </div>
+</li>
+<li class="kl-zeile" style="--cl:#b04a8c">
+  <span class="kl-farbpunkt" aria-hidden="true"></span>
+  <div class="kl-name"><b>Funktion</b><code>feature</code><span>Farbe: #b04a8c</span></div>
+  <div class="kl-miniaturen" aria-hidden="true">
+    <div class="kl-mini"><span>Hell</span><div class="kl-mini-karte kl-mini-hell" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+    <div class="kl-mini"><span>Dunkel</span><div class="kl-mini-karte kl-mini-dunkel" style="--c:color-mix(in srgb,#b04a8c var(--kd-klasse-anteil),var(--kd-surface))"><code>#12</code> Login reparieren</div></div>
+  </div>
+</li>
+</ul>
+      </div>
+    </figure>
+
+    <figure id="klassen-live">
+      <figcaption>Andere Sitzung · Liste wird nachgeladen, Bearbeitungsentwurf und Fokus bleiben</figcaption>
+      <div class="bild kl-ausschnitt">
+<h3>Klassen</h3><p class="meldung hinweis" role="status">Klassen wurden in einer anderen Sitzung geändert. Die Liste wird aktualisiert …</p><div class="kl-abstand"><div class="karte kl-formular" aria-labelledby="klassen-live-titel">
+  <h3 id="klassen-live-titel">Klasse ändern</h3>
+  <div class="feld">
+    <label for="klassen-live-schluessel">Schlüssel</label>
+    <input id="klassen-live-schluessel" class="inp" value="bug" spellcheck="false" readonly aria-describedby="klassen-live-schluesselhilfe">
+    <p class="hin" id="klassen-live-schluesselhilfe">Schlüssel bleibt unverändert.</p>
+  </div>
+  <div class="feld">
+    <label for="klassen-live-name">Bezeichnung</label>
+    <input id="klassen-live-name" class="inp fokus" value="Dringender Fehler" aria-describedby="klassen-live-namehilfe">
+    <p class="hin" id="klassen-live-namehilfe">1 bis 60 Zeichen in einer Zeile.</p>
+  </div>
+  <fieldset class="kl-palette">
+  <legend>Farbe</legend>
+  <div class="kl-farben">
+    <label style="--cl:var(--kd-c-yellow-line)"><input type="radio" name="klassen-live-farbe" value="yellow"><span class="kl-farbpunkt" aria-hidden="true"></span>Gelb</label>
+    <label style="--cl:var(--kd-c-amber-line)"><input type="radio" name="klassen-live-farbe" value="amber"><span class="kl-farbpunkt" aria-hidden="true"></span>Bernstein</label>
+    <label style="--cl:var(--kd-c-orange-line)"><input type="radio" name="klassen-live-farbe" value="orange"><span class="kl-farbpunkt" aria-hidden="true"></span>Orange</label>
+    <label style="--cl:var(--kd-c-red-line)"><input type="radio" name="klassen-live-farbe" value="red"><span class="kl-farbpunkt" aria-hidden="true"></span>Rot</label>
+    <label style="--cl:var(--kd-c-rose-line)"><input type="radio" name="klassen-live-farbe" value="rose"><span class="kl-farbpunkt" aria-hidden="true"></span>Rosé</label>
+    <label style="--cl:var(--kd-c-pink-line)"><input type="radio" name="klassen-live-farbe" value="pink"><span class="kl-farbpunkt" aria-hidden="true"></span>Pink</label>
+    <label style="--cl:var(--kd-c-magenta-line)"><input type="radio" name="klassen-live-farbe" value="magenta"><span class="kl-farbpunkt" aria-hidden="true"></span>Magenta</label>
+    <label style="--cl:var(--kd-c-violet-line)"><input type="radio" name="klassen-live-farbe" value="violet"><span class="kl-farbpunkt" aria-hidden="true"></span>Violett</label>
+    <label style="--cl:var(--kd-c-indigo-line)"><input type="radio" name="klassen-live-farbe" value="indigo"><span class="kl-farbpunkt" aria-hidden="true"></span>Indigo</label>
+    <label style="--cl:var(--kd-c-blue-line)"><input type="radio" name="klassen-live-farbe" value="blue"><span class="kl-farbpunkt" aria-hidden="true"></span>Blau</label>
+    <label style="--cl:var(--kd-c-sky-line)"><input type="radio" name="klassen-live-farbe" value="sky"><span class="kl-farbpunkt" aria-hidden="true"></span>Himmelblau</label>
+    <label style="--cl:var(--kd-c-cyan-line)"><input type="radio" name="klassen-live-farbe" value="cyan"><span class="kl-farbpunkt" aria-hidden="true"></span>Türkis</label>
+    <label style="--cl:var(--kd-c-teal-line)"><input type="radio" name="klassen-live-farbe" value="teal"><span class="kl-farbpunkt" aria-hidden="true"></span>Petrol</label>
+    <label style="--cl:var(--kd-c-green-line)"><input type="radio" name="klassen-live-farbe" value="green"><span class="kl-farbpunkt" aria-hidden="true"></span>Grün</label>
+    <label style="--cl:var(--kd-c-lime-line)"><input type="radio" name="klassen-live-farbe" value="lime"><span class="kl-farbpunkt" aria-hidden="true"></span>Limette</label>
+    <label style="--cl:var(--kd-c-grey-line)"><input type="radio" name="klassen-live-farbe" value="grey"><span class="kl-farbpunkt" aria-hidden="true"></span>Grau</label>
+  </div>
+  <label><input type="radio" name="klassen-live-farbe" value="eigen" checked> Eigene Farbe</label>
+  <div class="kl-hex">
+    <input type="color" value="#b04a8c" aria-label="Eigene Farbe auswählen">
+    <div class="feld">
+      <label for="klassen-live-hex">Hex-Wert</label>
+      <input id="klassen-live-hex" class="inp" value="#b04a8c" placeholder="#rrggbb"  aria-describedby="klassen-live-farbhilfe">
+    </div>
+  </div>
+  <p class="hin" id="klassen-live-farbhilfe">Eigene Farbe: # und sechs Hexziffern (z. B. #b04a8c).</p>
+</fieldset>
+  <div class="kl-aktionen"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn kl-haupt">Speichern</button></div>
+</div></div>
+      </div>
+    </figure>
+
+    <figure id="klassen-ohne-recht">
+      <figcaption>Beide Rollen · kein Einstieg „Einrichten“, kein Klassen-Reiter; Wirkung auf der sichtbaren Karte</figcaption>
+      <div class="bild">
+<header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="D0007.dc.html#zustand-board-aufgaben">Board</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von jb"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">jb</span></button>
+</header><div class="kl-ausschnitt"><h3>Entwicklung</h3><div class="karte"><b>In Arbeit</b><span>#12 <span class="kl-fremd">risiko</span> Login reparieren</span><a href="#klassen-aufgabe" class="textlink">Aufgabe öffnen</a></div></div>
+      </div>
+    </figure>
+
+    <figure id="klassen-aufgabe">
+      <figcaption>Aufgabenfenster · kein sichtbares Board der Aufgabe führt „risiko“; daher neutraler Kopf und Schlüssel ohne Farbfeld</figcaption>
+      <div class="bild">
+<div class="kl-ueberlagerung">
+  <div inert><header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="D0007.dc.html#zustand-board-aufgaben">Board</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von jb"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">jb</span></button>
+</header>
+    <div class="kl-ausschnitt"><h3>Entwicklung</h3><div class="karte"><b>In Arbeit</b><span>#12 <span class="kl-fremd">risiko</span> Login reparieren</span></div></div>
+  </div>
+  <div class="kl-schleier kl-aufgabe-schleier">
+    <div class="kl-aufgabe" role="dialog" aria-modal="true" aria-labelledby="klassen-aufgaben-titel">
+      <header class="kl-aufgaben-kopf">
+        <h4 id="klassen-aufgaben-titel"><span>#12</span> <span class="kl-fremd" aria-label="Klasse: risiko">risiko</span> <span>Login reparieren</span></h4>
+        <button type="button" class="btn fokus">Schließen</button>
+      </header>
+      <div class="kl-aufgaben-inhalt">
+        <h4>Inhalt</h4>
+        <dl><dt>Board · Spalte</dt><dd>Entwicklung · In Arbeit</dd><dt>Klasse</dt><dd><code class="kl-fremd">risiko</code></dd></dl>
+      </div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+  </div>
+  <aside class="notiz" id="klassen-notiz">
+    <h3>Notiz für den Bau · Wortlaute zur PO-Freigabe</h3>
+    <ul>
+      <li><b>Zugang:</b> Nur Board-Administrator und Superadmin mit Sitzung sehen „Klassen“ unter „Einrichten“. Bearbeiter und Eingeladene sehen keinen Reiter, aber die wirksamen Klassen an den Karten. Bei direktem Aufruf mit sichtbarem Board 403 mit Rückweg; 404 bei nicht verfügbarem Board ohne Boardnamen, Liste oder Rückweg auf das Board. Fokus auf die Überschrift. Unbekannte oder nicht mehr vorhandene Klasse: nachlesen, 404 an der Liste melden und Meldung fokussieren.</li>
+      <li><b>Quelle:</b> Tab erreicht die Optionsgruppe; Pfeile ändern nur die Auswahl, kein Schreibzugriff durch Fokus, Pfeil oder Leerzeichen auf einem Radio. „Quelle übernehmen“ bestätigt die Auswahl (unveränderte Auswahl sendet nicht). Erst die Antwort ändert aktive Quelle und Liste; bei Abweisung springt die Auswahl auf den bestätigten Stand zurück. Fokus bleibt auf dem Auslöser bzw. kehrt dorthin zurück. Eine nicht leere eigene Liste geht beim Wechsel zur Vorgabe oder zu „Keine Klassen“ verloren: vorher modale Rückfrage mit Anzahl und Folge. R00123 unterscheidet leere „Eigene Klassen“ von „Keine Klassen“ auch nach erneutem Lesen; das Artboard zeigt beides getrennt. ADR-0082 Entscheidung 1 speichert beide bisher als Wahlzeile ohne Klassenzeilen; die Architektur muss den Unterschied abbilden.</li>
+      <li><b>Karten:</b> Keine Änderung gespeicherter Schlüssel. Auf dem Board ohne passenden Eintrag: Schlüssel als Text ohne Farbe. Im Aufgabenfenster gilt die Vereinigung der wirksamen Klassen sichtbarer Boards der Aufgabe; nur wenn keines den Schlüssel führt, bleibt die Anzeige dort neutral. Keine Hinweise auf unsichtbare Boards.</li>
+      <li><b>Liste und Felder:</b> Anlegereihenfolge, keine Griffe; Schlüssel beim Ändern schreibgeschützt. Farbfeld plus Farbbezeichnung und Kartenvorschau in Hell/Dunkel wie D0004; Radiogruppe mit Palette, eigener Farbwahl und Hex-Feld. Fokus beim Öffnen auf Schlüssel bzw. Bezeichnung. Feldfehler mit <code>aria-invalid</code> markieren und per <code>aria-describedby</code> zuordnen. Bezeichnung und Schlüssel nur als Text einsetzen, Farben ausschließlich über geprüfte Palettennamen oder Hex-Werte. Die Serverantwort entscheidet über die 50er-Grenze; kein lokaler Zähler als Wächter. Nach Erfolg Fokus auf die neue/geänderte Zeile bzw. nach Entfernen auf die nächste, sonst vorige Zeile oder einen stabilen Auslöser.</li>
+      <li><b>Tastatur:</b> In Rückfragen Startfokus auf „Abbrechen“; Tab/Umschalt+Tab bleiben im Dialog, Escape und Abbrechen senden nichts und geben den Fokus an den Auslöser zurück. Inline-Formular: Escape bricht ab und führt zum Auslöser zurück. Der Ring markiert das vorgesehene Fokusziel; dieses Artboard löst keine Schreibvorgänge aus.</li>
+      <li><b>Senden und Nachladen:</b> Auslöser behält sichtbaren Fokus und ist per <code>aria-disabled</code> und Auslösesperre gegen Doppelsenden geschützt. Eingaben bleiben sichtbar und sind vorübergehend nicht änderbar; Status separat höflich ansagen, z. B. „Quelle wird übernommen …“ oder „Klasse wird entfernt …“. Ein Weckruf lädt Board und Reiter nach, kein Seitenreload. Währenddessen bisherigen Stand und Entwurf halten, Fokus nicht versetzen, jüngste Lesung anwenden. Verschwindet Auslöser, Klasse oder Zugang, nicht auf <code>body</code> fallen: in den zugehörigen Fehlerzustand wechseln. Bei 409 Eingabe zur Korrektur behalten; bei inzwischen gültiger Vorgabe die Bearbeitungsaktionen entfernen und Vorgabe lesend zeigen.</li>
+      <li><b>Offen zur PO-Freigabe:</b> Quellenlabels und Erklärung (einschließlich „Aktiv“/„Quelle übernehmen“), leerer Zustand, Folgen- und Rückfragetexte, Feldhilfen, Fehler- und Statuswortlaute einschließlich Grenze und fremder Änderung; siehe Zustände oben.</li>
     </ul>
   </aside>
 </section>
