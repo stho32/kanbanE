@@ -138,6 +138,8 @@ internal sealed partial class Fehlerform : IAsyncDisposable
 
     public string Bearer => _welt.Bearer;
 
+    public string Superadmin => _welt.Superadmin;
+
     public static string Pfad(string slug, string spalte) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Kartenweg, slug, spalte);
 
     public async ValueTask DisposeAsync()

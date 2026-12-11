@@ -21,9 +21,8 @@ internal sealed partial class Fehlerform
         return Fehlerproben.Bilde(wege);
     }
 
-    public async Task<IReadOnlyList<Ergebnis>> RufeAlleProbenAsync(IReadOnlyList<Fehlerprobe> proben)
+    public async Task<IReadOnlyList<Ergebnis>> RufeAlleProbenAsync(IReadOnlyList<Fehlerprobe> proben, string sitzung)
     {
-        var sitzung = await _welt.MiAsync();
         var ergebnisse = new List<Ergebnis>();
         foreach (var probe in proben)
         {
@@ -35,9 +34,8 @@ internal sealed partial class Fehlerform
         return ergebnisse;
     }
 
-    public async Task<Ergebnis> ProvoziereDenElftenStromAsync()
+    public async Task<Ergebnis> ProvoziereDenElftenStromAsync(string sitzung)
     {
-        var sitzung = await _welt.MiAsync();
         var antwort = await _welt.VersucheDenElftenStromAsync(sitzung);
         var weg = new Fehlerweg("GET", "/api/ereignisse", "auch-key", false, false, [], ["board"]);
         var probe = new Fehlerprobe(weg, "elfter Strom", "GET", "/api/ereignisse?board=entwicklung", null, null, Ausweisart.Sitzung, "MARKE-0-0-xyz");
@@ -72,6 +70,25 @@ internal sealed partial class Fehlerform
         }
 
         return befunde;
+    }
+
+    public static string Meldung(IReadOnlyList<string> befunde)
+    {
+        const int hoechstensGezeigt = 40;
+        var gezeigt = befunde.Take(hoechstensGezeigt);
+        return $"{befunde.Count} Befunde, die ersten {Math.Min(befunde.Count, hoechstensGezeigt)}:\n{string.Join('\n', gezeigt)}";
+    }
+
+    public static string Erfolge(IReadOnlyList<Ergebnis> ergebnisse)
+    {
+        var erfolge = ergebnisse.Where(ergebnis => ergebnis.Erste.Status < 400 && ergebnis.Probe.Methode != "GET");
+        return string.Join("; ", erfolge.Select(ergebnis => $"{ergebnis.Probe.Name} → {ergebnis.Erste.Status}"));
+    }
+
+    public static string Unterschiede(IReadOnlyDictionary<string, long> vorher, IReadOnlyDictionary<string, long> nachher)
+    {
+        var geaendert = nachher.Where(paar => !vorher.TryGetValue(paar.Key, out var frueher) || frueher != paar.Value);
+        return string.Join(", ", geaendert.Select(paar => $"{paar.Key}: {paar.Value}"));
     }
 
     public async Task<IReadOnlyDictionary<string, long>> LiesZeilenzahlenAsync()

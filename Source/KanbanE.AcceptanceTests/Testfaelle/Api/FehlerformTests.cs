@@ -84,11 +84,37 @@ public class FehlerformTests
     public async Task Wenn_zehn_stroeme_offen_sind_dann_antwortet_der_elfte_mit_503_in_der_fehlerform()
     {
         await using var lauf = await Fehlerform.GegebenDieEingerichteteInstanzAsync();
-        var elfter = await lauf.ProvoziereDenElftenStromAsync();
+        var elfter = await lauf.ProvoziereDenElftenStromAsync(await lauf.MiAsync());
 
         var befunde = await lauf.WerteAusAsync([elfter]);
 
         Assert.That(elfter.Erste.Status, Is.EqualTo(503));
         Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
+    }
+
+    [Test]
+    public async Task Wenn_jeder_weg_mit_jeder_provokation_gerufen_wird_dann_hat_jede_abweisung_die_fehlerform_und_kein_pflichtstatus_fehlt()
+    {
+        await using var lauf = await Fehlerform.GegebenDieEingerichteteInstanzAsync();
+        await using var ohneEinrichtung = await FehlerformOhneEinrichtung.GegebenEineInstanzOhneEinrichtungAsync();
+        var proben = await lauf.BildeDiePruefmengeAsync();
+        var sitzung = lauf.Superadmin;
+        var zeilenzahlenVorher = await lauf.LiesZeilenzahlenAsync();
+        var ergebnisse = (await lauf.RufeAlleProbenAsync(proben, sitzung)).ToList();
+        var zeilenzahlenNachher = await lauf.LiesZeilenzahlenAsync();
+        ergebnisse.Add(await lauf.ProvoziereDenElftenStromAsync(sitzung));
+        var einrichtung = await ohneEinrichtung.ProvoziereDieSperreAsync();
+
+        var befunde = await lauf.WerteAusAsync(ergebnisse);
+        var befundeDerSperre = await ohneEinrichtung.WerteAusAsync(einrichtung);
+
+        Assert.That(proben, Has.Count.GreaterThan(1000), "Positivkontrolle: viele Wege mal viele Provokationen");
+        Assert.That(ergebnisse.Count(ergebnis => ergebnis.Erste.Status >= 400), Is.GreaterThan(proben.Count / 2), "Positivkontrolle: die Proben lösen Abweisungen aus");
+        Assert.That(Fehlerform.Unterschiede(zeilenzahlenVorher, zeilenzahlenNachher), Is.Empty, "keine Probe hinterlässt etwas in der Datenbank; Proben ohne Abweisung: " + Fehlerform.Erfolge(ergebnisse));
+        Assert.That(befunde.Concat(befundeDerSperre), Is.Empty, Fehlerform.Meldung(befunde.Concat(befundeDerSperre).ToList()));
+        var gesehen = ergebnisse.Concat(einrichtung).SelectMany(ergebnis => new[] { ergebnis.Erste.Status, ergebnis.Zweite.Status }).ToList();
+        TestContext.Out.WriteLine($"{proben.Count} Proben an {proben.Select(probe => probe.Weg).Distinct().Count()} Wegen, {gesehen.Count} Anfragen; Status: "
+            + string.Join(", ", gesehen.GroupBy(status => status).OrderBy(gruppe => gruppe.Key).Select(gruppe => $"{gruppe.Key}×{gruppe.Count()}")));
+        Assert.That(Pflichtstatus.Fehlende(gesehen), Is.Empty, "jeder Pflichtstatus kommt im Lauf vor");
     }
 }
