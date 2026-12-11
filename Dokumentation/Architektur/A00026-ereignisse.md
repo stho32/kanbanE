@@ -14,6 +14,7 @@ verwandt:
   - A00015
   - A00085
   - A00112
+  - A00122
 domaene: []
 ---
 
@@ -38,6 +39,8 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - eingehend (geplant, ADR-0048): `AufgabeGeaendertAnhaengenAsync(tx, …)` — je geändertem Feld eine Zeile `AufgabeEreignis` (`aufgabe.titel`, `aufgabe.beschreibung`, `aufgabe.klasse`, `aufgabe.labels`, `aufgabe.faellig`; `BoardId NULL`), Werte als JSON mit Primärschlüsseln, bei der Beschreibung nur der neue Text; Meldung `aufgabe.geaendert` je Board der Aufgabe ohne Historienzeile darüber hinaus
 - eingehend (geplant, ADR-0067): Meldungsart `aufgabe.fortschritt` (Feld `aufgabe`) ohne Historienzeile, Nr aus `EreignisNr`, wie `aufgabe.umgeordnet`; schreibt [A00114](A00114-aufgabe-fortschritt.md) nach dem Commit je Board der Aufgabe
 
+- eingehend (geplant, ADR-0074): Nachtragen — `AufgabeAngelegtAnhaengenAsync`, `ZugangAnhaengenAsync` und `WechselAnhaengenAsync` nehmen `Zeitpunkt` (fachlich), `GeschriebenAm` und `Nachgetragen` von der Komponente `Nachtragen` ([A00122](A00122-nachtragen.md)); `GeschriebenesEreignis` trägt `GeschriebenAm`, die Strommeldung nimmt es für `zeit`; keine Migration
+
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
@@ -56,6 +59,8 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - [ADR-0069: Board archivieren und zurückholen](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md) — Akzeptiert, 2026-12-09 (Arten `board.archiviert`, `board.zurueckgeholt`; [A00116](A00116-board-archivieren.md))
 - [ADR-0065: Board umbenennen](../ADRs/0065-board-umbenennen-nur-der-titel-der-slug-bleibt-adresse-und-kennung-des-eigenen-kreises-titel-nicht-eindeutig-sperre-und-letzter-schreiber-gewinnt-ereignis-und-weckruf-ohne-titel-nur-administrator-mit-sitzung-put-an-titel.md) — Akzeptiert, 2026-12-08 (Art `board.umbenannt`, Weckruf ohne Titel)
 - [ADR-0049: Verweise per Primärschlüssel — Zuständige per PersonId, Anwendung mit Surrogat-Id, Ereignisse neu per Id (Altform bleibt), Schemaregel als Architekturtest](../ADRs/0049-verweise-per-primaerschluessel-zustaendige-per-person-id-anwendung-mit-surrogat-id-ereignisse-neu-per-id-altform-bleibt-schemaregel-als-architekturtest.md) — Akzeptiert, 2026-12-02
+
+- [ADR-0074: Nachtragen mit frühem Zeitpunkt](../ADRs/0074-nachtragen-feld-zeitpunkt-im-koerper-von-anlegen-und-bewegen-nur-administrator-monoton-je-aufgabe-und-board-zukunft-mit-60-s-toleranz.md) — Akzeptiert, 2026-12-11 (Feld `zeitpunkt` an Anlegen und Bewegen; [A00122](A00122-nachtragen.md))
 
 ## Offene Fragen
 
