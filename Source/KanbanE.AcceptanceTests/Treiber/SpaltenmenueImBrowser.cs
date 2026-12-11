@@ -67,7 +67,12 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
 
     public Task SpaltenkopfIstFokussiertAsync(string spalte) => Assertions.Expect(Kopf(spalte).GetByRole(AriaRole.Heading)).ToBeFocusedAsync();
 
-    public Task KoepfeHabenKeineKnoepfeAsync() => Assertions.Expect(AlleKoepfe.GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+    public async Task KoepfeHabenNurSpaltenlageschalterAsync()
+    {
+        var knoepfe = AlleKoepfe.GetByRole(AriaRole.Button);
+        await Assertions.Expect(knoepfe).ToHaveCountAsync(await AlleKoepfe.CountAsync());
+        await Assertions.Expect(AlleKoepfe.Locator("button:not(.spaltenlage-knopf)")).ToHaveCountAsync(0);
+    }
 
     public async Task KontextwegeOeffnenNichtsAsync(string spalte)
     {

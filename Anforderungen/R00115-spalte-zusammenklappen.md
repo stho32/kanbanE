@@ -1,6 +1,6 @@
 ---
 id: R00115
-status: Offen
+status: Erledigt
 datum: 2026-12-11
 ---
 
@@ -106,30 +106,30 @@ Als `mi` mit zugeklappter Spalte „Erledigt“ möchte ich sehen, wenn dort Kar
 Ebene je Kriterium: es gibt keinen Interactor am Server (Betrachterzustand im Browser, ADR-0076). Die Lage wird als Browser-Einheit ohne Server geprüft, alles Übrige ist Browser-Eigenes (Darstellung, Fokus, Tastatur, Ziehen) und läuft als Browser-Test gegen das echte Programm.
 
 ### Zuklappen und Merken
-- [ ] Gegeben „Erledigt“ mit 7 Karten bei `mi`, wenn sie „Erledigt“ zuklappt, dann steht „Erledigt“ als Streifen mit gedrehtem Namen und der Zahl 7 ohne Karten, und nach dem Neuladen bleibt sie zugeklappt — Ebene: Browser (Fertig-Kriterium).
-- [ ] Gegeben „Erledigt“ ist zugeklappt, wenn `mi` neu lädt, dann wird „Erledigt“ beim ersten Zeichnen als Streifen gezeigt und zu keinem Zeitpunkt mit Karten — Ebene: Browser (verzögert antwortender Fake beim Lesen).
-- [ ] Gegeben „Erledigt“ ist zugeklappt, wenn `mi` den Streifen wählt, dann zeigt „Erledigt“ die 7 Karten in Board-Reihenfolge, und nach dem Neuladen ist sie offen — Ebene: Browser.
-- [ ] Gegeben „Erledigt“ auf „Entwicklung“ ist zugeklappt, wenn `mi` „Planung“ öffnet, dann sind dort alle Spalten offen — Ebene: Browser-Einheit (Lage je Board) plus ein Browserfall.
-- [ ] Gegeben „Erledigt“ (Spalten-Id 3) ist zugeklappt, wenn das Board dieselbe Spalte unter dem Namen „Fertig“ liefert (Testumgebung), dann bleibt sie zugeklappt — Ebene: Browser-Einheit.
-- [ ] Gegeben eine Lage mit der Spalten-Id 9, die das Board nicht zeigt, wenn das Board öffnet und danach eine Spalte zugeklappt wird, dann sind alle gezeigten Spalten außer der zugeklappten offen und Id 9 steht nicht mehr in der Lage — Ebene: Browser-Einheit.
+- [x] Gegeben „Erledigt“ mit 7 Karten bei `mi`, wenn sie „Erledigt“ zuklappt, dann steht „Erledigt“ als Streifen mit gedrehtem Namen und der Zahl 7 ohne Karten, und nach dem Neuladen bleibt sie zugeklappt — Ebene: Browser (Fertig-Kriterium).
+- [x] Gegeben „Erledigt“ ist zugeklappt, wenn `mi` neu lädt, dann wird „Erledigt“ beim ersten Zeichnen als Streifen gezeigt und zu keinem Zeitpunkt mit Karten — Ebene: Browser (verzögert antwortender Fake beim Lesen).
+- [x] Gegeben „Erledigt“ ist zugeklappt, wenn `mi` den Streifen wählt, dann zeigt „Erledigt“ die 7 Karten in Board-Reihenfolge, und nach dem Neuladen ist sie offen — Ebene: Browser.
+- [x] Gegeben „Erledigt“ auf „Entwicklung“ ist zugeklappt, wenn `mi` „Planung“ öffnet, dann sind dort alle Spalten offen — Ebene: Browser-Einheit (Lage je Board) plus ein Browserfall.
+- [x] Gegeben „Erledigt“ (Spalten-Id 3) ist zugeklappt, wenn das Board dieselbe Spalte unter dem Namen „Fertig“ liefert (Testumgebung), dann bleibt sie zugeklappt — Ebene: Browser-Einheit.
+- [x] Gegeben eine Lage mit der Spalten-Id 9, die das Board nicht zeigt, wenn das Board öffnet und danach eine Spalte zugeklappt wird, dann sind alle gezeigten Spalten außer der zugeklappten offen und Id 9 steht nicht mehr in der Lage — Ebene: Browser-Einheit.
 
 ### Fehlerhafte Lage
-- [ ] Gegeben der Eintrag der Lage ist leer, kein JSON, 2049 Zeichen lang, enthält `"3"`, 0, −1 oder 2,5 statt einer Spalten-Id oder 101 Ids, wenn „Entwicklung“ öffnet, dann sind alle Spalten offen bzw. nur die gültigen gezeigten Ids zu, und es erscheint keine Fehlermeldung und keine Ausnahme (je Fall ein Test) — Ebene: Browser-Einheit; ein Fall zusätzlich im Browser.
-- [ ] Gegeben der Speicher des Browsers ist gesperrt oder voll, wenn `mi` „Erledigt“ zuklappt, dann ist „Erledigt“ in der offenen Sicht ein Streifen und es erscheint keine Fehlermeldung; nach dem Neuladen ist sie offen — Ebene: Browser-Einheit.
+- [x] Gegeben der Eintrag der Lage ist leer, kein JSON, 2049 Zeichen lang, enthält `"3"`, 0, −1 oder 2,5 statt einer Spalten-Id oder 101 Ids, wenn „Entwicklung“ öffnet, dann sind alle Spalten offen bzw. nur die gültigen gezeigten Ids zu, und es erscheint keine Fehlermeldung und keine Ausnahme (je Fall ein Test) — Ebene: Browser-Einheit; ein Fall zusätzlich im Browser.
+- [x] Gegeben der Speicher des Browsers ist gesperrt oder voll, wenn `mi` „Erledigt“ zuklappt, dann ist „Erledigt“ in der offenen Sicht ein Streifen und es erscheint keine Fehlermeldung; nach dem Neuladen ist sie offen — Ebene: Browser-Einheit.
 
 ### Tastatur, Bildschirmleser und Fokus
-- [ ] Gegeben der Fokus auf dem Schalter von „Erledigt“, wenn Enter bzw. Leertaste gedrückt wird, dann ist „Erledigt“ zu bzw. wieder offen, und der Fokus liegt jeweils auf dem Schalter derselben Spalte, nie auf dem Seitenkörper — Ebene: Browser.
-- [ ] Gegeben „Erledigt“ mit 7 Karten, „Offen“ mit 1 und „In Arbeit“ mit 0, wenn alle drei zugeklappt sind, dann nennen die Streifen „Spalte „Erledigt“, 7 Karten“, „Spalte „Offen“, 1 Karte“ und „Spalte „In Arbeit“, 0 Karten“ mit `aria-expanded` „false“; offen nennt der Schalter „Spalte „Erledigt““ mit `aria-expanded` „true“ — Ebene: Browser.
-- [ ] Gegeben `jb` (eingeladen), `tk` (bearbeiten) bzw. `mi` (Administratorin), wenn „Entwicklung“ gezeigt wird, dann trägt jede der drei Spalten den Schalter, und jeder kann jede Spalte zuklappen (Abtastung 3 Personen × 3 Spalten) — Ebene: Browser.
-- [ ] Gegeben „Erledigt“ ist zugeklappt, wenn eine ihrer Karten per Adresse geöffnet bzw. dort eine Karte angelegt wird, dann bleibt „Erledigt“ zu und nach dem Schließen der Karte bzw. der Anlage liegt der Fokus auf ihrem Streifen — Ebene: Browser.
-- [ ] Gegeben eine Spalte namens `<b>x</b>`, wenn sie zugeklappt wird, dann nennt der Streifen „Spalte „<b>x</b>“, 0 Karten“ als Text und es entsteht kein Element `b` — Ebene: Browser.
+- [x] Gegeben der Fokus auf dem Schalter von „Erledigt“, wenn Enter bzw. Leertaste gedrückt wird, dann ist „Erledigt“ zu bzw. wieder offen, und der Fokus liegt jeweils auf dem Schalter derselben Spalte, nie auf dem Seitenkörper — Ebene: Browser.
+- [x] Gegeben „Erledigt“ mit 7 Karten, „Offen“ mit 1 und „In Arbeit“ mit 0, wenn alle drei zugeklappt sind, dann nennen die Streifen „Spalte „Erledigt“, 7 Karten“, „Spalte „Offen“, 1 Karte“ und „Spalte „In Arbeit“, 0 Karten“ mit `aria-expanded` „false“; offen nennt der Schalter „Spalte „Erledigt““ mit `aria-expanded` „true“ — Ebene: Browser.
+- [x] Gegeben `jb` (eingeladen), `tk` (bearbeiten) bzw. `mi` (Administratorin), wenn „Entwicklung“ gezeigt wird, dann trägt jede der drei Spalten den Schalter, und jeder kann jede Spalte zuklappen (Abtastung 3 Personen × 3 Spalten) — Ebene: Browser.
+- [x] Gegeben „Erledigt“ ist zugeklappt, wenn eine ihrer Karten per Adresse geöffnet bzw. dort eine Karte angelegt wird, dann bleibt „Erledigt“ zu und nach dem Schließen der Karte bzw. der Anlage liegt der Fokus auf ihrem Streifen — Ebene: Browser.
+- [x] Gegeben eine Spalte namens `<b>x</b>`, wenn sie zugeklappt wird, dann nennt der Streifen „Spalte „<b>x</b>“, 0 Karten“ als Text und es entsteht kein Element `b` — Ebene: Browser.
 
 ### Live und Ziehen
-- [ ] Gegeben „Erledigt“ ist bei `mi` zugeklappt und zeigt 7, wenn `tk` eine Karte aus „In Arbeit“ nach „Erledigt“ bewegt, dann zeigt der Streifen bei `mi` 8 (7 + 1), „Erledigt“ bleibt zu, und die Ansagefläche der Sicht sagt nichts an — Ebene: Browser.
-- [ ] Gegeben „Erledigt“ ist bei `tk` zugeklappt, wenn er eine Karte aus „In Arbeit“ auf den Streifen zieht und loslässt, dann wird kein Zug gesendet (0 Aufrufe; Positivkontrolle: Loslassen über „Offen“ sendet 1), die Karte steht an ihrer alten Stelle, „In Arbeit“ zeigt 3 und der Streifen 7 — Ebene: Browser.
+- [x] Gegeben „Erledigt“ ist bei `mi` zugeklappt und zeigt 7, wenn `tk` eine Karte aus „In Arbeit“ nach „Erledigt“ bewegt, dann zeigt der Streifen bei `mi` 8 (7 + 1), „Erledigt“ bleibt zu, und die Ansagefläche der Sicht sagt nichts an — Ebene: Browser.
+- [x] Gegeben „Erledigt“ ist bei `tk` zugeklappt, wenn er eine Karte aus „In Arbeit“ auf den Streifen zieht und loslässt, dann wird kein Zug gesendet (0 Aufrufe; Positivkontrolle: Loslassen über „Offen“ sendet 1), die Karte steht an ihrer alten Stelle, „In Arbeit“ zeigt 3 und der Streifen 7 — Ebene: Browser.
 
 ### Darstellung
-- [ ] Gegeben „Entwicklung“ bei 320, 360 und 1280 px, hell und dunkel, wenn jede der drei Spalten zugeklappt ist, dann ist jeder Streifen mindestens 44 px breit (grober Zeiger), ein Klick in seine obere und untere Ecke klappt ihn auf, der Kontrast von Name und Zahl zum Grund ist mindestens 4,5:1 und der Fokusring sichtbar (Abtastung aller Spalten) — Ebene: Browser.
+- [x] Gegeben „Entwicklung“ bei 320, 360 und 1280 px, hell und dunkel, wenn jede der drei Spalten zugeklappt ist, dann ist jeder Streifen mindestens 44 px breit (grober Zeiger), ein Klick in seine obere und untere Ecke klappt ihn auf, der Kontrast von Name und Zahl zum Grund ist mindestens 4,5:1 und der Fokusring sichtbar (Abtastung aller Spalten) — Ebene: Browser.
 
 ## Betroffene Verzeichnisstruktur
 Oberfläche in `Source/KanbanE.Web/wwwroot/`: neuer Baustein `spaltenlage.js` (A00125), Änderungen in `board-sicht.js` (`zeigeBoard`, `baueBahn`, `ersetzeBahn`, `merkeFokusInDerBahn`, `fokussiereKarteDerAufgabe`) und `board-sicht.css`; kein Server-Code, keine Migration. Tests in `Source/KanbanE.AcceptanceTests/` (`Testfaelle/Boards/`, Treiber unter `Treiber/`, Bausteine unter `Testsprache/`).

@@ -83,7 +83,7 @@ public sealed class SpaltenmenueImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_Jonas_eingeladen_ist_dann_bleiben_Name_und_Zahl_ohne_Bedienung_im_Kopf()
+    public async Task Wenn_Jonas_eingeladen_ist_dann_bleibt_nur_der_Spaltenlageschalter_neben_Name_und_Zahl()
     {
         await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
         await using var jonas = await fall.WennOeffnetAsync("jb");
@@ -92,7 +92,7 @@ public sealed class SpaltenmenueImBrowserTests
 
         await tom.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Rechtsklick);
         await tom.Spaltenmenue.ZeigtNurKarteHinzufuegenAsync("In Arbeit");
-        await menue.KoepfeHabenKeineKnoepfeAsync();
+        await menue.KoepfeHabenNurSpaltenlageschalterAsync();
         await jonas.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "0"));
         await menue.KontextwegeOeffnenNichtsAsync("In Arbeit");
     }
@@ -122,7 +122,7 @@ public sealed class SpaltenmenueImBrowserTests
         await fall.WennMiraTomNurNochEinlaedtAsync();
 
         await menue.IstGeschlossenAsync();
-        await menue.KoepfeHabenKeineKnoepfeAsync();
+        await menue.KoepfeHabenNurSpaltenlageschalterAsync();
         await menue.SpaltenkopfIstFokussiertAsync("In Arbeit");
     }
 

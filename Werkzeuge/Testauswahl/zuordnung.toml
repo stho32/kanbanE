@@ -614,13 +614,24 @@ muster = "Source/KanbanE.Web/wwwroot/board-sicht.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "SpaltenmenueImBrowserTests"]
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "SpaltenmenueImBrowserTests", "SpalteZuklappenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-sicht.css"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["SpaltenmenueImBrowserTests"]
+direkt = ["SpaltenmenueImBrowserTests", "SpalteZuklappenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/spaltenlage.js"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["SpalteZuklappenImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/spaltenlage.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/spaltenlage.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/spaltenlage.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/menue.*"
 wirkung = "thema"
