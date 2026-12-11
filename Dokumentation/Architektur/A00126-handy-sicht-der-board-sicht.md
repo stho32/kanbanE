@@ -33,7 +33,7 @@ Unter 600 px Breite zeigt dieselbe Oberfläche je Bildschirm eine Spalte in eine
 - eingehend (Baustein): `kanbanE.spaltenWaehler.bindeSicht(bahnenDomElement, wählerDomElement, ansageDomElement)` → hält „aktive Spalte“ als Ableitung aus der Reihe (rastende Bahn nach `scrollend` mit Zeitgeber-Fallback); `waehle(spalteId)` scrollt (ohne `smooth` bei `prefers-reduced-motion`); `vorige()`, `naechste()`; Wählerknopf öffnet `menue.oeffne` ([A00123](A00123-menue-baustein.md)) mit je Spalte Name und Kartenzahl, Eintrag der aktiven Spalte mit `aktuell`
 - Gestalt des Wählers: `div[role=group][aria-label="Spalten"]` aus „Vorige Spalte“, Wählerknopf (`aria-haspopup="menu"`, zugänglicher Name „In Arbeit, 2 von 4, 3 Karten“), „Nächste Spalte“; je Ziel ≥ 44 px, Pfeile am Ende `aria-disabled`; Ansage `role=status` bei Wechsel der aktiven Spalte, nicht bei Zwischenständen
 - ausgehend: `karte-ziehen.js` setzt für die Dauer eines Zuges eine Klasse an `#bahnen` (`scroll-snap-type:none`) und nimmt sie am Zugende zurück; der Randscroll (`scrollLeft`) bleibt der Weg in andere Spalten ([A00057](A00057-karte-ziehen.md))
-- Kopfzeile: Budget 320 px = Marke ≈ 80 + Umschalter ≥ 1 Ziel + n Kopfziele × 48; bei Überlauf unter 600 px „Einrichten“ und „Rechte“ als Einträge des Kontomenüs (die Kopf-Links nur ab 600 px sichtbar, nie doppelt im Tab-Weg)
+- Kopfzeile: Budget 320 px = Marke ≈ 80 + Umschalter ≥ 1 Ziel + n Kopfziele × 48; nur bei gemessenem Überlauf (B1165, nach Verdichten B1166) unter 600 px „Einrichten“ und „Rechte“ als Einträge des Kontomenüs (die Kopf-Links dann nur ab 600 px sichtbar, nie doppelt im Tab-Weg), sonst alles in der Kopfzeile; **weicht von PO #206 ab** (dort „Rechte“ und „Info“ sichtbar, kein Menü), PO-Entscheidung 2026-12-11 Z. 419; „Info“ bleibt im Kopf
 - Wächter (Test, nicht Produktivcode): `HandySicht` im Treiber der Akzeptanztests — Seite, Allowlist quer scrollender Behälter (`#bahnen`, Fremdtext-Hüllen), nichts abgeschnitten (Ellipsis nur mit anderem Weg zum Volltext), Ziele ≥ 44 × 44 über alles Fokussierbare plus `:where`-Verzeichnis aus `kd-base.css`, Mittelpunkt trifft sich selbst, Erreichbarkeit je Spalte per Tipp, Pfeil und Tastatur; Mutanten je Regel
 
 ## Abhaengigkeiten
@@ -44,11 +44,10 @@ Unter 600 px Breite zeigt dieselbe Oberfläche je Bildschirm eine Spalte in eine
 
 ## Entscheidungen
 
-- [ADR-0077](../ADRs/0077-board-auf-dem-handy-unter-600-px-eine-spalte-je-bildschirm-in-einer-einrastenden-reihe-mit-spaltenwaehler-dieselbe-oberflaeche-per-css-kopfzeile-nach-dem-budget-pruefung-als-allquantor-ueber-alle-bedienziele.md) — Akzeptiert, 2026-12-11
+- [ADR-0077](../ADRs/0077-board-auf-dem-handy-unter-600-px-eine-spalte-je-bildschirm-in-einer-einrastenden-reihe-mit-spaltenwaehler-dieselbe-oberflaeche-per-css-kopfzeile-nach-dem-budget-pruefung-als-allquantor-ueber-alle-bedienziele.md) — Akzeptiert, 2026-12-11; die fünf Fragen sind am 2026-12-11 nach Empfehlung entschieden (`AI-Team/po-entscheidungen.md` Z. 416–421): Lesart „quer“ = Seite, Wähler-Menü ◀ ▶, Spalte nicht merken, Kopfzeile bedingt, Kartenmenü-Knopf gehört zu I0057
 
 ## Offene Fragen
 
-- Fünf Fragen an den PO mit Empfehlung in ADR-0077 (Lesart „quer“, Wähler statt Reiter, Spalte merken, Kopfzeile bei Überlauf, Touch-Auslöser des Kartenmenüs).
 - Ursache der 360 px der Board-Kopfzeile bei 320 px: gerechnet ≈ 366 px für einen Board-Administrator (Marke, Umschalter, „Einrichten“, „Rechte“, „Info“, Konto), nicht gemessen — erste Probe des Baus.
 - Randscroll mit `scroll-snap` auf Touch: Probe vor Vertrauen (ADR-0077 Entscheidung 4).
 - Konflikt Lang-Druck: Kartenmenü (I0057, Wireframe) gegen Ziehen (I0062) — gehört I0057.
