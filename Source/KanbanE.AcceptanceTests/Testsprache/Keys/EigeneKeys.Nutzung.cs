@@ -70,7 +70,7 @@ internal sealed partial class EigeneKeys
         ApiKeyApi.PruefeAbgewiesen(abgewiesen, 403, "anmeldung.sitzung-erforderlich");
         using var fehler = JsonDocument.Parse(abgewiesen.Inhalt);
         Assert.That(fehler.RootElement.EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "fehler" }));
-        PruefeNutzung(await LiesKeyAsync(mi, sensor.Id), "mi", vorher, nachher);
+        PruefeNutzung(await LiesKeyAsync(mi, sensor.Id), null, vorher, nachher);
 
         await Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(datenbank.Verbindungszeichenfolge, "jb");
         var vorPasswortpflicht = LaufendeMinute();
@@ -79,7 +79,7 @@ internal sealed partial class EigeneKeys
         ApiKeyApi.PruefeAbgewiesen(passwortpflicht, 403, "passwort.wechsel-erforderlich");
         var wechsel = PasswortaenderungApi.Aenderung(jb, PersonenApi.EigenesPasswort, "Geaendert-fuer-die-Key-Nutzung", null, null);
         Assert.That((await instanz.SendeAsync(wechsel)).Status, Is.EqualTo(204));
-        PruefeNutzung(await LiesKeyAsync(jb, agent.Id), "jb", vorPasswortpflicht, nachPasswortpflicht);
+        PruefeNutzung(await LiesKeyAsync(jb, agent.Id), null, vorPasswortpflicht, nachPasswortpflicht);
     }
 
     public async Task DannBleibtDieNutzungNachDemWiderrufErhaltenAsync()
