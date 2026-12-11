@@ -143,6 +143,41 @@ public sealed class SpaltenmenueImBrowserTests
         await menue.KnopfIstFokussiertAsync("In Arbeit");
     }
 
+    [Test]
+    public async Task Wenn_In_Arbeit_waehrend_des_Dialogs_neu_gezeichnet_wird_dann_fuehrt_Abbrechen_zum_neuen_Menueknopf()
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await using var seite = await fall.WennOeffnetAsync("tk");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var menue = seite.Spaltenmenue;
+        var dialog = seite.Aufgabendialog;
+        await dialog.ZaehleAnlegeanfragenAsync();
+        await menue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
+        await menue.DrueckeAsync("Enter");
+        await dialog.IstOffenMitFokusImTitelAsync();
+
+        await fall.GegebenKarteInArbeitAsync("Neue Karte von Mira");
+        await seite.Boardsicht.ZeigtKartenAsync(1, "Neue Karte von Mira");
+        await dialog.BrichAbAsync();
+
+        await menue.KnopfIstFokussiertAsync("In Arbeit");
+        Assert.That(dialog.Anlegeanfragen, Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_der_Spaltenkopf_ein_Touch_Kontextereignis_empfaengt_dann_oeffnet_nur_der_Knopf_das_Menue()
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await using var seite = await fall.WennOeffnetAsync("tk", 360);
+        var menue = seite.Spaltenmenue;
+
+        await menue.SendeTouchKontextereignisAsync("Zu erledigen");
+        await menue.IstGeschlossenAsync();
+        await menue.TippeDenKnopfAsync("Zu erledigen");
+
+        await menue.ZeigtNurKarteHinzufuegenAsync("Zu erledigen");
+    }
+
     [TestCase(360, false)]
     [TestCase(360, true)]
     [TestCase(1280, false)]

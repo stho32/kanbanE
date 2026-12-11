@@ -97,6 +97,12 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
 
     public Task KopfEnthaeltKeinFettElementAsync(string spalte) => Assertions.Expect(Kopf(spalte).Locator("b")).ToHaveCountAsync(0);
 
+    public Task TippeDenKnopfAsync(string spalte) => Knopf(spalte).TapAsync();
+
+    public Task SendeTouchKontextereignisAsync(string spalte) => Kopf(spalte).GetByRole(AriaRole.Heading).EvaluateAsync("""
+        kopf => kopf.dispatchEvent(new PointerEvent('contextmenu', { pointerType: 'touch', bubbles: true, cancelable: true }))
+        """);
+
     public async Task PasstInsFensterAsync(string spalte, int breite)
     {
         var mindestziel = await seite.EvaluateAsync<bool>("matchMedia('(pointer: coarse)').matches") ? 48 : 44;
@@ -104,6 +110,7 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
         var eintrag = await Eintraege.First.BoundingBoxAsync() ?? throw new AssertionException("Der Eintrag fehlt.");
         var knopf = await Knopf(spalte).BoundingBoxAsync() ?? throw new AssertionException("Der Menüknopf fehlt.");
         var fensterbreite = await seite.EvaluateAsync<int>("document.documentElement.clientWidth");
+        var kontrast = await new FeldkontrastImBrowser(seite).MissTextkontrastAsync(".aktionsmenue [role=menuitem]");
         var getroffen = await Eintraege.First.EvaluateAsync<bool>("""
             element => {
                 const rect = element.getBoundingClientRect();
@@ -123,6 +130,8 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
             Assert.That(knopf.Width, Is.GreaterThanOrEqualTo(mindestziel));
             Assert.That(knopf.Height, Is.GreaterThanOrEqualTo(mindestziel));
             Assert.That(getroffen, Is.True, "Menüeintrag nicht abgeschnitten oder überdeckt");
+            Assert.That(kontrast, Has.Length.EqualTo(1));
+            Assert.That(kontrast.Single().Kontrast, Is.GreaterThanOrEqualTo(4.5));
         });
     }
 

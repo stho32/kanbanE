@@ -323,15 +323,13 @@
     meldungDomElement.hidden = true;
   }
 
-  // Das Nachlesen ersetzt den Spaltenknopf, der das Fenster geöffnet hat; der Browser gibt den Fokus an den alten Knopf zurück, der dann nicht mehr
-  // im Dokument steht. Dann geht er an den neuen Knopf derselben Spalte, es sei denn, der Mensch hat den Fokus schon selbst gesetzt
-  // (das gerade geschlossene Fenster verliert den Fokus erst beim nächsten Zeichnen und zählt als frei).
+  // Nach dem Neuzeichnen kennt der Browser nur noch den alten, abgehängten Auslöser.
   function gibDenFokusZurueck() {
     const verwaist = ausloeser !== null && ausloeser.spalteId !== null && !ausloeser.element.isConnected;
     const aktiv = document.activeElement;
     const istFokusFrei = aktiv === null || aktiv === document.body || fensterDomElement.contains(aktiv);
     if (verwaist && istFokusFrei) {
-      kanbanE.boardsicht.fokussierePlus(ausloeser.spalteId);
+      kanbanE.boardsicht.fokussiereAnlegeausloeser(ausloeser.spalteId, ausloeser.element);
     }
   }
 

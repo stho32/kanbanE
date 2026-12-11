@@ -1144,11 +1144,8 @@
       return { aufgabe: aktiv.dataset.aufgabeLink };
     }
 
-    if (aktiv.matches(".spaltenmenue-knopf, .bahn-kopf-titel")) {
-      return { selektor: ".spaltenmenue-knopf", ersatz: ".bahn-kopf-titel" };
-    }
-
-    return { selektor: aktiv.classList.contains("plus") ? ".plus" : ".karten" };
+    const kopfselektor = [".spaltenmenue-knopf", ".plus", ".bahn-kopf-titel"].find(selektor => aktiv.matches(selektor));
+    return { selektor: kopfselektor || ".karten" };
   }
 
   function stelleFokusWiederHer(bahnDomElement, stelle) {
@@ -1171,7 +1168,7 @@
       return;
     }
 
-    const ziel = bahnDomElement.querySelector(stelle.selektor) || bahnDomElement.querySelector(stelle.ersatz || ".bahn-kopf-titel");
+    const ziel = bahnDomElement.querySelector(stelle.selektor) || bahnDomElement.querySelector(".bahn-kopf-titel");
     if (ziel !== null) {
       ziel.focus({ preventScroll: true });
     }
@@ -1217,11 +1214,13 @@
     }
   }
 
-  function fokussierePlus(spalteId) {
-    const plusDomElement = bahnenDomElement.querySelector('section.bahn[data-spalte="' + spalteId + '"] .plus');
-    if (plusDomElement !== null) {
-      plusDomElement.focus({ preventScroll: true });
-    }
+  function fokussiereAnlegeausloeser(spalteId, bisherigerAusloeserDomElement) {
+    const bahnDomElement = bahnenDomElement.querySelector('section.bahn[data-spalte="' + spalteId + '"]');
+    if (bahnDomElement === null) return;
+
+    let selektor = ".plus";
+    if (bisherigerAusloeserDomElement.matches(".spaltenmenue-knopf")) selektor = ".spaltenmenue-knopf";
+    stelleFokusWiederHer(bahnDomElement, { selektor });
   }
 
   // Nach einer Anlage ist diese bestätigt, die Spalte zeigt sie aber noch nicht: der Mensch sieht es und kann das Nachlesen ohne neue
@@ -1655,7 +1654,7 @@
     uebernimmSignale: uebernimmSignale,
     aktualisiereSpalte: aktualisiereSpalte,
     liesKarteNach: liesKarteNach,
-    fokussierePlus: fokussierePlus,
+    fokussiereAnlegeausloeser: fokussiereAnlegeausloeser,
     nummerAlsText: nummerAlsText,
     bestimmeZiel: bestimmeZiel,
     merkeZugriffVerloren: merkeZugriffVerloren
