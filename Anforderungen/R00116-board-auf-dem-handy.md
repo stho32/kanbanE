@@ -14,6 +14,8 @@ Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 7: „vollständig per Ta
 
 Lesart des Fertig-Kriteriums von I0073 (ADR-0077, entschieden vom product-owner 2026-12-11, PO #73 (1)): „nichts scrollt quer“ heißt, die **Seite** scrollt nicht quer; die Reihe der Spalten ist der einzige Behälter, der quer scrollt (dazu die Hüllen für Tabellen und Code im Fremdtext, I0211).
 
+Ergänzung 2026-12-11 (PO #73 (6), Sollkonflikt mit R00048 K6): erlaubte quer scrollende Behälter (Allowlist des Wächters) sind `#bahnen`, das **Reiterband des Aufgabenfensters** und die Fremdtext-Hüllen; R00048 K6 bleibt unverändert. Für das Reiterband prüft der Wächter weiter: die Seite (Dokument) scrollt nie quer; jeder Reiter ist per Wischen und per Tastatur erreichbar (Pfeiltasten wie bisher, der Fokus holt den Reiter in Sicht); der aktive Reiter liegt in Sicht; ein am Rand angeschnittener Reiter ist nur Hinweis auf „mehr“ und kein Befund, ein nicht erreichbarer Reiter wohl; jeder Reiter misst mindestens 48 × 48 px. Geltung: alle Reiterbänder der Anwendung unter 600 px, die Wortlaut und Verhalten von R00048 K6 tragen.
+
 Nicht Umfang: Weg ohne Ziehen auf Touch (Kartenmenü I0057, Tastatur I0063), Lang-Druck für Menüs, Merken der zuletzt gezeigten Spalte (PO-Frage 3), zugeklappte Spalten auf dem Handy (entfallen unter 600 px), ein Server-Weg.
 
 ### Domänenbezug
@@ -147,7 +149,7 @@ Als `mi`, die das Board auf dem Telefon nutzt, möchte ich, dass keine spätere 
 ## Akzeptanzkriterien
 
 ### Fertig-Kriterium I0073 (wörtlich)
-- [ ] Gegeben eine Breite von 320 px mit Touch, wenn das Board gezeigt wird, dann scrollt nichts quer, nichts ist abgeschnitten, jede Spalte ist erreichbar, und jedes Bedienziel misst mindestens 44 px. Lesart: die Seite scrollt nicht quer, einziger quer scrollender Behälter ist die Spaltenreihe (plus Fremdtext-Hüllen); abgenommen über den Wächter (Gruppe „Wächter“) — Ebene: Browser (Browser-Eigenes: Darstellung).
+- [ ] Gegeben eine Breite von 320 px mit Touch, wenn das Board gezeigt wird, dann scrollt nichts quer, nichts ist abgeschnitten, jede Spalte ist erreichbar, und jedes Bedienziel misst mindestens 44 px. Lesart: die Seite scrollt nicht quer; quer scrollen dürfen nur die Spaltenreihe `#bahnen`, das Reiterband des Aufgabenfensters (Ergänzung 2026-12-11, PO #73 (6)) und die Fremdtext-Hüllen; abgenommen über den Wächter (Gruppe „Wächter“) — Ebene: Browser (Browser-Eigenes: Darstellung).
 
 ### Kopfzeile (F0073)
 - [x] Gegeben `mi` (Administratorin mit „Einrichten“, „Rechte“, „Info“) bei 320 px, wenn „Entwicklung“ gezeigt wird, dann ist die Seite nicht breiter als 320 px — heute rot (gerechnet ≈ 366 px, zuerst messen) — Ebene: Browser.
@@ -180,6 +182,7 @@ Als `mi`, die das Board auf dem Telefon nutzt, möchte ich, dass keine spätere 
 
 ### Wächter (F0077)
 - [ ] Gegeben 320 und 360 px mit Touch, hell und dunkel, `mi`, der Superadmin, `jb` und der 64-Zeichen-Name, die Zustände Ruhe, Spaltenmenü offen, Umschalter offen, Wähler-Menü offen, Aufgabenfenster offen, Zug läuft, wenn jede Spalte per Wähler-Tipp, per ◀ ▶ und per Tastatur ins Bild geholt wird, dann meldet der Wächter 0 Verstöße bei mehr als 0 geprüften Zielen je Lauf — Ebene: Browser, Allquantor über Rolle × Zustand × Spalte.
+- [ ] Gegeben 320 und 360 px mit Touch, hell und dunkel, das Aufgabenfenster einer Aufgabe in „Entwicklung“ offen mit dem Reiter „Inhalt“ gewählt (Reiterband nach R00048 K6, „Verlauf“ am rechten Rand angeschnitten), wenn der Wächter läuft und danach jeder Reiter einmal per Wischen über das Reiterband und einmal per Pfeiltaste fokussiert und gewählt wird, dann scrollt die Seite nicht quer (`scrollWidth` ≤ `clientWidth` an Dokument und `body`), das Reiterband steht als erlaubter Behälter nicht unter den Verstößen, jeder Reiter liegt nach Fokus bzw. Wahl ganz in Sicht, der aktive Reiter liegt ganz in Sicht, jeder Reiter misst mindestens 48 × 48 px, und der angeschnittene „Verlauf“ in Ruhe ist kein Verstoß; ein Mutant, der einen Reiter unerreichbar macht (Reiterband `overflow-x:hidden`), macht den Wächter rot und nennt den Reiter — Ebene: Browser (Ergänzung 2026-12-11, PO #73 (6)).
 - [x] Gegeben der heutige Stand (vor F0073/F0074), wenn der Wächter für `mi` bei 320 px läuft, dann ist er rot (Seite zu breit, zweite Spalte angeschnitten) — Ebene: Browser (Rot-Beleg).
 - [x] Gegeben je einer der sechs Mutanten (Ziel 40 px; Spalte mit Mindestbreite 340 px; zusätzlicher Kopfeintrag; Titel ohne Umbruchregel; zusätzlicher quer scrollender Behälter; Überzug über „+“), wenn der Wächter läuft, dann ist er rot und nennt den Verstoß — Ebene: Browser, Probe des entwicklers mit Beleg im Bericht.
 
@@ -222,13 +225,14 @@ Nach Test-Pyramide: Unit für `aktiveSpalteAus` und die Einträge des Wählermen
 - Blockiert: nichts unmittelbar; Karten mit neuen Bedienzielen der Board-Sicht (I0053–I0057, I0059, I0066) erben den Wächter.
 
 ## Offene Fragen
-Keine. Entschieden vom product-owner am 2026-12-11 (`AI-Team/po-entscheidungen.md`, Zeilen „#73 I0073 (1)–(5)“ und „Zusatz“; alle gleich der Empfehlung, nicht richtungsweisend, keine Story betroffen):
+Keine. Entschieden vom product-owner am 2026-12-11 (`AI-Team/po-entscheidungen.md`, Zeilen „#73 I0073 (1)–(6)“ und „Zusatz“; alle gleich der Empfehlung, nicht richtungsweisend, keine Story betroffen):
 1. ~~„Nichts scrollt quer“ für die Seite oder jedes Element?~~ — für die Seite; `#bahnen` darf einrastend quer wischen, Option C verworfen.
 2. ~~Wähler-Menü mit ◀ ▶ statt Reiterleiste?~~ — ja, Wähler-Menü (Neuauslegung über Material 3).
 3. ~~Gezeigte Spalte je Gerät merken?~~ — nein in dieser Anforderung; Sollte für später (Feld `aktiv` in `spaltenlage`), nur als eigene Anforderung.
 4. ~~Kopfzeile bei Überlauf: „Einrichten“ und „Rechte“ unter 600 px ins Kontomenü?~~ — ja, bedingt nach Messung B1165; „Info“ bleibt im Kopf. Weicht von PO #206 (2026-12-03, I0049) ab; Ergänzung in R00072 vom 2026-12-11.
 5. ~~Artboard D0007 `#handy-ruhe` ff. samt Wortlauten?~~ — freigegeben ohne Änderung; Wortlaute stehen wörtlich in den Funktionalen Anforderungen und unter „Spaltenwähler (F0075)“.
 6. ~~Touch-Auslöser des Kartenmenüs (Notiz an I0057)?~~ — sichtbarer Menüknopf (≥ 48 px), Lang-Druck bleibt dem Ziehen; gehört zu I0057, kein Bau hier.
+7. ~~Sollkonflikt mit R00048 K6: darf das Reiterband des Aufgabenfensters quer scrollen?~~ — ja, als erlaubter Behälter neben `#bahnen` und den Fremdtext-Hüllen, unter den Bedingungen der Ergänzung in der Beschreibung; R00048 K6 unverändert (PO #73 (6), 2026-12-11).
 
 ## Manuelle Vorbereitungstätigkeiten
 - Artboard D0007, Handy-Abschnitte, durch den gestalter.
