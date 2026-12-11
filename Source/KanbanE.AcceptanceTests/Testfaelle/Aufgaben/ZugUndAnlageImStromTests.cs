@@ -105,7 +105,8 @@ public sealed class ZugUndAnlageImStromTests
         Assert.That(rahmen.Daten.GetProperty("vonSpalte").GetInt32(), Is.EqualTo(eZu));
     }
 
-    // N1/N2: das Nachlesen prüft Recht und Zugehörigkeit frisch; „Spalte eines anderen Boards“ und „Spalte gibt es nicht“ sehen gleich aus.
+    // N1/N2: das Nachlesen prüft Recht und Zugehörigkeit frisch; „Spalte eines anderen Boards“ und „Spalte gibt es nicht“ sehen gleich aus;
+    // keine kanonische Zahl in der Spalte ist seit #34 (R00112) ein Formfehler 400 `spalte.ungueltig`.
     [Test]
     public async Task N2_Wenn_eine_Spalte_zu_einem_anderen_Board_gehoert_oder_fehlt_dann_antwortet_das_Nachlesen_byte_gleich_mit_404()
     {
@@ -130,7 +131,9 @@ public sealed class ZugUndAnlageImStromTests
         foreach (var wert in new[] { "0", "-1", "2147483648", "1e0", "abc" })
         {
             var abgewiesen = await fall.WennDieSpalteGelesenWirdAsync(mi, "entwicklung", wert);
-            Assert.That(abgewiesen.Status, Is.EqualTo(404), wert);
+            Assert.That(abgewiesen.Status, Is.EqualTo(400), wert);
+            Assert.That(abgewiesen.Inhalt, Is.EqualTo("{\"fehler\":\"spalte.ungueltig\"}"), $"{wert}: Formfehler statt 404 (R00112, #34)");
+            Assert.That(abgewiesen.Inhalt, Is.Not.EqualTo(gibtEsNicht.Inhalt), $"{wert}: Tippfehler unterscheidet sich von der fehlenden Spalte");
         }
     }
 

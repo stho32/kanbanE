@@ -24,7 +24,8 @@ public sealed class TeilaufgabeRueckverweisUeberDieApiTests
         var quelle = gelesen.GetProperty("ausgegliedertAus");
         Assert.That(AufgabeLesen.Felder(quelle), Is.EqualTo(new[] { "id", "nummer", "titel" }));
         Assert.That((quelle.GetProperty("id").GetString(), quelle.GetProperty("titel").GetString()), Is.EqualTo((fall.Rechnung.ToString(), "Rechnung prüfen")));
-        Assert.That(AufgabeLesen.Felder(quelle.GetProperty("nummer")), Is.EqualTo(new[] { "anzeige", "kreis", "nummer" }));
+        Assert.That(AufgabeLesen.Felder(quelle.GetProperty("nummer")), Is.EqualTo(new[] { "anzeige", "art", "kreis", "nummer" }), "vier Felder seit #25 (R00100): art kommt zu kreis, nummer, anzeige hinzu");
+        Assert.That(quelle.GetProperty("nummer").GetProperty("art").GetString(), Is.EqualTo("eigen"));
         Assert.That(quelle.GetProperty("nummer").GetProperty("anzeige").GetString(), Is.EqualTo("entwicklung#2"));
 
         var stand = AufgabeLesen.DannIstGelesen(await fall.WennGelesenWirdAsync(mi, fall.Rechnung.ToString())).GetProperty("version").GetInt32();
