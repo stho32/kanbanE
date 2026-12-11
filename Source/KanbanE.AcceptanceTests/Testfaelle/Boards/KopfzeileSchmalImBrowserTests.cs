@@ -37,6 +37,23 @@ public sealed class KopfzeileSchmalImBrowserTests
         await seite.Boardumschalter.PruefeWegeZurVerwaltungAsync(breite < 600);
     }
 
+    [TestCase("mi", false)]
+    [TestCase("mi", true)]
+    [TestCase("jb", false)]
+    [TestCase("jb", true)]
+    [TestCase("superadmin", false)]
+    [TestCase("superadmin", true)]
+    [TestCase("lg", false)]
+    [TestCase("lg", true)]
+    public async Task Wenn_Das_Handy_Die_Seiten_Zeigt_Dann_Trifft_Jedes_Kopfziel_Seinen_Mittelpunkt(string rolle, bool dunkel)
+    {
+        await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
+        if (rolle == "lg") await welt.GegebenLangerAnmeldenameAsync();
+        await using var seite = await welt.WennEntwicklungOeffnetAsync(rolle, 320, dunkel);
+
+        await seite.Boardumschalter.PruefeVerwaltungsseitenAmHandyAsync(rolle != "jb");
+    }
+
     // Abtastung (600/601 px = beidseits des Umbruchpunkts der schmalen Kopfzeile): Breite × Rolle × Zeigerart (grob = Handy mit Zielgröße 48 px, fein = Maus mit 24 px).
     public static IEnumerable<TestCaseData> BreiteMalRolleMalZeiger()
     {

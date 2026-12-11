@@ -55,6 +55,12 @@ internal sealed class Spaltenlage(Rechtevergabe rechte) : IAsyncDisposable
         await SpaltenmenueBestand.ErgaenzeSpaltenAsync(rechte.Verbindung, Rechtevergabe.Board, [Fertig]);
     }
 
+    public async Task GegebenLangerAnmeldenameAsync()
+    {
+        await rechte.GegebenBenutzerAsync("lg", "Langer Name", new string('w', 64));
+        await rechte.GegebenHatAsync("lg", "administrator");
+    }
+
     public async Task<string[]> GegebenSiebenFertigeKartenAsync()
     {
         string[] titel = [.. Enumerable.Range(1, 7).Select(nummer => $"Fertige Karte {nummer}")];

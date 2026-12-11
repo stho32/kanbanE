@@ -307,6 +307,68 @@ internal sealed class Boardumschalter(IPage seite)
         }
     }
 
+    public async Task PruefeVerwaltungsseitenAmHandyAsync(bool istVerwaltung)
+    {
+        var boardsicht = new Boardsicht(seite);
+        foreach (var breite in new[] { 320, 360 })
+        {
+            await SetzeBreiteAsync(breite);
+            await boardsicht.WechsleZurAdresseAsync("#/board/entwicklung");
+            await boardsicht.ZeigtTitelAsync("Entwicklung");
+            await PruefeGestaltDerKopfzieleAsync();
+            await PruefeMenueRechteAsync(istVerwaltung);
+            foreach (var (adresse, geladen, abgewiesen) in new[]
+            {
+                ("allgemein", "#allgemein-formular", "#allgemein-zum-board"),
+                ("rechte", "#rechte-bereich", "#rechte-sperre")
+            })
+            {
+                await boardsicht.WechsleZurAdresseAsync($"#/board/entwicklung/{adresse}");
+                var bereit = geladen;
+                if (!istVerwaltung) bereit = abgewiesen;
+                await Assertions.Expect(seite.Locator(bereit)).ToBeVisibleAsync();
+                await PruefeGestaltDerKopfzieleAsync();
+            }
+        }
+    }
+
+    private async Task PruefeMenueRechteAsync(bool istVerwaltung)
+    {
+        await seite.Locator("#kontoknopf").TapAsync();
+        await Assertions.Expect(seite.Locator("#kontomenue")).ToBeVisibleAsync();
+        var verwaltungslinks = seite.Locator("#kontomenue :is(#board-einrichten-link,#rechte-link):visible");
+        if (istVerwaltung)
+        {
+            await Assertions.Expect(verwaltungslinks).ToHaveCountAsync(2);
+            await Assertions.Expect(verwaltungslinks.First).ToBeFocusedAsync();
+            await seite.Keyboard.PressAsync("ArrowDown");
+            await Assertions.Expect(verwaltungslinks.Last).ToBeFocusedAsync();
+        }
+        else
+        {
+            await Assertions.Expect(verwaltungslinks).ToHaveCountAsync(0);
+        }
+        await seite.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(seite.Locator("#kontoknopf")).ToBeFocusedAsync();
+    }
+
+    private async Task PruefeGestaltDerKopfzieleAsync()
+    {
+        var fehler = await seite.Locator(".kz").EvaluateAsync<string[]>("""
+            kopf => {
+                const ziele = [...kopf.querySelectorAll("a[href],button")].filter(ziel => ziel.checkVisibility());
+                if (ziele.length === 0) return ["Keine Kopfziele gefunden"];
+                return ziele.filter(ziel => {
+                    const rect = ziel.getBoundingClientRect();
+                    const getroffen = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+                    return rect.width < 44 || rect.height < 44 || !ziel.contains(getroffen);
+                }).map(ziel => ziel.id || ziel.textContent);
+            }
+            """);
+        Assert.That(fehler, Is.Empty, string.Join("; ", fehler));
+        Assert.That(await SeiteScrolltNichtQuerAsync(), Is.True, await VermesseKopfzeileAsync());
+    }
+
     private Task<bool> IstMindestensZielgrossAsync(string auswahl) => seite.Locator(auswahl).EvaluateAsync<bool>("""
         element => element.getBoundingClientRect().width >=
             parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kd-ziel'))

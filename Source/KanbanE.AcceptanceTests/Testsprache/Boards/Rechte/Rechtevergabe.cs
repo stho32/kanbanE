@@ -26,6 +26,7 @@ internal sealed class Rechtevergabe : IAsyncDisposable
     private readonly Testdatenbank _datenbank;
     private readonly Testkonfiguration _konfiguration;
     private readonly Dictionary<string, string> _cookieNachKuerzel = [];
+    private readonly Dictionary<string, string> _anmeldenameNachKuerzel = [];
 
     private Rechtevergabe(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz)
     {
@@ -77,10 +78,12 @@ internal sealed class Rechtevergabe : IAsyncDisposable
 
     public string Cookie(string kuerzel) => _cookieNachKuerzel[kuerzel];
 
-    public async Task GegebenBenutzerAsync(string kuerzel, string name)
+    public async Task GegebenBenutzerAsync(string kuerzel, string name, string? anmeldename = null)
     {
-        await Rechtebestand.LegeBenutzerAnAsync(Verbindung, kuerzel, name, "anmeldung-" + kuerzel, Passwort);
-        _cookieNachKuerzel.Add(kuerzel, await EingerichteteInstanz.MeldeAnAsync(Instanz, "anmeldung-" + kuerzel, Passwort));
+        if (anmeldename is null) anmeldename = "anmeldung-" + kuerzel;
+        await Rechtebestand.LegeBenutzerAnAsync(Verbindung, kuerzel, name, anmeldename, Passwort);
+        _cookieNachKuerzel.Add(kuerzel, await EingerichteteInstanz.MeldeAnAsync(Instanz, anmeldename, Passwort));
+        _anmeldenameNachKuerzel.Add(kuerzel, anmeldename);
     }
 
     public async Task<Anmeldeseite> MeldeImBrowserAnAsync(string kuerzel, bool dunkel = false, int breite = 1120, bool alsTouch = false, string pfad = "/")
@@ -109,8 +112,10 @@ internal sealed class Rechtevergabe : IAsyncDisposable
         }
     }
 
-    private static string AnmeldenameVon(string kuerzel)
+    private string AnmeldenameVon(string kuerzel)
     {
+        var hatAnmeldenamen = _anmeldenameNachKuerzel.TryGetValue(kuerzel, out var hinzugefuegterName);
+        if (hatAnmeldenamen) return hinzugefuegterName!;
         foreach (var (eigenesKuerzel, _, anmeldename) in Leute)
         {
             if (eigenesKuerzel == kuerzel)
