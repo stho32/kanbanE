@@ -279,7 +279,6 @@ public sealed class HandySichtImBrowserTests
     [TestCase("superadmin", true)]
     [TestCase("lg", false)]
     [TestCase("lg", true)]
-    [Description("Erwartet rot im Aufgabenfenster: R00048 K6 verlangt ein quer scrollendes Reiterband, R00116 lässt es nicht zu.")]
     public async Task Wenn_Jede_Spalte_Auf_Dem_Handy_Bedient_Wird_dann_Bleiben_Die_Ziele_Erreichbar(string rolle, bool dunkel)
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
@@ -320,6 +319,21 @@ public sealed class HandySichtImBrowserTests
                 }
             }
         }
+    }
+
+    [TestCase(320, false)]
+    [TestCase(320, true)]
+    [TestCase(360, false)]
+    [TestCase(360, true)]
+    public async Task Wenn_Das_Reiterband_Quer_Scrollt_dann_Bleibt_Jeder_Reiter_Erreichbar(int breite, bool dunkel)
+    {
+        await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
+        const string titel = "Aufgabe mit Reiterband";
+        await welt.GegebenKarteAsync("Zu erledigen", titel);
+        await using var seite = await welt.WennEntwicklungOeffnetAsync("mi", breite, dunkel);
+        var sicht = seite.HandySicht;
+
+        await sicht.PruefeReiterbandAsync(titel);
     }
 
     [Test]

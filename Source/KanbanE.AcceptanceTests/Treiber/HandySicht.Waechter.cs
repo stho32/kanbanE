@@ -91,7 +91,9 @@ internal sealed partial class HandySicht
             const hoehe = wurzel.clientHeight;
             const verstosse = [];
             const fremdtextHuelle = ".md-tab, pre[tabindex]";
-            const querErlaubt = "#bahnen, " + fremdtextHuelle;
+            const reiterband = "#aufgabe-fenster .ansichten-band";
+            // Jede dieser Flächen hat einen eigenen Bildlauf; das Dokument selbst darf nicht quer scrollen.
+            const querErlaubt = "#bahnen, " + reiterband + ", " + fremdtextHuelle;
             // Volltext im zugänglichen Namen, im Spaltenkopf oder im Menü „Spalten“.
             const ellipseErlaubt = "#board-aktuell, .bahn-kopf-titel .name, .spalten-waehler .name";
             const gestalt = ".kz, .board-bereich .titelzeile, #spalten-waehler, .bahn, :modal";
@@ -139,6 +141,13 @@ internal sealed partial class HandySicht
                 if (bahn && !volleBahnen.includes(bahn)) continue;
                 const listenRect = element.closest(".karten")?.getBoundingClientRect();
                 if (listenRect && (rect.top >= listenRect.bottom || rect.bottom <= listenRect.top)) continue;
+                const bandDomElement = element.closest(reiterband);
+                if (bandDomElement && element.matches("[role=tab]")) {
+                    zielzahl++;
+                    pruefeReiter(element, rect, bandDomElement, verstosse);
+                    continue;
+                }
+                if (bandDomElement && element.matches("[role=tablist]")) continue;
                 if (element.closest(gestalt) && !element.closest(fremdtextHuelle)) {
                     if (rect.left < -1 || rect.right > breite + 1) verstosse.push(`Abgeschnitten: ${beschreibung}`);
                     if (element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1 &&
@@ -167,6 +176,24 @@ internal sealed partial class HandySicht
                 if (!element.contains(document.elementFromPoint(x, y))) verstosse.push(`Überdeckt: ${beschreibung}`);
             }
             return { Zielzahl: zielzahl, Verstoesse: verstosse };
+
+            function pruefeReiter(reiter, rect, band, verstosse) {
+                const name = reiter.textContent.trim();
+                if (rect.width < 48 || rect.height < 48) verstosse.push(`Zielgröße Reiter: ${name} ${rect.width}×${rect.height}`);
+
+                const bandRect = band.getBoundingClientRect();
+                const liegtGanzImBand = rect.left >= bandRect.left - 1 && rect.right <= bandRect.right + 1;
+                if (!liegtGanzImBand) {
+                    const istAktivOderFokussiert = reiter.getAttribute("aria-selected") === "true" || reiter === document.activeElement;
+                    if (istAktivOderFokussiert) verstosse.push(`Aktiver oder fokussierter Reiter abgeschnitten: ${name}`);
+                    if (!["auto", "scroll"].includes(getComputedStyle(band).overflowX)) verstosse.push(`Nicht wischbarer Reiter: ${name}`);
+                    return;
+                }
+
+                const x = rect.left + rect.width / 2;
+                const y = rect.top + rect.height / 2;
+                if (!reiter.contains(document.elementFromPoint(x, y))) verstosse.push(`Überdeckt: ${name}`);
+            }
         }
         """;
 }

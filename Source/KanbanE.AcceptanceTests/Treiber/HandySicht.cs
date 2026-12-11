@@ -40,19 +40,28 @@ internal sealed partial class HandySicht(IPage seite)
             """, index, new() { Timeout = 5000 });
     }
 
-    public async Task WischeNachLinksAsync()
+    public Task WischeNachLinksAsync() => WischeUeberAsync(Bahnen, nachLinks: true, hoeheImZiel: 60);
+
+    private async Task WischeUeberAsync(ILocator flaeche, bool nachLinks, double hoeheImZiel)
     {
-        var rahmen = await Bahnen.BoundingBoxAsync();
+        var rahmen = await flaeche.BoundingBoxAsync();
         Assert.That(rahmen, Is.Not.Null);
         var sitzung = await seite.Context.NewCDPSessionAsync(seite);
         try
         {
-            var startX = rahmen!.X + 0.80 * rahmen.Width;
-            var y = rahmen.Y + 60;
+            var startanteil = 0.80;
+            var richtung = -1;
+            if (!nachLinks)
+            {
+                startanteil = 1 - startanteil;
+                richtung = 1;
+            }
+            var startX = rahmen!.X + startanteil * rahmen.Width;
+            var y = rahmen.Y + hoeheImZiel;
             await SendeTouchAsync(sitzung, "touchStart", [new { x = startX, y }]);
             for (var schritt = 1; schritt <= 10; schritt++)
             {
-                var x = startX - schritt * 0.065 * rahmen.Width;
+                var x = startX + richtung * schritt * 0.065 * rahmen.Width;
                 await SendeTouchAsync(sitzung, "touchMove", [new { x, y }]);
             }
             await SendeTouchAsync(sitzung, "touchEnd", []);
