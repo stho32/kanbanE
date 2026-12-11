@@ -18,6 +18,7 @@ verwandt:
   - A00123
   - A00124
   - A00125
+  - A00126
 domaene: []
 ---
 
@@ -51,11 +52,12 @@ Die Komponente ist der Adressrouter der Oberfläche und die Sicht eines Boards: 
 - [ADR-0048: Aufgabenfenster — Dialog über dem Board, eine Leseantwort je Aufgabe, PATCH mit freiwilliger Version, Verweise per Primärschlüssel, Meldung je Board](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Router für die Fensteradresse, Öffnen von der Karte)
 - [ADR-0075: Kontextmenü des Spaltenkopfs](../ADRs/0075-kontextmenue-des-spaltenkopfs-ein-menue-baustein-fuer-alle-menues-ausgeblendet-nach-recht-deaktiviert-nach-zustand-spalte-archivieren-als-ein-weg-mit-erwartungszahl-rueckgaengig-per-lauf-kennung.md) — Vorgeschlagen, 2026-12-11
 - [ADR-0076: Spalte zusammenklappen](../ADRs/0076-spalte-zusammenklappen-betrachterzustand-je-geraet-und-board-nach-spalten-id-im-browserspeicher-hinter-einer-zugriffsstelle-ein-schalter-im-spaltenkopf-der-streifen-ist-der-aufklapper-kein-ablageziel.md) — Akzeptiert, 2026-12-11
+- [ADR-0077: Board auf dem Handy](../ADRs/0077-board-auf-dem-handy-unter-600-px-eine-spalte-je-bildschirm-in-einer-einrastenden-reihe-mit-spaltenwaehler-dieselbe-oberflaeche-per-css-kopfzeile-nach-dem-budget-pruefung-als-allquantor-ueber-alle-bedienziele.md) — Akzeptiert, 2026-12-11 ([A00126](A00126-handy-sicht-der-board-sicht.md))
 
 ## Offene Fragen
 
 - Mit I0094 hängt die Sicht das Tastenregister ([A00034](A00034-tastenregister.md)) und den Dialog ([A00033](A00033-neue-aufgabe-dialog.md)) ein; nach `201` liest sie die betroffene Spalte neu.
-- Obergrenze der Karten im DOM je Spalte und Entladen entfernter Seiten: Wert aus der ersten Messung mit 10 000 Karten im Browser; Wireframe D0007 und Handy-Sicht (I0073) liefert der gestalter.
+- Obergrenze der Karten im DOM je Spalte und Entladen entfernter Seiten: Wert aus der ersten Messung mit 10 000 Karten im Browser; Wireframe D0007 und Handy-Sicht (I0073, [A00126](A00126-handy-sicht-der-board-sicht.md)) liefert der gestalter.
 
 ## Notizen / Quellen
 
