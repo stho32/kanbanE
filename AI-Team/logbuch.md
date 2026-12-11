@@ -1592,3 +1592,17 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-11 | #60 | Kennzahlen | — | — | 2 h 26 min | Läufe 9 (bestanden 9) · Rollenzeit 2 h 33 min · Wartezeit 1 min · Nacharbeiten 0 · Kosten 6,11 $ · Durchlauf 2 h 26 min |
 | 2026-12-11 | #273 | Entwicklung | entwickler | bestanden | 19 min | claude · sonnet · Lauf 273-entwickler-1 |
 | 2026-12-11 | #41 | Auto-Reviews | code-reviewer | befund | 23 min | opencode · openai/gpt-6.2-sol · Lauf 41-code-reviewer-1 · 1,92 $ · Karte gesamt 1,92 $ |
+| 2026-12-11 | #273 | Kennzahlen | — | — | 19 min | Läufe 1 (bestanden 1) · Rollenzeit 19 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 19 min |
+| 2026-12-11 | #73 | Entwicklung | entwickler | blockiert | 1 h 53 min | 21/24 Bubbles grün; Sollkonflikt Reiterband im Aufgabenfenster (R00048 K6) gegen Wächter HandySicht → PO · opencode · openai/gpt-6.2-sol · Lauf 73-entwickler-1 · 5,57 $ · Karte gesamt 6,59 $ |
+| 2026-12-11 | #73 | Entwicklung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 73-product-owner-2 |
+| 2026-12-11 | #73 | Entwicklung | planer | bestanden | 1 min | claude · opus · Lauf 73-planer-3 |
+| 2026-12-11 | #41 | Nacharbeit | entwickler | bestanden | 13 min | claude · sonnet · Lauf 41-entwickler-2 |
+| 2026-12-11 | #75 | Entwicklung | entwickler | bestanden | 2 h 12 min | claude · sonnet · Lauf 75-entwickler-1 |
+| 2026-12-11 | #41 | Auto-Reviews | code-reviewer | bestanden | 49 min | B1 behoben; B2 vom Director nach Muss-Schwelle auf Sollte gestuft · opencode · openai/gpt-6.2-sol · Lauf 41-code-reviewer-2 · 1,30 $ · Karte gesamt 3,22 $ |
+| 2026-12-11 | #75 | Auto-Reviews | code-reviewer | abgebrochen | 2 min | OpenAI cyber_policy hat den Lauf nach 2 min abgewiesen; Ersatz auf Sonnet · opencode · openai/gpt-6.2-sol · Lauf 75-code-reviewer-1 · 0,61 $ · Karte gesamt 1,58 $ |
+| 2026-12-11 | #75 | Auto-Reviews | code-reviewer | bestanden | 9 min | claude · sonnet · Lauf 75-code-reviewer-2 |
+| 2026-12-11 | #75 | Auto-Reviews | security-reviewer | bestanden | 16 min | claude · opus · Lauf 75-security-reviewer-2 |
+| 2026-12-11 | #41 | Entwicklertest | entwicklertester | bestanden | 22 min | opencode · openai/gpt-6.2-sol · Lauf 41-entwicklertester-1 · 0,96 $ · Karte gesamt 4,18 $ |
+| 2026-12-11 | #75 | Auto-Reviews | ux-reviewer | bestanden | 19 min | Muss vom Director nach Muss-Schwelle auf Sollte gestuft · opencode · openai/gpt-6.2-sol · Lauf 75-ux-reviewer-1 · 2,78 $ · Karte gesamt 4,36 $ |
+| 2026-12-11 | #73 | Entwicklung | entwickler | blockiert | 1 h 57 min | 24/24 Bubbles grün, R00116 26/26; offen: KarteZiehenTests (Touch, Bestaetigt) zählt 4 statt 2 Kartenlesungen — Bestand oder Karte ungeklärt; 8 Kopfzeilenfehler bei 601 px sind Bestand auf main · opencode · openai/gpt-6.2-sol · Lauf 73-entwickler-2 · 5,30 $ · Karte gesamt 11,89 $ |
+| 2026-12-11 | #75 | Entwicklertest | entwicklertester | blockiert | 35 min | Last > 6 während 26 min, Paket nicht gestartet; Akzeptanz 20/21 (Fokus nach Entfernen 5 s, Sollte) · opencode · openai/gpt-6.2-sol · Lauf 75-entwicklertester-1 · 1,33 $ · Karte gesamt 5,69 $ |
