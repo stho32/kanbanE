@@ -47,7 +47,7 @@ internal sealed partial class FalscheMethode
         }
     }
 
-    public async Task DannFolgenDieEinschraenkungenDerRoutentabelleAsync()
+    public async Task DannFolgenDiePfadwerteDerRoutentabelleAsync()
     {
         var cookie = await MiAsync();
         const string karten = "/api/boards/entwicklung/spalten/{0}/karten";
@@ -58,10 +58,9 @@ internal sealed partial class FalscheMethode
         }
         foreach (var wert in new[] { "abc", "99999999999" })
         {
-            Pruefe404(await RufeRohAsync("DELETE", string.Format(karten, wert), cookie), $"DELETE mit Spalte {wert}");
-            Pruefe404(await RufeRohAsync("GET", string.Format(karten, wert), cookie), $"GET mit Spalte {wert}");
+            Pruefe405(await RufeRohAsync("DELETE", string.Format(karten, wert), cookie), "GET", $"DELETE mit Spalte {wert}");
+            PruefeAbgewiesen(await RufeAsync("GET", string.Format(karten, wert), cookie), 400, "spalte.ungueltig", $"GET mit Spalte {wert}");
         }
-        Pruefe404(await RufeRohAsync("GET", "/api/boards/entwicklung/spalten/abc/karten", cookie), "GET verfehlt int");
     }
 
     public async Task DannNenntAllowDieVereinigungAllerTreffendenMusterAsync()

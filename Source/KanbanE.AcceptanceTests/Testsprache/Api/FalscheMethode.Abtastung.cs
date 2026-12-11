@@ -66,8 +66,8 @@ internal sealed partial class FalscheMethode
         var muster = Routentabelle().Select(eintrag => eintrag.Muster).ToList();
         Assert.That(muster, Does.Contain("/api/boards"));
         Assert.That(muster, Does.Contain("/api/benutzer-suche"));
-        Assert.That(muster, Does.Contain("/api/boards/{slug}/spalten/{id:int}/karten"));
         Assert.That(muster, Does.Contain(BeschreibungApi.Loeschfolgenweg));
+        Assert.That(muster, Does.Contain("/api/boards/{slug}/spalten/{id}/karten"));
         Assert.That(muster, Has.None.Contain("{**rest}"));
         Assert.That(Wege().Count(zeile => zeile.Text("methode") == "*"), Is.EqualTo(1), "genau eine Zeile mit Methode *");
     }
@@ -84,7 +84,7 @@ internal sealed partial class FalscheMethode
     public static string Beispielpfad(string muster)
     {
         var pfad = muster.Replace("{slug}", "probe-195").Replace("{guid}", Guid.NewGuid().ToString())
-            .Replace("{element}", "kd:probe").Replace("{id:int}", "1");
+            .Replace("{element}", "kd:probe").Replace("/spalten/{id}/", "/spalten/1/");
         pfad = Regex.Replace(pfad, @"\{[a-z]+\}", "probe");
         Assert.That(pfad, Does.Not.Contain("{"), $"Beispielwert fehlt für {muster}");
         return pfad;

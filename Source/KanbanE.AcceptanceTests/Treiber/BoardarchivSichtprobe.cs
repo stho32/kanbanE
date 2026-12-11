@@ -11,7 +11,7 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
         var muster = new Archivroute[]
         {
             new("GET", boardpfad),
-            new("GET", boardpfad + "/spalten/{id:int}/karten"),
+            new("GET", boardpfad + "/spalten/{id}/karten"),
             new("POST", boardpfad + "/benutzt"),
             new("POST", boardpfad + "/bewegen", """{"aufgabe":"0d9a3f10-7b6c-4c53-9a1d-2c2f4d0a1b11","spalte":1,"index":0}"""),
             new("GET", boardpfad + "/info"),
@@ -81,7 +81,7 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
 
     private Task<Apiantwort> FrageBoardwegAsync(Archivroute weg, string slug, string? cookie, string? key)
     {
-        var pfad = weg.Route.Replace("{slug}", slug, StringComparison.Ordinal).Replace("{id:int}", "1", StringComparison.Ordinal)
+        var pfad = weg.Route.Replace("{slug}", slug, StringComparison.Ordinal).Replace("/spalten/{id}/", "/spalten/1/", StringComparison.Ordinal)
             .Replace("{kuerzel}", "jb", StringComparison.Ordinal);
         return instanz.SendeAsync(new Apianfrage(new HttpMethod(weg.Methode), pfad, weg.Rumpf, "application/json",
             Cookie: cookie, Autorisierung: key, KoerperbytesLesen: true));

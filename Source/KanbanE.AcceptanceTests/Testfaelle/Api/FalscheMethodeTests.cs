@@ -54,7 +54,7 @@ public class FalscheMethodeTests
         await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
 
         await lauf.DannSagtAllowAnJederPfadvarianteDieWahrheitAsync();
-        await lauf.DannFolgenDieEinschraenkungenDerRoutentabelleAsync();
+        await lauf.DannFolgenDiePfadwerteDerRoutentabelleAsync();
         await lauf.DannNenntAllowDieVereinigungAllerTreffendenMusterAsync();
         await lauf.DannBleibtDerElementwegMitRohpfadEineBenannteAusnahmeAsync();
         await lauf.DannHatJederPfadEntwederEineAuskunftOderNurDenFangwegAsync();

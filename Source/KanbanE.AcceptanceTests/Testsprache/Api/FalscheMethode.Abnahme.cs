@@ -49,7 +49,7 @@ internal sealed partial class FalscheMethode
             Pruefe404(await RufeAsync(methode, "/api/gibt-es-nicht", mi), $"{methode} /api/gibt-es-nicht");
         }
         Pruefe404(await RufeAsync("DELETE", "/api/boards/entwicklung/gibt-es-nicht", mi), "DELETE unter einem Board");
-        Pruefe404(await RufeAsync("DELETE", "/api/boards/entwicklung/spalten/abc/karten", mi), "Einschränkung int verfehlt");
+        Pruefe405(await RufeAsync("DELETE", "/api/boards/entwicklung/spalten/abc/karten", mi), "GET", "Spalte als Text: der Weg kennt nur GET");
         Pruefe405(await RufeAsync("POST", "/api", mi), "GET", "POST /api");
     }
 

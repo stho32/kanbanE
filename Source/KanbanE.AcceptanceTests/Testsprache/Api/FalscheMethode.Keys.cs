@@ -14,7 +14,7 @@ internal sealed partial class FalscheMethode
 
     private static readonly ImmutableArray<string> SitzungswegeNebenDemRouting =
     [
-        "/api//boards", "/api/boards//", "/api/boards;x", "/api/boards%2F", "/api/boards/entwicklung/spalten/abc/karten"
+        "/api//boards", "/api/boards//", "/api/boards;x", "/api/boards%2F"
     ];
 
     public void DannSindGenauDieFestenWegeUndDerFangwegFuerKeysGeoeffnet()
@@ -25,7 +25,7 @@ internal sealed partial class FalscheMethode
             "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche", "GET /api/git-remotes", "GET /api/anwendungen", "GET /api/anwendungen/{kuerzel}",
             "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte",
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben.
-            "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id:int}/karten", "GET /api/boards/{slug}/info",
+            "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id}/karten", "GET /api/boards/{slug}/info",
             "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",
             // I0031 F0047: die 19 Schreibwege (R00103 K13).
             "POST /api/boards", "POST /api/boards/{slug}/bewegen", "PUT /api/boards/{slug}/info", "POST /api/aufgaben", "PATCH /api/aufgaben/{guid}",
@@ -104,6 +104,9 @@ internal sealed partial class FalscheMethode
         {
             Pruefe404(await RufeRohAsync("GET", pfad, null, Bearer), $"GET {pfad}");
         }
+        var formfehler = await RufeRohAsync("GET", "/api/boards/entwicklung/spalten/abc/karten", null, Bearer);
+        Assert.That(formfehler.Status, Is.EqualTo(400), "ein Formfehler der Spalte ist mit Key ein 400, nicht der Fangweg");
+        Assert.That(Fehler(formfehler), Is.EqualTo("spalte.ungueltig"));
         foreach (var methode in new[] { "get", "Get" })
         {
             var antwort = await RufeRohAsync(methode, "/api/wer/keys", null, Bearer);
