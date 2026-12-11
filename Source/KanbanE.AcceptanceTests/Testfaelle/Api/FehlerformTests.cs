@@ -67,4 +67,28 @@ public class FehlerformTests
 
         Assert.That(lauf.AbweisungenMitGrund("spalte.ungueltig"), Has.Count.EqualTo(2), "je Anfrage genau eine Zeile");
     }
+
+    [Test]
+    public async Task Wenn_die_instanz_nicht_eingerichtet_ist_dann_antwortet_jeder_weg_mit_409_in_der_fehlerform()
+    {
+        await using var lauf = await FehlerformOhneEinrichtung.GegebenEineInstanzOhneEinrichtungAsync();
+        var ergebnisse = await lauf.ProvoziereDieSperreAsync();
+
+        var befunde = await lauf.WerteAusAsync(ergebnisse);
+
+        Assert.That(ergebnisse.Select(ergebnis => ergebnis.Erste.Status), Has.All.EqualTo(409));
+        Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
+    }
+
+    [Test]
+    public async Task Wenn_zehn_stroeme_offen_sind_dann_antwortet_der_elfte_mit_503_in_der_fehlerform()
+    {
+        await using var lauf = await Fehlerform.GegebenDieEingerichteteInstanzAsync();
+        var elfter = await lauf.ProvoziereDenElftenStromAsync();
+
+        var befunde = await lauf.WerteAusAsync([elfter]);
+
+        Assert.That(elfter.Erste.Status, Is.EqualTo(503));
+        Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
+    }
 }

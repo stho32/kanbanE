@@ -34,6 +34,8 @@ internal sealed partial class FalscheMethode : IAsyncDisposable
 
     public string Superadmin => _welt.Superadmin;
 
+    public string Datenbankverbindung => _welt.Testdatenbank;
+
     public string Bearer => $"Bearer {_schluessel}";
 
     public static async Task<FalscheMethode> GegebenDieEingerichteteInstanzAsync()
@@ -152,6 +154,22 @@ internal sealed partial class FalscheMethode : IAsyncDisposable
 
     public IReadOnlyList<Protokollzeile> Wege() =>
         Instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.endpunkt").ToArray();
+
+    // Zehn Ströme von mi sind offen, der elfte wird verweigert (503 strom.zu-viele).
+    public Task<Apiantwort> VersucheDenElftenStromAsync(string cookie) => HalteStroemeAsync(cookie, 10);
+
+    private async Task<Apiantwort> HalteStroemeAsync(string cookie, int offeneStroeme)
+    {
+        var keinStromMehrZuHalten = offeneStroeme == 0;
+        if (keinStromMehrZuHalten)
+        {
+            return await _welt.WennStromVerweigertWirdAsync(cookie);
+        }
+
+        Apiantwort? antwort = null;
+        await _welt.WennInfoereignisseGelesenWerdenAsync(cookie, async _ => antwort = await HalteStroemeAsync(cookie, offeneStroeme - 1));
+        return antwort!;
+    }
 
     public async ValueTask DisposeAsync()
     {

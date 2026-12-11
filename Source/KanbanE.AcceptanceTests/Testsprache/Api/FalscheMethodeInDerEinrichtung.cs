@@ -18,6 +18,8 @@ internal sealed class FalscheMethodeInDerEinrichtung : IAsyncDisposable
         _instanz = instanz;
     }
 
+    public Testinstanz Instanz => _instanz;
+
     public static async Task<FalscheMethodeInDerEinrichtung> GegebenEineInstanzOhneEinrichtungAsync()
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
