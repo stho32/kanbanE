@@ -15,6 +15,7 @@ verwandt:
   - A00003
   - A00037
   - A00063
+  - A00129
 domaene: []
 blackbox: "Ein Testfall in Fachsprache mit seiner Testsprache; Treiber und Testumgebung kommen unverändert aus A00013 und A00014."
 ---
@@ -48,4 +49,4 @@ Die Fehlerformprüfung beweist mit Akzeptanztests gegen das gestartete Programm,
 
 ## Notizen / Quellen
 
-Invarianten je Antwort ≥ 400: I1 Status aus der Liste ohne 500; I2 `Content-Type` JSON (außer `HEAD`); I3 Objekt, `fehler` nach Muster, Zusatzfelder nur aus der festen Liste; I4 `fehler` = `grund` der einen Zeile `anfrage.abgewiesen`; I5 keine Eingabemarke und kein Ausnahmetext im Körper; I6 Wiederholung gleich. Pflichtstatus als Positivkontrolle: 400 401 403 404 405 409 413 415 503 (409 aus der Einrichtung, 503 aus dem Ereignisstrom mit zu vielen Strömen). Neben dem Test stehen zwei Wächter ohne Programmstart: R12 (Architekturtest, Quelltext) und `Wegmetadaten.PruefeHandlersignaturen` beim Start. Wer einen Weg hinzufügt, ergänzt die Beispieltabelle der Beschreibungsprüfung; sonst bricht deren Positivkontrolle.
+Invarianten je Antwort ≥ 400: I1 Status aus der Liste ohne 500; I2 `Content-Type` JSON (außer `HEAD`); I3 Objekt, `fehler` nach Muster, Zusatzfelder nur aus der festen Liste; I4 `fehler` = `grund` der einen Zeile `anfrage.abgewiesen`; I5 keine Eingabemarke und kein Ausnahmetext im Körper; I6 Wiederholung gleich. Pflichtstatus als Positivkontrolle: 400 401 403 404 405 409 413 415 503 (409 aus der Einrichtung, 503 aus dem Ereignisstrom mit zu vielen Strömen). Dieselbe Wegemenge nutzt der Allquantor-Test der [Punktsegmentsperre A00129](A00129-punktsegmentsperre.md) (ADR-0079); `pfad.ungueltig` steht dort, nicht in der Beispieltabelle. Neben dem Test stehen zwei Wächter ohne Programmstart: R12 (Architekturtest, Quelltext) und `Wegmetadaten.PruefeHandlersignaturen` beim Start. Wer einen Weg hinzufügt, ergänzt die Beispieltabelle der Beschreibungsprüfung; sonst bricht deren Positivkontrolle.
