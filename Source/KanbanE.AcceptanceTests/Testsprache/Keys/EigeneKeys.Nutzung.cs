@@ -156,7 +156,8 @@ internal sealed partial class EigeneKeys
         return schema;
     }
 
-    private static void PruefeNutzung(JsonElement key, string kuerzel, DateTimeOffset vorher, DateTimeOffset nachher)
+    // kuerzel null: nur abgewiesene Aufrufe nach gültigem Key — der Zeitpunkt steht, die Person bleibt leer (R00111 K15, PO 7).
+    private static void PruefeNutzung(JsonElement key, string? kuerzel, DateTimeOffset vorher, DateTimeOffset nachher)
     {
         Assert.That(key.TryGetProperty("zuletztBenutztAm", out var zeit), Is.True);
         Assert.That(zeit.ValueKind, Is.EqualTo(JsonValueKind.String));
@@ -164,6 +165,12 @@ internal sealed partial class EigeneKeys
         Assert.That(minute.Ticks % TimeSpan.TicksPerMinute, Is.Zero);
         Assert.That(minute, Is.InRange(vorher, nachher));
         var person = key.GetProperty("zuletztAls");
+        if (kuerzel is null)
+        {
+            Assert.That(person.ValueKind, Is.EqualTo(JsonValueKind.Null), "eine Abweisung ändert die Person nie");
+            return;
+        }
+
         Assert.That(person.GetProperty("kuerzel").GetString(), Is.EqualTo(kuerzel));
         Assert.That(person.GetProperty("art").GetString(), Is.EqualTo("human"));
     }

@@ -128,7 +128,8 @@ internal sealed partial class KeyAufrufe
         Assert.That((await RufeAsync("POST", pfad, Factory, inhalt: koerper)).Status, Is.EqualTo(201));
     }
 
-    // A9, K14: ein Aufrufer bestimmt nie, wer handelt; Zusatzfelder und X-KanbanE-Wer ändern nichts an Antwort, Zuständigen, Rechten und Historie.
+    // A9, K14: ein Aufrufer bestimmt nie, wer handelt; Zusatzfelder ändern nichts an Antwort, Zuständigen, Rechten und Historie. Der Kopf X-KanbanE-Wer „ändert nichts“
+    // gilt seit R00111 (I0032) nur noch für die Sitzung; mit Key nennt er eine Person oder wird abgewiesen (AlsAgentKopfTests, AlsAgentHandlungTests).
     public async Task DannBestimmtDerKeyNieWerHandeltAsync()
     {
         var mi = await MiAsync();
@@ -137,7 +138,9 @@ internal sealed partial class KeyAufrufe
         {
             titel = "Eine", board = Entwicklung.Slug, person = "sa", benutzerId = 1, erstelltVon = "sa", autor = "sa", zustaendig = new[] { "sa" }
         });
-        var mitKey = await RufeAsync("POST", "/api/aufgaben", Factory, inhalt: aufgabeMitZusatz, zusatzkoepfe: zusatz);
+        var mitKey = await RufeAsync("POST", "/api/aufgaben", Factory, inhalt: aufgabeMitZusatz);
+        var kopfMitKey = await RufeAsync("POST", "/api/aufgaben", Factory, inhalt: aufgabeMitZusatz, zusatzkoepfe: zusatz);
+        Assert.That((kopfMitKey.Status, Fehlercode(kopfMitKey)), Is.EqualTo((403, "wer.keine-vertretung")), "mit Key erweitert der Kopf nichts: sa ist ein anderer Mensch");
         var mitSitzung = await RufeAsync("POST", "/api/aufgaben", cookie: mi, inhalt: aufgabeMitZusatz, zusatzkoepfe: zusatz);
         Assert.That(mitKey.Status, Is.EqualTo(mitSitzung.Status), "dieselbe Antwort wie mit der Sitzung: " + mitKey.Inhalt);
         var angelegt = IdAus(mitKey);
@@ -147,7 +150,7 @@ internal sealed partial class KeyAufrufe
             Assert.That(dokument.RootElement.GetProperty("zustaendige").GetArrayLength(), Is.Zero, "kein Zusatzfeld setzt eine Person zuständig");
         }
 
-        var kommentar = await RufeAsync("POST", $"/api/aufgaben/{angelegt}/kommentare", Factory, inhalt: Koerper(new { text = "x", autor = "sa" }), zusatzkoepfe: zusatz);
+        var kommentar = await RufeAsync("POST", $"/api/aufgaben/{angelegt}/kommentare", Factory, inhalt: Koerper(new { text = "x", autor = "sa" }));
         var kommentarSitzung = await RufeAsync("POST", $"/api/aufgaben/{angelegt}/kommentare", cookie: mi, inhalt: Koerper(new { text = "x", autor = "sa" }),
             zusatzkoepfe: zusatz);
         Assert.That(kommentar.Status, Is.EqualTo(kommentarSitzung.Status));
@@ -159,10 +162,10 @@ internal sealed partial class KeyAufrufe
         Assert.That(RechteApi.Rechte(rechte).Select(recht => (recht["kuerzel"], recht["stufe"])), Is.EqualTo(new[] { ("mi", "administrator") }),
             "mi ist Administrator, sonst niemand");
         var bewegt = await RufeAsync("POST", $"/api/boards/{Entwicklung.Slug}/bewegen", Factory,
-            inhalt: Koerper(new { aufgabe = angelegt, spalte = Entwicklung.Weiter }), zusatzkoepfe: zusatz);
+            inhalt: Koerper(new { aufgabe = angelegt, spalte = Entwicklung.Weiter }));
         Assert.That(bewegt.Status, Is.EqualTo(200));
         var wechsel = await Bewegungshistorie.LiesEinzigenWechselAsync(_welt.Testdatenbank, angelegt);
-        Assert.That(wechsel.Person, Is.EqualTo("mi"), "die Historie nennt mi, nie die Person aus Zusatzfeld oder Kopf");
+        Assert.That(wechsel.Person, Is.EqualTo("mi"), "die Historie nennt mi, nie die Person aus dem Zusatzfeld");
     }
 
     // K14, D2, B10: Herkunftsprüfung, Typ und Größe wie mit der Sitzung; ein fremder Origin ist auch mit Key 403.

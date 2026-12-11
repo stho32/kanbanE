@@ -55,7 +55,7 @@ internal sealed partial class AufgabeLesen
         Assert.That(antwort.Kopfzeilen, Has.None.StartsWith("location:"), "kein Leseweg je Kommentar (E9)");
         using var json = JsonDocument.Parse(antwort.Inhalt);
         var kommentar = json.RootElement.Clone();
-        Assert.That(Felder(kommentar), Is.EqualTo(new[] { "id", "person", "text", "zeitpunkt" }));
+        Assert.That(Felder(kommentar), Is.EqualTo(new[] { "id", "person", "text", "ueber", "zeitpunkt" }));
         Assert.That(Felder(kommentar.GetProperty("person")), Is.EqualTo(new[] { "kuerzel", "name" }));
         Assert.That(kommentar.GetProperty("text").GetString(), Is.EqualTo(text));
         Assert.That(kommentar.GetProperty("person").GetProperty("kuerzel").GetString(), Is.EqualTo(kuerzel));
