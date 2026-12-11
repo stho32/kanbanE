@@ -15,6 +15,8 @@ verwandt:
   - A00054
   - A00112
   - A00116
+  - A00131
+  - A00132
 domaene: []
 ---
 
@@ -37,6 +39,8 @@ Die Seite zeigt einem Administrator (und dem Superadmin) die archivierten Boards
 ## Entscheidungen
 
 - [ADR-0069: Board archivieren und zurückholen](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md) — Akzeptiert, 2026-12-09 (Entscheidung 7)
+
+- [ADR-0081: Boardübersicht](../ADRs/0081-board-uebersicht-eigener-dialog-d0020-unter-boards-eigener-lese-weg-board-uebersicht-nur-mit-sitzung-eine-zeile-je-board-mit-eigener-rolle-karten-und-letzter-nutzung-aktionen-ueber-die-bestehenden-wege-archivseite-wird-zum-reiter.md) — Akzeptiert, 2026-12-11 (Entscheidung 3: die Seite geht als Reiter „Archiviert“ in die Übersicht [A00132](A00132-board-uebersicht-seite-der-oberflaeche.md) auf; `#/archiv` bleibt deren Adresse)
 
 ## Offene Fragen
 
