@@ -574,6 +574,48 @@ direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "BeschreibungImBrowserTe
 muster = "Werkzeuge/Tests/markdown-info.test.cjs"
 wirkung = "kern"
 zusatz = ["node --test Werkzeuge/Tests/markdown-info.test.cjs"]
+# Die Nummer in jeder Antwort (`art`, `kreis`, `nummer`, `anzeige`, R00100): Klassen, die ihre Felderliste oder Anzeige am Draht prüfen (Karte #273:
+# TeilaufgabeRueckverweisUeberDieApiTests blieb nach #25 rot, weil nur Leitklassen und Integration des Themas liefen).
+[[regeln]]
+muster = "Source/KanbanE.Web/Nummernantwort.cs"
+wirkung = "thema"
+thema = "Nummernkreise"
+flaeche = "api"
+direkt = [
+    "TeilaufgabeRueckverweisUeberDieApiTests", "TeilaufgabeAusgliedernUeberDieApiTests", "AufgabeLesenTests", "AufgabeAnlegenTests",
+]
+# Spalte im Pfad der Kartenseite und ihre Formfehler (R00112, #34): ZugUndAnlageImStromTests liest die Kartenseite beim Nachlesen,
+# FehlerformTests prüft den Formfehler (Karte #273: N2 blieb nach #34 rot).
+[[regeln]]
+muster = "Source/KanbanE.Web/Boards/Boardleseendpunkt.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "api"
+direkt = ["ZugUndAnlageImStromTests", "FehlerformTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/Boards/Kartenseitenantwort.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "api"
+direkt = ["ZugUndAnlageImStromTests", "FehlerformTests"]
+[[regeln]]
+muster = "Source/KanbanE.BL/Boards/Ansicht/KartenSeite*.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "api"
+direkt = ["ZugUndAnlageImStromTests", "FehlerformTests"]
+[[regeln]]
+muster = "Source/KanbanE.BL/Boards/Ansicht/Kartenseitenergebnis.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "api"
+direkt = ["ZugUndAnlageImStromTests", "FehlerformTests"]
+[[regeln]]
+muster = "Source/KanbanE.BL/Boards/Ansicht/Leseformgrund.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "api"
+direkt = ["ZugUndAnlageImStromTests", "FehlerformTests"]
 # Der Strom-Endpunkt und die Meldungsbildung bauen die Rahmen von Zug und Anlage (I0070): ZugUndAnlageImStromTests liest sie am offenen Strom.
 [[regeln]]
 muster = "Source/KanbanE.Web/Strom/EreignisstromEndpunkt.cs"

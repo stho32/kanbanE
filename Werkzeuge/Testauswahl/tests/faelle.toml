@@ -313,3 +313,15 @@ name = "Tastaturtreiber für den Info-Text"
 pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Boardinfo.Tastatur.cs"]
 direkt = ["BoardInfoTastaturImBrowserTests"]
 ohne_kappung = true
+
+[[fall]]
+name = "Nummernantwort zieht die Klassen, die die Felder der Nummer am Draht prüfen (#273)"
+pfade = ["Source/KanbanE.Web/Nummernantwort.cs"]
+direkt = ["TeilaufgabeRueckverweisUeberDieApiTests", "TeilaufgabeAusgliedernUeberDieApiTests", "AufgabeLesenTests", "AufgabeAnlegenTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Kartenseite und Spaltenpfad ziehen Nachlesen im Strom und Formfehler (#273)"
+pfade = ["Source/KanbanE.Web/Boards/Boardleseendpunkt.cs", "Source/KanbanE.BL/Boards/Ansicht/KartenSeiteLesen.cs"]
+direkt = ["ZugUndAnlageImStromTests", "FehlerformTests"]
+ohne_kappung = true
