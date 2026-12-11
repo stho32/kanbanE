@@ -4,7 +4,7 @@
   const kanbanE = window.kanbanE = window.kanbanE || {};
   let offenesMenue = null;
 
-  function oeffne({ anker, eintraege, letzter = false, beiSchliessen }) {
+  function oeffne({ anker, name, eintraege, letzter = false, beiSchliessen }) {
     schliesse(false);
     if (eintraege.length === 0) return;
 
@@ -12,7 +12,7 @@
     flaecheDomElement.id = "aktionsmenue";
     flaecheDomElement.className = "aktionsmenue";
     flaecheDomElement.setAttribute("role", "menu");
-    flaecheDomElement.setAttribute("aria-label", anker.getAttribute("aria-label") || anker.textContent.trim());
+    flaecheDomElement.setAttribute("aria-label", name || anker.getAttribute("aria-label") || anker.textContent.trim());
     const knoepfe = eintraege.map(eintrag => baueEintrag(flaecheDomElement, eintrag));
     const hoerer = new AbortController();
     offenesMenue = { anker, flaecheDomElement, beiSchliessen, hoerer };
@@ -44,6 +44,7 @@
     knopfDomElement.tabIndex = -1;
     knopfDomElement.setAttribute("role", "menuitem");
     knopfDomElement.textContent = eintrag.text;
+    if (eintrag.aktuell) knopfDomElement.setAttribute("aria-current", "true");
     if (eintrag.grund) {
       fuegeGesperrtenEintragAn(flaecheDomElement, knopfDomElement, eintrag);
     } else {

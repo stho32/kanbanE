@@ -695,6 +695,17 @@ thema = "Boards"
 flaeche = "browser"
 direkt = ["SpaltenmenueImBrowserTests", "SpalteZuklappenImBrowserTests", "HandySichtImBrowserTests"]
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/spalten-waehler.js"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["HandySichtImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/spalten-waehler.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/spalten-waehler.test.cjs"
+wirkung = "neutral"
+zusatz = ["node --test Werkzeuge/Tests/spalten-waehler.test.cjs"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/spaltenlage.js"
 wirkung = "thema"
 thema = "Boards"
