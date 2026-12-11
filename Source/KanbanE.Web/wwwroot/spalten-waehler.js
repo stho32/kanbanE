@@ -35,6 +35,7 @@
       }
 
       gruppeDomElement.hidden = false;
+      if (zugLaeuft()) return;
       const aktuelleSpalte = liesAktuelleSpalte();
       if (aktuelleSpalte === null) return;
       zeichneAktuelleSpalte(aktuelleSpalte);
@@ -121,11 +122,15 @@
     }
 
     function meldeWechsel() {
-      if (bahnenDomElement.classList.contains("bahnzug-laeuft")) return;
+      if (zugLaeuft()) return;
       const spalte = liesAktuelleSpalte();
       if (spalte === null || spalte.id === zuletztAngesagteSpalte) return;
       zuletztAngesagteSpalte = spalte.id;
       ansageDomElement.textContent = "Spalte „" + spalte.name + "“, " + spalte.stelleUndKarten;
+    }
+
+    function zugLaeuft() {
+      return bahnenDomElement.classList.contains("bahnzug-laeuft");
     }
   }
 

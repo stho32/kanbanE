@@ -402,6 +402,7 @@
       return baueBahn(spalte, sicht);
     }));
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
+    spaltenWaehler.zeichne();
     aktualisiereStreifenhinweise();
     kanbanE.tasten.setzeOrt("board");
     folgenderFokus = null;
@@ -524,6 +525,7 @@
     const neueLage = gespeicherteSpaltenlage(board);
     const geaenderteSpalten = new Set([...board.zugeklappteSpalten, ...neueLage]);
     board.zugeklappteSpalten = neueLage;
+    if (!boardIstSchmal.matches) spaltenWaehler.verberge();
     zeichneProjektion(board, geaenderteSpalten);
     if (boardIstSchmal.matches && schalterHatFokus && aktiveBahnDomElement !== null) {
       const id = aktiveBahnDomElement.dataset.spalte;
@@ -1566,6 +1568,7 @@
     juengsteSpaltenlesung.clear();
     verbergeSpaltenfehler();
     if (zustand !== "board") {
+      spaltenWaehler.verberge();
       kanbanE.menue.schliesse(false, bahnenDomElement);
       vergissDasFenster();
       slugDesGezeigtenBoards = "";
@@ -1733,6 +1736,7 @@
     }
 
     ziehen.nachNeuzeichnen();
+    spaltenWaehler.zeichne();
   }
 
   function ersetzeBahn(board, spalte, alteBahnDomElement) {
@@ -1819,6 +1823,7 @@
     spalte.anzahl -= 1;
   }
 
+  const spaltenWaehler = kanbanE.spaltenWaehler.bindeSicht(bahnenDomElement, document.getElementById("spalten-waehler"), boardIstSchmal);
   const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, beimZugende);
   boardIstSchmal.addEventListener("change", wechsleDarstellungDerSpalten);
   new ResizeObserver(aktualisiereStreifenhinweise).observe(bahnenDomElement);

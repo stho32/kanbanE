@@ -21,7 +21,9 @@
   outline:2px solid var(--kd-accent-ink);outline-offset:-2px
 }
 .aktionsmenue [aria-disabled=true]{cursor:default}
-.aktionsmenue [aria-current=true]{font-weight:600;box-shadow:inset 3px 0 var(--kd-accent-ink)}
+.aktionsmenue [aria-current=true]{position:relative;font-weight:600;padding-inline-start:24px}
+.aktionsmenue [aria-current=true]::before{content:"";position:absolute;inset-inline-start:8px;top:50%;
+  width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-65%) rotate(-45deg)}
 .menue-grund{display:block;padding:0 12px 4px;color:var(--kd-muted)}
 .spaltenmenue-knopf{
   display:grid;place-items:center;flex:none;

@@ -71,6 +71,10 @@
   function ersterMenuefokus(knoepfe, letzter) {
     const bedienbare = knoepfe.filter(knopfDomElement => knopfDomElement.getAttribute("aria-disabled") !== "true");
     if (bedienbare.length === 0) return letzterMenuefokus(knoepfe, letzter);
+    if (!letzter) {
+      const aktuellerKnopfDomElement = bedienbare.find(knopfDomElement => knopfDomElement.getAttribute("aria-current") === "true");
+      if (aktuellerKnopfDomElement !== undefined) return aktuellerKnopfDomElement;
+    }
     return letzterMenuefokus(bedienbare, letzter);
   }
 

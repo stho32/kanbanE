@@ -27,6 +27,21 @@
   .bahn-kopf .plus{width:var(--spaltenlage-ziel);height:var(--spaltenlage-ziel);margin:0}
   .bahn-kopf .spaltenlage-knopf{display:none}
 }
+.spalten-waehler{--waehler-ziel:max(44px,var(--kd-ziel));position:relative;display:grid;flex:none;
+  grid-template-columns:var(--waehler-ziel) minmax(0,1fr) var(--waehler-ziel);
+  border-block:1px solid var(--kd-line-strong);background:var(--kd-sunken)}
+.spalten-waehler button{display:flex;align-items:center;justify-content:center;gap:8px;
+  min-block-size:var(--waehler-ziel);min-inline-size:0;padding:0 6px;border:0;
+  background:var(--kd-surface);color:var(--kd-text);font:inherit;cursor:pointer}
+.spalten-waehler button[aria-haspopup]{justify-content:flex-start;border-inline:1px solid var(--kd-line-strong)}
+.spalten-waehler button[aria-disabled=true]{color:var(--kd-muted);background:var(--kd-sunken);cursor:default}
+.spalten-waehler button:not([aria-disabled=true]):is(:hover,[aria-expanded=true]){
+  color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
+.spalten-waehler button:focus-visible{outline-offset:-2px}
+.spalten-waehler svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.spalten-waehler .name{min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.spalten-waehler-zahl,.spalten-waehler-position{white-space:nowrap;color:var(--kd-muted)}
+.spalten-waehler-position{margin-inline-start:auto}
 .plus{flex:none;display:inline-flex;align-items:center;justify-content:center;width:max(24px,var(--kd-ziel));height:max(24px,var(--kd-ziel));margin:0 -8px 0 0;padding:0;border:1px solid transparent;background:none;color:var(--kd-accent-ink);cursor:pointer}
 .plus:has(+.spaltenmenue-knopf),.plus:has(+.spaltenlage-knopf){margin-inline-end:0}
 .plus:hover{background:var(--kd-accent-weak)}

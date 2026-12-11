@@ -250,6 +250,18 @@
 </div>
 <p class="laedt" id="board-laedt" tabindex="-1" hidden>Board wird geladen …</p>
 <div class="meldung" id="board-bewegungsfehler" role="alert" hidden></div>
+<div class="spalten-waehler" id="spalten-waehler" role="group" aria-label="Spalten" hidden>
+  <button type="button" data-vorige-spalte aria-label="Vorige Spalte" aria-disabled="true">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+  </button>
+  <button type="button" aria-haspopup="menu" aria-expanded="false">
+    <span class="name"></span><span class="spalten-waehler-zahl"></span><span class="spalten-waehler-position"></span>
+  </button>
+  <button type="button" data-naechste-spalte aria-label="Nächste Spalte" aria-disabled="true">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+  </button>
+  <span class="nur-screen" role="status"></span>
+</div>
 <div class="bahnen" id="bahnen" hidden></div>
 <aside id="archiv-hinweis" class="archiv-hinweis" hidden>
 <p id="archiv-hinweistext" role="status" tabindex="-1"></p>
@@ -1473,6 +1485,7 @@
 <script src="/menue.js"></script>
 <script src="/spalten-menue.js"></script>
 <script src="/spaltenlage.js"></script>
+<script src="/spalten-waehler.js"></script>
 <script src="/board-sicht.js"></script>
 <script src="/personen-zustand.js"></script>
 <script src="/personen-verwaltung.js"></script>
