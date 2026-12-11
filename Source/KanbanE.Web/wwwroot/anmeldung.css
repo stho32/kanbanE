@@ -49,7 +49,7 @@
 }
 @media (width < 600px){
   .kz{min-height:44px}
-  .kz :is(.kontoknopf,.konto-eintrag,.info-knopf){min-block-size:44px}
-  .kz :is(.info-knopf,.kontoknopf){min-inline-size:44px}
+  .kz :is(.kontoknopf,.konto-eintrag,.info-knopf){min-block-size:max(44px,var(--kd-ziel))}
+  .kz :is(.info-knopf,.kontoknopf){min-inline-size:max(44px,var(--kd-ziel))}
   .kz .kontomenue{max-block-size:calc(100dvh - max(44px,var(--kd-head-h)) - var(--kd-s3));overflow:auto}
 }

@@ -13,7 +13,7 @@ public sealed class KopfzeileSchmalImBrowserTests
     [TestCase("jb", 320)]
     [TestCase("superadmin", 320)]
     [TestCase("superadmin", 360)]
-    public async Task Wenn_Entwicklung_Am_Handy_Offen_Ist_Dann_Passt_Der_Kopf_Ins_Fenster(string rolle, int breite)
+    public async Task Wenn_Entwicklung_Am_Handy_Offen_Ist_dann_Passt_Der_Kopf_Ins_Fenster(string rolle, int breite)
     {
         await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
         await welt.GegebenHatAsync("jb", "eingeladen");
@@ -29,7 +29,7 @@ public sealed class KopfzeileSchmalImBrowserTests
     [TestCase(360)]
     [TestCase(600)]
     [TestCase(1280)]
-    public async Task Wenn_Mira_Das_Board_Verwaltet_Dann_Liegen_Einrichten_Und_Rechte_Am_Richtigen_Ort(int breite)
+    public async Task Wenn_Mira_Das_Board_Verwaltet_dann_Liegen_Einrichten_Und_Rechte_Am_Richtigen_Ort(int breite)
     {
         await using var fall = await KopfzeileSchmal.GegebenEntwicklungMitSichtbarerKopfzeileAsync(Kopfrolle.Mi);
         await using var seite = await fall.WennDieKopfzeileBeiBreiteGeladenIstAsync(breite, touch: true);
@@ -45,7 +45,7 @@ public sealed class KopfzeileSchmalImBrowserTests
     [TestCase("superadmin", true)]
     [TestCase("lg", false)]
     [TestCase("lg", true)]
-    public async Task Wenn_Das_Handy_Die_Seiten_Zeigt_Dann_Trifft_Jedes_Kopfziel_Seinen_Mittelpunkt(string rolle, bool dunkel)
+    public async Task Wenn_Das_Handy_Die_Seiten_Zeigt_dann_Trifft_Jedes_Kopfziel_Seinen_Mittelpunkt(string rolle, bool dunkel)
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
         if (rolle == "lg") await welt.GegebenLangerAnmeldenameAsync();
