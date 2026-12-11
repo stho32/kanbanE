@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -16,6 +17,7 @@ internal static class Aufgabenendpunkt
 {
     private const string Pfad = "/api/aufgaben";
     private const string Abgewiesen = "aufgabe.abgewiesen benutzerId={BenutzerId} grund={Grund} boardId={BoardId} aufgabeId={AufgabeId}";
+    private const string NachgetragenZeile = "aufgabe.nachgetragen benutzerId={BenutzerId} boardId={BoardId} aufgabeId={AufgabeId} art={Art}";
     private const string KeinBoard = "keines";
     private const string KeineAufgabe = "keine";
 
@@ -24,8 +26,9 @@ internal static class Aufgabenendpunkt
         Func<HttpContext, Task<IResult>> handler = kontext => LegeAnAsync(kontext, aufgabeAnlegen);
         app.MapPost(Pfad, handler).AuchMitKey().Beschreibe("Legt eine Aufgabe in einem bearbeitbaren Board an.")
             .BeschreibeKoerper<Aufgabeneingabe>().Produces<Aufgabenantwort>(201)
-            .Fehler(400, "anfrage.ungueltig | titel.ungueltig | board.fehlt | spalte.ungueltig | zustaendige.ungueltig | zustaendige.unbekannt | zustaendige.stillgelegt")
-            .Fehler(403, "recht.fehlt").Fehler(404, "board.nicht-gefunden")
+            .Fehler(400, "anfrage.ungueltig | titel.ungueltig | board.fehlt | spalte.ungueltig | zustaendige.ungueltig | zustaendige.unbekannt | zustaendige.stillgelegt"
+                + " | zeitpunkt.ungueltig | zeitpunkt.zukunft | zeitpunkt.zu-frueh")
+            .Fehler(403, "recht.fehlt | zeitpunkt.recht-fehlt").Fehler(404, "board.nicht-gefunden")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
@@ -56,7 +59,7 @@ internal static class Aufgabenendpunkt
 
     private static Lesung LiesAnfrage(byte[] inhalt)
     {
-        using var dokument = Jsonanfrage.LiesObjekt(inhalt);
+        using var dokument = Jsonanfrage.LiesObjektMitNachtrag(inhalt);
         if (dokument is null)
         {
             return Lesung.Mit("anfrage.ungueltig");
@@ -74,9 +77,16 @@ internal static class Aufgabenendpunkt
             return Lesung.Mit("spalte.ungueltig");
         }
 
+        var nachtrag = Nachtragswunsch.Lies(dokument.RootElement);
+        if (nachtrag is Nachtragslesung.Ungueltig)
+        {
+            return Lesung.Mit(Nachtragscodes.Ungueltig);
+        }
+
+        var wunsch = (nachtrag as Nachtragslesung.Gelesen)?.Wunsch;
         var titel = Jsonanfrage.Textfeld(dokument, "titel");
         var board = Jsonanfrage.Textfeld(dokument, "board");
-        return new Lesung(new Aufgabenanfrage(titel, board, zustaendige.Kuerzel, spalte.Id), null);
+        return new Lesung(new Aufgabenanfrage(titel, board, zustaendige.Kuerzel, spalte.Id, wunsch), null);
     }
 
     private static (bool IstUnlesbar, IReadOnlyList<string>? Kuerzel) LiesZustaendige(JsonElement wurzel)
@@ -133,6 +143,8 @@ internal static class Aufgabenendpunkt
         Aufgabenanlageergebnis.UnzulaessigeSpalte spalte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "spalte.ungueltig", spalte.BoardId),
         Aufgabenanlageergebnis.UnbekannteZustaendige unbekannte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "zustaendige.unbekannt", unbekannte.BoardId),
         Aufgabenanlageergebnis.StillgelegteZustaendige stillgelegte => WeiseStillgelegteAb(kontext, benutzer, stillgelegte),
+        Aufgabenanlageergebnis.OhneNachtragsrecht ohneRecht => Weise(kontext, benutzer, StatusCodes.Status403Forbidden, Nachtragscodes.RechtFehlt, ohneRecht.BoardId),
+        Aufgabenanlageergebnis.ZeitpunktAbgewiesen abgewiesen => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, abgewiesen.Grund, abgewiesen.BoardId),
         Aufgabenanlageergebnis.OhneBearbeitungsrecht ohneRecht => Weise(kontext, benutzer, StatusCodes.Status403Forbidden, "recht.fehlt", ohneRecht.BoardId),
         Aufgabenanlageergebnis.OhneSichtbaresBoard => Weise(kontext, benutzer, StatusCodes.Status404NotFound, "board.nicht-gefunden"),
         _ => throw new InvalidOperationException("Der Ausgang des Anlegens einer Aufgabe ist unbekannt.")
@@ -142,6 +154,12 @@ internal static class Aufgabenendpunkt
     {
         Log.Information("aufgabe.angelegt benutzerId={BenutzerId} aufgabeId={AufgabeId} boardId={BoardId} spalteId={SpalteId} nummer={Nummer}",
             benutzer.Id, aufgabe.Id, aufgabe.BoardId, aufgabe.SpalteId, aufgabe.Nummer);
+        if (aufgabe.Nachgetragen)
+        {
+            // Nie der Zeitwert (Angriffsmatrix I0041 H1): er ist Benutzereingabe.
+            Log.Information(NachgetragenZeile, benutzer.Id, aufgabe.BoardId, aufgabe.Id, "aufgabe.angelegt");
+        }
+
         return Results.Json(Aufgabenantwort.Aus(aufgabe), statusCode: StatusCodes.Status201Created);
     }
 
@@ -188,7 +206,7 @@ internal static class Aufgabenendpunkt
     private sealed record Stillgelegtenantwort(string Fehler, IReadOnlyList<string> Kuerzel);
 
     private sealed record Aufgabeneingabe([property: JsonRequired] string Titel, [property: JsonRequired] string Board,
-        IReadOnlyList<string>? Zustaendige = null, int? Spalte = null);
+        IReadOnlyList<string>? Zustaendige = null, int? Spalte = null, string? Zeitpunkt = null);
 
     private sealed record Lesung(Aufgabenanfrage? Anfrage, string? Fehler)
     {

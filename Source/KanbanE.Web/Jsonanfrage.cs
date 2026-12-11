@@ -102,6 +102,9 @@ internal static class Jsonanfrage
     // Die einzige JSON-Tür der Wege (ADR-0052): null heißt 400 anfrage.ungueltig, auch bei ungültigem Unicode an irgendeiner Stelle.
     public static JsonDocument? LiesObjekt(byte[] inhalt) => Jsonkoerper.LiesObjekt(inhalt);
 
+    // Nur Anlegen und Bewegen (ADR-0074): die Tür lässt das Feld `zeitpunkt` durch, ihr Leser urteilt darüber.
+    public static JsonDocument? LiesObjektMitNachtrag(byte[] inhalt) => Jsonkoerper.LiesObjektMitNachtrag(inhalt);
+
     // Für Leser mit eigenem Utf8JsonReader: vor der Übergabe rufen.
     public static bool IstTextgueltig(ReadOnlySpan<byte> inhalt) => Jsonkoerper.IstTextgueltig(inhalt);
 
