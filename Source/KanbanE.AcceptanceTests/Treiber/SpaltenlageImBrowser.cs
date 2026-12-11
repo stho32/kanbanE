@@ -262,8 +262,16 @@ internal sealed class SpaltenlageImBrowser(IPage seite)
         }
     }
 
-    private static async Task<LocatorBoundingBoxResult> RechteckAsync(ILocator element) =>
-        await element.BoundingBoxAsync() ?? throw new InvalidOperationException("Das Zielelement fehlt.");
+    private static async Task<LocatorBoundingBoxResult> RechteckAsync(ILocator element)
+    {
+        var rechteck = await element.BoundingBoxAsync();
+        if (rechteck is null)
+        {
+            throw new InvalidOperationException("Das Zielelement fehlt.");
+        }
+
+        return rechteck;
+    }
 
     private ILocator Bahn(string spalte)
     {
