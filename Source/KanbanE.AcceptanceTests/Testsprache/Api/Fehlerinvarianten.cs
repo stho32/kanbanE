@@ -11,6 +11,7 @@ internal static partial class Fehlerinvarianten
     public static readonly IReadOnlyList<int> ErlaubteStatus = [400, 401, 403, 404, 405, 408, 409, 413, 415, 429, 503];
 
     private const string JsonTyp = "content-type: application/json; charset=utf-8";
+    private const string KeinCache = "cache-control: no-store";
     private static readonly string[] Ausnahmespuren = ["Exception", "StackTrace", "System.", "Microsoft.", "   at ", ".cs:", "SELECT ", "Stapel"];
 
     public static IReadOnlyList<string> Pruefe(Fehlerprobe probe, Rohantwort antwort, string? gemerkterGrund, Rohantwort? wiederholung)
@@ -24,6 +25,7 @@ internal static partial class Fehlerinvarianten
 
         PruefeStatus(antwort, befunde);
         PruefeInhaltstyp(antwort, befunde);
+        PruefeNichtCachefaehig(antwort, befunde);
         PruefeKoerper(probe, antwort, gemerkterGrund, befunde);
         PruefeEingabeUndAusnahme(probe, antwort, befunde);
         PruefeWiederholung(antwort, wiederholung, befunde);
@@ -51,6 +53,15 @@ internal static partial class Fehlerinvarianten
             }
 
             befunde.Add($"I2 Content-Type ist nicht application/json; charset=utf-8 ({angabe})");
+        }
+    }
+
+    private static void PruefeNichtCachefaehig(Rohantwort antwort, List<string> befunde)
+    {
+        var istNichtCachefaehig = antwort.Kopfzeilen.Contains(KeinCache);
+        if (!istNichtCachefaehig)
+        {
+            befunde.Add("I2 Cache-Control: no-store fehlt an der Fehlerantwort");
         }
     }
 

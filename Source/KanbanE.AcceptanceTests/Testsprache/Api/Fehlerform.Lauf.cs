@@ -72,6 +72,15 @@ internal sealed partial class Fehlerform
         return befunde;
     }
 
+    public async Task<Ergebnis> ProvoziereDieFremdeHerkunftAsync(string sitzung)
+    {
+        var weg = new Fehlerweg("POST", "/api/boards", "sitzung", false, true, [], []);
+        var probe = new Fehlerprobe(weg, "fremde Herkunft", "POST", "/api/boards", "{\"titel\":\"Fremd\"}", "application/json", Ausweisart.Sitzung, "MARKE-0-1-xyz");
+        var kopfzeilen = new List<string>(probe.Zusatzkopfzeilen()) { $"Cookie: {sitzung}", $"Origin: {FalscheMethode.FremdeHerkunft}" };
+        var antwort = await _welt.Instanz.SendeRohMitMethodeAsync(probe.Methode, probe.Ziel, kopfzeilen, probe.Rumpf);
+        return new Ergebnis(probe, antwort, antwort);
+    }
+
     public static string Meldung(IReadOnlyList<string> befunde)
     {
         const int hoechstensGezeigt = 40;

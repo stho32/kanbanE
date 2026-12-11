@@ -11,6 +11,7 @@ public class FehlerforminvariantenTests
 {
     private const string Marke = "MARKE-7-3-xyz";
     private const string JsonTyp = "content-type: application/json; charset=utf-8";
+    private const string KeinCache = "cache-control: no-store";
 
     [Test]
     public void Wenn_die_antwort_in_form_ist_dann_gibt_es_keinen_befund()
@@ -60,6 +61,22 @@ public class FehlerforminvariantenTests
     }
 
     [Test]
+    public void Wenn_der_cache_kopf_fehlt_oder_anders_ist_dann_meldet_der_pruefer_i2()
+    {
+        foreach (var kopf in new[] { "cache-control: public, max-age=60", "cache-control: no-cache" })
+        {
+            var antwort = new Rohantwort(409, [JsonTyp, kopf], Encoding.UTF8.GetBytes("{\"fehler\":\"einrichtung.offen\"}"));
+
+            var befunde = Fehlerinvarianten.Pruefe(Probe(), antwort, "einrichtung.offen", antwort);
+
+            Assert.That(befunde, Has.Some.StartsWith("I2").And.Some.Contain("Cache-Control"), kopf);
+        }
+
+        var ohneKopf = new Rohantwort(409, [JsonTyp], Encoding.UTF8.GetBytes("{\"fehler\":\"einrichtung.offen\"}"));
+        Assert.That(Fehlerinvarianten.Pruefe(Probe(), ohneKopf, "einrichtung.offen", ohneKopf), Has.Some.Contain("Cache-Control"));
+    }
+
+    [Test]
     public void Wenn_der_code_nicht_dem_grund_der_zeile_gleicht_oder_die_zeile_fehlt_dann_meldet_der_pruefer_i4()
     {
         var antwort = Fehler(400, "{\"fehler\":\"x.y\"}");
@@ -88,7 +105,7 @@ public class FehlerforminvariantenTests
     [Test]
     public void Wenn_ein_antwortkopf_die_marke_traegt_dann_meldet_der_pruefer_i5()
     {
-        var antwort = new Rohantwort(400, [JsonTyp, $"location: https://x/{Marke}"], Encoding.UTF8.GetBytes("{\"fehler\":\"x.y\"}"));
+        var antwort = new Rohantwort(400, [JsonTyp, KeinCache, $"location: https://x/{Marke}"], Encoding.UTF8.GetBytes("{\"fehler\":\"x.y\"}"));
 
         var befunde = Fehlerinvarianten.Pruefe(Probe(), antwort, "x.y", antwort);
 
@@ -102,7 +119,7 @@ public class FehlerforminvariantenTests
 
         var anderer = Fehlerinvarianten.Pruefe(Probe(), erste, "x.y", Fehler(400, "{\"fehler\":\"x.z\"}"));
         var anderesStatus = Fehlerinvarianten.Pruefe(Probe(), erste, "x.y", Fehler(404, "{\"fehler\":\"x.y\"}"));
-        var andereKoepfe = Fehlerinvarianten.Pruefe(Probe(), erste, "x.y", new Rohantwort(400, [JsonTyp, "allow: GET"], erste.Koerper));
+        var andereKoepfe = Fehlerinvarianten.Pruefe(Probe(), erste, "x.y", new Rohantwort(400, [JsonTyp, KeinCache, "allow: GET"], erste.Koerper));
 
         Assert.That(anderer, Has.Some.StartsWith("I6"));
         Assert.That(anderesStatus, Has.Some.StartsWith("I6"));
@@ -112,7 +129,7 @@ public class FehlerforminvariantenTests
     [Test]
     public void Wenn_die_antwort_head_ohne_koerper_ist_dann_gibt_es_keinen_befund_zum_koerper()
     {
-        var antwort = new Rohantwort(400, [JsonTyp], []);
+        var antwort = new Rohantwort(400, [JsonTyp, KeinCache], []);
         var head = Probe() with { Methode = "HEAD" };
 
         var befunde = Fehlerinvarianten.Pruefe(head, antwort, null, antwort);
@@ -164,5 +181,5 @@ public class FehlerforminvariantenTests
     private static Fehlerprobe Probe() =>
         new(new Fehlerweg("GET", "/api/probe", "auch-key", false, false, [], []), "Pfadwert abc", "GET", "/api/probe", null, null, Ausweisart.Sitzung, Marke);
 
-    private static Rohantwort Fehler(int status, string koerper) => new(status, [JsonTyp], Encoding.UTF8.GetBytes(koerper));
+    private static Rohantwort Fehler(int status, string koerper) => new(status, [JsonTyp, KeinCache], Encoding.UTF8.GetBytes(koerper));
 }

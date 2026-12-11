@@ -124,6 +124,12 @@ internal static class Webanwendung
             kontext.Response.Headers.ContentSecurityPolicy =
                 "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; img-src 'self'";
             kontext.Response.Headers.XContentTypeOptions = "nosniff";
+            var liegtUnterApi = kontext.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase);
+            if (liegtUnterApi)
+            {
+                kontext.Response.Headers.CacheControl = "no-store";
+            }
+
             await weiter(kontext);
         });
         var benutzerAnlegen = new BenutzerAnlegen(benutzerRepository, passwort, TimeProvider.System);

@@ -1,3 +1,4 @@
+using System.Text;
 using KanbanE.AcceptanceTests.Testsprache.Api;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Api;
@@ -144,5 +145,20 @@ public class FehlerformTests
 
         Assert.That(protokoll.Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Zahl("status") is 414 or 431 or 505), Is.Empty);
         Assert.That(folgeanfrage, Is.EqualTo(200), "eine folgende normale Anfrage wird beantwortet");
+    }
+
+    [Test]
+    public async Task Wenn_die_herkunft_fremd_ist_dann_antwortet_403_in_der_fehlerform_und_nicht_cachefaehig_und_nichts_wird_angelegt()
+    {
+        await using var lauf = await Fehlerform.GegebenDieEingerichteteInstanzAsync();
+        var vorher = await lauf.LiesZeilenzahlenAsync();
+        var fremd = await lauf.ProvoziereDieFremdeHerkunftAsync(lauf.Superadmin);
+
+        var befunde = await lauf.WerteAusAsync([fremd]);
+
+        Assert.That(fremd.Erste.Status, Is.EqualTo(403));
+        Assert.That(Encoding.UTF8.GetString(fremd.Erste.Koerper), Is.EqualTo("{\"fehler\":\"herkunft.unzulaessig\"}"));
+        Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
+        Assert.That(Fehlerform.Unterschiede(vorher, await lauf.LiesZeilenzahlenAsync()), Is.Empty);
     }
 }
