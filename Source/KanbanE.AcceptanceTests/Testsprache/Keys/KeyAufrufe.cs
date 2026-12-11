@@ -57,6 +57,22 @@ internal sealed partial class KeyAufrufe : IAsyncDisposable
         return await LegeZielAnAsync("vergleich", cookie);
     }
 
+    // Ein Board des Superadmin mit einer Startkarte, auf dem mi nur die gegebene Stufe hat (1 = eingeladen, 2 = bearbeiten, null = kein Recht).
+    // Der Slug ist der Titel in Kleinbuchstaben, ohne Leerzeichen.
+    public async Task<Ziel> LegeBoardMitStufeVonMiAnAsync(string titel, byte? stufe)
+    {
+        var slug = titel.ToLowerInvariant();
+        var angelegt = await new BoardApi(Instanz).LegeAnAsync(titel, _welt.Superadmin);
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        var ziel = await LegeZielAnAsync(slug, _welt.Superadmin);
+        if (stufe is byte gewaehrt)
+        {
+            await Aufgabenbestand.GewaehreAsync(_welt.Testdatenbank, slug, "mi", gewaehrt);
+        }
+
+        return ziel;
+    }
+
     public static Task<KeyAufrufe> GegebenDieEingerichteteInstanzAsync(IReadOnlyDictionary<string, string>? umgebung = null) =>
         GegebenAsync(false, umgebung);
 

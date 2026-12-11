@@ -96,6 +96,9 @@ internal sealed partial class AlsAgent : IAsyncDisposable
             PersonenApi.PruefeAngelegt(angelegt, kuerzel, name, "agent");
         }
 
+        var anwendung = await _keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/anwendungen", "{\"kuerzel\":\"kd\",\"name\":\"Probewerkzeug\"}",
+            "application/json", sa));
+        Assert.That(anwendung.Status, Is.EqualTo(201), anwendung.Inhalt);
         var stillgelegt = await _keys.Instanz.SendeAsync(ZustandApi.Setze("zz", ZustandApi.Stillgelegt, sa));
         Assert.That(stillgelegt.Status, Is.EqualTo(200), stillgelegt.Inhalt);
         await using var verbindung = new SqlConnection(_keys.Testdatenbank);

@@ -328,7 +328,7 @@ internal sealed partial class KeyAufrufe
 
     internal static string Koerper(object inhalt) => JsonSerializer.Serialize(inhalt);
 
-    private static string FehlercodeOderLeer(Apiantwort antwort)
+    internal static string FehlercodeOderLeer(Apiantwort antwort)
     {
         try
         {
