@@ -210,6 +210,50 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 @media(max-width:360px){
   .i0086 .i0085-zustand > h3,.i0086 .loesch-erklaerung{padding-inline:0}
 }
+/* I0075 · Statische Zustände der Spalten-Einrichtung. */
+.spalten-tafel{background:var(--kd-bg);color:var(--kd-text)}
+.spalten-tafel:has(#spalten-hell:checked){color-scheme:light}
+.spalten-tafel:has(#spalten-dunkel:checked){color-scheme:dark}
+.spalten-tafel .vorschau-wahl{margin-block:12px}
+.spalten-buehne{--kd-ziel:48px;max-width:1120px}
+.spalten-tafel:has(#spalten-schmal:checked) .spalten-buehne{max-width:360px}
+.spalten-tafel figure{margin-block:20px}
+.spalten-tafel .bild{outline-offset:-1px;overflow-wrap:anywhere}
+.spalten-tafel :is(.einrichten,.inhalt,.karte,.feld){min-inline-size:0}
+.spalten-tafel .einrichten :is(a,[aria-current]){min-inline-size:var(--kd-ziel)}
+.spalten-tafel .einrichten [aria-disabled]{padding-inline:var(--kd-s3)}
+.spalten-tafel .kz .kontoknopf{color:var(--kd-head-text)}
+.spalten-tafel .btn{min-inline-size:var(--kd-ziel);padding-inline:var(--kd-s3)}
+.spalten-tafel a.btn{text-decoration:none}
+.spalten-tafel .btn[aria-disabled=true]{cursor:default}
+.spalten-tafel .spalten-haupt{background:var(--kd-accent-weak);color:var(--kd-accent-ink);border-color:currentColor}
+.spalten-tafel .spalten-gefahr{background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);border-color:currentColor}
+.spalten-tafel .spalten-ausschnitt{padding:var(--kd-s5)}
+.spalten-tafel .spalten-ausschnitt > h3{margin-block-end:var(--kd-s3)}
+.spalten-tafel .spalten-liste{list-style:none;padding:0;margin:var(--kd-s3) 0}
+.spalten-tafel .spalten-zeile{display:grid;grid-template-columns:3ch minmax(0,1fr) max-content;gap:var(--kd-s3);
+  align-items:center;padding:var(--kd-s3) var(--kd-s4);border:1px solid var(--kd-line);background:var(--kd-surface)}
+.spalten-tafel .spalten-zeile + .spalten-zeile{border-block-start:0}
+.spalten-tafel .spalten-position{align-self:start;color:var(--kd-muted);font:13px/1.5 var(--kd-mono)}
+.spalten-tafel .spalten-daten{display:grid;gap:2px;min-inline-size:0}
+.spalten-tafel .spalten-aktionen{display:flex;flex-wrap:wrap;gap:var(--kd-s3);align-items:center}
+.spalten-tafel .spalten-abschluss{color:var(--kd-accent-ink);font-weight:600}
+.spalten-tafel .spalten-hilfe{margin-block-start:var(--kd-s3)}
+.spalten-tafel .spalten-abstand{margin-block-start:var(--kd-s3)}
+.spalten-tafel .spalten-ordnen{font-size:16px}
+.spalten-tafel select{font:inherit;color:inherit;border-radius:0}
+.spalten-tafel input[readonly]{background:var(--kd-sunken)}
+.spalten-tafel .spalten-dialog{max-inline-size:440px;padding:var(--kd-s5);margin-inline:auto}
+.spalten-tafel .spalten-dialog .spalten-aktionen{justify-self:end}
+.spalten-tafel .spalten-scrim{background:light-dark(oklch(.24 .02 255/.45),oklch(0 0 0/.55))}
+@container (width < 600px){
+  .spalten-tafel .spalten-zeile{grid-template-columns:3ch minmax(0,1fr)}
+  .spalten-tafel .spalten-zeile .spalten-aktionen{grid-column:1/-1}
+  .spalten-tafel .spalten-ausschnitt{padding:var(--kd-s4)}
+}
+@media(width <= 360px){
+  .spalten-tafel .bild{margin-inline:-8px}
+}
 </style>
 </helmet>
 </head>
@@ -253,7 +297,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
           <nav class="einrichten" aria-label="Einrichten">
             <b>Einrichten</b>
             <span aria-current="page">Allgemein</span>
-            <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+            <a href="#spalten-liste">Spalten</a><span aria-disabled="true">Klassen</span>
             <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
             <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
             <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
@@ -2683,6 +2727,339 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       <li><b>Fehler:</b> Die Maske bleibt ohne Nutzeraktion offen. 403/404 sperren Bestätigen und lassen „Schließen“; bei 403 wegen Sitzungsgrenze gilt der gesonderte Wortlaut im Fehlerbild. 401 wie im Bestand zur Anmeldung. Bei Netz/5xx in beiden Phasen bietet „Erneut versuchen“ einen neuen Folgenabruf, kein direktes <code>DELETE</code>; nach einem unbestätigten Sendeversuch erst erneut Folgen lesen und bestätigen. Ein anschließendes 404 ist kein bestätigter Erfolg. Bei 404 keine Auskunft über frühere Existenz oder Löschung.</li>
       <li><b>Erfolg:</b> Aus „Allgemein“ nach <code>#/</code>, Überschrift des sichtbaren Boards bzw. der Startseite fokussieren (ersatzweise Umschalter); aus dem Archiv dort bleiben, Zeile entfernen und Folgezeile am Zeilentitel fokussieren, falls keine folgt die Seitenüberschrift. Erfolg in beiden Fällen in <code>role="status"</code> ansagen, ohne „Rückgängig“. Umschalter und Suche ohne gelöschtes Board; Archivanzahl neu laden, bei null entfällt der Archiveintrag.</li>
       <li><b>Offene Sichten:</b> Offenes gelöschtes Board zeigt den <a href="D0007.dc.html#zustand-board-nicht-gefunden">unveränderten Zustand „Board nicht gefunden“</a> mit „Zur Startseite“, auch nach Neuladen. Kein Hinweis auf die Löschung. Im offenen Aufgabenfenster auf einem anderen Board verschwindet das gelöschte aus „weitere Boards“ ohne Neuladen von Hand. Titel, Adresse und Meldung mit Titel immer als Text einsetzen.</li>
+    </ul>
+  </aside>
+</section>
+<section class="bst spalten-tafel" id="spalten" aria-labelledby="spalten-tafel-titel">
+  <h2 id="spalten-tafel-titel">Einrichten · Spalten</h2>
+  <p class="unter">I0075 · Spalten anlegen, umbenennen, ordnen und entfernen · Statische Vorschau für „Entwicklung“</p>
+  <nav class="verz" aria-label="Zustände der Spalten-Einrichtung">
+    <a href="#spalten-liste">Liste</a>
+    <a href="#spalten-laedt">Lädt</a>
+    <a href="#spalten-anlegen">Anlegen</a>
+    <a href="#spalten-umbenennen">Umbenennen</a>
+    <a href="#spalten-name-vergeben">Namensfehler</a>
+    <a href="#spalten-obergrenze">Obergrenze</a>
+    <a href="#spalten-ordnen">Abschlussspalte</a>
+    <a href="#spalten-entfernen">Entfernen</a>
+    <a href="#spalten-nicht-leer">Entfernen abgewiesen</a>
+    <a href="#spalten-sendet">Sendet</a>
+    <a href="#spalten-403">Kein Recht</a>
+    <a href="#spalten-404">Nicht gefunden</a>
+    <a href="#spalten-live">Live-Änderung</a>
+    <a href="#spalten-notiz">Notiz für den Bau</a>
+  </nav>
+  <fieldset class="vorschau-wahl">
+    <legend>Vorschau der Spalten-Einrichtung</legend>
+    <label><input id="spalten-hell" type="radio" name="spalten-thema" checked> Hell</label>
+    <label><input id="spalten-dunkel" type="radio" name="spalten-thema"> Dunkel</label>
+    <label><input id="spalten-breit" type="radio" name="spalten-breite" checked> 1120 px</label>
+    <label><input id="spalten-schmal" type="radio" name="spalten-breite"> 360 px</label>
+  </fieldset>
+
+  <div class="spalten-buehne">
+    <figure id="spalten-liste">
+      <figcaption>Administratorin · Liste mit Positionen, Kartenzahlen und Abschlussspalte · Tastaturfokus am Griff</figcaption>
+      <div class="bild">
+        <header class="kz">
+          <b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+          <a href="#spalten-liste">Einrichten</a>
+          <a href="#allgemein-rechte">Rechte</a>
+          <button type="button">Info</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi">
+            <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="seite">
+          <nav class="einrichten" aria-label="Einrichten">
+            <b>Einrichten</b>
+            <a href="#allgemein-einstieg">Allgemein</a>
+          <a href="#spalten-liste" aria-current="page">Spalten</a>
+            <span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span>
+            <span aria-disabled="true">Termine</span><span aria-disabled="true">Berichte</span>
+            <span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span>
+            <a href="#allgemein-rechte">Rechte</a>
+          </nav>
+          <div class="inhalt">
+            <h3>Spalten</h3>
+            <a href="#spalten-anlegen" class="btn spalten-haupt textlink">Spalte hinzufügen</a>
+            <p class="hin spalten-hilfe">Die Reihenfolge gilt auf dem Board von links nach rechts. Die Kartenzahl umfasst auch archivierte Karten.</p>
+            <ol class="spalten-liste" aria-label="Spaltenreihenfolge">
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 1">01</span>
+                <div class="spalten-daten"><b>Zu erledigen</b><span class="hin">0 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="Zu erledigen nach oben" aria-disabled="true" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen fokus" aria-label="Zu erledigen nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="Zu erledigen umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="Zu erledigen entfernen">Entfernen</button>
+                </div>
+              </li>
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 2">02</span>
+                <div class="spalten-daten"><b>In Arbeit</b><span class="hin">0 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="In Arbeit umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="In Arbeit entfernen">Entfernen</button>
+                </div>
+              </li>
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 3">03</span>
+                <div class="spalten-daten"><b>Erledigt</b><span class="hin">3 Karten</span><span class="spalten-abschluss">Abschlussspalte</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="Erledigt nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="Erledigt nach unten" aria-disabled="true" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="Erledigt umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="Erledigt entfernen">Entfernen</button>
+                </div>
+              </li>
+            </ol>
+            <p id="spalten-tasten" class="hin">Mit ↑ und ↓ ordnen. Per Tastatur am Pfeil Alt+↑ oder Alt+↓ drücken.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-laedt">
+      <figcaption>Erstes Laden · Inhaltsbereich, noch keine Karte oder Aktion vorgetäuscht</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <p class="karte hin" role="status">Spalten werden geladen …</p>
+      </div>
+    </figure>
+
+    <figure id="spalten-anlegen">
+      <figcaption>Anlegen · links im Inhalt über der Liste; Vorschau hier mit Stelle „Am Ende“</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <div class="karte">
+          <h3>Spalte hinzufügen</h3>
+          <div class="feld">
+            <label for="spalten-neuer-name">Name</label>
+            <input id="spalten-neuer-name" class="inp fokus" value="QA" aria-describedby="spalten-name-hilfe">
+            <p id="spalten-name-hilfe" class="hin">Eine Zeile mit 1 bis 100 Zeichen.</p>
+          </div>
+          <div class="feld">
+            <label for="spalten-neue-stelle">Stelle</label>
+            <select id="spalten-neue-stelle" class="inp" aria-describedby="spalten-anlegen-abschluss">
+              <option>1 · Vor „Zu erledigen“</option>
+              <option>2 · Vor „In Arbeit“</option>
+              <option>3 · Vor „Erledigt“</option>
+              <option selected>4 · Am Ende</option>
+            </select>
+          </div>
+          <div class="meldung hinweis" id="spalten-anlegen-abschluss" role="status">
+            <b>Abschlussspalte wechselt.</b> Danach ist „QA“ die Abschlussspalte statt „Erledigt“.
+          </div>
+          <div class="spalten-aktionen">
+            <button type="button" class="btn">Abbrechen</button>
+            <button type="button" class="btn spalten-haupt">Anlegen</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-umbenennen">
+      <figcaption>Umbenennen · Eingabe direkt an der gewählten Zeile</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <div class="karte">
+          <h3>„In Arbeit“ umbenennen</h3>
+          <div class="feld">
+            <label for="spalten-name-aendern">Name</label>
+            <input id="spalten-name-aendern" class="inp fokus" value="In Arbeit">
+          </div>
+          <div class="spalten-aktionen">
+            <button type="button" class="btn">Abbrechen</button>
+            <button type="button" class="btn spalten-haupt">Speichern</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-name-vergeben">
+      <figcaption>409 · Name vergeben; auch beim Anlegen · 400 mit derselben Feldführung</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <div class="karte">
+          <h3>„In Arbeit“ umbenennen</h3>
+          <div class="feld">
+            <label for="spalten-name-vergeben-eingabe">Name</label>
+            <input id="spalten-name-vergeben-eingabe" class="inp fokus" value="erledigt" aria-invalid="true" aria-describedby="spalten-name-vergeben-meldung">
+            <p id="spalten-name-vergeben-meldung" class="meldung fehler" role="alert">Dieser Name ist bereits vergeben. Wähle einen anderen Namen.</p>
+          </div>
+          <div class="spalten-aktionen">
+            <button type="button" class="btn">Abbrechen</button>
+            <button type="button" class="btn spalten-haupt">Speichern</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-obergrenze">
+      <figcaption>409 · 50 aktive Spalten; Eingabe und gewählte Stelle bleiben erhalten</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <div class="karte">
+          <h3>Spalte hinzufügen</h3>
+          <div class="feld">
+            <label for="spalten-grenze-name">Name</label>
+            <input id="spalten-grenze-name" class="inp" value="QA">
+          </div>
+          <div class="feld">
+            <label for="spalten-grenze-stelle">Stelle</label>
+            <select id="spalten-grenze-stelle" class="inp">
+              <option selected>50 · Vor „Erledigt“</option>
+              <option>51 · Am Ende</option>
+            </select>
+          </div>
+          <p class="meldung fehler fokus" role="alert" tabindex="-1">Das Board hat bereits 50 aktive Spalten. Entferne eine leere Spalte, bevor du eine weitere anlegst.</p>
+          <div class="spalten-aktionen">
+            <button type="button" class="btn">Abbrechen</button>
+            <button type="button" class="btn spalten-haupt">Anlegen</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-ordnen">
+      <figcaption>Ordnen · Hinweis an der Zeile vor dem Senden, nur wenn der Abschluss wechselt</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <h3>„Erledigt“ an Stelle 2 ordnen</h3>
+        <div class="karte">
+          <p class="meldung hinweis fokus" role="status" tabindex="-1"><b>Abschlussspalte wechselt.</b> Danach ist „In Arbeit“ die Abschlussspalte statt „Erledigt“.</p>
+          <div class="spalten-aktionen">
+            <button type="button" class="btn">Abbrechen</button>
+            <button type="button" class="btn spalten-haupt">Nach oben ordnen</button>
+          </div>
+        </div>
+        <p class="hin spalten-abstand">Nach bestätigtem Ordnen: Fokus am Pfeil derselben Spalte, Ansage „Erledigt an Stelle 2 von 3“.</p>
+      </div>
+    </figure>
+
+    <figure id="spalten-entfernen">
+      <figcaption>Rückfrage · leere, entfernbare Spalte · sicherer Startfokus</figcaption>
+      <div class="bild spalten-ausschnitt spalten-scrim">
+        <div class="karte spalten-dialog" role="dialog" aria-modal="true" aria-labelledby="spalten-entfernen-titel" aria-describedby="spalten-entfernen-folge">
+          <h3 id="spalten-entfernen-titel">„Blockiert“ entfernen?</h3>
+          <p id="spalten-entfernen-folge">Die Spalte hat 0 Karten. Sie verschwindet vom Board. Frühere Spaltenwechsel bleiben erhalten.</p>
+          <div class="spalten-aktionen">
+            <button type="button" class="btn fokus">Abbrechen</button>
+            <button type="button" class="btn spalten-gefahr">Spalte entfernen</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-nicht-leer">
+      <figcaption>409 · Entfernen abgewiesen; „Erledigt“ bleibt in der Liste</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <ol class="spalten-liste" start="3" aria-label="Betroffene Spalte">
+          <li class="spalten-zeile">
+            <span class="spalten-position" aria-label="Stelle 3">03</span>
+            <div class="spalten-daten"><b>Erledigt</b><span class="hin">3 Karten</span><span class="spalten-abschluss">Abschlussspalte</span></div>
+            <div class="spalten-aktionen">
+              <button type="button" class="btn" aria-label="Erledigt entfernen" aria-describedby="spalten-nicht-leer-meldung">Entfernen</button>
+            </div>
+          </li>
+        </ol>
+        <p class="meldung fehler fokus" id="spalten-nicht-leer-meldung" role="alert" tabindex="-1">Die Spalte enthält 3 Karten (auch archivierte) und kann nicht entfernt werden.</p>
+      </div>
+    </figure>
+
+    <figure id="spalten-sendet">
+      <figcaption>Sendet · Entwurf bleibt sichtbar, keine zweite Anfrage</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <div class="karte">
+          <h3>„In Arbeit“ umbenennen</h3>
+          <div class="feld">
+            <label for="spalten-sendet-name">Name</label>
+            <input id="spalten-sendet-name" class="inp" value="Bau" readonly>
+          </div>
+          <p class="meldung hinweis" role="status">Spaltenname wird gespeichert …</p>
+          <div class="spalten-aktionen">
+            <button type="button" class="btn" aria-disabled="true">Abbrechen</button>
+            <button type="button" class="btn fokus" aria-disabled="true">Speichern</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-403">
+      <figcaption>403 · Direkter Aufruf ohne Administratorrecht; keine Spaltenaktionen</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <div class="karte">
+          <h3 class="fokus" tabindex="-1">Kein Recht</h3>
+          <p class="meldung fehler">Du darfst die Spalten dieses Boards nicht einrichten.</p>
+          <a href="D0007.dc.html#zustand-board-aufgaben" class="textlink">Zurück zum Board</a>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-404">
+      <figcaption>404 · Board nicht verfügbar; keine Liste oder Angaben zum Board</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <div class="karte">
+          <h3 class="fokus" tabindex="-1">Board nicht gefunden</h3>
+          <p class="meldung fehler">Das Board ist nicht verfügbar.</p>
+          <a href="D0007.dc.html#zustand-board-kein-board" class="textlink">Zur Startseite</a>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-404-zeile">
+      <figcaption>404 · Spalte nicht gefunden; Ausschnitt nach dem Nachladen (unbekannt, fremd oder entfernt)</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <p class="meldung fehler fokus" role="alert" tabindex="-1">Spalte nicht gefunden. Die Liste wurde aktualisiert.</p>
+        <ol class="spalten-liste" aria-label="Aktualisierte Reihenfolge">
+          <li class="spalten-zeile"><span class="spalten-position" aria-label="Stelle 1">01</span><div class="spalten-daten"><b>In Arbeit</b><span class="hin">0 Karten</span></div></li>
+          <li class="spalten-zeile"><span class="spalten-position" aria-label="Stelle 2">02</span><div class="spalten-daten"><b>Erledigt</b><span class="hin">3 Karten</span><span class="spalten-abschluss">Abschlussspalte</span></div></li>
+        </ol>
+      </div>
+    </figure>
+
+    <figure id="spalten-live">
+      <figcaption>Live-Änderung · andere Person hat geordnet; während des Nachladens bleibt der bisherige Stand sichtbar</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <p class="meldung hinweis" role="status">Spalten geändert. Liste wird aktualisiert …</p>
+        <ol class="spalten-liste" aria-label="Bisherige Reihenfolge">
+          <li class="spalten-zeile"><span class="spalten-position" aria-label="Stelle 1">01</span><div class="spalten-daten"><b>Zu erledigen</b><span class="hin">0 Karten</span></div></li>
+          <li class="spalten-zeile"><span class="spalten-position" aria-label="Stelle 2">02</span><div class="spalten-daten"><b>In Arbeit</b><span class="hin">0 Karten</span></div></li>
+          <li class="spalten-zeile"><span class="spalten-position" aria-label="Stelle 3">03</span><div class="spalten-daten"><b>Erledigt</b><span class="hin">3 Karten</span><span class="spalten-abschluss">Abschlussspalte</span></div></li>
+        </ol>
+      </div>
+    </figure>
+
+    <figure id="spalten-neue-folge">
+      <figcaption>Nach dem Aktualisieren · neue Reihenfolge; Ring und Ansage beim eigenen Ordnen per Tastatur</figcaption>
+      <div class="bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <p class="meldung hinweis" role="status">Zu erledigen an Stelle 2 von 3</p>
+        <ol class="spalten-liste" aria-label="Reihenfolge nach dem Aktualisieren">
+          <li class="spalten-zeile"><span class="spalten-position" aria-label="Stelle 1">01</span><div class="spalten-daten"><b>In Arbeit</b><span class="hin">0 Karten</span></div></li>
+          <li class="spalten-zeile">
+            <span class="spalten-position" aria-label="Stelle 2">02</span>
+            <div class="spalten-daten"><b>Zu erledigen</b><span class="hin">0 Karten</span></div>
+            <div class="spalten-aktionen">
+              <button type="button" class="btn spalten-ordnen" aria-label="Zu erledigen nach oben">↑</button>
+              <button type="button" class="btn spalten-ordnen fokus" aria-label="Zu erledigen nach unten">↓</button>
+            </div>
+          </li>
+          <li class="spalten-zeile"><span class="spalten-position" aria-label="Stelle 3">03</span><div class="spalten-daten"><b>Erledigt</b><span class="hin">3 Karten</span><span class="spalten-abschluss">Abschlussspalte</span></div></li>
+        </ol>
+      </div>
+    </figure>
+  </div>
+
+  <aside class="notiz" id="spalten-notiz">
+    <h3>Notiz für den Bau · Wortlaute zur PO-Freigabe</h3>
+    <ul>
+      <li><b>Zugang und Lesen:</b> „Spalten“ nur für Administratoren des Boards und Superadmin mit Sitzung als aktiver Reiter, für Bearbeiter und Eingeladene fehlt er. Bei 403 die Einrichtung durch die Meldung ersetzen und die Überschrift fokussieren; den Rückweg zum Board nur bei Sichtrecht anbieten. 404 des Boards verwendet die bestehende Meldungsseite. Bei 404 einer Spalte unabhängig vom Grund: Liste nachlesen, danach „Spalte nicht gefunden. Die Liste wurde aktualisiert.“ an der Liste melden und fokussieren. Keine Auskunft über frühere Existenz oder ein anderes Board.</li>
+      <li><b>Anlegen und Umbenennen:</b> Name beim Öffnen fokussieren. Die Stelle beim Anlegen ist die sichtbare Position (ab 1) oder „Am Ende“ (Vorgabe); bei Einfügen vor einer Spalte bleibt der Abschluss unverändert. Namen, auch in Meldungen und Auswahl, nur als Text einsetzen. Kein <code>maxlength</code>, kein lokaler Grenzzähler und keine Vorab-Sperre mit eigener 50er-Konstante. 400 zum Namen am Feld: „Gib einen Namen ein.“, „Der Name darf höchstens 100 Zeichen haben.“ oder „Gib den Namen ohne Zeilenumbrüche und Steuerzeichen ein.“ 400 zur Position am Auswahlfeld: „Wähle die Stelle erneut.“ Eingaben bleiben bis Erfolg oder Abbruch. Abbrechen/Escape sendet nichts; danach bzw. nach Erfolg Fokus am Auslöser, bei neu angelegter Spalte an ihrer Zeile.</li>
+      <li><b>Ordnen:</b> Pfeile sind bedienbare Schaltflächen, kein Ziehen. Bei erster/letzter Spalte ist die jeweilige Randrichtung deaktiviert und sendet nichts. Alt+↑ / Alt+↓ an den Pfeilen ordnet um eine Stelle, auch ohne Maus. Der Fokus bleibt nach Erfolg am Pfeil der bewegten Spalte (über ihre Id), Ansage in <code>role="status"</code>: „&lt;Name&gt; an Stelle n von m“. Wechselt der Abschluss, benennt der Hinweis den neuen Abschluss <em>vor</em> dem Senden (am Anlegefeld bzw. inline am Ordnen-Griff); beim Ordnen führt erst die beschriftete Aktion weiter. Escape/Abbrechen zurück an den Pfeil, ohne Anfrage. Keine Sperre des Abschlusswechsels.</li>
+      <li><b>Entfernen:</b> Rückfrage mit Spaltenname und gelesener Kartenzahl, auch bei einer belegten Spalte; dann statt des Satzes zum Verschwinden: „Nur leere Spalten lassen sich entfernen.“ Der Server entscheidet mit aktueller Zahl. Modal mit inaktivem Hintergrund, Tab/Umschalt+Tab bleiben darin, Escape/Abbrechen (Startfokus) sendet nichts und führt zum Auslöser. Beim Entfernen der Abschlussspalte nennt die Rückfrage den neuen Abschluss, sofern einer übrig bleibt. 409 schließt die Rückfrage, lässt die Zeile stehen und meldet dort den Grund: Kartenzahl (auch archivierte), „Mindestens eine Spalte muss bleiben.“ oder „Eine Board-Einstellung verwendet diese Spalte.“ Nach Erfolg Fokus auf die nächste bzw. vorige Zeile.</li>
+      <li><b>Senden und Nachladen:</b> Eingabe und Fokus bleiben sichtbar, schreibende Bedienelemente vorübergehend <code>aria-disabled</code> und gegen erneutes Auslösen abgesichert; Eingabe schreibgeschützt. Senden höflich ansagen, z. B. „Spalte wird angelegt …“, „Spalte wird geordnet …“, „Spalte wird entfernt …“. Jede Antwort und die vier Spaltenweckrufe lesen nach, jüngste Lesung gewinnt; „Spalte archiviert“ löst dies nicht aus. Beim Nachladen offene Entwürfe und Fokus über die Spalten-Id erhalten; fehlt die Spalte danach, mit der 404-Spaltenmeldung zum nächsten sinnvollen Fokusziel. Bei fremder Änderung danach dieselbe neue Reihenfolge, aber ohne Ansage eines eigenen Ordnens und ohne zusätzlich gesetzten Ring. Nachladestand und Ansage sind kein Seitenreload.</li>
     </ul>
   </aside>
 </section>
