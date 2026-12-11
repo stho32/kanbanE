@@ -1519,3 +1519,33 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-11 | #32 | Detailplanung | architekt | bestanden | 1 min | claude · sonnet · Lauf 32-architekt-2 |
 | 2026-12-11 | #32 | Detailplanung | security-reviewer | bestanden | 1 min | claude · sonnet · Lauf 32-security-reviewer-2 |
 | 2026-12-11 | #32 | Detailplanung | planer | bestanden | 2 min | claude · opus · Lauf 32-planer-2 |
+| 2026-12-11 | #265 | Kennzahlen | — | — | 47 h 39 min | Läufe 10 (abgebrochen 1, bestanden 9) · Rollenzeit 2 h 24 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 8,98 $ · Durchlauf 47 h 39 min |
+| 2026-12-11 | #34 | Architektur | architekt | bestanden | 5 min | claude · sonnet · Lauf 34-architekt-1 |
+| 2026-12-11 | #34 | Detailplanung | planer | bestanden | 8 min | claude · opus · Lauf 34-planer-1 |
+| 2026-12-11 | #34 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 34-product-owner-1 |
+| 2026-12-11 | #34 | Detailplanung | security-reviewer | bestanden | 5 min | claude · sonnet · Lauf 34-security-reviewer-1 |
+| 2026-12-11 | #41 | Architektur | architekt | bestanden | 6 min | claude · sonnet · Lauf 41-architekt-1 |
+| 2026-12-11 | #41 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 41-planer-1 |
+| 2026-12-11 | #41 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 41-product-owner-1 |
+| 2026-12-11 | #41 | Detailplanung | security-reviewer | bestanden | 5 min | claude · opus · Lauf 41-security-reviewer-1 |
+| 2026-12-11 | #41 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 41-product-owner-2 |
+| 2026-12-11 | #41 | Detailplanung | fachspezialist | bestanden | 0 min | claude · sonnet · Lauf 41-fachspezialist-1 |
+| 2026-12-11 | #41 | Detailplanung | architekt | bestanden | 1 min | claude · sonnet · Lauf 41-architekt-2 |
+| 2026-12-11 | #41 | Detailplanung | security-reviewer | bestanden | 1 min | claude · sonnet · Lauf 41-security-reviewer-2 |
+| 2026-12-11 | #41 | Detailplanung | planer | bestanden | 3 min | claude · opus · Lauf 41-planer-2 |
+| 2026-12-11 | #86 | Entwicklung | entwickler | befund | 1 h 35 min | Teilstand 2: API und Oberfläche umgesetzt (6ce6b543, 66cf23ab), zentraler Akzeptanztest grün; B1093, B1095–B1103, B1105 rot, R00110 mehrere Kriterien offen; Widerspruch „pauschal 404“ in R00110 Z. 185 · opencode · openai/gpt-6.2-sol · Lauf 86-entwickler-2 · 6,72 $ · Karte gesamt 9,96 $ |
+| 2026-12-11 | #86 | Entwicklung | planer | bestanden | 1 min | claude · opus · Lauf 86-planer-2 |
+| 2026-12-11 | #86 | Entwicklung | entwickler | befund | 58 min | Lauf 3: alle Kriterien belegt außer R00110 Z. 178 (gesamte Suite) — deckt das Merge-Gate · claude · sonnet · Lauf 86-entwickler-3 |
+| 2026-12-11 | #32 | Detailplanung | entwickler | bestanden | 2 h 32 min | claude · sonnet · Lauf 32-entwickler-1 |
+| 2026-12-11 | #86 | Auto-Reviews | security-reviewer | bestanden | 9 min | claude · opus · Lauf 86-security-reviewer-2 |
+| 2026-12-11 | #58 | Architektur | architekt | bestanden | 5 min | claude · sonnet · Lauf 58-architekt-1 |
+| 2026-12-11 | #86 | Auto-Reviews | code-reviewer | bestanden | 13 min | claude · sonnet · Lauf 86-code-reviewer-1 |
+| 2026-12-11 | #86 | Auto-Reviews | ux-reviewer | bestanden | 14 min | opencode · openai/gpt-6.2-sol · Lauf 86-ux-reviewer-1 · 2,17 $ · Karte gesamt 12,13 $ |
+| 2026-12-11 | #58 | Detailplanung | planer | bestanden | 5 min | claude · opus · Lauf 58-planer-1 |
+| 2026-12-11 | #32 | Auto-Reviews | security-reviewer | bestanden | 9 min | claude · opus · Lauf 32-security-reviewer-3 |
+| 2026-12-11 | #32 | Auto-Reviews | code-reviewer | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 32-code-reviewer-1 · 1,97 $ · Karte gesamt 3,02 $ |
+| 2026-12-11 | #86 | Entwicklertest | entwicklertester | bestanden | 15 min | opencode · openai/gpt-6.2-sol · Lauf 86-entwicklertester-1 · 1,24 $ · Karte gesamt 13,37 $ |
+| 2026-12-11 | #32 | Auto-Reviews | ux-reviewer | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 32-ux-reviewer-1 · 1,79 $ · Karte gesamt 4,81 $ |
+| 2026-12-11 | #58 | Detailplanung | gestalter | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 58-gestalter-1 · 1,06 $ · Karte gesamt 1,06 $ |
+| 2026-12-11 | #32 | Entwicklertest | entwicklertester | bestanden | 18 min | opencode · openai/gpt-6.2-sol · Lauf 32-entwicklertester-1 · 0,93 $ · Karte gesamt 5,74 $ |
+| 2026-12-11 | #58 | Detailplanung | product-owner | bestanden | 16 min | claude · sonnet · Lauf 58-product-owner-1 |
