@@ -33,7 +33,7 @@ public sealed class AlleRechteEntziehenTests
         {
             var ereignis = (await welt.RechtereignisseAsync(board)).Single(e => e.Art == "recht.entzogen");
             Assert.That((ereignis.AlterWert, ereignis.NeuerWert, ereignis.BenutzerId, ereignis.PersonId, ereignis.Zeitpunkt),
-                Is.EqualTo((Wert(welt.Tk, stufe), (string?)null, welt.Sa.Id, welt.Sa.PersonId, Rechtewelt.Zehn)), board.Slug);
+                Is.EqualTo((Wert(welt.Tk, stufe), (string?)null, welt.Sa.Id, welt.Sa.EigenePersonId, Rechtewelt.Zehn)), board.Slug);
         }
     }
 

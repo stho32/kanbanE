@@ -101,7 +101,7 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
             await schritte.NachDemVerlegen(tx);
         }
 
-        var wechsel = new Wechsel(anfrage.Aufgabe, board, ort.Von.Id, ort.Nach.Id, benutzer.Id, benutzer.PersonId, uhr.GetUtcNow());
+        var wechsel = new Wechsel(anfrage.Aufgabe, board, ort.Von.Id, ort.Nach.Id, benutzer.Id, benutzer.HandelndePersonId, uhr.GetUtcNow());
         var ereignis = await HaengeWechselAnOderMeldeUmsortierenAsync(tx, wechsel, ct);
         return new(ergebnis, ereignis);
     }

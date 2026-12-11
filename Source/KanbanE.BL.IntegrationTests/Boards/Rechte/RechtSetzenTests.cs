@@ -35,7 +35,7 @@ public sealed class RechtSetzenTests
             ("recht.gewaehrt", null, Wert(welt.Tk, "bearbeiten")),
             ("recht.gewaehrt", null, Wert(welt.Ab, "administrator"))
         }));
-        Assert.That(ereignisse.All(e => e.BenutzerId == welt.Mi.Id && e.PersonId == welt.Mi.PersonId && !e.Nachgetragen && e.Zeitpunkt == seit),
+        Assert.That(ereignisse.All(e => e.BenutzerId == welt.Mi.Id && e.PersonId == welt.Mi.EigenePersonId && !e.Nachgetragen && e.Zeitpunkt == seit),
             Is.True, "Handelnde ist mi, nichts nachgetragen, Zeit aus der Uhr");
         Assert.That(verteiler.Meldungen.Select(m => (m.Ereignis.Art, m.WarSichtbar)),
             Is.EqualTo(Enumerable.Repeat(("recht.gewaehrt", true), 3)), "gemeldet erst nach dem Commit");
@@ -277,7 +277,7 @@ public sealed class RechtSetzenTests
 
         Assert.That(await welt.RechteAsync(board), Is.EqualTo("mi=3"));
         var ereignis = (await welt.RechtereignisseAsync(board)).Single();
-        Assert.That((ereignis.BenutzerId, ereignis.PersonId), Is.EqualTo((welt.Sa.Id, welt.Sa.PersonId)), "der Superadmin steht als Handelnder");
+        Assert.That((ereignis.BenutzerId, ereignis.PersonId), Is.EqualTo((welt.Sa.Id, welt.Sa.EigenePersonId)), "der Superadmin steht als Handelnder");
     }
 
     [Test]

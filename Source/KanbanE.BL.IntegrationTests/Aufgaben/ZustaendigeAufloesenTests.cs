@@ -21,8 +21,8 @@ public sealed class ZustaendigeAufloesenTests
 
         Assert.That(new[] { aufgabe.Zustaendige[0], aufgabe.Zustaendige[1] }, Is.EqualTo(new[] { "mi", "kd" }));
         Assert.That(aufgabe.Zustaendige.Kuerzelanzahl, Is.EqualTo(2));
-        Assert.That(await PersonIdsDerZeilenAsync(welt, aufgabe.Id), Is.EqualTo(new[] { welt.Boardwelt.Mi.PersonId!.Value, welt.Kd }.Order()));
-        Assert.That(await PersonIdsDesEreignissesAsync(welt, aufgabe.Id), Is.EqualTo(new[] { welt.Boardwelt.Mi.PersonId!.Value, welt.Kd }));
+        Assert.That(await PersonIdsDerZeilenAsync(welt, aufgabe.Id), Is.EqualTo(new[] { welt.Boardwelt.Mi.EigenePersonId!.Value, welt.Kd }.Order()));
+        Assert.That(await PersonIdsDesEreignissesAsync(welt, aufgabe.Id), Is.EqualTo(new[] { welt.Boardwelt.Mi.EigenePersonId!.Value, welt.Kd }));
         Assert.That(await ZustaendigeAufDemBoardAsync(welt), Is.EqualTo(new[] { "kd,mi" }));
     }
 
@@ -48,7 +48,7 @@ public sealed class ZustaendigeAufloesenTests
         var aufgabe = Angelegt(await Anlegen(welt).AusfuehrenAsync(welt.Boardwelt.Mi, Anfrage("kd", "mi", "kd")));
 
         var zeilen = await PersonIdsDerZeilenAsync(welt, aufgabe.Id);
-        Assert.That(zeilen, Is.EqualTo(new[] { welt.Boardwelt.Mi.PersonId!.Value, welt.Kd }.Order()));
+        Assert.That(zeilen, Is.EqualTo(new[] { welt.Boardwelt.Mi.EigenePersonId!.Value, welt.Kd }.Order()));
         Assert.That((await PersonIdsDesEreignissesAsync(welt, aufgabe.Id)).Order(), Is.EqualTo(zeilen));
     }
 
@@ -103,7 +103,7 @@ public sealed class ZustaendigeAufloesenTests
     {
         await using var welt = await WeltMitAgentenAsync();
         await welt.Boardwelt.MiLegtAnAsync("Entwicklung");
-        string[] ids = [$"{welt.Boardwelt.Mi.PersonId}", $"{welt.Boardwelt.Superadmin.PersonId}", $"{welt.Sieben}"];
+        string[] ids = [$"{welt.Boardwelt.Mi.EigenePersonId}", $"{welt.Boardwelt.Superadmin.EigenePersonId}", $"{welt.Sieben}"];
 
         foreach (var id in ids)
         {
@@ -140,7 +140,7 @@ public sealed class ZustaendigeAufloesenTests
 
         Assert.That(doppelt!.Number, Is.EqualTo(2627));
         Assert.That(await Datenbank.ZaehleAsync(welt.Boardwelt.Verbindung, "SELECT COUNT(*) FROM dbo.Person"), Is.EqualTo(personenVorher));
-        Assert.That(await PersonIdsDerZeilenAsync(welt, aufgabe.Id), Is.EqualTo(new[] { welt.Boardwelt.Jb.PersonId!.Value }));
+        Assert.That(await PersonIdsDerZeilenAsync(welt, aufgabe.Id), Is.EqualTo(new[] { welt.Boardwelt.Jb.EigenePersonId!.Value }));
     }
 
     private static void PruefeUnbekannt(Aufgabenanlageergebnis ergebnis, string fremd)

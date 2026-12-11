@@ -50,7 +50,7 @@ public sealed class TeilaufgabenAendernTests
 
         var historie = await welt.HistorieAsync(welt.Login);
 
-        var u = $"{welt.Mi.Id}|{welt.Mi.PersonId}";
+        var u = $"{welt.Mi.Id}|{welt.Mi.EigenePersonId}";
         Assert.That(historie.Skip(2), Is.EqualTo(new[]
         {
             $"teilaufgabe.erledigt|-|{{\"teilaufgabeId\":\"{b}\"}}|{u}",

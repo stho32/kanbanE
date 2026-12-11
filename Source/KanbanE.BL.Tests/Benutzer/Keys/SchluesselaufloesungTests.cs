@@ -24,7 +24,7 @@ public sealed class SchluesselaufloesungTests
         {
             uhr.Jetzt = zeit;
             var ergebnis = await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
-            Assert.That(ergebnis.Benutzer?.PersonId, Is.EqualTo(datenquelle.PersonId));
+            Assert.That(ergebnis.Benutzer?.EigenePersonId, Is.EqualTo(datenquelle.PersonId));
         }
 
         Assert.That(datenquelle.Lesungen, Is.EqualTo(4));

@@ -20,7 +20,7 @@ internal sealed class Aufgabenanlegeschritt
     public async Task<GeschriebenesEreignis> LegeAnAsync(SqlTransaktion tx, Anlageort ort, Guid id, AngemeldeterBenutzer benutzer, string titel,
         IReadOnlyList<int> zustaendigePersonIds, DateTimeOffset jetzt, CancellationToken ct)
     {
-        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.PersonId, titel, zustaendigePersonIds, jetzt);
+        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.HandelndePersonId, titel, zustaendigePersonIds, jetzt);
         await _aufgaben.EinfuegenAsync(tx, id, titel, zustaendigePersonIds, benutzer.Id, jetzt, ct);
         await _plaetze.PlatziereObenAsync(tx, ort, id, ct);
         var ereignis = await _ereignisse.AufgabeAngelegtAnhaengenAsync(tx, anlage, ct);

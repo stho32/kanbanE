@@ -24,8 +24,8 @@ public sealed class KommentierenTests
         Assert.That(zweiter.Id, Is.GreaterThan(erster.Id));
         Assert.That(await welt.GespeicherteAsync(welt.Login), Is.EqualTo(new[]
         {
-            $"Erster|{welt.Mi.Id}|{welt.Mi.PersonId}|2026-12-02T10:00:00+00:00",
-            $"Zweiter **fett**|{welt.Superadmin.Id}|{welt.Superadmin.PersonId}|2026-12-02T10:01:00+00:00"
+            $"Erster|{welt.Mi.Id}|{welt.Mi.EigenePersonId}|2026-12-02T10:00:00+00:00",
+            $"Zweiter **fett**|{welt.Superadmin.Id}|{welt.Superadmin.EigenePersonId}|2026-12-02T10:01:00+00:00"
         }));
         Assert.That(await welt.StandAsync(welt.Login), Is.EqualTo(standVorher), "Version, GeaendertAm, GeaendertVonBenutzerId bleiben (U4)");
         Assert.That(welt.Meldungen(), Has.Length.EqualTo(4), "zwei Kommentare × zwei Boards");

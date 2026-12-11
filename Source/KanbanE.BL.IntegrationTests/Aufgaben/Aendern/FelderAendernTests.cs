@@ -17,7 +17,7 @@ public sealed class FelderAendernTests
     {
         await using var welt = await Felderwelt.AnlegenAsync();
         var bug = await welt.KlasseIdAsync("bug");
-        var mi = $"{welt.Mi.Id}|{welt.Mi.PersonId}|<null>";
+        var mi = $"{welt.Mi.Id}|{welt.Mi.EigenePersonId}|<null>";
 
         var ergebnis = await welt.AendertAsync(welt.Mi, welt.Login,
             Felder("Login absichern", new Feldwert("bug"), [" ui ", "UI", "Team Web"], new Feldwert("2026-12-24"), 1));

@@ -44,7 +44,7 @@ public sealed class TeilaufgabeAusgliedernTests
         Assert.That(verlaufNeu[3], Is.EqualTo($"aufgabe.ausgegliedert|-|{{\"quelleAufgabeId\":\"{welt.T1}\",\"teilaufgabeId\":\"{b}\"}}"));
         var verlaufQuelle = (await welt.Welt.HistorieAsync(welt.T1)).Last();
         Assert.That(verlaufQuelle, Is.EqualTo(
-            $"teilaufgabe.entfernt|{{\"teilaufgabeId\":\"{b}\",\"text\":\"B\",\"erledigt\":false,\"version\":1,\"nach\":\"{a}\",\"neueAufgabeId\":\"{neu.Id}\"}}|-|{welt.Mi.Id}|{welt.Mi.PersonId}"),
+            $"teilaufgabe.entfernt|{{\"teilaufgabeId\":\"{b}\",\"text\":\"B\",\"erledigt\":false,\"version\":1,\"nach\":\"{a}\",\"neueAufgabeId\":\"{neu.Id}\"}}|-|{welt.Mi.Id}|{welt.Mi.EigenePersonId}"),
             "Text und Kennung der neuen Aufgabe, ohne position");
         Assert.That(string.Concat(verlaufNeu) + verlaufQuelle, Does.Not.Contain("position").And.Not.Contain("Marke-").And.Not.Contain("slug").And.Not.Contain("entwicklung"),
             "keine Position, kein Slug, nichts Übernommenes im Verlauf");

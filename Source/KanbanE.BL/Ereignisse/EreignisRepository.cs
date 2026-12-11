@@ -103,7 +103,7 @@ internal sealed class EreignisRepository
         Abfrageparameter[] parameter =
         [
             new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", "aufgabe.beschreibung"), new("@AufgabeId", aufgabeId),
-            new("@BoardId", DBNull.Value), new("@AlterWert", DBNull.Value), new("@NeuerWert", text), new("@PersonId", OptionaleId(benutzer.PersonId))
+            new("@BoardId", DBNull.Value), new("@AlterWert", DBNull.Value), new("@NeuerWert", text), new("@PersonId", OptionaleId(benutzer.HandelndePersonId))
         ];
         var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
         return nummern.Single();
@@ -126,7 +126,7 @@ internal sealed class EreignisRepository
         Abfrageparameter[] parameter =
         [
             new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", "aufgabe.herkunft"), new("@AufgabeId", aufgabeId),
-            new("@BoardId", DBNull.Value), new("@AlterWert", alterWert), new("@NeuerWert", neuerWert), new("@PersonId", OptionaleId(benutzer.PersonId))
+            new("@BoardId", DBNull.Value), new("@AlterWert", alterWert), new("@NeuerWert", neuerWert), new("@PersonId", OptionaleId(benutzer.HandelndePersonId))
         ];
         var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
         return nummern.Single();
@@ -139,7 +139,7 @@ internal sealed class EreignisRepository
         Abfrageparameter[] parameter =
         [
             new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", art), new("@AufgabeId", aufgabeId), new("@BoardId", DBNull.Value),
-            new("@AlterWert", Wert(alterWert)), new("@NeuerWert", Wert(neuerWert)), new("@PersonId", OptionaleId(benutzer.PersonId))
+            new("@AlterWert", Wert(alterWert)), new("@NeuerWert", Wert(neuerWert)), new("@PersonId", OptionaleId(benutzer.HandelndePersonId))
         ];
         var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
         return nummern.Single();
@@ -181,7 +181,7 @@ internal sealed class EreignisRepository
         Abfrageparameter[] parameter =
         [
             new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", art), new("@AufgabeId", aufgabeId),
-            new("@BoardId", DBNull.Value), new("@AlterWert", alterWert), new("@NeuerWert", neuerWert), new("@PersonId", OptionaleId(benutzer.PersonId))
+            new("@BoardId", DBNull.Value), new("@AlterWert", alterWert), new("@NeuerWert", neuerWert), new("@PersonId", OptionaleId(benutzer.HandelndePersonId))
         ];
         var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
         return nummern.Single();
@@ -194,7 +194,7 @@ internal sealed class EreignisRepository
         Abfrageparameter[] parameter =
         [
             new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", art), new("@AufgabeId", aufgabeId),
-            new("@AlterWert", OptionalerText(alterWert)), new("@NeuerWert", OptionalerText(neuerWert)), new("@PersonId", OptionaleId(benutzer.PersonId))
+            new("@AlterWert", OptionalerText(alterWert)), new("@NeuerWert", OptionalerText(neuerWert)), new("@PersonId", OptionaleId(benutzer.HandelndePersonId))
         ];
         var nummern = await transaktion.LiesAsync(FuegeAufgabenwechselAn, parameter, leser => leser.GetInt64(0), ct);
         return nummern.Single();
@@ -306,7 +306,7 @@ internal sealed class EreignisRepository
         const string art = "board.nummernkreis-gesetzt";
         Abfrageparameter[] parameter =
         [
-            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.PersonId)),
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.HandelndePersonId)),
             new("@Art", art), new("@AlterWert", JsonSerializer.Serialize(new { nummernkreisId = alterKreisId })),
             new("@NeuerWert", JsonSerializer.Serialize(new { nummernkreisId = neuerKreisId }))
         ];
@@ -334,7 +334,7 @@ internal sealed class EreignisRepository
         const string art = "board.umbenannt";
         Abfrageparameter[] parameter =
         [
-            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.PersonId)),
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.HandelndePersonId)),
             new("@Art", art), new("@AlterWert", JsonSerializer.Serialize(new { titel = alterTitel })),
             new("@NeuerWert", JsonSerializer.Serialize(new { titel = neuerTitel }))
         ];
@@ -359,7 +359,7 @@ internal sealed class EreignisRepository
         Abfrageparameter[] parameter =
         [
             new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id),
-            new("@PersonId", OptionaleId(benutzer.PersonId)), new("@Art", art),
+            new("@PersonId", OptionaleId(benutzer.HandelndePersonId)), new("@Art", art),
             new("@AlterWert", DBNull.Value), new("@NeuerWert", DBNull.Value)
         ];
         var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
@@ -374,7 +374,7 @@ internal sealed class EreignisRepository
         Abfrageparameter[] parameter =
         [
             new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id),
-            new("@Art", art), new("@NeuerWert", wert), new("@PersonId", OptionaleId(benutzer.PersonId))
+            new("@Art", art), new("@NeuerWert", wert), new("@PersonId", OptionaleId(benutzer.HandelndePersonId))
         ];
         var nummern = await tx.LiesAsync(FuegeBoardereignisAn, parameter, leser => leser.GetInt64(0), ct);
         return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);

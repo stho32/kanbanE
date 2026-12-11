@@ -27,7 +27,7 @@ public sealed class TeilaufgabenWiederherstellenTests
         Assert.That(wiederhergestellt.Wiederhergestellte, Is.EqualTo(1));
         Assert.That(await welt.ZeilenAsync(welt.Login), Is.EqualTo(new[] { $"1|{a}|A2|0|2", $"2|{b}|B|0|2", $"3|{c}|C|1|2" }), "M15: Stand alt + 1, hinter A");
         Assert.That((await welt.HistorieAsync(welt.Login)).Last(),
-            Is.EqualTo($"teilaufgabe.wiederhergestellt|-|{{\"teilaufgabeId\":\"{b}\",\"text\":\"B\",\"erledigt\":false,\"version\":2,\"nach\":\"{a}\"}}|{welt.Mi.Id}|{welt.Mi.PersonId}"));
+            Is.EqualTo($"teilaufgabe.wiederhergestellt|-|{{\"teilaufgabeId\":\"{b}\",\"text\":\"B\",\"erledigt\":false,\"version\":2,\"nach\":\"{a}\"}}|{welt.Mi.Id}|{welt.Mi.EigenePersonId}"));
         Assert.That(welt.Meldungen(), Has.Length.EqualTo(2));
         Assert.That(await welt.StandAsync(welt.Login), Is.EqualTo(standVorher));
         welt.Verteiler.Meldungen.Clear();

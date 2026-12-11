@@ -118,7 +118,7 @@ public sealed class KommentareLesenTests
         await using var welt = await Kommentarwelt.AnlegenAsync();
         Kommentarwelt.Angehaengt(await welt.KommentiertAsync(welt.Mi, welt.Login, "Erster"));
 
-        await Datenbank.FuehreAusAsync(welt.Verbindung, $"UPDATE dbo.Person SET Name = N'Mira X' WHERE Id = {welt.Mi.PersonId};");
+        await Datenbank.FuehreAusAsync(welt.Verbindung, $"UPDATE dbo.Person SET Name = N'Mira X' WHERE Id = {welt.Mi.EigenePersonId};");
 
         var seite = Seite(await LiesAsync(welt, welt.Mi, welt.Login, 50, null));
         Assert.That(seite.Kommentare[0].Person, Is.EqualTo(new Kommentarperson("mi", "Mira X")));

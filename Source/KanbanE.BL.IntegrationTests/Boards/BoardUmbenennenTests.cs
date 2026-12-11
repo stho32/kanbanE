@@ -26,7 +26,7 @@ public sealed class BoardUmbenennenTests
         Assert.That(verteiler.Gemeldet, Has.Count.EqualTo(1));
         Assert.That(verteiler.Gemeldet[0].Zeitpunkt, Is.EqualTo(welt.Uhr.Jetzt));
         Assert.That(verteiler.Gemeldet[0].Art, Is.EqualTo("board.umbenannt"));
-        Assert.That(await HistorieAsync(welt.Verbindung), Is.EqualTo($"Entwicklung|{titel}|{welt.Mi.Id}|{welt.Mi.PersonId}"));
+        Assert.That(await HistorieAsync(welt.Verbindung), Is.EqualTo($"Entwicklung|{titel}|{welt.Mi.Id}|{welt.Mi.EigenePersonId}"));
         Assert.That(await BoardidentitaetenAsync(welt.Verbindung), Is.EqualTo(identitaeten));
         Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, "SELECT Titel FROM dbo.Board WHERE Slug = 'personal';"), Is.EqualTo("Personal"));
 
@@ -70,7 +70,7 @@ public sealed class BoardUmbenennenTests
         await sql.MitVerbindungAsync(welt.Verbindung,
             verbindung => verbindung.InTransaktionAsync(tx => SpeichereAsync(tx, default), default), default);
 
-        Assert.That(await HistorieAsync(welt.Verbindung), Is.EqualTo($"Entwicklung|{titel}|{welt.Mi.Id}|{welt.Mi.PersonId}"));
+        Assert.That(await HistorieAsync(welt.Verbindung), Is.EqualTo($"Entwicklung|{titel}|{welt.Mi.Id}|{welt.Mi.EigenePersonId}"));
     }
 
     [TestCase(false)]
@@ -149,7 +149,7 @@ public sealed class BoardUmbenennenTests
         }
 
         Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, "SELECT Titel FROM dbo.Board;"), Is.EqualTo("B"));
-        Assert.That(await HistorieAsync(welt.Verbindung), Is.EqualTo($"Entwicklung|A|{welt.Mi.Id}|{welt.Mi.PersonId};A|B|{welt.Superadmin.Id}|{welt.Superadmin.PersonId}"));
+        Assert.That(await HistorieAsync(welt.Verbindung), Is.EqualTo($"Entwicklung|A|{welt.Mi.Id}|{welt.Mi.EigenePersonId};A|B|{welt.Superadmin.Id}|{welt.Superadmin.EigenePersonId}"));
     }
 
     private static Task<object?> HistorieAsync(string verbindung) =>

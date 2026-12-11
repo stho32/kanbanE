@@ -30,7 +30,7 @@ public sealed class AufgabenherkunftAendernTests
         Assert.That(new[] { gesetzt, wiederholt, zweites, entfernt, nochmal }.Select(bild => string.Join(",", Aufgabenlesewelt.Herkunft(bild))),
             Is.EqualTo(new[] { "kd:I0007", "kd:I0007", "kd:I0007,kd:R00014", "kd:R00014", "kd:R00014" }));
         Assert.That(await welt.StandAsync(welt.Rechnung), Is.EqualTo($"4|{Herkunftswelt.Jetzt:O}|{mi.Id}"));
-        var person = $"{mi.Id}|{mi.PersonId}|<null>";
+        var person = $"{mi.Id}|{mi.EigenePersonId}|<null>";
         Assert.That(await welt.HistorieAsync(welt.Rechnung), Is.EqualTo(new[]
         {
             $"aufgabe.herkunft|{Herkunftswelt.Wert(welt.Kd, "I0007")}|<null>|{person}",

@@ -89,7 +89,7 @@ public sealed class BenutzerStilllegungTests
         var zweiterDanach = await sql.MitVerbindungAsync(welt.Verbindung, verbindung =>
             verbindung.InTransaktionAsync(tx => repository.SperreNachKuerzelAsync(tx, "jb", default), default));
 
-        Assert.That(ziel, Is.EqualTo(new Loeschziel(welt.Jb.Id, welt.Jb.PersonId!.Value, "jb", "Jonas Bauer", IstSuperadmin: false,
+        Assert.That(ziel, Is.EqualTo(new Loeschziel(welt.Jb.Id, welt.Jb.EigenePersonId!.Value, "jb", "Jonas Bauer", IstSuperadmin: false,
             IstGeloescht: false)));
         Assert.That(zweiterWaehrendDerSperre!.Number, Is.EqualTo(SperrfristAbgelaufen), "die Zeile ist mit UPDLOCK gehalten");
         Assert.That(zweiterDanach, Is.EqualTo(ziel), "Positivkontrolle: nach dem Ende der ersten Transaktion gelingt die Sperre");

@@ -42,7 +42,7 @@ public sealed class AufgabeZustaendigeAendernTests
         }), "die Antwort ist die Leseantwort mit Name und stillgelegt");
         Assert.That(await welt.ZustaendigeAsync(welt.Login), Is.EqualTo(new[] { "ck", "mi" }));
         Assert.That(await welt.StandAsync(welt.Login), Is.EqualTo($"4|{Zustaendigewelt.Jetzt:O}|{mi.Id}"));
-        var person = $"{mi.Id}|{mi.PersonId}";
+        var person = $"{mi.Id}|{mi.EigenePersonId}";
         var entw = await welt.PersonIdAsync("entw");
         var ck = await welt.PersonIdAsync("ck");
         Assert.That(await welt.HistorieAsync(welt.Login), Is.EqualTo(new[]

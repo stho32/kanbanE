@@ -78,7 +78,7 @@ public sealed class KarteBewegenTests
               FROM dbo.Spaltenwechsel
              WHERE AufgabeId = '{aufgabe}';
             """);
-        var person = $"{welt.Mi.Id}|{welt.Mi.PersonId}|0";
+        var person = $"{welt.Mi.Id}|{welt.Mi.EigenePersonId}|0";
         Assert.That(historie, Is.EqualTo($">{von}|{person},{von}>{nach}|{person},{nach}>{erledigt}|{person}"));
         Assert.That(verteiler.Meldungen.Select(m => m.Art), Is.EqualTo(new[] { "aufgabe.bewegt", "aufgabe.umgeordnet", "aufgabe.bewegt" }));
         // Angriffsmatrix I0070 R2/R5: Aufgabe, Nach- und Von-Spalte stehen im Ereignis (beim Umsortieren gleich), genau eines je geändertem Zug.
@@ -104,7 +104,7 @@ public sealed class KarteBewegenTests
         var board = await welt.MiLegtAnAsync("Entwicklung");
         var spalte = Boardwelt.Spalte(board, "Zu erledigen").Id;
         var ohnePerson = new AufgabeAnlegen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler(), Guid.NewGuid);
-        var alt = (Aufgabenanlageergebnis.AufgabeAngelegt)await ohnePerson.AusfuehrenAsync(welt.Mi with { PersonId = null },
+        var alt = (Aufgabenanlageergebnis.AufgabeAngelegt)await ohnePerson.AusfuehrenAsync(welt.Mi with { EigenePersonId = null },
             new Aufgabenanfrage("Historischer Bestand", "entwicklung", [], spalte));
 
         var neu = await LegeAnAsync(welt, spalte);
@@ -116,8 +116,8 @@ public sealed class KarteBewegenTests
         var neuesEreignis = await Datenbank.LiesWertAsync(welt.Verbindung,
             $"SELECT PersonId FROM dbo.AufgabeEreignis WHERE AufgabeId = '{neu}';");
         Assert.That(alterZugang, Is.EqualTo(DBNull.Value));
-        Assert.That(neuerZugang, Is.EqualTo(welt.Mi.PersonId));
-        Assert.That(neuesEreignis, Is.EqualTo(welt.Mi.PersonId));
+        Assert.That(neuerZugang, Is.EqualTo(welt.Mi.EigenePersonId));
+        Assert.That(neuesEreignis, Is.EqualTo(welt.Mi.EigenePersonId));
     }
 
     [Test]

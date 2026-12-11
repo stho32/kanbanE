@@ -25,8 +25,8 @@ public sealed class TeilaufgabenAusgegliedertTests
         var entfernt = (await welt.HistorieAsync(welt.Login)).Where(zeile => zeile.StartsWith("teilaufgabe.entfernt|", StringComparison.Ordinal)).ToArray();
         Assert.That(entfernt, Is.EqualTo(new[]
         {
-            $"teilaufgabe.entfernt|{{\"teilaufgabeId\":\"{b}\",\"text\":\"B\",\"erledigt\":false,\"version\":1,\"nach\":\"{a}\",\"neueAufgabeId\":\"{neu}\"}}|-|{welt.Mi.Id}|{welt.Mi.PersonId}",
-            $"teilaufgabe.entfernt|{{\"teilaufgabeId\":\"{c}\",\"text\":\"C\",\"erledigt\":false,\"version\":1,\"nach\":\"{a}\"}}|-|{welt.Mi.Id}|{welt.Mi.PersonId}"
+            $"teilaufgabe.entfernt|{{\"teilaufgabeId\":\"{b}\",\"text\":\"B\",\"erledigt\":false,\"version\":1,\"nach\":\"{a}\",\"neueAufgabeId\":\"{neu}\"}}|-|{welt.Mi.Id}|{welt.Mi.EigenePersonId}",
+            $"teilaufgabe.entfernt|{{\"teilaufgabeId\":\"{c}\",\"text\":\"C\",\"erledigt\":false,\"version\":1,\"nach\":\"{a}\"}}|-|{welt.Mi.Id}|{welt.Mi.EigenePersonId}"
         }), "mit Kennung der neuen Aufgabe zusätzlich das Feld, ohne sie byte-gleich zu heute");
         Assert.That(string.Concat(entfernt), Does.Not.Contain("position").IgnoreCase.And.Not.Contain("index").And.Not.Contain("kuerzel"));
     }

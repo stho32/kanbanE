@@ -27,7 +27,7 @@ public sealed class TeilaufgabenAnlegenTests
         Assert.That(welt.Meldungen(), Is.All.EndsWith($"|aufgabe.geaendert|{welt.Login}|sichtbar"), "erst nach dem Commit, nur mit der Aufgabe");
         var audit = await Testhilfen.Datenbank.LiesWertAsync(welt.Verbindung,
             $"SELECT CONCAT(AngelegtVonBenutzerId, '|', AngelegtVonPersonId, '|', GeaendertVonBenutzerId) FROM dbo.AufgabeTeilaufgabe WHERE Id = '{a.Id}';");
-        Assert.That(audit, Is.EqualTo($"{welt.Mi.Id}|{welt.Mi.PersonId}|{welt.Mi.Id}"), "Person und Benutzer per Primärschlüssel");
+        Assert.That(audit, Is.EqualTo($"{welt.Mi.Id}|{welt.Mi.EigenePersonId}|{welt.Mi.Id}"), "Person und Benutzer per Primärschlüssel");
     }
 
     [Test]

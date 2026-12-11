@@ -20,7 +20,7 @@ public sealed class AufgabeAendernTests
 
         var bild = Aenderungswelt.Geaendert(ergebnis);
         Assert.That((bild.Kopf.Beschreibung, bild.Kopf.Version, bild.DarfBearbeiten), Is.EqualTo(("## Plan", 2, true)));
-        Assert.That(await welt.HistorieAsync(welt.Rechnung), Is.EqualTo(new[] { $"aufgabe.beschreibung|## Plan|<null>|{welt.Mi.Id}|{welt.Mi.PersonId}|<null>" }));
+        Assert.That(await welt.HistorieAsync(welt.Rechnung), Is.EqualTo(new[] { $"aufgabe.beschreibung|## Plan|<null>|{welt.Mi.Id}|{welt.Mi.EigenePersonId}|<null>" }));
         Assert.That(await welt.GeaendertAsync(welt.Rechnung), Is.EqualTo($"2|{Aenderungswelt.Jetzt:O}|{welt.Mi.Id}"));
         Assert.That(welt.Meldungen(), Is.EquivalentTo(new[] { $"{welt.Lese.Entwicklung.Id}|aufgabe.geaendert|{welt.Rechnung}|sichtbar", $"{welt.Lese.Personal.Id}|aufgabe.geaendert|{welt.Rechnung}|sichtbar" }));
     }

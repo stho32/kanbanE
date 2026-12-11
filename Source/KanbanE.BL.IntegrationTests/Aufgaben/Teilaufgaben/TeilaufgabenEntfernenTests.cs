@@ -26,7 +26,7 @@ public sealed class TeilaufgabenEntfernenTests
         Assert.That(entfernt.Teilaufgaben, Is.EqualTo(new[] { new Teilaufgabeneintrag(b, "B", false, 1) }));
         Assert.That(await welt.ZeilenAsync(welt.Login), Is.EqualTo(new[] { $"1|{a}|A|0|1", $"2|{c}|C|0|1" }));
         var historie = await welt.HistorieAsync(welt.Login);
-        Assert.That(historie.Last(), Is.EqualTo($"teilaufgabe.entfernt|{{\"teilaufgabeId\":\"{b}\",\"text\":\"B\",\"erledigt\":false,\"version\":1,\"nach\":\"{a}\"}}|-|{welt.Mi.Id}|{welt.Mi.PersonId}"));
+        Assert.That(historie.Last(), Is.EqualTo($"teilaufgabe.entfernt|{{\"teilaufgabeId\":\"{b}\",\"text\":\"B\",\"erledigt\":false,\"version\":1,\"nach\":\"{a}\"}}|-|{welt.Mi.Id}|{welt.Mi.EigenePersonId}"));
         Assert.That(historie.Last(), Does.Not.Contain("position").IgnoreCase.And.Not.Contain("index").And.Not.Contain("kuerzel"), "H1");
         Assert.That(await welt.StandAsync(welt.Login), Is.EqualTo(standVorher), "der Stand der Aufgabe bleibt");
         Assert.That(welt.Meldungen(), Has.Length.EqualTo(2));

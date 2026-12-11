@@ -161,7 +161,7 @@ public sealed class EreignisinhalteTests
         }
 
         var zustaendigeIds = werte.First(wert => wert.Art == "aufgabe.angelegt").Json;
-        Assert.That(zustaendigeIds, Does.Contain($"\"zustaendigeIds\":[{welt.Mi.PersonId},{kd}]"));
+        Assert.That(zustaendigeIds, Does.Contain($"\"zustaendigeIds\":[{welt.Mi.EigenePersonId},{kd}]"));
         Assert.That(werte.Where(wert => wert.Art == "board.angelegt").Select(wert => wert.Json),
             Is.EqualTo(new[] { """{"titel":"Planung"}""", """{"titel":"Entwicklung"}""" }));
         Assert.That(werte.Where(wert => wert.Art == "board.umbenannt").Select(wert => wert.Json),

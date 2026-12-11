@@ -49,7 +49,7 @@ internal sealed class BoardInfoRepository(string verbindung)
                   WHERE BoardId = @VorlageId;
             """;
         object personId = DBNull.Value;
-        if (benutzer.PersonId is int handelnder)
+        if (benutzer.HandelndePersonId is int handelnder)
         {
             personId = handelnder;
         }
@@ -124,7 +124,7 @@ internal sealed class BoardInfoRepository(string verbindung)
         Abfrageparameter[] parameter =
         [
             new("@BoardId", boardId), new("@Text", text), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id),
-            new("@PersonId", (object?)benutzer.PersonId ?? DBNull.Value), new("@Version", (object?)version ?? DBNull.Value)
+            new("@PersonId", (object?)benutzer.HandelndePersonId ?? DBNull.Value), new("@Version", (object?)version ?? DBNull.Value)
         ];
         if (istErstanlage)
         {

@@ -31,7 +31,7 @@ public sealed class AufgabensignalAendernTests
             Is.EqualTo(new[] { "fragen", "fragen", "fragen,wartet", "wartet", "wartet" }), "die Antwort ist die Leseantwort mit den Signalen (B0588)");
         Assert.That(await welt.GetrageneAsync(welt.Login), Is.EqualTo(new[] { "wartet" }));
         Assert.That(await welt.StandAsync(welt.Login), Is.EqualTo($"4|{Signalwelt.Jetzt:O}|{mi.Id}"));
-        var person = $"{mi.Id}|{mi.PersonId}|<null>";
+        var person = $"{mi.Id}|{mi.EigenePersonId}|<null>";
         var fragen = await welt.IdAsync("fragen");
         var wartet = await welt.IdAsync("wartet");
         Assert.That(await welt.HistorieAsync(welt.Login), Is.EqualTo(new[]
