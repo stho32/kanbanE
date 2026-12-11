@@ -72,8 +72,68 @@ internal sealed partial class HandySicht(IPage seite)
         }
     }
 
-    private static Task SendeTouchAsync(ICDPSession sitzung, string typ, object[] punkte) =>
-        sitzung.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object> { ["type"] = typ, ["touchPoints"] = punkte });
+    public async Task WischeUeberZweiSpaltenAsync()
+    {
+        var rahmen = await Bahnen.BoundingBoxAsync();
+        Assert.That(rahmen, Is.Not.Null);
+        await Bahnen.EvaluateAsync("""
+            reihe => {
+                window.spaltenwischAbgeschlossen = false;
+                reihe.addEventListener("scrollend", () => { window.spaltenwischAbgeschlossen = true; }, { once: true });
+            }
+            """);
+        var sitzung = await seite.Context.NewCDPSessionAsync(seite);
+        try
+        {
+            await SendeWischUeberZweiSpaltenAsync(sitzung, rahmen!);
+            await seite.WaitForFunctionAsync("() => window.spaltenwischAbgeschlossen", null, new() { Timeout = 5000 });
+        }
+        finally
+        {
+            await sitzung.DetachAsync();
+        }
+    }
+
+    private async Task SendeWischUeberZweiSpaltenAsync(ICDPSession sitzung, LocatorBoundingBoxResult rahmen)
+    {
+        const double startanteil = 0.89;
+        const double hoeheImZiel = 60;
+        var startX = rahmen.X + startanteil * rahmen.Width;
+        var y = rahmen.Y + hoeheImZiel;
+        var startzeitInSekunden = await seite.EvaluateAsync<double>("() => Date.now() / 1000");
+        await SendeTouchAsync(sitzung, "touchStart", [new { x = startX, y }], startzeitInSekunden);
+
+        // CDP führt einen Kontakt über die Sichtkante hinaus, unabhängig von Chromiums Schwungphysik.
+        var wegInPixel = 2 * rahmen.Width;
+        const int schritte = 10;
+        const int tempoInPixelJeSekunde = 500;
+        for (var schritt = 1; schritt <= schritte; schritt++)
+        {
+            var weg = schritt * wegInPixel / schritte;
+            var zeitInSekunden = startzeitInSekunden + weg / tempoInPixelJeSekunde;
+            await SendeTouchAsync(sitzung, "touchMove", [new { x = startX - weg, y }], zeitInSekunden);
+            var istAufHoeheDerZweitenSpalte = schritt == schritte / 2;
+            if (istAufHoeheDerZweitenSpalte)
+            {
+                await seite.WaitForFunctionAsync("""
+                    () => {
+                        const reihe = document.getElementById("bahnen");
+                        return Math.round(reihe.scrollLeft / reihe.clientWidth) === 1;
+                    }
+                    """, null, new() { Timeout = 5000 });
+            }
+        }
+        const double abstandZurLetztenBeruehrungInSekunden = 0.001;
+        var endeInSekunden = startzeitInSekunden + wegInPixel / tempoInPixelJeSekunde + abstandZurLetztenBeruehrungInSekunden;
+        await SendeTouchAsync(sitzung, "touchEnd", [], endeInSekunden);
+    }
+
+    private static Task SendeTouchAsync(ICDPSession sitzung, string typ, object[] punkte, double? zeitInSekunden = null)
+    {
+        var parameter = new Dictionary<string, object> { ["type"] = typ, ["touchPoints"] = punkte };
+        if (zeitInSekunden.HasValue) parameter["timestamp"] = zeitInSekunden.Value;
+        return sitzung.SendAsync("Input.dispatchTouchEvent", parameter);
+    }
 
     public async Task PruefeSenkrechtenBildlaufAsync(int index)
     {

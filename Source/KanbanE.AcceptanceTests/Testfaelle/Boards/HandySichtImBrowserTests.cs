@@ -121,6 +121,23 @@ public sealed class HandySichtImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_Tom_Einmal_Ueber_Zwei_Spalten_Wischt_dann_Wird_Nur_Die_Zielspalte_Angesagt()
+    {
+        await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
+        await welt.GegebenVierSpaltenAsync();
+        await using var seite = await welt.WennEntwicklungOeffnetAsync("tk", 320);
+        var sicht = seite.HandySicht;
+        await sicht.IstEingerastetAsync(0);
+        await sicht.BeobachteSpaltenansagenAsync();
+
+        await sicht.WischeUeberZweiSpaltenAsync();
+
+        await sicht.IstEingerastetAsync(2);
+        await sicht.PruefeWaehlernameAsync("Prüfung, 3 von 4, 0 Karten");
+        await sicht.PruefeEinzelneAnsageAsync("Spalte „Prüfung“, 3 von 4, 0 Karten");
+    }
+
+    [Test]
     public async Task Wenn_Tom_In_Die_Naechste_Spalte_Tabbt_dann_Folgt_Der_Waehler()
     {
         await using var welt = await Spaltenlage.GegebenEntwicklungAsync();
