@@ -36,48 +36,54 @@ internal static class Anmeldepflicht
                 return;
             }
 
-            var benutzer = await LoeseAusweisAufAsync(kontext, hatAutorisierung, autorisierung, sitzung, keys);
-            if (benutzer is null)
+            var ausweis = await LoeseAusweisAufAsync(kontext, hatAutorisierung, autorisierung, sitzung, keys);
+            if (ausweis.Benutzer is null)
             {
                 await WeiseAbAsync(kontext, StatusCodes.Status401Unauthorized, Zutrittsfehler);
                 return;
             }
 
-            var verlangtSitzung = benutzer.Zugang == Zugangsart.Key && !Keyfreigabe.GiltFuer(endpunkt);
-            if (verlangtSitzung)
+            var zulassung = await PruefeZulassungAsync(kontext, ausweis.Benutzer, endpunkt, handelnde);
+            await VermerkeNutzungAsync(kontext, keys, ausweis.Nutzung, zulassung);
+            if (!zulassung.IstZugelassen)
             {
-                await WeiseAbAsync(kontext, StatusCodes.Status403Forbidden, "anmeldung.sitzung-erforderlich");
+                await WeiseAbAsync(kontext, zulassung.Status, zulassung.Fehler!);
                 return;
             }
 
-            var mussZuerstDasPasswortWechseln = benutzer.MussPasswortAendern && !Passwortpflicht.GiltFuer(endpunkt);
-            if (mussZuerstDasPasswortWechseln)
-            {
-                await WeiseAbAsync(kontext, StatusCodes.Status403Forbidden, Passwortpflicht.Fehlercode);
-                return;
-            }
-
-            var mitHandelnden = await LoeseHandelndeAufAsync(kontext, benutzer, handelnde);
-            if (mitHandelnden is null)
-            {
-                return;
-            }
-
-            kontext.Items[Schluessel] = mitHandelnden;
+            kontext.Items[Schluessel] = zulassung.Benutzer;
             await weiter(kontext);
         });
     }
 
-    // Der Kopf wird nur bei Zugang mit Key gelesen, nach 401, Key-Freigabe und Passwortpflicht; bei einer Sitzung nie (ADR-0072 Festlegung 1).
-    private static async Task<AngemeldeterBenutzer?> LoeseHandelndeAufAsync(HttpContext kontext, AngemeldeterBenutzer benutzer,
+    // Feste Reihenfolge nach dem Ausweis: Key-Freigabe, Passwortpflicht, Kopf (ADR-0072). Der Kopf wird nur bei Zugang mit Key gelesen und nur,
+    // wenn Freigabe und Passwortpflicht bestanden haben — ohne gültigen Ausweis erfährt niemand etwas über ihn; bei einer Sitzung nie.
+    private static async Task<Zulassung> PruefeZulassungAsync(HttpContext kontext, AngemeldeterBenutzer benutzer, Endpoint? endpunkt,
         Handelndenaufloesung handelnde)
     {
+        var verlangtSitzung = benutzer.Zugang == Zugangsart.Key && !Keyfreigabe.GiltFuer(endpunkt);
+        if (verlangtSitzung)
+        {
+            return Zulassung.Abgewiesen(benutzer, StatusCodes.Status403Forbidden, "anmeldung.sitzung-erforderlich");
+        }
+
+        var mussZuerstDasPasswortWechseln = benutzer.MussPasswortAendern && !Passwortpflicht.GiltFuer(endpunkt);
+        if (mussZuerstDasPasswortWechseln)
+        {
+            return Zulassung.Abgewiesen(benutzer, StatusCodes.Status403Forbidden, Passwortpflicht.Fehlercode);
+        }
+
         var kommtMitKey = benutzer.Zugang == Zugangsart.Key;
         if (!kommtMitKey)
         {
-            return benutzer;
+            return Zulassung.Zugelassen(benutzer);
         }
 
+        return await LoeseHandelndeAufAsync(kontext, benutzer, handelnde);
+    }
+
+    private static async Task<Zulassung> LoeseHandelndeAufAsync(HttpContext kontext, AngemeldeterBenutzer benutzer, Handelndenaufloesung handelnde)
+    {
         var kopfwerte = Array.Empty<string>();
         var hatKopf = kontext.Request.Headers.TryGetValue(WerKopf, out var gesendet);
         if (hatKopf)
@@ -95,13 +101,29 @@ internal static class Anmeldepflicht
                 status = StatusCodes.Status400BadRequest;
             }
 
-            await WeiseAbAsync(kontext, status, ergebnis.Abweisungscode!);
-            return null;
+            return Zulassung.Abgewiesen(benutzer, status, ergebnis.Abweisungscode!);
         }
 
         var mitHandelnden = benutzer with { Handelnde = ergebnis.Handelnder };
         Anfragekontext.MerkeHandelnde(kontext, mitHandelnden.HandelndePersonId);
-        return mitHandelnden;
+        return Zulassung.Zugelassen(mitHandelnden);
+    }
+
+    // Genau ein Vermerk je Aufruf mit gültigem Key, vor der Abweisung; die Person nur bei einem zugelassenen Aufruf (A00110, PO 7).
+    private static async Task VermerkeNutzungAsync(HttpContext kontext, Schluesselaufloesung keys, Keynutzung? nutzung, Zulassung zulassung)
+    {
+        if (nutzung is null)
+        {
+            return;
+        }
+
+        int? person = null;
+        if (zulassung.IstZugelassen)
+        {
+            person = zulassung.Benutzer.HandelndePersonId;
+        }
+
+        await keys.VermerkeNutzungAsync(nutzung, person, kontext.RequestAborted);
     }
 
     public static string Zugangstext(Zugangsart zugang) => zugang switch
@@ -150,7 +172,7 @@ internal static class Anmeldepflicht
         return await sitzung.AufloesenAsync(wert, ct);
     }
 
-    private static async Task<AngemeldeterBenutzer?> LoeseAusweisAufAsync(HttpContext kontext, bool hatAutorisierung,
+    private static async Task<Ausweis> LoeseAusweisAufAsync(HttpContext kontext, bool hatAutorisierung,
         StringValues autorisierung, Sitzung sitzung, Schluesselaufloesung keys)
     {
         if (hatAutorisierung)
@@ -163,10 +185,11 @@ internal static class Anmeldepflicht
         {
             Anfragekontext.MerkeZugang(kontext, Zugangstext(benutzer.Zugang), null);
         }
-        return benutzer;
+
+        return new Ausweis(benutzer, null);
     }
 
-    private static async Task<AngemeldeterBenutzer?> LoeseKeyAufAsync(HttpContext kontext, StringValues autorisierung,
+    private static async Task<Ausweis> LoeseKeyAufAsync(HttpContext kontext, StringValues autorisierung,
         Schluesselaufloesung keys)
     {
         var zugang = Zugangstext(Zugangsart.Key);
@@ -175,7 +198,7 @@ internal static class Anmeldepflicht
         if (wert is null)
         {
             Log.Information("key.abgewiesen grund={Grund} zugang={Zugang}", Schluesselaufloesung.FalscheForm, zugang);
-            return null;
+            return new Ausweis(null, null);
         }
 
         var ergebnis = await keys.AufloesenAsync(wert, kontext.RequestAborted);
@@ -183,18 +206,29 @@ internal static class Anmeldepflicht
         if (benutzer is null)
         {
             Log.Information("key.abgewiesen grund={Grund} zugang={Zugang}", ergebnis.Abweisungsgrund, zugang);
-            return null;
+            return new Ausweis(null, null);
         }
 
         Anfragekontext.MerkeZugang(kontext, zugang, benutzer.KeyId);
         Log.Information("key.ausgewiesen zugang={Zugang} keyId={KeyId}", zugang, benutzer.KeyId);
-        return benutzer;
+        return new Ausweis(benutzer, ergebnis.Nutzung);
     }
 
     // Jede 401 nennt das Schema (RFC 9110 11.6.1, RFC 6750 3) — immer genau denselben Wert, an diesem einen Ort. Abweichung von RFC 6750 3.1: weder `error`
     // noch `error_description`, auch nicht `invalid_token` für einen unbekannten Key; sonst unterschiede der Kopf „fehlt“ von „falsch“ und die 401 wäre ein
     // Orakel für Keys (Angriffsmatrix I0031 C2). Der RFC sagt hier nur SHOULD, und der Körper nennt den Grund ohnehin nie.
     private const string Herausforderung = "Bearer realm=\"kanbanE\"";
+
+    private sealed record Ausweis(AngemeldeterBenutzer? Benutzer, Keynutzung? Nutzung);
+
+    private sealed record Zulassung(AngemeldeterBenutzer Benutzer, int Status, string? Fehler)
+    {
+        public bool IstZugelassen => Fehler is null;
+
+        public static Zulassung Zugelassen(AngemeldeterBenutzer benutzer) => new(benutzer, StatusCodes.Status200OK, null);
+
+        public static Zulassung Abgewiesen(AngemeldeterBenutzer benutzer, int status, string fehler) => new(benutzer, status, fehler);
+    }
 
     private static Task WeiseAbAsync(HttpContext kontext, int status, string fehler)
     {

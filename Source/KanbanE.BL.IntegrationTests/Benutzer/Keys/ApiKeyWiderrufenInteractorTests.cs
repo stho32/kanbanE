@@ -91,7 +91,7 @@ public sealed class ApiKeyWiderrufenInteractorTests
         using var zaehler = new Befehlszaehler(welt.Datenbank.Verbindungszeichenfolge);
 
         Assert.That(await ZaehleAsync(zaehler, () => aufloesung.AufloesenAsync(factory.Schluessel, Ct)),
-            Is.EqualTo(2L), "Die erste Auflösung liest einmal und vermerkt zusätzlich die Nutzung.");
+            Is.EqualTo(1L), "Die Auflösung liest einmal und vermerkt nichts: der Vermerk ist ein eigener Schritt nach der Kopfauflösung.");
         var abfragenJeAufloesung = new List<long>();
         foreach (var aufruf in Enumerable.Range(0, 30))
         {
@@ -115,7 +115,7 @@ public sealed class ApiKeyWiderrufenInteractorTests
         Assert.That(nieVergeben, Is.EqualTo(new Keyaufloesung(null, Schluesselaufloesung.UnbekannterKey)));
         Assert.That(nachbar.Benutzer?.KeyId, Is.EqualTo(sensor.Eintrag.Id), "der Nachbar-Key löst weiter auf");
         var gespeichert = await welt.Repository.FindeBenutzerZumKeyAsync(factory.Hash, Ct);
-        Assert.That(gespeichert?.ZuletztBenutztAm, Is.EqualTo(Beginn));
+        Assert.That(gespeichert?.ZuletztBenutztAm, Is.Null, "Auflösen allein vermerkt keine Nutzung (R00111 K15: Vermerk erst nach der Kopfauflösung)");
     }
 
     [Test]
@@ -132,7 +132,7 @@ public sealed class ApiKeyWiderrufenInteractorTests
         foreach (var sekunde in minutenwechsel)
         {
             uhr.Jetzt = Beginn.AddMinutes(34).AddSeconds(sekunde);
-            jeAufruf.Add(await ZaehleAsync(zaehler, () => vierAufrufe.AufloesenAsync(factory.Schluessel, Ct)));
+            jeAufruf.Add(await ZaehleAsync(zaehler, () => AufloesenUndVermerkenAsync(vierAufrufe, factory.Schluessel)));
         }
 
         Assert.That(jeAufruf, Is.EqualTo(new[] { 2L, 1L, 1L, 2L }));
@@ -158,7 +158,7 @@ public sealed class ApiKeyWiderrufenInteractorTests
             aenderungen.Add(await welt.Repository.VermerkeNutzungAsync(keyId, minute, personId, ct));
         }, uhr, protokoll);
         uhr.Jetzt = Beginn.AddMinutes(36);
-        var aufrufe = Enumerable.Range(0, 20).Select(_ => gleichzeitig.AufloesenAsync(factory.Schluessel, Ct)).ToArray();
+        var aufrufe = Enumerable.Range(0, 20).Select(_ => AufloesenUndVermerkenAsync(gleichzeitig, factory.Schluessel)).ToArray();
         try
         {
             await bereit.Task.WaitAsync(TimeSpan.FromSeconds(30));
@@ -173,7 +173,7 @@ public sealed class ApiKeyWiderrufenInteractorTests
         Assert.That(aenderungen, Has.Count.EqualTo(20));
         Assert.That(aenderungen.Sum(), Is.EqualTo(1));
         uhr.Jetzt = Beginn.AddMinutes(20);
-        Assert.That(await ZaehleAsync(zaehler, () => vierAufrufe.AufloesenAsync(factory.Schluessel, Ct)), Is.EqualTo(1));
+        Assert.That(await ZaehleAsync(zaehler, () => AufloesenUndVermerkenAsync(vierAufrufe, factory.Schluessel)), Is.EqualTo(1));
         Assert.That((await welt.Repository.FindeBenutzerZumKeyAsync(factory.Hash, Ct))?.ZuletztBenutztAm,
             Is.EqualTo(Beginn.AddMinutes(36)));
     }
@@ -189,7 +189,7 @@ public sealed class ApiKeyWiderrufenInteractorTests
         var aufloesung = new Schluesselaufloesung(welt.Repository.FindeBenutzerZumKeyAsync,
             (keyId, minute, _, ct) => welt.Repository.VermerkeNutzungAsync(keyId, minute, -1, ct), welt.Uhr, protokoll);
 
-        var ergebnis = await aufloesung.AufloesenAsync(factory.Schluessel, Ct);
+        var ergebnis = await AufloesenUndVermerkenAsync(aufloesung, factory.Schluessel);
 
         Assert.That(ergebnis.Benutzer?.Kuerzel, Is.EqualTo("mi"));
         Assert.That((await welt.Repository.FindeBenutzerZumKeyAsync(factory.Hash, Ct))?.ZuletztBenutztAm, Is.Null);
@@ -201,6 +201,17 @@ public sealed class ApiKeyWiderrufenInteractorTests
         Assert.That(((ScalarValue)warnung.Properties["Grund"]).Value, Is.EqualTo("datenbankfehler"));
         Assert.That(warnung.RenderMessage(), Does.Not.Contain(keyname).And.Not.Contain(factory.Schluessel).And.Not.Contain(factory.Hash));
         Assert.That(warnung.Exception, Is.Null);
+    }
+
+    private static async Task<Keyaufloesung> AufloesenUndVermerkenAsync(Schluesselaufloesung aufloesung, string schluessel)
+    {
+        var ergebnis = await aufloesung.AufloesenAsync(schluessel, Ct);
+        if (ergebnis.Nutzung is not null)
+        {
+            await aufloesung.VermerkeNutzungAsync(ergebnis.Nutzung, ergebnis.Benutzer?.HandelndePersonId, Ct);
+        }
+
+        return ergebnis;
     }
 
     private static async Task<long> ZaehleAsync(Befehlszaehler zaehler, Func<Task> aktion)

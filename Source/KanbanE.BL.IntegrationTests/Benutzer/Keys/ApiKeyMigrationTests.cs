@@ -9,7 +9,7 @@ namespace KanbanE.BL.IntegrationTests.Benutzer.Keys;
 public sealed class ApiKeyMigrationTests
 {
     [Test]
-    public async Task Wenn_0033_auf_einem_Altkey_eingespielt_wird_dann_bleibt_die_Nutzung_leer_und_nur_ein_gueltiges_Paar_ist_speicherbar()
+    public async Task Wenn_0033_auf_einem_Altkey_eingespielt_wird_dann_bleibt_die_Nutzung_leer_und_eine_Person_ohne_Zeitpunkt_ist_verboten()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
         var verbindung = datenbank.Verbindungszeichenfolge;
@@ -49,7 +49,15 @@ public sealed class ApiKeyMigrationTests
                AND ZuletztBenutztAm IS NULL
                AND ZuletztAlsPersonId IS NULL;
             """), Is.EqualTo(1));
-        PruefeVerletzung(verbindung, "ZuletztBenutztAm = AngelegtAm", "CK_ApiKey_Nutzung");
+        await Datenbank.FuehreAusAsync(verbindung, """
+            UPDATE dbo.ApiKey
+               SET ZuletztBenutztAm = AngelegtAm
+             WHERE Name = N'Altkey';
+
+            UPDATE dbo.ApiKey
+               SET ZuletztBenutztAm = NULL
+             WHERE Name = N'Altkey';
+            """);
         PruefeVerletzung(verbindung, "ZuletztAlsPersonId = (SELECT Id FROM dbo.Person)", "CK_ApiKey_Nutzung");
         PruefeVerletzung(verbindung, "ZuletztBenutztAm = AngelegtAm, ZuletztAlsPersonId = -1", "FK_ApiKey_ZuletztAlsPerson");
         await Datenbank.FuehreAusAsync(verbindung, """

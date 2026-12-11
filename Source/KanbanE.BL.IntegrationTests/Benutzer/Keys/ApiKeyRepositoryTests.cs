@@ -147,7 +147,7 @@ public sealed class ApiKeyRepositoryTests
     }
 
     [Test]
-    public async Task Wenn_die_Nutzung_erneut_vermerkt_wird_dann_zaehlen_nur_eine_neue_Minute_oder_eine_andere_Person()
+    public async Task Wenn_die_Nutzung_erneut_vermerkt_wird_dann_zaehlt_nur_eine_neue_Minute_und_die_Person_wechselt_nur_dann()
     {
         await using var datenbank = await MitSuperadminAsync();
         var (repository, id) = await RepositoryMitBenutzerAsync(datenbank);
@@ -172,13 +172,13 @@ public sealed class ApiKeyRepositoryTests
             await repository.VermerkeNutzungAsync(keyId, minute, agent, Ct),
             await repository.VermerkeNutzungAsync(keyId, spaeter, agent, Ct)
         };
-        Assert.That(schreibungen, Is.EqualTo(new[] { 1, 0, 1, 0, 1 }));
+        Assert.That(schreibungen, Is.EqualTo(new[] { 1, 0, 1, 0, 0 }), "höchstens eine Schreibung je Minute, auch bei anderer Person (PO 7, K15)");
         Assert.That(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, """
             SELECT ZuletztBenutztAm FROM dbo.ApiKey WHERE Name = N'factory';
             """), Is.EqualTo(spaeter));
         Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, """
             SELECT ZuletztAlsPersonId FROM dbo.ApiKey WHERE Name = N'factory';
-            """), Is.EqualTo(agent));
+            """), Is.EqualTo(person), "die Person des ersten Aufrufs der Minute bleibt stehen");
         Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, """
             SELECT COUNT(*) FROM dbo.ApiKey WHERE ZuletztBenutztAm IS NOT NULL;
             """), Is.EqualTo(1), "Der Nachbar-Key bleibt unbenutzt.");

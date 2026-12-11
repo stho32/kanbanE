@@ -25,31 +25,58 @@ public sealed class SchluesselaufloesungTests
             uhr.Jetzt = zeit;
             var ergebnis = await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
             Assert.That(ergebnis.Benutzer?.EigenePersonId, Is.EqualTo(datenquelle.PersonId));
+            await aufloesung.VermerkeNutzungAsync(ergebnis.Nutzung!, datenquelle.PersonId, default);
         }
 
         Assert.That(datenquelle.Lesungen, Is.EqualTo(4));
         Assert.That(datenquelle.Vermerke, Is.EqualTo(new[]
         {
-            (datenquelle.KeyId, Minute, datenquelle.PersonId),
-            (datenquelle.KeyId, Minute.AddMinutes(1), datenquelle.PersonId)
+            (datenquelle.KeyId, Minute, (int?)datenquelle.PersonId),
+            (datenquelle.KeyId, Minute.AddMinutes(1), (int?)datenquelle.PersonId)
         }));
         uhr.Jetzt = Minute.AddMinutes(-14);
-        await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
+        var zurueck = await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
+        await aufloesung.VermerkeNutzungAsync(zurueck.Nutzung!, datenquelle.PersonId, default);
         Assert.That(datenquelle.Vermerke, Has.Count.EqualTo(2));
     }
 
     [Test]
-    public async Task Wenn_in_derselben_Minute_die_Person_wechselt_dann_wird_sie_neu_vermerkt()
+    public async Task Wenn_in_derselben_Minute_die_Person_wechselt_dann_wird_nicht_neu_vermerkt()
     {
         var datenquelle = new ZaehlendeNutzung();
         datenquelle.Vermerke.Add((datenquelle.KeyId, Minute, datenquelle.PersonId + 1));
         using var protokoll = new LoggerConfiguration().CreateLogger();
         var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.MerkeAsync, new GestellteUhr(Minute), protokoll);
 
+        var ergebnis = await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
+        await aufloesung.VermerkeNutzungAsync(ergebnis.Nutzung!, datenquelle.PersonId, default);
+
+        Assert.That(datenquelle.Vermerke, Has.Count.EqualTo(1), "die Person des ersten Aufrufs der Minute bleibt (PO 7)");
+    }
+
+    [Test]
+    public async Task Wenn_ein_Aufruf_abgewiesen_wird_dann_vermerkt_der_Zeitpunkt_ohne_Person()
+    {
+        var datenquelle = new ZaehlendeNutzung();
+        using var protokoll = new LoggerConfiguration().CreateLogger();
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.MerkeAsync, new GestellteUhr(Minute), protokoll);
+
+        var ergebnis = await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
+        await aufloesung.VermerkeNutzungAsync(ergebnis.Nutzung!, null, default);
+
+        Assert.That(datenquelle.Vermerke, Is.EqualTo(new[] { (datenquelle.KeyId, Minute, (int?)null) }));
+    }
+
+    [Test]
+    public async Task Wenn_die_Aufloesung_ohne_Vermerk_endet_dann_schreibt_sie_nichts()
+    {
+        var datenquelle = new ZaehlendeNutzung();
+        using var protokoll = new LoggerConfiguration().CreateLogger();
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.MerkeAsync, new GestellteUhr(Minute), protokoll);
+
         await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
 
-        Assert.That(datenquelle.Vermerke, Has.Count.EqualTo(2));
-        Assert.That(datenquelle.Vermerke[^1], Is.EqualTo((datenquelle.KeyId, Minute, datenquelle.PersonId)));
+        Assert.That(datenquelle.Vermerke, Is.Empty, "der Vermerk ist ein eigener Schritt nach der Kopfauflösung");
     }
 
     [TestCase("falsch", true, false, 0)]
@@ -86,7 +113,8 @@ public sealed class SchluesselaufloesungTests
         var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync,
             (_, _, _, ct) => Task.Delay(Timeout.InfiniteTimeSpan, ct), uhr, protokoll);
 
-        var laeuft = aufloesung.AufloesenAsync(GueltigerSchluessel, aufrufer.Token);
+        var aufgeloest = await aufloesung.AufloesenAsync(GueltigerSchluessel, aufrufer.Token);
+        var laeuft = aufloesung.VermerkeNutzungAsync(aufgeloest.Nutzung!, datenquelle.PersonId, aufrufer.Token);
         try
         {
             uhr.Jetzt = Minute.AddMilliseconds(1999);
@@ -100,8 +128,8 @@ public sealed class SchluesselaufloesungTests
             }
 
             uhr.Jetzt = Minute.AddSeconds(2);
-            var ergebnis = await laeuft.WaitAsync(TimeSpan.FromSeconds(5));
-            Assert.That(ergebnis.Benutzer?.KeyId, Is.EqualTo(datenquelle.KeyId));
+            await laeuft.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.That(aufgeloest.Benutzer?.KeyId, Is.EqualTo(datenquelle.KeyId));
             Assert.That(senke.Zeilen.First().RenderMessage(), Is.EqualTo("Marke-Positivkontrolle"));
             var warnung = senke.Zeilen.Single(zeile => zeile.Level == LogEventLevel.Warning);
             Assert.That(warnung.MessageTemplate.Text, Is.EqualTo("key.nutzung-nicht-vermerkt keyId={KeyId} grund={Grund}"));
@@ -151,7 +179,7 @@ public sealed class SchluesselaufloesungTests
         var ergebnis = await aufloesung.AufloesenAsync(Schluesselwert.StelleAus(new byte[32]), CancellationToken.None);
 
         var erwartet = new AngemeldeterBenutzer(8, "mi", "mi", false, "", true, 9, Zugangsart.Key, keyId);
-        Assert.That(ergebnis, Is.EqualTo(new Keyaufloesung(erwartet, null)));
+        Assert.That(ergebnis, Is.EqualTo(new Keyaufloesung(erwartet, null, new Keynutzung(keyId, null))));
         Assert.That(datenquelle.Hashes, Has.Count.EqualTo(1));
     }
 
@@ -186,7 +214,8 @@ public sealed class SchluesselaufloesungTests
 
         var geoeffnet = await aufloesung.AufloesenAsync(GueltigerSchluessel, CancellationToken.None);
         Assert.That(geoeffnet.Benutzer, Is.Not.Null);
-        Assert.That(datenquelle.Vermerke, Has.Count.EqualTo(1), "Positivkontrolle: eine Auflösung vermerkt einmal");
+        await aufloesung.VermerkeNutzungAsync(geoeffnet.Nutzung!, datenquelle.PersonId, CancellationToken.None);
+        Assert.That(datenquelle.Vermerke, Has.Count.EqualTo(1), "Positivkontrolle: ein Vermerk schreibt einmal");
     }
 
     [TestCase("widerrufen")]
@@ -254,7 +283,7 @@ public sealed class SchluesselaufloesungTests
         public bool MussPasswortAendern { get; init; }
         public int Lesungen { get; private set; }
         public int LesungenNachKeyId { get; private set; }
-        public List<(Guid KeyId, DateTimeOffset Minute, int PersonId)> Vermerke { get; } = [];
+        public List<(Guid KeyId, DateTimeOffset Minute, int? PersonId)> Vermerke { get; } = [];
 
         public Task<Keybenutzer?> LiesAsync(string hash, CancellationToken ct)
         {
@@ -288,7 +317,7 @@ public sealed class SchluesselaufloesungTests
             return gefunden;
         }
 
-        public Task MerkeAsync(Guid keyId, DateTimeOffset minute, int personId, CancellationToken ct)
+        public Task MerkeAsync(Guid keyId, DateTimeOffset minute, int? personId, CancellationToken ct)
         {
             Vermerke.Add((keyId, minute, personId));
             return Task.CompletedTask;

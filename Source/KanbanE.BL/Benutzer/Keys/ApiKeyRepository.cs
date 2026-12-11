@@ -70,13 +70,12 @@ public sealed class ApiKeyRepository
     private const string MerkeNutzung = """
         UPDATE dbo.ApiKey
            SET ZuletztBenutztAm = @Minute,
-               ZuletztAlsPersonId = @PersonId
+               ZuletztAlsPersonId = COALESCE(@PersonId, ZuletztAlsPersonId)
         OUTPUT inserted.Id
          WHERE KeyId = @KeyId
            AND WiderrufenAm IS NULL
            AND (ZuletztBenutztAm IS NULL
-            OR ZuletztBenutztAm < @Minute
-            OR (ZuletztBenutztAm = @Minute AND ZuletztAlsPersonId <> @PersonId));
+            OR ZuletztBenutztAm < @Minute);
         """;
 
     private const string WiderrufeEigenenAktiven = """
@@ -146,9 +145,15 @@ public sealed class ApiKeyRepository
         return zeilen.SingleOrDefault();
     }
 
-    internal async Task<int> VermerkeNutzungAsync(Guid keyId, DateTimeOffset minute, int personId, CancellationToken ct)
+    internal async Task<int> VermerkeNutzungAsync(Guid keyId, DateTimeOffset minute, int? personId, CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [new("@KeyId", keyId), new("@Minute", minute), new("@PersonId", personId)];
+        object person = DBNull.Value;
+        if (personId is int zugelassen)
+        {
+            person = zugelassen;
+        }
+
+        Abfrageparameter[] parameter = [new("@KeyId", keyId), new("@Minute", minute), new("@PersonId", person)];
         try
         {
             var geaendert = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
@@ -246,6 +251,11 @@ public sealed class ApiKeyRepository
         if (hatNutzung)
         {
             zuletztBenutztAm = leser.GetFieldValue<DateTimeOffset>(4);
+        }
+
+        var hatPerson = !leser.IsDBNull(5);
+        if (hatPerson)
+        {
             zuletztAls = new Keyperson(leser.GetString(5), (Personenart)leser.GetByte(6));
         }
 
@@ -261,6 +271,11 @@ public sealed class ApiKeyRepository
         if (hatNutzung)
         {
             zuletztBenutztAm = leser.GetFieldValue<DateTimeOffset>(8);
+        }
+
+        var hatPerson = !leser.IsDBNull(9);
+        if (hatPerson)
+        {
             zuletztAlsPersonId = leser.GetInt32(9);
         }
 
