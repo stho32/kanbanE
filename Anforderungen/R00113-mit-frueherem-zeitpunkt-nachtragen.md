@@ -12,9 +12,9 @@ Ein Administrator eines Boards überträgt Aufgaben aus einem Altsystem (kanbanD
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 4 „Ein vollständiges Archiv in der Datenbank: … unveränderliche Historie, Nachtragen mit früherem Zeitpunkt für Übernahmen; Berichte und Verlauf werden daraus gerechnet“.
 
-Nicht Umfang (ADR-0074): Kommentieren, Archivieren und weitere Aufgabenänderungen nachtragen (Fragen an den product-owner; Kommentieren als Folge-Interaction I0241); `board.angelegt`, `recht.*`, `benutzer.*` nachtragen (D00017); Leser, die „nachgetragen“ anzeigen — die Spaltenwechsel-API (I0043), der Verlauf der Karte (I0113) und die Berichte (ab I0141) tragen dieses Kriterium; eine Oberfläche (die Oberfläche sendet das Feld nie).
+Nicht Umfang (ADR-0074; entschieden vom product-owner, `AI-Team/po-entscheidungen.md` #41 I0041 (1)–(3)): Kommentieren nachtragen (Folge-Interaction I0241), Archivieren und weitere Aufgabenänderungen (Titel, Beschreibung, Teilaufgaben, Zuständige) nachtragen (nein — diese Wege weisen `zeitpunkt` mit 400 `anfrage.ungueltig` ab); `board.angelegt`, `recht.*`, `benutzer.*` nachtragen (D00017); Leser, die „nachgetragen“ anzeigen — die Spaltenwechsel-API (I0043), der Verlauf der Karte (I0113) und die Berichte (ab I0141) tragen dieses Kriterium; eine Oberfläche (die Oberfläche sendet das Feld nie).
 
-Das Glossar [Nachtragen](../Dokumentation/Domaenenwissen/D00017-nachtragen.md) nennt Kommentieren und Archivieren als nachtragbar; I0041 liefert nur Anlegen und Bewegen (ADR-0074 Festlegung 2). Die Definition ist ein Zielbild, kein Widerspruch — Hinweis an den fachspezialisten, sie nach der Antwort des product-owner anzugleichen.
+Das Glossar [Nachtragen](../Dokumentation/Domaenenwissen/D00017-nachtragen.md) nennt Anlegen und Bewegen, künftig Kommentieren (I0241); Archivieren ist gestrichen (PO #41 I0041 (2)). I0041 liefert Anlegen und Bewegen (ADR-0074 Festlegung 2).
 
 ### Domänenbezug
 - [Nachtragen](../Dokumentation/Domaenenwissen/D00017-nachtragen.md)
@@ -132,7 +132,8 @@ Als Agent von `mi` möchte ich bei einem falschen Zeitpunkt einen eindeutigen Gr
 
 ## Funktionale Anforderungen
 
-- Anlegen und Bewegen über die API nehmen ein optionales Feld `zeitpunkt` an; jeder andere schreibende Weg weist es ab.
+- Anlegen und Bewegen über die API nehmen ein optionales Feld `zeitpunkt` an; jeder andere schreibende Weg weist es ab, auch mit `null`, doppelt oder in einer anderen Schreibweise des Namens.
+- Das Feld hat genau eine Lesart: Name genau `zeitpunkt`, höchstens einmal im Körper, Wert in einem der festen Formate; alles andere an Anlegen und Bewegen ist 400 `zeitpunkt.ungueltig`.
 - Ist `zeitpunkt` gesetzt, ist das Recht Administrator des Boards oder Superadmin nötig, unabhängig vom Wert.
 - Ein früherer Zeitpunkt wird als fachlicher Zeitpunkt geschrieben und als nachgetragen vermerkt; Schreibzeit, Benutzer und Person setzt allein der Server.
 - Bis 60 s in der Zukunft gilt der Zeitpunkt als „jetzt“; weiter in der Zukunft, vor dem 01.01.2000 und vor dem letzten Spaltenwechsel derselben Aufgabe auf diesem Board wird abgewiesen.
@@ -150,11 +151,12 @@ Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige Ebene nennt d
 
 ### Nachtragswunsch prüfen und abweisen (F0070)
 
-- [ ] Gegeben ein Zeitpunktwert, wenn er gelesen wird, dann gilt diese Formtabelle: `2026-03-01T09:00:00+01:00` → `2026-03-01T08:00:00Z`; `2026-03-01T08:00:00Z` und `2026-03-01T08:00:00.1234567Z` → angenommen; fehlt oder `null` → kein Nachtrag; `2026-03-01T09:00:00` (ohne Versatz), `2026-03-01`, ` 2026-03-01T08:00:00Z` (Leerraum), `2026-03-01T08:59:60Z`, Versatz `+14:01`, `2026-03-01T08:00:00.12345678Z`, `5`, `true`, `{}`, `[]`, `""` → je 400 `zeitpunkt.ungueltig`; das Ergebnis ist unter den Kulturen `de-DE` und `en-US` gleich. (Test ohne Datenbank, Tabelle; eine Zeile je Fall als Akzeptanztest über den API-Treiber)
+- [ ] Gegeben ein Zeitpunktwert, wenn er gelesen wird, dann gilt diese Formtabelle: `2026-03-01T09:00:00+01:00` → `2026-03-01T08:00:00Z`; `2026-03-01T08:00:00Z` und `2026-03-01T08:00:00.1234567Z` → angenommen; fehlt oder `null` → kein Nachtrag; `2026-03-01T09:00:00` (ohne Versatz), `2026-03-01`, ` 2026-03-01T08:00:00Z` (Leerraum), `2026-03-01T08:59:60Z`, Versatz `+14:01`, `2026-03-01T08:00:00.12345678Z`, `2026-03-01t08:00:00z` (kleines `t`/`z`), `2026-03-01 08:00:00Z` (Leerzeichen statt `T`), `5`, `true`, `{}`, `[]`, `""` → je 400 `zeitpunkt.ungueltig`; das Ergebnis ist unter den Kulturen `de-DE` und `en-US` gleich. (Test ohne Datenbank, Tabelle; eine Zeile je Fall als Akzeptanztest über den API-Treiber; PO #41 I0041 (6))
+- [ ] Gegeben `mi` ist Administratorin von „Entwicklung“, wenn Anlegen oder Bewegen einen Körper mit doppeltem Schlüssel (`{"zeitpunkt":"2026-03-01T08:00:00Z","zeitpunkt":null,…}`, umgekehrt, zweimal derselbe Wert) oder mit einer Schreibvariante des Namens (`"Zeitpunkt":"2026-03-01T08:00:00Z"`, `ZEITPUNKT`, `zeitPunkt` — jeder Name, der ohne Groß/Klein gleich `zeitpunkt` ist, aber nicht genau `zeitpunkt`, mit jedem Wert) bekommt, dann je 400 `zeitpunkt.ungueltig`, ohne Aufgabe, ohne Spaltenwechsel, Nummernkreis unverändert; nie „letzter gewinnt“ und nie still „jetzt“. Positivkontrolle: derselbe Körper mit einmal `zeitpunkt` wird angenommen. (Test ohne Datenbank für den Leser; Akzeptanztest über den API-Treiber mit rohem Körper; PO #41 I0041 (5), (7))
 - [ ] Gegeben die Uhr `T = 2026-12-11T10:00:00Z` und das Recht Administrator, wenn entschieden wird, dann: `T + 61 s` → 400 `zeitpunkt.zukunft`; `T + 60 s` → Zeitpunkt `T`, nicht nachgetragen; `T` → nicht nachgetragen; `T − 1 s` → nachgetragen; `1999-12-31T23:59:59Z` → 400 `zeitpunkt.zu-frueh`; `2000-01-01T00:00:00Z` → nachgetragen. Ohne Recht → 403 `zeitpunkt.recht-fehlt` für jeden dieser Werte. (Test ohne Datenbank, Tabelle)
 - [ ] Gegeben „Entwicklung“, wenn `POST /api/aufgaben` bzw. `POST /api/boards/entwicklung/bewegen` mit gesetztem `zeitpunkt` gerufen wird, dann gilt je Weg diese Rechte-Matrix: `mi` und Superadmin → weiter zur Zeitprüfung (mit gültigem früherem Wert 201 bzw. 200); Key von `mi` wie `mi`; `tk` und Key von `tk` → 403 `zeitpunkt.recht-fehlt`, auch mit dem Wert „jetzt“; Key von `tk` mit Wer-Person `mi` → 403 `zeitpunkt.recht-fehlt`; `jb` → 403 wie ohne Feld; `ab` → 404 wie ohne Feld. Dieselben Aufrufe ohne Feld und mit `zeitpunkt: null` antworten wie heute. In keinem abgewiesenen Fall entsteht eine Aufgabe, ein Spaltenwechsel oder ein Weckruf, und der Nummernkreis bleibt. (Akzeptanztest über den API-Treiber, alle Zeilen)
-- [ ] Gegeben `ab` (Board unsichtbar) bzw. `tk` (kein Administrator), wenn sie einen ungültigen bzw. zukünftigen Zeitpunkt schicken, dann bekommen sie die Antwort der früheren Prüfstufe — `ab` mit gültigem wie mit ungültigem Zeitpunkt dieselbe Antwort wie ohne Feld (heute 404); `tk` mit `T + 1 h` 403 `zeitpunkt.recht-fehlt`, nie `zeitpunkt.zukunft`; `mi` mit `T + 1 h` an einer Karte in einer unbekannten Spalte bekommt 400 `zeitpunkt.zukunft` vor dem Spaltenfehler. (Integrationstest gegen den Interactor; Reihenfolge Sicht → Form → Bearbeitungsrecht → Nachtragsrecht → Zeitinhalt → Zustand nach ADR-0074 Festlegung 5)
-- [ ] Gegeben jeder schreibende Weg der API-Beschreibung außer Anlegen und Bewegen, wenn er mit einem Körperfeld `zeitpunkt` und sonst gültigem Körper gerufen wird, dann antwortet er 400 `anfrage.ungueltig` und ändert nichts; abgetastet über die Wegeliste der API-Beschreibung (Zahl der geprüften Wege = Zahl der schreibenden Wege mit Körper minus 2), nicht über Beispiele; ein dritter Weg, der das Feld still liest, macht den Test rot. (Architektur- oder Akzeptanztest mit Mutant)
+- [ ] Gegeben `ab` (Board unsichtbar) bzw. `tk` (kein Administrator), wenn sie an Anlegen und Bewegen einen Zeitpunkt schicken, dann gilt die Prüfreihenfolge Form → Sicht → Bearbeitungsrecht → Nachtragsrecht → Zeitinhalt → Zustand: `ab` mit ungültigem Wert (`2026-03-01T09:00:00`) bekommt 400 `zeitpunkt.ungueltig`, byte-gleich zu demselben Aufruf gegen das Board `gibt-es-nicht`; `ab` mit gültigem früherem Wert (`2026-03-01T08:00:00Z`) bekommt dieselbe Antwort wie ohne Feld (404), byte-gleich zu `gibt-es-nicht`, nie 403 `zeitpunkt.recht-fehlt`; `tk` mit ungültigem Wert 400 `zeitpunkt.ungueltig`, mit `T + 1 h` 403 `zeitpunkt.recht-fehlt`, nie `zeitpunkt.zukunft`; `mi` mit `T + 1 h` an einer Karte in einer unbekannten Spalte bekommt 400 `zeitpunkt.zukunft` vor dem Spaltenfehler. (Integrationstest gegen den Interactor, Byte-Gleichheit über den API-Treiber; Form vor Sicht ist der Bestand beider Adapter, ADR-0073 Szenario 5, entschieden PO #41 I0041 (4))
+- [ ] Gegeben jeder schreibende Weg der API-Beschreibung außer Anlegen und Bewegen, wenn er mit sonst gültigem Körper und je einer dieser Varianten gerufen wird — `"zeitpunkt":"2026-03-01T08:00:00Z"`, `"zeitpunkt":null`, `"Zeitpunkt":"2026-03-01T08:00:00Z"` (Schreibvariante des Namens) —, dann antwortet er je 400 `anfrage.ungueltig` und ändert nichts; abgetastet über die Wegeliste der API-Beschreibung (Zahl der geprüften Fälle = 3 × (Zahl der schreibenden Wege mit Körper minus 2)), nicht über Beispiele; ein dritter Weg, der das Feld still liest oder `null` still überliest, macht den Test rot. (Architektur- oder Akzeptanztest mit Mutant; PO #41 I0041 (7), (8))
 - [ ] Gegeben `tk` wird mit Zeitpunkt abgewiesen bzw. `mi` mit `T + 1 h`, wenn das Protokoll gelesen wird, dann steht die Abweisung mit ihrem Grund (`zeitpunkt.recht-fehlt` bzw. `zeitpunkt.zukunft`), aber nicht der gesendete Zeitwert. (Integrationstest mit Protokolldatei)
 
 ### Aufgabe mit Zeitpunkt anlegen (F0071)
@@ -185,9 +187,9 @@ Die Regelklasse liegt im Themenordner `Source/KanbanE.BL/Ereignisse/Nachtragen/`
 **Vorplanung** aus der WBS (B1140–B1151) — welche Bubbles es am Ende werden, entscheidet der entwickler.
 
 1. **Adapter liest den Körper** (`Bewegungsform`, `Aufgabenendpunkt.LiesAnfrage`)
-   - 1.1 `Nachtragswunsch.Lies(feld)` → kein Wunsch, Wunsch(UTC) oder `zeitpunkt.ungueltig` (Form, Stufe b)
+   - 1.1 `Nachtragswunsch.Lies(körper)` → kein Wunsch, Wunsch(UTC) oder `zeitpunkt.ungueltig` (Form: Eigenschaften aufgezählt, doppelter Schlüssel und Schreibvariante des Namens erkannt; Form vor Sicht wie im Bestand, ADR-0073 Szenario 5)
 2. **Interactor** (`AufgabeAnlegen`, `KarteBewegen`) — eine Uhr je Aktion: `GeschriebenAm = uhr.GetUtcNow()`
-   - 2.1 Sicht und Bearbeitungsrecht wie heute (Stufen a, c)
+   - 2.1 Sicht und Bearbeitungsrecht wie heute
    - 2.2 Wunsch vorhanden: `darfAdministrieren = RechteRepository.Darf(benutzer, board, Boardstufe.Administrator)`
    - 2.3 `Nachtragsentscheidung.Treffe(wunsch, geschriebenAm, darfAdministrieren)` → `Zeitangabe` oder `OhneRecht` (403, Stufe d), `Zukunft`/`ZuFrueh` (400, Stufe e)
    - 2.4 Bewegen: Zustandsprüfungen wie heute, dann unter `SperreBoardAsync` `Verlaufsgrenze.PruefeAsync(tx, aufgabe, board, zeitpunkt)` → ok oder 409 (Stufe f)
@@ -235,11 +237,16 @@ Nach `~/.claude/skills/test-pyramide/SKILL.md`: Akzeptanzkriterien als Integrati
 
 ## Offene Fragen
 
-An den product-owner (ADR-0074; bis zur Antwort gilt die Empfehlung, keine blockiert diese Anforderung):
+Keine offen. **Entschieden** (product-owner 2026-12-11, `AI-Team/po-entscheidungen.md` #41 I0041 (1)–(8), alle gleich der Empfehlung, nicht richtungsweisend):
 
-1. Kommentieren nachtragbar? Empfehlung: ja, als eigene Folge-Interaction I0241 (in der WBS angelegt, nicht Teil dieser Anforderung).
-2. Board archivieren nachtragbar? Empfehlung: nein.
-3. Titel, Beschreibung, Teilaufgaben, Zuständige nachtragbar? Empfehlung: nein.
+1. Kommentieren nachtragbar? **Ja**, als eigene Folge-Interaction I0241 (nicht Teil dieser Anforderung).
+2. Board archivieren nachtragbar? **Nein** (400 `anfrage.ungueltig`).
+3. Titel, Beschreibung, Teilaufgaben, Zuständige nachtragbar? **Nein** (400 `anfrage.ungueltig`).
+4. Reihenfolge bei ungültigem Zeitpunkt (Angriffsmatrix E1)? **Form vor Sicht** wie im Bestand: 400 `zeitpunkt.ungueltig` für jeden, auch `ab`; mit gültigem Wert bleibt `ab` 404.
+5. Doppelter Schlüssel `zeitpunkt` (E2)? 400 `zeitpunkt.ungueltig`.
+6. Kleines `t`/`z`, Leerzeichen statt `T` (E3)? Abweisen, 400 `zeitpunkt.ungueltig`.
+7. Schreibvarianten des Namens (E4)? 400 `zeitpunkt.ungueltig` an Anlegen und Bewegen, 400 `anfrage.ungueltig` an jedem anderen Weg.
+8. `zeitpunkt: null` an anderen Wegen (E5)? 400 `anfrage.ungueltig`; nur an Anlegen und Bewegen heißt `null` „kein Nachtrag“.
 
 ## Manuelle Vorbereitungstätigkeiten
 
