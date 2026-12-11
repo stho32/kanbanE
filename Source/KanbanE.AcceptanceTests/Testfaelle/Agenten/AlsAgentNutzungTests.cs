@@ -1,7 +1,8 @@
 using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Agenten;
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
+namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
 
 // R00111 K15 (I0032, F0066, B1127), PO 7: nach gültigem Key wird der Zeitpunkt auch bei einer Abweisung vermerkt, die Person nur bei einem zugelassenen Aufruf.
 // Der Vermerk steht, bevor die Abweisung ankommt. Die Zähler der Schreibungen prüft NutzungsvermerkTests (Integration); hier der beobachtbare Stand.

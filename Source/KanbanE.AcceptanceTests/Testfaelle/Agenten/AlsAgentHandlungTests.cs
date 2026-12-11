@@ -1,7 +1,8 @@
 using System.Collections.Immutable;
+using KanbanE.AcceptanceTests.Testsprache.Agenten;
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
+namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
 
 // R00111 K6–K9 (I0032, F0064, B1119): die Handlung trägt die Person, der Benutzer des Keys bleibt, und der Kopf erweitert keine Rechte.
 [TestFixture]
@@ -9,7 +10,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
 public sealed class AlsAgentHandlungTests
 {
     // Spalten mit Personen- oder Benutzerbezug, die keine Handlung der Schreibwege festhalten, mit dem Grund.
-    private static readonly Dictionary<string, string> KeineHandlungsspalte = new()
+    private static Dictionary<string, string> KeineHandlungsspalte() => new()
     {
         ["dbo.Benutzer.PersonId"] = "die Person des Benutzers selbst",
         ["dbo.AufgabeZustaendige.PersonId"] = "wer zuständig ist, nicht wer handelt",
@@ -102,7 +103,7 @@ public sealed class AlsAgentHandlungTests
     {
         await using var fall = await AlsAgent.GegebenAsync();
 
-        var ohneEinordnung = await fall.SpaltenOhneEinordnungAsync(KeineHandlungsspalte);
+        var ohneEinordnung = await fall.SpaltenOhneEinordnungAsync(KeineHandlungsspalte());
 
         Assert.That(string.Join("\n", ohneEinordnung), Is.Empty, "eine neue Spalte mit Personen- oder Benutzerbezug braucht Handlungsspalte oder Grund");
         Assert.That(AlsAgent.Handlungsspalten, Has.Length.GreaterThanOrEqualTo(10));

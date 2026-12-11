@@ -74,16 +74,11 @@ internal sealed partial class KeyAufrufe : IAsyncDisposable
     }
 
     public static Task<KeyAufrufe> GegebenDieEingerichteteInstanzAsync(IReadOnlyDictionary<string, string>? umgebung = null) =>
-        GegebenAsync(false, umgebung);
+        GegebenAsync(umgebung);
 
-    // Anmeldename und Kürzel sind verschieden (michaela, Kürzel mi): der Anmeldename darf nirgends als „über Key von“ auftauchen (Matrix I0032 H1).
-    public static Task<KeyAufrufe> GegebenDieEingerichteteInstanzMitMichaelaAsync() => GegebenAsync(true, null);
-
-    private static async Task<KeyAufrufe> GegebenAsync(bool mitMichaela, IReadOnlyDictionary<string, string>? umgebung)
+    private static async Task<KeyAufrufe> GegebenAsync(IReadOnlyDictionary<string, string>? umgebung)
     {
-        var welt = mitMichaela
-            ? await AufgabeAnlegen.GegebenMichaelaMitKuerzelMiAufEntwicklungAsync()
-            : await AufgabeAnlegen.GegebenMiAufEntwicklungAsync("Debug", umgebung);
+        var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync("Debug", umgebung);
         var fall = new KeyAufrufe(welt);
         try
         {

@@ -1,6 +1,7 @@
+using KanbanE.AcceptanceTests.Testsprache.Keys;
 using Microsoft.Data.SqlClient;
 
-namespace KanbanE.AcceptanceTests.Testsprache.Keys;
+namespace KanbanE.AcceptanceTests.Testsprache.Agenten;
 
 // R00111 K15: der Nutzungsvermerk des Keys, gesetzt und gelesen über die Datenbank des Programms. Das Programm liest die Uhr des Rechners; die Fälle beginnen
 // darum früh in einer Minute, damit kein Aufruf über die Minutengrenze läuft.

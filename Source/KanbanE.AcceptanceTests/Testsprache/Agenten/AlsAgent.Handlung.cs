@@ -1,10 +1,11 @@
+using KanbanE.AcceptanceTests.Testsprache.Keys;
 using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Treiber;
 using Microsoft.Data.SqlClient;
 using static KanbanE.AcceptanceTests.Testsprache.Keys.KeyAufrufe;
 
-namespace KanbanE.AcceptanceTests.Testsprache.Keys;
+namespace KanbanE.AcceptanceTests.Testsprache.Agenten;
 
 // R00111 K6–K9 (I0032, F0064): jeder Schreibweg der festen Key-Liste trägt die handelnde Person in jede Zeile mit Personenspalte und den Benutzer des Keys
 // in jede Benutzerspalte. Gelesen wird in der Datenbank, nicht über die Antwort; eine neue Spalte oder ein neuer Weg macht die Abtastung rot.

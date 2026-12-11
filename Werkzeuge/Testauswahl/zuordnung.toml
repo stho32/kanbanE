@@ -86,6 +86,9 @@ leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests",
 leit = ["BenutzerAnlegenTests", "EigenesPasswortBrowserTests"]
 [themen.Keys]
 zieht = ["Benutzer"]
+[themen.Agenten]
+leit = ["AlsAgentKopfTests", "AlsAgentHandlungTests"]
+zieht = ["Keys"]
 [themen.Benutzerverwaltung]
 leit = ["BenutzerSuchenApiTests"]
 zieht = ["Benutzer"]
@@ -342,6 +345,21 @@ direkt = [
     "ApiKeyMigrationTests", "ApiKeyRepositoryTests", "ApiKeyInteractorTests", "ApiKeyWiderrufRepositoryTests",
     "ApiKeyWiderrufenInteractorTests", "ApiKeyNutzungTests",
 ]
+[[regeln]]
+muster = "Source/KanbanE.BL/Benutzer/Handelnde/**"
+wirkung = "thema"
+thema = "Agenten"
+direkt = ["PersonenkuerzelRepositoryTests", "HandelndePersonSchreibenTests", "NutzungsvermerkTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testsprache/Agenten/**"
+wirkung = "thema"
+thema = "Agenten"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/aufgabe-urheber.*"
+wirkung = "thema"
+thema = "Agenten"
+flaeche = "browser"
+direkt = ["AlsAgentImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/Benutzer/Keyendpunkt.cs"
 wirkung = "thema"

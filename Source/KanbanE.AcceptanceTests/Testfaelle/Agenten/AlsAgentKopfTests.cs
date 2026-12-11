@@ -1,7 +1,8 @@
 using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Agenten;
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
+namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
 
 // R00111 K1–K4, K10, K11 (I0032, F0063, F0065): den Kopf X-KanbanE-Wer auflösen, „wer bin ich“, Abweisungen in fester Reihenfolge.
 [TestFixture]

@@ -1,9 +1,10 @@
 using System.Collections.Immutable;
 using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Agenten;
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 using KanbanE.AcceptanceTests.Treiber;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
+namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
 
 // R00111 K5 (I0032, F0063 B1112): die Beschreibung der Instanz nennt den Kopf X-KanbanE-Wer an jedem Weg mit Key-Zugang (A00111, ADR-0072 Festlegung 8).
 [TestFixture]

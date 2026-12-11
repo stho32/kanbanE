@@ -1,9 +1,10 @@
+using KanbanE.AcceptanceTests.Testsprache.Keys;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 using Microsoft.Data.SqlClient;
 
-namespace KanbanE.AcceptanceTests.Testsprache.Keys;
+namespace KanbanE.AcceptanceTests.Testsprache.Agenten;
 
 // R00111 (I0032): der Key „factory“ von mi (Eigentümer, in den Stories „st“) handelt mit dem Kopf X-KanbanE-Wer als Agent.
 // Fixture wie die Angriffsmatrix I0032: Agenten entw („Entwickler“), alt, pk und zz (stillgelegt), jb als weiterer Mensch mit Benutzer,
@@ -23,11 +24,9 @@ internal sealed partial class AlsAgent : IAsyncDisposable
 
     public string Factory => _keys.Factory;
 
-    public static async Task<AlsAgent> GegebenAsync(bool mitMichaela = false)
+    public static async Task<AlsAgent> GegebenAsync()
     {
-        var keys = mitMichaela
-            ? await KeyAufrufe.GegebenDieEingerichteteInstanzMitMichaelaAsync()
-            : await KeyAufrufe.GegebenDieEingerichteteInstanzAsync();
+        var keys = await KeyAufrufe.GegebenDieEingerichteteInstanzAsync();
         var fall = new AlsAgent(keys);
         try
         {
