@@ -57,7 +57,6 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
 
     public Task OeffneAsync(string knopf, bool letzter = false) => Knopf(knopf).EvaluateAsync("""
         (anker, letzter) => {
-            anker.focus();
             const eintraege = [
                 { id: 'erst', text: 'Erste Aktion' },
                 { id: 'gesperrt', text: 'Gesperrte Aktion', grund: 'Die Spalte ist leer' },
