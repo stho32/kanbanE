@@ -32,6 +32,7 @@ Die Akzeptanztests prüfen jeden Testfall der Fachsprache gegen das gestartete P
 - [A00013 Treiber](A00013-treiber.md) (geplant)
 - [A00014 Testumgebung](A00014-testumgebung.md) (geplant)
 - [A00063 Beschreibungsprüfung](A00063-beschreibungspruefung.md) (geplant)
+- [A00121 Fehlerformprüfung](A00121-fehlerformpruefung.md) (geplant)
 - [A00066 Lizenzprüfung](A00066-lizenzpruefung.md) (geplant)
 - [A00077 Variantenraster](A00077-variantenraster.md) (geplant) — erzeugt die Fälle der Browser-Kreuzprodukte aus Vertretern, Mitgliedern und Spiegelfällen
 - [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md) (geplant) — Antworttypen und Journal als Datentypen, kein Aufruf
