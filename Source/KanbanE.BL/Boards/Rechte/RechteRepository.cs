@@ -96,13 +96,15 @@ public sealed partial class RechteRepository(string verbindung)
          ORDER BY b.Id;
         """;
 
-    private const string LoescheAlleRechteDesBenutzers = """
+    private static readonly string LoescheAlleRechteDesBenutzers = $$"""
         DECLARE @Entzogen TABLE (BoardId INT NOT NULL, Stufe TINYINT NOT NULL);
 
-        DELETE
-          FROM dbo.BoardRecht
+        DELETE r
         OUTPUT DELETED.BoardId, DELETED.Stufe INTO @Entzogen
-         WHERE BenutzerId = @BenutzerId;
+          FROM dbo.BoardRecht r
+          JOIN dbo.Board b ON b.Id = r.BoardId
+         WHERE r.BenutzerId = @BenutzerId
+           AND {{Boardzustand.NichtGeloescht("b")}};
 
         SELECT BoardId, Stufe
           FROM @Entzogen

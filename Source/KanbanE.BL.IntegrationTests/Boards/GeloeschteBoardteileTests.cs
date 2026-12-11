@@ -3,6 +3,7 @@ using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Info;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Boards.Rechte;
+using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Transkripterfassung;
 
@@ -38,6 +39,34 @@ public sealed class GeloeschteBoardteileTests
             Assert.That(nachherAlt, Is.EqualTo(new Teilestand(0, 0, false, "", null, false)));
             Assert.That(nachherBau, Is.EqualTo(vorherBau));
             Assert.That(gespeichertePlaetze, Is.EqualTo(2), "Die Plätze werden verborgen, nicht entfernt.");
+        });
+    }
+
+    [Test]
+    public async Task Wenn_die_Rechte_eines_Benutzers_entzogen_werden_dann_bleiben_die_des_geloeschten_Boards_erhalten()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        await welt.MiLegtAnAsync("Altsystem");
+        var bau = await welt.MiLegtAnAsync("Bau");
+        const string zaehleRechte = "SELECT COUNT(*) FROM dbo.BoardRecht;";
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, zaehleRechte), Is.EqualTo(2));
+        await Datenbank.FuehreAusAsync(welt.Verbindung, """
+            UPDATE dbo.Board
+               SET GeloeschtAm = SYSDATETIMEOFFSET()
+             WHERE Slug = 'altsystem';
+            """);
+
+        var entzogen = await new SqlZugriff().MitVerbindungAsync(welt.Verbindung, db => db.InTransaktionAsync(async tx =>
+        {
+            await RechteRepository.SperreBoardsMitRechtAsync(tx, welt.Mi.Id, default);
+            return await RechteRepository.LoescheAlleAsync(tx, welt.Mi.Id, default);
+        }, default));
+        var verblieben = await Datenbank.ZaehleAsync(welt.Verbindung, zaehleRechte);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(entzogen.Select(recht => recht.BoardId), Is.EqualTo(new[] { bau.Id }));
+            Assert.That(verblieben, Is.EqualTo(1));
         });
     }
 
