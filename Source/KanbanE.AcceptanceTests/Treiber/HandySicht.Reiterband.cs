@@ -60,7 +60,10 @@ internal sealed partial class HandySicht
         await Assertions.Expect(reiter).ToHaveAttributeAsync("aria-selected", "true");
         await Assertions.Expect(reiter).ToBeFocusedAsync();
         await WarteBisReiterGanzImBandAsync(reiter);
-        Assert.That(await new Boardumschalter(seite).SeiteScrolltNichtQuerAsync(), Is.True);
+        var seiteBleibtInIhrerBreite = await seite.EvaluateAsync<bool>("""
+            () => [document.documentElement, document.body].every(flaeche => flaeche.scrollWidth <= flaeche.clientWidth)
+            """);
+        Assert.That(seiteBleibtInIhrerBreite, Is.True, "Dokument und Body dürfen beim Reiterwechsel nicht quer scrollen.");
     }
 
     private async Task WarteBisReiterGanzImBandAsync(ILocator reiter)

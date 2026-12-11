@@ -325,14 +325,23 @@ public sealed class HandySichtImBrowserTests
                 await sicht.WaehlePerTippAsync(spalten[index]);
                 await sicht.IstEingerastetAsync(index);
                 await sicht.PruefeSichtzustaendeAsync(index, langerTitel, darfBearbeiten: rolle != "jb");
+
+                var hatNaechsteSpalte = index < spalten.Length - 1;
+                await sicht.BlaetterePerTippAsync(vor: hatNaechsteSpalte);
+                var nachbarspalte = index - 1;
+                if (hatNaechsteSpalte) nachbarspalte = index + 1;
+                await sicht.IstEingerastetAsync(nachbarspalte);
+                await sicht.PruefeSichtAsync("Nachbarspalte");
+
                 await sicht.WaehlePerTastaturAsync(index);
                 await sicht.IstEingerastetAsync(index);
                 await sicht.PruefeSichtAsync("Tastaturwahl");
-                if (index < spalten.Length - 1)
+                var hatNochUngeprueftenLinkenNachbarn = index > 0 && hatNaechsteSpalte;
+                if (hatNochUngeprueftenLinkenNachbarn)
                 {
-                    await sicht.BlaetterePerTippAsync(vor: true);
-                    await sicht.IstEingerastetAsync(index + 1);
-                    await sicht.PruefeSichtAsync("Pfeilwahl");
+                    await sicht.BlaetterePerTippAsync(vor: false);
+                    await sicht.IstEingerastetAsync(index - 1);
+                    await sicht.PruefeSichtAsync("Vorige Spalte");
                 }
             }
         }
