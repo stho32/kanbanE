@@ -1589,3 +1589,6 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-11 | #75 | Detailplanung | planer | bestanden | 3 min | claude · opus · Lauf 75-planer-2 |
 | 2026-12-11 | #41 | Entwicklung | entwickler | bestanden | 1 h 13 min | claude · sonnet · Lauf 41-entwickler-1 |
 | 2026-12-11 | #41 | Auto-Reviews | security-reviewer | bestanden | 9 min | claude · opus · Lauf 41-security-reviewer-3 |
+| 2026-12-11 | #60 | Kennzahlen | — | — | 2 h 26 min | Läufe 9 (bestanden 9) · Rollenzeit 2 h 33 min · Wartezeit 1 min · Nacharbeiten 0 · Kosten 6,11 $ · Durchlauf 2 h 26 min |
+| 2026-12-11 | #273 | Entwicklung | entwickler | bestanden | 19 min | claude · sonnet · Lauf 273-entwickler-1 |
+| 2026-12-11 | #41 | Auto-Reviews | code-reviewer | befund | 23 min | opencode · openai/gpt-6.2-sol · Lauf 41-code-reviewer-1 · 1,92 $ · Karte gesamt 1,92 $ |
