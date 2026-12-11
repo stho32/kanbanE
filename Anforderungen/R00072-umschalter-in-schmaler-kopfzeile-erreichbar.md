@@ -97,3 +97,11 @@ Der Kontobereich ist bei 320 px breiter als der Platz neben dem Umschalter → e
 - Priorität: Hoch — der Superadmin kann auf dem Handy kein Board wechseln oder anlegen; außerdem macht der Fehler einen Gate-Test wackelig (Karte #206).
 - Betroffene Nutzer/Systeme: Superadmin und jeder Benutzer mit langem Anmeldenamen bei schmalem Fenster.
 - Workaround: Querformat oder breiteres Fenster (Tastaturweg ungeprüft).
+
+## Ergänzung 2026-12-11 (PO, #73)
+
+Anlass: Karte #73 (I0073 Board auf dem Handy, R00116, ADR-0077) bringt „Einrichten“ in dieselbe Kopfzeile; beim Administrator treffen „Einrichten“, „Rechte“, „Info“ und der Kontoknopf erst jetzt zusammen (gerechnet ≈ 366 px bei 360 px, nicht gemessen). Die Anforderung oben bleibt unverändert stehen; folgende Lesart gilt ab diesem Datum und ersetzt sie, wo sie abweicht (Protokoll: `AI-Team/po-entscheidungen.md`, Zeile „#73 I0073 (4)“ vom 2026-12-11; weicht von Zeile #206 vom 2026-12-03 ab, die sonst weiter gilt):
+
+- **Szenario „Umschalter bei 320 px mit voller Kopfzeile“** (US-1) gilt unter 600 px in der Lesart des Rückfalls: „volle Kopfzeile“ heißt alle Einträge, die der Rolle zustehen, gleich ob im Kopf oder im Kontomenü. Misst B1165 (R00116, 320 und 360 px, Administrator und Superadmin, 64-Zeichen-Name) nach dem Verdichten noch einen Überlauf, stehen „Einrichten“ und „Rechte“ unter 600 px mit unverändertem Wortlaut als Einträge im Kontomenü; „Info“ und der Kontoknopf bleiben im Kopf. Misst B1165 keinen Überlauf, bleibt alles in der Kopfzeile wie oben.
+- **„„Rechte“, „Info“ und der Kontoknopf bleiben jeder für sich antippbar“** heißt im Rückfall: „Info“ und der Kontoknopf im Kopf, „Rechte“ (und „Einrichten“) im geöffneten Kontomenü, je ≥ 44 × 44 px, Mittelpunkt trifft das Ziel selbst.
+- Ab 600 px gilt alles unverändert wie oben; die abgehakten Kriterien bleiben gültig, den Rückfall weist R00116 nach (Kriterium zum gemessenen Zweig unter „Kopfzeile (F0073)“).
