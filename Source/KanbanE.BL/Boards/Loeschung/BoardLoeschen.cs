@@ -34,8 +34,8 @@ public sealed class BoardLoeschen(string verbindung, TimeProvider uhr, IEreignis
         var folgen = await _plaetze.ZaehleLoeschfolgenAsync(tx, board.Id, ct);
         var vorher = new { slug = board.Slug, titel = board.Titel, archiviert = board.ArchiviertAm.HasValue };
         var nachher = new { karten = folgen.Karten, nurHier = folgen.NurHier };
-        var geloescht = await _ereignisse.BoardGeloeschtAnhaengenAsync(tx, board.Id, benutzer.Id, benutzer.PersonId, vorher, nachher, jetzt, ct);
-        await _ereignisse.AufgabeBoardEntferntAnhaengenAsync(tx, board.Id, benutzer.Id, benutzer.PersonId, jetzt, ct);
+        var geloescht = await _ereignisse.BoardGeloeschtAnhaengenAsync(tx, board.Id, benutzer.Id, benutzer.HandelndePersonId, vorher, nachher, jetzt, ct);
+        await _ereignisse.AufgabeBoardEntferntAnhaengenAsync(tx, board.Id, benutzer.Id, benutzer.HandelndePersonId, jetzt, ct);
 
         weckrufe.Add(geloescht);
         weckrufe.AddRange(await _ereignisse.RestboardWeckrufeVormerkenAsync(tx, board.Id, jetzt, ct));
