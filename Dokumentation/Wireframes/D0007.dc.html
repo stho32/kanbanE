@@ -767,6 +767,76 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   #spalte-zugeklappt{margin-inline:-32px}
   #spalte-zugeklappt .bst-kopf,#spalte-zugeklappt .fall-titel{padding-inline:8px}
 }
+
+/* I0073: Die Handy-Bilder sind eigenständige Ausschnitte mit exakt 320 oder 360 px Innenbreite. */
+.handy-bild{--handy-ziel:max(44px,var(--kd-ziel));--spaltenmenue-ziel:var(--handy-ziel);
+  width:var(--handy-breite);max-width:100%;border:0;outline:1px solid var(--kd-line-strong)}
+.handy-bild[data-breite="320"]{--handy-breite:320px}
+.handy-bild[data-breite="360"]{--handy-breite:360px}
+.handy-bild :is(button,a){min-inline-size:var(--handy-ziel);min-block-size:var(--handy-ziel)}
+.handy-bild :is(button,a):focus-visible,.handy-bild .zeigt-fokus{outline:2px solid currentColor;outline-offset:-2px}
+.handy-bild .handy-kopf{display:flex;align-items:stretch;min-height:var(--handy-ziel)}
+.handy-bild .z1{flex:none;padding-inline:var(--kd-s2);border:0}
+.handy-bild .wahl{flex:1;min-width:var(--handy-ziel);padding:0;border:0}
+.handy-bild .kz-btn{width:100%;justify-content:space-between;gap:4px;padding-inline:4px}
+.handy-kopfziel{flex:none;display:inline-flex;align-items:center;justify-content:center;position:relative;
+  padding:0 2px;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.handy-bild .handy-kopfziel:is(:hover,[aria-expanded="true"]){background:var(--kd-head-line);color:inherit;text-decoration:none}
+.handy-bild .kontoknopf{justify-content:center}
+.handy-kopfziel:has(.info-punkt){border:1px solid currentColor}
+.handy-bild .info-punkt{top:8px;right:5px}
+.handy-bild .handy-konto{display:flex;flex-direction:column;align-items:stretch;min-width:0;
+  inset:auto;inset-block-start:calc(var(--handy-ziel) + 4px);inset-inline-end:8px;max-width:calc(100% - 16px)}
+.handy-kopfprobe{min-height:calc(10 * var(--handy-ziel) + 60px)}
+.handy-bild .handy-konto .kopf206-eintrag{display:flex;align-items:center;width:100%;padding-inline:12px;
+  border:0;font:inherit;text-align:start;cursor:pointer;background:var(--kd-surface);color:var(--kd-text)}
+.handy-bild .handy-konto .zeigt-fokus{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.handy-board{display:flex;flex-direction:column;height:640px}
+.handy-bild .titelzeile{flex:none;flex-wrap:nowrap;padding:4px 8px;gap:8px}
+.handy-bild .bordtitel{min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.handy-bild .titelzeile .btn{flex:none}
+.handy-waehler{position:relative;display:grid;grid-template-columns:var(--handy-ziel) minmax(0,1fr) var(--handy-ziel);
+  flex:none;background:var(--kd-sunken);border-block:1px solid var(--kd-line-strong)}
+.handy-waehler-knopf{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;
+  border:0;background:var(--kd-surface);color:var(--kd-text);font:inherit;cursor:pointer}
+.handy-waehler-knopf[aria-haspopup]{justify-content:flex-start;border-inline:1px solid var(--kd-line-strong)}
+.handy-waehler-knopf .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.handy-waehler-knopf .position{margin-inline-start:auto;white-space:nowrap;color:var(--kd-muted)}
+.handy-waehler-knopf[aria-disabled="true"]{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.handy-waehler-knopf[aria-expanded="true"],.handy-waehler-knopf:not([aria-disabled="true"]):hover{
+  background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.handy-bild .handy-spaltenwahl{inset-inline-start:50%;inset-inline-end:auto;transform:translateX(-50%);
+  max-inline-size:calc(100% - 16px);max-block-size:calc(7 * var(--handy-ziel));overflow-y:auto}
+.handy-spaltenwahl .spaltenmenue-eintrag{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.handy-spaltenwahl .aktuell{flex:none;inline-size:1em}
+.handy-spaltenwahl .zahl{flex:none;margin-inline-start:auto}
+.handy-spaltenwahl [aria-current="true"]{font-weight:600}
+.handy-reihe{position:relative;flex:1;min-height:0}
+.handy-bild .bahnen{width:100%;height:100%;border:0;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.handy-bild .bahn{flex:0 0 100%;min-width:0;border:0;scroll-snap-align:start}
+.handy-bild .bahn-kopf{gap:4px;min-height:calc(var(--handy-ziel) + 1px)}
+.handy-bild .bahn-kopf .name{margin:0;min-height:var(--handy-ziel);display:flex;align-items:center;min-width:0}
+.handy-bild .bahn-kopf .name span{overflow:hidden;text-overflow:ellipsis}
+.handy-bild .bahn-kopf .n{flex:none}
+.handy-bild .bahn-kopf .plus{margin:0}
+.handy-bild .karten{padding:8px;gap:6px;overflow-x:hidden}
+.handy-bild .karten .ka{min-height:var(--handy-ziel);justify-content:center}
+.handy-bild .handy-karte{color:inherit;text-decoration:none;min-height:0}
+.handy-bild .ka:has(.handy-karte){padding:0}
+.handy-bild .ka .handy-karte{padding:8px;min-height:var(--handy-ziel);display:flex;align-items:center}
+.handy-bild .spaltenmenue-ausschnitt>.spaltenmenue-flaeche{inset-inline: auto 8px;max-inline-size:calc(100% - 16px)}
+.handy-zug .bahnen{scroll-snap-type:none}
+.handy-rand{position:absolute;inset-block:calc(var(--handy-ziel) + 1px) 0;inline-size:var(--kd-ziel);z-index:1;
+  border-inline:1px dashed var(--kd-accent-ink);pointer-events:none}
+.handy-rand-links{inset-inline-start:0}
+.handy-rand-rechts{inset-inline-end:0;display:grid;align-content:center;justify-content:center;
+  background:color-mix(in oklch,var(--kd-accent-weak) 65%,transparent);color:var(--kd-accent-ink)}
+.handy-zug .handy-fliegt{top:calc(3 * var(--handy-ziel));left:auto;right:12px;pointer-events:none}
+.handy-zug .handy-fliegt::after{background:var(--kd-accent-weak)}
+@media (max-width:424px){
+  .handy-abschnitt{margin-inline:-32px}
+  .handy-abschnitt :is(.bst-kopf,.fall-titel){padding-inline:8px}
+}
 </style>
 </helmet>
 </head>
@@ -10188,6 +10258,1384 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <li>320/360 px zeigen dieselbe Board-Sicht mit Touch-Zielen, kein Vorgriff auf das eigenständige Handy-Layout I0073.</li>
     </ol>
   </aside>
+</section>
+
+<section class="bst handy-abschnitt" id="handy-ruhe" aria-labelledby="handy-ruhe-titel">
+  <header class="bst-kopf">
+    <h2 id="handy-ruhe-titel">Board auf dem Handy · Eingerastet <span class="id">I0073 · F0074 / F0075</span></h2>
+    <p>Nach einem Wisch steht „In Arbeit“ bündig auf beiden Seiten: kein Anschnitt der Nachbarspalten. Nur die Kartenliste scrollt senkrecht. Boardtitel und „+ Neue Aufgabe“ teilen sich eine eigene Zeile; der Wähler bleibt darunter.</p>
+    <nav aria-label="Handy-Zustände">
+      <ul class="verz">
+        <li><a href="#handy-wahlmenue">Wählermenü</a></li>
+        <li><a href="#handy-letzte">Letzte Spalte</a></li>
+        <li><a href="#handy-einzige">Nur eine Spalte</a></li>
+        <li><a href="#handy-spaltenkopf">Spaltenkopf</a></li>
+        <li><a href="#handy-ziehen">Ziehen</a></li>
+        <li><a href="#handy-kopf-verdichtet">Kopfzeile verdichtet</a></li>
+        <li><a href="#handy-kopf-rueckfall">Kopfzeile Rückfall</a></li>
+        <li><a href="#handy-notiz">Notiz für den Bau</a></li>
+      </ul>
+    </nav>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="320" data-zustand="handy-ruhe-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-ruhe-320-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-ruhe-320-light-bahn"><span>In Arbeit</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-ruhe-320-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="320" data-zustand="handy-ruhe-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-ruhe-320-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-ruhe-320-dark-bahn"><span>In Arbeit</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-ruhe-320-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="360" data-zustand="handy-ruhe-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-ruhe-360-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-ruhe-360-light-bahn"><span>In Arbeit</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-ruhe-360-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="360" data-zustand="handy-ruhe-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-ruhe-360-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-ruhe-360-dark-bahn"><span>In Arbeit</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-ruhe-360-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst handy-abschnitt" id="handy-wahlmenue" aria-labelledby="handy-wahlmenue-titel">
+  <header class="bst-kopf">
+    <h2 id="handy-wahlmenue-titel">Spaltenwähler · Menü offen <span class="id">F0075 · B1175–B1177</span></h2>
+    <p>Menü-Baustein A00123 wie beim Spaltenmenü: Name und Kartenzahl je Eintrag; der aktuelle Eintrag trägt Haken, Fokus und aria-current. Die Wahl schließt das Menü und gibt den Fokus an den Wählerknopf zurück.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="320" data-zustand="handy-wahlmenue-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-wahlmenue-320-light-spalten" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+          <div class="spaltenmenue-flaeche handy-spaltenwahl" id="handy-wahlmenue-320-light-spalten" role="menu" aria-label="Spalten">
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Zu erledigen</span><span class="zahl mono">2<span class="nur-screen"> Karten</span></span></button>
+          <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1" aria-current="true"><span class="aktuell" aria-hidden="true">✓</span><span>In Arbeit</span><span class="zahl mono">3<span class="nur-screen"> Karten</span></span></button>
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Prüfung</span><span class="zahl mono">1<span class="nur-screen"> Karte</span></span></button>
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Erledigt</span><span class="zahl mono">1<span class="nur-screen"> Karte</span></span></button>
+        </div>
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-wahlmenue-320-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-wahlmenue-320-light-bahn"><span>In Arbeit</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-wahlmenue-320-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="320" data-zustand="handy-wahlmenue-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-wahlmenue-320-dark-spalten" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+          <div class="spaltenmenue-flaeche handy-spaltenwahl" id="handy-wahlmenue-320-dark-spalten" role="menu" aria-label="Spalten">
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Zu erledigen</span><span class="zahl mono">2<span class="nur-screen"> Karten</span></span></button>
+          <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1" aria-current="true"><span class="aktuell" aria-hidden="true">✓</span><span>In Arbeit</span><span class="zahl mono">3<span class="nur-screen"> Karten</span></span></button>
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Prüfung</span><span class="zahl mono">1<span class="nur-screen"> Karte</span></span></button>
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Erledigt</span><span class="zahl mono">1<span class="nur-screen"> Karte</span></span></button>
+        </div>
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-wahlmenue-320-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-wahlmenue-320-dark-bahn"><span>In Arbeit</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-wahlmenue-320-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="360" data-zustand="handy-wahlmenue-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-wahlmenue-360-light-spalten" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+          <div class="spaltenmenue-flaeche handy-spaltenwahl" id="handy-wahlmenue-360-light-spalten" role="menu" aria-label="Spalten">
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Zu erledigen</span><span class="zahl mono">2<span class="nur-screen"> Karten</span></span></button>
+          <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1" aria-current="true"><span class="aktuell" aria-hidden="true">✓</span><span>In Arbeit</span><span class="zahl mono">3<span class="nur-screen"> Karten</span></span></button>
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Prüfung</span><span class="zahl mono">1<span class="nur-screen"> Karte</span></span></button>
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Erledigt</span><span class="zahl mono">1<span class="nur-screen"> Karte</span></span></button>
+        </div>
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-wahlmenue-360-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-wahlmenue-360-light-bahn"><span>In Arbeit</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-wahlmenue-360-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="360" data-zustand="handy-wahlmenue-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-wahlmenue-360-dark-spalten" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+          <div class="spaltenmenue-flaeche handy-spaltenwahl" id="handy-wahlmenue-360-dark-spalten" role="menu" aria-label="Spalten">
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Zu erledigen</span><span class="zahl mono">2<span class="nur-screen"> Karten</span></span></button>
+          <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1" aria-current="true"><span class="aktuell" aria-hidden="true">✓</span><span>In Arbeit</span><span class="zahl mono">3<span class="nur-screen"> Karten</span></span></button>
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Prüfung</span><span class="zahl mono">1<span class="nur-screen"> Karte</span></span></button>
+          <button class="spaltenmenue-eintrag" type="button" role="menuitem" tabindex="-1"><span class="aktuell" aria-hidden="true"></span><span>Erledigt</span><span class="zahl mono">1<span class="nur-screen"> Karte</span></span></button>
+        </div>
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-wahlmenue-360-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-wahlmenue-360-dark-bahn"><span>In Arbeit</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte In Arbeit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-wahlmenue-360-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst handy-abschnitt" id="handy-letzte" aria-labelledby="handy-letzte-titel">
+  <header class="bst-kopf">
+    <h2 id="handy-letzte-titel">Spaltenwähler · Letzte Spalte <span class="id">F0074 / F0075</span></h2>
+    <p>„Erledigt“, 4/4: „Nächste Spalte“ bleibt fokussierbar, ist aber deaktiviert. „Erledigt“ steht auch dann in voller Breite im Bild, wenn die Spalte in der breiten Sicht zugeklappt ist.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="320" data-zustand="handy-letzte-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Erledigt, 4 von 4, 1 Karte">
+            <span class="name">Erledigt</span><span class="mono" aria-hidden="true">1</span><span class="position mono" aria-hidden="true">4/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte" aria-disabled="true"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-letzte-320-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-letzte-320-light-bahn"><span>Erledigt</span></h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-letzte-320-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="320" data-zustand="handy-letzte-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Erledigt, 4 von 4, 1 Karte">
+            <span class="name">Erledigt</span><span class="mono" aria-hidden="true">1</span><span class="position mono" aria-hidden="true">4/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte" aria-disabled="true"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-letzte-320-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-letzte-320-dark-bahn"><span>Erledigt</span></h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-letzte-320-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="360" data-zustand="handy-letzte-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Erledigt, 4 von 4, 1 Karte">
+            <span class="name">Erledigt</span><span class="mono" aria-hidden="true">1</span><span class="position mono" aria-hidden="true">4/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte" aria-disabled="true"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-letzte-360-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-letzte-360-light-bahn"><span>Erledigt</span></h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-letzte-360-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="360" data-zustand="handy-letzte-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Erledigt, 4 von 4, 1 Karte">
+            <span class="name">Erledigt</span><span class="mono" aria-hidden="true">1</span><span class="position mono" aria-hidden="true">4/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte" aria-disabled="true"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-letzte-360-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-letzte-360-dark-bahn"><span>Erledigt</span></h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Erledigt" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-letzte-360-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst handy-abschnitt" id="handy-einzige" aria-labelledby="handy-einzige-titel">
+  <header class="bst-kopf">
+    <h2 id="handy-einzige-titel">Spaltenwähler · Nur eine Spalte <span class="id">F0075 · B1175</span></h2>
+    <p>1/1: Beide Pfeile bleiben fokussierbar und deaktiviert; der Wählerknopf bleibt vorhanden.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="320" data-zustand="handy-einzige-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte" aria-disabled="true"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Zu erledigen, 1 von 1, 2 Karten">
+            <span class="name">Zu erledigen</span><span class="mono" aria-hidden="true">2</span><span class="position mono" aria-hidden="true">1/1</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte" aria-disabled="true"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-einzige-320-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-einzige-320-light-bahn"><span>Zu erledigen</span></h4><span class="n">2<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Zu erledigen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-einzige-320-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000005"><span class="nr">#5</span><span class="titel">Login reparieren</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000009"><span class="nr">#9</span><span class="titel">Fehler beim Einladen prüfen</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="320" data-zustand="handy-einzige-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte" aria-disabled="true"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Zu erledigen, 1 von 1, 2 Karten">
+            <span class="name">Zu erledigen</span><span class="mono" aria-hidden="true">2</span><span class="position mono" aria-hidden="true">1/1</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte" aria-disabled="true"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-einzige-320-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-einzige-320-dark-bahn"><span>Zu erledigen</span></h4><span class="n">2<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Zu erledigen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-einzige-320-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000005"><span class="nr">#5</span><span class="titel">Login reparieren</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000009"><span class="nr">#9</span><span class="titel">Fehler beim Einladen prüfen</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="360" data-zustand="handy-einzige-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte" aria-disabled="true"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Zu erledigen, 1 von 1, 2 Karten">
+            <span class="name">Zu erledigen</span><span class="mono" aria-hidden="true">2</span><span class="position mono" aria-hidden="true">1/1</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte" aria-disabled="true"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-einzige-360-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-einzige-360-light-bahn"><span>Zu erledigen</span></h4><span class="n">2<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Zu erledigen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-einzige-360-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000005"><span class="nr">#5</span><span class="titel">Login reparieren</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000009"><span class="nr">#9</span><span class="titel">Fehler beim Einladen prüfen</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="360" data-zustand="handy-einzige-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte" aria-disabled="true"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Zu erledigen, 1 von 1, 2 Karten">
+            <span class="name">Zu erledigen</span><span class="mono" aria-hidden="true">2</span><span class="position mono" aria-hidden="true">1/1</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte" aria-disabled="true"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-einzige-360-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-einzige-360-dark-bahn"><span>Zu erledigen</span></h4><span class="n">2<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Zu erledigen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-einzige-360-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000005"><span class="nr">#5</span><span class="titel">Login reparieren</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000009"><span class="nr">#9</span><span class="titel">Fehler beim Einladen prüfen</span></a></li>
+          </ol>
+        </section></div>
+
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst handy-abschnitt" id="handy-spaltenkopf" aria-labelledby="handy-spaltenkopf-titel">
+  <header class="bst-kopf">
+    <h2 id="handy-spaltenkopf-titel">Spaltenkopf · Langer Name und offenes Menü <span class="id">F0074 · B1171 / B1172</span></h2>
+    <p>Der lange Name (64 Zeichen) steht vollständig im Text des Spaltenkopfs und im zugänglichen Namen des Wählers; nur die sichtbare Zeile kürzt sich. „+“ und Menüknopf haben je 48 × 48 px. Das freigegebene Spaltenmenü bleibt gleich, ohne Streifen oder Klappschalter.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="320" data-zustand="handy-spaltenkopf-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, 2 von 4, 3 Karten">
+            <span class="name">Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-spaltenkopf-320-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-spaltenkopf-320-light-bahn"><span>Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-spaltenkopf-320-light-spaltenmenue"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-spaltenkopf-320-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+          <div class="spaltenmenue-flaeche" id="handy-spaltenkopf-320-light-spaltenmenue" role="menu" aria-label="Menü der Spalte Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+          <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+        </div>
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="320" data-zustand="handy-spaltenkopf-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, 2 von 4, 3 Karten">
+            <span class="name">Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-spaltenkopf-320-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-spaltenkopf-320-dark-bahn"><span>Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-spaltenkopf-320-dark-spaltenmenue"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-spaltenkopf-320-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+          <div class="spaltenmenue-flaeche" id="handy-spaltenkopf-320-dark-spaltenmenue" role="menu" aria-label="Menü der Spalte Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+          <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+        </div>
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="light" data-breite="360" data-zustand="handy-spaltenkopf-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, 2 von 4, 3 Karten">
+            <span class="name">Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-spaltenkopf-360-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-spaltenkopf-360-light-bahn"><span>Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-spaltenkopf-360-light-spaltenmenue"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-spaltenkopf-360-light-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+          <div class="spaltenmenue-flaeche" id="handy-spaltenkopf-360-light-spaltenmenue" role="menu" aria-label="Menü der Spalte Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+          <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+        </div>
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board" data-theme="dark" data-breite="360" data-zustand="handy-spaltenkopf-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, 2 von 4, 3 Karten">
+            <span class="name">Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-spaltenkopf-360-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-spaltenkopf-360-dark-bahn"><span>Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span></h4><span class="n">3<span class="nur-screen"> Karten</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-spaltenkopf-360-dark-spaltenmenue"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-spaltenkopf-360-dark-bahn" tabindex="0">
+            <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000004"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000007"><span class="nr">#7</span><span class="titel">Anmeldung auf dem Handy testen</span></a></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000008"><span class="nr">#8</span><span class="titel">Board wechseln</span></a></li>
+          </ol>
+        </section></div>
+          <div class="spaltenmenue-flaeche" id="handy-spaltenkopf-360-dark-spaltenmenue" role="menu" aria-label="Menü der Spalte Spaltennamexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+          <button class="spaltenmenue-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Karte hinzufügen</button>
+        </div>
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst handy-abschnitt" id="handy-ziehen" aria-labelledby="handy-ziehen-titel">
+  <header class="bst-kopf">
+    <h2 id="handy-ziehen-titel">Karte ziehen · Wähler und Randzonen <span class="id">F0076 · B1180–B1183</span></h2>
+    <p>„Login reparieren“ wird aus „Zu erledigen“ über den rechten Rand gezogen. Hier zeigt der Wähler bereits „Prüfung“ (3/4); Loslassen hier würde an der Einfügemarke ablegen, Halten am rechten Rand führt weiter zu „Erledigt“. Die gestrichelten 48-px-Zonen und der Pfeil sind nur Skizzenhilfen, keine Bedienziele. Im Zug ist Einrasten aus; nach Zugende rastet die Reihe wieder ein.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board ziehen handy-zug" data-theme="light" data-breite="320" data-zustand="handy-ziehen-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Prüfung, 3 von 4, 1 Karte">
+            <span class="name">Prüfung</span><span class="mono" aria-hidden="true">1</span><span class="position mono" aria-hidden="true">3/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-ziehen-320-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-ziehen-320-light-bahn"><span>Prüfung</span></h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Prüfung"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Prüfung" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-ziehen-320-light-bahn" tabindex="0">
+            <li class="einfuegemarke" aria-hidden="true"></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000010"><span class="nr">#10</span><span class="titel">Spaltenmenü mit Tastatur prüfen</span></a></li>
+          </ol>
+        </section></div>
+          <div class="handy-rand handy-rand-links" aria-hidden="true"></div>
+        <div class="handy-rand handy-rand-rechts" aria-hidden="true">▶</div>
+        <div class="ka ka-fliegt handy-fliegt" aria-hidden="true"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span><span class="zust">gegriffen</span></div>
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board ziehen handy-zug" data-theme="dark" data-breite="320" data-zustand="handy-ziehen-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Prüfung, 3 von 4, 1 Karte">
+            <span class="name">Prüfung</span><span class="mono" aria-hidden="true">1</span><span class="position mono" aria-hidden="true">3/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-ziehen-320-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-ziehen-320-dark-bahn"><span>Prüfung</span></h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Prüfung"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Prüfung" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-ziehen-320-dark-bahn" tabindex="0">
+            <li class="einfuegemarke" aria-hidden="true"></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000010"><span class="nr">#10</span><span class="titel">Spaltenmenü mit Tastatur prüfen</span></a></li>
+          </ol>
+        </section></div>
+          <div class="handy-rand handy-rand-links" aria-hidden="true"></div>
+        <div class="handy-rand handy-rand-rechts" aria-hidden="true">▶</div>
+        <div class="ka ka-fliegt handy-fliegt" aria-hidden="true"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span><span class="zust">gegriffen</span></div>
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board ziehen handy-zug" data-theme="light" data-breite="360" data-zustand="handy-ziehen-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Prüfung, 3 von 4, 1 Karte">
+            <span class="name">Prüfung</span><span class="mono" aria-hidden="true">1</span><span class="position mono" aria-hidden="true">3/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-ziehen-360-light-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-ziehen-360-light-bahn"><span>Prüfung</span></h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Prüfung"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Prüfung" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-ziehen-360-light-bahn" tabindex="0">
+            <li class="einfuegemarke" aria-hidden="true"></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000010"><span class="nr">#10</span><span class="titel">Spaltenmenü mit Tastatur prüfen</span></a></li>
+          </ol>
+        </section></div>
+          <div class="handy-rand handy-rand-links" aria-hidden="true"></div>
+        <div class="handy-rand handy-rand-rechts" aria-hidden="true">▶</div>
+        <div class="ka ka-fliegt handy-fliegt" aria-hidden="true"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span><span class="zust">gegriffen</span></div>
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch</figcaption>
+      <div class="bild touch handy-bild handy-board ziehen handy-zug" data-theme="dark" data-breite="360" data-zustand="handy-ziehen-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+        <div class="titelzeile"><h3 class="bordtitel">Entwicklung</h3><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Prüfung, 3 von 4, 1 Karte">
+            <span class="name">Prüfung</span><span class="mono" aria-hidden="true">1</span><span class="position mono" aria-hidden="true">3/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        <div class="handy-reihe spaltenmenue-ausschnitt">
+          <div class="bahnen"><section class="bahn" aria-labelledby="handy-ziehen-360-dark-bahn">
+          <div class="bahn-kopf">
+            <h4 class="name" id="handy-ziehen-360-dark-bahn"><span>Prüfung</span></h4><span class="n">1<span class="nur-screen"> Karte</span></span>
+            <button class="plus" type="button" aria-label="Neue Aufgabe in Prüfung"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button>
+            <button class="spaltenmenue-knopf" type="button" aria-label="Menü der Spalte Prüfung" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+          </div>
+          <ol class="karten" aria-labelledby="handy-ziehen-360-dark-bahn" tabindex="0">
+            <li class="einfuegemarke" aria-hidden="true"></li>
+        <li class="ka"><a class="handy-karte r0" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000010"><span class="nr">#10</span><span class="titel">Spaltenmenü mit Tastatur prüfen</span></a></li>
+          </ol>
+        </section></div>
+          <div class="handy-rand handy-rand-links" aria-hidden="true"></div>
+        <div class="handy-rand handy-rand-rechts" aria-hidden="true">▶</div>
+        <div class="ka ka-fliegt handy-fliegt" aria-hidden="true"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span><span class="zust">gegriffen</span></div>
+        </div>
+        <footer class="fuss"><a href="#/lizenzen">Lizenzen</a></footer>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst handy-abschnitt" id="handy-kopf-verdichtet" aria-labelledby="handy-kopf-verdichtet-titel">
+  <header class="bst-kopf">
+    <h2 id="handy-kopf-verdichtet-titel">Kopfzeile · Verdichtet <span class="id">F0073 · B1165–B1168</span></h2>
+    <p>Vergleichsentwurf: „Einrichten“ und „Rechte“ bleiben sichtbar; schmalere Polster lassen dem Board-Umschalter den Rest. Der Titel darf dort mit Ellipse enden, sein zugänglicher Name bleibt ganz. Konto zeigt nur das Symbol; geöffnet steht der 64-Zeichen-Name vollständig, mit Umbruch, in der ersten Zeile.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch · Administratorin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="light" data-breite="320" data-zustand="handy-kopf-verdichtet-admin-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <a class="handy-kopfziel" href="D0008.dc.html#allgemein">Einrichten</a><a class="handy-kopfziel" href="D0009.dc.html#rechte-liste">Rechte</a>
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-verdichtet-admin-320-light-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-verdichtet-admin-320-light-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch · Administratorin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="dark" data-breite="320" data-zustand="handy-kopf-verdichtet-admin-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <a class="handy-kopfziel" href="D0008.dc.html#allgemein">Einrichten</a><a class="handy-kopfziel" href="D0009.dc.html#rechte-liste">Rechte</a>
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-verdichtet-admin-320-dark-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-verdichtet-admin-320-dark-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch · Administratorin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="light" data-breite="360" data-zustand="handy-kopf-verdichtet-admin-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <a class="handy-kopfziel" href="D0008.dc.html#allgemein">Einrichten</a><a class="handy-kopfziel" href="D0009.dc.html#rechte-liste">Rechte</a>
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-verdichtet-admin-360-light-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-verdichtet-admin-360-light-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch · Administratorin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="dark" data-breite="360" data-zustand="handy-kopf-verdichtet-admin-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <a class="handy-kopfziel" href="D0008.dc.html#allgemein">Einrichten</a><a class="handy-kopfziel" href="D0009.dc.html#rechte-liste">Rechte</a>
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-verdichtet-admin-360-dark-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-verdichtet-admin-360-dark-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch · Superadmin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="light" data-breite="320" data-zustand="handy-kopf-verdichtet-superadmin-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <a class="handy-kopfziel" href="D0008.dc.html#allgemein">Einrichten</a><a class="handy-kopfziel" href="D0009.dc.html#rechte-liste">Rechte</a>
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-verdichtet-superadmin-320-light-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-verdichtet-superadmin-320-light-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Einstellungen der Instanz</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch · Superadmin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="dark" data-breite="320" data-zustand="handy-kopf-verdichtet-superadmin-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <a class="handy-kopfziel" href="D0008.dc.html#allgemein">Einrichten</a><a class="handy-kopfziel" href="D0009.dc.html#rechte-liste">Rechte</a>
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-verdichtet-superadmin-320-dark-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-verdichtet-superadmin-320-dark-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Einstellungen der Instanz</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch · Superadmin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="light" data-breite="360" data-zustand="handy-kopf-verdichtet-superadmin-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <a class="handy-kopfziel" href="D0008.dc.html#allgemein">Einrichten</a><a class="handy-kopfziel" href="D0009.dc.html#rechte-liste">Rechte</a>
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-verdichtet-superadmin-360-light-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-verdichtet-superadmin-360-light-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Einstellungen der Instanz</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch · Superadmin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="dark" data-breite="360" data-zustand="handy-kopf-verdichtet-superadmin-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+          <a class="handy-kopfziel" href="D0008.dc.html#allgemein">Einrichten</a><a class="handy-kopfziel" href="D0009.dc.html#rechte-liste">Rechte</a>
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-verdichtet-superadmin-360-dark-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-verdichtet-superadmin-360-dark-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Einstellungen der Instanz</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst handy-abschnitt" id="handy-kopf-rueckfall" aria-labelledby="handy-kopf-rueckfall-titel">
+  <header class="bst-kopf">
+    <h2 id="handy-kopf-rueckfall-titel">Kopfzeile · Rückfall ins Kontomenü <span class="id">F0073 · B1165–B1168</span></h2>
+    <p>Nur wenn das Breitenbudget im Bestand nach Verdichtung nicht aufgeht (B1165/B1166; PO-Freigabe offen): „Einrichten“ und „Rechte“ stehen ausschließlich im Kontomenü und nur mit passendem Recht. „Info“ bleibt samt Hinweispunkt im Kopf. Ab 600 px bleiben beide Links im Kopf.</p>
+  </header>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch · Administratorin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="light" data-breite="320" data-zustand="handy-kopf-rueckfall-admin-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-rueckfall-admin-320-light-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-rueckfall-admin-320-light-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Einrichten</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Rechte</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch · Administratorin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="dark" data-breite="320" data-zustand="handy-kopf-rueckfall-admin-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-rueckfall-admin-320-dark-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-rueckfall-admin-320-dark-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Einrichten</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Rechte</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch · Administratorin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="light" data-breite="360" data-zustand="handy-kopf-rueckfall-admin-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-rueckfall-admin-360-light-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-rueckfall-admin-360-light-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Einrichten</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Rechte</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch · Administratorin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="dark" data-breite="360" data-zustand="handy-kopf-rueckfall-admin-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-rueckfall-admin-360-dark-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-rueckfall-admin-360-dark-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Einrichten</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Rechte</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch · Superadmin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="light" data-breite="320" data-zustand="handy-kopf-rueckfall-superadmin-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-rueckfall-superadmin-320-light-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-rueckfall-superadmin-320-light-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Einrichten</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Rechte</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Einstellungen der Instanz</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch · Superadmin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="dark" data-breite="320" data-zustand="handy-kopf-rueckfall-superadmin-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-rueckfall-superadmin-320-dark-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-rueckfall-superadmin-320-dark-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Einrichten</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Rechte</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Einstellungen der Instanz</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch · Superadmin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="light" data-breite="360" data-zustand="handy-kopf-rueckfall-superadmin-360-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-rueckfall-superadmin-360-light-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-rueckfall-superadmin-360-light-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Einrichten</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Rechte</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Einstellungen der Instanz</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch · Superadmin</figcaption>
+      <div class="bild touch handy-bild handy-kopfprobe" data-theme="dark" data-breite="360" data-zustand="handy-kopf-rueckfall-superadmin-360-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="handy-kopf-rueckfall-superadmin-360-dark-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+          <div class="kopf206-menue handy-konto" id="handy-kopf-rueckfall-superadmin-360-dark-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+          <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+          <button class="kopf206-eintrag zeigt-fokus" type="button" role="menuitem" tabindex="-1">Einrichten</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Rechte</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Passwort ändern</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Benutzer</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Einstellungen der Instanz</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Eigene API-Keys</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Anzeige</button>
+          <button class="kopf206-eintrag" type="button" role="menuitem" tabindex="-1">Abmelden</button>
+        </div>
+        </header>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst handy-abschnitt" id="handy-notiz" aria-labelledby="handy-notiz-titel">
+  <header class="bst-kopf">
+    <h2 id="handy-notiz-titel">Notiz für den Bau <span class="id">I0073 · R00116 / ADR-0077 / A00126</span></h2>
+  </header>
+  <div class="buehne">
+    <aside class="tasten">
+      <b>Eine Sicht, keine zweite Bedienlogik</b>
+      <ol>
+        <li>Unter 600 px füllt jede Bahn die Reihe. Nur die Reihe scrollt waagerecht, nicht die Seite. Kopfzeile, Boardtitel, Wähler und Spaltenkopf bleiben beim senkrechten Scrollen stehen; die Kartenliste scrollt für sich.</li>
+        <li>Kein Streifen, kein Klappschalter im Bild oder Tab-Weg. Die gespeicherte Lage bleibt unverändert und gilt wieder ab 600 px.</li>
+        <li>Jedes Bedienziel mindestens 44 × 44 px, bei Touch 48 × 48 px. Beim Wähler: Tab zu allen drei Knöpfen, auch an den Enden. Im Menü Pfeiltasten und Enter; Escape zurück zum Auslöser. Spaltennamen immer als Text behandeln.</li>
+        <li>Ansage einmal nach dem Einrasten: <q>Spalte „In Arbeit“, 2 von 4, 3 Karten</q>. Während des Zuges den Wähler nachführen, aber keinen Spaltenwechsel ansagen; die Einfügeansage aus I0062 bleibt. Bei reduzierter Bewegung ohne Animation zur gewählten Spalte springen.</li>
+        <li>Randscrollen zuerst auf Touch prüfen; nur bei gescheiterter Probe Verweilen-Wechsel nach ADR-0077. Kein Menü durch Langdruck auf den Spaltenkopf (PO #58).</li>
+      </ol>
+    </aside>
+  </div>
 </section>
 
 </div>
