@@ -141,3 +141,19 @@ Nicht enthalten, weil keine Nachfrage belegt und billig nachrüstbar: Mehrfachau
 ## Quellen / Bezuege
 
 Code (`main` 5c17af60): `Source/KanbanE.Web/Boards/Boardleseendpunkt.cs`, `Boardauswahlantwort.cs`, `Archivierungsendpunkt.cs`; `Source/KanbanE.BL/Boards/Rechte/Sichtbarkeitsfilter.cs`, `Boardstufe.cs`; `Archivierung/ArchivierteBoardsRepository.cs`; `wwwroot/board-anlegen.js`, `board-wechsel.js`, `archiv.js`, `board-loeschen.js`, `board-sicht.js` (`bestimmeZiel`), `index.html` (Hauptnavigation, Zeilen 86–88). Modell: A00024, A00028, A00029, A00030, A00053, A00054, A00112, A00113, A00116, A00117, A00118, A00119. WBS: I0007 Umschalter (I0051), I0083–I0086, I0090, I0093, I0161, I0240 (#265). ADR-0013, 0021, 0053, 0064, 0065, 0066, 0069, 0071.
+
+## Ergänzung 2026-12-12 (Karte #278, Lauf 278-architekt-1): Schnitt des Reiters „Archiviert“ (Entscheidung 3 und 5 bleiben)
+
+Keine neue Entscheidung, sondern der Schnitt zu Entscheidung 3 (Archivseite wird Reiter) für Slice I0248; Einzelheiten in [A00132](../Architektur/A00132-board-uebersicht-seite-der-oberflaeche.md), Abschnitt „Reiter „Archiviert““.
+
+| | Variante | Stärke | Schwäche |
+|---|---|---|---|
+| A | `archiv.js` bleibt als zweite Seite, nur die Quelle wechselt auf `board-uebersicht` und die Reiter verlinken | kleinster Eingriff | zwei Zeilenbauer, zwei Sende-, Fokus- und Fehlerlogiken — die Schwäche, die Entscheidung 3 Variante A schon benannte |
+| **B** | **Ein Zeilenbau und Lesepfad in `boards.js` mit Parameter `zustand`; die Route (`#/boards`, `#/archiv`) wählt den Reiter; `archiv.js` verliert die Liste und behält den Hinweis auf der Startseite. Gewählt** | eine Liste, eine Tabelle Rolle → Aktion, ein Allquantor-Test; `#/archiv`-Lesezeichen laufen weiter (PO #268 (2)) | `boards.js` wächst um die Zustandsachse; I0248 hängt an I0250 (Zeilenmenü) |
+| C | Reiterwechsel hält beide Listen im Speicher | kein Nachladen | zweite Wahrheit; Zurückgeholtes steht falsch einsortiert (Reihenfolge `zuletzt`), Zähler und Seiten driften |
+
+- Gewählt B. Reiterwechsel lädt neu ab Seite 1; der Reiterzähler kommt aus `archivierte` der Antwort, lokal nur ±1.
+- Im Reiter „Archiviert“ nur „Zurückholen“ und „Löschen …“ für Administrator und Superadmin (PO #268 (4)); die Tabelle Rolle → Aktion bekommt die Achse `zustand`.
+- Die Umschalter-Zeile „Archivierte Boards (n)“ entfällt mit I0248; der Rückfragetext des Archivierens nennt „Boardübersicht → Archiviert“. Danach hat `/api/archivierte-boards` keinen Aufrufer in `wwwroot`; Entfernen bleibt I0249 (Entscheidung 5).
+- Pre-Mortem: (1) Archivieren aus der Zeile bleibt unbemerkt falsch gezählt — jede Antwort setzt `archivierte` neu; (2) Hinweis von „Einrichten · Allgemein“ (`archiv.zeigeArchiviert`) bricht, weil `archiv.js` zerlegt wird — der Browser-Test der bestehenden Archivierung bleibt grün Pflicht; (3) tote Reste von `archiv-seite` in HTML/CSS und in der Sperrliste der Senken-Tests (`HtmlSenkenTests`) — Abnahme prüft Netzprotokoll und Senken.
+
