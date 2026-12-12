@@ -45,7 +45,7 @@ internal sealed partial class FalscheMethode
         {
             var zeilen = gemessen.Select(paar => Festwert.Aus(paar.Key, paar.Value.Status, paar.Value.Koerper));
             File.WriteAllText(ausgabe!, JsonSerializer.Serialize(zeilen, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
-            return;
+            Assert.Inconclusive($"Aufzeichnung: {gemessen.Count} Festwerte nach {ausgabe} geschrieben, nichts geprüft (Variable {AusgabeDerFestwerte} entfernen für den Prüflauf)");
         }
 
         var festwerte = JsonSerializer.Deserialize<List<Festwert>>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Testdaten", FestwerteVorDerSperre)))!;
