@@ -72,10 +72,9 @@ public sealed class KommentareUeberDieApiTests
             ("{\"text\":[]}", "kommentar.ungueltig"), ("{\"text\":{}}", "kommentar.ungueltig"), ("{\"text\":\"a\\u0000\"}", "kommentar.ungueltig"),
             // Ersatzzeichen ohne Partner weist seit ADR-0052 die JSON-Tür vor jedem Feldzugriff als anfrage.ungueltig ab.
             ("{\"text\":\"\\ud83d\"}", "anfrage.ungueltig"), ("{\"text\":\"a\\ude00\"}", "anfrage.ungueltig"),
-            ("{\"text\":\"\\ude00\\ud83d\"}", "anfrage.ungueltig"), (zuLang, "kommentar.zu-lang"),
-            ("{\"text\":\"x\",\"zeitpunkt\":\"2026-01-01T00:00:00Z\"}", "anfrage.ungueltig")
+            ("{\"text\":\"\\ude00\\ud83d\"}", "anfrage.ungueltig"), (zuLang, "kommentar.zu-lang")
         ];
-        string[] fremdeFelder = ["person", "personId", "benutzerId", "kuerzel", "id", "aufgabe", "aufgabeId", "version", "nachgetragen"];
+        string[] fremdeFelder = ["person", "personId", "benutzerId", "kuerzel", "id", "aufgabe", "aufgabeId", "version", "nachgetragen", "geschriebenAm", "zeit"];
 
         foreach (var (koerper, code) in abweisungen)
         {

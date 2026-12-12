@@ -199,6 +199,16 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
 
     public Task WennDerServerGeordnetBeendetWirdAsync() => _anmeldung.Instanz.BeendeGeordnetAsync();
 
+    // R00120 (I0241): der Kommentarweg der Aufgabe; der Körper kommt roh, damit auch Fremdfelder und doppelte Schlüssel ankommen.
+    public Task<Apiantwort> WennEinClientKommentiertAsync(string? cookie, Guid aufgabe, string rumpf) =>
+        new KommentarApi(_anmeldung.Instanz).HaengeAnAsync(cookie, aufgabe.ToString(), rumpf);
+
+    public Task<Apiantwort> WennEinClientKommentareLiestAsync(string? cookie, Guid aufgabe, string abfrage = "") =>
+        new KommentarApi(_anmeldung.Instanz).LiesAsync(cookie, aufgabe.ToString(), abfrage);
+
+    public Task WennDerStromGelesenWirdAsync(string cookie, Func<Func<Task<Stromrahmen?>>, Task> pruefe) =>
+        _anmeldung.Instanz.LiesStromrahmenAsync($"/api/ereignisse?board={Board}", cookie, pruefe, 20);
+
     public Task<Apiantwort> WennEinClientDenZugSendetAsync(string? cookie, string rumpf, string typ = "application/json",
         bool gestueckelt = false, string? herkunft = null) =>
         Boards.SendeBewegungAsync(Board, cookie, rumpf, typ, gestueckelt, herkunft);

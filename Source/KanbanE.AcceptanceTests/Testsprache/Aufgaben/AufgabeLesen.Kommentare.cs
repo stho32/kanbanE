@@ -13,6 +13,19 @@ internal sealed partial class AufgabeLesen
     public Task<Apiantwort> WennKommentiertWirdAsync(string? cookie, Guid aufgabe, string text) =>
         Kommentare.HaengeAnAsync(cookie, aufgabe.ToString(), JsonSerializer.Serialize(new { text }));
 
+    // R00120 (I0241): eine Aufgabe, die im Februar 2026 angelegt wurde (Superadmin, Nachtrag am Anlegen) — nur so lässt sich später nachtragen.
+    public async Task<Guid> GegebenEineAltlastAsync(string titel)
+    {
+        var antwort = await Api.SendeAsync(
+            JsonSerializer.Serialize(new { titel, board = AufgabeAnlegen.Board, zeitpunkt = "2026-02-01T08:00:00Z" }), Superadmin);
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        return json.RootElement.GetProperty("id").GetGuid();
+    }
+
+    public Task<Apiantwort> WennNachgetragenWirdAsync(string? cookie, Guid aufgabe, string text, string zeitpunkt) =>
+        Kommentare.HaengeAnAsync(cookie, aufgabe.ToString(), JsonSerializer.Serialize(new { text, zeitpunkt }));
+
     public Task<Apiantwort> WennRohKommentiertWirdAsync(string? cookie, string kennung, string koerper, string inhaltstyp = "application/json",
         string? autorisierung = null, string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null,
         bool gestueckelt = false) =>
@@ -55,11 +68,13 @@ internal sealed partial class AufgabeLesen
         Assert.That(antwort.Kopfzeilen, Has.None.StartsWith("location:"), "kein Leseweg je Kommentar (E9)");
         using var json = JsonDocument.Parse(antwort.Inhalt);
         var kommentar = json.RootElement.Clone();
-        Assert.That(Felder(kommentar), Is.EqualTo(new[] { "id", "person", "text", "ueber", "zeitpunkt" }));
+        Assert.That(Felder(kommentar), Is.EqualTo(new[] { "geschriebenAm", "id", "nachgetragen", "person", "text", "ueber", "zeitpunkt" }));
         Assert.That(Felder(kommentar.GetProperty("person")), Is.EqualTo(new[] { "kuerzel", "name" }));
         Assert.That(kommentar.GetProperty("text").GetString(), Is.EqualTo(text));
         Assert.That(kommentar.GetProperty("person").GetProperty("kuerzel").GetString(), Is.EqualTo(kuerzel));
         Assert.That(kommentar.GetProperty("zeitpunkt").GetDateTimeOffset(), Is.EqualTo(DateTimeOffset.UtcNow).Within(TimeSpan.FromMinutes(5)));
+        Assert.That(kommentar.GetProperty("geschriebenAm").GetDateTimeOffset(), Is.EqualTo(kommentar.GetProperty("zeitpunkt").GetDateTimeOffset()), "ohne Nachtrag gleich");
+        Assert.That(kommentar.GetProperty("nachgetragen").GetBoolean(), Is.False);
         return kommentar;
     }
 
