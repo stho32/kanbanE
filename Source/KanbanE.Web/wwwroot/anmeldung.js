@@ -20,6 +20,7 @@
     kanbanE.vorlieben.beendeSitzung();
     kanbanE.passwortpflicht.verwirf();
     kanbanE.ablage.verwirf();
+    kanbanE.boards.verwirf();
     kanbanE.boardsicht.verberge();
     kanbanE.passwortAendern.verwirf();
     kanbanE.personen.verwirf();
@@ -65,6 +66,7 @@
   }
 
   function aktuelleKontoroute() {
+    if (kanbanE.boards.istRoute()) return "boards";
     if (kanbanE.archiv.istRoute()) return "archiv";
 
     if (kanbanE.passwortAendern.istRoute()) {
@@ -149,14 +151,15 @@
     kanbanE.boardAllgemein.verwirf();
     kanbanE.boardSpalten.verwirf();
     kanbanE.archiv.verwirf();
-    if (ziel === "archiv") {
+    kanbanE.boards.verwirf();
+    if (ziel === "archiv" || ziel === "boards") {
       kanbanE.boardRechte.verwirf();
       kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
       kanbanE.passwortAendern.verwirf();
       kanbanE.keys.verwirf();
-      kanbanE.archiv.zeige();
+      kanbanE[ziel].zeige();
       return;
     }
     if (ziel === "rechte" || ziel === "allgemein" || ziel === "spalten") {
@@ -473,6 +476,7 @@
   // Unter der Passwortpflicht zeigt der Kopf nur Marke, Anmeldename und „Abmelden“ (ADR-0045).
   function verbirgKontoFuerPflicht() {
     kanbanE.ablage.verwirf();
+    kanbanE.boards.verwirf();
     kanbanE.boardsicht.verberge();
     kanbanE.passwortAendern.verwirf();
     kanbanE.personen.verwirf();
@@ -737,7 +741,8 @@
       return;
     }
     const istAngemeldet = !document.getElementById("konto").hidden;
-    const wechseltDieKontoroute = aktuelleKontoroute() !== letzteKontoroute;
+    const ziel = aktuelleKontoroute();
+    const wechseltDieKontoroute = ziel !== letzteKontoroute || ziel === "boards";
     const wechseltDasBoardInAllgemein = (kanbanE.boardAllgemein.istRoute() || kanbanE.boardSpalten.istRoute()) && letzteAllgemeinAdresse !== window.location.hash;
     const verlaesstDieEinrichtung = document.body.dataset.zustand === "ablage-erledigt";
     if (istAngemeldet && (wechseltDieKontoroute || wechseltDasBoardInAllgemein || verlaesstDieEinrichtung)) {

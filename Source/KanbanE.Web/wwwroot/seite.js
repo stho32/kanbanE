@@ -126,6 +126,7 @@
       setzeSichtbar(id, ids.includes(id));
     });
     setzeSichtbar("archiv-seite", ids.includes("archiv-seite"));
+    setzeSichtbar("boards-seite", ids.includes("boards-seite"));
   }
 
   function bindeSeiteNeuLaden() {

@@ -37,5 +37,38 @@
     return new URLSearchParams({ zustand: "aktiv", ...reihenfolge, seite, proSeite: 25 }).toString();
   }
 
-  kanbanE.boards = { zeile, abfrage };
+  const element = id => document.getElementById("boards-" + id);
+  let ansicht = null;
+
+  function istRoute() {
+    return location.hash.split("?")[0] === "#/boards";
+  }
+
+  function zeige() {
+    kanbanE.seite.zeigeNur(["boards-seite"]);
+    kanbanE.seite.setzeZustand("angemeldet");
+    kanbanE.seite.setzeTitel("Boardübersicht");
+    kanbanE.boardAnlegen.nenneKeinBoard();
+    element("titel").focus();
+    ansicht = {};
+    lade(ansicht);
+  }
+
+  function verwirf() {
+    ansicht = null;
+    element("seite").hidden = true;
+    element("archiv").textContent = "Archiviert";
+  }
+
+  async function lade(sicht) {
+    const antwort = await kanbanE.seite.frage("/api/board-uebersicht?" + abfrage("", "zuletzt", 1));
+    if (sicht !== ansicht || !istRoute()) return;
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
+      return;
+    }
+    if (antwort.status === 200) element("archiv").textContent = `Archiviert (${antwort.inhalt.archivierte})`;
+  }
+
+  kanbanE.boards = { zeile, abfrage, istRoute, zeige, verwirf };
 }());
