@@ -5,7 +5,43 @@ namespace KanbanE.BL.Boards.Ansicht;
 public static class Leseformpruefung
 {
     private const string SortierungZuletzt = "zuletzt";
-    public static Leseformergebnis PruefeBoarduebersicht(Abfragewert zustand, Abfragewert sortierung, Abfragewert seite, Abfragewert proSeite, Abfragewert q) => new LeseformUngueltig(Leseformgrund.Seite);
+
+    public static Leseformergebnis PruefeBoarduebersicht(Abfragewert zustand, Abfragewert sortierung, Abfragewert seite,
+        Abfragewert proSeite, Abfragewert q)
+    {
+        // Anders als im Umschalter zählen Codepunkte. Steuerzeichen sind auch am Rand unzulässig.
+        if (q.Text?.Any(char.IsControl) == true || Suchtext.Lies(q, 200) is Suchtextergebnis.Ungueltig)
+        {
+            return new LeseformUngueltig(Leseformgrund.Suche);
+        }
+        var text = q.Text?.Trim();
+        var laenge = text?.EnumerateRunes().Count() ?? 0;
+        if (laenge > 100)
+        {
+            return new LeseformUngueltig(Leseformgrund.Suche);
+        }
+        var fehler = PruefeSortierung(sortierung, laenge > 0, erlaubtTitel: true);
+        if (fehler is not null)
+        {
+            return fehler;
+        }
+        var nummer = Ziffernspanne.Lies(seite, 1, 1, int.MaxValue);
+        if (nummer is null)
+        {
+            return new LeseformUngueltig(Leseformgrund.Seite);
+        }
+        var groesse = Ziffernspanne.Lies(proSeite, 25, 1, 50);
+        if (groesse is null)
+        {
+            return new LeseformUngueltig(Leseformgrund.ProSeite);
+        }
+        if (zustand.KommtMehrfach || zustand.Text is not (null or "aktiv" or "archiviert"))
+        {
+            return new LeseformUngueltig(Leseformgrund.Zustand);
+        }
+        return new Boarduebersichtsform(zustand.Text ?? "aktiv", sortierung.Text ?? SortierungZuletzt,
+            (int)nummer.Value, (int)groesse.Value, laenge == 0 ? null : text, laenge);
+    }
 
     public static Leseformergebnis PruefeBoardlesen(Abfragewert kartenProSpalte)
     {
@@ -76,7 +112,7 @@ public static class Leseformpruefung
         return BildeBoardauswahlform(suche, (int)seitennummer.Value, (int)seitengroesse.Value);
     }
 
-    private static LeseformUngueltig? PruefeSortierung(Abfragewert sortierung, bool hatSuchtext)
+    private static LeseformUngueltig? PruefeSortierung(Abfragewert sortierung, bool hatSuchtext, bool erlaubtTitel = false)
     {
         if (sortierung.KommtMehrfach)
         {
@@ -92,7 +128,7 @@ public static class Leseformpruefung
             return new LeseformUngueltig(Leseformgrund.SortierungMitSuche);
         }
 
-        var istSortierungUnbekannt = !string.Equals(sortierung.Text, SortierungZuletzt, StringComparison.Ordinal);
+        var istSortierungUnbekannt = sortierung.Text != SortierungZuletzt && !(erlaubtTitel && sortierung.Text == "titel");
         if (istSortierungUnbekannt)
         {
             return new LeseformUngueltig(Leseformgrund.Sortierung);
