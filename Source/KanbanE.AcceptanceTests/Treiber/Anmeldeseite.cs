@@ -336,7 +336,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public async Task<string> WarnmeldungAsync()
     {
-        return await ErsterSichtbarerTextAsync("[role=alert]:visible");
+        return await ErsterSichtbarerTextAsync("[role=alert]:visible:not(:empty)");
     }
 
     public async Task<string> StatusmeldungAsync()
