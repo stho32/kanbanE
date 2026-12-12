@@ -1681,3 +1681,7 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-12 | #276 | Entwicklung | entwickler | bestanden | 52 min | claude · sonnet · Lauf 276-entwickler-1 |
 | 2026-12-12 | #277 | Detailplanung | planer | bestanden | 9 min | claude · opus · Lauf 277-planer-1 |
 | 2026-12-12 | #276 | Auto-Reviews | security-reviewer | bestanden | 1 min | claude · sonnet · Lauf 276-security-reviewer-1 |
+| 2026-12-12 | #281 | Kennzahlen | — | — | 1 h 24 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 24 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 24 min |
+| 2026-12-12 | #276 | Auto-Reviews | code-reviewer | bestanden | 42 min | opencode · openai/gpt-6.3-astra · Lauf 276-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-12 | #77 | Entwicklung | entwickler | bestanden | 3 h 49 min | claude · sonnet · Lauf 77-entwickler-1 |
+| 2026-12-12 | #77 | Auto-Reviews | security-reviewer | bestanden | 22 min | claude · sonnet · Lauf 77-security-reviewer-3 |
