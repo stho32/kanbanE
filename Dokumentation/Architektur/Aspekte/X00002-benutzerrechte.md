@@ -13,6 +13,7 @@ betrifft:
   - A00051
   - A00079
   - A00143
+  - A00144
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Boards/Rechte/
@@ -35,6 +36,7 @@ Ein benannter Berechtigungskontext, kein verstreutes `if (benutzer.IstAdmin)`; g
 - Instanzweite Rechte (Benutzer verwalten) entscheidet die reine Regel `Instanzrecht` im Topic `Benutzer` ([A00051](../A00051-benutzer-anlegen.md), [ADR-0020](../../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md)); sie wird vor dem Lesen des Körpers gefragt (403 ohne Puffer, ohne Hash).
 - Agentenregeln (WIP, Menschen-Spalten, gesperrte Einstellungen) liegen neben den Benutzerrechten an derselben Stelle; Reihenfolge 401 vor 403 vor 409.
 - Durchsetzung „Test je Route“ ([ADR-0088](../../ADRs/0088-eingeladen-heisst-nur-sehen-jeder-schreibweg-nennt-seine-wirkung-als-pflichtangabe-der-start-verweigert-wege-ohne-sie-ein-allquantor-test-faehrt-jeden-board-und-aufgabenweg-als-eingeladener-mit-sitzung-und-key.md), I0089): jeder Schreibweg nennt seine Wirkung als Pflichtangabe ([A00143](../A00143-wirkung-der-schreibwege.md)), der Start verweigert Wege ohne sie, und ein Allquantor-Test fährt alle Board- und Aufgabenwege als Eingeladener mit Sitzung und Key (403, Zustand unverändert).
+- Sichtbarkeit des Lesens ([ADR-0089](../../ADRs/0089-nur-sichtbares-ueberall-jeder-weg-auch-jeder-lesende-nennt-seine-wirkung-nicht-sichtbar-heisst-404-wie-nicht-vorhanden-ein-sichtbarkeitstest-liest-jede-ausgabe-mit-marker-und-differenz.md), [A00144](../A00144-sichtbarkeit-der-lesewege.md)): jeder Weg, auch jeder lesende, nennt seine Wirkung; nicht sichtbar heißt 404 wie nicht vorhanden, 403 nur für das, was der Benutzer sieht; ein Sichtbarkeitstest liest jede Ausgabe mit Marker und Differenz (Durchsetzung „Test je Route“ für das Lesen).
 - Verfeinerung durch [ADR-0030](../../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md): der Ereignisstrom prüft die Sichtbarkeit beim Verbinden und bei jedem Herzschlag (20 s), nicht je Ereignis, weil ein Ereignis keinen Inhalt trägt und das Lesen frisch prüft; der Info-Text eines Boards ist keine Board-Einstellung — Lesen ab `eingeladen`, Setzen ab `bearbeiten`, auch für Agenten ([A00079](../A00079-board-info.md)).
 
 ## Abweichungen
