@@ -112,7 +112,8 @@ muss = ["AblageordnerImBrowserTests", "AufgabeAnlegenImBrowserTests", "BoardAnse
 # mit, dazu die Zuschläge der Muss-Menge: 1907,75 + 285,29 s.
 ausgang = 11
 # #281: index.html zieht zusätzlich die Ablageprobe (90. Perzentil der Vorlage: 254,731766 s).
-soll = 2447.77
+# #282: drei weitere Browserwächter und die Archivprobe (+803,03 s einschließlich Zuschlägen).
+soll = 3250.80
 
 [[fall]]
 name = "#11"
@@ -337,4 +338,22 @@ ohne_kappung = true
 name = "Kontomenü-Logik prüft den Fokus vor dem Festlegen des Ablageordners"
 pfade = ["Source/KanbanE.Web/wwwroot/anmeldung.js"]
 muss = ["AblageordnerImBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Kontomenü: Tab-Folge, Sitzung, schmaler Einstieg und Rückweg (#282)"
+pfade = ["Source/KanbanE.Web/wwwroot/anmeldung.js"]
+muss = ["EigenesPasswortAusgaengeBrowserTests", "BoardUmbenennenImBrowserTests", "RueckwegImBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Kopfzeile: Menü und Rückwege bleiben bedienbar (#282)"
+pfade = ["Source/KanbanE.Web/wwwroot/index.html"]
+muss = ["EigenesPasswortAusgaengeBrowserTests", "BoardUmbenennenImBrowserTests", "RueckwegImBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Auch Spaltenwege müssen archivierte Boards verbergen (#282)"
+pfade = ["Source/KanbanE.Web/Boards/Spaltenendpunkt.cs"]
+muss = ["BoardArchivierungApiTests"]
 ohne_kappung = true

@@ -41,6 +41,36 @@ AblageordnerImBrowserTests = [
     "Source/KanbanE.Web/wwwroot/index.html",
     "Source/KanbanE.Web/wwwroot/anmeldung.js",
 ]
+# #282: Änderungen an der Kopfzeile betreffen auch die Tastaturfolge und die Menge der Konto-Seiten.
+EigenesPasswortAusgaengeBrowserTests = [
+    "Source/KanbanE.Web/wwwroot/index.html",
+    "Source/KanbanE.Web/wwwroot/anmeldung.js",
+    "Source/KanbanE.Web/wwwroot/anmeldung.css",
+    "Source/KanbanE.Web/wwwroot/board-duplizieren.css",
+    "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Passwort.cs",
+    "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.cs",
+]
+BoardUmbenennenImBrowserTests = [
+    "Source/KanbanE.Web/wwwroot/index.html",
+    "Source/KanbanE.Web/wwwroot/anmeldung.js",
+    "Source/KanbanE.Web/wwwroot/anmeldung.css",
+    "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Boardtitel.cs",
+]
+RueckwegImBrowserTests = [
+    "Source/KanbanE.Web/wwwroot/index.html",
+    "Source/KanbanE.Web/wwwroot/anmeldung.js",
+    "Source/KanbanE.Web/wwwroot/anmeldung.css",
+]
+# Das Inventar umfasst auch Boardwege, die außerhalb des Topics Boards registriert werden.
+BoardArchivierungApiTests = [
+    "Source/KanbanE.Web/Boards/**/*.cs",
+    "Source/KanbanE.Web/Nummernkreise/Nummernkreisendpunkt.cs",
+    "Source/KanbanE.Web/Transkripterfassung/Boardtranskriptendpunkt.cs",
+    "Source/KanbanE.Web/Protokoll/Pfadfeld.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+    "Source/KanbanE.AcceptanceTests/Treiber/BoardarchivSichtprobe*.cs",
+]
 BoardzustandFilterSqlTests = [
     "Source/KanbanE.BL/**/*.cs",
     "Source/KanbanE.Web/**/*.cs",
