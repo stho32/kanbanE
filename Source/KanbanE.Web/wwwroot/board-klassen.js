@@ -34,7 +34,6 @@
     boardWeg: "Das Board ist nicht verfügbar.",
     klasseWeg: "Klasse nicht gefunden. Die Liste wurde aktualisiert.",
     klasseGeaendert: "Die Klasse wurde inzwischen geändert und nicht entfernt. Die Liste wurde aktualisiert.",
-    entwurfWieder: "Dein nicht gespeicherter Entwurf ist wieder eingesetzt. Die Klasse wurde inzwischen geändert; speichern oder abbrechen.",
     klasseAnderswoGeaendert: "Die Klasse wurde inzwischen geändert. Deine Änderung wurde nicht gespeichert. Die Liste wurde aktualisiert.",
     listeGeaendert: "Die Liste hat sich geändert.",
     vorgabeGilt: "Dieses Board folgt jetzt der Vorgabe. Wähle „Eigene Klassen“, um die Liste zu bearbeiten.",
@@ -217,7 +216,7 @@
     uebernimm(kontext, antwort.inhalt, undefined);
   }
 
-  // Übernimmt Quelle und Liste. Die Auswahl der Quelle folgt dem Stand, solange der Benutzer sie nicht verändert hat; ein Entwurf bleibt stehen.
+  // Übernimmt Quelle und Liste. Die Auswahl der Quelle folgt dem Stand, solange der Benutzer sie nicht verändert hat.
   function uebernimm(kontext, stand, fokus) {
     const folgt = kontext.auswahl === null || kontext.auswahl === kontext.quelle;
     kontext.quelle = stand.klassenquelle;
@@ -544,33 +543,12 @@
         hexDomElement.value = klasse.farbe;
         eigeneFarbeDomElement.checked = true;
       }
-
-      setzeEntwurfWieder(kontext, klasse);
     }
 
     zeigeFormularvorschau();
     formularDomElement.hidden = false;
     element("anlegen").hidden = true;
     (istAendern ? element("bezeichnung") : element("schluessel")).focus();
-  }
-
-  // Nach einem 409 beim Ändern wird der eigene Entwurf (Bezeichnung, Farbe) einmal angeboten, wenn derselbe Mensch dieselbe Klasse wieder zum Ändern öffnet; die Felder zeigen ihn, gespeichert
-  // wird erst mit „Speichern“ (gegen den frischen Stand, den die Seite beim Öffnen sieht).
-  function setzeEntwurfWieder(kontext, klasse) {
-    const entwurf = kontext.entwurf;
-    kontext.entwurf = null;
-    if (!entwurf || entwurf.schluessel !== klasse.schluessel) return;
-
-    element("bezeichnung").value = entwurf.bezeichnung;
-    const farbpunkt = kanbanE.klassen.farbnamen.has(entwurf.farbe) ? formularDomElement.querySelector('input[name="bk-farbe"][value="' + entwurf.farbe + '"]') : null;
-    if (farbpunkt) {
-      farbpunkt.checked = true;
-    } else {
-      hexDomElement.value = entwurf.farbe;
-      eigeneFarbeDomElement.checked = true;
-    }
-
-    element("formularfehler").textContent = TEXTE.entwurfWieder;
   }
 
   function schliesseFormular(fokusZurueck) {
@@ -650,7 +628,6 @@
     }
 
     if (antwort.status === 409 && code === "klasse.geaendert") {
-      if (istAendern) kontext.entwurf = { schluessel: formular.klasse.schluessel, bezeichnung: rumpf.bezeichnung, farbe: rumpf.farbe };
       schliesseFormular(false);
       zeigeMeldung(TEXTE.klasseAnderswoGeaendert);
       await liesNach(kontext);
