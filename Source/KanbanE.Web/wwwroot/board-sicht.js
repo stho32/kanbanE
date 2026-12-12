@@ -14,6 +14,14 @@
   const spaltenfehlerTextDomElement = document.getElementById("board-spalte-fehler-text");
   const spaltenfehlerAnlageDomElement = document.getElementById("board-spalte-fehler-anlage");
   const spaltenNeuDomElement = document.getElementById("board-spalte-neu");
+  const ordnungsfehlerDomElement = document.createElement("div");
+  ordnungsfehlerDomElement.className = "meldung board-spaltenordnung-fehler";
+  ordnungsfehlerDomElement.setAttribute("role", "alert");
+  // Die Ansageregion bedient auch den Umschalter. Nur ihr Abschlusshinweis erscheint zusätzlich im Board.
+  const abschlusshinweisDomElement = document.createElement("div");
+  abschlusshinweisDomElement.className = "board-abschluss-hinweis";
+  abschlusshinweisDomElement.setAttribute("aria-hidden", "true");
+  document.getElementById("board-titelzeile").after(ordnungsfehlerDomElement, abschlusshinweisDomElement);
   const FRIST_IN_MILLISEKUNDEN = 15000;
   const TIPP_ABSTAND_IN_PIXELN = 5;
   const TIPP_DAUER_IN_MILLISEKUNDEN = 400;
@@ -418,35 +426,147 @@
     folgeDemFenster(bestimmeZiel(window.location.hash));
   }
 
-  // Ein Weckruf „spalte.angelegt|umbenannt|geordnet|entfernt“ (I0075): die Sicht liest Reihenfolge, Namen und Zahl der Spalten nach und zeichnet die Bahnen neu;
-  // die jüngste Lesung gewinnt. Ein Weckruf „spalte.archiviert“ löst das nicht aus.
-  let spaltenlesung = 0;
+  function ordneSpalte(sicht, spalteId, schritt) {
+    if (!sichtGilt(sicht) || sicht.recht !== "administrator") return;
+    return kanbanE.sendeSpaltenzug(sicht, spalteId, schritt,
+      (antwort, alterAbschluss) => uebernimmSpaltenzug(sicht, spalteId, antwort, alterAbschluss));
+  }
 
   async function liesSpaltenstrukturNach(sicht) {
-    if (!sichtGilt(sicht)) return;
+    if (!sichtGilt(sicht)) return false;
+    sicht.spaltenNeuLesen = true;
+    if (!sicht.spaltenlesung) sicht.spaltenlesung = liesBisZurJuengstenSpaltenstruktur(sicht);
+    return sicht.spaltenlesung;
+  }
 
-    spaltenlesung += 1;
-    const lesung = spaltenlesung;
-    const antwort = await seite.frage("/api/boards/" + encodeURIComponent(sicht.slug) + "?kartenProSpalte=50", undefined, FRIST_IN_MILLISEKUNDEN);
-    if (!sichtGilt(sicht) || lesung !== spaltenlesung) return;
+  async function liesBisZurJuengstenSpaltenstruktur(sicht) {
+    const pfad = "/api/boards/" + encodeURIComponent(sicht.slug) + "?kartenProSpalte=50";
+    try {
+      while (sichtGilt(sicht) && sicht.spaltenNeuLesen) {
+        sicht.spaltenNeuLesen = false;
+        const antwort = await seite.frage(pfad, undefined, FRIST_IN_MILLISEKUNDEN);
+        const istNochSichtbar = await warteAufRuheDerSicht(sicht);
+        if (!istNochSichtbar || sicht.spaltenNeuLesen) continue;
+        return uebernimmSpaltenstruktur(sicht, antwort);
+      }
+      return false;
+    } finally {
+      sicht.spaltenlesung = null;
+    }
+  }
 
+  function uebernimmSpaltenstruktur(sicht, antwort) {
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return false;
+    }
     if (antwort.status === 404) {
       zeigeZugriffVerloren();
-      return;
+      return false;
+    }
+    if (antwort.status !== 200 || !istBoard(antwort.inhalt)) return false;
+
+    const eigenerZug = sicht.eigenerSpaltenzug;
+    const hatNeuenStand = spaltenstrukturWeichtAb(sicht, antwort.inhalt);
+    if (!eigenerZug?.bestaetigt && !hatNeuenStand) {
+      if (eigenerZug) kanbanE.menue.schliesse(true, bahnenDomElement);
+      return true;
     }
 
-    if (antwort.status !== 200 || !istBoard(antwort.inhalt)) return;
+    zeichneGeleseneSpalten(sicht, antwort.inhalt);
+    if (eigenerZug?.bestaetigt) {
+      sageSpaltenzugAn(sicht, eigenerZug);
+    } else if (hatNeuenStand) {
+      ansageDomElement.textContent = "Die Spalten wurden geändert.";
+    }
+    return true;
+  }
 
+  function spaltenstrukturWeichtAb(sicht, stand) {
+    if (sicht.recht !== stand.recht || sicht.spalten.length !== stand.spalten.length) return true;
+    return stand.spalten.some((spalte, stelle) => {
+      const bisherigeSpalte = sicht.spalten[stelle];
+      return bisherigeSpalte.id !== spalte.id || bisherigeSpalte.name !== spalte.name;
+    });
+  }
+
+  function zeichneGeleseneSpalten(sicht, stand) {
     ziehen.brichAb();
-    kanbanE.menue.schliesse(false, bahnenDomElement);
-    sicht.spalten = antwort.inhalt.spalten;
-    sicht.zugeklappteSpalten = kanbanE.spaltenlage.lade(sicht.slug, sicht.spalten.map(spalte => spalte.id));
+    kanbanE.menue.schliesse(true, bahnenDomElement);
+    const alteBahnDomElement = document.activeElement?.closest(".bahn");
+    const fokus = alteBahnDomElement && merkeFokusInDerBahn(alteBahnDomElement);
+    sicht.recht = stand.recht;
+    sicht.spalten = stand.spalten;
+    sicht.zugeklappteSpalten = gespeicherteSpaltenlage(sicht);
     sicht.offeneZuege = [];
     sicht.spaltenlaeufe = new Map();
     sicht.anlagelesungen = new Map();
     bahnenDomElement.replaceChildren(...sicht.spalten.map(spalte => baueBahn(spalte, sicht)));
+    neueAufgabeDomElement.hidden = sicht.recht === "eingeladen";
+    zeigeRechteeintrag(sicht);
+    kanbanE.boardAnlegen.nenneBoard(sicht.slug, sicht.titel, sicht.recht);
+    spaltenWaehler.zeichne();
     aktualisiereStreifenhinweise();
-    ansageDomElement.textContent = "Die Spalten wurden geändert.";
+    if (fokus) stelleSpaltenstrukturfokusWiederHer(alteBahnDomElement.dataset.spalte, fokus);
+  }
+
+  function stelleSpaltenstrukturfokusWiederHer(spalteId, fokus) {
+    const bahnDomElement = bahnenDomElement.querySelector('.bahn[data-spalte="' + spalteId + '"]');
+    if (fokus.selektor === ".spaltenmenue-knopf") {
+      const zielDomElement = bahnDomElement?.querySelector(fokus.selektor) || titelDomElement;
+      zielDomElement.focus({ preventScroll: true });
+      zielDomElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+    } else if (bahnDomElement) {
+      stelleFokusWiederHer(bahnDomElement, fokus);
+    } else {
+      titelDomElement.focus();
+    }
+  }
+
+  async function uebernimmSpaltenzug(sicht, spalteId, antwort, alterAbschluss) {
+    if (!sichtGilt(sicht)) return;
+    const ergebnis = kanbanE.spaltenzugErgebnis(antwort);
+    if (ergebnis.art === "anmelden") {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+    if (ergebnis.art === "zugriff-verloren") {
+      zeigeZugriffVerloren();
+      return;
+    }
+
+    sicht.eigenerSpaltenzug = { spalteId, alterAbschluss, bestaetigt: ergebnis.art === "geordnet" };
+    const hatGelesen = await liesSpaltenstrukturNach(sicht);
+    sicht.eigenerSpaltenzug = null;
+    if (!sichtGilt(sicht)) return;
+
+    if (!hatGelesen) kanbanE.menue.schliesse(true, bahnenDomElement);
+    if (hatGelesen || ergebnis.text) {
+      ordnungsfehlerDomElement.textContent = ergebnis.text;
+    } else {
+      ordnungsfehlerDomElement.textContent = "Die Spaltenfolge konnte nicht neu gelesen werden.";
+    }
+  }
+
+  function sageSpaltenzugAn(sicht, zug) {
+    const stelle = sicht.spalten.findIndex(spalte => spalte.id === zug.spalteId);
+    if (stelle < 0) {
+      ansageDomElement.textContent = "Die Spalten wurden geändert.";
+      return;
+    }
+
+    const ansage = sicht.spalten[stelle].name + " an Stelle " + (stelle + 1) + " von " + sicht.spalten.length;
+    const abschlusshinweis = kanbanE.abschlussNachSpaltenzug(zug.alterAbschluss, sicht.spalten);
+    if (!abschlusshinweis) {
+      ansageDomElement.textContent = ansage;
+      return;
+    }
+
+    const zusatzDomElement = document.createElement("span");
+    zusatzDomElement.className = "board-abschluss-ansage";
+    zusatzDomElement.textContent = abschlusshinweis;
+    abschlusshinweisDomElement.textContent = abschlusshinweis;
+    ansageDomElement.replaceChildren(ansage + ". ", zusatzDomElement);
   }
 
   function uebernimmNeuenTitel(sicht, antwort) {
@@ -494,7 +614,7 @@
     if (board.recht !== "eingeladen") {
       kopfzeileDomElement.append(bauePlus(spalte));
     }
-    kanbanE.fuegeSpaltenmenueAn(kopfzeileDomElement, board, spalte);
+    kanbanE.fuegeSpaltenmenueAn(kopfzeileDomElement, board, spalte, (spalteId, schritt) => ordneSpalte(board, spalteId, schritt));
     const listeDomElement = baueKartenliste(spalte.karten, kopfId, board.slug);
     const schalterDomElement = baueSpaltenlageschalter(board, spalte, false);
     schalterDomElement.setAttribute("aria-controls", listeDomElement.id);
@@ -1570,6 +1690,8 @@
     juengsteSpaltenlesung.clear();
     verbergeSpaltenfehler();
     if (zustand !== "board") {
+      ordnungsfehlerDomElement.textContent = "";
+      if (ansageDomElement.querySelector(".board-abschluss-ansage")) ansageDomElement.textContent = "";
       spaltenWaehler.verberge();
       kanbanE.menue.schliesse(false, bahnenDomElement);
       vergissDasFenster();

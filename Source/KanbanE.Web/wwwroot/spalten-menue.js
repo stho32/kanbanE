@@ -3,13 +3,22 @@
 
   const kanbanE = window.kanbanE;
 
-  function fuegeSpaltenmenueAn(kopfDomElement, board, spalte) {
-    const liesEintraege = () => spaltenMenueEintraege(board.recht, spalte);
+  function fuegeSpaltenmenueAn(kopfDomElement, sicht, spalte, ordne) {
+    const liesEintraege = () => spaltenMenueEintraege(sicht.recht, spalte, liesLage(sicht, spalte.id), ordne);
     if (liesEintraege().length === 0) return;
 
     const knopfDomElement = baueMenueknopf(spalte.name);
     kopfDomElement.append(knopfDomElement);
     bindeAusloeser(kopfDomElement, knopfDomElement, liesEintraege);
+  }
+
+  function liesLage(sicht, spalteId) {
+    return {
+      slug: sicht.slug,
+      position: sicht.spalten.findIndex(spalte => spalte.id === spalteId),
+      anzahlSpalten: sicht.spalten.length,
+      laeuft: sicht.spaltenzugLaeuft
+    };
   }
 
   function baueMenueknopf(spaltenname) {
@@ -76,18 +85,85 @@
     return istKontexttaste || istPfeilAmKnopf;
   }
 
-  function spaltenMenueEintraege(recht, spalte) {
+  function spaltenMenueEintraege(recht, spalte, lage, ordne) {
     const darfAnlegen = recht === "bearbeiten" || recht === "administrator";
     if (!darfAnlegen) return [];
 
     const spalteId = spalte.id;
-    return [{
+    const eintraege = [{
       id: "karte-hinzufuegen",
       text: "Karte hinzufügen",
       aktion: () => kanbanE.aufgabeNeu.oeffne(spalteId)
     }];
+    if (recht !== "administrator") return eintraege;
+
+    eintraege.push(
+      richtungseintrag(spalteId, lage, -1, "links", ordne),
+      richtungseintrag(spalteId, lage, 1, "rechts", ordne),
+      {
+        id: "spalten-einrichten",
+        text: "Spalten einrichten",
+        aktion: () => { window.location.hash = "#/board/" + encodeURIComponent(lage.slug) + "/spalten"; }
+      });
+    return eintraege;
+  }
+
+  function richtungseintrag(spalteId, lage, schritt, richtung, ordne) {
+    return {
+      id: "spalte-nach-" + richtung,
+      text: "Spalte nach " + richtung,
+      grund: sperrgrund(lage, schritt),
+      aktion: () => ordne(spalteId, schritt)
+    };
+  }
+
+  function sperrgrund(lage, schritt) {
+    if (lage.laeuft) return "Eine Änderung läuft";
+    if (lage.position + schritt < 0) return "Schon die erste Spalte";
+    if (lage.position + schritt >= lage.anzahlSpalten) return "Schon die letzte Spalte";
+    return undefined;
+  }
+
+  async function sendeSpaltenzug(sicht, spalteId, schritt, uebernimmAntwort) {
+    const lage = liesLage(sicht, spalteId);
+    if (lage.position < 0 || sperrgrund(lage, schritt)) return;
+
+    const alterAbschluss = sicht.spalten.at(-1).id;
+    sicht.spaltenzugLaeuft = true;
+    try {
+      const pfad = "/api/boards/" + encodeURIComponent(sicht.slug) + "/spalten/" + spalteId + "/stelle";
+      const antwort = await kanbanE.seite.frage(pfad, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ index: lage.position + schritt })
+      });
+      await uebernimmAntwort(antwort, alterAbschluss);
+    } finally {
+      sicht.spaltenzugLaeuft = false;
+    }
+  }
+
+  function spaltenzugErgebnis(antwort) {
+    const fehler = antwort.inhalt?.fehler;
+    if (antwort.status === 200) return { art: "geordnet", text: "" };
+    if (antwort.status === 401) return { art: "anmelden", text: "" };
+    if (antwort.status === 403) return { art: "nachlesen", text: "Du darfst die Spalten dieses Boards nicht ordnen." };
+    if (antwort.status === 404 && fehler === "board.nicht-gefunden") return { art: "zugriff-verloren", text: "" };
+    if (antwort.status === 404 && fehler === "spalte.nicht-gefunden") {
+      return { art: "nachlesen", text: "Die Spalte gibt es nicht mehr. Die Sicht wurde aktualisiert." };
+    }
+    return { art: "nachlesen", text: "Die Änderung konnte nicht bestätigt werden. Sie kann trotzdem erfolgt sein; die Sicht wird neu gelesen." };
+  }
+
+  function abschlussNachSpaltenzug(alterAbschluss, spalten) {
+    const letzteSpalte = spalten.at(-1);
+    if (!letzteSpalte || letzteSpalte.id === alterAbschluss) return "";
+    return "Abschlussspalte ist jetzt „" + letzteSpalte.name + "“.";
   }
 
   kanbanE.spaltenMenueEintraege = spaltenMenueEintraege;
   kanbanE.fuegeSpaltenmenueAn = fuegeSpaltenmenueAn;
+  kanbanE.sendeSpaltenzug = sendeSpaltenzug;
+  kanbanE.spaltenzugErgebnis = spaltenzugErgebnis;
+  kanbanE.abschlussNachSpaltenzug = abschlussNachSpaltenzug;
 }());
