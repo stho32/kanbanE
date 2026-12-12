@@ -76,16 +76,16 @@ Fertig-Kriterium von I0245 im Wortlaut: „Gegeben die Pfadwertregeln aus A00130
 Je Kriterium die vorgeschlagene Testebene in Klammern.
 
 ### Allquantor (Einheitstest, `KanbanE.BL.Tests`)
-- [ ] Gegeben die 11 Regeln (Board-Slug, Personenkürzel, Zielkürzel des Benutzers, Anwendungskürzel, Remotekürzel, Nummernkreis-Präfix, Signalschlüssel, Klassenschlüssel, Herkunftselement, Guid-Id, Zahl-Id), wenn jeder der 7 Kandidaten jeder Regel vorgelegt wird, dann sind alle 11 × 7 = 77 Fälle abgewiesen und der Test prüft die Fallzahl 77.
-- [ ] Gegeben je Regel ein gültiger Beispielwert (`entwicklung`, `mi`, `MI`, `kd`, `KE`, `fertig`, `kd:4711`, eine Guid, `1`), wenn er der Regel vorgelegt wird, dann wird er angenommen (Positivkontrolle: der Allquantor ist nicht leer grün).
-- [ ] Gegeben ein Board-Titel `..`, `...`, `.a`, `a.` oder `a.b`, wenn der Slug abgeleitet wird, dann ist er leer (Anlegen ohne Adresse abgewiesen) oder enthält keinen Punkt (`a.b` → `a-b`).
+- [x] Gegeben die 11 Regeln (Board-Slug, Personenkürzel, Zielkürzel des Benutzers, Anwendungskürzel, Remotekürzel, Nummernkreis-Präfix, Signalschlüssel, Klassenschlüssel, Herkunftselement, Guid-Id, Zahl-Id), wenn jeder der 7 Kandidaten jeder Regel vorgelegt wird, dann sind alle 11 × 7 = 77 Fälle abgewiesen und der Test prüft die Fallzahl 77.
+- [x] Gegeben je Regel ein gültiger Beispielwert (`entwicklung`, `mi`, `MI`, `kd`, `KE`, `fertig`, `kd:4711`, eine Guid, `1`), wenn er der Regel vorgelegt wird, dann wird er angenommen (Positivkontrolle: der Allquantor ist nicht leer grün).
+- [x] Gegeben ein Board-Titel `..`, `...`, `.a`, `a.` oder `a.b`, wenn der Slug abgeleitet wird, dann ist er leer (Anlegen ohne Adresse abgewiesen) oder enthält keinen Punkt (`a.b` → `a-b`).
 
 ### Routentest (Akzeptanztest mit dem API-Treiber)
-- [ ] Gegeben die Wege aus `GET /api/endpunkte`, wenn je Weg jeder Parameter `{…}` (Einschränkung wie `:int` entfernt) abgeglichen wird, dann hat jedes Paar (Weg, Parameter) eine Zeile der Tabelle, genau der Fangweg `/api/{**rest}` ist ausgenommen, und die Zahl der Paare ist größer als 0 und gleich der Zahl der Parameter in der Liste.
-- [ ] Gegeben die Zeile `{praefix}` fehlt in der Tabelle, wenn der Routentest läuft, dann ist er rot und nennt Weg und Parameter.
+- [x] Gegeben die Wege aus `GET /api/endpunkte`, wenn je Weg jeder Parameter `{…}` (Einschränkung wie `:int` entfernt) abgeglichen wird, dann hat jedes Paar (Weg, Parameter) eine Zeile der Tabelle, genau der Fangweg `/api/{**rest}` ist ausgenommen, und die Zahl der Paare ist größer als 0 und gleich der Zahl der Parameter in der Liste.
+- [x] Gegeben die Zeile `{praefix}` fehlt in der Tabelle, wenn der Routentest läuft, dann ist er rot und nennt Weg und Parameter.
 
 ### Mutationsprobe (entwickler, im Bericht; nicht committet)
-- [ ] Gegeben je eigene Regel ein Mutant, der einen Punkt zulässt (9 Mutanten: Slug `[a-z0-9.-]`, Personenkürzel `[a-z0-9.]`, Zielkürzel `[A-Za-z0-9.]`, Anwendungs- und Remotekürzel `[a-z0-9.]`, Präfix mit Punkt als Zeichen, Signal- und Klassenschlüssel mit Punkt in der Zeichenklasse, Herkunft ohne Pflicht-Doppelpunkt), wenn der Allquantor läuft, dann ist er bei jedem Mutanten rot; nach dem Zurücklegen (`git checkout` + `touch`, erzwungener Neubau) grün.
+- [x] Gegeben je eigene Regel ein Mutant, der einen Punkt zulässt (9 Mutanten: Slug `[a-z0-9.-]`, Personenkürzel `[a-z0-9.]`, Zielkürzel `[A-Za-z0-9.]`, Anwendungs- und Remotekürzel `[a-z0-9.]`, Präfix mit Punkt als Zeichen, Signal- und Klassenschlüssel mit Punkt in der Zeichenklasse, Herkunft ohne Pflicht-Doppelpunkt), wenn der Allquantor läuft, dann ist er bei jedem Mutanten rot; nach dem Zurücklegen (`git checkout` + `touch`, erzwungener Neubau) grün.
 
 ## Betroffene Verzeichnisstruktur
 
