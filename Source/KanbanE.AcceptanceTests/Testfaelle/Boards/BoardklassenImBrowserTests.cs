@@ -170,6 +170,32 @@ public sealed class BoardklassenImBrowserTests
         Assert.That((await welt.LiesAsync()).Quelle, Is.EqualTo(ziel));
     }
 
+    // Befund Code-Wiederholung (Muss 1, unvollständig behoben): auch der Wechsel aus einer leeren eigenen Liste bindet sich an den gesehenen Stand (leer); legt eine zweite Sitzung
+    // währenddessen eine Klasse an, wird sie nicht verworfen — der Server antwortet 409, die Seite fragt mit dem neuen Verlust.
+    [TestCase("keine")]
+    [TestCase("vorgabe")]
+    public async Task Wenn_die_eigene_Liste_leer_ist_und_eine_zweite_Sitzung_waehrend_des_Sendens_eine_Klasse_anlegt_dann_bleibt_sie_und_die_Seite_fragt(string ziel)
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+        await welt.WennDieLeereEigeneListeEntstehtAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneKlassenUeberEinrichtenAsync();
+        await mi.SiehtDenLeerzustandAsync("Noch keine eigenen Klassen vorhanden.");
+        var weg = await mi.HaeltDieNaechsteQuellenanfrageAsync();
+        await mi.WaehltDieQuelleAsync(ziel);
+        await mi.UebernimmtDieQuelleAsync();
+        await weg.Angekommen.WaitAsync(TimeSpan.FromSeconds(20));
+
+        await welt.GegebenEigeneKlasseAsync("neu", "Neu", "blue");
+        weg.GibFrei();
+
+        var titel = ziel == "keine" ? "Keine Klassen mehr führen?" : "Zur Vorgabe wechseln?";
+        await mi.SiehtDieRueckfrageAsync(titel, "Die Liste hat sich geändert. Die eine eigene Klasse samt Bezeichnung und Farbe geht verloren. Karten behalten ihre Klasse. "
+            + (ziel == "keine" ? "Sie erscheint auf diesem Board als Text ohne Farbe." : "Fehlt der Schlüssel in der Vorgabe, erscheint er auf diesem Board als Text ohne Farbe."));
+        var danach = await welt.LiesAsync();
+        Assert.That((danach.Quelle, danach.Klassen.Select(klasse => klasse.Schluessel)), Is.EqualTo(("eigene", new[] { "neu" })), "die Klasse der zweiten Sitzung bleibt");
+    }
+
     // Befund UX Muss 2: „Entfernen“ gilt der Klasse, wie die Rückfrage sie genannt hat; hat eine zweite Sitzung sie inzwischen umbenannt, bleibt sie.
     [Test]
     public async Task Wenn_eine_zweite_Sitzung_die_Klasse_waehrend_der_Rueckfrage_umbenennt_dann_bleibt_sie_und_die_Seite_nennt_es()
@@ -229,6 +255,29 @@ public sealed class BoardklassenImBrowserTests
         await mi.SiehtDieMeldungAsync("Die Klasse wurde inzwischen geändert. Deine Änderung wurde nicht gespeichert. Die Liste wurde aktualisiert.");
         await mi.SiehtDieKlassenAsync(true, ("bug", "Mangel"), ("feature", "Funktion"));
         Assert.That((await welt.LiesAsync()).Klassen.First(), Is.EqualTo(new Klassenzeile("bug", "Mangel", "red")), "gespeichert bleibt der Stand der anderen Sitzung");
+    }
+
+    // Befund UX Sollte: nach dem Konflikt beim Ändern bleibt der eigene Entwurf (Bezeichnung, Farbe) erhalten und wird beim erneuten Öffnen einmal angeboten; die fremde Änderung bleibt gespeichert.
+    [Test]
+    public async Task Wenn_beim_Aendern_ein_Konflikt_entsteht_dann_steht_der_Entwurf_beim_erneuten_Oeffnen_wieder_da_und_nur_einmal()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+        Assert.That((await welt.WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneKlassenUeberEinrichtenAsync();
+
+        await mi.OeffneDasAendernAsync("bug");
+        Assert.That((await welt.Api.AendereAsync("entwicklung", "bug", welt.Mi, """{"bezeichnung":"Mangel","farbe":"red"}""")).Status, Is.EqualTo(200));
+        await mi.AendertBezeichnungUndFarbeAsync("Defekt", "blue");
+        await mi.SiehtDieMeldungAsync("Die Klasse wurde inzwischen geändert. Deine Änderung wurde nicht gespeichert. Die Liste wurde aktualisiert.");
+
+        await mi.OeffneDasAendernAsync("bug");
+        await mi.DerEntwurfStehtWiederImFormularAsync("Defekt", "blue");
+        Assert.That((await welt.LiesAsync()).Klassen.First(), Is.EqualTo(new Klassenzeile("bug", "Mangel", "red")), "gespeichert bleibt der Stand der anderen Sitzung");
+
+        await mi.BrichtDasKlassenformularAbAsync();
+        await mi.OeffneDasAendernAsync("bug");
+        await mi.DasFormularZeigtDenStandDerKlasseAsync("Mangel", "red");
     }
 
     // Befund UX Sollte: Tab und Umschalt+Tab verlassen den Bestätigungsdialog nicht.

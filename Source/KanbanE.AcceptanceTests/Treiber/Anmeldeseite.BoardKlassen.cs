@@ -228,6 +228,35 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(_seite.Locator("#bk-formular")).ToBeHiddenAsync();
     }
 
+    public async Task AendertBezeichnungUndFarbeAsync(string bezeichnung, string farbe)
+    {
+        await _seite.Locator("#bk-bezeichnung").FillAsync(bezeichnung);
+        await _seite.Locator($"#bk-farben input[value='{farbe}']").CheckAsync();
+        await _seite.Locator("#bk-senden").ClickAsync();
+        await Assertions.Expect(_seite.Locator("#bk-formular")).ToBeHiddenAsync();
+    }
+
+    // Befund UX Sollte: der Entwurf nach einem Konflikt steht beim erneuten Öffnen wieder in den Feldern; die Seite sagt es.
+    public async Task DerEntwurfStehtWiederImFormularAsync(string bezeichnung, string farbe)
+    {
+        await Assertions.Expect(_seite.Locator("#bk-bezeichnung")).ToHaveValueAsync(bezeichnung);
+        await Assertions.Expect(_seite.Locator($"#bk-farben input[value='{farbe}']")).ToBeCheckedAsync();
+        await Assertions.Expect(_seite.Locator("#bk-formularfehler")).ToHaveTextAsync("Dein nicht gespeicherter Entwurf ist wieder eingesetzt. Die Klasse wurde inzwischen geändert; speichern oder abbrechen.");
+    }
+
+    public async Task BrichtDasKlassenformularAbAsync()
+    {
+        await _seite.Locator("#bk-abbrechen").ClickAsync();
+        await Assertions.Expect(_seite.Locator("#bk-formular")).ToBeHiddenAsync();
+    }
+
+    public async Task DasFormularZeigtDenStandDerKlasseAsync(string bezeichnung, string farbe)
+    {
+        await Assertions.Expect(_seite.Locator("#bk-bezeichnung")).ToHaveValueAsync(bezeichnung);
+        await Assertions.Expect(_seite.Locator($"#bk-farben input[value='{farbe}']")).ToBeCheckedAsync();
+        await Assertions.Expect(_seite.Locator("#bk-formularfehler")).ToHaveTextAsync("");
+    }
+
     public async Task AendertNurDieFarbeAsync(string farbe)
     {
         await _seite.Locator($"#bk-farben input[value='{farbe}']").CheckAsync();

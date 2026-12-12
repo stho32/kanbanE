@@ -51,6 +51,26 @@ public sealed class KlassenquelleSetzenTests
         Assert.That(gesehen, Is.InstanceOf<Boardklassenergebnis.QuelleGesetzt>());
     }
 
+    [TestCase(Klassenquelle.Keine)]
+    [TestCase(Klassenquelle.Vorgabe)]
+    public async Task Wenn_die_leere_eigene_Liste_gesehen_wurde_und_inzwischen_eine_Klasse_dazukam_dann_ist_die_leere_Erwartung_veraltet_und_sonst_gilt_sie(Klassenquelle nach)
+    {
+        await using var welt = await Klassenwelt.MitBugUndFeatureAsync();
+        var board = await welt.BoardAsync("Entwicklung");
+        await welt.WaehleDirektAsync(board.Id, Klassenquelle.Eigene);
+        await welt.LegeAnAsync("entwicklung", "neu", "Neu", "blue");
+        var vorher = await welt.ZeilenallerTabellenAsync();
+
+        var veraltet = await welt.SetzeQuelleAsync("entwicklung", Klassenquellen.Wort(nach), gesehen: []);
+
+        Assert.That(veraltet, Is.EqualTo(new Boardklassenergebnis.ListeGeaendert(board.Id)), "leer gesehen, jetzt nicht mehr leer");
+        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher), "nichts geschrieben");
+
+        await welt.EntferneAsync("entwicklung", "neu");
+        var gleich = await welt.SetzeQuelleAsync("entwicklung", Klassenquellen.Wort(nach), gesehen: []);
+        Assert.That(gleich, Is.InstanceOf<Boardklassenergebnis.QuelleGesetzt>(), "leer gesehen, noch leer: der Wechsel gelingt");
+    }
+
     [TestCaseSource(nameof(AllePaare))]
     public async Task Jedes_Paar_der_neun_endet_im_Zustand_der_Tabelle_mit_dem_Ereignis_dem_Weckruf_und_unveraenderten_Karten(Klassenquelle von, Klassenquelle nach)
     {
