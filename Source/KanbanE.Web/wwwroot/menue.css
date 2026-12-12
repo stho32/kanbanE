@@ -24,7 +24,8 @@
 .aktionsmenue [aria-current=true]{position:relative;font-weight:600;padding-inline-start:24px}
 .aktionsmenue [aria-current=true]::before{content:"";position:absolute;inset-inline-start:8px;top:50%;
   width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-65%) rotate(-45deg)}
-.menue-grund{display:block;padding:0 12px 4px;color:var(--kd-muted)}
+.menue-grund{display:block;padding:0 12px 4px;color:var(--kd-muted);overflow-wrap:anywhere}
+@media (width < 600px){.menue-grund{max-inline-size:18ch}}
 .spaltenmenue-knopf{
   display:grid;place-items:center;flex:none;
   inline-size:var(--menue-ziel);block-size:var(--menue-ziel);padding:0;

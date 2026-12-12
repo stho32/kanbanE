@@ -100,6 +100,12 @@
 .zieh-einfuegemarke::after{right:0}
 .karten:has(>.zieh-einfuegemarke):not(:has(>.ka))::before{content:"";margin:5px 2px 0;min-height:var(--kd-ziel);border:1px dashed var(--kd-accent);background:var(--kd-accent-weak);pointer-events:none}
 #board-bewegungsfehler.meldung-unbestaetigt{color:var(--kd-text);background:var(--kd-sunken);border-color:var(--kd-line)}
+.board-spaltenordnung-fehler:empty{display:none}
+.board-abschluss-hinweis{display:none}
+body:has(#board-ansage .board-abschluss-ansage) .board-abschluss-hinweis{
+  display:block;padding:8px 12px;border-inline-start:2px solid var(--kd-accent-ink);
+  color:var(--kd-accent-ink);background:var(--kd-accent-weak);overflow-wrap:anywhere
+}
 .zust{display:inline-flex;align-items:center;height:16px;padding:0 5px;border:1px solid var(--kd-line-strong);background:var(--kd-sunken);color:var(--kd-text);font-family:var(--kd-mono);font-size:11px}
 .bahn-fuss{margin:0;padding:6px var(--kd-s3);border-top:1px solid var(--kd-line);background:var(--kd-surface);font-size:11px;color:var(--kd-muted)}
 .hinweisseite{display:flex;flex-direction:column;gap:var(--kd-s3);max-width:560px}
