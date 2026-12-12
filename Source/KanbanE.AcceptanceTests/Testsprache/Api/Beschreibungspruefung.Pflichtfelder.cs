@@ -226,7 +226,8 @@ internal sealed partial class Beschreibungspruefung
         public async Task TasteDieTuerAbAsync(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
         {
             var weg = $"{beispiel.Weg.Methode} {pfad}";
-            var vorher = await LesesichtAsync(dokument);
+            var vergleich = new Lesesichtvergleich();
+            var vorher = await LesesichtAsync(dokument, vergleich);
             Assert.That(vorher, Is.Not.Empty, $"{weg}: ohne Lesesicht prüft die Abtastung keinen Bestand");
             var vorlage = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
             var varianten = new List<(string Name, byte[] Koerper)>
@@ -247,7 +248,7 @@ internal sealed partial class Beschreibungspruefung
                 _abtastungen++;
             }
 
-            Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
+            Assert.That(await LesesichtAsync(dokument, vergleich), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
         }
 
         private int _nachtragsproben;
@@ -268,7 +269,8 @@ internal sealed partial class Beschreibungspruefung
             }
 
             _wegeMitNachtrag++;
-            var vorher = await LesesichtAsync(dokument);
+            var vergleich = new Lesesichtvergleich();
+            var vorher = await LesesichtAsync(dokument, vergleich);
             foreach (var (name, wert) in Nachtragsvarianten)
             {
                 var koerper = vollstaendig[..vollstaendig.LastIndexOf('}')].TrimEnd();
@@ -279,7 +281,7 @@ internal sealed partial class Beschreibungspruefung
                 _nachtragsproben++;
             }
 
-            Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
+            Assert.That(await LesesichtAsync(dokument, vergleich), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
         }
 
         public void DannWurdeJederAndereWegDreimalAbgetastet()
@@ -302,7 +304,8 @@ internal sealed partial class Beschreibungspruefung
         public async Task TasteDieEinzeilerAbAsync(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
         {
             var weg = $"{beispiel.Weg.Methode} {pfad}";
-            var vorher = await LesesichtAsync(dokument);
+            var vergleich = new Lesesichtvergleich();
+            var vorher = await LesesichtAsync(dokument, vergleich);
             var vorlage = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
             var einzeilig = beispiel.Feldarten.Where(eintrag => eintrag.Art == Einzeilig).Select(eintrag => eintrag.Feld).ToHashSet();
             var felder = Zeichenkettenfelder(dokument, KoerperschemasAus(dokument)[beispiel.Weg]).Where(feld => einzeilig.Contains(feld.Name));
@@ -332,7 +335,7 @@ internal sealed partial class Beschreibungspruefung
                 }
             }
 
-            Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
+            Assert.That(await LesesichtAsync(dokument, vergleich), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
         }
 
         // Verweis, keine Anzeige (PO Zeile 168): „repository“ nimmt Füllzeichen an und wird nicht gekürzt; das prüft FuellzeichenFelderTests (E10).
@@ -533,7 +536,7 @@ internal sealed partial class Beschreibungspruefung
         }
 
         // Alle Lesewege ohne offene Pfadangabe, die zweimal hintereinander dasselbe liefern; der Ereignisstrom endet nie.
-        private async Task<IReadOnlyList<string>> LesesichtAsync(JsonElement dokument)
+        private async Task<IReadOnlyList<string>> LesesichtAsync(JsonElement dokument, Lesesichtvergleich vergleich)
         {
             var sicht = new List<string>();
             foreach (var ((methode, route), _) in OperationenAus(dokument))
@@ -545,13 +548,10 @@ internal sealed partial class Beschreibungspruefung
                     continue;
                 }
 
+                var beginn = DateTimeOffset.UtcNow;
                 var erste = await api.LiesMitSitzungAsync(pfad, _sitzung);
                 var zweite = await api.LiesMitSitzungAsync(pfad, _sitzung);
-                var istStabil = erste.Status == zweite.Status && erste.Inhalt == zweite.Inhalt;
-                if (istStabil)
-                {
-                    sicht.Add($"{pfad} {erste.Status} {erste.Inhalt}");
-                }
+                vergleich.Erfasse(sicht, pfad, erste, zweite, beginn, DateTimeOffset.UtcNow);
             }
 
             return sicht;

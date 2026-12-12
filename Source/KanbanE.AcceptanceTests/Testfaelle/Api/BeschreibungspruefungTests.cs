@@ -1,4 +1,6 @@
+using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Api;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Api;
 
@@ -6,6 +8,60 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Api;
 [Category("Akzeptanz")]
 public class BeschreibungspruefungTests
 {
+    [TestCase(59, 60)]
+    [TestCase(60, 60)]
+    [TestCase(61, 61)]
+    public void Wenn_die_Ablageprobe_an_der_Cachegrenze_wechselt_dann_bleibt_die_Ablage_in_der_Lesesicht(int ersterAbruf, int zweiterAbruf)
+    {
+        var vergleich = new Lesesichtvergleich();
+        var vorher = Ablagesicht(vergleich, 0, 0);
+        var nachher = Ablagesicht(vergleich, ersterAbruf, zweiterAbruf);
+
+        Assert.That(vorher, Has.Count.EqualTo(1));
+        Assert.That(nachher, Is.EqualTo(vorher));
+    }
+
+    [Test]
+    public void Wenn_die_Ablageprobe_an_der_Cachegrenze_wechselt_dann_faellt_ein_geaenderter_Pfad_weiter_auf()
+    {
+        var vergleich = new Lesesichtvergleich();
+        var vorher = Ablagesicht(vergleich, 0, 0);
+        var nachher = Ablagesicht(vergleich, 60, 60, "/b");
+
+        Assert.That(nachher, Has.Count.EqualTo(1));
+        Assert.That(nachher, Is.Not.EqualTo(vorher));
+    }
+
+    [TestCase(59, 59)]
+    [TestCase(60, 61)]
+    [TestCase(60, -1)]
+    public void Wenn_die_Probe_zu_frueh_oder_ausserhalb_des_Vergleichs_wechselt_dann_scheitert_der_Vergleich(int abruf, int zeitstempel)
+    {
+        var vergleich = new Lesesichtvergleich();
+        var vorher = Ablagesicht(vergleich, 0, 0);
+        Assert.That(vorher, Has.Count.EqualTo(1));
+        var zeit = DateTimeOffset.UnixEpoch.AddSeconds(abruf);
+        var antwort = Probe(zeitstempel, "/a");
+
+        Assert.Throws<AssertionException>(() => vergleich.Erfasse([], AblageApi.Pfad, antwort, antwort, zeit, zeit));
+    }
+
+    private static List<string> Ablagesicht(Lesesichtvergleich vergleich, int ersteSekunde, int zweiteSekunde, string pfad = "/a")
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var sicht = new List<string>();
+        vergleich.Erfasse(sicht, AblageApi.Pfad, Probe(ersteSekunde / 60 * 60, pfad), Probe(zweiteSekunde / 60 * 60, pfad),
+            start.AddSeconds(ersteSekunde), start.AddSeconds(zweiteSekunde));
+        return sicht;
+    }
+
+    private static Apiantwort Probe(int sekunde, string pfad)
+    {
+        var geprueftAm = DateTimeOffset.UnixEpoch.AddSeconds(sekunde);
+        var inhalt = JsonSerializer.Serialize(new { id = 1, pfad, schreibbar = true, geprueftAm });
+        return new(200, inhalt, [], []);
+    }
+
     [Test]
     public async Task Wenn_jeder_beschriebene_Leseweg_seine_Abfrageparameter_liest_dann_gilt_die_gemeinsame_Leseform()
     {
