@@ -1,4 +1,5 @@
 using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
 
 namespace KanbanE.AcceptanceTests.Treiber;
@@ -37,11 +38,17 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
         }
         return seite;
     }
+
     public async Task PruefeSichtAsync()
     {
         await welt.GegebenHatAsync("tk", "bearbeiten");
         await welt.GegebenHatAsync("jb", "eingeladen");
         await welt.LegeBoardAnAsync("sa", "Gehaltsrunde");
+        await welt.LegeBoardAnAsync("sa", "Geheim-7Q");
+        await welt.LegeBoardAnAsync("mi", "Weg-Aktiv");
+        await welt.LegeBoardAnAsync("mi", "Weg-Archiv");
+        await new BoardarchivApi(welt.Instanz, welt.Cookie("mi")).ArchiviereAsync("weg-archiv", "Weg-Archiv");
+        await AendereAsync("UPDATE dbo.Board SET GeloeschtAm = SYSDATETIMEOFFSET() WHERE Slug IN ('weg-aktiv', 'weg-archiv');");
         await welt.LegeBoardAnAsync("sa", "Fremdarchiv");
         await new BoardarchivApi(welt.Instanz, welt.Cookie("sa")).ArchiviereAsync("fremdarchiv", "Fremdarchiv");
         await welt.LegeBoardAnAsync("mi", "Altsystem");
@@ -71,7 +78,12 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
             }
             if (wer == "sa")
             {
-                Assert.That(aktiv.GetProperty("boards").GetArrayLength(), Is.EqualTo(2));
+                Assert.That(aktiv.GetProperty("boards").GetArrayLength(), Is.EqualTo(3));
+                foreach (var zustand in new[] { "aktiv", "archiviert" })
+                {
+                    var basis = "?zustand=" + zustand;
+                    Gleich(await LiesAsync(basis + "&q=zzzz", wer), await LiesAsync(basis + "&q=weg-", wer));
+                }
                 continue;
             }
             foreach (var zustand in new[] { "aktiv", "archiviert" })
@@ -80,7 +92,7 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
                 var leer = await LiesAsync(basis + "&q=zzzz", wer);
                 Assert.That(Seite(leer).GetProperty("boards").GetArrayLength(), Is.Zero);
                 Assert.That(Seite(leer).GetProperty("weiter").GetBoolean(), Is.False);
-                foreach (var text in new[] { "Gehaltsrunde", "gehalt", "Fremdarchiv", "fremd" })
+                foreach (var text in new[] { "Gehaltsrunde", "gehalt", "Geheim-7Q", "Fremdarchiv", "fremd", "weg-" })
                 {
                     Gleich(leer, await LiesAsync(basis + "&q=" + text, wer));
                 }
@@ -94,6 +106,8 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
             }
         }
         var vorher = await LiesAsync();
+        Assert.That(Slugs(Seite(vorher)), Is.EqualTo(new[] { "entwicklung" }));
+        Assert.That(Seite(vorher).GetProperty("boards")[0].GetProperty("kennung").GetString(), Is.EqualTo("entwicklung"));
         Gleich(vorher, await welt.SendeAsync(new Apianfrage(HttpMethod.Get,
             Weg + "?superadmin=1&rolle=administrator&benutzer=sa&nach=x&cursor=x&limit=1000000&id=1&board=altsystem&q[]=x&PROSEITE=0",
             Cookie: welt.Cookie("mi"), Zusatzkoepfe: [new("X-Superadmin", "1"), new("X-Forwarded-For", "127.0.0.1")], KoerperbytesLesen: true)));
@@ -118,14 +132,14 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
         var wege = (await new BeschreibungApi(welt.Instanz).WeglisteAsync()).EnumerateArray();
         var weg = wege.Single(e => e.GetProperty("pfad").GetString() == Weg && e.GetProperty("methode").GetString() == "GET");
         Assert.That(weg.GetProperty("zugangsgrenze").GetString(), Is.EqualTo("sitzung"));
-        var anonym = await welt.SendeAsync(new Apianfrage(HttpMethod.Get, Weg));
+        var anonym = await welt.SendeAsync(new Apianfrage(HttpMethod.Get, Weg, KoerperbytesLesen: true));
         Rechtevergabe.DannAbgewiesen(anonym, 401, "anmeldung.erforderlich");
         var mi = welt.Cookie("mi");
         foreach (var query in new[] { "", "?proSeite=1000000", "?zustand=x", "?q=Gehaltsrunde" })
         {
-            foreach (var cookie in new string?[] { null, "", "kanbanE=erfunden" })
+            foreach (var cookie in new string?[] { null, "", "__Host-kanbanE-sitzung=", "__Host-kanbanE-sitzung=erfunden" })
             {
-                Rechtevergabe.DannAbgewiesen(await welt.SendeAsync(new Apianfrage(HttpMethod.Get, Weg + query, Cookie: cookie)), 401, "anmeldung.erforderlich");
+                Gleich(anonym, await welt.SendeAsync(new Apianfrage(HttpMethod.Get, Weg + query, Cookie: cookie, KoerperbytesLesen: true)));
             }
         }
         foreach (var wer in new[] { "mi", "sa" })
@@ -158,8 +172,17 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
         Rechtevergabe.DannAbgewiesen(await LiesAsync("", "tk"), 401, "anmeldung.erforderlich");
         await AendereAsync("UPDATE dbo.Sitzung SET Ablauf = DATEADD(DAY, -1, Beginn) WHERE BenutzerId IN (SELECT Id FROM dbo.Benutzer WHERE Anmeldename = 'anna');");
         Rechtevergabe.DannAbgewiesen(await LiesAsync("", "ab"), 401, "anmeldung.erforderlich");
+        var zweiteSitzung = await EingerichteteInstanz.MeldeAnAsync(welt.Instanz, "mira", Rechtevergabe.Passwort);
+        var wechsel = PasswortaenderungApi.Aenderung(zweiteSitzung, Rechtevergabe.Passwort, "Neues-Passwort-Mira-268", null, null);
+        Assert.That((await welt.SendeAsync(wechsel)).Status, Is.EqualTo(204));
+        Gleich(anonym, await LiesAsync());
+        Assert.That((await welt.SendeAsync(new Apianfrage(HttpMethod.Get, Weg, Cookie: zweiteSitzung))).Status, Is.EqualTo(200));
+        var abmeldung = await welt.SendeAsync(new Apianfrage(HttpMethod.Delete, "/api/sitzung", Cookie: zweiteSitzung));
+        Assert.That(abmeldung.Status, Is.EqualTo(204));
+        Gleich(anonym, await welt.SendeAsync(new Apianfrage(HttpMethod.Get, Weg, Cookie: zweiteSitzung, KoerperbytesLesen: true)));
+        Seite(await LiesAsync("", "jb"));
         await AendereAsync("DELETE FROM dbo.Sitzung;");
-        Rechtevergabe.DannAbgewiesen(await LiesAsync(), 401, "anmeldung.erforderlich");
+        Gleich(anonym, await LiesAsync("", "jb"));
     }
 
     private async Task AendereAsync(string sql)
@@ -213,8 +236,11 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
             var seite = Seite(await LiesAsync("?q=" + suchtext));
             Assert.That(Slugs(seite), Is.EqualTo(Slugs(liste)), suchtext);
         }
-        var zuLang = await welt.Instanz.SendeRohAsync(Weg + "?q=" + new string('a', 1024 * 1024), "Cookie: " + welt.Cookie("mi"));
-        Assert.That(zuLang.Status, Is.AnyOf(400, 414, 431));
+        // Die Anfragezeile muss schon nach dem ersten Block scheitern, bevor der Rest des MiB gesendet wird.
+        // Alles auf einmal zu schreiben misst stattdessen gelegentlich einen Verbindungsabbruch beim Client.
+        var anfrage = System.Text.Encoding.ASCII.GetBytes($"GET {Weg}?q={new string('a', 1024 * 1024)} HTTP/1.1\r\n");
+        var abweisung = await welt.Instanz.SendeBytesUnveraendertAsync(anfrage[..9216]);
+        Assert.That(Rohantwort.Lies(abweisung).Status, Is.AnyOf(400, 414, 431));
         var kaputt = await welt.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/boards?q=%C3%28", Cookie: welt.Cookie("mi")));
         Assert.That(kaputt.Status, Is.AnyOf(200, 400));
         var vergleich = await LiesAsync("?q=%C3%28");
@@ -249,6 +275,7 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
             Assert.That(text, Does.Not.Contain("Markenwort").IgnoreCase);
         }
     }
+
     public async Task PruefeGroesseAsync()
     {
         await AendereAsync("""
