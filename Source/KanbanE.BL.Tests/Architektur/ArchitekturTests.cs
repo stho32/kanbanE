@@ -110,6 +110,7 @@ public class ArchitekturTests
 
         Assert.That(platzleser, Is.EquivalentTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs"),
             Path.Combine("Boards", "Archivierung", "ArchivierteBoardsRepository.cs"),
+            Path.Combine("Boards", "Uebersicht", "BoarduebersichtRepository.cs"),
             Path.Combine("Boards", "Platzierung", "PlatzRepository.cs"),
             Path.Combine("Boards", "Spalten", "Spaltenverweise.cs"),
             Path.Combine("Ereignisse", "EreignisRepository.cs") }));
