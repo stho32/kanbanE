@@ -9,7 +9,18 @@ internal sealed partial class Anmeldeseite
 
     public async Task OeffneAllgemeinUeberEinrichtenAsync()
     {
-        var einrichten = _seite.GetByRole(AriaRole.Link, new() { Name = "Einrichten", Exact = true });
+        ILocator einrichten;
+        var imKontomenue = await _seite.EvaluateAsync<bool>("() => innerWidth < 600");
+        if (imKontomenue)
+        {
+            await OeffneKontomenueAsync();
+            einrichten = _seite.Locator("#kontomenue").GetByRole(AriaRole.Menuitem, new() { Name = "Einrichten", Exact = true });
+        }
+        else
+        {
+            einrichten = _seite.GetByRole(AriaRole.Link, new() { Name = "Einrichten", Exact = true });
+        }
+
         await Assertions.Expect(einrichten).ToBeVisibleAsync(new() { Timeout = 3000 });
         await einrichten.ClickAsync();
         await Assertions.Expect(Boardtitelfeld).ToBeVisibleAsync();
