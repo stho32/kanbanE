@@ -155,7 +155,10 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
     }
 
     public Task<string[]?> TexteFuerRechtAsync(string recht) =>
-        seite.EvaluateAsync<string[]?>("recht => window.kanbanE?.spaltenMenueEintraege?.(recht, { id: 2 }).map(eintrag => eintrag.text) ?? null", recht);
+        seite.EvaluateAsync<string[]?>("""
+            recht => window.kanbanE?.spaltenMenueEintraege?.(recht, { id: 2 }, { position: 1, anzahlSpalten: 3 })
+                .map(eintrag => eintrag.text) ?? null
+            """, recht);
 
     public async Task SetzeAnkerAnFensterrandAsync(bool rechts)
     {

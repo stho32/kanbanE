@@ -75,7 +75,7 @@ public sealed class MenueBausteinImBrowserTests
 
     [TestCase("eingeladen", new string[0])]
     [TestCase("bearbeiten", new[] { "Karte hinzufügen" })]
-    [TestCase("administrator", new[] { "Karte hinzufügen" })]
+    [TestCase("administrator", new[] { "Karte hinzufügen", "Spalte nach links", "Spalte nach rechts", "Spalten einrichten" })]
     [TestCase("unbekannt", new string[0])]
     public async Task Wenn_die_Eintragsfunktion_eine_Stufe_erhaelt_dann_liefert_sie_genau_die_erlaubten_Eintraege(string recht, string[] texte)
     {

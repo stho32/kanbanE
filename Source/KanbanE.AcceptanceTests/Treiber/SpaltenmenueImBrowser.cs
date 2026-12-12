@@ -55,6 +55,68 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
 
     public Task WaehleKarteHinzufuegenAsync() => Menue.GetByRole(AriaRole.Menuitem, new() { Name = "Karte hinzufügen", Exact = true }).ClickAsync();
 
+    public Task ZeigtAdministratoreintraegeAsync() =>
+        Assertions.Expect(Eintraege).ToHaveTextAsync(["Karte hinzufügen", "Spalte nach links", "Spalte nach rechts", "Spalten einrichten"]);
+
+    public async Task WaehleSpaltenEinrichtenAsync(bool perTastatur, string slug)
+    {
+        await WaehleAsync("Spalten einrichten", perTastatur);
+        await Assertions.Expect(seite).ToHaveURLAsync(new System.Text.RegularExpressions.Regex($@"#/board/{Uri.EscapeDataString(slug)}/spalten$"));
+        var ueberschrift = seite.GetByRole(AriaRole.Heading, new() { Name = "Spalten", Exact = true });
+        await Assertions.Expect(ueberschrift).ToBeFocusedAsync();
+        await seite.GetByRole(AriaRole.Link, new() { Name = "Zurück zum Board", Exact = true }).ClickAsync();
+        await Assertions.Expect(seite).ToHaveURLAsync(new System.Text.RegularExpressions.Regex($@"#/board/{Uri.EscapeDataString(slug)}$"));
+    }
+
+    public Task OrdneNachLinksAsync(bool perTastatur = false) => WaehleAsync("Spalte nach links", perTastatur);
+
+    public Task OrdneNachRechtsAsync() => WaehleAsync("Spalte nach rechts", false);
+
+    public async Task VersucheGesperrtenZugAsync(string richtung, string grund)
+    {
+        var eintrag = Eintrag($"Spalte nach {richtung}");
+        await Assertions.Expect(eintrag).ToHaveAttributeAsync("aria-disabled", "true");
+        await Assertions.Expect(eintrag).ToHaveAccessibleDescriptionAsync(grund);
+        await Assertions.Expect(Menue.GetByText(grund, new() { Exact = true }).First).ToBeVisibleAsync();
+        await eintrag.PressAsync("Enter");
+        await Assertions.Expect(eintrag).ToBeFocusedAsync();
+    }
+
+    public Task SagtAnAsync(string text) => Assertions.Expect(seite.GetByRole(AriaRole.Status, new() { Name = "Board-Ansagen" })).ToHaveTextAsync(text);
+
+    public async Task ZeigtAbschlusshinweisAsync(string text)
+    {
+        await Assertions.Expect(seite.GetByRole(AriaRole.Status, new() { Name = "Board-Ansagen" })).ToContainTextAsync(text);
+        var hinweis = seite.Locator(".board-abschluss-hinweis");
+        await Assertions.Expect(hinweis).ToHaveTextAsync(text);
+        await Assertions.Expect(hinweis).ToBeVisibleAsync();
+    }
+
+    public Task MeldetFehlerAsync(string text) => Assertions.Expect(seite.GetByRole(AriaRole.Alert).Filter(new() { HasText = text })).ToBeVisibleAsync();
+
+    public Task BoardtitelIstFokussiertAsync(string titel) =>
+        Assertions.Expect(seite.GetByRole(AriaRole.Heading, new() { Name = titel, Exact = true })).ToBeFocusedAsync();
+
+    public Task UnterdrueckeLiveWeckrufeAsync() => seite.RouteAsync("**/api/ereignisse?*", route => route.AbortAsync());
+
+    public Task SperreSchreibenMitKonfliktAsync() =>
+        seite.RouteAsync("**/spalten/*/stelle", route => route.FulfillAsync(new() { Status = 409, Json = new { fehler = "spalte.veraltet" } }));
+
+    private ILocator Eintrag(string name) => Menue.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true });
+
+    private async Task WaehleAsync(string name, bool perTastatur)
+    {
+        var eintrag = Eintrag(name);
+        await Assertions.Expect(eintrag).ToBeVisibleAsync();
+        if (perTastatur)
+        {
+            await eintrag.PressAsync("Enter");
+            return;
+        }
+
+        await eintrag.ClickAsync();
+    }
+
     public Task IstGeschlossenAsync() => Assertions.Expect(Menue).ToHaveCountAsync(0);
 
     public async Task KnopfIstFokussiertAsync(string spalte)
@@ -110,10 +172,15 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
         var fensterbreite = await seite.EvaluateAsync<int>("document.documentElement.clientWidth");
         PruefeLage(breite, fensterbreite, menue, knopf);
 
-        var eintrag = await MissRechteckAsync(Eintraege.First, "Menüeintrag");
         var mindestziel = await MindestzielAsync();
         PruefeZielgroesse(knopf, mindestziel, "Menüknopf");
-        PruefeZielgroesse(eintrag, mindestziel, "Menüeintrag");
+        foreach (var eintrag in await Eintraege.AllAsync())
+        {
+            PruefeZielgroesse(await MissRechteckAsync(eintrag, "Menüeintrag"), mindestziel, "Menüeintrag");
+        }
+
+        var scrolltQuer = await seite.EvaluateAsync<bool>("document.documentElement.scrollWidth > document.documentElement.clientWidth");
+        Assert.That(scrolltQuer, Is.False);
         await PruefeKontrastUndTreffbarkeitAsync();
     }
 
@@ -161,8 +228,11 @@ internal sealed class SpaltenmenueImBrowser(IPage seite)
     {
         const double mindestkontrast = 4.5;
         var kontrast = await new FeldkontrastImBrowser(seite).MissTextkontrastAsync(".aktionsmenue [role=menuitem]");
-        Assert.That(kontrast, Has.Length.EqualTo(1));
-        Assert.That(kontrast[0].Kontrast, Is.GreaterThanOrEqualTo(mindestkontrast));
+        Assert.That(kontrast, Has.Length.EqualTo(await Eintraege.CountAsync()));
+        foreach (var messung in kontrast)
+        {
+            Assert.That(messung.Kontrast, Is.GreaterThanOrEqualTo(mindestkontrast));
+        }
 
         var getroffen = await Eintraege.First.EvaluateAsync<bool>("""
             element => {

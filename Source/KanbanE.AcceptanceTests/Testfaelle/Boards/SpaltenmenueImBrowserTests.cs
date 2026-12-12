@@ -99,14 +99,157 @@ public sealed class SpaltenmenueImBrowserTests
 
     [TestCase("mi")]
     [TestCase("sa")]
-    public async Task Wenn_eine_Administratorin_das_Menue_oeffnet_dann_hat_es_nur_Karte_hinzufuegen(string person)
+    public async Task Wenn_eine_Administratorin_das_Menue_oeffnet_dann_hat_es_alle_vier_Eintraege(string person)
     {
         await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
         await using var seite = await fall.WennOeffnetAsync(person);
 
         await seite.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
 
-        await seite.Spaltenmenue.ZeigtNurKarteHinzufuegenAsync("In Arbeit");
+        await seite.Spaltenmenue.ZeigtAdministratoreintraegeAsync();
+    }
+
+    [TestCase("mi", false, "entwicklung")]
+    [TestCase("mi", true, "qa-team")]
+    [TestCase("sa", false, "entwicklung")]
+    [TestCase("sa", true, "entwicklung")]
+    public async Task Wenn_Spalten_einrichten_gewaehlt_wird_dann_folgen_Adresse_Fokus_und_Rueckweg(string person, bool perTastatur, string slug)
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        if (slug == "qa-team") await fall.GegebenQaTeamAsync();
+        await using var seite = await fall.WennOeffnetAsync(person, slug: slug);
+        await seite.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
+
+        await seite.Spaltenmenue.WaehleSpaltenEinrichtenAsync(perTastatur, slug);
+
+        await seite.Boardsicht.ZeigtTitelAsync(slug == "qa-team" ? "QA-Team" : "Entwicklung");
+    }
+
+    [Test]
+    public async Task Wenn_Mira_nach_links_ordnet_dann_liest_Tom_live_nach_und_beide_behalten_den_Fokus()
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await using var mira = await fall.WennOeffnetAsync("mi");
+        await using var tom = await fall.WennOeffnetAsync("tk");
+        await mira.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await tom.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await tom.Spaltenmenue.DrueckeAmKnopfAsync("Erledigt", "Escape");
+        await mira.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
+
+        await mira.Spaltenmenue.OrdneNachLinksAsync(perTastatur: true);
+
+        await mira.Boardsicht.ZeigtSpaltenAsync(("In Arbeit", "0"), ("Zu erledigen", "0"), ("Erledigt", "0"));
+        await tom.Boardsicht.ZeigtSpaltenAsync(("In Arbeit", "0"), ("Zu erledigen", "0"), ("Erledigt", "0"));
+        await mira.Spaltenmenue.KnopfIstFokussiertAsync("In Arbeit");
+        await tom.Spaltenmenue.KnopfIstFokussiertAsync("Erledigt");
+        await mira.Spaltenmenue.SagtAnAsync("In Arbeit an Stelle 1 von 3");
+        Assert.That(mira.Ordnungsanfragen, Is.EqualTo(1));
+    }
+
+    [TestCase("Zu erledigen", "links", "Schon die erste Spalte")]
+    [TestCase("Erledigt", "rechts", "Schon die letzte Spalte")]
+    public async Task Wenn_Enter_am_Rand_gedrueckt_wird_dann_sendet_nur_der_moegliche_Zug(string spalte, string richtung, string grund)
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await using var mira = await fall.WennOeffnetAsync("mi");
+        var menue = mira.Spaltenmenue;
+        await menue.OeffneAsync(spalte, Menueausloeser.Knopf);
+
+        await menue.VersucheGesperrtenZugAsync(richtung, grund);
+        await mira.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "0"));
+        Assert.That(mira.Ordnungsanfragen, Is.Zero);
+        if (richtung == "links") await menue.OrdneNachRechtsAsync();
+        else await menue.OrdneNachLinksAsync();
+
+        await menue.SagtAnAsync(richtung == "links" ? "Zu erledigen an Stelle 2 von 3" :
+            "Erledigt an Stelle 2 von 3. Abschlussspalte ist jetzt „In Arbeit“.");
+        Assert.That(mira.Ordnungsanfragen, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_der_Abschluss_wechselt_dann_bleibt_der_Hinweis_bis_zur_naechsten_Ansage()
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await using var mira = await fall.WennOeffnetAsync("mi");
+        await mira.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await mira.Spaltenmenue.OeffneAsync("Erledigt", Menueausloeser.Knopf);
+
+        await mira.Spaltenmenue.OrdneNachLinksAsync();
+        await mira.Spaltenmenue.ZeigtAbschlusshinweisAsync("Abschlussspalte ist jetzt „In Arbeit“.");
+        await mira.Spaltenmenue.OeffneAsync("Zu erledigen", Menueausloeser.Knopf);
+        await mira.Spaltenmenue.ZeigtAbschlusshinweisAsync("Abschlussspalte ist jetzt „In Arbeit“.");
+        await fall.WennEinZweiterAdministratorOrdnetAsync("Zu erledigen", 1);
+
+        await mira.Spaltenmenue.SagtAnAsync("Die Spalten wurden geändert.");
+        await mira.Boardsicht.ZeigtSpaltenAsync(("Erledigt", "0"), ("Zu erledigen", "0"), ("In Arbeit", "0"));
+        await mira.Spaltenmenue.KnopfIstFokussiertAsync("Zu erledigen");
+    }
+
+    [Test]
+    public async Task Wenn_das_Recht_waehrend_des_offenen_Menues_gesenkt_wird_dann_liest_die_Sicht_das_Recht_neu()
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await using var mira = await fall.WennOeffnetAsync("mi", ohneWeckrufe: true);
+        await mira.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
+        await fall.WennEinZweiterAdministratorMiraAufBearbeitenSetztAsync();
+
+        await mira.Spaltenmenue.OrdneNachLinksAsync();
+
+        await mira.Spaltenmenue.MeldetFehlerAsync("Du darfst die Spalten dieses Boards nicht ordnen.");
+        await mira.Spaltenmenue.KnopfIstFokussiertAsync("In Arbeit");
+        await mira.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "0"));
+        await mira.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
+        await mira.Spaltenmenue.ZeigtNurKarteHinzufuegenAsync("In Arbeit");
+        Assert.That(mira.Ordnungsanfragen, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_die_gewaehlte_Spalte_inzwischen_entfernt_wurde_dann_liest_die_Sicht_nach_und_fokussiert_den_Boardtitel()
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await using var mira = await fall.WennOeffnetAsync("mi", ohneWeckrufe: true);
+        await mira.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
+        await fall.WennEinZweiterAdministratorEineSpalteEntferntAsync("In Arbeit");
+
+        await mira.Spaltenmenue.OrdneNachLinksAsync();
+
+        await mira.Spaltenmenue.MeldetFehlerAsync("Die Spalte gibt es nicht mehr. Die Sicht wurde aktualisiert.");
+        await mira.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("Erledigt", "0"));
+        await mira.Spaltenmenue.BoardtitelIstFokussiertAsync("Entwicklung");
+        Assert.That(mira.Ordnungsanfragen, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_das_Ordnen_einen_Konflikt_meldet_dann_liest_die_Sicht_nach_ohne_neu_zu_senden()
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await using var mira = await fall.WennOeffnetAsync("mi", ohneWeckrufe: true);
+        await mira.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
+        await mira.Spaltenmenue.SperreSchreibenMitKonfliktAsync();
+        await fall.WennEinZweiterAdministratorOrdnetAsync("Erledigt", 0);
+
+        await mira.Spaltenmenue.OrdneNachLinksAsync();
+
+        await mira.Spaltenmenue.MeldetFehlerAsync("Die Änderung konnte nicht bestätigt werden. Sie kann trotzdem erfolgt sein; die Sicht wird neu gelesen.");
+        await mira.Boardsicht.ZeigtSpaltenAsync(("Erledigt", "0"), ("Zu erledigen", "0"), ("In Arbeit", "0"));
+        await mira.Spaltenmenue.KnopfIstFokussiertAsync("In Arbeit");
+        Assert.That(mira.Ordnungsanfragen, Is.EqualTo(1));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_das_Administratormenue_bei_360_Pixeln_oeffnet_dann_passt_es_an_jeder_Spalte_ins_Fenster(bool dunkel)
+    {
+        const int breite = 360;
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await using var mira = await fall.WennOeffnetAsync("mi", breite, dunkel);
+        foreach (var spalte in new[] { "Zu erledigen", "In Arbeit", "Erledigt" })
+        {
+            await mira.Spaltenmenue.OeffneAsync(spalte, Menueausloeser.Knopf);
+            await mira.Spaltenmenue.ZeigtAdministratoreintraegeAsync();
+            await mira.Spaltenmenue.PasstInsFensterAsync(spalte, breite);
+            await mira.Spaltenmenue.DrueckeAsync("Escape");
+        }
     }
 
     [Test]

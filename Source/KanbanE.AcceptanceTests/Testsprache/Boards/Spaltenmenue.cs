@@ -25,13 +25,18 @@ internal sealed class Spaltenmenue(Rechtevergabe rechte) : IAsyncDisposable
         }
     }
 
-    public async Task<Anmeldeseite> WennOeffnetAsync(string person, int breite = 1280, bool dunkel = false)
+    public async Task<Anmeldeseite> WennOeffnetAsync(string person, int breite = 1280, bool dunkel = false, string slug = Board, bool ohneWeckrufe = false)
     {
         var seite = await MeldeImBrowserAnAsync(person, breite, dunkel);
         try
         {
-            await seite.Boardsicht.WechsleZurAdresseAsync("#/board/" + Board);
-            await seite.Boardsicht.ZeigtTitelAsync("Entwicklung");
+            if (ohneWeckrufe)
+            {
+                await seite.Spaltenmenue.UnterdrueckeLiveWeckrufeAsync();
+                await seite.NeuLadenAsync();
+            }
+            await seite.Boardsicht.WechsleZurAdresseAsync("#/board/" + slug);
+            await seite.Boardsicht.ZeigtTitelAsync(slug == Board ? "Entwicklung" : "QA-Team");
             return seite;
         }
         catch
@@ -49,6 +54,30 @@ internal sealed class Spaltenmenue(Rechtevergabe rechte) : IAsyncDisposable
     }
 
     public Task WennMiraTomNurNochEinlaedtAsync() => rechte.GegebenHatAsync("tk", "eingeladen");
+
+    public Task GegebenQaTeamAsync() => rechte.LegeBoardAnAsync("mi", "QA-Team");
+
+    public async Task WennEinZweiterAdministratorMiraAufBearbeitenSetztAsync()
+    {
+        await rechte.GegebenHatAsync("ab", "administrator");
+        var antwort = await rechte.WennGibtAsync("sa", "mi", "bearbeiten");
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
+
+    public async Task WennEinZweiterAdministratorEineSpalteEntferntAsync(string spaltenname)
+    {
+        var id = await Datenbankleser.SpalteAsync(rechte.Verbindung, Board, spaltenname);
+        var antwort = await new SpaltenApi(rechte.Instanz).EntferneAsync(Board, id.ToString(System.Globalization.CultureInfo.InvariantCulture), rechte.Cookie("sa"));
+        Assert.That(antwort.Status, Is.EqualTo(204), antwort.Inhalt);
+    }
+
+    public async Task WennEinZweiterAdministratorOrdnetAsync(string spaltenname, int index)
+    {
+        var id = await Datenbankleser.SpalteAsync(rechte.Verbindung, Board, spaltenname);
+        var antwort = await new SpaltenApi(rechte.Instanz).OrdneAsync(Board, id.ToString(System.Globalization.CultureInfo.InvariantCulture), rechte.Cookie("sa"),
+            System.Text.Json.JsonSerializer.Serialize(new { index }));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
 
     public Task GegebenSpalteHeisstAsync(string bisher, string neu) => Spaltenbenennung.BenenneAsync(rechte.Verbindung, Board, bisher, neu);
 
