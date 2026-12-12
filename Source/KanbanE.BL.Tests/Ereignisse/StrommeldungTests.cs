@@ -29,6 +29,10 @@ public sealed class StrommeldungTests
         ("spalte.umbenannt", ["id", "art", "board", "zeit", "spalte"]),
         ("spalte.geordnet", ["id", "art", "board", "zeit", "spalte"]),
         ("spalte.entfernt", ["id", "art", "board", "zeit", "spalte"]),
+        ("klassen.quelle-gesetzt", ["id", "art", "board", "zeit"]),
+        ("klasse.angelegt", ["id", "art", "board", "zeit"]),
+        ("klasse.geaendert", ["id", "art", "board", "zeit"]),
+        ("klasse.entfernt", ["id", "art", "board", "zeit"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
         ("recht.entzogen", ["id", "art", "board", "zeit"])
@@ -75,6 +79,22 @@ public sealed class StrommeldungTests
 
         Assert.That(Strommeldung.Felder("aufgabe.unbekannt"), Is.Null);
         Assert.That(Strommeldung.Felder("aufgabe.board-entfernt"), Is.Null);
+    }
+
+    // B1257 (ADR-0082 Entscheidung 8): der Weckruf einer Klasse nennt Art, Board und Zeit — nie Bezeichnung, Schlüssel oder Farbe.
+    [TestCase("klassen.quelle-gesetzt")]
+    [TestCase("klasse.angelegt")]
+    [TestCase("klasse.geaendert")]
+    [TestCase("klasse.entfernt")]
+    public void Wenn_eine_Klasse_gemeldet_wird_dann_traegt_der_Rahmen_weder_Bezeichnung_noch_Schluessel_noch_Farbe(string art)
+    {
+        var ereignis = new GeschriebenesEreignis(7, 1, art, Zeit, Aufgabe, 5, 3);
+
+        var rahmen = Strommeldung.Bilde(ereignis, "entwicklung")!;
+
+        Assert.That(rahmen, Does.Contain($"event: {art}\n").And.Contain("\"board\":\"entwicklung\""), "Positivkontrolle: Art und Board stehen im Rahmen");
+        Assert.That(rahmen, Does.Not.Contain("Geheimprojekt").And.Not.Contain("risiko").And.Not.Contain("orange").And.Not.Contain("aufgabe").And.Not.Contain("spalte"));
+        Assert.That(Daten(rahmen).EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "id", "art", "board", "zeit" }));
     }
 
     [Test]

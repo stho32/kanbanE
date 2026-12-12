@@ -34,6 +34,10 @@ public static class Strommeldung
         [EreignisRepository.SpalteUmbenannt] = [Spalte],
         [EreignisRepository.SpalteGeordnet] = [Spalte],
         [EreignisRepository.SpalteEntfernt] = [Spalte],
+        [EreignisRepository.KlassenQuelleGesetzt] = [],
+        [EreignisRepository.KlasseAngelegt] = [],
+        [EreignisRepository.KlasseGeaendert] = [],
+        [EreignisRepository.KlasseEntfernt] = [],
         ["recht.gewaehrt"] = [],
         ["recht.geaendert"] = [],
         ["recht.entzogen"] = []
