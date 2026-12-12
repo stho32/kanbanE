@@ -206,6 +206,8 @@ leit = ["LeseformregelnTests", "PunktsegmentsperreReihenfolgeTests"]
 leit = ["AufgabeFortschrittMigrationTests", "BoardArchivierungMigrationTests"]
 [themen.Signale]
 [themen.Klassenvorgabe]
+[themen.Boardklassen]
+zieht = ["Boards", "Klassenvorgabe"]
 [themen.Vorlieben]
 leit = ["ThemaApiTests", "ThemaAusweisApiTests", "ThemaStartBrowserTests"]
 zieht = ["Benutzer"]
@@ -595,6 +597,11 @@ muster = "Source/KanbanE.Web/Boards/Spaltenendpunkt.cs"
 wirkung = "thema"
 thema = "Boards"
 direkt = ["SpaltenEinrichtenApiTests"]
+[[regeln]]
+muster = "Source/KanbanE.BL/Boardklassen/*.cs"
+wirkung = "thema"
+thema = "Boardklassen"
+direkt = ["BoardklassenSchreibenTests", "KlassenquelleSetzenTests", "KlassenBeimDuplizierenTests", "BoardklassenApiTests", "BoardklassenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Boards/Umbenennen/*.cs"
 wirkung = "thema"
