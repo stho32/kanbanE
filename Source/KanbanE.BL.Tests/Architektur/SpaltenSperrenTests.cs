@@ -65,10 +65,12 @@ public sealed partial class SpaltenSperrenTests
             Assert.That(Lies(datei), Does.Not.Match(@"(?i)\b(?:UPDATE|INSERT\s+INTO|DELETE\s+FROM)\s+dbo\.Board\b"), $"{datei} schreibt dbo.Board nicht");
         }
 
+        // Seit ADR-0082 liegt die Sperre der Boardzeile im gemeinsamen Boardeinstellungszugang; der Spaltenzugang geht nur noch durch ihn.
         var zugang = Lies(Path.Combine("Boards", "Spalten", "Spaltenzugang.cs"));
-        Assert.That(zugang.IndexOf("SperreBoardAsync(", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(zugang.IndexOf("await aktion(tx)", StringComparison.Ordinal)));
-        var repository = Lies(Path.Combine("Boards", "Spalten", "SpaltenRepository.cs"));
-        Assert.That(SperreBoardzeile().Match(repository).Success, Is.True, "die Boardzeile wird mit UPDLOCK, ROWLOCK gesperrt");
+        Assert.That(zugang, Does.Contain("_zugang.UnterSperreAsync("), "der Spaltenzugang geht durch den gemeinsamen Zugang");
+        var baustein = Lies(Path.Combine("Boards", "Einstellungen", "Boardeinstellungszugang.cs"));
+        Assert.That(baustein.IndexOf("SperreBoardAsync(tx", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(baustein.IndexOf("await aktion(tx)", StringComparison.Ordinal)));
+        Assert.That(SperreBoardzeile().Match(baustein).Success, Is.True, "die Boardzeile wird mit UPDLOCK, ROWLOCK gesperrt");
     }
 
     // dbo.Spalte wird nur von diesen beiden Stellen geschrieben: das Anlegen des Boards (Standardspalten, Kopie) und die Spalten-Schreiber (ADR-0078 Entscheidung 10).

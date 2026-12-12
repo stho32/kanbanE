@@ -7,13 +7,6 @@ namespace KanbanE.BL.Boards.Spalten;
 // nach jedem Schreiben dicht 1…n; die Folge schreibt eine mengenorientierte Anweisung, deren Zahl nicht von der Spaltenzahl abhängt.
 internal sealed class SpaltenRepository
 {
-    private static readonly string SperreBoardzeile = $$"""
-        SELECT Id
-          FROM dbo.Board b WITH (UPDLOCK, ROWLOCK)
-         WHERE Id = @BoardId
-           AND {{Boardzustand.Aktiv("b")}};
-        """;
-
     private const string LiesAktive = """
         SELECT Id, Name, Position
           FROM dbo.Spalte
@@ -81,12 +74,6 @@ internal sealed class SpaltenRepository
            AND BoardId = @BoardId
            AND EntferntAm IS NULL;
         """;
-
-    internal async Task<bool> SperreBoardAsync(SqlTransaktion tx, int boardId, CancellationToken ct)
-    {
-        var boards = await tx.LiesAsync(SperreBoardzeile, [new("@BoardId", boardId)], leser => leser.GetInt32(0), ct);
-        return boards.Count == 1;
-    }
 
     internal async Task<IReadOnlyList<Aktivespalte>> LiesAktiveAsync(SqlTransaktion tx, int boardId, CancellationToken ct) =>
         await tx.LiesAsync(LiesAktive, [new("@BoardId", boardId)], LiesSpalte, ct);

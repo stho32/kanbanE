@@ -1,0 +1,94 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Rechte;
+using KanbanE.BL.Datenzugriff;
+
+namespace KanbanE.BL.Boards.Einstellungen;
+
+// Der gemeinsame Zugang der Handlungen an den Einstellungen eines Boards (Spalten, Klassen, später die weiteren Einstellungen; ADR-0082 Entscheidung 5):
+// Sitzung, Sichtbarkeit und Recht vor dem Körper ohne Sperre; danach jede Handlung in einer Transaktion, die als Erstes die Boardzeile sperrt (UPDLOCK) und
+// das Recht unter der Sperre noch einmal liest. Die Schreiber schreiben die Boardzeile nie — nur so bleibt die Sperrfolge Board → Einstellung ohne Wartekreis (X00007).
+// Der einzige Ort dieser Sperre: kein Topic baut sich einen zweiten Zugang mit UPDLOCK auf dbo.Board.
+public sealed class Boardeinstellungszugang(string verbindung)
+{
+    private static readonly string SperreBoardzeile = $$"""
+        SELECT Id
+          FROM dbo.Board b WITH (UPDLOCK, ROWLOCK)
+         WHERE Id = @BoardId
+           AND {{Boardzustand.Aktiv("b")}};
+        """;
+
+    private readonly SqlZugriff _sql = new();
+    private readonly RechteRepository _rechte = new(verbindung);
+
+    public async Task<Einstellungszugriff> PruefeAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct)
+    {
+        var hatSitzung = benutzer.Zugang == Zugangsart.Sitzung;
+        if (!hatSitzung)
+        {
+            return new Einstellungszugriff.SitzungErforderlich();
+        }
+
+        var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);
+        if (board is null)
+        {
+            return new Einstellungszugriff.BoardUnbekannt();
+        }
+
+        var darfEinrichten = RechteRepository.Darf(benutzer, board, Boardstufe.Administrator);
+        if (!darfEinrichten)
+        {
+            return new Einstellungszugriff.KeinRecht(board.Id);
+        }
+
+        return new Einstellungszugriff.Erlaubt(board.Id);
+    }
+
+    // Liefert die Abweisung (über den Abbilder des Topics) oder das Ergebnis der Handlung, die unter der Sperre der Boardzeile läuft.
+    public async Task<TErgebnis> UnterSperreAsync<TErgebnis>(AngemeldeterBenutzer benutzer, int boardId, Func<SqlTransaktion, Task<TErgebnis>> aktion,
+        Func<Einstellungsabweisung, TErgebnis> beiAbweisung, Func<CancellationToken, Task>? vorSperre, CancellationToken ct)
+    {
+        var hatSitzung = benutzer.Zugang == Zugangsart.Sitzung;
+        if (!hatSitzung)
+        {
+            return beiAbweisung(new Einstellungsabweisung.SitzungErforderlich());
+        }
+
+        if (vorSperre is not null)
+        {
+            await vorSperre(ct);
+        }
+
+        return await _sql.MitVerbindungAsync(verbindung,
+            sql => sql.InTransaktionAsync(tx => PruefeUnterSperreAsync(tx, benutzer, boardId, aktion, beiAbweisung, ct), ct), ct);
+    }
+
+    private async Task<TErgebnis> PruefeUnterSperreAsync<TErgebnis>(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int boardId,
+        Func<SqlTransaktion, Task<TErgebnis>> aktion, Func<Einstellungsabweisung, TErgebnis> beiAbweisung, CancellationToken ct)
+    {
+        var istAktiv = await SperreBoardAsync(tx, boardId, ct);
+        if (!istAktiv)
+        {
+            return beiAbweisung(new Einstellungsabweisung.BoardUnbekannt());
+        }
+
+        var stufe = await _rechte.LiesWirksameStufeAsync(tx, benutzer, boardId, ct);
+        if (stufe is null)
+        {
+            return beiAbweisung(new Einstellungsabweisung.BoardUnbekannt());
+        }
+
+        var darfEinrichten = stufe >= Boardstufe.Administrator;
+        if (!darfEinrichten)
+        {
+            return beiAbweisung(new Einstellungsabweisung.KeinRecht(boardId));
+        }
+
+        return await aktion(tx);
+    }
+
+    private static async Task<bool> SperreBoardAsync(SqlTransaktion tx, int boardId, CancellationToken ct)
+    {
+        var boards = await tx.LiesAsync(SperreBoardzeile, [new("@BoardId", boardId)], leser => leser.GetInt32(0), ct);
+        return boards.Count == 1;
+    }
+}
