@@ -392,6 +392,100 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 }
 @media(width <= 360px){#berichte .bild{margin-inline:-8px;outline-offset:-1px}}
 @media(forced-colors:active){.b-liste [aria-selected=true]{text-decoration:underline}}
+/* I0079 · Termine. Palettenrollen aus kd-tokens.css, wie bei Klassen. */
+#termine{color-scheme:light;background:var(--kd-bg);color:var(--kd-text);
+  --kd-c-yellow-line:light-dark(oklch(0.8 0.14 95),oklch(0.72 0.14 98));
+  --kd-c-amber-line:light-dark(oklch(0.72 0.14 70),oklch(0.72 0.14 75));
+  --kd-c-orange-line:light-dark(oklch(0.66 0.16 50),oklch(0.72 0.14 52));
+  --kd-c-red-line:light-dark(oklch(0.58 0.19 27),oklch(0.72 0.14 27));
+  --kd-c-rose-line:light-dark(oklch(0.6 0.17 5),oklch(0.72 0.14 5));
+  --kd-c-pink-line:light-dark(oklch(0.64 0.18 345),oklch(0.72 0.14 345));
+  --kd-c-magenta-line:light-dark(oklch(0.56 0.18 325),oklch(0.72 0.14 325));
+  --kd-c-violet-line:light-dark(oklch(0.54 0.15 300),oklch(0.72 0.14 300));
+  --kd-c-indigo-line:light-dark(oklch(0.5 0.15 275),oklch(0.72 0.14 275));
+  --kd-c-blue-line:light-dark(oklch(0.56 0.14 250),oklch(0.72 0.14 250));
+  --kd-c-sky-line:light-dark(oklch(0.66 0.12 230),oklch(0.72 0.14 230));
+  --kd-c-cyan-line:light-dark(oklch(0.66 0.11 205),oklch(0.72 0.14 205));
+  --kd-c-teal-line:light-dark(oklch(0.6 0.1 180),oklch(0.72 0.14 180));
+  --kd-c-green-line:light-dark(oklch(0.6 0.13 150),oklch(0.72 0.14 150));
+  --kd-c-lime-line:light-dark(oklch(0.7 0.16 125),oklch(0.72 0.14 125));
+  --kd-c-grey-line:light-dark(oklch(0.58 0.012 250),oklch(0.66 0.012 250));
+}
+#termine:has(#termine-dunkel:checked){color-scheme:dark}
+#termine .t-buehne{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:1120px}
+#termine:has(#termine-schmal:checked) .t-buehne{max-width:360px}
+#termine:has(#termine-klein:checked) .t-buehne{max-width:320px}
+#termine figure{scroll-margin:12px}
+#termine .inhalt{min-width:0;overflow-wrap:anywhere}
+#termine .karte{max-width:760px;grid-template-columns:minmax(0,1fr);gap:12px}
+#termine .btn-haupt{background:var(--kd-accent-ink);color:var(--kd-surface);border-color:transparent}
+#termine .btn[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line)}
+#termine .btn:disabled{color:var(--kd-muted);background:var(--kd-sunken)}
+#termine .einrichten [aria-current]{box-shadow:inset 3px 0 currentColor}
+#termine .einrichten span{padding-inline:8px}
+#termine .meldung{margin-bottom:12px}
+#termine .karte .meldung{margin:0}
+.t-kopf,.t-aktionen,.t-wahl,.t-probe,.t-farbe{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.t-kopf{justify-content:space-between;margin-bottom:12px}
+#termine .t-kopf h3{margin:0}
+.t-liste{list-style:none;padding:0;margin:0;background:var(--kd-surface);border:1px solid var(--kd-line)}
+.t-liste li{display:grid;grid-template-columns:minmax(0,1fr) 92px 110px 172px auto;gap:8px;align-items:center;padding:8px 12px}
+.t-liste li+li{border-top:1px solid var(--kd-line)}
+.t-liste time{font:12px var(--kd-mono)}
+.t-liste small{display:block;color:var(--kd-muted);font-size:12px;font-weight:600}
+.t-liste bdi{font-weight:600}
+.t-farbe i,.t-wahl i{width:14px;height:14px;background:var(--ton);border:1px solid var(--kd-text)}
+/* Helle Palettenlinien (insbesondere Gelb) auf der hellen Fläche abdunkeln. */
+.t-strich{display:block;flex:1;min-width:64px;border-top:var(--breite) var(--art) light-dark(oklch(from var(--ton) min(l,.59) c h),var(--ton))}
+.t-muster{display:grid;gap:4px}
+.t-probe{width:100%;padding:12px;background:var(--kd-bg)}
+.t-felder,.t-gruppen{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;width:100%}
+.t-form fieldset{margin:0;padding:0;border:none;min-width:0;width:100%}
+.t-form legend{padding:0;font-weight:600}
+.t-wahl label{display:flex;align-items:center;gap:6px;min-height:max(var(--kd-ziel),28px);padding:0 6px;cursor:pointer}
+.t-wahl label:has(:checked){background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-weight:600}
+.t-wahl input{margin:0;accent-color:var(--kd-accent-ink)}
+.t-palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.t-form+.t-liste{margin-top:16px}
+.t-form input:read-only:not([type=radio]){background:var(--kd-sunken)}
+#termine .t-dialog{max-width:420px;margin:16px auto;padding:16px;box-shadow:0 4px 16px #0002}
+.t-dialog .t-aktionen,.t-form .t-aktionen{justify-self:end}
+@container (width < 800px){
+  .t-liste li{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+  .t-liste .t-aktionen{grid-column:1/-1;justify-self:end}
+  .t-felder,.t-gruppen{grid-template-columns:minmax(0,1fr)}
+  .t-palette{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (width <= 600px){
+  #termine .seite,#termine .kz{--kd-ziel:48px}
+  .t-liste li{grid-template-columns:minmax(0,1fr) 132px}
+  .t-muster{font-size:12px}
+  .t-wahl{gap:4px}
+  .t-wahl label{padding-inline:4px;gap:4px}
+}
+@media (width <= 360px){#termine .bild{margin-inline:-8px;outline-offset:-1px}}
+.t-form:has(input[value="yellow"]:checked) .t-strich{--ton:var(--kd-c-yellow-line)}
+.t-form:has(input[value="amber"]:checked) .t-strich{--ton:var(--kd-c-amber-line)}
+.t-form:has(input[value="orange"]:checked) .t-strich{--ton:var(--kd-c-orange-line)}
+.t-form:has(input[value="red"]:checked) .t-strich{--ton:var(--kd-c-red-line)}
+.t-form:has(input[value="rose"]:checked) .t-strich{--ton:var(--kd-c-rose-line)}
+.t-form:has(input[value="pink"]:checked) .t-strich{--ton:var(--kd-c-pink-line)}
+.t-form:has(input[value="magenta"]:checked) .t-strich{--ton:var(--kd-c-magenta-line)}
+.t-form:has(input[value="violet"]:checked) .t-strich{--ton:var(--kd-c-violet-line)}
+.t-form:has(input[value="indigo"]:checked) .t-strich{--ton:var(--kd-c-indigo-line)}
+.t-form:has(input[value="blue"]:checked) .t-strich{--ton:var(--kd-c-blue-line)}
+.t-form:has(input[value="sky"]:checked) .t-strich{--ton:var(--kd-c-sky-line)}
+.t-form:has(input[value="cyan"]:checked) .t-strich{--ton:var(--kd-c-cyan-line)}
+.t-form:has(input[value="teal"]:checked) .t-strich{--ton:var(--kd-c-teal-line)}
+.t-form:has(input[value="green"]:checked) .t-strich{--ton:var(--kd-c-green-line)}
+.t-form:has(input[value="lime"]:checked) .t-strich{--ton:var(--kd-c-lime-line)}
+.t-form:has(input[value="grey"]:checked) .t-strich{--ton:var(--kd-c-grey-line)}
+.t-form:has(input[value="durchgezogen"]:checked) .t-strich{--art:solid}
+.t-form:has(input[value="gestrichelt"]:checked) .t-strich{--art:dashed}
+.t-form:has(input[value="gepunktet"]:checked) .t-strich{--art:dotted}
+.t-form:has(input[value="dünn"]:checked) .t-strich{--breite:1px}
+.t-form:has(input[value="mittel"]:checked) .t-strich{--breite:2px}
+.t-form:has(input[value="dick"]:checked) .t-strich{--breite:4px}
 </style>
 </helmet>
 </head>
@@ -400,6 +494,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 <header>
   <h1>D0008 · Board einrichten</h1>
   <a class="textlink" href="#berichte">Einrichten · Berichte</a>
+  <a class="textlink" href="#termine">Einrichten · Termine</a>
   <p class="unter">kanbanE · I0083 F0049 · R00104 · Statische Vorschau, keine laufende Anwendung.</p>
 </header>
 
@@ -4659,6 +4754,985 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       <li><b>Auswahl:</b> Eingabe- oder Leertaste öffnet. Pfeile, Pos1, Ende und Anfangsbuchstaben navigieren, aktive Option ins Sichtfeld rollen. Eingabe übernimmt in den Entwurf, Escape verwirft die Auswahl, Fokus zurück zum Feld. Nur aktive Spalten in Board-Reihenfolge, auch die letzte ausdrücklich wählbar. Nur der erste Eintrag folgt dem Abschluss. Auswahl per Id, Namen nur als Text, lange Namen umbrechen. Bei 404 der Spalte Stand und Liste nachlesen, Fehler ansagen und zur erneuten Wahl fokussieren.</li>
       <li><b>Je Feld:</b> Tab vom Feld zu „Speichern“ und „Zurücksetzen“. Speichern nur bei Änderung, Zurücksetzen nur bei gesetztem Wert. Zurücksetzen sendet direkt die Vorgabe nur dieses Felds. Währenddessen „Einstellung wird zurückgesetzt …“. Bis zur Antwort beide Gruppen sperren, auch gegen erneutes Auslösen per Tastatur; Fokus und Entwurf halten. Erst die Antwort bestätigt den Stand. Den Entwurf des anderen Felds erhalten. Bei unklarem Ausgang erst nachlesen, keine Erfolgsmeldung.</li>
       <li><b>Live:</b> Bei <code>board.berichtsbasis-geaendert</code> und <code>spalte.*</code> Stand und Auswahl im Hintergrund nachlesen. Jüngste Lesung verwenden, Fokus und laufende Eingaben erhalten. Ohne Entwurf erscheint eine fremde Wahl wie unter „Gesetzt“. Entfällt eine gewählte Spalte, wie beim Spaltenfehler vorgehen. Bei Lesefehler „Erneut laden“ anbieten. Den Hinweis unter „Spalten“ beim Abschlusswechsel vor dem Senden ergänzen.</li>
+<section class="bst" id="termine" aria-labelledby="termine-titel">
+  <h2 id="termine-titel">Einrichten · Termine</h2>
+  <p class="unter">I0079 · F0094 · R00129 · Heute: 12.12.2026. Wortlaute als Vorschlag zur Freigabe durch den Product Owner. Nach der ersten Ansicht folgen Ausschnitte des Inhalts.</p>
+  <nav class="verz" aria-label="Zustände der Termine">
+    <a href="#termine-liste">Liste</a>
+    <a href="#termine-leer">Leer</a>
+    <a href="#termine-eins">1 Termin</a>
+    <a href="#termine-voll">20 Termine</a>
+    <a href="#termine-laedt">Laden</a>
+    <a href="#termine-ladefehler">Ladefehler</a>
+    <a href="#termine-anlegen">Anlegen</a>
+    <a href="#termine-aendern">Ändern</a>
+    <a href="#termine-sendet">Sendet</a>
+    <a href="#termine-unbestaetigt">Unbestätigt</a>
+    <a href="#termine-name-leer">Name fehlt</a>
+    <a href="#termine-name-zu-lang">Name zu lang</a>
+    <a href="#termine-name-vergeben">Name vergeben</a>
+    <a href="#termine-datum-ungueltig">Datum ungültig</a>
+    <a href="#termine-veraltet">Veraltet</a>
+    <a href="#termine-neu">Neuer Stand</a>
+    <a href="#termine-zu-viele">Grenze erreicht</a>
+    <a href="#termine-entfernen">Entfernen</a>
+    <a href="#termine-entfernt">Bereits entfernt</a>
+    <a href="#termine-kein-recht">Kein Recht</a>
+    <a href="#termine-notiz">Notiz für den Bau</a>
+  </nav>
+  <fieldset class="vorschau-wahl">
+    <legend>Vorschau · Termine</legend>
+    <label><input id="termine-hell" type="radio" name="termine-thema" checked> Hell</label>
+    <label><input id="termine-dunkel" type="radio" name="termine-thema"> Dunkel</label>
+    <label><input id="termine-breit" type="radio" name="termine-breite" checked> Desktop · 1120 px</label>
+    <label><input id="termine-schmal" type="radio" name="termine-breite"> 360 px</label>
+    <label><input id="termine-klein" type="radio" name="termine-breite"> 320 px</label>
+  </fieldset>
+  <div class="t-buehne">
+    <figure id="termine-liste">
+      <figcaption>Einrichten · Termine · nach bestätigtem Anlegen von „Jahresende“ oder nach Live-Aktualisierung</figcaption>
+      <div class="bild">
+<header class="kz">
+  <b class="marke">kanbanE</b>
+  <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+  <a href="#termine-liste">Einrichten</a>
+  <button type="button">Info</button>
+  <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+</header>
+<div class="seite">
+  <nav class="einrichten" aria-label="Einrichten">
+    <b>Einrichten</b>
+    <a href="#allgemein-einstieg">Allgemein</a>
+    <a href="#spalten-liste">Spalten</a>
+    <span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span>
+    <a href="#termine-liste" aria-current="page">Termine</a>
+    <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span>
+    <a href="#allgemein-rechte">Rechte</a>
+  </nav>
+  <div class="inhalt">
+    <div class="t-kopf"><h3>Termine <span class="hin">(3)</span></h3><button type="button" class="btn btn-haupt">Termin anlegen</button></div>
+    <ul class="t-liste">
+      <li style="--ton:var(--kd-c-teal-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-0-0">Review</bdi><span><time>01.12.2026</time><small>Vergangen</small></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Petrol</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-0-0">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-0-0">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-red-line);--art:dashed;--breite:4px">
+        <bdi id="termine-zeile-0-1">Release</bdi><span><time>15.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-0-1">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-0-1">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-blue-line);--art:dotted;--breite:2px">
+        <bdi id="termine-zeile-0-2">Jahresende</bdi><span><time>31.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Blau</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-0-2">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-0-2">Entfernen …</button></span>
+      </li>
+    </ul>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-leer">
+      <figcaption>Noch keine Einträge</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <div class="t-kopf"><h3>Termine <span class="hin">(0)</span></h3><button type="button" class="btn btn-haupt">Termin anlegen</button></div>
+    <p>Noch keine Termine.</p>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-eins">
+      <figcaption>Ein Termin · nach dem Entfernen von „Review“ aus der Zweierliste</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <div class="t-kopf"><h3>Termine <span class="hin">(1)</span></h3><button type="button" class="btn btn-haupt">Termin anlegen</button></div>
+    <ul class="t-liste">
+      <li style="--ton:var(--kd-c-red-line);--art:dashed;--breite:4px">
+        <bdi id="termine-zeile-2-0">Release</bdi><span><time>15.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-2-0">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-2-0">Entfernen …</button></span>
+      </li>
+    </ul>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-voll">
+      <figcaption>20 Termine · heute ist nicht vergangen · Name als Text</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <div class="t-kopf"><h3>Termine <span class="hin">(20)</span></h3></div>
+<p class="meldung hinweis" role="status">Pro Board sind höchstens 20 Termine möglich.</p>    <ul class="t-liste">
+      <li style="--ton:var(--kd-c-teal-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-3-0">Review</bdi><span><time>01.12.2026</time><small>Vergangen</small></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Petrol</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-0">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-0">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-yellow-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-3-1">&lt;b&gt;x&lt;/b&gt;</bdi><span><time>12.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Gelb</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-1">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-1">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-red-line);--art:dashed;--breite:4px">
+        <bdi id="termine-zeile-3-2">Release</bdi><span><time>15.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-2">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-2">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-blue-line);--art:dotted;--breite:2px">
+        <bdi id="termine-zeile-3-3">Jahresende</bdi><span><time>31.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Blau</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-3">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-3">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-yellow-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-3-4">Abnahme 01</bdi><span><time>01.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Gelb</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-4">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-4">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-amber-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-3-5">Abnahme 02</bdi><span><time>02.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Bernstein</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-5">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-5">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-orange-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-3-6">Abnahme 03</bdi><span><time>03.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Orange</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-6">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-6">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-red-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-3-7">Abnahme 04</bdi><span><time>04.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-7">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-7">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-rose-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-3-8">Abnahme 05</bdi><span><time>05.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rosé</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-8">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-8">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-pink-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-3-9">Abnahme 06</bdi><span><time>06.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Pink</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-9">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-9">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-magenta-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-3-10">Abnahme 07</bdi><span><time>07.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Magenta</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-10">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-10">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-violet-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-3-11">Abnahme 08</bdi><span><time>08.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Violett</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-11">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-11">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-indigo-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-3-12">Abnahme 09</bdi><span><time>09.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Indigo</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-12">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-12">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-blue-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-3-13">Abnahme 10</bdi><span><time>10.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Blau</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-13">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-13">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-sky-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-3-14">Abnahme 11</bdi><span><time>11.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Himmelblau</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-14">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-14">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-cyan-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-3-15">Abnahme 12</bdi><span><time>12.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Türkis</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-15">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-15">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-teal-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-3-16">Abnahme 13</bdi><span><time>13.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Petrol</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-16">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-16">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-green-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-3-17">Abnahme 14</bdi><span><time>14.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Grün</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-17">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-17">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-lime-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-3-18">Abnahme 15</bdi><span><time>15.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Limette</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-18">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-18">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-grey-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-3-19">Abnahme 16</bdi><span><time>16.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Grau</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-3-19">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-3-19">Entfernen …</button></span>
+      </li>
+    </ul>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-laedt">
+      <figcaption>Erster Aufruf</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termine</h3><p class="meldung hinweis" role="status">Termine werden geladen …</p>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-ladefehler">
+      <figcaption>Lesen fehlgeschlagen</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termine</h3><p class="meldung fehler" role="alert">Die Termine konnten nicht geladen werden.</p><button type="button" class="btn fokus">Erneut laden</button>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-anlegen">
+      <figcaption>Anlegen · vor dem Speichern · alle 144 Varianten über die Auswahl prüfbar</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termin anlegen</h3>
+    <div class="karte t-form">
+      <div class="t-felder">
+        <div class="feld"><label for="termine-anlegen-name">Name</label>
+          <input class="inp fokus" id="termine-anlegen-name" value="Jahresende" aria-describedby="termine-anlegen-name-hilfe">
+          <p id="termine-anlegen-name-hilfe" class="hin">1 bis 100 Zeichen. Jeder Name nur einmal pro Board.</p></div>
+        <div class="feld"><label for="termine-anlegen-datum">Datum</label>
+          <input class="inp" id="termine-anlegen-datum" value="31.12.2026" aria-describedby="termine-anlegen-datum-hilfe">
+          <p id="termine-anlegen-datum-hilfe" class="hin">TT.MM.JJJJ · 01.01.2000 bis 31.12.2100</p></div>
+      </div>
+      <fieldset><legend>Farbe</legend><div class="t-wahl t-palette">
+          <label><input type="radio" name="termine-anlegen-farbe" value="yellow"><i style="--ton:var(--kd-c-yellow-line)" aria-hidden="true"></i>Gelb</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="amber"><i style="--ton:var(--kd-c-amber-line)" aria-hidden="true"></i>Bernstein</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="orange"><i style="--ton:var(--kd-c-orange-line)" aria-hidden="true"></i>Orange</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="red"><i style="--ton:var(--kd-c-red-line)" aria-hidden="true"></i>Rot</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="rose"><i style="--ton:var(--kd-c-rose-line)" aria-hidden="true"></i>Rosé</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="pink"><i style="--ton:var(--kd-c-pink-line)" aria-hidden="true"></i>Pink</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="magenta"><i style="--ton:var(--kd-c-magenta-line)" aria-hidden="true"></i>Magenta</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="violet"><i style="--ton:var(--kd-c-violet-line)" aria-hidden="true"></i>Violett</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="indigo"><i style="--ton:var(--kd-c-indigo-line)" aria-hidden="true"></i>Indigo</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="blue" checked><i style="--ton:var(--kd-c-blue-line)" aria-hidden="true"></i>Blau</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="sky"><i style="--ton:var(--kd-c-sky-line)" aria-hidden="true"></i>Himmelblau</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="cyan"><i style="--ton:var(--kd-c-cyan-line)" aria-hidden="true"></i>Türkis</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="teal"><i style="--ton:var(--kd-c-teal-line)" aria-hidden="true"></i>Petrol</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="green"><i style="--ton:var(--kd-c-green-line)" aria-hidden="true"></i>Grün</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="lime"><i style="--ton:var(--kd-c-lime-line)" aria-hidden="true"></i>Limette</label>
+          <label><input type="radio" name="termine-anlegen-farbe" value="grey"><i style="--ton:var(--kd-c-grey-line)" aria-hidden="true"></i>Grau</label>
+      </div></fieldset>
+      <div class="t-gruppen">
+      <fieldset><legend>Linie</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-anlegen-linie" value="durchgezogen">durchgezogen</label>
+          <label><input type="radio" name="termine-anlegen-linie" value="gestrichelt">gestrichelt</label>
+          <label><input type="radio" name="termine-anlegen-linie" value="gepunktet" checked>gepunktet</label>
+      </div></fieldset>
+      <fieldset><legend>Stärke</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-anlegen-staerke" value="dünn">dünn</label>
+          <label><input type="radio" name="termine-anlegen-staerke" value="mittel" checked>mittel</label>
+          <label><input type="radio" name="termine-anlegen-staerke" value="dick">dick</label>
+      </div></fieldset>
+      </div>
+      <div class="t-probe"><b>Vorschau der Linie</b><i class="t-strich" aria-hidden="true"></i></div>
+      <div class="t-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Speichern</button></div>
+    </div>
+    <ul class="t-liste">
+      <li style="--ton:var(--kd-c-teal-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-6-0">Review</bdi><span><time>01.12.2026</time><small>Vergangen</small></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Petrol</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-6-0" disabled>Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-6-0" disabled>Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-red-line);--art:dashed;--breite:4px">
+        <bdi id="termine-zeile-6-1">Release</bdi><span><time>15.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-6-1" disabled>Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-6-1" disabled>Entfernen …</button></span>
+      </li>
+    </ul>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-aendern">
+      <figcaption>Ändern · Entwurf 17.12. · bestätigter Stand 15.12.</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termin ändern</h3>
+    <div class="karte t-form">
+      <div class="t-felder">
+        <div class="feld"><label for="termine-aendern-name">Name</label>
+          <input class="inp fokus" id="termine-aendern-name" value="Release" aria-describedby="termine-aendern-name-hilfe">
+          <p id="termine-aendern-name-hilfe" class="hin">1 bis 100 Zeichen. Jeder Name nur einmal pro Board.</p></div>
+        <div class="feld"><label for="termine-aendern-datum">Datum</label>
+          <input class="inp" id="termine-aendern-datum" value="17.12.2026" aria-describedby="termine-aendern-datum-hilfe">
+          <p id="termine-aendern-datum-hilfe" class="hin">TT.MM.JJJJ · 01.01.2000 bis 31.12.2100</p></div>
+      </div>
+      <fieldset><legend>Farbe</legend><div class="t-wahl t-palette">
+          <label><input type="radio" name="termine-aendern-farbe" value="yellow"><i style="--ton:var(--kd-c-yellow-line)" aria-hidden="true"></i>Gelb</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="amber"><i style="--ton:var(--kd-c-amber-line)" aria-hidden="true"></i>Bernstein</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="orange"><i style="--ton:var(--kd-c-orange-line)" aria-hidden="true"></i>Orange</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="red" checked><i style="--ton:var(--kd-c-red-line)" aria-hidden="true"></i>Rot</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="rose"><i style="--ton:var(--kd-c-rose-line)" aria-hidden="true"></i>Rosé</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="pink"><i style="--ton:var(--kd-c-pink-line)" aria-hidden="true"></i>Pink</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="magenta"><i style="--ton:var(--kd-c-magenta-line)" aria-hidden="true"></i>Magenta</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="violet"><i style="--ton:var(--kd-c-violet-line)" aria-hidden="true"></i>Violett</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="indigo"><i style="--ton:var(--kd-c-indigo-line)" aria-hidden="true"></i>Indigo</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="blue"><i style="--ton:var(--kd-c-blue-line)" aria-hidden="true"></i>Blau</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="sky"><i style="--ton:var(--kd-c-sky-line)" aria-hidden="true"></i>Himmelblau</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="cyan"><i style="--ton:var(--kd-c-cyan-line)" aria-hidden="true"></i>Türkis</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="teal"><i style="--ton:var(--kd-c-teal-line)" aria-hidden="true"></i>Petrol</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="green"><i style="--ton:var(--kd-c-green-line)" aria-hidden="true"></i>Grün</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="lime"><i style="--ton:var(--kd-c-lime-line)" aria-hidden="true"></i>Limette</label>
+          <label><input type="radio" name="termine-aendern-farbe" value="grey"><i style="--ton:var(--kd-c-grey-line)" aria-hidden="true"></i>Grau</label>
+      </div></fieldset>
+      <div class="t-gruppen">
+      <fieldset><legend>Linie</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-aendern-linie" value="durchgezogen">durchgezogen</label>
+          <label><input type="radio" name="termine-aendern-linie" value="gestrichelt" checked>gestrichelt</label>
+          <label><input type="radio" name="termine-aendern-linie" value="gepunktet">gepunktet</label>
+      </div></fieldset>
+      <fieldset><legend>Stärke</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-aendern-staerke" value="dünn">dünn</label>
+          <label><input type="radio" name="termine-aendern-staerke" value="mittel">mittel</label>
+          <label><input type="radio" name="termine-aendern-staerke" value="dick" checked>dick</label>
+      </div></fieldset>
+      </div>
+      <div class="t-probe"><b>Vorschau der Linie</b><i class="t-strich" aria-hidden="true"></i></div>
+      <div class="t-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Speichern</button></div>
+    </div>
+    <ul class="t-liste">
+      <li style="--ton:var(--kd-c-teal-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-7-0">Review</bdi><span><time>01.12.2026</time><small>Vergangen</small></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Petrol</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-7-0" disabled>Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-7-0" disabled>Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-red-line);--art:dashed;--breite:4px">
+        <bdi id="termine-zeile-7-1">Release</bdi><span><time>15.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-7-1" disabled>Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-7-1" disabled>Entfernen …</button></span>
+      </li>
+    </ul>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-sendet">
+      <figcaption>Antwort steht aus · keine dritte Zeile, kein zweites Senden</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termin anlegen</h3>
+    <div class="karte t-form">
+      <div class="t-felder">
+        <div class="feld"><label for="termine-sendet-name">Name</label>
+          <input class="inp" id="termine-sendet-name" value="Jahresende" aria-describedby="termine-sendet-name-hilfe" readonly>
+          <p id="termine-sendet-name-hilfe" class="hin">1 bis 100 Zeichen. Jeder Name nur einmal pro Board.</p></div>
+        <div class="feld"><label for="termine-sendet-datum">Datum</label>
+          <input class="inp" id="termine-sendet-datum" value="31.12.2026" aria-describedby="termine-sendet-datum-hilfe" readonly>
+          <p id="termine-sendet-datum-hilfe" class="hin">TT.MM.JJJJ · 01.01.2000 bis 31.12.2100</p></div>
+      </div>
+      <fieldset disabled><legend>Farbe</legend><div class="t-wahl t-palette">
+          <label><input type="radio" name="termine-sendet-farbe" value="yellow"><i style="--ton:var(--kd-c-yellow-line)" aria-hidden="true"></i>Gelb</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="amber"><i style="--ton:var(--kd-c-amber-line)" aria-hidden="true"></i>Bernstein</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="orange"><i style="--ton:var(--kd-c-orange-line)" aria-hidden="true"></i>Orange</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="red"><i style="--ton:var(--kd-c-red-line)" aria-hidden="true"></i>Rot</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="rose"><i style="--ton:var(--kd-c-rose-line)" aria-hidden="true"></i>Rosé</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="pink"><i style="--ton:var(--kd-c-pink-line)" aria-hidden="true"></i>Pink</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="magenta"><i style="--ton:var(--kd-c-magenta-line)" aria-hidden="true"></i>Magenta</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="violet"><i style="--ton:var(--kd-c-violet-line)" aria-hidden="true"></i>Violett</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="indigo"><i style="--ton:var(--kd-c-indigo-line)" aria-hidden="true"></i>Indigo</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="blue" checked><i style="--ton:var(--kd-c-blue-line)" aria-hidden="true"></i>Blau</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="sky"><i style="--ton:var(--kd-c-sky-line)" aria-hidden="true"></i>Himmelblau</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="cyan"><i style="--ton:var(--kd-c-cyan-line)" aria-hidden="true"></i>Türkis</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="teal"><i style="--ton:var(--kd-c-teal-line)" aria-hidden="true"></i>Petrol</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="green"><i style="--ton:var(--kd-c-green-line)" aria-hidden="true"></i>Grün</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="lime"><i style="--ton:var(--kd-c-lime-line)" aria-hidden="true"></i>Limette</label>
+          <label><input type="radio" name="termine-sendet-farbe" value="grey"><i style="--ton:var(--kd-c-grey-line)" aria-hidden="true"></i>Grau</label>
+      </div></fieldset>
+      <div class="t-gruppen">
+      <fieldset disabled><legend>Linie</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-sendet-linie" value="durchgezogen">durchgezogen</label>
+          <label><input type="radio" name="termine-sendet-linie" value="gestrichelt">gestrichelt</label>
+          <label><input type="radio" name="termine-sendet-linie" value="gepunktet" checked>gepunktet</label>
+      </div></fieldset>
+      <fieldset disabled><legend>Stärke</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-sendet-staerke" value="dünn">dünn</label>
+          <label><input type="radio" name="termine-sendet-staerke" value="mittel" checked>mittel</label>
+          <label><input type="radio" name="termine-sendet-staerke" value="dick">dick</label>
+      </div></fieldset>
+      </div>
+      <div class="t-probe"><b>Vorschau der Linie</b><i class="t-strich" aria-hidden="true"></i></div>
+      <p class="meldung hinweis" role="status">Termin wird gespeichert …</p> <div class="t-aktionen"><button type="button" class="btn" disabled>Abbrechen</button><button type="button" class="btn btn-haupt fokus" aria-disabled="true">Speichern</button></div>
+    </div>
+    <ul class="t-liste">
+      <li style="--ton:var(--kd-c-teal-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-8-0">Review</bdi><span><time>01.12.2026</time><small>Vergangen</small></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Petrol</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-8-0" disabled>Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-8-0" disabled>Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-red-line);--art:dashed;--breite:4px">
+        <bdi id="termine-zeile-8-1">Release</bdi><span><time>15.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-8-1" disabled>Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-8-1" disabled>Entfernen …</button></span>
+      </li>
+    </ul>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-unbestaetigt">
+      <figcaption>Verbindung unterbrochen · Ausgang offen</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termin anlegen</h3>
+    <div class="karte t-form">
+      <div class="t-felder">
+        <div class="feld"><label for="termine-unbestaetigt-name">Name</label>
+          <input class="inp" id="termine-unbestaetigt-name" value="Jahresende" aria-describedby="termine-unbestaetigt-name-hilfe" readonly>
+          <p id="termine-unbestaetigt-name-hilfe" class="hin">1 bis 100 Zeichen. Jeder Name nur einmal pro Board.</p></div>
+        <div class="feld"><label for="termine-unbestaetigt-datum">Datum</label>
+          <input class="inp" id="termine-unbestaetigt-datum" value="31.12.2026" aria-describedby="termine-unbestaetigt-datum-hilfe" readonly>
+          <p id="termine-unbestaetigt-datum-hilfe" class="hin">TT.MM.JJJJ · 01.01.2000 bis 31.12.2100</p></div>
+      </div>
+      <fieldset disabled><legend>Farbe</legend><div class="t-wahl t-palette">
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="yellow"><i style="--ton:var(--kd-c-yellow-line)" aria-hidden="true"></i>Gelb</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="amber"><i style="--ton:var(--kd-c-amber-line)" aria-hidden="true"></i>Bernstein</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="orange"><i style="--ton:var(--kd-c-orange-line)" aria-hidden="true"></i>Orange</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="red"><i style="--ton:var(--kd-c-red-line)" aria-hidden="true"></i>Rot</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="rose"><i style="--ton:var(--kd-c-rose-line)" aria-hidden="true"></i>Rosé</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="pink"><i style="--ton:var(--kd-c-pink-line)" aria-hidden="true"></i>Pink</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="magenta"><i style="--ton:var(--kd-c-magenta-line)" aria-hidden="true"></i>Magenta</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="violet"><i style="--ton:var(--kd-c-violet-line)" aria-hidden="true"></i>Violett</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="indigo"><i style="--ton:var(--kd-c-indigo-line)" aria-hidden="true"></i>Indigo</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="blue" checked><i style="--ton:var(--kd-c-blue-line)" aria-hidden="true"></i>Blau</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="sky"><i style="--ton:var(--kd-c-sky-line)" aria-hidden="true"></i>Himmelblau</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="cyan"><i style="--ton:var(--kd-c-cyan-line)" aria-hidden="true"></i>Türkis</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="teal"><i style="--ton:var(--kd-c-teal-line)" aria-hidden="true"></i>Petrol</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="green"><i style="--ton:var(--kd-c-green-line)" aria-hidden="true"></i>Grün</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="lime"><i style="--ton:var(--kd-c-lime-line)" aria-hidden="true"></i>Limette</label>
+          <label><input type="radio" name="termine-unbestaetigt-farbe" value="grey"><i style="--ton:var(--kd-c-grey-line)" aria-hidden="true"></i>Grau</label>
+      </div></fieldset>
+      <div class="t-gruppen">
+      <fieldset disabled><legend>Linie</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-unbestaetigt-linie" value="durchgezogen">durchgezogen</label>
+          <label><input type="radio" name="termine-unbestaetigt-linie" value="gestrichelt">gestrichelt</label>
+          <label><input type="radio" name="termine-unbestaetigt-linie" value="gepunktet" checked>gepunktet</label>
+      </div></fieldset>
+      <fieldset disabled><legend>Stärke</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-unbestaetigt-staerke" value="dünn">dünn</label>
+          <label><input type="radio" name="termine-unbestaetigt-staerke" value="mittel" checked>mittel</label>
+          <label><input type="radio" name="termine-unbestaetigt-staerke" value="dick">dick</label>
+      </div></fieldset>
+      </div>
+      <div class="t-probe"><b>Vorschau der Linie</b><i class="t-strich" aria-hidden="true"></i></div>
+      <p class="meldung fehler" role="alert">Keine Bestätigung erhalten. Der Termin kann trotzdem gespeichert worden sein.</p> <div class="t-aktionen"><button type="button" class="btn btn-haupt fokus">Neuen Stand laden</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-name-leer">
+      <figcaption>400 · termin.name-leer</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termin anlegen</h3>
+    <div class="karte t-form">
+      <div class="t-felder">
+        <div class="feld"><label for="termine-name-leer-name">Name</label>
+          <input class="inp fokus" id="termine-name-leer-name" value="" aria-describedby="termine-name-leer-name-hilfe" aria-invalid="true">
+          <p id="termine-name-leer-name-hilfe" class="fehler">Gib einen Namen ein.</p></div>
+        <div class="feld"><label for="termine-name-leer-datum">Datum</label>
+          <input class="inp" id="termine-name-leer-datum" value="31.12.2026" aria-describedby="termine-name-leer-datum-hilfe">
+          <p id="termine-name-leer-datum-hilfe" class="hin">TT.MM.JJJJ · 01.01.2000 bis 31.12.2100</p></div>
+      </div>
+      <fieldset><legend>Farbe</legend><div class="t-wahl t-palette">
+          <label><input type="radio" name="termine-name-leer-farbe" value="yellow"><i style="--ton:var(--kd-c-yellow-line)" aria-hidden="true"></i>Gelb</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="amber"><i style="--ton:var(--kd-c-amber-line)" aria-hidden="true"></i>Bernstein</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="orange"><i style="--ton:var(--kd-c-orange-line)" aria-hidden="true"></i>Orange</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="red"><i style="--ton:var(--kd-c-red-line)" aria-hidden="true"></i>Rot</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="rose"><i style="--ton:var(--kd-c-rose-line)" aria-hidden="true"></i>Rosé</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="pink"><i style="--ton:var(--kd-c-pink-line)" aria-hidden="true"></i>Pink</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="magenta"><i style="--ton:var(--kd-c-magenta-line)" aria-hidden="true"></i>Magenta</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="violet"><i style="--ton:var(--kd-c-violet-line)" aria-hidden="true"></i>Violett</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="indigo"><i style="--ton:var(--kd-c-indigo-line)" aria-hidden="true"></i>Indigo</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="blue" checked><i style="--ton:var(--kd-c-blue-line)" aria-hidden="true"></i>Blau</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="sky"><i style="--ton:var(--kd-c-sky-line)" aria-hidden="true"></i>Himmelblau</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="cyan"><i style="--ton:var(--kd-c-cyan-line)" aria-hidden="true"></i>Türkis</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="teal"><i style="--ton:var(--kd-c-teal-line)" aria-hidden="true"></i>Petrol</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="green"><i style="--ton:var(--kd-c-green-line)" aria-hidden="true"></i>Grün</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="lime"><i style="--ton:var(--kd-c-lime-line)" aria-hidden="true"></i>Limette</label>
+          <label><input type="radio" name="termine-name-leer-farbe" value="grey"><i style="--ton:var(--kd-c-grey-line)" aria-hidden="true"></i>Grau</label>
+      </div></fieldset>
+      <div class="t-gruppen">
+      <fieldset><legend>Linie</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-name-leer-linie" value="durchgezogen">durchgezogen</label>
+          <label><input type="radio" name="termine-name-leer-linie" value="gestrichelt">gestrichelt</label>
+          <label><input type="radio" name="termine-name-leer-linie" value="gepunktet" checked>gepunktet</label>
+      </div></fieldset>
+      <fieldset><legend>Stärke</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-name-leer-staerke" value="dünn">dünn</label>
+          <label><input type="radio" name="termine-name-leer-staerke" value="mittel" checked>mittel</label>
+          <label><input type="radio" name="termine-name-leer-staerke" value="dick">dick</label>
+      </div></fieldset>
+      </div>
+      <div class="t-probe"><b>Vorschau der Linie</b><i class="t-strich" aria-hidden="true"></i></div>
+      <div class="t-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Speichern</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-name-zu-lang">
+      <figcaption>400 · termin.name-zu-lang · 101 Zeichen</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termin anlegen</h3>
+    <div class="karte t-form">
+      <div class="t-felder">
+        <div class="feld"><label for="termine-name-zu-lang-name">Name</label>
+          <input class="inp fokus" id="termine-name-zu-lang-name" value="Abnahme der neuen Version für alle beteiligten Teams und abschließende Prüfung der gemeinsamen Dokume" aria-describedby="termine-name-zu-lang-name-hilfe" aria-invalid="true">
+          <p id="termine-name-zu-lang-name-hilfe" class="fehler">Kürze den Namen auf höchstens 100 Zeichen.</p></div>
+        <div class="feld"><label for="termine-name-zu-lang-datum">Datum</label>
+          <input class="inp" id="termine-name-zu-lang-datum" value="31.12.2026" aria-describedby="termine-name-zu-lang-datum-hilfe">
+          <p id="termine-name-zu-lang-datum-hilfe" class="hin">TT.MM.JJJJ · 01.01.2000 bis 31.12.2100</p></div>
+      </div>
+      <fieldset><legend>Farbe</legend><div class="t-wahl t-palette">
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="yellow"><i style="--ton:var(--kd-c-yellow-line)" aria-hidden="true"></i>Gelb</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="amber"><i style="--ton:var(--kd-c-amber-line)" aria-hidden="true"></i>Bernstein</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="orange"><i style="--ton:var(--kd-c-orange-line)" aria-hidden="true"></i>Orange</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="red"><i style="--ton:var(--kd-c-red-line)" aria-hidden="true"></i>Rot</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="rose"><i style="--ton:var(--kd-c-rose-line)" aria-hidden="true"></i>Rosé</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="pink"><i style="--ton:var(--kd-c-pink-line)" aria-hidden="true"></i>Pink</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="magenta"><i style="--ton:var(--kd-c-magenta-line)" aria-hidden="true"></i>Magenta</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="violet"><i style="--ton:var(--kd-c-violet-line)" aria-hidden="true"></i>Violett</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="indigo"><i style="--ton:var(--kd-c-indigo-line)" aria-hidden="true"></i>Indigo</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="blue" checked><i style="--ton:var(--kd-c-blue-line)" aria-hidden="true"></i>Blau</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="sky"><i style="--ton:var(--kd-c-sky-line)" aria-hidden="true"></i>Himmelblau</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="cyan"><i style="--ton:var(--kd-c-cyan-line)" aria-hidden="true"></i>Türkis</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="teal"><i style="--ton:var(--kd-c-teal-line)" aria-hidden="true"></i>Petrol</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="green"><i style="--ton:var(--kd-c-green-line)" aria-hidden="true"></i>Grün</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="lime"><i style="--ton:var(--kd-c-lime-line)" aria-hidden="true"></i>Limette</label>
+          <label><input type="radio" name="termine-name-zu-lang-farbe" value="grey"><i style="--ton:var(--kd-c-grey-line)" aria-hidden="true"></i>Grau</label>
+      </div></fieldset>
+      <div class="t-gruppen">
+      <fieldset><legend>Linie</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-name-zu-lang-linie" value="durchgezogen">durchgezogen</label>
+          <label><input type="radio" name="termine-name-zu-lang-linie" value="gestrichelt">gestrichelt</label>
+          <label><input type="radio" name="termine-name-zu-lang-linie" value="gepunktet" checked>gepunktet</label>
+      </div></fieldset>
+      <fieldset><legend>Stärke</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-name-zu-lang-staerke" value="dünn">dünn</label>
+          <label><input type="radio" name="termine-name-zu-lang-staerke" value="mittel" checked>mittel</label>
+          <label><input type="radio" name="termine-name-zu-lang-staerke" value="dick">dick</label>
+      </div></fieldset>
+      </div>
+      <div class="t-probe"><b>Vorschau der Linie</b><i class="t-strich" aria-hidden="true"></i></div>
+      <div class="t-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Speichern</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-name-vergeben">
+      <figcaption>409 · termin.name-vergeben</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termin anlegen</h3>
+    <div class="karte t-form">
+      <div class="t-felder">
+        <div class="feld"><label for="termine-name-vergeben-name">Name</label>
+          <input class="inp fokus" id="termine-name-vergeben-name" value="release" aria-describedby="termine-name-vergeben-name-hilfe" aria-invalid="true">
+          <p id="termine-name-vergeben-name-hilfe" class="fehler">Diesen Namen gibt es auf diesem Board schon. Wähle einen anderen.</p></div>
+        <div class="feld"><label for="termine-name-vergeben-datum">Datum</label>
+          <input class="inp" id="termine-name-vergeben-datum" value="31.12.2026" aria-describedby="termine-name-vergeben-datum-hilfe">
+          <p id="termine-name-vergeben-datum-hilfe" class="hin">TT.MM.JJJJ · 01.01.2000 bis 31.12.2100</p></div>
+      </div>
+      <fieldset><legend>Farbe</legend><div class="t-wahl t-palette">
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="yellow"><i style="--ton:var(--kd-c-yellow-line)" aria-hidden="true"></i>Gelb</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="amber"><i style="--ton:var(--kd-c-amber-line)" aria-hidden="true"></i>Bernstein</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="orange"><i style="--ton:var(--kd-c-orange-line)" aria-hidden="true"></i>Orange</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="red"><i style="--ton:var(--kd-c-red-line)" aria-hidden="true"></i>Rot</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="rose"><i style="--ton:var(--kd-c-rose-line)" aria-hidden="true"></i>Rosé</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="pink"><i style="--ton:var(--kd-c-pink-line)" aria-hidden="true"></i>Pink</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="magenta"><i style="--ton:var(--kd-c-magenta-line)" aria-hidden="true"></i>Magenta</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="violet"><i style="--ton:var(--kd-c-violet-line)" aria-hidden="true"></i>Violett</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="indigo"><i style="--ton:var(--kd-c-indigo-line)" aria-hidden="true"></i>Indigo</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="blue" checked><i style="--ton:var(--kd-c-blue-line)" aria-hidden="true"></i>Blau</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="sky"><i style="--ton:var(--kd-c-sky-line)" aria-hidden="true"></i>Himmelblau</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="cyan"><i style="--ton:var(--kd-c-cyan-line)" aria-hidden="true"></i>Türkis</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="teal"><i style="--ton:var(--kd-c-teal-line)" aria-hidden="true"></i>Petrol</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="green"><i style="--ton:var(--kd-c-green-line)" aria-hidden="true"></i>Grün</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="lime"><i style="--ton:var(--kd-c-lime-line)" aria-hidden="true"></i>Limette</label>
+          <label><input type="radio" name="termine-name-vergeben-farbe" value="grey"><i style="--ton:var(--kd-c-grey-line)" aria-hidden="true"></i>Grau</label>
+      </div></fieldset>
+      <div class="t-gruppen">
+      <fieldset><legend>Linie</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-name-vergeben-linie" value="durchgezogen">durchgezogen</label>
+          <label><input type="radio" name="termine-name-vergeben-linie" value="gestrichelt">gestrichelt</label>
+          <label><input type="radio" name="termine-name-vergeben-linie" value="gepunktet" checked>gepunktet</label>
+      </div></fieldset>
+      <fieldset><legend>Stärke</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-name-vergeben-staerke" value="dünn">dünn</label>
+          <label><input type="radio" name="termine-name-vergeben-staerke" value="mittel" checked>mittel</label>
+          <label><input type="radio" name="termine-name-vergeben-staerke" value="dick">dick</label>
+      </div></fieldset>
+      </div>
+      <div class="t-probe"><b>Vorschau der Linie</b><i class="t-strich" aria-hidden="true"></i></div>
+      <div class="t-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Speichern</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-datum-ungueltig">
+      <figcaption>400 · termin.datum-ungueltig</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termin anlegen</h3>
+    <div class="karte t-form">
+      <div class="t-felder">
+        <div class="feld"><label for="termine-datum-ungueltig-name">Name</label>
+          <input class="inp" id="termine-datum-ungueltig-name" value="Jahresende" aria-describedby="termine-datum-ungueltig-name-hilfe">
+          <p id="termine-datum-ungueltig-name-hilfe" class="hin">1 bis 100 Zeichen. Jeder Name nur einmal pro Board.</p></div>
+        <div class="feld"><label for="termine-datum-ungueltig-datum">Datum</label>
+          <input class="inp fokus" id="termine-datum-ungueltig-datum" value="01.01.2101" aria-describedby="termine-datum-ungueltig-datum-hilfe" aria-invalid="true">
+          <p id="termine-datum-ungueltig-datum-hilfe" class="fehler">Gib ein gültiges Datum zwischen 01.01.2000 und 31.12.2100 ein (TT.MM.JJJJ).</p></div>
+      </div>
+      <fieldset><legend>Farbe</legend><div class="t-wahl t-palette">
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="yellow"><i style="--ton:var(--kd-c-yellow-line)" aria-hidden="true"></i>Gelb</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="amber"><i style="--ton:var(--kd-c-amber-line)" aria-hidden="true"></i>Bernstein</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="orange"><i style="--ton:var(--kd-c-orange-line)" aria-hidden="true"></i>Orange</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="red"><i style="--ton:var(--kd-c-red-line)" aria-hidden="true"></i>Rot</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="rose"><i style="--ton:var(--kd-c-rose-line)" aria-hidden="true"></i>Rosé</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="pink"><i style="--ton:var(--kd-c-pink-line)" aria-hidden="true"></i>Pink</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="magenta"><i style="--ton:var(--kd-c-magenta-line)" aria-hidden="true"></i>Magenta</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="violet"><i style="--ton:var(--kd-c-violet-line)" aria-hidden="true"></i>Violett</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="indigo"><i style="--ton:var(--kd-c-indigo-line)" aria-hidden="true"></i>Indigo</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="blue" checked><i style="--ton:var(--kd-c-blue-line)" aria-hidden="true"></i>Blau</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="sky"><i style="--ton:var(--kd-c-sky-line)" aria-hidden="true"></i>Himmelblau</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="cyan"><i style="--ton:var(--kd-c-cyan-line)" aria-hidden="true"></i>Türkis</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="teal"><i style="--ton:var(--kd-c-teal-line)" aria-hidden="true"></i>Petrol</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="green"><i style="--ton:var(--kd-c-green-line)" aria-hidden="true"></i>Grün</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="lime"><i style="--ton:var(--kd-c-lime-line)" aria-hidden="true"></i>Limette</label>
+          <label><input type="radio" name="termine-datum-ungueltig-farbe" value="grey"><i style="--ton:var(--kd-c-grey-line)" aria-hidden="true"></i>Grau</label>
+      </div></fieldset>
+      <div class="t-gruppen">
+      <fieldset><legend>Linie</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-datum-ungueltig-linie" value="durchgezogen">durchgezogen</label>
+          <label><input type="radio" name="termine-datum-ungueltig-linie" value="gestrichelt">gestrichelt</label>
+          <label><input type="radio" name="termine-datum-ungueltig-linie" value="gepunktet" checked>gepunktet</label>
+      </div></fieldset>
+      <fieldset><legend>Stärke</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-datum-ungueltig-staerke" value="dünn">dünn</label>
+          <label><input type="radio" name="termine-datum-ungueltig-staerke" value="mittel" checked>mittel</label>
+          <label><input type="radio" name="termine-datum-ungueltig-staerke" value="dick">dick</label>
+      </div></fieldset>
+      </div>
+      <div class="t-probe"><b>Vorschau der Linie</b><i class="t-strich" aria-hidden="true"></i></div>
+      <div class="t-aktionen"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Speichern</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-veraltet">
+      <figcaption>409 · termin.veraltet · Entwurf bleibt bis zur Entscheidung sichtbar</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Termin ändern</h3>
+    <div class="karte t-form">
+      <div class="t-felder">
+        <div class="feld"><label for="termine-veraltet-name">Name</label>
+          <input class="inp" id="termine-veraltet-name" value="Release" aria-describedby="termine-veraltet-name-hilfe" readonly>
+          <p id="termine-veraltet-name-hilfe" class="hin">1 bis 100 Zeichen. Jeder Name nur einmal pro Board.</p></div>
+        <div class="feld"><label for="termine-veraltet-datum">Datum</label>
+          <input class="inp" id="termine-veraltet-datum" value="17.12.2026" aria-describedby="termine-veraltet-datum-hilfe" readonly>
+          <p id="termine-veraltet-datum-hilfe" class="hin">TT.MM.JJJJ · 01.01.2000 bis 31.12.2100</p></div>
+      </div>
+      <fieldset disabled><legend>Farbe</legend><div class="t-wahl t-palette">
+          <label><input type="radio" name="termine-veraltet-farbe" value="yellow"><i style="--ton:var(--kd-c-yellow-line)" aria-hidden="true"></i>Gelb</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="amber"><i style="--ton:var(--kd-c-amber-line)" aria-hidden="true"></i>Bernstein</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="orange"><i style="--ton:var(--kd-c-orange-line)" aria-hidden="true"></i>Orange</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="red" checked><i style="--ton:var(--kd-c-red-line)" aria-hidden="true"></i>Rot</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="rose"><i style="--ton:var(--kd-c-rose-line)" aria-hidden="true"></i>Rosé</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="pink"><i style="--ton:var(--kd-c-pink-line)" aria-hidden="true"></i>Pink</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="magenta"><i style="--ton:var(--kd-c-magenta-line)" aria-hidden="true"></i>Magenta</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="violet"><i style="--ton:var(--kd-c-violet-line)" aria-hidden="true"></i>Violett</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="indigo"><i style="--ton:var(--kd-c-indigo-line)" aria-hidden="true"></i>Indigo</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="blue"><i style="--ton:var(--kd-c-blue-line)" aria-hidden="true"></i>Blau</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="sky"><i style="--ton:var(--kd-c-sky-line)" aria-hidden="true"></i>Himmelblau</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="cyan"><i style="--ton:var(--kd-c-cyan-line)" aria-hidden="true"></i>Türkis</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="teal"><i style="--ton:var(--kd-c-teal-line)" aria-hidden="true"></i>Petrol</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="green"><i style="--ton:var(--kd-c-green-line)" aria-hidden="true"></i>Grün</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="lime"><i style="--ton:var(--kd-c-lime-line)" aria-hidden="true"></i>Limette</label>
+          <label><input type="radio" name="termine-veraltet-farbe" value="grey"><i style="--ton:var(--kd-c-grey-line)" aria-hidden="true"></i>Grau</label>
+      </div></fieldset>
+      <div class="t-gruppen">
+      <fieldset disabled><legend>Linie</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-veraltet-linie" value="durchgezogen">durchgezogen</label>
+          <label><input type="radio" name="termine-veraltet-linie" value="gestrichelt" checked>gestrichelt</label>
+          <label><input type="radio" name="termine-veraltet-linie" value="gepunktet">gepunktet</label>
+      </div></fieldset>
+      <fieldset disabled><legend>Stärke</legend><div class="t-wahl">
+          <label><input type="radio" name="termine-veraltet-staerke" value="dünn">dünn</label>
+          <label><input type="radio" name="termine-veraltet-staerke" value="mittel">mittel</label>
+          <label><input type="radio" name="termine-veraltet-staerke" value="dick" checked>dick</label>
+      </div></fieldset>
+      </div>
+      <div class="t-probe"><b>Vorschau der Linie</b><i class="t-strich" aria-hidden="true"></i></div>
+      <p class="meldung fehler" role="alert">Der Termin wurde inzwischen geändert. Deine Änderung wurde nicht gespeichert. Beim Laden wird dein Entwurf ersetzt.</p> <div class="t-aktionen"><button type="button" class="btn btn-haupt fokus">Neuen Stand laden</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-neu">
+      <figcaption>Nach „Neuen Stand laden“ · Datum von ra</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <div class="t-kopf"><h3>Termine <span class="hin">(2)</span></h3><button type="button" class="btn btn-haupt">Termin anlegen</button></div>
+<p class="meldung ok" role="status">Termine aktualisiert.</p>    <ul class="t-liste">
+      <li style="--ton:var(--kd-c-teal-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-15-0">Review</bdi><span><time>01.12.2026</time><small>Vergangen</small></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Petrol</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-15-0">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-15-0">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-red-line);--art:dashed;--breite:4px">
+        <bdi id="termine-zeile-15-1">Release</bdi><span><time>19.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-15-1">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-15-1">Entfernen …</button></span>
+      </li>
+    </ul>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-zu-viele">
+      <figcaption>409 · termin.zu-viele · nach „Planung“ nicht angelegt · automatisch nachgeladen</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <div class="t-kopf"><h3>Termine <span class="hin">(20)</span></h3></div>
+<p class="meldung fehler" role="alert">Termin nicht angelegt. Das Board hat inzwischen 20 Termine.</p>    <ul class="t-liste">
+      <li style="--ton:var(--kd-c-teal-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-16-0">Review</bdi><span><time>01.12.2026</time><small>Vergangen</small></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Petrol</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-0">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-0">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-yellow-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-16-1">&lt;b&gt;x&lt;/b&gt;</bdi><span><time>12.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Gelb</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-1">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-1">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-red-line);--art:dashed;--breite:4px">
+        <bdi id="termine-zeile-16-2">Release</bdi><span><time>15.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-2">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-2">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-blue-line);--art:dotted;--breite:2px">
+        <bdi id="termine-zeile-16-3">Jahresende</bdi><span><time>31.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Blau</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-3">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-3">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-yellow-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-16-4">Abnahme 01</bdi><span><time>01.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Gelb</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-4">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-4">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-amber-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-16-5">Abnahme 02</bdi><span><time>02.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Bernstein</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-5">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-5">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-orange-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-16-6">Abnahme 03</bdi><span><time>03.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Orange</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-6">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-6">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-red-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-16-7">Abnahme 04</bdi><span><time>04.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-7">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-7">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-rose-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-16-8">Abnahme 05</bdi><span><time>05.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rosé</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-8">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-8">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-pink-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-16-9">Abnahme 06</bdi><span><time>06.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Pink</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-9">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-9">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-magenta-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-16-10">Abnahme 07</bdi><span><time>07.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Magenta</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-10">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-10">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-violet-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-16-11">Abnahme 08</bdi><span><time>08.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Violett</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-11">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-11">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-indigo-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-16-12">Abnahme 09</bdi><span><time>09.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Indigo</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-12">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-12">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-blue-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-16-13">Abnahme 10</bdi><span><time>10.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Blau</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-13">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-13">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-sky-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-16-14">Abnahme 11</bdi><span><time>11.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Himmelblau</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-14">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-14">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-cyan-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-16-15">Abnahme 12</bdi><span><time>12.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Türkis</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-15">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-15">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-teal-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-16-16">Abnahme 13</bdi><span><time>13.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Petrol</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-16">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-16">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-green-line);--art:dashed;--breite:2px">
+        <bdi id="termine-zeile-16-17">Abnahme 14</bdi><span><time>14.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Grün</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · mittel</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-17">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-17">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-lime-line);--art:dotted;--breite:4px">
+        <bdi id="termine-zeile-16-18">Abnahme 15</bdi><span><time>15.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Limette</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gepunktet · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-18">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-18">Entfernen …</button></span>
+      </li>
+      <li style="--ton:var(--kd-c-grey-line);--art:solid;--breite:1px">
+        <bdi id="termine-zeile-16-19">Abnahme 16</bdi><span><time>16.01.2027</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Grau</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>durchgezogen · dünn</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-16-19">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-16-19">Entfernen …</button></span>
+      </li>
+    </ul>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-entfernen">
+      <figcaption>Entfernen · Rückfrage vor dem Senden</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <div class="karte t-dialog" role="dialog" aria-modal="true" aria-labelledby="termine-frage">
+      <h3 id="termine-frage">Termin „<bdi>Review</bdi>“ vom 01.12.2026 entfernen?</h3>
+      <div class="t-aktionen"><button type="button" class="btn fokus">Abbrechen</button><button type="button" class="btn fehler">Entfernen</button></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-entfernt">
+      <figcaption>404 · termin.nicht-gefunden · aktualisierte Liste</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <div class="t-kopf"><h3>Termine <span class="hin">(1)</span></h3><button type="button" class="btn btn-haupt">Termin anlegen</button></div>
+<p class="meldung fehler" role="alert">Der Termin wurde bereits entfernt.</p>    <ul class="t-liste">
+      <li style="--ton:var(--kd-c-red-line);--art:dashed;--breite:4px">
+        <bdi id="termine-zeile-18-0">Release</bdi><span><time>15.12.2026</time></span>
+        <span class="t-farbe"><i aria-hidden="true"></i>Rot</span>
+        <span class="t-muster"><i class="t-strich" aria-hidden="true"></i>gestrichelt · dick</span>
+        <span class="t-aktionen"><button type="button" class="btn" aria-describedby="termine-zeile-18-0">Ändern</button><button type="button" class="btn" aria-describedby="termine-zeile-18-0">Entfernen …</button></span>
+      </li>
+    </ul>
+  </div>
+</div>
+      </div>
+    </figure>
+    <figure id="termine-kein-recht">
+      <figcaption>403 · Direktaufruf ohne Administratorrecht · keine Einrichtung</figcaption>
+      <div class="bild">
+<div class="seite" style="grid-template-columns:minmax(0,1fr);min-height:0">
+  <div class="inhalt">
+    <h3>Kein Recht</h3><p class="meldung fehler" role="alert">Du hast kein Recht, die Termine dieses Boards einzurichten.</p><a class="textlink fokus" href="D0007.dc.html#zustand-board-aufgaben">Zurück zum Board</a>
+  </div>
+</div>
+      </div>
+    </figure>
+  </div>
+  <aside class="notiz" id="termine-notiz">
+    <h3>Notiz für den Bau · Vorschlag zur PO-Freigabe</h3>
+    <ul>
+      <li><b>Zugang:</b> Nur Board-Administrator und Superadmin mit Sitzung sehen „Termine“ unter „Einrichten“. Bei 403 die Einrichtung ersetzen, Fokus auf „Zurück zum Board“. Nachbarreiter nach ihrem jeweiligen Baustand.</li>
+      <li><b>Liste:</b> Nach Datum, dann Name. Vor dem heutigen Kalendertag in Ortszeit des Browsers „Vergangen“ zeigen, weder sperren noch ausblenden. Bei 20 entfällt nur das Anlegen. Namen ausschließlich als Text, auch in Rückfragen. Aktionen über <code>aria-describedby</code> mit dem Namen der Zeile verbinden.</li>
+      <li><b>Eingabe:</b> Tab ab Name, Datum direkt mit Punkten eintippen, pro Optionsgruppe eine Tab-Station, Pfeiltasten wechseln die Auswahl. Die Linienprobe folgt sofort, ohne zu speichern. <code>termin-linie.js</code> liefert später auch I0145 die Muster und Breiten (hier 1/2/4 px). Palette nach Farbpalette.cs, auf heller Fläche die Helligkeit der Linien für den Kontrast begrenzen. Keine freien CSS-Werte.</li>
+      <li><b>Fokus:</b> Bei Feldfehler Eingabe behalten, Meldung am Feld vorlesen und Feld fokussieren. Beim Entfernen zuerst „Abbrechen“, Tab bleibt in der Rückfrage. Escape oder Abbrechen sendet nichts, Fokus zurück zum Auslöser. Nach Entfernen zur nächsten Zeile, sonst zu „Termin anlegen“.</li>
+      <li><b>Antwort:</b> Bis zur Antwort Eingaben und Aktionen sperren, auch gegen erneutes Auslösen per Tastatur. Beim Entfernen „Termin wird entfernt …“, bei unklarem Ausgang „Keine Bestätigung erhalten. Der Termin kann trotzdem entfernt worden sein.“ Erst nach Bestätigung die Liste ändern. Bei fehlender Bestätigung erst lesen, nicht blind wiederholen.</li>
+      <li><b>Nachladen:</b> Bei <code>board.termin-*</code> Liste im Hintergrund aktualisieren, Fokus, Entwurf und dessen Version erhalten. Bei veraltetem Stand „Neuen Stand laden“ übernimmt den aktuellen Termin. Bei 404 des Termins und bei überschrittener Grenze Liste automatisch aktualisieren. Scheitert das Lesen, „Erneut laden“ anbieten.</li>
     </ul>
   </aside>
 </section>
