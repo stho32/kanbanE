@@ -62,7 +62,7 @@ public sealed class AufgabeLesen(string verbindung)
 
         kopf = await MitSichtbarerQuelleAsync(sql, benutzer, kopf, ct);
         var zustaendige = await _aufgaben.LiesZustaendigeAsync(sql, kennung, ct);
-        var felder = await _aufgaben.LiesFelderAsync(sql, kennung, ct);
+        var felder = await _aufgaben.LiesFelderAsync(sql, kennung, boards, ct);
         var herkunft = await _aufgaben.LiesHerkunftAsync(sql, kennung, ct);
         var signale = await _aufgaben.LiesSignaleAsync(sql, kennung, ct);
         var teilaufgaben = await _aufgaben.LiesTeilaufgabenAsync(sql, kennung, ct);

@@ -31,10 +31,17 @@ internal static class Feldjson
             return new Klassenliste(klassen);
         }
 
+        // Dieselbe Klasse auf mehreren Boards: das erste Board in der Reihenfolge der Leseantwort gewinnt (ADR-0082 Entscheidung 3).
+        var gesehen = new HashSet<string>(StringComparer.Ordinal);
         using var dokument = JsonDocument.Parse(json);
         foreach (var zeile in dokument.RootElement.EnumerateArray())
         {
-            klassen.Add(new Klasse(Text(zeile, "schluessel"), Text(zeile, "bezeichnung"), Text(zeile, "farbe")));
+            var schluessel = Text(zeile, "schluessel");
+            var istNeu = gesehen.Add(schluessel);
+            if (istNeu)
+            {
+                klassen.Add(new Klasse(schluessel, Text(zeile, "bezeichnung"), Text(zeile, "farbe")));
+            }
         }
 
         return new Klassenliste(klassen);

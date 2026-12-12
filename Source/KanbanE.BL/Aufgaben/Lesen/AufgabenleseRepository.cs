@@ -1,4 +1,7 @@
+using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Klassenvorgabe;
+using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using KanbanE.BL.Nummernkreise;
 using Microsoft.Data.SqlClient;
 
@@ -65,9 +68,11 @@ internal sealed class AufgabenleseRepository
         """;
 
     // Eine Abfrage für Klasse, Fälligkeit, Labels und wählbare Klassen, gleich teuer bei 1, 10 und 30 Labels und Boards (R00045).
-    // Wählbar ist heute die Vorgabe der Instanz für jedes sichtbare Board; ab I0077 die Klassen dieser Boards (Angriffsmatrix I0101 KL4).
-    private const string LiesFelder = """
-        SELECT k.Schluessel, v.Bezeichnung, v.Farbe, a.Faellig,
+    // Wählbar sind die wirksamen Klassen der Boards, die der Leser an der Aufgabe sieht (ADR-0082 Entscheidung 3, Angriffsmatrix I0101 KL4, I0077 E2–E4): der eine Baustein
+    // des Topics Klassenvorgabe, hier eingesetzt, nie ein eigener Join auf die Vorgabe. Reihenfolge: Boards in der Reihenfolge der Leseantwort, je Board in seiner Reihenfolge.
+    private const string LiesFelder = $"""
+        WITH {WirksameKlassen.Baustein}
+        SELECT k.Schluessel, a.Faellig,
                (
                    SELECT l.Label AS label
                      FROM dbo.AufgabeLabel l
@@ -76,15 +81,14 @@ internal sealed class AufgabenleseRepository
                       FOR JSON PATH
                ),
                (
-                   SELECT wk.Schluessel AS schluessel, w.Bezeichnung AS bezeichnung, w.Farbe AS farbe
-                     FROM dbo.Klassenvorgabe w
-                     JOIN dbo.Klasse         wk ON wk.Id = w.KlasseId
-                    ORDER BY w.Position
+                   SELECT w.Schluessel AS schluessel, w.Bezeichnung AS bezeichnung, w.Farbe AS farbe
+                     FROM Wirksam w
+                    WHERE w.Schluessel IS NOT NULL
+                    ORDER BY w.Ordnung, w.Position
                       FOR JSON PATH
                )
-          FROM dbo.Aufgabe             a
-          LEFT JOIN dbo.Klasse         k ON k.Id = a.KlasseId
-          LEFT JOIN dbo.Klassenvorgabe v ON v.KlasseId = a.KlasseId
+          FROM dbo.Aufgabe     a
+          LEFT JOIN dbo.Klasse k ON k.Id = a.KlasseId
          WHERE a.Id = @AufgabeId;
         """;
 
@@ -141,32 +145,62 @@ internal sealed class AufgabenleseRepository
         return new Zustaendigenliste(zustaendige);
     }
 
-    public async Task<Aufgabenfelder> LiesFelderAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
+    // Die Boards sind die Plätze, die der Leser sieht; ohne eines (der Superadmin an einer Aufgabe ohne Platz) gilt wie bisher die Vorgabe.
+    public async Task<Aufgabenfelder> LiesFelderAsync(SqlVerbindung sql, Aufgabenkennung kennung, SichtbarePlaetze plaetze, CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
+        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert), .. WirksameKlassen.Parameter(BoardsDer(plaetze))];
         var felder = await sql.LiesAsync(LiesFelder, parameter, LiesFelderzeile, ct);
         return felder.Single();
     }
 
+    private static List<int> BoardsDer(SichtbarePlaetze plaetze)
+    {
+        var boards = new List<int>(plaetze.Platzanzahl);
+        for (var i = 0; i < plaetze.Platzanzahl; i++)
+        {
+            var platz = plaetze[i];
+            var istNeu = !boards.Contains(platz.BoardId);
+            if (istNeu)
+            {
+                boards.Add(platz.BoardId);
+            }
+        }
+
+        return boards;
+    }
+
     private static Aufgabenfelder LiesFelderzeile(SqlDataReader leser)
     {
-        Aufgabenklasse? klasse = null;
-        var hatKlasse = !leser.IsDBNull(0);
-        if (hatKlasse)
-        {
-            klasse = new Aufgabenklasse(leser.GetString(0), OptionalerText(leser, 1), OptionalerText(leser, 2));
-        }
-
         DateOnly? faellig = null;
-        var hatFaelligkeit = !leser.IsDBNull(3);
+        var hatFaelligkeit = !leser.IsDBNull(1);
         if (hatFaelligkeit)
         {
-            faellig = leser.GetFieldValue<DateOnly>(3);
+            faellig = leser.GetFieldValue<DateOnly>(1);
         }
 
-        var labels = Feldjson.Labels(OptionalerText(leser, 4));
-        var waehlbar = Feldjson.Klassen(OptionalerText(leser, 5));
-        return new Aufgabenfelder(klasse, labels, faellig, waehlbar);
+        var labels = Feldjson.Labels(OptionalerText(leser, 2));
+        var waehlbar = Feldjson.Klassen(OptionalerText(leser, 3));
+        return new Aufgabenfelder(KlasseDerAufgabe(OptionalerText(leser, 0), waehlbar), labels, faellig, waehlbar);
+    }
+
+    // Bezeichnung und Farbe der Klasse stammen vom ersten sichtbaren Board, das den Schlüssel führt; führt keines ihn, steht der Schlüssel als Text ohne Farbe.
+    private static Aufgabenklasse? KlasseDerAufgabe(string? schluessel, Klassenliste waehlbar)
+    {
+        if (schluessel is null)
+        {
+            return null;
+        }
+
+        foreach (var klasse in waehlbar)
+        {
+            var istDie = string.Equals(klasse.Schluessel, schluessel, StringComparison.Ordinal);
+            if (istDie)
+            {
+                return new Aufgabenklasse(schluessel, klasse.Bezeichnung, klasse.Farbe);
+            }
+        }
+
+        return new Aufgabenklasse(schluessel, null, null);
     }
 
     private static string? OptionalerText(SqlDataReader leser, int spalte)

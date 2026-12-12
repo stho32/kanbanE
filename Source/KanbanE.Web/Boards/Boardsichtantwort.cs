@@ -9,14 +9,15 @@ namespace KanbanE.Web.Boards;
 
 internal sealed class Boardsichtantwort
 {
-    private Boardsichtantwort(Boardsicht sicht, List<Spaltenantwort> spalten, Klasse[] klassen, List<Signalangabe> signale)
+    private Boardsichtantwort(Boardsicht sicht, List<Spaltenantwort> spalten, Klassenliste klassenliste, List<Signalangabe> signale)
     {
         Slug = sicht.Slug;
         Titel = sicht.Titel;
         Recht = Rechtname(sicht.Recht);
         Nummernkreis = Kreisantwort.Aus(sicht.Nummernkreis);
         Spalten = spalten.AsReadOnly();
-        Klassen = Array.AsReadOnly(klassen);
+        Klassen = Array.AsReadOnly([.. klassenliste]);
+        Klassenquelle = Klassenquellen.Wort(klassenliste.Quelle);
         Signale = signale.AsReadOnly();
     }
 
@@ -26,6 +27,7 @@ internal sealed class Boardsichtantwort
     public Kreisantwort Nummernkreis { get; }
     public ReadOnlyCollection<Spaltenantwort> Spalten { get; }
     public ReadOnlyCollection<Klasse> Klassen { get; }
+    public string Klassenquelle { get; }
     public ReadOnlyCollection<Signalangabe> Signale { get; }
 
     public static Boardsichtantwort Aus(Boardsicht sicht, Klassenliste klassen, Signalliste signale)
@@ -37,7 +39,7 @@ internal sealed class Boardsichtantwort
             spalten.Add(new Spaltenantwort(spalte.Id, spalte.Name, spalte.IstAbschluss, seite.Anzahl, seite.Karten, seite.Weiter));
         }
 
-        return new Boardsichtantwort(sicht, spalten, [.. klassen], EingerichteteAus(signale));
+        return new Boardsichtantwort(sicht, spalten, klassen, EingerichteteAus(signale));
     }
 
     // Einmal je Antwort die eingerichteten Signale mit Bezeichnung und Farbe; „Fällig“ trägt keine Karte als Signal (I0069 rechnet es).
