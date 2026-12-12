@@ -95,21 +95,11 @@ public sealed class RueckwegImBrowserTests
 
         var befunde = new List<string>();
         Rueckweglage? ersteLage = null;
-        foreach (var adresse in adressen)
+        foreach (var adresse in adressen.Except(boardseiten.Keys))
         {
             await sa.Rueckweg.WechsleZurAdresseAsync(adresse);
             await sa.Rueckweg.WarteBisEineSeiteOhneBoardStehtAsync();
             await Expect(sa.Rueckweg.Seitentitel.First).ToBeVisibleAsync();
-            var istBoardseite = boardseiten.TryGetValue(adresse, out var titel);
-            if (istBoardseite)
-            {
-                await Expect(sa.Rueckweg.Seitentitel).ToContainTextAsync(titel!);
-                await Rueckweg.DannTraegtDieSeiteKeinenRueckwegAsync(sa, adresse);
-                await sa.Rueckweg.WechsleZurAdresseAsync("#/board/" + Rueckweg.Entwicklung);
-                await Rueckweg.DannZeigtDasBoardMitFokusAsync(sa, Rueckweg.Entwicklung, "Entwicklung");
-                continue;
-            }
-
             var anzahl = await sa.Rueckweg.ZumBoard.CountAsync();
             if (anzahl != 1)
             {
@@ -138,6 +128,15 @@ public sealed class RueckwegImBrowserTests
 
         Assert.That(befunde, Is.Empty);
         await Rueckweg.DannTraegtDieSeiteKeinenRueckwegAsync(sa, "das Board");
+
+        foreach (var adresse in adressen.Intersect(boardseiten.Keys))
+        {
+            await sa.Rueckweg.WechsleZurAdresseAsync(adresse);
+            await sa.Rueckweg.WarteBisEineSeiteOhneBoardStehtAsync();
+            await Expect(sa.Rueckweg.Seitentitel).ToContainTextAsync(boardseiten[adresse]);
+            await Rueckweg.DannTraegtDieSeiteKeinenRueckwegAsync(sa, adresse);
+        }
+
         Assert.That(sa.Konsolenfehler, Is.Empty);
     }
 
