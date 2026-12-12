@@ -61,8 +61,13 @@ Als Administratorin eines Boards möchte ich mein Board an die Anwendungen binde
 
 **Szenario: Nicht registriertes Kürzel**
 - **Gegeben** `xx` steht nicht im Register
-- **Wenn** `mi` „Entwicklung“ an `xx` bindet
-- **Dann** antwortet die API 400 `bindung.anwendung-unbekannt`, und „Entwicklung“ nennt weiter dieselben Anwendungen wie vorher
+- **Wenn** `mi` „Entwicklung“ an `xx` bindet oder die Bindung an `xx` löst
+- **Dann** antwortet die API in beiden Fällen 400 `bindung.anwendung-unbekannt`, und „Entwicklung“ nennt weiter dieselben Anwendungen wie vorher
+
+**Szenario: Kürzel in Großbuchstaben**
+- **Gegeben** `kd` steht im Register, „Entwicklung“ ist an keine Anwendung gebunden
+- **Wenn** `mi` „Entwicklung“ an `KD` bindet
+- **Dann** antwortet die API 400 `anwendung.kuerzel-ungueltig`, und „Entwicklung“ ist an keine Anwendung gebunden
 
 **Szenario: Kein Recht, kein Key**
 - **Gegeben** „Entwicklung“ ist an keine Anwendung gebunden
@@ -163,17 +168,24 @@ Als Superadmin möchte ich beim Entfernen einer gebundenen Anwendung im Register
 **Szenario: Aktive und archivierte**
 - **Gegeben** `kd` ist an „Entwicklung“ (aktiv) und „Altprojekt“ (archiviert) gebunden
 - **Wenn** der Superadmin `kd` im Register entfernt und bestätigt
-- **Dann** bleibt der Eintrag, und in seiner Zeile steht, dass kanbanD an 1 Board und 1 archiviertes Board gebunden ist und diese Bindungen zuerst zu lösen sind
+- **Dann** bleibt der Eintrag, und in seiner Zeile steht, dass kanbanD an 1 aktives Board und 1 archiviertes Board gebunden ist und diese Bindungen zuerst zu lösen sind, und dass ein archiviertes Board dafür zuerst zurückzuholen oder zu löschen ist
 
 **Szenario: Nur archivierte**
 - **Gegeben** `kd` ist nur an zwei archivierte Boards gebunden
 - **Wenn** der Superadmin `kd` entfernt und bestätigt
-- **Dann** nennt die Meldung nur die 2 archivierten Boards
+- **Dann** nennt die Meldung nur die 2 archivierten Boards und dass sie zuerst zurückzuholen oder zu löschen sind
+
+**Szenario: Eine einzige Bindung**
+- **Gegeben** `kd` ist nur an „Entwicklung“ (aktiv) gebunden
+- **Wenn** der Superadmin `kd` entfernt und bestätigt
+- **Dann** steht in der Zeile, dass kanbanD an 1 aktives Board gebunden ist und diese Bindung (Einzahl) zuerst zu lösen ist
 
 ## Funktionale Anforderungen
 - Ein Board ist an genau die Anwendungen gebunden, die ein Administrator oder der Superadmin gebunden und nicht wieder gelöst hat; ohne Bindung an keine.
 - Binden und Lösen geschehen je Anwendung einzeln; dieselbe Handlung ein zweites Mal ändert nichts und meldet nichts.
 - Binden und Lösen sind nur mit Sitzung möglich; ein API-Key bekommt dafür nie Zugang.
+- Binden und Lösen nehmen das Kürzel nur in der registrierten Schreibweise an (kein Umschreiben, `KD` ist ungültig); ein gültig geformtes, aber nicht registriertes Kürzel weisen beide gleich ab.
+- Bindungen eines archivierten Boards löst niemand, auch der Superadmin nicht; das Board wird dafür zurückgeholt oder gelöscht.
 - Die Bindung verweist auf die Anwendung, nicht auf ihr Kürzel; ein geänderter Kürzel erscheint überall ohne Änderung der Bindung.
 - Jeder, der ein Board sieht, liest seine Anwendungen mit Kürzel und Name, nie mit Repository-Text.
 - Eine Kopie des Boards trägt dieselben Bindungen.
@@ -181,8 +193,8 @@ Als Superadmin möchte ich beim Entfernen einer gebundenen Anwendung im Register
 - Jede Bindungsänderung ist ein Ereignis im Verlauf des Boards und weckt offene Sichten.
 
 ## Nicht-funktionale Anforderungen
-- Sicherheit: Abweisungsfolge Sitzung → Pfad → Sichtbarkeit (404) → Recht (403) → Körper → Register (400), keine Abweisung schreibt oder weckt; der Weckruf trägt weder Name noch Kürzel; Namen erscheinen in der Oberfläche nur als Text.
-- Nebenläufigkeit: Binden, Duplizieren und Entfernen einer Anwendung lassen nie eine Bindung auf eine entfernte Anwendung zurück und verklemmen sich nicht.
+- Sicherheit: Abweisungsfolge Sitzung → Pfad → Sichtbarkeit (404) → Recht (403) → Körper → Register (400), keine Abweisung schreibt oder weckt; der Weckruf trägt weder Name noch Kürzel noch Id der Anwendung (Rahmen genau `id, art, board, zeit`); die Abweisung `anwendung.gebunden` trägt genau die Zusatzfelder `boards` und `archiviert` (ganze Zahlen ≥ 0, mindestens eine > 0), nie Titel, Slug oder Liste von Boards; Namen erscheinen in der Oberfläche nur als Text.
+- Nebenläufigkeit: Binden, Duplizieren und Entfernen einer Anwendung lassen nie eine Bindung auf eine entfernte Anwendung zurück und verklemmen sich nicht; kein Weg hält eine Sperre, während er auf den Körper einer Anfrage wartet (Körper vor der Sperre geprüft, höchstens 1 Byte gelesen, mit Mindestrate).
 - Performance: das Lesen der Anwendungen eines Boards ist eine Abfrage, unabhängig von der Zahl der Bindungen (Abfragezähler 1 bei 0, 1, 10 Bindungen).
 - Benutzerfreundlichkeit: Reiter und Kopf bei 360 bzw. 320 px ohne waagrechtes Scrollen, hell und dunkel mit Kontrast 4,5:1, per Tastatur bedienbar.
 
@@ -193,12 +205,15 @@ Als Superadmin möchte ich beim Entfernen einer gebundenen Anwendung im Register
 - [ ] Gegeben „Entwicklung“ an `kd`, wenn `mi` noch einmal an `kd` bindet, dann ist die Antwort gleich, und es entsteht kein Ereignis und kein Weckruf; ebenso beim Lösen einer nicht gebundenen Anwendung.
 - [ ] Gegeben „Entwicklung“ an `kd`, wenn `mi` `gw` bindet, dann nennt das Board `gw`, `kd` in dieser Reihenfolge.
 - [ ] Gegeben im Register nur `kd` und „Betrieb“ nie gebunden, wenn „Betrieb“ gelesen wird, dann nennt es keine Anwendung.
-- [ ] Gegeben `xx` nicht registriert, wenn `mi` an `xx` bindet, dann 400 `bindung.anwendung-unbekannt`, und nichts ändert sich.
-- [ ] Gegeben „Entwicklung“ ungebunden, wenn `tk` bindet, `mi` es mit API-Key versucht bzw. `tk` „Geheim“ bindet, dann 403 `recht.fehlt`, 403 `anmeldung.sitzung-erforderlich` bzw. 404 `board.nicht-gefunden`, und keine Bindung entsteht; ein archiviertes oder gelöschtes Board antwortet 404.
+- [ ] Gegeben `xx` nicht registriert, wenn `mi` an `xx` bindet bzw. die Bindung an `xx` löst, dann jeweils 400 `bindung.anwendung-unbekannt` (beim Lösen kein stilles 204), und nichts ändert sich.
+- [ ] Gegeben `kd` registriert, wenn `mi` an `KD` bzw. `Kd` bindet, dann 400 `anwendung.kuerzel-ungueltig` ohne Umschreiben auf `kd`, gleich für „Entwicklung“, „Geheim“ und ein Board, das es nicht gibt, und nichts ändert sich.
+- [ ] Gegeben „Entwicklung“ ungebunden, wenn `mi` an `kd` mit Körper `{}` bzw. mit 1 Byte `x` bindet, dann 400 `anfrage.ungueltig`, und keine Bindung entsteht.
+- [ ] Gegeben `mi` bindet „Entwicklung“ an `kd` und sendet den angekündigten Körper (1 000 000 Byte) mit 1 Byte je Sekunde, nie vollständig, wenn währenddessen ein zweiter Administrator den Titel von „Entwicklung“ ändert und der Superadmin `tr` aus dem Register entfernt, dann antworten beide, ohne auf das Binden zu warten, und das Binden endet als Abweisung ohne Bindung.
+- [ ] Gegeben „Entwicklung“ ungebunden, wenn `tk` bindet, `mi` es mit API-Key versucht bzw. `tk` „Geheim“ bindet, dann 403 `recht.fehlt`, 403 `anmeldung.sitzung-erforderlich` bzw. 404 `board.nicht-gefunden`, und keine Bindung entsteht; ein archiviertes oder gelöschtes Board antwortet beim Binden und Lösen 404 für jeden, auch für `mi` und den Superadmin, und seine Bindungen bleiben.
 - [ ] Gegeben „Entwicklung“ an `gw` und `kd`, wenn der Superadmin ohne Boardrecht `gw` löst, dann 204, und das Board nennt nur `kd`.
 - [ ] Gegeben „Entwicklung“ an `kd`, wenn der Superadmin `kd` in `kx` ändert, dann nennt das Board beim nächsten Lesen `kx` „kanbanD“, und der Verlauf von „Entwicklung“ ist unverändert.
 - [ ] Gegeben „Entwicklung“ an `gw` und `kd` und „Betrieb“ ungebunden, wenn `mi` beide dupliziert, dann ist die eine Kopie an `gw` und `kd`, die andere an keine Anwendung gebunden (Kopie trägt die Einstellung).
-- [ ] Gegeben `kd` an „Entwicklung“ (aktiv), „Altprojekt“ (archiviert) und „Weg“ (gelöscht), wenn der Superadmin `kd` entfernt, dann 409 `anwendung.gebunden` mit `boards: 1`, `archiviert: 1` (3 − 1 gelöschtes = 2 haltende, getrennt 1 + 1), und `kd` bleibt im Register.
+- [ ] Gegeben `kd` an „Entwicklung“ (aktiv), „Altprojekt“ (archiviert) und „Weg“ (gelöscht), wenn der Superadmin `kd` entfernt, dann 409 `anwendung.gebunden` mit `boards: 1`, `archiviert: 1` (3 − 1 gelöschtes = 2 haltende, getrennt 1 + 1) und keinem weiteren Zusatzfeld (kein Titel, kein Slug, keine Liste), und `kd` bleibt im Register samt allen drei Bindungen, auch der von „Weg“.
 - [ ] Gegeben `kd` nur an „Weg“ (gelöscht), wenn der Superadmin `kd` entfernt, dann gelingt es, und keine Bindung zeigt mehr auf `kd`.
 - [ ] Gegeben `kd` ist zugleich Herkunft einer Aufgabe und an „Entwicklung“ gebunden, wenn der Superadmin `kd` entfernt, dann antwortet die API wie bisher 409 `anwendung.verwendet`; erst ohne Herkunft folgt `anwendung.gebunden`.
 - [ ] Gegeben `mi` bindet „Entwicklung“ an `kd` bzw. dupliziert ein an `kd` gebundenes Board, während der Superadmin `kd` entfernt, wenn beide in beliebiger Reihenfolge abschließen, dann gilt genau eines: die Bindung bzw. Kopie trägt `kd`, oder `kd` ist entfernt und nichts verweist darauf; keine Handlung bricht mit einem Fehler 500 ab.
@@ -221,9 +236,10 @@ Als Superadmin möchte ich beim Entfernen einer gebundenen Anwendung im Register
 - [ ] Gegeben 12 gebundene Anwendungen, eine mit einem Namen aus 60 Zeichen, wenn die Board-Sicht bei 320 px geöffnet wird, dann stehen die Anwendungen in einer eigenen Zeile, der Umschalter bleibt sichtbar und per Tastatur bedienbar, und der lange Name ist gekürzt, aber als Ganzes zugänglich.
 
 ### Register meldet eine gebundene Anwendung (F0092)
-- [ ] Gegeben `kd` an einem aktiven und einem archivierten Board, wenn der Superadmin `kd` im Register entfernt und bestätigt, dann bleibt der Eintrag, und seine Zeile nennt 1 Board und 1 archiviertes Board und dass diese Bindungen zuerst zu lösen sind.
-- [ ] Gegeben `kd` nur an 2 archivierten Boards, wenn der Superadmin `kd` entfernt, dann nennt die Meldung nur die 2 archivierten Boards.
-- [ ] Gegeben `kd` an 3 aktiven Boards, wenn der Superadmin `kd` entfernt, dann nennt die Meldung nur die 3 Boards.
+- [ ] Gegeben `kd` an einem aktiven und einem archivierten Board, wenn der Superadmin `kd` im Register entfernt und bestätigt, dann bleibt der Eintrag, und seine Zeile sagt „kanbanD ist an 1 aktives Board und 1 archiviertes Board gebunden. Löse zuerst diese Bindungen.“ und dass ein archiviertes Board dafür zurückzuholen oder zu löschen ist.
+- [ ] Gegeben `kd` nur an 2 archivierten Boards, wenn der Superadmin `kd` entfernt, dann nennt die Meldung nur die 2 archivierten Boards („kanbanD ist an 2 archivierte Boards gebunden.“) und dass sie zurückzuholen oder zu löschen sind.
+- [ ] Gegeben `kd` an 3 aktiven Boards, wenn der Superadmin `kd` entfernt, dann nennt die Meldung nur die 3 aktiven Boards („kanbanD ist an 3 aktive Boards gebunden. Löse zuerst diese Bindungen.“) und kein Zurückholen oder Löschen.
+- [ ] Gegeben `kd` an genau 1 aktiven Board, wenn der Superadmin `kd` entfernt, dann sagt die Meldung „kanbanD ist an 1 aktives Board gebunden. Löse zuerst diese Bindung.“ (Einzahl).
 
 ## Betroffene Verzeichnisstruktur
 Logik im Themenordner `Source/KanbanE.BL/Boards/Anwendungen/` (A00135: je Handlung ein Interactor, Repository, Lesestelle `Anwendungsbindungen`); Zählen beim Entfernen in `Source/KanbanE.BL/Anwendungsregister/AnwendungRepository.cs`; Kopierschritt in `Boardkopie/Boardteile.cs`; Web-Adapter und Zusammenbau in `Source/KanbanE.Web/Boards/` (`Boardsichtantwort`); Oberfläche in `Source/KanbanE.Web/wwwroot/` (Reiter neben dem Spalten-Reiter, Kopf der Board-Sicht, `anwendungen.js` für das Register); Migration nach der Konvention `Migrationen/NNNN_name.sql`; Tests spiegeln die Themenordner (Integration, Akzeptanz über API- und Browser-Treiber).
@@ -232,14 +248,15 @@ Logik im Themenordner `Source/KanbanE.BL/Boards/Anwendungen/` (A00135: je Handlu
 
 ### Ablauf
 1. **Binden / Lösen** (ADR-0083 Entscheidungen 2, 3, 5)
-   - 1.1 Sitzung (Key → 403 in der Middleware, vor Pfad und Board) → Kürzel nach `Anwendungskuerzel` (400 vor jeder Abfrage)
-   - 1.2 Boardzeile `UPDLOCK, ROWLOCK` über `Boardeinstellungszugang` (B1250, karte/77; solange nicht auf `main`: `Spaltenzugang`) → 404 / 403, Recht unter der Sperre erneut
-   - 1.3 Körper nicht leer → 400 `anfrage.ungueltig`
-   - 1.4 Kürzel → Id unter `UPDLOCK, HOLDLOCK, FORCESEEK` auf dem Primärschlüssel der Anwendung (unbekannt → 400 `bindung.anwendung-unbekannt`)
-   - 1.5 `INSERT … WHERE NOT EXISTS` bzw. `DELETE`; nur bei Änderung ein Ereignis per `anwendungId`, Commit, Weckruf ohne Inhalt
+   - 1.1 Sitzung (Key → 403 in der Middleware, vor Pfad und Board) → Kürzel nach `Anwendungskuerzel` (400 vor jeder Abfrage; keine Normalisierung, `KD` → 400 `anwendung.kuerzel-ungueltig`)
+   - 1.2 Sicht und Recht **ohne Sperre** lesen über `Boardeinstellungszugang` (B1250, karte/77; solange nicht auf `main`: `Spaltenzugang`) → 404 (nicht sichtbar, archiviert, gelöscht — auch für den Superadmin) / 403
+   - 1.3 Körper **vor jeder Sperre** prüfen: höchstens 1 Byte lesen, mit Mindestrate; nicht leer → 400 `anfrage.ungueltig`, Mindestrate unterschritten → Abbruch ohne Wirkung
+   - 1.4 Transaktion: Boardzeile `UPDLOCK, ROWLOCK`, Recht und Boardzustand **unter der Sperre erneut** lesen → 404 / 403
+   - 1.5 Kürzel → Id unter `UPDLOCK, HOLDLOCK, FORCESEEK` auf dem Primärschlüssel der Anwendung (unbekannt → 400 `bindung.anwendung-unbekannt`, beim Binden und beim Lösen)
+   - 1.6 `INSERT … WHERE NOT EXISTS` bzw. `DELETE`; nur bei Änderung ein Ereignis per `anwendungId`, Commit, Weckruf mit Rahmen `id, art, board, zeit` (ohne `anwendungId`, Name, Kürzel)
 2. **Lesen** (Entscheidung 4): `Anwendungsbindungen.LiesAsync(boardId)` — eine Anweisung mit Join auf `dbo.Anwendung`, nach Kürzel binär; der Host fügt `anwendungen` in die Boardantwort ein
 3. **Duplizieren** (Entscheidung 6): Anwendungen der Vorlage sperren, dann eine `INSERT … SELECT`
-4. **Entfernen einer Anwendung** (Entscheidung 5): nach Registersperre und Herkunftszählung die Bindungen zählen (aktiv/archiviert getrennt, Join auf `dbo.Board` ohne Sperrhinweis); > 0 → 409; sonst Bindungen gelöschter Boards löschen, Anwendung entfernen; 547 → 409
+4. **Entfernen einer Anwendung** (Entscheidung 5): nach Registersperre und Herkunftszählung die Bindungen zählen (aktiv/archiviert getrennt, Join auf `dbo.Board` ohne Sperrhinweis); > 0 → 409 mit genau `boards`, `archiviert` über `Zusatzfelder` (A00121), nichts gelöscht; sonst Bindungen gelöschter Boards löschen, Anwendung entfernen (eine Transaktion); 547 → 409
 
 ### Grobentwurf
 
@@ -266,13 +283,14 @@ Nach Skill `test-pyramide`: Integration gegen SQL Server für Migration, Leseste
 
 ## Abhängigkeiten
 - Abhängig von: I0024 Register der Anwendungen (grün), I0050 Board ansehen (grün), I0084 Board duplizieren (grün), I0201 Kürzel einer Anwendung ändern (grün, für das Kriterium „Kopf zeigt das neue Kürzel“), I0075 Spalten einrichten (`Spaltenzugang` auf `main`); `Boardeinstellungszugang` aus I0077 (karte/77, noch nicht auf `main`); innerhalb: F0090, F0091, F0092 brauchen F0089 und sind untereinander unabhängig.
-- Vor dem Bau von F0089: Angriffsmatrix (security-reviewer).
+- Vor dem Bau von F0089: Angriffsmatrix (security-reviewer) — liegt vor: `Dokumentation/Sicherheit/Angriffsmatrix-I0078.md` (Commit 0ae57774); ihre Entscheidungen E1–E8 sind hier eingearbeitet.
 - Vor dem Bau von F0090, F0091, F0092: Artboards D0008 „Einrichten · Anwendungen“, D0007 Kopf mit Anwendungen, D0004 `#anwendungen-in-gebrauch` Variante gebunden (gestalter, Freigabe product-owner).
 - Blockiert: nichts unmittelbar; Agenten, die das Repository eines Boards suchen, lesen künftig `anwendungen` im Boardlesen.
 
 ## Offene Fragen
 - PO #78 (1) mehrere Anwendungen je Board, (2) aktive und archivierte Boards halten fest, gelöschte nicht — entschieden; die Kriterien folgen ihnen.
 - Glossar: „Anwendung“, „Anwendungskürzel“, „Bindung“ — fachspezialist.
+- Registermeldung bei archivierten Boards: der Satz „zurückholen oder löschen“ (Angriffsmatrix E4) ist im freigegebenen Artboard D0004 nicht gezeichnet — Wortlaut durch den gestalter, Freigabe product-owner vor B1296; bis dahin prüfen die Kriterien von F0092 nur, dass die Meldung es sagt.
 - Eckpunkte für die Angriffsmatrix (security-reviewer, vor dem Bau von F0089), aus A00135: Key an beiden Wegen (403 vor Pfad und Board); Eingeladener, Bearbeiter, Superadmin auf fremdem Board; nicht sichtbares, archiviertes, gelöschtes Board (404 ohne Orakel); Kürzel in Pfad-Randformen; Wettlauf Binden und Duplizieren gegen Entfernen; Name mit Markup in Kopf, Reiter und Registermeldung; Weckruf ohne Name und Kürzel.
 
 ## Manuelle Vorbereitungstätigkeiten
@@ -293,6 +311,8 @@ Heute weiß ein Board nicht, zu welcher Anwendung seine Karten gehören: wer „
 **Verworfene Alternativen** (ADR-0083 Entscheidungen 1, 2): Spalte `Board.AnwendungId` (nur eine Anwendung, widerspricht Vorlage und PO #78 (1)); Kürzeltext (ADR-0049); Schlüssel/Wert-Einstellung (kein Fremdschlüssel); Mengenersatz per `PUT` (verlorene Änderungen zweier Administratoren); `POST` mit Kürzel im Körper (kein Gewinn gegenüber dem geprüften Pfadwert).
 
 **Schnitt** (planer #78): vier Slices nach „Schnittstellen“ und „Rollen“ — F0089 Kern über die API (erfüllt das Fertig-Kriterium von I0078 ohne Oberfläche), F0090 Reiter (Administrator, D0008), F0091 Kopf (jeder Sehende, D0007), F0092 Registermeldung (Superadmin, D0004). Kopie und Zählen beim Entfernen bleiben in F0089: ohne `Boardteile`-Eintrag ist der Wächter aus ADR-0066 rot, ohne Zählung endet das Entfernen einer gebundenen Anwendung am Fremdschlüssel mit 500. Verworfen: Schnitt „Regeln“ (409 erst ohne Zahl, dann mit) — der Fehlervertrag würde zweimal geändert.
+
+**Review planer #78-2** (2026-12-12): PO-Freigabe D0004 (Wortlaut „1 aktives Board und 1 archiviertes Board“, Einzahl „diese Bindung“) und Angriffsmatrix-Entscheidungen nach Empfehlung eingearbeitet — E1 Körper vor der Sperre, Sicht/Recht erst ohne, dann unter der Sperre (Ablauf 1.2–1.4); E2 Lösen eines nicht registrierten Kürzels 400; E3 Form vor jeder Abfrage (schon 1.1); E4 archivierte Boards löst auch der Superadmin nicht, Registermeldung nennt „zurückholen oder löschen“; E5 409 genau `boards`, `archiviert`; E6 Weckruf `id, art, board, zeit`; E7 gemeinsamer Zugang (schon 1.2); E8 keine Normalisierung.
 
 **Reihenfolge der Abweisungen beim Entfernen** (planer #78, nach Empfehlung): Herkunft (`anwendung.verwendet`) vor Bindung (`anwendung.gebunden`) — der bestehende Vertrag bleibt unverändert, der neue Ausgang kommt dahinter.
 
