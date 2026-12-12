@@ -1706,3 +1706,33 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-12 | #78 | Detailplanung | gestalter | bestanden | 1 min | opencode · openai/gpt-6.3-astra · Lauf 78-gestalter-2 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-12 | #282 | Kennzahlen | — | — | 2 h 39 min | Läufe 3 (bestanden 3) · Rollenzeit 2 h 33 min · Wartezeit 6 min · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 2 h 39 min |
 | 2026-12-12 | #78 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 78-product-owner-3 |
+| 2026-12-12 | #277 | Kennzahlen | — | — | 4 h 15 min | Läufe 6 (bestanden 6) · Rollenzeit 1 h 55 min · Wartezeit 4 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 4 h 15 min |
+| 2026-12-12 | #278 | Detailplanung | planer | bestanden | 5 min | claude · opus · Lauf 278-planer-1 |
+| 2026-12-12 | #79 | Architektur | architekt | bestanden | 5 min | claude · sonnet · Lauf 79-architekt-1 |
+| 2026-12-12 | #79 | Architektur | product-owner | bestanden | 1 min | claude · sonnet · Lauf 79-product-owner-1 |
+| 2026-12-12 | #79 | Detailplanung | planer | bestanden | 7 min | claude · opus · Lauf 79-planer-1 |
+| 2026-12-12 | #77 | Nacharbeit | entwickler | bestanden | 3 h 10 min | claude · sonnet · Lauf 77-entwickler-2 |
+| 2026-12-12 | #79 | Detailplanung | gestalter | bestanden | 27 min | opencode · openai/gpt-6.3-astra · Lauf 79-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-12 | #272 | Entwicklung | entwickler | befund | 1 h 30 min | opencode · openai/gpt-6.3-astra · Lauf 272-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-12 | #79 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 79-product-owner-2 |
+| 2026-12-12 | #79 | Detailplanung | security-reviewer | bestanden | 6 min | claude · sonnet · Lauf 79-security-reviewer-1 |
+| 2026-12-12 | #77 | Auto-Reviews | ux-reviewer | befund | 18 min | opencode · openai/gpt-6.3-astra · Lauf 77-ux-reviewer-2 · 0,00 $ · Karte gesamt 1,06 $ |
+| 2026-12-12 | #80 | Architektur | architekt | bestanden | 6 min | claude · sonnet · Lauf 80-architekt-1 |
+| 2026-12-12 | #80 | Architektur | product-owner | bestanden | 1 min | claude · sonnet · Lauf 80-product-owner-1 |
+| 2026-12-12 | #80 | Detailplanung | planer | bestanden | 7 min | claude · opus · Lauf 80-planer-1 |
+| 2026-12-12 | #77 | Auto-Reviews | code-reviewer | bestanden | 34 min | opencode · openai/gpt-6.3-astra · Lauf 77-code-reviewer-2 · 0,00 $ · Karte gesamt 1,06 $ |
+| 2026-12-12 | #80 | Detailplanung | gestalter | bestanden | 7 min | opencode · openai/gpt-6.3-astra · Lauf 80-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-12 | #80 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 80-product-owner-2 |
+| 2026-12-12 | #80 | Detailplanung | security-reviewer | bestanden | 5 min | claude · sonnet · Lauf 80-security-reviewer-1 |
+| 2026-12-12 | #81 | Architektur | architekt | bestanden | 5 min | claude · sonnet · Lauf 81-architekt-1 |
+| 2026-12-12 | #81 | Architektur | product-owner | bestanden | 1 min | claude · sonnet · Lauf 81-product-owner-1 |
+| 2026-12-12 | #81 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 81-planer-1 |
+| 2026-12-12 | #272 | Entwicklung | entwickler | bestanden | 1 h 0 min | claude · sonnet · Lauf 272-entwickler-2 |
+| 2026-12-12 | #81 | Detailplanung | gestalter | bestanden | 6 min | opencode · openai/gpt-6.3-astra · Lauf 81-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-12 | #81 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 81-product-owner-2 |
+| 2026-12-12 | #272 | Auto-Reviews | code-reviewer | bestanden | 9 min | claude · sonnet · Lauf 272-code-reviewer-1 |
+| 2026-12-12 | #81 | Detailplanung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 81-security-reviewer-1 |
+| 2026-12-12 | #82 | Architektur | architekt | bestanden | 4 min | claude · sonnet · Lauf 82-architekt-1 |
+| 2026-12-12 | #82 | Architektur | product-owner | bestanden | 1 min | claude · sonnet · Lauf 82-product-owner-1 |
+| 2026-12-12 | #82 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 82-planer-1 |
+| 2026-12-12 | #77 | Nacharbeit | entwickler | bestanden | 48 min | claude · sonnet · Lauf 77-entwickler-3 |
