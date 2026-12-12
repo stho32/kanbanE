@@ -1,6 +1,6 @@
 ---
 id: R00122
-status: Neu
+status: Erledigt
 datum: 2026-12-11
 ---
 
@@ -124,37 +124,37 @@ Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige Ebene nennt d
 
 Fertig-Kriterium (wörtlich): Gegeben 1000 aktive Boards, von denen `mi` 40 sieht (3 davon verwaltet sie), und das archivierte „Altsystem“, das sie verwaltet, wenn sie mit ihrer Sitzung die Boardübersicht liest, dann bekommt sie seitenweise genau ihre 40 aktiven Boards je mit eigener Rolle, Kartenzahl, Kennung und eigener letzter Nutzung, im Zustand „archiviert“ genau „Altsystem“, und kein Titel, keine Adresse, keine Kennung und keine Zahl eines der übrigen 960 Boards erscheint — auch nicht über Suche, Zustand oder Seitengrenze.
 
-- [ ] **Erster Test** (Integration, A00131): Gegeben 1000 aktive Boards, von denen `mi` 40 sieht, wenn sie ohne Parameter liest, dann bekommt sie Seite 1 mit 25 und `weiter`, Seite 2 mit 15 ohne `weiter`, zusammen genau ihre 40; Seite 3 ist leer.
-- [ ] Gegeben die 960 Boards, die `mi` nicht sieht, wenn sie nach dem Titel und nach der Adresse jedes einzelnen sucht, dann bekommt sie jedes Mal keine Zeile, gleich dem Ergebnis eines Suchtexts ohne Treffer. (Integration, abgetastet über alle 960)
-- [ ] Gegeben ein fremdes Board „Gehaltsrunde“, wenn `mi` mit `q=Gehaltsrunde` liest, dann ist die Antwort Byte für Byte gleich der Antwort auf `q=zzzz`. (API-Treiber)
-- [ ] Gegeben „Altsystem“ archiviert, wenn `mi` mit `zustand=archiviert` liest, dann genau „Altsystem“; wenn `tk` oder `jb`, dann keine Zeile; „Altsystem“ steht in keinem Zustand bei einem Benutzer ohne Recht. (Integration)
-- [ ] Gegeben ein gelöschtes Board, auf dem `mi` Administratorin war, dann erscheint es in keinem Zustand, auch nicht beim Superadmin. (Integration)
+- [x] **Erster Test** (Integration, A00131): Gegeben 1000 aktive Boards, von denen `mi` 40 sieht, wenn sie ohne Parameter liest, dann bekommt sie Seite 1 mit 25 und `weiter`, Seite 2 mit 15 ohne `weiter`, zusammen genau ihre 40; Seite 3 ist leer.
+- [x] Gegeben die 960 Boards, die `mi` nicht sieht, wenn sie nach dem Titel und nach der Adresse jedes einzelnen sucht, dann bekommt sie jedes Mal keine Zeile, gleich dem Ergebnis eines Suchtexts ohne Treffer. (Integration, abgetastet über alle 960)
+- [x] Gegeben ein fremdes Board „Gehaltsrunde“, wenn `mi` mit `q=Gehaltsrunde` liest, dann ist die Antwort Byte für Byte gleich der Antwort auf `q=zzzz`. (API-Treiber)
+- [x] Gegeben „Altsystem“ archiviert, wenn `mi` mit `zustand=archiviert` liest, dann genau „Altsystem“; wenn `tk` oder `jb`, dann keine Zeile; „Altsystem“ steht in keinem Zustand bei einem Benutzer ohne Recht. (Integration)
+- [x] Gegeben ein gelöschtes Board, auf dem `mi` Administratorin war, dann erscheint es in keinem Zustand, auch nicht beim Superadmin. (Integration)
 
 ### Die Zeile: Rolle × Feld (I0246)
 
-- [ ] Gegeben je ein Benutzer jeder Rolle auf „Bau“ und „Altsystem“ (eingeladen, bearbeiten, administrator, Superadmin ohne Recht, Superadmin mit eigenem Recht „eingeladen“, ohne Recht), wenn jeder beide Zustände liest, dann trägt jede Zeile in jedem Feld (Adresse, Titel, Rolle, über Superadmin, Karten, Kennung, zuletzt benutzt, archiviert am, archiviert von) den erwarteten Wert bzw. es gibt keine Zeile — abgetastet über die ganze Tabelle Rolle × Feld × Zustand, nicht an Beispielen. (Integration)
-- [ ] Gegeben „Altsystem“ mit 3 Karten und ein leeres Board, dann tragen sie 3 und 0 Karten — dieselbe Zahl wie die Archivliste (`GET /api/archivierte-boards`) für „Altsystem“. (Integration)
-- [ ] Gegeben `mi` öffnete „Bau“ am 2026-12-10 10:00 und `tk` am 2026-12-11 09:00, wenn `mi` liest, dann zuletzt benutzt 2026-12-10 10:00; ein nie geöffnetes Board trägt keinen Wert. (Integration, Uhr gestellt)
-- [ ] Gegeben der Superadmin ohne eigenes Recht, dann trägt jede Zeile Rolle `administrator` und „über Superadmin“ wahr; mit eigenem Recht `administrator` auf „Bau“ ist „über Superadmin“ dort falsch. (Integration)
+- [x] Gegeben je ein Benutzer jeder Rolle auf „Bau“ und „Altsystem“ (eingeladen, bearbeiten, administrator, Superadmin ohne Recht, Superadmin mit eigenem Recht „eingeladen“, ohne Recht), wenn jeder beide Zustände liest, dann trägt jede Zeile in jedem Feld (Adresse, Titel, Rolle, über Superadmin, Karten, Kennung, zuletzt benutzt, archiviert am, archiviert von) den erwarteten Wert bzw. es gibt keine Zeile — abgetastet über die ganze Tabelle Rolle × Feld × Zustand, nicht an Beispielen. (Integration)
+- [x] Gegeben „Altsystem“ mit 3 Karten und ein leeres Board, dann tragen sie 3 und 0 Karten — dieselbe Zahl wie die Archivliste (`GET /api/archivierte-boards`) für „Altsystem“. (Integration)
+- [x] Gegeben `mi` öffnete „Bau“ am 2026-12-10 10:00 und `tk` am 2026-12-11 09:00, wenn `mi` liest, dann zuletzt benutzt 2026-12-10 10:00; ein nie geöffnetes Board trägt keinen Wert. (Integration, Uhr gestellt)
+- [x] Gegeben der Superadmin ohne eigenes Recht, dann trägt jede Zeile Rolle `administrator` und „über Superadmin“ wahr; mit eigenem Recht `administrator` auf „Bau“ ist „über Superadmin“ dort falsch. (Integration)
 
 ### Sortierung, Seiten, Suche (I0246)
 
-- [ ] Gegeben `mi` öffnete „C“ vor „A“ und nie „B“ und „D“, wenn sie ohne Sortierung liest, dann lautet die Folge „A“, „C“, „B“, „D“ (zuletzt benutzt absteigend, dann nie benutzte nach Titel). (Integration)
-- [ ] Gegeben „Bau“ (Id 7), „Bau“ (Id 3), „Anlage“, wenn `sortierung=titel`, dann „Anlage“, „Bau“ (3), „Bau“ (7). (Integration)
-- [ ] Gegeben die Suchtexte „al“, „Bau“, „ENTW“, „entwicklung“ und „%“, wenn `mi` die Boardübersicht und den Umschalter (`GET /api/boards?q=`) liest, dann nennen beide dieselben aktiven Boards in derselben Folge; „%“, „_“ und „[“ finden wörtlich. (Integration)
-- [ ] Gegeben `proSeite` 1 und 50, dann 200 mit höchstens 1 bzw. 50 Zeilen; Gegeben `seite=2147483647` und `proSeite=50`, dann 200 mit leerer Seite, ohne Fehler. (Integration bzw. API-Treiber)
+- [x] Gegeben `mi` öffnete „C“ vor „A“ und nie „B“ und „D“, wenn sie ohne Sortierung liest, dann lautet die Folge „A“, „C“, „B“, „D“ (zuletzt benutzt absteigend, dann nie benutzte nach Titel). (Integration)
+- [x] Gegeben „Bau“ (Id 7), „Bau“ (Id 3), „Anlage“, wenn `sortierung=titel`, dann „Anlage“, „Bau“ (3), „Bau“ (7). (Integration)
+- [x] Gegeben die Suchtexte „al“, „Bau“, „ENTW“, „entwicklung“ und „%“, wenn `mi` die Boardübersicht und den Umschalter (`GET /api/boards?q=`) liest, dann nennen beide dieselben aktiven Boards in derselben Folge; „%“, „_“ und „[“ finden wörtlich. (Integration)
+- [x] Gegeben `proSeite` 1 und 50, dann 200 mit höchstens 1 bzw. 50 Zeilen; Gegeben `seite=2147483647` und `proSeite=50`, dann 200 mit leerer Seite, ohne Fehler. (Integration bzw. API-Treiber)
 
 ### Zugang und Parametergrenzen (I0246)
 
-- [ ] Gegeben keine Anmeldung, dann 401 `anmeldung.erforderlich`; Gegeben der Key von `mi`, auch mit Sitzungs-Cookie daneben, dann 403 `anmeldung.sitzung-erforderlich` — vor jeder Prüfung der Parameter. (API-Treiber)
-- [ ] Gegeben `proSeite` 0, 51, `-1`, `025`, `abc` oder `1000000`, dann 400 `lesen.pro-seite-ungueltig`; `seite=0` → 400 `lesen.seite-ungueltig`; `zustand=geloescht` → 400 `lesen.zustand-ungueltig`; `sortierung=karten` → 400 `lesen.sortierung-ungueltig`; Suchtext aus 101 Codepunkten oder mit Zeilenumbruch → 400 `lesen.suche-ungueltig`, aus 100 Codepunkten → 200; Suchtext mit `sortierung=titel` → 400 `lesen.sortierung-mit-suche`. (Unit für die Leseform, je Grund ein Fall über den API-Treiber)
-- [ ] Gegeben die Abtastung der Zugangsgrenzen aller Wege, dann führt sie `GET /api/board-uebersicht` als „nur Sitzung“. (Integration)
-- [ ] Gegeben eine Suche nach „Markenwort“, dann steht in der Protokollzeile `boards.uebersicht` die Länge 10, aber weder „Markenwort“ noch ein Boardtitel. (Integration)
+- [x] Gegeben keine Anmeldung, dann 401 `anmeldung.erforderlich`; Gegeben der Key von `mi`, auch mit Sitzungs-Cookie daneben, dann 403 `anmeldung.sitzung-erforderlich` — vor jeder Prüfung der Parameter. (API-Treiber)
+- [x] Gegeben `proSeite` 0, 51, `-1`, `025`, `abc` oder `1000000`, dann 400 `lesen.pro-seite-ungueltig`; `seite=0` → 400 `lesen.seite-ungueltig`; `zustand=geloescht` → 400 `lesen.zustand-ungueltig`; `sortierung=karten` → 400 `lesen.sortierung-ungueltig`; Suchtext aus 101 Codepunkten oder mit Zeilenumbruch → 400 `lesen.suche-ungueltig`, aus 100 Codepunkten → 200; Suchtext mit `sortierung=titel` → 400 `lesen.sortierung-mit-suche`. (Unit für die Leseform, je Grund ein Fall über den API-Treiber)
+- [x] Gegeben die Abtastung der Zugangsgrenzen aller Wege, dann führt sie `GET /api/board-uebersicht` als „nur Sitzung“. (Integration)
+- [x] Gegeben eine Suche nach „Markenwort“, dann steht in der Protokollzeile `boards.uebersicht` die Länge 10, aber weder „Markenwort“ noch ein Boardtitel. (Integration)
 
 ### Last (I0246)
 
-- [ ] Gegeben eine Seite mit 25 Boards, wenn sie gelesen wird, dann ist es genau eine Datenbankabfrage; Gegeben zusätzlich 5 Boards mit je 10 000 Karten außerhalb der Seite (für `mi` unsichtbar oder auf einer späteren Seite), dann sind die logischen Lesevorgänge der Seite auf den Plätzen gleich wie ohne sie. (Integration, deterministisch, Rot-Beleg mit der Mutante „Zählung vor dem Fenster“)
-- [ ] Gegeben die drei Bestände (a), (b), (c) aus den nicht-funktionalen Anforderungen, wenn je 200 Läufe nach dem Aufwärmen gemessen werden, dann liegt p95 jeweils unter 300 ms; Zahlen und Last (`uptime`) stehen im Bericht. (Messung, nicht im Gate)
+- [x] Gegeben eine Seite mit 25 Boards, wenn sie gelesen wird, dann ist es genau eine Datenbankabfrage; Gegeben zusätzlich 5 Boards mit je 10 000 Karten außerhalb der Seite (für `mi` unsichtbar oder auf einer späteren Seite), dann sind die logischen Lesevorgänge der Seite auf den Plätzen gleich wie ohne sie. (Integration, deterministisch, Rot-Beleg mit der Mutante „Zählung vor dem Fenster“)
+- [x] Gegeben die drei Bestände (a), (b), (c) aus den nicht-funktionalen Anforderungen, wenn je 200 Läufe nach dem Aufwärmen gemessen werden, dann liegt p95 jeweils unter 300 ms; Zahlen und Last (`uptime`) stehen im Bericht. (Messung, nicht im Gate)
 
 ## Betroffene Verzeichnisstruktur
 
