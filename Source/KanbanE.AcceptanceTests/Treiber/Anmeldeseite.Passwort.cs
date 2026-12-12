@@ -198,14 +198,17 @@ internal sealed partial class Anmeldeseite
     public async Task TabbeAusDemKontomenueHinausAsync()
     {
         await OeffneKontomenueAsync();
-        await Assertions.Expect(_seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
-        await _seite.Keyboard.PressAsync("Tab");
-        await Assertions.Expect(_seite.Locator("#personen-link")).ToBeFocusedAsync();
-        await _seite.Keyboard.PressAsync("Tab");
-        await Assertions.Expect(_seite.Locator("#keys-link")).ToBeFocusedAsync();
-        await _seite.Keyboard.PressAsync("Tab");
-        await Assertions.Expect(_seite.Locator("#abmelden")).ToBeFocusedAsync();
-        await _seite.Keyboard.PressAsync("Tab");
+        var eintraege = _seite.Locator("#kontomenue [role=menuitem]:visible:not(:disabled)");
+        var kennungen = await eintraege.EvaluateAllAsync<string[]>("eintraege => eintraege.map(eintrag => eintrag.id)");
+        var pflichtfolge = new[] { "passwort-aendern-link", "personen-link", "keys-link", "anzeige-oeffnen", "abmelden" };
+        Assert.That(kennungen.Where(pflichtfolge.Contains), Is.EqualTo(pflichtfolge));
+        Assert.That(kennungen[0], Is.EqualTo("passwort-aendern-link"));
+        Assert.That(kennungen[^1], Is.EqualTo("abmelden"));
+        foreach (var eintrag in await eintraege.AllAsync())
+        {
+            await Assertions.Expect(eintrag).ToBeFocusedAsync();
+            await _seite.Keyboard.PressAsync("Tab");
+        }
     }
 
     public async Task PruefeKontomenueGeschlossenAsync()

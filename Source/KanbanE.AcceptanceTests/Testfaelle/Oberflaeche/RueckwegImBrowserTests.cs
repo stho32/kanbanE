@@ -81,6 +81,18 @@ public sealed class RueckwegImBrowserTests
         Assert.That(adressen, Is.SupersetOf(new[] { "#/konto/passwort", "#/konto/keys", "#/benutzer",
             "#/instanz/ablage", "#/instanz/klassen", "#/instanz/signale", "#/instanz/anwendungen", "#/instanz/transkripte" }));
 
+        // Unter 600 px wechseln die beiden Boardlinks ins Kontomenü (R00116), nicht in die Instanznavigation (R00046).
+        var boardseiten = new Dictionary<string, string>
+        {
+            ["#/board/entwicklung/allgemein"] = "Allgemein",
+            ["#/board/entwicklung/rechte"] = "Rechte"
+        };
+        var istTelefon = breite < 600;
+        if (istTelefon)
+        {
+            Assert.That(adressen, Is.SupersetOf(boardseiten.Keys));
+        }
+
         var befunde = new List<string>();
         Rueckweglage? ersteLage = null;
         foreach (var adresse in adressen)
@@ -88,6 +100,16 @@ public sealed class RueckwegImBrowserTests
             await sa.Rueckweg.WechsleZurAdresseAsync(adresse);
             await sa.Rueckweg.WarteBisEineSeiteOhneBoardStehtAsync();
             await Expect(sa.Rueckweg.Seitentitel.First).ToBeVisibleAsync();
+            var istBoardseite = boardseiten.TryGetValue(adresse, out var titel);
+            if (istBoardseite)
+            {
+                await Expect(sa.Rueckweg.Seitentitel).ToContainTextAsync(titel!);
+                await Rueckweg.DannTraegtDieSeiteKeinenRueckwegAsync(sa, adresse);
+                await sa.Rueckweg.WechsleZurAdresseAsync("#/board/" + Rueckweg.Entwicklung);
+                await Rueckweg.DannZeigtDasBoardMitFokusAsync(sa, Rueckweg.Entwicklung, "Entwicklung");
+                continue;
+            }
+
             var anzahl = await sa.Rueckweg.ZumBoard.CountAsync();
             if (anzahl != 1)
             {

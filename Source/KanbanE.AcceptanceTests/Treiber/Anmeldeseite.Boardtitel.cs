@@ -9,21 +9,38 @@ internal sealed partial class Anmeldeseite
 
     public async Task OeffneAllgemeinUeberEinrichtenAsync()
     {
+        var einrichten = await ZeigeEinrichtenAsync(false);
+        await einrichten.ClickAsync();
+        await Assertions.Expect(Boardtitelfeld).ToBeVisibleAsync();
+    }
+
+    private async Task<ILocator> ZeigeEinrichtenAsync(bool mitTastatur)
+    {
         ILocator einrichten;
         var imKontomenue = await _seite.EvaluateAsync<bool>("() => innerWidth < 600");
         if (imKontomenue)
         {
-            await OeffneKontomenueAsync();
+            if (mitTastatur)
+            {
+                await _seite.Locator("#kontoknopf").PressAsync("Enter");
+            }
+            else
+            {
+                await OeffneKontomenueAsync();
+            }
             einrichten = _seite.Locator("#kontomenue").GetByRole(AriaRole.Menuitem, new() { Name = "Einrichten", Exact = true });
         }
         else
         {
             einrichten = _seite.GetByRole(AriaRole.Link, new() { Name = "Einrichten", Exact = true });
+            if (mitTastatur)
+            {
+                await einrichten.FocusAsync();
+            }
         }
 
         await Assertions.Expect(einrichten).ToBeVisibleAsync(new() { Timeout = 3000 });
-        await einrichten.ClickAsync();
-        await Assertions.Expect(Boardtitelfeld).ToBeVisibleAsync();
+        return einrichten;
     }
 
     public Task<string> LiesBoardkopfAsync() => _seite.Locator("#boardsicht-titel").InnerTextAsync();
@@ -155,8 +172,8 @@ internal sealed partial class Anmeldeseite
 
     public async Task OeffneAllgemeinMitTastaturAsync()
     {
-        var einrichten = _seite.GetByRole(AriaRole.Link, new() { Name = "Einrichten", Exact = true });
-        await einrichten.FocusAsync();
+        var einrichten = await ZeigeEinrichtenAsync(true);
+        await Assertions.Expect(einrichten).ToBeFocusedAsync();
         await _seite.Keyboard.PressAsync("Enter");
         await Assertions.Expect(Boardtitelfeld).ToBeVisibleAsync();
         await Assertions.Expect(_seite.GetByRole(AriaRole.Heading, new() { Name = "Allgemein", Exact = true })).ToBeFocusedAsync();
