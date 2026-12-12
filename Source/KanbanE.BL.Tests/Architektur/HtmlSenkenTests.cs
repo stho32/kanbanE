@@ -33,6 +33,7 @@ public sealed partial class HtmlSenkenTests
             ("board-rechte.js", """window.location.hash = "#/";"""),
             ("board-anlegen.js", "window.location.hash = ziel;"),
             ("board-sicht.js", "window.location.hash = gewuenscht;"),
+            ("boards.js", "if (ziel) titelDomElement.href = ziel;"),
             ("archiv.js", """linkDomElement.href = "#/board/" + encodeURIComponent(board.slug);"""),
             ("archiv.js", """location.hash = "#/";"""),
             ("archiv.js", """location.hash = "#/";"""),

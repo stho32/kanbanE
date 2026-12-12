@@ -6,7 +6,7 @@ const { runInNewContext } = require("node:vm");
 const test = require("node:test");
 
 const window = { kanbanE: {} };
-for (const datei of ["board-eintrag", "boards"]) {
+for (const datei of ["maske-bausteine", "board-eintrag", "boards"]) {
   const quelle = require.resolve(`../../Source/KanbanE.Web/wwwroot/${datei}.js`);
   runInNewContext(readFileSync(quelle, "utf8"), { window, URLSearchParams });
 }

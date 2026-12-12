@@ -2,6 +2,7 @@
   "use strict";
 
   const kanbanE = window.kanbanE;
+  const maske = kanbanE.maskenbausteine;
 
   function zeile(board) {
     const gueltig = kanbanE.boardEintrag.istGueltigerSlug(board.slug);
@@ -28,11 +29,11 @@
   }
 
   function begrenze(text) {
-    return Array.from(text.replace(/\p{Cc}/gu, "")).slice(0, 100).join("");
+    return Array.from(text).filter(zeichen => !maske.hatSteuerzeichen(zeichen)).slice(0, 100).join("");
   }
 
   function abfrage(text, sortierung, seite) {
-    const q = begrenze(text).trim();
+    const q = maske.kuerzeSuchtextrand(begrenze(text));
     const reihenfolge = q ? { q } : { sortierung };
     return new URLSearchParams({ zustand: "aktiv", ...reihenfolge, seite, proSeite: 25 }).toString();
   }
@@ -67,12 +68,12 @@
   }
 
   function liesAdresse() {
-    const werte = new URLSearchParams(location.hash.slice("#/boards".length));
-    const wert = name => werte.getAll(name).length === 1 ? werte.get(name) : "";
-    element("suche").value = begrenze(wert("q"));
+    const { werte, seite } = maske.liesAdresswerte(location.hash.slice("#/boards?".length));
+    const wert = name => werte.get(name)?.length === 1 ? werte.get(name)[0] : "";
+    // Boards erlauben 100 Codepunkte statt der 64 UTF-16-Einheiten anderer Masken.
+    element("suche").value = begrenze(wert("q") || "");
     element("sortierung").value = wert("sortierung") === "titel" ? "titel" : "zuletzt";
-    const seite = Number(wert("seite"));
-    beginne(Number.isSafeInteger(seite) && seite > 0 ? seite : 1);
+    beginne(seite);
   }
 
   function merkeAdresse(sicht) {
@@ -106,7 +107,7 @@
   function beginne(bis = 1, pause = 0) {
     window.clearTimeout(ansicht?.timer);
     leereListe();
-    const text = element("suche").value.trim();
+    const text = maske.kuerzeSuchtextrand(element("suche").value);
     element("liste").setAttribute("aria-busy", "true");
     element("sortierfeld").hidden = text !== "";
     element("folge").hidden = text === "";
