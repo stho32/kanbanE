@@ -52,7 +52,7 @@ Der Baustein legt Spalten eines Boards an, benennt sie um, ordnet sie und entfer
 - Fünf Fragen an den PO mit Empfehlung in ADR-0078 (Obergrenze 50, eindeutige Namen, archivierte Karten zählen mit, Hinweis beim Wechsel des Abschlusses, Namenslänge).
 - Wettlaufprobe des Entfernens (ADR-0078 Entscheidung 5, revidiert 2026-12-11): am Bau als erster Test, beide Reihenfolgen, mit Mutant; Kommentar über `LiesAnlageortAsync` dabei berichtigen.
 - Probe (a) in ADR-0078 Entscheidung 3: ob eine einzige `UPDATE`-Anweisung den Teilindex auf `Position` nicht verletzt; Ersatz zweistufig.
-- Wer I0076/I0080/I0081 baut, trägt seinen Spaltenverweis im Register `Spaltenverweise` ein (Wächter erzwingt es).
+- Wer I0076/I0080/I0081 baut, trägt seinen Spaltenverweis im Register `Spaltenverweise` ein (Wächter erzwingt es); I0080: `dbo.BoardBerichtsbasis.ErledigtSpalteId`, Art `Einstellung` ([A00139](A00139-board-berichtsbasis.md), ADR-0085).
 
 ## Notizen / Quellen
 

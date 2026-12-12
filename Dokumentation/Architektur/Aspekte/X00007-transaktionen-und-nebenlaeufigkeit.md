@@ -14,6 +14,7 @@ betrifft:
   - A00026
   - A00055
   - A00079
+  - A00139
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Datenzugriff/
