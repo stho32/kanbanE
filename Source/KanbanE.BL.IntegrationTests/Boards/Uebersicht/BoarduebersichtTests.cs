@@ -1,5 +1,6 @@
 using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Archivierung;
 using KanbanE.BL.Boards.Uebersicht;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 
@@ -56,6 +57,7 @@ public sealed class BoarduebersichtTests
         await Uebersichtsbestand.KartenAsync(welt, "altsystem", 3);
         await Uebersichtsbestand.KartenAsync(welt, Slug(3), 12);
         var sa = welt.Superadmin;
+        await PruefeKartenzahlenAsync(welt);
         await PruefeAlleFelderAsync(welt, sa, 1000, 2);
         await PruefeAlleFelderAsync(welt, welt.Mi, 40, 1);
         await PruefeAlleFelderAsync(welt, welt.Jb, 1, 0);
@@ -69,6 +71,21 @@ public sealed class BoarduebersichtTests
             """);
         await PruefeAlleFelderAsync(welt, welt.Jb, 1, 0);
         await PruefeAlleFelderAsync(welt, sa, 1000, 2);
+    }
+
+    private static async Task PruefeKartenzahlenAsync(Boardwelt welt)
+    {
+        var archiv = new ArchivierteBoardsLesen(welt.Verbindung);
+        var liste = await archiv.AusfuehrenAsync(welt.Mi, new("1", false), new("25", false), default);
+        ArchiviertesBoard[] bestand = [.. liste!];
+        var altsystem = (await LiesAsync(welt, welt.Mi, "archiviert")).Boards.Single();
+        var leer = (await LiesAsync(welt, welt.Mi, q: Slug(1))).Boards.Single();
+
+        Assert.That(altsystem.Slug, Is.EqualTo("altsystem"));
+        Assert.That(altsystem.Karten, Is.EqualTo(3));
+        Assert.That(bestand.Single().Slug, Is.EqualTo(altsystem.Slug));
+        Assert.That(bestand.Single().Karten, Is.EqualTo(altsystem.Karten));
+        Assert.That(leer.Karten, Is.Zero);
     }
 
     private static async Task PruefeAlleFelderAsync(Boardwelt welt, AngemeldeterBenutzer wer, int aktiv, int archiv)
