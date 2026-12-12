@@ -1,5 +1,5 @@
 .kz{position:relative}
-.board-wahl{position:relative;display:flex;align-items:center;min-width:0;max-width:320px}
+.board-wahl{position:relative;display:flex;align-items:center;flex:1;min-width:max(44px,var(--kd-ziel));max-width:320px}
 .board-umschalter{display:flex;align-items:center;gap:var(--kd-s3);max-width:100%;height:var(--kd-row);padding:0 var(--kd-s3);background:none;color:var(--kd-head-text);border:1px solid transparent;font:inherit;font-weight:500;cursor:pointer}
 .board-umschalter span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board-umschalter::after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin-block-end:3px}
@@ -22,7 +22,7 @@
 #board-fehler.neutral:focus{outline-color:var(--kd-status-neutral-ink)}
 @media (max-width:600px){
   .kz #kopfzusatz{display:none}
-  .board-wahl{position:static;flex:1;max-width:none;min-width:var(--kd-ziel)}
+  .board-wahl{position:static;max-width:none}
   .board-umschalter{min-width:var(--kd-ziel)}
   .board-popover{inset-inline:var(--kd-s3);width:auto}
 }
@@ -30,6 +30,6 @@
   .board-umschalter,.board-eintrag,#board-anlegen .inp,#board-anlegen .btn{min-height:var(--kd-ziel)}
 }
 @media (width < 600px){
-  .board-wahl,.board-umschalter{min-inline-size:max(44px,var(--kd-ziel))}
+  .board-umschalter{min-inline-size:max(44px,var(--kd-ziel))}
   .board-umschalter{width:100%;min-block-size:44px;justify-content:space-between}
 }

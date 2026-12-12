@@ -39,6 +39,9 @@
 .karte-kopf,.karte-inhalt{padding-inline:var(--kd-s5)}
 .kz .z1{padding:0 var(--kd-s4)}
 }
+/* Bei Platzmangel kürzt sich der Name, nicht die Beschriftung der anderen Kopfziele. */
+#konto{min-width:0}
+#konto > :is(.rechte-eintrag,.info-knopf){flex:none}
 .kontoknopf #kontoname{min-width:0;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .konto-name{padding:var(--kd-s3) var(--kd-s4);font-weight:600;overflow-wrap:anywhere;background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
 /* Schmale Kopfzeile: der Kontoknopf zeigt nur sein Symbol; den Anmeldenamen nennen sein zugänglicher Name und die erste Zeile des Kontomenüs. */
