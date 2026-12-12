@@ -1,4 +1,5 @@
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Klassenvorgabe;
@@ -60,6 +61,10 @@ public sealed class KlassenRepository
         _verbindungszeichenfolge = verbindungszeichenfolge;
         _nachDemZaehlen = nachDemZaehlen;
     }
+
+    // Die wirksamen Listen der Boards in der Reihenfolge der Liste (der eine Baustein, ADR-0082 Entscheidung 3); ein unbekanntes Board folgt der Vorgabe.
+    internal async Task<IReadOnlyList<WirksameListe>> LiesWirksameAsync(IReadOnlyList<int> boards, CancellationToken ct = default) =>
+        await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung => WirksameKlassen.LiesAsync(verbindung, boards, ct), ct);
 
     internal async Task<IReadOnlyList<Klasse>> LiesAsync(CancellationToken ct = default) =>
         await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
