@@ -69,13 +69,16 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         return gespeichert.Ergebnis;
     }
 
-    private static Aufgabenanlageergebnis WeiseNachtragAb(Nachtragsergebnis entscheidung, int boardId) => entscheidung switch
+    private static Aufgabenanlageergebnis WeiseNachtragAb(Nachtragsergebnis entscheidung, int boardId)
     {
-        Nachtragsergebnis.OhneRecht => new Aufgabenanlageergebnis.OhneNachtragsrecht(boardId),
-        Nachtragsergebnis.Zukunft => new Aufgabenanlageergebnis.ZeitpunktAbgewiesen(Nachtragscodes.Zukunft, boardId),
-        Nachtragsergebnis.ZuFrueh => new Aufgabenanlageergebnis.ZeitpunktAbgewiesen(Nachtragscodes.ZuFrueh, boardId),
-        _ => throw new InvalidOperationException("Der Ausgang der Nachtragsentscheidung ist unbekannt.")
-    };
+        var abweisung = Nachtragsabweisung.Aus(entscheidung);
+        if (abweisung.FehltDasRecht)
+        {
+            return new Aufgabenanlageergebnis.OhneNachtragsrecht(boardId);
+        }
+
+        return new Aufgabenanlageergebnis.ZeitpunktAbgewiesen(abweisung.Grund, boardId);
+    }
 
     private static (Aufgabenanlageergebnis? Abweisung, Aufgabeneingabe? Eingabe) PruefeEingabe(Aufgabenanfrage anfrage)
     {

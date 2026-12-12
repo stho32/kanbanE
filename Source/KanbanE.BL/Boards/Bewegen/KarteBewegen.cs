@@ -71,13 +71,16 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
         return gespeichert.Ergebnis;
     }
 
-    private static Bewegungsergebnis WeiseNachtragAb(Nachtragsergebnis entscheidung, int board, Guid aufgabe) => entscheidung switch
+    private static Bewegungsergebnis WeiseNachtragAb(Nachtragsergebnis entscheidung, int board, Guid aufgabe)
     {
-        Nachtragsergebnis.OhneRecht => new Bewegungsergebnis.ZugOhneNachtragsrecht(board, aufgabe),
-        Nachtragsergebnis.Zukunft => new Bewegungsergebnis.ZugMitAbgewiesenemZeitpunkt(Nachtragscodes.Zukunft, board, aufgabe),
-        Nachtragsergebnis.ZuFrueh => new Bewegungsergebnis.ZugMitAbgewiesenemZeitpunkt(Nachtragscodes.ZuFrueh, board, aufgabe),
-        _ => throw new InvalidOperationException("Der Ausgang der Nachtragsentscheidung ist unbekannt.")
-    };
+        var abweisung = Nachtragsabweisung.Aus(entscheidung);
+        if (abweisung.FehltDasRecht)
+        {
+            return new Bewegungsergebnis.ZugOhneNachtragsrecht(board, aufgabe);
+        }
+
+        return new Bewegungsergebnis.ZugMitAbgewiesenemZeitpunkt(abweisung.Grund, board, aufgabe);
+    }
 
     private async Task<GespeicherterZug> SpeichereAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int board,
         Bewegungsanfrage anfrage, Bewegungsschritte? schritte, CancellationToken ct)
