@@ -1,4 +1,6 @@
-namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+using KanbanE.BL.Klassenvorgabe;
+
+namespace KanbanE.BL.Boardklassen;
 
 // Der Ausgang jeder der vier Handlungen an den Klassen eines Boards als geschlossene Menge; die Abweisungen stehen in der Reihenfolge der Prüfung
 // (ADR-0082 Entscheidung 5: Sitzung → Board → Recht → Form → Klasse unbekannt → Konflikte).

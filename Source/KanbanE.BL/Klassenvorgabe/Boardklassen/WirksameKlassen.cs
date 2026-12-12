@@ -1,6 +1,6 @@
+using System.Data.Common;
 using System.Text.Json;
 using KanbanE.BL.Datenzugriff;
-using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
 
@@ -94,7 +94,7 @@ internal static class WirksameKlassen
         return listen;
     }
 
-    private static Wirkungszeile LiesZeile(SqlDataReader leser)
+    private static Wirkungszeile LiesZeile(DbDataReader leser)
     {
         var hatKlasse = !leser.IsDBNull(3);
         return new Wirkungszeile(leser.GetInt32(0), leser.GetInt32(1), leser.GetString(2),

@@ -1,4 +1,6 @@
-namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+using KanbanE.BL.Klassenvorgabe;
+
+namespace KanbanE.BL.Boardklassen;
 
 // Der Schlüssel aus der Adresse eines Wegs: seine Form wird vor jeder Abfrage und vor dem Lesen des Boards geprüft (ADR-0082 Entscheidung 5), mit denselben Regeln wie in der Vorgabe.
 public static class Klassenpfad

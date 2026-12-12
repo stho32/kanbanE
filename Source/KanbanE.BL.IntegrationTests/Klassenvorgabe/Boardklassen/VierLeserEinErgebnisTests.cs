@@ -13,7 +13,7 @@ namespace KanbanE.BL.IntegrationTests.Klassenvorgabe.Boardklassen;
 [TestFixture]
 public sealed class VierLeserEinErgebnisTests
 {
-    private static readonly string[] Schluessel = ["bug", "feature", "risiko", "geheim"];
+    private static readonly IReadOnlyList<string> Schluessel = ["bug", "feature", "risiko", "geheim"];
     private static readonly Klasse Geheim = new("geheim", "Geheim", "purple");
 
     [Test]
@@ -102,9 +102,9 @@ public sealed class VierLeserEinErgebnisTests
         return Menge(bekannt);
     }
 
-    private static long _position;
+    private long _position;
 
-    private static async Task<Guid> LegeAufgabeAsync(Klassenwelt welt, Board board, string klasse, Board? zweites)
+    private async Task<Guid> LegeAufgabeAsync(Klassenwelt welt, Board board, string klasse, Board? zweites)
     {
         var aufgabe = Guid.NewGuid();
         var position = Interlocked.Increment(ref _position) * 1024;

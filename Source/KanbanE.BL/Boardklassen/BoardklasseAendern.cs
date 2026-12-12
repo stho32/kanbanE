@@ -2,8 +2,9 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Klassenvorgabe;
 
-namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+namespace KanbanE.BL.Boardklassen;
 
 // Bezeichnung und Farbe einer eigenen Klasse ändern (ADR-0082 Entscheidung 4): nur diese Zeile, nur diese beiden Spalten und das Audit; mit denselben Werten wird nichts geschrieben.
 // Unter „vorgabe“ gilt die Vorgabe (409), unter „keine“ gibt es nichts zu ändern (404).

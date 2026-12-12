@@ -2,8 +2,9 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Klassenvorgabe;
 
-namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+namespace KanbanE.BL.Boardklassen;
 
 // Die Quelle der Klassen eines Boards wählen (ADR-0082 Entscheidung 2, N1): eine Ressource, ein Ergebnis — der Zustand danach. Alles in einer Transaktion unter der Sperre der Boardzeile.
 // Eine nicht leere eigene Liste wird nie überschrieben; die gleiche Quelle schreibt nichts (kein Ereignis, kein Weckruf). Karten ändern sich nie.

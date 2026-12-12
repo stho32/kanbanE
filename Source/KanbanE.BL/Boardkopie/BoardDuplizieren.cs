@@ -1,11 +1,11 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anzeige;
+using KanbanE.BL.Boardklassen;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Info;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
-using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using KanbanE.BL.Nummernkreise;
 using KanbanE.BL.Transkripterfassung;
 

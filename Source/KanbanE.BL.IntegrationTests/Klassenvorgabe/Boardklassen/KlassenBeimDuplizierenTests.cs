@@ -112,7 +112,7 @@ public sealed class KlassenBeimDuplizierenTests
         await welt.WaehleDirektAsync(vorlage.Id, Klassenquelle.Eigene, Klassenwelt.Risiko, Defekt);
         var nachLoeschen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var weiter = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var quelle = new KanbanE.BL.Klassenvorgabe.Boardklassen.KlassenquelleSetzen(welt.Zugang, welt.Welt.Uhr, new LeererEreignisverteiler(), null,
+        var quelle = new KanbanE.BL.Boardklassen.KlassenquelleSetzen(welt.Zugang, welt.Welt.Uhr, new LeererEreignisverteiler(), null,
             async (schritt, _) =>
             {
                 nachLoeschen.SetResult();

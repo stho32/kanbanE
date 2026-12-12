@@ -14,7 +14,9 @@ using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Benutzer.Neusetzen;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungseinrichten;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
+using KanbanE.BL.Boardklassen;
 using KanbanE.BL.Boardkopie;
+using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Boards.Archivierung;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Boards.Umbenennen;
@@ -113,7 +115,18 @@ public sealed class EreignisinhalteTests
         await repository.ErsetzeSuperadminPasswortAsync(new Passworthash("notweg"), "probe", Rechtewelt.Zehn, default);
         await setzen.AusfuehrenAsync(welt.Sa, "planung", "tk", Koerper("bearbeiten"), default);
         var geloescht = await new BenutzerLoeschen(verbindung, welt.Uhr, verteiler, new Fehlversuchsbremse(welt.Uhr)).LoescheAsync(welt.Sa, "tk", default);
+        var klassenzugang = new Boardklassenzugang(verbindung);
+        var klassenrecht = (Einstellungszugriff.Erlaubt)await klassenzugang.PruefeAsync(welt.Mi, entwurf.Slug, default);
+        var klassenquelle = await new KlassenquelleSetzen(klassenzugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, klassenrecht, "eigene", default);
+        var klasseAngelegt = await new BoardklasseAnlegen(klassenzugang, new KlassenRepository(verbindung), welt.Uhr, verteiler)
+            .AusfuehrenAsync(welt.Mi, klassenrecht, "risiko", "Risiko", "orange", default);
+        var klasseGeaendert = await new BoardklasseAendern(klassenzugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, klassenrecht, "risiko", "Wagnis", "red", default);
+        var klasseEntfernt = await new BoardklasseEntfernen(klassenzugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, klassenrecht, "risiko", default);
 
+        Assert.That(klassenquelle, Is.TypeOf<Boardklassenergebnis.QuelleGesetzt>());
+        Assert.That(klasseAngelegt, Is.TypeOf<Boardklassenergebnis.Angelegt>());
+        Assert.That(klasseGeaendert, Is.TypeOf<Boardklassenergebnis.Geaendert>());
+        Assert.That(klasseEntfernt, Is.TypeOf<Boardklassenergebnis.Entfernt>());
         Assert.That(anlage, Is.TypeOf<Aufgabenanlageergebnis.AufgabeAngelegt>());
         Assert.That(umbenannt, Is.TypeOf<Umbenennergebnis.Umbenannt>());
         Assert.That(ab.Ausgang, Is.EqualTo(Anlegeausgang.BenutzerAngelegt));
@@ -148,7 +161,7 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
             "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "aufgabe.zustaendige", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
-            "board.angelegt", "board.dupliziert", "board.umbenannt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
+            "board.angelegt", "board.dupliziert", "board.umbenannt", "klasse.angelegt", "klasse.entfernt", "klasse.geaendert", "klassen.quelle-gesetzt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
             "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),

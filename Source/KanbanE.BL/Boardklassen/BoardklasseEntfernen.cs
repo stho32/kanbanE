@@ -2,8 +2,9 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Klassenvorgabe;
 
-namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+namespace KanbanE.BL.Boardklassen;
 
 // Eine eigene Klasse entfernen (ADR-0082 Entscheidung 4): die Zeile geht, nichts sonst. Karten mit dieser Klasse behalten den Schlüssel (fremde Klasse ist Bestand), ihr Verlauf bleibt;
 // die letzte Klasse zu entfernen lässt die Quelle `eigene` mit leerer Liste, nie still `keine` (N1).

@@ -3,6 +3,7 @@ using KanbanE.BL.Boards;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Klassenvorgabe;
+using KanbanE.BL.Boardklassen;
 using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using static KanbanE.BL.IntegrationTests.Klassenvorgabe.KlassenRepositoryTests;
 

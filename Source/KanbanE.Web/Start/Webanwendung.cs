@@ -39,6 +39,7 @@ using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Benutzer.Keys;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Klassenvorgabe;
+using KanbanE.BL.Boardklassen;
 using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using KanbanE.BL.Anwendungsregister;
 using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;

@@ -1,6 +1,8 @@
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Klassenvorgabe.Boardklassen;
+using KanbanE.BL.Klassenvorgabe;
 
-namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+namespace KanbanE.BL.Boardklassen;
 
 // Die beiden Tabellen der Klassen eines Boards (ADR-0082 Entscheidung 1): Wahlzeile mit der Quelle und die eigenen Zeilen. Geschrieben wird nur hier und nur unter der Sperre der
 // Boardzeile (Boardeinstellungszugang); jede Anweisung ist mengenorientiert, die Kopie der Vorgabe ist genau eine.

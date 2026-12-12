@@ -13,7 +13,7 @@ public class KlassenleserSqlTests
     private static readonly Dictionary<string, string> LeserAusserhalbDesBausteins = new()
     {
         ["Klassenvorgabe/KlassenRepository.cs"] = "pflegt und liest die Vorgabe selbst (Instanzliste), keine Klassen eines Boards",
-        ["Klassenvorgabe/Boardklassen/BoardKlassenRepository.cs"] = "Schreibweg: kopiert die Vorgabe beim Wechsel zu „eigene“ und beim Duplizieren die Wahl und Zeilen der Vorlage, nie die wirksame Liste"
+        ["Boardklassen/BoardKlassenRepository.cs"] = "Schreibweg: kopiert die Vorgabe beim Wechsel zu „eigene“ und beim Duplizieren die Wahl und Zeilen der Vorlage, nie die wirksame Liste"
     };
 
     [Test]
@@ -21,11 +21,11 @@ public class KlassenleserSqlTests
     {
         var treffer = Fundstellen().ToList();
 
-        var ausserhalbDesTopics = treffer.Where(t => !t.Datei.StartsWith("Klassenvorgabe/", StringComparison.Ordinal) && t.Datei != Boardteile).Select(t => t.Datei).Distinct();
+        var ausserhalbDesTopics = treffer.Where(t => !t.Datei.StartsWith("Klassenvorgabe/", StringComparison.Ordinal) && !t.Datei.StartsWith("Boardklassen/", StringComparison.Ordinal) && t.Datei != Boardteile).Select(t => t.Datei).Distinct();
         var fremdeLeser = treffer.Where(t => t.Liest && t.Datei != Baustein && t.Datei != Boardteile && !LeserAusserhalbDesBausteins.ContainsKey(t.Datei)).Select(t => t.Datei).Distinct();
         var verwaiste = LeserAusserhalbDesBausteins.Keys.Except(treffer.Where(t => t.Liest).Select(t => t.Datei));
 
-        Assert.That(ausserhalbDesTopics, Is.Empty, "SQL über dbo.Klassenvorgabe oder dbo.BoardKlasse außerhalb des Topics Klassenvorgabe");
+        Assert.That(ausserhalbDesTopics, Is.Empty, "SQL über dbo.Klassenvorgabe oder dbo.BoardKlasse außerhalb der Topics Klassenvorgabe und Boardklassen");
         Assert.That(fremdeLeser, Is.Empty, "ein weiterer Leser der Klassen neben dem Baustein und ohne Grund auf der Liste");
         Assert.That(verwaiste, Is.Empty, "Ausnahme ohne Fundstelle");
         Assert.That(treffer.Any(t => t.Datei == Baustein && t.Liest), Is.True, "Positivkontrolle: der Baustein selbst wird gefunden");

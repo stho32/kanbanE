@@ -4,6 +4,7 @@ using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.IntegrationTests.Boards;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Klassenvorgabe;
+using KanbanE.BL.Boardklassen;
 using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using static KanbanE.BL.IntegrationTests.Klassenvorgabe.KlassenRepositoryTests;
 

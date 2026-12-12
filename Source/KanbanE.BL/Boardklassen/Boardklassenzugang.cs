@@ -1,8 +1,9 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Klassenvorgabe;
 
-namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+namespace KanbanE.BL.Boardklassen;
 
 // Der Zugang der vier Handlungen an den Klassen eines Boards: der gemeinsame Boardeinstellungszugang (ADR-0082 Entscheidung 5), hier nur die Abbildung der
 // Abweisungen auf Boardklassenergebnis. Kein eigener Zugangscode, keine eigene Sperre der Boardzeile.

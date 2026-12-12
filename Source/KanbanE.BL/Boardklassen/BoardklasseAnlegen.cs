@@ -2,8 +2,9 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Klassenvorgabe;
 
-namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+namespace KanbanE.BL.Boardklassen;
 
 // Eine eigene Klasse anlegen (ADR-0082 Entscheidung 4, N1, N2): am Ende der Liste des Boards, unter der Sperre der Boardzeile, höchstens 50 je Board. Unter „keine“ wird die Quelle
 // in derselben Transaktion `eigene` (die Liste beginnt mit dieser Klasse); unter „vorgabe“ gilt die Vorgabe und es wird nichts geschrieben. Ein neuer Schlüssel zählt an den

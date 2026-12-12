@@ -29,7 +29,7 @@ public sealed partial class EinstellungszugangTests
     public void Der_Spaltenzugang_und_die_Klassen_gehen_beide_durch_den_Boardeinstellungszugang()
     {
         Assert.That(Lies(Path.Combine("Boards", "Spalten", "Spaltenzugang.cs")), Does.Contain("Boardeinstellungszugang"));
-        var klassenzugang = Path.Combine("Klassenvorgabe", "Boardklassen", "Boardklassenzugang.cs");
+        var klassenzugang = Path.Combine("Boardklassen", "Boardklassenzugang.cs");
         Assert.That(_quelle.QuelldateienMit("KanbanE.BL", _ => true), Does.Contain(klassenzugang), "Positivkontrolle: der Klassenzugang liegt unter Boardklassen");
         Assert.That(Lies(klassenzugang), Does.Contain("Boardeinstellungszugang"));
     }
@@ -38,7 +38,7 @@ public sealed partial class EinstellungszugangTests
     {
         var trenner = Path.DirectorySeparatorChar;
         return pfad.StartsWith("Boards" + trenner + "Spalten" + trenner, StringComparison.Ordinal)
-            || pfad.StartsWith("Klassenvorgabe" + trenner + "Boardklassen" + trenner, StringComparison.Ordinal);
+            || pfad.StartsWith("Boardklassen" + trenner, StringComparison.Ordinal);
     }
 
     private string Lies(string relativ) => File.ReadAllText(Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", relativ));

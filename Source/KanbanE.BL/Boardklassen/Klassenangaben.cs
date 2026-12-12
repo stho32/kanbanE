@@ -1,4 +1,6 @@
-namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+using KanbanE.BL.Klassenvorgabe;
+
+namespace KanbanE.BL.Boardklassen;
 
 // Die Werte einer Klasse so geprüft, wie die Vorgabe sie prüft (Schlüssel, einzeilige Bezeichnung bis 60 Zeichen, Farbe aus der Palette oder als Hex mit Kontrastprobe);
 // eine Abweisung nennt das Ergebnis des Interactors in der Reihenfolge Schlüssel, Bezeichnung, Farbe.

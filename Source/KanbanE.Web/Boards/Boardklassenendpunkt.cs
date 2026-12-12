@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Klassenvorgabe;
+using KanbanE.BL.Boardklassen;
 using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
