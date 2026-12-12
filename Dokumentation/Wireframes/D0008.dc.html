@@ -486,6 +486,25 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 .t-form:has(input[value="dünn"]:checked) .t-strich{--breite:1px}
 .t-form:has(input[value="mittel"]:checked) .t-strich{--breite:2px}
 .t-form:has(input[value="dick"]:checked) .t-strich{--breite:4px}
+/* I0081 · dieselbe Vorschau wie die Berichtsbasis */
+.f-reihe{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:8px 12px;width:100%}
+.f-reihe+.f-reihe,.f-reihe+b,.f-fuss{border-top:1px solid var(--kd-line);padding-top:12px}
+.f-wert,.f-fuss{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%}
+.f-wert select{font:inherit;color:inherit;border-radius:0;max-width:22ch;opacity:1}
+.f-wert select:disabled{background:var(--kd-sunken);color:var(--kd-muted)}
+.f-wert label{display:flex;align-items:center;gap:4px}
+#berichte .f-wert input[inputmode]{max-width:9ch}
+.f-reihe>.hin,.f-reihe>.fehler,.f-reihe>.meldung{grid-column:2/-1}
+.f-reihe>.btn{grid-column:3;grid-row:1;justify-self:end}
+
+.f-vorgabe{color:var(--kd-accent-ink);background:var(--kd-accent-weak);display:inline-block;padding:2px 6px;font-weight:600}
+.f-reihe+b{width:100%}
+.f-karte h4{font-size:16px}
+@container (width <= 680px){
+  .f-reihe{grid-template-columns:minmax(0,1fr)}
+  .f-reihe>.btn{grid-column:1;grid-row:auto;order:1;justify-self:start}
+  .f-reihe>.f-wert,.f-reihe>.hin,.f-reihe>.fehler,.f-reihe>.meldung{grid-column:1/-1}
+}
 </style>
 </helmet>
 </head>
@@ -4351,6 +4370,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
     <a href="#berichte-live">Live</a>
     <a href="#berichte-abschluss">Abschlusswechsel</a>
     <a href="#berichte-notiz">Notiz für den Bau</a>
+    <a href="#fever">Fever-Chart · I0081</a>
   </nav>
   <fieldset class="vorschau-wahl">
     <legend>Vorschau · Berichte</legend>
@@ -5733,6 +5753,861 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       <li><b>Fokus:</b> Bei Feldfehler Eingabe behalten, Meldung am Feld vorlesen und Feld fokussieren. Beim Entfernen zuerst „Abbrechen“, Tab bleibt in der Rückfrage. Escape oder Abbrechen sendet nichts, Fokus zurück zum Auslöser. Nach Entfernen zur nächsten Zeile, sonst zu „Termin anlegen“.</li>
       <li><b>Antwort:</b> Bis zur Antwort Eingaben und Aktionen sperren, auch gegen erneutes Auslösen per Tastatur. Beim Entfernen „Termin wird entfernt …“, bei unklarem Ausgang „Keine Bestätigung erhalten. Der Termin kann trotzdem entfernt worden sein.“ Erst nach Bestätigung die Liste ändern. Bei fehlender Bestätigung erst lesen, nicht blind wiederholen.</li>
       <li><b>Nachladen:</b> Bei <code>board.termin-*</code> Liste im Hintergrund aktualisieren, Fokus, Entwurf und dessen Version erhalten. Bei veraltetem Stand „Neuen Stand laden“ übernimmt den aktuellen Termin. Bei 404 des Termins und bei überschrittener Grenze Liste automatisch aktualisieren. Scheitert das Lesen, „Erneut laden“ anbieten.</li>
+    </ul>
+  </aside>
+  <h3 id="fever" class="bst">Einrichten · Berichte · Fever-Chart</h3>
+  <p class="unter">I0081 · F0098 · R00131 · 12.12.2026 · Alle neuen Wortlaute sind Vorschläge zur Freigabe durch den Product Owner. Erst die Einordnung, dann Ausschnitte.</p>
+  <nav class="verz" aria-label="Zustände der Fever-Einstellungen">
+    <a href="#berichte-hell">Vorschau · Thema und Breite</a>
+    <a href="#fever-leer">Ohne Wahl</a>
+    <a href="#fever-gesetzt">Gesetzt</a>
+    <a href="#fever-gemischt">Gemischt</a>
+    <a href="#fever-woche">Wochenwechsel</a>
+    <a href="#fever-sendet">Sendet</a>
+    <a href="#fever-unbestaetigt">Unbestätigt</a>
+    <a href="#fever-puffer-null">Puffer 0</a>
+    <a href="#fever-puffer-zu-viel">Puffer 3651</a>
+    <a href="#fever-puffer-bruch">Puffer 1,5</a>
+    <a href="#fever-perzentil">Perzentil</a>
+    <a href="#fever-wochentage">Woche</a>
+    <a href="#fever-aufloesung">Auflösung</a>
+    <a href="#fever-zone-minus">Gelb −1</a>
+    <a href="#fever-zone-plus">Rot 1001</a>
+    <a href="#fever-zone-bruch">Rot 2,5</a>
+    <a href="#fever-zone-von">Gelb über Rot</a>
+    <a href="#fever-zone-rot">Rot unter Gelb</a>
+    <a href="#fever-zone-bis">Grenze bis</a>
+    <a href="#fever-frueh">31.12.1999</a>
+    <a href="#fever-spaet">01.01.2101</a>
+    <a href="#fever-datum">30.02.2026</a>
+    <a href="#fever-minimum">Grenzen 1</a>
+    <a href="#fever-maximum">Grenzen 3650</a>
+    <a href="#fever-vor-beginn">Vor Beginn</a>
+    <a href="#fever-zurueck">Zurücksetzen</a>
+    <a href="#fever-puffer-zurueck">Puffer zurückgesetzt</a>
+    <a href="#fever-gelb-zurueck">Gelb zurückgesetzt</a>
+    <a href="#fever-kein-recht">Kein Recht</a>
+    <a href="#fever-laedt">Laden</a>
+    <a href="#fever-ladefehler">Ladefehler</a>
+    <a href="#fever-live">Live</a>
+    <a href="#fever-notiz">Notiz für den Bau</a>
+  </nav>
+  <div class="b-buehne">
+    <figure id="fever-leer">
+      <figcaption>Ohne Wahl · Entwicklung · unter der Berichtsbasis</figcaption>
+      <div class="bild">
+        <header class="kz">
+          <b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+          <a href="#berichte-leer">Einrichten</a>
+          <button type="button">Info</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+        </header>
+        <div class="seite">
+          <nav class="einrichten" aria-label="Einrichten">
+            <b>Einrichten</b>
+            <a href="#allgemein-einstieg">Allgemein</a>
+            <a href="#spalten-liste">Spalten</a>
+            <span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span>
+            <span aria-disabled="true">Termine</span>
+            <a href="#berichte-leer" aria-current="page">Berichte</a>
+            <span aria-disabled="true">Board</span>
+            <a href="#allgemein-rechte">Rechte</a>
+          </nav>
+          <div class="inhalt">
+            <h3>Berichte</h3>
+            <div class="karte" role="group" aria-labelledby="f-b-ab">
+              <div class="feld">
+                <label id="f-b-ab" for="f-b-tag">Rechnen ab</label>
+                <input class="inp" id="f-b-tag" placeholder="TT.MM.JJJJ" aria-describedby="f-b-format">
+                <p class="hin" id="f-b-format">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+              </div>
+              <div class="b-aktionen"><button class="btn btn-haupt" type="button" aria-disabled="true">Speichern</button><button class="btn" type="button" aria-disabled="true">Zurücksetzen</button></div>
+            </div>
+            <div class="karte" role="group" aria-labelledby="f-b-bis">
+              <div class="feld">
+                <label id="f-b-bis" for="f-b-spalte">Erledigt heißt</label>
+                <button class="inp b-wahl" id="f-b-spalte" type="button" aria-haspopup="listbox" aria-expanded="false" aria-describedby="f-b-gilt"><span>Abschlussspalte folgen (derzeit: <bdi>Erledigt</bdi>)</span></button>
+                <p class="hin" id="f-b-gilt">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+              </div>
+              <div class="b-aktionen"><button class="btn btn-haupt" type="button" aria-disabled="true">Speichern</button><button class="btn" type="button" aria-disabled="true">Zurücksetzen</button></div>
+            </div>
+            <div class="karte f-karte" role="group" aria-labelledby="fever-leer-titel">
+              <h4 id="fever-leer-titel">Fever-Chart</h4>
+              <div class="f-reihe">
+                <label for="f-leer-puffer"><b>Puffer</b></label>
+                <div class="f-wert"><input id="f-leer-puffer" class="inp fokus" aria-describedby="f-leer-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value=""> Arbeitstage</div>
+                <button type="button" class="btn" aria-label="Zurücksetzen: Puffer" aria-disabled="true">Zurücksetzen</button>
+                <p class="hin" id="f-leer-puffer-hilfe"><span class="f-vorgabe">Vorgabe aktiv: kein Puffer</span></p>
+              </div>
+              <div class="f-reihe">
+                <label for="f-leer-perzentil"><b>Perzentil</b></label>
+                <div class="f-wert"><select id="f-leer-perzentil" class="inp" aria-describedby="f-leer-perzentil-hilfe"><option>50</option><option>70</option><option>85</option><option selected>95</option></select></div>
+                <button type="button" class="btn" aria-label="Zurücksetzen: Perzentil" aria-disabled="true">Zurücksetzen</button>
+                <p class="hin" id="f-leer-perzentil-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 95</span></p>
+              </div>
+              <div class="f-reihe">
+                <label for="f-leer-woche"><b>Woche</b></label>
+                <div class="f-wert"><select id="f-leer-woche" class="inp" aria-describedby="f-leer-woche-hilfe"><option selected>5 Arbeitstage</option><option>7 Kalendertage</option></select></div>
+                <button type="button" class="btn" aria-label="Zurücksetzen: Woche" aria-disabled="true">Zurücksetzen</button>
+                <p class="hin" id="f-leer-woche-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 5 Arbeitstage</span></p>
+              </div>
+              <b>Zonen</b>
+              <div class="f-reihe" role="group" aria-labelledby="f-leer-gelb-name">
+                <b id="f-leer-gelb-name">Gelb</b>
+                <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-leer-gelb-hilfe" inputmode="decimal" value="10"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-leer-gelb-hilfe" inputmode="decimal" value="70"> %</label></div>
+                <button type="button" class="btn" aria-label="Zurücksetzen: Gelb" aria-disabled="true">Zurücksetzen</button>
+                <p class="hin" id="f-leer-gelb-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 10 → 70 %</span></p>
+              </div>
+              <div class="f-reihe" role="group" aria-labelledby="f-leer-rot-name">
+                <b id="f-leer-rot-name">Rot</b>
+                <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-leer-rot-hilfe" inputmode="decimal" value="30"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-leer-rot-hilfe" inputmode="decimal" value="100"> %</label></div>
+                <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+                <p class="hin" id="f-leer-rot-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 30 → 100 %</span></p>
+              </div>
+              <div class="f-reihe">
+                <label for="f-leer-aufloesung"><b>Auflösung</b></label>
+                <div class="f-wert"><select id="f-leer-aufloesung" class="inp" aria-describedby="f-leer-aufloesung-hilfe"><option selected>Tag</option><option>Woche (alle 7 T)</option><option>Monat (30 T)</option></select></div>
+                <button type="button" class="btn" aria-label="Zurücksetzen: Auflösung" aria-disabled="true">Zurücksetzen</button>
+                <p class="hin" id="f-leer-aufloesung-hilfe"><span class="f-vorgabe">Vorgabe aktiv: Tag</span></p>
+              </div>
+              <div class="f-reihe">
+                <label for="f-leer-zieltermin"><b>Zieltermin</b></label>
+                <div class="f-wert"><input id="f-leer-zieltermin" class="inp" aria-describedby="f-leer-zieltermin-hilfe" placeholder="TT.MM.JJJJ" value=""> </div>
+                <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin" aria-disabled="true">Zurücksetzen</button>
+                <p class="hin" id="f-leer-zieltermin-hilfe"><span class="f-vorgabe">Vorgabe aktiv: nicht gesetzt</span> · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+              </div>
+              <div class="f-fuss"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-gesetzt">
+      <figcaption>Gesetzt · alle Werte ausdrücklich gewählt · 7 Kalendertage</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-gesetzt-titel">
+            <h4 id="fever-gesetzt-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-gesetzt-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-gesetzt-puffer" class="inp" aria-describedby="f-gesetzt-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Kalendertagen" value="14"> Kalendertage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer">Zurücksetzen</button>
+              <p class="hin" id="f-gesetzt-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-gesetzt-perzentil"><b>Perzentil</b></label>
+              <div class="f-wert"><select id="f-gesetzt-perzentil" class="inp" aria-describedby="f-gesetzt-perzentil-hilfe"><option>50</option><option selected>70</option><option>85</option><option>95</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Perzentil">Zurücksetzen</button>
+              <p class="hin" id="f-gesetzt-perzentil-hilfe">Vorgabe: 95</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-gesetzt-woche"><b>Woche</b></label>
+              <div class="f-wert"><select id="f-gesetzt-woche" class="inp" aria-describedby="f-gesetzt-woche-hilfe"><option>5 Arbeitstage</option><option selected>7 Kalendertage</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Woche">Zurücksetzen</button>
+              <p class="hin" id="f-gesetzt-woche-hilfe">Vorgabe: 5 Arbeitstage</p>
+            </div>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-gesetzt-gelb-name">
+              <b id="f-gesetzt-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-gesetzt-gelb-hilfe" inputmode="decimal" value="20"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-gesetzt-gelb-hilfe" inputmode="decimal" value="60"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb">Zurücksetzen</button>
+              <p class="hin" id="f-gesetzt-gelb-hilfe">Vorgabe: 10 → 70 %</p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-gesetzt-rot-name">
+              <b id="f-gesetzt-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-gesetzt-rot-hilfe" inputmode="decimal" value="40"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-gesetzt-rot-hilfe" inputmode="decimal" value="90"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot">Zurücksetzen</button>
+              <p class="hin" id="f-gesetzt-rot-hilfe">Vorgabe: 30 → 100 %</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-gesetzt-aufloesung"><b>Auflösung</b></label>
+              <div class="f-wert"><select id="f-gesetzt-aufloesung" class="inp" aria-describedby="f-gesetzt-aufloesung-hilfe"><option>Tag</option><option selected>Woche (alle 7 T)</option><option>Monat (30 T)</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Auflösung">Zurücksetzen</button>
+              <p class="hin" id="f-gesetzt-aufloesung-hilfe">Vorgabe: Tag</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-gesetzt-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-gesetzt-zieltermin" class="inp" aria-describedby="f-gesetzt-zieltermin-hilfe" placeholder="TT.MM.JJJJ" value="31.03.2027"> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin">Zurücksetzen</button>
+              <p class="hin" id="f-gesetzt-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+            <div class="f-fuss"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-gemischt">
+      <figcaption>Gemischt · bestätigte Werte neben Vorgaben</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-gemischt-titel">
+            <h4 id="fever-gemischt-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-gemischt-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-gemischt-puffer" class="inp" aria-describedby="f-gemischt-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="14"> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer">Zurücksetzen</button>
+              <p class="hin" id="f-gemischt-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-gemischt-perzentil"><b>Perzentil</b></label>
+              <div class="f-wert"><select id="f-gemischt-perzentil" class="inp" aria-describedby="f-gemischt-perzentil-hilfe"><option>50</option><option>70</option><option selected>85</option><option>95</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Perzentil">Zurücksetzen</button>
+              <p class="hin" id="f-gemischt-perzentil-hilfe">Vorgabe: 95</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-gemischt-woche"><b>Woche</b></label>
+              <div class="f-wert"><select id="f-gemischt-woche" class="inp" aria-describedby="f-gemischt-woche-hilfe"><option selected>5 Arbeitstage</option><option>7 Kalendertage</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Woche" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-gemischt-woche-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 5 Arbeitstage</span></p>
+            </div>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-gemischt-gelb-name">
+              <b id="f-gemischt-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-gemischt-gelb-hilfe" inputmode="decimal" value="10"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-gemischt-gelb-hilfe" inputmode="decimal" value="60"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb">Zurücksetzen</button>
+              <p class="hin" id="f-gemischt-gelb-hilfe">Vorgabe: 10 → 70 %</p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-gemischt-rot-name">
+              <b id="f-gemischt-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-gemischt-rot-hilfe" inputmode="decimal" value="30"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-gemischt-rot-hilfe" inputmode="decimal" value="100"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-gemischt-rot-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 30 → 100 %</span></p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-gemischt-aufloesung"><b>Auflösung</b></label>
+              <div class="f-wert"><select id="f-gemischt-aufloesung" class="inp" aria-describedby="f-gemischt-aufloesung-hilfe"><option selected>Tag</option><option>Woche (alle 7 T)</option><option>Monat (30 T)</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Auflösung" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-gemischt-aufloesung-hilfe"><span class="f-vorgabe">Vorgabe aktiv: Tag</span></p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-gemischt-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-gemischt-zieltermin" class="inp" aria-describedby="f-gemischt-zieltermin-hilfe" placeholder="TT.MM.JJJJ" value="31.12.2026"> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin">Zurücksetzen</button>
+              <p class="hin" id="f-gemischt-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+            <div class="f-fuss"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-woche">
+      <figcaption>Wochenwechsel · Entwurf aus „Gemischt“ · nur Woche geändert, Puffer bleibt 14</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-woche-titel">
+            <h4 id="fever-woche-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-woche-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-woche-puffer" class="inp" aria-describedby="f-woche-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Kalendertagen" value="14"> Kalendertage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer">Zurücksetzen</button>
+              <p class="hin" id="f-woche-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-woche-woche"><b>Woche</b></label>
+              <div class="f-wert"><select id="f-woche-woche" class="inp fokus" aria-describedby="f-woche-woche-hilfe"><option>5 Arbeitstage</option><option selected>7 Kalendertage</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Woche" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-woche-woche-hilfe">Vorgabe: 5 Arbeitstage</p>
+            </div>
+            <div class="f-fuss"><button type="button" class="btn btn-haupt">Speichern</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-sendet">
+      <figcaption>Sendet · nur Puffer und Zieltermin · Entwurf gesperrt</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-sendet-titel">
+            <h4 id="fever-sendet-titel">Fever-Chart</h4>
+            <p class="meldung hinweis" role="status">Einstellung wird gespeichert …</p>
+            <div class="f-reihe">
+              <label for="f-sendet-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-sendet-puffer" class="inp" aria-describedby="f-sendet-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="14" readonly> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-sendet-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-sendet-perzentil"><b>Perzentil</b></label>
+              <div class="f-wert"><select id="f-sendet-perzentil" class="inp" aria-describedby="f-sendet-perzentil-hilfe" disabled><option>50</option><option>70</option><option>85</option><option selected>95</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Perzentil" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-sendet-perzentil-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 95</span></p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-sendet-woche"><b>Woche</b></label>
+              <div class="f-wert"><select id="f-sendet-woche" class="inp" aria-describedby="f-sendet-woche-hilfe" disabled><option selected>5 Arbeitstage</option><option>7 Kalendertage</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Woche" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-sendet-woche-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 5 Arbeitstage</span></p>
+            </div>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-sendet-gelb-name">
+              <b id="f-sendet-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-sendet-gelb-hilfe" inputmode="decimal" value="10" readonly> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-sendet-gelb-hilfe" inputmode="decimal" value="70" readonly> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-sendet-gelb-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 10 → 70 %</span></p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-sendet-rot-name">
+              <b id="f-sendet-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-sendet-rot-hilfe" inputmode="decimal" value="30" readonly> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-sendet-rot-hilfe" inputmode="decimal" value="100" readonly> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-sendet-rot-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 30 → 100 %</span></p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-sendet-aufloesung"><b>Auflösung</b></label>
+              <div class="f-wert"><select id="f-sendet-aufloesung" class="inp" aria-describedby="f-sendet-aufloesung-hilfe" disabled><option selected>Tag</option><option>Woche (alle 7 T)</option><option>Monat (30 T)</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Auflösung" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-sendet-aufloesung-hilfe"><span class="f-vorgabe">Vorgabe aktiv: Tag</span></p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-sendet-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-sendet-zieltermin" class="inp" aria-describedby="f-sendet-zieltermin-hilfe" placeholder="TT.MM.JJJJ" value="31.12.2026" readonly> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-sendet-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+            <div class="f-fuss"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-unbestaetigt">
+      <figcaption>Unbestätigt · kein erneutes Senden vor dem Nachlesen</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-unbestaetigt-titel">
+            <h4 id="fever-unbestaetigt-titel">Fever-Chart</h4>
+            <p class="meldung fehler" role="alert">Keine Bestätigung erhalten. Die Einstellung kann trotzdem gespeichert worden sein.</p>
+            <button class="btn fokus" type="button">Neuen Stand laden</button>
+            <div class="f-reihe">
+              <label for="f-unbestaetigt-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-unbestaetigt-puffer" class="inp" aria-describedby="f-unbestaetigt-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="14" readonly> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-unbestaetigt-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-unbestaetigt-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-unbestaetigt-zieltermin" class="inp" aria-describedby="f-unbestaetigt-zieltermin-hilfe" placeholder="TT.MM.JJJJ" value="31.12.2026" readonly> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-unbestaetigt-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-puffer-null">
+      <figcaption>Puffer 0</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-puffer-null-titel">
+            <h4 id="fever-puffer-null-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-puffer-null-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-puffer-null-puffer" class="inp fokus" aria-describedby="f-puffer-null-puffer-hilfe f-puffer-null-puffer-fehler" aria-invalid="true" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="0"> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-puffer-null-puffer-fehler">Gib eine ganze Zahl von 1 bis 3650 ein oder lass das Feld leer.</p>
+              <p class="hin" id="f-puffer-null-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-puffer-zu-viel">
+      <figcaption>Puffer 3651</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-puffer-zu-viel-titel">
+            <h4 id="fever-puffer-zu-viel-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-puffer-zu-viel-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-puffer-zu-viel-puffer" class="inp fokus" aria-describedby="f-puffer-zu-viel-puffer-hilfe f-puffer-zu-viel-puffer-fehler" aria-invalid="true" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="3651"> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-puffer-zu-viel-puffer-fehler">Gib eine ganze Zahl von 1 bis 3650 ein oder lass das Feld leer.</p>
+              <p class="hin" id="f-puffer-zu-viel-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-puffer-bruch">
+      <figcaption>Puffer 1,5</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-puffer-bruch-titel">
+            <h4 id="fever-puffer-bruch-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-puffer-bruch-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-puffer-bruch-puffer" class="inp fokus" aria-describedby="f-puffer-bruch-puffer-hilfe f-puffer-bruch-puffer-fehler" aria-invalid="true" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="1,5"> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-puffer-bruch-puffer-fehler">Gib eine ganze Zahl von 1 bis 3650 ein oder lass das Feld leer.</p>
+              <p class="hin" id="f-puffer-bruch-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-perzentil">
+      <figcaption>Perzentil · Auswahl vom Server abgewiesen</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-perzentil-titel">
+            <h4 id="fever-perzentil-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-perzentil-perzentil"><b>Perzentil</b></label>
+              <div class="f-wert"><select id="f-perzentil-perzentil" class="inp fokus" aria-describedby="f-perzentil-perzentil-hilfe f-perzentil-perzentil-fehler" aria-invalid="true"><option>50</option><option selected>70</option><option>85</option><option>95</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Perzentil" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-perzentil-perzentil-fehler">Wähle 50, 70, 85 oder 95.</p>
+              <p class="hin" id="f-perzentil-perzentil-hilfe">Vorgabe: 95</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-wochentage">
+      <figcaption>Woche · Auswahl vom Server abgewiesen</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-wochentage-titel">
+            <h4 id="fever-wochentage-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-wochentage-woche"><b>Woche</b></label>
+              <div class="f-wert"><select id="f-wochentage-woche" class="inp fokus" aria-describedby="f-wochentage-woche-hilfe f-wochentage-woche-fehler" aria-invalid="true"><option>5 Arbeitstage</option><option selected>7 Kalendertage</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Woche" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-wochentage-woche-fehler">Wähle 5 Arbeitstage oder 7 Kalendertage.</p>
+              <p class="hin" id="f-wochentage-woche-hilfe">Vorgabe: 5 Arbeitstage</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-aufloesung">
+      <figcaption>Auflösung · Auswahl vom Server abgewiesen</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-aufloesung-titel">
+            <h4 id="fever-aufloesung-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-aufloesung-aufloesung"><b>Auflösung</b></label>
+              <div class="f-wert"><select id="f-aufloesung-aufloesung" class="inp fokus" aria-describedby="f-aufloesung-aufloesung-hilfe f-aufloesung-aufloesung-fehler" aria-invalid="true"><option>Tag</option><option selected>Woche (alle 7 T)</option><option>Monat (30 T)</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Auflösung" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-aufloesung-aufloesung-fehler">Wähle Tag, Woche oder Monat.</p>
+              <p class="hin" id="f-aufloesung-aufloesung-hilfe">Vorgabe: Tag</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-zone-minus">
+      <figcaption>Gelb −1</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-zone-minus-titel">
+            <h4 id="fever-zone-minus-titel">Fever-Chart</h4>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-minus-gelb-name">
+              <b id="f-zone-minus-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp fokus" aria-describedby="f-zone-minus-gelb-hilfe f-zone-minus-gelb-fehler" aria-invalid="true" inputmode="decimal" value="-1"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-zone-minus-gelb-hilfe f-zone-minus-gelb-fehler" inputmode="decimal" value="70"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-zone-minus-gelb-fehler">Gib für beide Grenzen ganze Zahlen von 0 bis 1000 ein.</p>
+              <p class="hin" id="f-zone-minus-gelb-hilfe">Vorgabe: 10 → 70 %</p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-minus-rot-name">
+              <b id="f-zone-minus-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-zone-minus-rot-hilfe" inputmode="decimal" value="30"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-zone-minus-rot-hilfe" inputmode="decimal" value="100"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-zone-minus-rot-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 30 → 100 %</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-zone-plus">
+      <figcaption>Rot 1001</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-zone-plus-titel">
+            <h4 id="fever-zone-plus-titel">Fever-Chart</h4>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-plus-gelb-name">
+              <b id="f-zone-plus-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-zone-plus-gelb-hilfe" inputmode="decimal" value="10"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-zone-plus-gelb-hilfe" inputmode="decimal" value="70"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-zone-plus-gelb-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 10 → 70 %</span></p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-plus-rot-name">
+              <b id="f-zone-plus-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-zone-plus-rot-hilfe f-zone-plus-rot-fehler" inputmode="decimal" value="30"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp fokus" aria-describedby="f-zone-plus-rot-hilfe f-zone-plus-rot-fehler" aria-invalid="true" inputmode="decimal" value="1001"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-zone-plus-rot-fehler">Gib für beide Grenzen ganze Zahlen von 0 bis 1000 ein.</p>
+              <p class="hin" id="f-zone-plus-rot-hilfe">Vorgabe: 30 → 100 %</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-zone-bruch">
+      <figcaption>Rot 2,5</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-zone-bruch-titel">
+            <h4 id="fever-zone-bruch-titel">Fever-Chart</h4>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-bruch-gelb-name">
+              <b id="f-zone-bruch-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-zone-bruch-gelb-hilfe" inputmode="decimal" value="10"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-zone-bruch-gelb-hilfe" inputmode="decimal" value="70"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-zone-bruch-gelb-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 10 → 70 %</span></p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-bruch-rot-name">
+              <b id="f-zone-bruch-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp fokus" aria-describedby="f-zone-bruch-rot-hilfe f-zone-bruch-rot-fehler" aria-invalid="true" inputmode="decimal" value="2,5"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-zone-bruch-rot-hilfe f-zone-bruch-rot-fehler" inputmode="decimal" value="100"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-zone-bruch-rot-fehler">Gib für beide Grenzen ganze Zahlen von 0 bis 1000 ein.</p>
+              <p class="hin" id="f-zone-bruch-rot-hilfe">Vorgabe: 30 → 100 %</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-zone-von">
+      <figcaption>Gelb über Rot · 40 > 30</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-zone-von-titel">
+            <h4 id="fever-zone-von-titel">Fever-Chart</h4>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-von-gelb-name">
+              <b id="f-zone-von-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp fokus" aria-describedby="f-zone-von-gelb-hilfe f-zone-von-gelb-fehler" aria-invalid="true" inputmode="decimal" value="40"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-zone-von-gelb-hilfe f-zone-von-gelb-fehler" inputmode="decimal" value="90"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-zone-von-gelb-fehler">Gelb darf weder bei „von“ noch bei „bis“ über Rot liegen.</p>
+              <p class="hin" id="f-zone-von-gelb-hilfe">Vorgabe: 10 → 70 %</p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-von-rot-name">
+              <b id="f-zone-von-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-zone-von-rot-hilfe" inputmode="decimal" value="30"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-zone-von-rot-hilfe" inputmode="decimal" value="100"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-zone-von-rot-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 30 → 100 %</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-zone-rot">
+      <figcaption>Rot unter Gelb · 5 &lt; 10</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-zone-rot-titel">
+            <h4 id="fever-zone-rot-titel">Fever-Chart</h4>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-rot-gelb-name">
+              <b id="f-zone-rot-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-zone-rot-gelb-hilfe" inputmode="decimal" value="10"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-zone-rot-gelb-hilfe" inputmode="decimal" value="70"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-zone-rot-gelb-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 10 → 70 %</span></p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-rot-rot-name">
+              <b id="f-zone-rot-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp fokus" aria-describedby="f-zone-rot-rot-hilfe f-zone-rot-rot-fehler" aria-invalid="true" inputmode="decimal" value="5"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-zone-rot-rot-hilfe f-zone-rot-rot-fehler" inputmode="decimal" value="100"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-zone-rot-rot-fehler">Gelb darf weder bei „von“ noch bei „bis“ über Rot liegen.</p>
+              <p class="hin" id="f-zone-rot-rot-hilfe">Vorgabe: 30 → 100 %</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-zone-bis">
+      <figcaption>Grenze bis · 70 > 60</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-zone-bis-titel">
+            <h4 id="fever-zone-bis-titel">Fever-Chart</h4>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-bis-gelb-name">
+              <b id="f-zone-bis-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-zone-bis-gelb-hilfe" inputmode="decimal" value="10"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-zone-bis-gelb-hilfe" inputmode="decimal" value="70"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-zone-bis-gelb-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 10 → 70 %</span></p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-zone-bis-rot-name">
+              <b id="f-zone-bis-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-zone-bis-rot-hilfe f-zone-bis-rot-fehler" inputmode="decimal" value="30"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp fokus" aria-describedby="f-zone-bis-rot-hilfe f-zone-bis-rot-fehler" aria-invalid="true" inputmode="decimal" value="60"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-zone-bis-rot-fehler">Gelb darf weder bei „von“ noch bei „bis“ über Rot liegen.</p>
+              <p class="hin" id="f-zone-bis-rot-hilfe">Vorgabe: 30 → 100 %</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-frueh">
+      <figcaption>31.12.1999</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-frueh-titel">
+            <h4 id="fever-frueh-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-frueh-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-frueh-zieltermin" class="inp fokus" aria-describedby="f-frueh-zieltermin-hilfe f-frueh-zieltermin-fehler" aria-invalid="true" placeholder="TT.MM.JJJJ" value="31.12.1999"> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-frueh-zieltermin-fehler">Gib ein Datum vom 01.01.2000 bis zum 31.12.2100 ein.</p>
+              <p class="hin" id="f-frueh-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-spaet">
+      <figcaption>01.01.2101</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-spaet-titel">
+            <h4 id="fever-spaet-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-spaet-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-spaet-zieltermin" class="inp fokus" aria-describedby="f-spaet-zieltermin-hilfe f-spaet-zieltermin-fehler" aria-invalid="true" placeholder="TT.MM.JJJJ" value="01.01.2101"> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-spaet-zieltermin-fehler">Gib ein Datum vom 01.01.2000 bis zum 31.12.2100 ein.</p>
+              <p class="hin" id="f-spaet-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-datum">
+      <figcaption>30.02.2026</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-datum-titel">
+            <h4 id="fever-datum-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-datum-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-datum-zieltermin" class="inp fokus" aria-describedby="f-datum-zieltermin-hilfe f-datum-zieltermin-fehler" aria-invalid="true" placeholder="TT.MM.JJJJ" value="30.02.2026"> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin" aria-disabled="true">Zurücksetzen</button>
+              <p class="fehler" role="alert" id="f-datum-zieltermin-fehler">Gib ein gültiges Datum im Format TT.MM.JJJJ ein.</p>
+              <p class="hin" id="f-datum-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-minimum">
+      <figcaption>Grenzen 1 · bestätigt · gleiche Zonengrenzen erlaubt · „Rechnen ab“ leer</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-minimum-titel">
+            <h4 id="fever-minimum-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-minimum-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-minimum-puffer" class="inp" aria-describedby="f-minimum-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="1"> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer">Zurücksetzen</button>
+              <p class="hin" id="f-minimum-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-minimum-gelb-name">
+              <b id="f-minimum-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-minimum-gelb-hilfe" inputmode="decimal" value="0"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-minimum-gelb-hilfe" inputmode="decimal" value="1000"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb">Zurücksetzen</button>
+              <p class="hin" id="f-minimum-gelb-hilfe">Vorgabe: 10 → 70 %</p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-minimum-rot-name">
+              <b id="f-minimum-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-minimum-rot-hilfe" inputmode="decimal" value="0"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-minimum-rot-hilfe" inputmode="decimal" value="1000"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot">Zurücksetzen</button>
+              <p class="hin" id="f-minimum-rot-hilfe">Vorgabe: 30 → 100 %</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-minimum-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-minimum-zieltermin" class="inp" aria-describedby="f-minimum-zieltermin-hilfe" placeholder="TT.MM.JJJJ" value="01.01.2000"> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin">Zurücksetzen</button>
+              <p class="hin" id="f-minimum-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-maximum">
+      <figcaption>Grenzen 3650 · bestätigt · gleiche Zonengrenzen erlaubt · „Rechnen ab“ leer</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-maximum-titel">
+            <h4 id="fever-maximum-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-maximum-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-maximum-puffer" class="inp" aria-describedby="f-maximum-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="3650"> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer">Zurücksetzen</button>
+              <p class="hin" id="f-maximum-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-maximum-gelb-name">
+              <b id="f-maximum-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-maximum-gelb-hilfe" inputmode="decimal" value="0"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-maximum-gelb-hilfe" inputmode="decimal" value="1000"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb">Zurücksetzen</button>
+              <p class="hin" id="f-maximum-gelb-hilfe">Vorgabe: 10 → 70 %</p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-maximum-rot-name">
+              <b id="f-maximum-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-maximum-rot-hilfe" inputmode="decimal" value="0"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-maximum-rot-hilfe" inputmode="decimal" value="1000"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot">Zurücksetzen</button>
+              <p class="hin" id="f-maximum-rot-hilfe">Vorgabe: 30 → 100 %</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-maximum-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-maximum-zieltermin" class="inp" aria-describedby="f-maximum-zieltermin-hilfe" placeholder="TT.MM.JJJJ" value="31.12.2100"> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin">Zurücksetzen</button>
+              <p class="hin" id="f-maximum-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-vor-beginn">
+      <figcaption>Vor Beginn · „Rechnen ab“ 01.11.2026 · Speichern möglich</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-vor-beginn-titel">
+            <h4 id="fever-vor-beginn-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-vor-beginn-zieltermin"><b>Zieltermin</b></label>
+              <div class="f-wert"><input id="f-vor-beginn-zieltermin" class="inp fokus" aria-describedby="f-vor-beginn-zieltermin-hilfe" placeholder="TT.MM.JJJJ" value="31.10.2026"> </div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Zieltermin" aria-disabled="true">Zurücksetzen</button>
+              <p class="meldung hinweis" role="status">Der Zieltermin liegt vor dem Beginn der Berichte am 01.11.2026.</p>
+              <p class="hin" id="f-vor-beginn-zieltermin-hilfe">Vorgabe: nicht gesetzt · TT.MM.JJJJ · Der Zieltermin ist unabhängig von den Terminen unter „Termine“.</p>
+            </div>
+            <div class="f-fuss"><button type="button" class="btn btn-haupt">Speichern</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-zurueck">
+      <figcaption>Zurücksetzen · nur Puffer · bisheriger Wert bis zur Antwort</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-zurueck-titel">
+            <h4 id="fever-zurueck-titel">Fever-Chart</h4>
+            <p class="meldung hinweis" role="status">Einstellung wird zurückgesetzt …</p>
+            <div class="f-reihe">
+              <label for="f-zurueck-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-zurueck-puffer" class="inp" aria-describedby="f-zurueck-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="14" readonly> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-zurueck-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-puffer-zurueck">
+      <figcaption>Puffer zurückgesetzt · Gelb unverändert</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-puffer-zurueck-titel">
+            <h4 id="fever-puffer-zurueck-titel">Fever-Chart</h4>
+            <div class="f-reihe">
+              <label for="f-puffer-zurueck-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-puffer-zurueck-puffer" class="inp" aria-describedby="f-puffer-zurueck-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value=""> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-puffer-zurueck-puffer-hilfe"><span class="f-vorgabe">Vorgabe aktiv: kein Puffer</span></p>
+            </div>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-puffer-zurueck-gelb-name">
+              <b id="f-puffer-zurueck-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-puffer-zurueck-gelb-hilfe" inputmode="decimal" value="10"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-puffer-zurueck-gelb-hilfe" inputmode="decimal" value="60"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb">Zurücksetzen</button>
+              <p class="hin" id="f-puffer-zurueck-gelb-hilfe">Vorgabe: 10 → 70 %</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-gelb-zurueck">
+      <figcaption>Gelb zurückgesetzt · beide Grenzen gemeinsam · Rot unverändert</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-gelb-zurueck-titel">
+            <h4 id="fever-gelb-zurueck-titel">Fever-Chart</h4>
+            <b>Zonen</b>
+            <div class="f-reihe" role="group" aria-labelledby="f-gelb-zurueck-gelb-name">
+              <b id="f-gelb-zurueck-gelb-name">Gelb</b>
+              <div class="f-wert"><label>von <input aria-label="Gelb von in Prozent" class="inp" aria-describedby="f-gelb-zurueck-gelb-hilfe" inputmode="decimal" value="10"> %</label> <label>bis <input aria-label="Gelb bis in Prozent" class="inp" aria-describedby="f-gelb-zurueck-gelb-hilfe" inputmode="decimal" value="70"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Gelb" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-gelb-zurueck-gelb-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 10 → 70 %</span></p>
+            </div>
+            <div class="f-reihe" role="group" aria-labelledby="f-gelb-zurueck-rot-name">
+              <b id="f-gelb-zurueck-rot-name">Rot</b>
+              <div class="f-wert"><label>von <input aria-label="Rot von in Prozent" class="inp" aria-describedby="f-gelb-zurueck-rot-hilfe" inputmode="decimal" value="30"> %</label> <label>bis <input aria-label="Rot bis in Prozent" class="inp" aria-describedby="f-gelb-zurueck-rot-hilfe" inputmode="decimal" value="100"> %</label></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Rot" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-gelb-zurueck-rot-hilfe"><span class="f-vorgabe">Vorgabe aktiv: 30 → 100 %</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-kein-recht">
+      <figcaption>Kein Recht · 403 ersetzt die Einrichtung</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <h3>Kein Recht</h3>
+                    <p class="meldung fehler" role="alert">Du hast kein Recht, die Berichte dieses Boards einzurichten.</p>
+                    <a class="textlink fokus" href="D0007.dc.html#zustand-board-aufgaben">Zurück zum Board</a>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-laedt">
+      <figcaption>Laden</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-laedt-titel">
+            <h4 id="fever-laedt-titel">Fever-Chart</h4>
+            <p role="status">Einstellungen werden geladen …</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-ladefehler">
+      <figcaption>Ladefehler</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-ladefehler-titel">
+            <h4 id="fever-ladefehler-titel">Fever-Chart</h4>
+            <p class="meldung fehler" role="alert">Die Einstellungen konnten nicht geladen werden.</p>
+            <button type="button" class="btn">Erneut laden</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="fever-live">
+      <figcaption>Live · Perzentil jetzt 70 · eigener Entwurf Puffer 12 bleibt erhalten</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte f-karte" role="group" aria-labelledby="fever-live-titel">
+            <h4 id="fever-live-titel">Fever-Chart</h4>
+            <p class="meldung hinweis" role="status">Einstellungen aktualisiert.</p>
+            <div class="f-reihe">
+              <label for="f-live-puffer"><b>Puffer</b></label>
+              <div class="f-wert"><input id="f-live-puffer" class="inp fokus" aria-describedby="f-live-puffer-hilfe" inputmode="decimal" aria-label="Puffer in Arbeitstagen" value="12"> Arbeitstage</div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Puffer" aria-disabled="true">Zurücksetzen</button>
+              <p class="hin" id="f-live-puffer-hilfe">Vorgabe: kein Puffer</p>
+            </div>
+            <div class="f-reihe">
+              <label for="f-live-perzentil"><b>Perzentil</b></label>
+              <div class="f-wert"><select id="f-live-perzentil" class="inp" aria-describedby="f-live-perzentil-hilfe"><option>50</option><option selected>70</option><option>85</option><option>95</option></select></div>
+              <button type="button" class="btn" aria-label="Zurücksetzen: Perzentil">Zurücksetzen</button>
+              <p class="hin" id="f-live-perzentil-hilfe">Vorgabe: 95</p>
+            </div>
+            <div class="f-fuss"><button type="button" class="btn btn-haupt">Speichern</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <aside class="notiz" id="fever-notiz">
+    <h3>Notiz für den Bau · Vorschlag zur PO-Freigabe</h3>
+    <ul>
+      <li>Nur Board-Administrator und Superadmin mit Sitzung. Sonst kein Abschnitt; beim direkten Aufruf gelten 403 und 404 wie bei der Berichtsbasis. Kein eigener Reiter, kein Link zum Bericht.</li>
+      <li>Tab folgt der Feldfolge, je Feld zur Eingabe, dann zum Zurücksetzen, zuletzt zu „Speichern“. Auswahl mit Pfeiltasten, Zieltermin mit Punkten tippen. Erst das vollständige Datum auswerten. Nur bei bekanntem „Rechnen ab“ und früherem Zieltermin den Hinweis mit dem Beginn zeigen, auch nach Bestätigung. Kein Hinweis allein wegen eines vergangenen Tages.</li>
+      <li>„Vorgabe aktiv“ markiert den aktuellen Bezug, nicht die Gleichheit der Zahlen. Bei Puffer und Zieltermin bedeutet das ein leeres Feld. Der Text unter der Eingabe zeigt immer, was nach Zurücksetzen gilt. Die Einheit folgt sofort der gewählten Woche, ohne den Puffer zu ändern.</li>
+      <li>Einmal „Speichern“ für den Abschnitt: nur Änderungen zusammen senden, nichts bei unverändertem Stand. Puffer und Zieltermin leer speichern wie Zurücksetzen. „Zurücksetzen“ nur bei gesetztem Wert: sofort nur dieses Feld als <code>null</code> senden, Gelb und Rot jeweils als eigenes Paar. Entwürfe anderer Felder nicht mitsenden.</li>
+      <li>Bis zur Antwort alle Eingaben und Aktionen des Abschnitts sperren, auch per Tastatur. Fokus und Entwurf halten, erst die Antwort bestätigt den Stand. Bei unklarem Ausgang nachlesen statt wiederholen. Fehler am Feld ansagen, Eingabe erhalten, ersten Fehler fokussieren. Vor dem Senden ganze Zahlen und echte Kalendertage samt Grenzen prüfen. Gelb mit Rot an beiden Enden einschließlich Vorgaben vergleichen, auch nach einem Zurücksetzen. Keine Ordnung innerhalb eines Paares verlangen. Bei unklarem Zonenfehler vom Server beide Regeln an den Zonen zeigen.</li>
+      <li>Bei <code>board.fever-geaendert</code> oder <code>board.berichtsbasis-geaendert</code> betroffenen Stand nachlesen, Hinweis neu bewerten, jüngste Lesung verwenden. Offene Eingaben und Fokus erhalten. „Einstellungen aktualisiert.“ erst nach dem Nachladen ansagen.</li>
     </ul>
   </aside>
 </section>
