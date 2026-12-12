@@ -72,7 +72,7 @@ Antwort: `{ boards: [{ slug, titel, rolle, ueberSuperadmin, karten, kennung, zul
 |---|---|---|---|
 | Öffnen | jede Zeile aktiver Boards | Adresse `#/board/<slug>` | Titel ist der Link |
 | Umbenennen | `administrator` | `#/board/<slug>/allgemein` (Seite A00112) | Verweis „Einrichten“, **kein** neues Eingabefeld in der Liste (die Prüfungen des Titels bleiben an einer Stelle) |
-| Duplizieren | jede Rolle (Sehen genügt, ADR-0066) | `board-duplizieren.js` (Dialog, `POST …/kopie`) | Dialog wird mit dem Slug der Zeile geöffnet; danach Verweis auf die Kopie |
+| Duplizieren | ~~jede Rolle (Sehen genügt, ADR-0066)~~ **berichtigt 2026-12-12: `administrator` und Superadmin** (Ergänzung unten) | `board-duplizieren.js` (Dialog, `POST …/kopien`) | Dialog wird mit dem Slug der Zeile geöffnet; danach Verweis auf die Kopie |
 | Archivieren | `administrator` | `archiv-dialog.js`, `PUT …/archivierung` | Rückfrage-Dialog; Zeile verschwindet aus „Aktiv“, Zähler `archivierte` wächst, Hinweis mit „Rückgängig“ |
 | Zurückholen | `administrator` (Reiter Archiviert) | `DELETE …/archivierung` | wie auf der Archivseite |
 | Löschen | `administrator` | `board-loeschen.js` (`oeffne(slug, titel, …)`), ADR-0071 (aktiv direkt löschbar, Adresse eintippen) | im Zeilenmenü, abgesetzt von den anderen; nach Erfolg Zeile fort |
@@ -121,6 +121,22 @@ Nicht enthalten, weil keine Nachfrage belegt und billig nachrüstbar: Mehrfachau
 4. „Löschen …“ in der Übersicht (Zeilenmenü, nur Administratoren) oder nur in „Einrichten · Allgemein“ und auf dem Reiter „Archiviert“? **Zeilenmenü für beide Reiter (Empfehlung)**, passend zu ADR-0071 (aktiv direkt löschbar).
 5. Rollenfilter („Ich verwalte“) und Sortierung nach Kartenzahl in der ersten Fassung? **Nein (Empfehlung)**, nachrüsten nach Bedarf.
 6. Sammelaktionen (mehrere Boards auf einmal archivieren)? **Nein (Empfehlung)**, eigene Entscheidung bei Bedarf.
+
+## Ergänzung 2026-12-12 (Karte #277, Lauf 277-architekt-1): Duplizieren nur Administrator und Superadmin
+
+**Berichtigung** von Entscheidung 5, Zeile „Duplizieren“, und von Entscheidung 4 der Entscheidungsliste („Aktionen nur über die bestehenden Wege“ bleibt, die Rollenzuordnung ändert sich). Die erste Fassung schrieb „jede Rolle (Sehen genügt, ADR-0066)“; das war ein Irrtum über den Bestand: PO #84 (1) hat „Sehen genügt“ der ersten Fassung von ADR-0066 verworfen (Dateiname von ADR-0066 trägt die erste Fassung noch), und PO #268 (9) bestätigt: **Duplizieren dürfen nur Administrator des Boards und Superadmin**. Der Weg heißt `POST /api/boards/{slug}/kopien` (nicht `…/kopie`).
+
+- Rolle → Aktion in der Übersicht: `administrator` (auch der Superadmin, der dort als Administrator wirkt, `ueberSuperadmin`) bekommt Öffnen, Einrichten, Duplizieren, Archivieren, Löschen; `bearbeiten` und `eingeladen` nur den Titellink, **kein** Zeilenmenü (kein leeres Menü, PO #268 (8)).
+- Der Server entscheidet weiter bei jedem Aufruf: sichtbares Board ohne Stufe → 403 `recht.fehlt`, nicht sichtbar → 404 `board.nicht-gefunden`.
+- Der Allquantor-Test (Rolle × Aktion gegen den Server) prüft jetzt für Duplizieren: Eingeladener und Bearbeiter kein Angebot und 403; Administrator und Superadmin Angebot und 201.
+- Folge für das Modell: A00132 (Schnittstellen, Rolle → Aktion) berichtigt; A00113 stimmte schon.
+
+**Antwort auf die Frage des planer (WBS, Offene Frage Boardübersicht (1)):** Der gebaute Stand (#268, `BoarduebersichtRepository`) setzt `ueberSuperadmin = Superadmin && Stufe ≠ Administrator` und `rolle = administrator` dann; das ist die Empfehlung des planer und trägt jede Aktion, die nicht aus dem eigenen Recht stammt. Gilt; ADR-0081 Entscheidung 2 („nur ohne eigenes Recht“) wird in diesem Punkt so gelesen.
+
+**Schnitt der Oberfläche in zwei Features** (Umsetzungsreihenfolge nach PO #268 (7): lesend zuerst, Aktionen unmittelbar danach; A00132 zeigt die Bausteine):
+
+1. *Lesend*: Route `#/boards` mit Reitergerüst (Reiter „Archiviert“ bis I0248 nur Platzhalter ohne Aufruf), Zeile, Suche, Sortierung, „Mehr laden“, Zustände lädt/leer/Suche ohne Treffer/Fehler/401, Zeile „Alle Boards“ im Umschalter (neben „Archivierte Boards (n)“, das bis I0248 bleibt). Nur `GET /api/board-uebersicht`.
+2. *Aktionen und Anlegen*: Tabelle Rolle → Aktion mit Allquantor-Test, Zeilenmenü, Archivieren mit „Rückgängig“, Duplizieren, Löschen, „Neues Board“ mit dem aus `board-anlegen.js` herausgelösten Formular. Nur bestehende Schreib-Wege; kein neuer Server-Weg.
 
 ## Quellen / Bezuege
 
