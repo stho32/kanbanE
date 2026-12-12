@@ -1,6 +1,6 @@
 ---
 id: R00124
-status: Neu
+status: Erledigt
 datum: 2026-12-12
 ---
 
@@ -105,22 +105,22 @@ Fertig-Kriterium (wörtlich): Gegeben `mi` sieht 27 aktive Boards — darunter �
 
 ### Liste und Zeile
 
-- [ ] **Erster Test** (Browser, echtes Programm): Gegeben `mi` mit 27 aktiven Boards, wenn sie „Alle Boards“ im Umschalter wählt, dann steht die Boardübersicht mit 25 Boards und „25 Boards angezeigt“ da, der Fokus auf „Boardübersicht“; nach „Mehr laden“ stehen 27 da (25 + 2), und der Fokus steht auf dem ersten neuen Board.
-- [ ] Gegeben „Altsystem“ mit 2 aktiven und 1 archivierten Karte, wenn `mi` die Übersicht öffnet, dann zeigt seine Zeile Karten gesamt 3 (2 + 1) und „Die Kartenzahl umfasst auch archivierte Karten.“ steht über der Liste. (Browser)
-- [ ] Gegeben je ein Board, auf dem der Mensch Administrator, Bearbeiter, eingeladen und Superadmin ohne eigenes Recht ist, und eines, das er nie geöffnet hat, wenn er die Übersicht öffnet, dann trägt jede Zeile die passende Rolle („Administrator“, „Bearbeiter“, „Eingeladen“, „über Superadmin“) und bei letzter Nutzung Datum mit Uhrzeit bzw. „Nie benutzt“ — abgetastet über alle Rollen. (node)
-- [ ] Gegeben ein Board mit dem Titel `<img src=x onerror=alert(1)>`, wenn `mi` die Übersicht öffnet, dann steht der Titel als Text in der Zeile und nichts wird ausgeführt. (Browser)
-- [ ] Gegeben „Geheim“ von `tk`, wenn `mi` alle Seiten durchblättert und nach „Geheim“ sucht, dann erscheint es nie, und die Suche meldet „Keine Boards für „Geheim“ gefunden.“ mit „Suche leeren“. (Browser)
+- [x] **Erster Test** (Browser, echtes Programm): Gegeben `mi` mit 27 aktiven Boards, wenn sie „Alle Boards“ im Umschalter wählt, dann steht die Boardübersicht mit 25 Boards und „25 Boards angezeigt“ da, der Fokus auf „Boardübersicht“; nach „Mehr laden“ stehen 27 da (25 + 2), und der Fokus steht auf dem ersten neuen Board.
+- [x] Gegeben „Altsystem“ mit 2 aktiven und 1 archivierten Karte, wenn `mi` die Übersicht öffnet, dann zeigt seine Zeile Karten gesamt 3 (2 + 1) und „Die Kartenzahl umfasst auch archivierte Karten.“ steht über der Liste. (Browser)
+- [x] Gegeben je ein Board, auf dem der Mensch Administrator, Bearbeiter, eingeladen und Superadmin ohne eigenes Recht ist, und eines, das er nie geöffnet hat, wenn er die Übersicht öffnet, dann trägt jede Zeile die passende Rolle („Administrator“, „Bearbeiter“, „Eingeladen“, „über Superadmin“) und bei letzter Nutzung Datum mit Uhrzeit bzw. „Nie benutzt“ — abgetastet über alle Rollen. (node)
+- [x] Gegeben ein Board mit dem Titel `<img src=x onerror=alert(1)>`, wenn `mi` die Übersicht öffnet, dann steht der Titel als Text in der Zeile und nichts wird ausgeführt. (Browser)
+- [x] Gegeben „Geheim“ von `tk`, wenn `mi` alle Seiten durchblättert und nach „Geheim“ sucht, dann erscheint es nie, und die Suche meldet „Keine Boards für „Geheim“ gefunden.“ mit „Suche leeren“. (Browser)
 
 ### Finden
 
-- [ ] Gegeben „Bau“ zuletzt benutzt am 11.12., „Altsystem“ am 08.12. und „Planung“ nie, wenn `mi` nach „Zuletzt benutzt“ ordnet, dann steht „Bau“ vor „Altsystem“ und „Planung“ hinter allen benutzten; nach „Titel“ steht „Altsystem“ vor „Bau“ vor „Planung“; jeder Wechsel beginnt wieder bei den ersten 25. (Browser)
-- [ ] Gegeben die 27 Boards von `mi`, wenn sie „Alt“ sucht, dann steht nur „Altsystem“ da mit „Reihenfolge: beste Treffer zuerst“, und eine spätere Antwort auf einen früheren Suchtext ersetzt das Ergebnis nicht. (Browser, verzögert antwortender Fake)
+- [x] Gegeben „Bau“ zuletzt benutzt am 11.12., „Altsystem“ am 08.12. und „Planung“ nie, wenn `mi` nach „Zuletzt benutzt“ ordnet, dann steht „Bau“ vor „Altsystem“ und „Planung“ hinter allen benutzten; nach „Titel“ steht „Altsystem“ vor „Bau“ vor „Planung“; jeder Wechsel beginnt wieder bei den ersten 25. (Browser)
+- [x] Gegeben die 27 Boards von `mi`, wenn sie „Alt“ sucht, dann steht nur „Altsystem“ da mit „Reihenfolge: beste Treffer zuerst“, und eine spätere Antwort auf einen früheren Suchtext ersetzt das Ergebnis nicht. (Browser, verzögert antwortender Fake)
 
 ### Zustände und Einstieg
 
-- [ ] Gegeben `ab` sieht kein Board, wenn sie die Übersicht öffnet, dann steht „Kein Board gefunden.“ mit „Lege ein neues Board an, um loszulegen.“; gegeben der Server antwortet beim Nachladen mit einem Fehler, dann bleiben die 25 Boards stehen, „Boards konnten nicht geladen werden.“ erscheint mit „Erneut versuchen“, und das lädt dieselbe Seite; gegeben die Sitzung ist abgelaufen, dann erscheint die Anmeldung statt einer Fehlermeldung. (Browser, verzögert antwortender Fake)
-- [ ] Gegeben `mi` verwaltet ein archiviertes Board, wenn sie die Übersicht öffnet, dann heißt der zweite Reiter „Archiviert (1)“ und öffnet die bestehende Archivseite; für `tk` ohne verwaltetes archiviertes Board heißt er „Archiviert (0)“. (Browser)
-- [ ] Gegeben der Umschalter mit Boards, mit einer Suche ohne Treffer und bei null archivierten Boards, wenn `mi` ihn öffnet, dann ist „Alle Boards“ jedes Mal die letzte Zeile, mit Pfeiltasten erreichbar, und öffnet die Übersicht; bei archivierten Boards steht „Archivierte Boards (n)“ direkt davor. (Browser)
+- [x] Gegeben `ab` sieht kein Board, wenn sie die Übersicht öffnet, dann steht „Kein Board gefunden.“ mit „Lege ein neues Board an, um loszulegen.“; gegeben der Server antwortet beim Nachladen mit einem Fehler, dann bleiben die 25 Boards stehen, „Boards konnten nicht geladen werden.“ erscheint mit „Erneut versuchen“, und das lädt dieselbe Seite; gegeben die Sitzung ist abgelaufen, dann erscheint die Anmeldung statt einer Fehlermeldung. (Browser, verzögert antwortender Fake)
+- [x] Gegeben `mi` verwaltet ein archiviertes Board, wenn sie die Übersicht öffnet, dann heißt der zweite Reiter „Archiviert (1)“ und öffnet die bestehende Archivseite; für `tk` ohne verwaltetes archiviertes Board heißt er „Archiviert (0)“. (Browser)
+- [x] Gegeben der Umschalter mit Boards, mit einer Suche ohne Treffer und bei null archivierten Boards, wenn `mi` ihn öffnet, dann ist „Alle Boards“ jedes Mal die letzte Zeile, mit Pfeiltasten erreichbar, und öffnet die Übersicht; bei archivierten Boards steht „Archivierte Boards (n)“ direkt davor. (Browser)
 
 ## Betroffene Verzeichnisstruktur
 
