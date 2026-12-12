@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Api;
 
@@ -28,6 +29,7 @@ internal sealed partial class FalscheMethode
     public async Task DannBehaeltJedesZielOhnePunktsegmentSeineAntwortVorDerSperreAsync()
     {
         var mi = await MiAsync();
+        var utf8 = new UTF8Encoding(false, throwOnInvalidBytes: true);
         var gemessen = new SortedDictionary<string, (int Status, string Koerper)>(StringComparer.Ordinal);
         foreach (var (methode, vorlage) in Gegenprobewege)
         {
@@ -35,7 +37,7 @@ internal sealed partial class FalscheMethode
             {
                 var ziel = string.Format(System.Globalization.CultureInfo.InvariantCulture, vorlage, form);
                 var antwort = await RufeRohAsync(methode, ziel, mi);
-                gemessen[$"{methode} {ziel}"] = (antwort.Status, Encoding.UTF8.GetString(antwort.Koerper));
+                gemessen[$"{methode} {ziel}"] = (antwort.Status, utf8.GetString(antwort.Koerper));
             }
         }
 
@@ -54,7 +56,7 @@ internal sealed partial class FalscheMethode
         foreach (var fest in festwerte)
         {
             var hatZiel = gemessen.TryGetValue(fest.Ziel, out var ist);
-            var istGleich = hatZiel && ist.Status == fest.Status && Festwert.Aus(fest.Ziel, ist.Status, ist.Koerper).Pruefsumme == fest.Pruefsumme;
+            var istGleich = hatZiel && Festwert.Aus(fest.Ziel, ist.Status, ist.Koerper) == fest;
             if (!istGleich)
             {
                 befunde.Add($"{fest.Ziel}: vorher {fest.Status} (Körper {fest.Laenge} Zeichen), jetzt {ist.Status} {ist.Koerper[..Math.Min(ist.Koerper.Length, 80)]}");
@@ -66,14 +68,18 @@ internal sealed partial class FalscheMethode
         Assert.That(gemessen.Values.Select(wert => wert.Status).Distinct().Count(), Is.GreaterThan(1), "Positivkontrolle: die Zeilen antworten verschieden");
     }
 
-    // Der Körper einer Antwort kann eine ganze Seite sein: Länge und SHA-256 halten ihn fest, ohne ihn zu kopieren.
+    // Nur die von Startseite.Lade eingesetzten Versionen hängen vom Inhalt anderer Dateien ab.
+    [GeneratedRegex("""(?<=\s(?:src|href)="/[A-Za-z0-9_.-]+\.(?:js|css))\?v=[0-9a-f]{12}(?=")""")]
+    private static partial Regex RessourcenFingerabdruck();
+
     internal sealed record Festwert(string Ziel, int Status, int Laenge, string Pruefsumme, string Anfang)
     {
         public static Festwert Aus(string ziel, int status, string koerper)
         {
-            var pruefsumme = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(koerper)));
-            var anfang = koerper[..Math.Min(koerper.Length, 40)];
-            return new Festwert(ziel, status, koerper.Length, pruefsumme, anfang);
+            var vergleichstext = RessourcenFingerabdruck().Replace(koerper, string.Empty);
+            var pruefsumme = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(vergleichstext)));
+            var anfang = vergleichstext[..Math.Min(vergleichstext.Length, 40)];
+            return new Festwert(ziel, status, vergleichstext.Length, pruefsumme, anfang);
         }
     }
 }
