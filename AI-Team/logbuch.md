@@ -1704,3 +1704,5 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-12 | #78 | Detailplanung | planer | bestanden | 2 min | claude · opus · Lauf 78-planer-2 |
 | 2026-12-12 | #277 | Entwicklertest | entwicklertester | bestanden | 10 min | opencode · openai/gpt-6.3-astra · Lauf 277-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-12 | #78 | Detailplanung | gestalter | bestanden | 1 min | opencode · openai/gpt-6.3-astra · Lauf 78-gestalter-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-12 | #282 | Kennzahlen | — | — | 2 h 39 min | Läufe 3 (bestanden 3) · Rollenzeit 2 h 33 min · Wartezeit 6 min · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 2 h 39 min |
+| 2026-12-12 | #78 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 78-product-owner-3 |
