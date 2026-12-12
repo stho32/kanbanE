@@ -11,6 +11,7 @@ betrifft:
   - A00082
   - A00083
   - A00100
+  - A00138
 herkunft: dialog
 quellen:
   - Source/KanbanE.Web/wwwroot/
