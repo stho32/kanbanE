@@ -281,6 +281,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .s360 .farbwahl .eigen .inp{width:100%}
 
 /* ── Anwendungen (I0024): Register mit Kürzel, Name und Repository-Text als Text ── */
+[id^="anwendungen-gebunden-"] .btn:is(:focus-visible,.zeigt-fokus){outline-color:var(--kd-accent-ink)}
 .anw-liste{display:flex;flex-direction:column;background:var(--kd-surface);border:1px solid var(--kd-line-strong)}
 .anw{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:start;gap:4px 12px;min-height:44px;padding:8px 12px;border-bottom:1px solid var(--kd-line)}
 .anw:last-child{border-bottom:0}
@@ -8524,6 +8525,202 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 </div>
 </div>
   </div>
+  <div class="bst-kopf">
+    <h3>Bindungen · Vorschlag zur PO-Freigabe</h3>
+    <p>I0078 · R00127 · F0092 · 409 <code>anwendung.gebunden</code> erst ohne Herkunft. Ausschnitt der erhaltenen Zeile nach dem Schließen der Rückfrage. Fokus zurück auf „Entfernen“, Meldung einmal ansagen. Name immer als Text. Aktive und archivierte Boards getrennt zählen, Nullgruppen weglassen, keine Boardnamen. Bei nur einer Bindung: „Löse zuerst diese Bindung.“</p>
+  </div>
+  <section id="anwendungen-gebunden-gemischt"><h3>1 aktiv · 1 archiviert</h3>
+    <div class="buehne">
+      <figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild" data-theme="light" style="width:1120px" data-zustand="anwendungen-gebunden-gemischt-1120-light">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-gemischt-1120-light-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-gemischt-1120-light-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 1 aktives Board und 1 archiviertes Board gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild" data-theme="dark" style="width:1120px" data-zustand="anwendungen-gebunden-gemischt-1120-dark">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-gemischt-1120-dark-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-gemischt-1120-dark-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 1 aktives Board und 1 archiviertes Board gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild s360" data-theme="light" style="width:360px" data-zustand="anwendungen-gebunden-gemischt-360-light">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-gemischt-360-light-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-gemischt-360-light-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 1 aktives Board und 1 archiviertes Board gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild s360" data-theme="dark" style="width:360px" data-zustand="anwendungen-gebunden-gemischt-360-dark">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-gemischt-360-dark-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-gemischt-360-dark-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 1 aktives Board und 1 archiviertes Board gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="anwendungen-gebunden-archiviert"><h3>Nur archivierte Boards</h3>
+    <div class="buehne">
+      <figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild" data-theme="light" style="width:1120px" data-zustand="anwendungen-gebunden-archiviert-1120-light">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-archiviert-1120-light-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-archiviert-1120-light-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 2 archivierte Boards gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild" data-theme="dark" style="width:1120px" data-zustand="anwendungen-gebunden-archiviert-1120-dark">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-archiviert-1120-dark-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-archiviert-1120-dark-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 2 archivierte Boards gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild s360" data-theme="light" style="width:360px" data-zustand="anwendungen-gebunden-archiviert-360-light">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-archiviert-360-light-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-archiviert-360-light-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 2 archivierte Boards gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild s360" data-theme="dark" style="width:360px" data-zustand="anwendungen-gebunden-archiviert-360-dark">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-archiviert-360-dark-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-archiviert-360-dark-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 2 archivierte Boards gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="anwendungen-gebunden-aktiv"><h3>Nur aktive Boards</h3>
+    <div class="buehne">
+      <figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+        <div class="bild" data-theme="light" style="width:1120px" data-zustand="anwendungen-gebunden-aktiv-1120-light">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-aktiv-1120-light-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-aktiv-1120-light-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 3 aktive Boards gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+        <div class="bild" data-theme="dark" style="width:1120px" data-zustand="anwendungen-gebunden-aktiv-1120-dark">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-aktiv-1120-dark-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-aktiv-1120-dark-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 3 aktive Boards gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall"><figcaption class="fall-titel">Hell · 360 px</figcaption>
+        <div class="bild s360" data-theme="light" style="width:360px" data-zustand="anwendungen-gebunden-aktiv-360-light">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-aktiv-360-light-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-aktiv-360-light-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 3 aktive Boards gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall"><figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+        <div class="bild s360" data-theme="dark" style="width:360px" data-zustand="anwendungen-gebunden-aktiv-360-dark">
+          <div class="anw-liste" role="list" aria-label="Anwendungen">
+<div class="anw" role="listitem">
+<span class="anw-kuerzel">kd</span>
+<div class="anw-text"><span class="anw-name">kanbanD</span><span class="anw-repo">ssh://host/kanbanD</span></div>
+<div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-gebunden-aktiv-360-dark-meldung">Entfernen</button></div>
+<div class="meldung" id="anwendungen-gebunden-aktiv-360-dark-meldung" role="alert" style="grid-column:1 / -1">
+  <b>Anwendung in Gebrauch</b>
+  <span>kanbanD ist an 3 aktive Boards gebunden. Löse zuerst diese Bindungen.</span>
+</div>
+</div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
 </section>
 
 <section class="noten" id="anwendungen-notiz">
@@ -8566,9 +8763,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
       „Die Anwendung gibt es nicht mehr.“ in <code>role="alert"</code>.</li>
     <li><b>Entfernen</b>: Bestätigung wie <code>#anwendungen-entfernen</code>; <code>DELETE
       /api/anwendungen/{kuerzel}</code>. 204 → Liste neu laden, Meldung „Anwendung „&lt;Name&gt;“ entfernt.“ in
-      <code>role="status"</code>. 404 → „Die Anwendung gibt es nicht mehr.“, Liste neu laden. Bis I0078 ohne
-      Bindungsprüfung; ab I0078 409 <code>anwendung.gebunden</code> („Die Anwendung ist noch an N Boards
-      gebunden. Löse zuerst die Bindung.“, Zahl aus der Antwort) — I0078 zeichnet und baut diesen Ausgang.
+      <code>role="status"</code>. 404 → „Die Anwendung gibt es nicht mehr.“, Liste neu laden. I0078: <a href="#anwendungen-gebunden-gemischt">409 bei aktiven oder archivierten Bindungen</a>.
       I0108: <a href="#anwendungen-in-gebrauch">409 <code>anwendung.verwendet</code>: Anwendung in Gebrauch</a>.</li>
     <li><b>Rechte</b>: Lesen jeder Angemeldete, auch mit Key (Agenten brauchen die Kürzel); Pflegen nur der
       Superadmin mit Sitzung (ADR-0040, ADR-0038). 403 <code>recht.fehlt</code> blendet „+ Anwendung“, alle
@@ -8593,7 +8788,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
     <tr><td>404 <code>anwendung.unbekannt</code></td><td>Die Anwendung gibt es nicht mehr.</td></tr>
     <tr><td>403 <code>recht.fehlt</code></td><td>Du darfst das Register der Anwendungen nicht mehr pflegen. Nur der Superadmin ändert es. Die Liste bleibt zum Lesen.</td></tr>
     <tr><td>5xx / Netz</td><td>Die Anwendung konnte nicht angelegt werden. Bitte erneut versuchen. (bzw. geändert/entfernt)</td></tr>
-    <tr><td>409 <code>anwendung.gebunden</code> (ab I0078)</td><td>Die Anwendung ist noch an N Boards gebunden. Löse zuerst die Bindung.</td></tr>
+    <tr><td>409 <code>anwendung.gebunden</code> (ab I0078)</td><td><a href="#anwendungen-gebunden-gemischt">Vorschlag: Meldung nach Zahl aktiver und archivierter Boards</a></td></tr>
   </table>
 
   <h3>Gestaltung und Bedienung</h3>
@@ -8663,7 +8858,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
   <ul>
     <li>Ein eigener Erfolgszustand („angelegt“) ist nicht als Bild gezeichnet; die Rückmeldung steht als
       <code>role="status"</code>-Zeile über der Liste (Wortlaut in dieser Notiz).</li>
-    <li>409 <code>anwendung.gebunden</code> gehört zu I0078; hier nur als Wortlaut und als Verweis vermerkt.</li>
+    <li>409 <code>anwendung.gebunden</code> gehört zu I0078; siehe <a href="#anwendungen-gebunden-gemischt">Bindungen</a>.</li>
     <li>Der Token-Befund am Feldrand (<code>--kd-line-strong</code> &lt; 3:1) bleibt wie in D0002/D0003 offen.</li>
   </ul>
 </section>

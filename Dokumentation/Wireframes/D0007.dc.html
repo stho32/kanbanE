@@ -886,6 +886,25 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   #spaltenmenue-admin{margin-inline:-32px}
   #spaltenmenue-admin .fall-titel{padding-inline:8px}
 }
+
+/* I0078 · Der Umschalter bleibt außerhalb der Titel- und Chipzeile. */
+.bindungskopf .bild{max-width:100%;width:1120px;container-type:inline-size}
+.bindungskopf .handy-bild{width:320px}
+.bindungskopf .fall{max-width:100%}
+.bindungskopf .titelzeile{padding:12px 16px;flex-wrap:wrap;gap:8px 12px}
+.bindungskopf .bordtitel{margin:0;overflow-wrap:anywhere;min-width:0}
+.bindungskopf .titelzeile .btn{margin-left:auto}
+.bindungskopf .wahl{min-inline-size:48px}
+.bindungskopf .kz-btn{min-inline-size:48px}
+.kopf-chips{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;margin:0;padding:0;list-style:none}
+.kopf-chips li{max-width:100%;padding:3px 8px;background:var(--kd-surface);border:1px solid var(--kd-line-strong);color:var(--kd-text)}
+.kopf-chips code{color:var(--kd-accent-ink);font-weight:500}
+.kopf-chips .lang{max-width:min(100%,32ch);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kopf-chips .lang:is(:hover,:focus,.voll){white-space:normal;overflow-wrap:anywhere;outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+@container (width < 600px){
+  .bindungskopf .titelzeile{padding:6px 8px;gap:6px}
+  .kopf-chips{order:1;flex-basis:100%}
+}
 </style>
 </helmet>
 </head>
@@ -915,6 +934,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#zustand-seite-nicht-gefunden">Seite nicht gefunden</a></li>
     <li><a href="#zustand-board-ladefehler">Ladefehler</a></li>
     <li><a href="#zustand-board-kein-board">kein Board beim Start</a></li>
+    <li><a href="#kopf-anwendungen">Anwendungen im Kopf</a></li>
     <li><a href="#zustand-board-aufgaben">Karten mit Aufgaben (I0094)</a></li>
     <li><a href="#aufgabe-karte">Karte als Link (I0099)</a></li>
     <li><a href="#aufgabe-kartenmetadaten">Kartenmetadaten (I0052)</a></li>
@@ -13660,6 +13680,678 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       </ol>
     </aside>
   </div>
+</section>
+
+<section class="bst bindungskopf" id="kopf-anwendungen">
+  <div class="bst-kopf">
+    <h2>Board-Sicht · Anwendungen <span class="id">I0078 · R00127 · F0091</span></h2>
+    <p>Vorschlag zur PO-Freigabe · Kopfausschnitte. Ohne Bindung entfällt die ganze Liste. Sonst stehen Kürzel und Name als Text neben dem Titel, auf dem Handy darunter. Der Board-Umschalter behält seine eigene Fläche.</p>
+    <p>Nur gekürzte Namen erhalten einen Tabstopp. Fokus oder Hover zeigt den ganzen Namen im selben Chip, ebenso Antippen zum Fokussieren. Kein Link, keine Aktion. Volltext auch im Titelattribut und im Lesebaum. Bei Bindungsänderungen die Liste neu lesen, ohne den Fokus zu verschieben.</p>
+  </div>
+  <section id="kopf-anwendungen-keine"><h3>Betrieb · ungebunden</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 1120 px · tk</figcaption>
+        <div class="bild" data-theme="light" data-zustand="kopf-anwendungen-keine-1120-light">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Betrieb</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>tk</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Betrieb</h4>
+            <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 1120 px · tk</figcaption>
+        <div class="bild" data-theme="dark" data-zustand="kopf-anwendungen-keine-1120-dark">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Betrieb</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>tk</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Betrieb</h4>
+            <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 320 px · tk</figcaption>
+        <div class="bild touch handy-bild" data-theme="light" data-zustand="kopf-anwendungen-keine-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Betrieb"><span class="txt">Betrieb</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Betrieb</h4>
+            <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 320 px · tk</figcaption>
+        <div class="bild touch handy-bild" data-theme="dark" data-zustand="kopf-anwendungen-keine-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Betrieb"><span class="txt">Betrieb</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von tk"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Betrieb</h4>
+            <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="kopf-anwendungen-eine"><h3>Eine Anwendung</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="light" data-zustand="kopf-anwendungen-eine-1120-light">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="dark" data-zustand="kopf-anwendungen-eine-1120-dark">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="light" data-zustand="kopf-anwendungen-eine-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="dark" data-zustand="kopf-anwendungen-eine-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="kopf-anwendungen-zwei"><h3>Zwei Anwendungen · nach Kürzel</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="light" data-zustand="kopf-anwendungen-zwei-1120-light">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>gw:</code> <bdi>gitreviewA</bdi></li>
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="dark" data-zustand="kopf-anwendungen-zwei-1120-dark">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>gw:</code> <bdi>gitreviewA</bdi></li>
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="light" data-zustand="kopf-anwendungen-zwei-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>gw:</code> <bdi>gitreviewA</bdi></li>
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="dark" data-zustand="kopf-anwendungen-zwei-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>gw:</code> <bdi>gitreviewA</bdi></li>
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="kopf-anwendungen-zwoelf"><h3>Zwölf Anwendungen · Umbruch und Kürzung</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="light" data-zustand="kopf-anwendungen-zwoelf-1120-light">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>api:</code> <bdi>Gateway</bdi></li>
+              <li><code>au:</code> <bdi>Auftrag</bdi></li>
+              <li><code>db:</code> <bdi>Datenbank</bdi></li>
+              <li><code>dok:</code> <bdi>Handbuch</bdi></li>
+              <li><code>fi:</code> <bdi>Finanzen</bdi></li>
+              <li><code>gw:</code> <bdi>gitreviewA</bdi></li>
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+              <li><code>log:</code> <bdi>Protokoll</bdi></li>
+              <li class="lang" tabindex="0" title="AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA"><code>qa:</code> <bdi>AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA</bdi></li>
+              <li><code>su:</code> <bdi>Suche</bdi></li>
+              <li><code>tr:</code> <bdi>transcriptreviewA</bdi></li>
+              <li><code>web:</code> <bdi>Portal</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="dark" data-zustand="kopf-anwendungen-zwoelf-1120-dark">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>api:</code> <bdi>Gateway</bdi></li>
+              <li><code>au:</code> <bdi>Auftrag</bdi></li>
+              <li><code>db:</code> <bdi>Datenbank</bdi></li>
+              <li><code>dok:</code> <bdi>Handbuch</bdi></li>
+              <li><code>fi:</code> <bdi>Finanzen</bdi></li>
+              <li><code>gw:</code> <bdi>gitreviewA</bdi></li>
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+              <li><code>log:</code> <bdi>Protokoll</bdi></li>
+              <li class="lang" tabindex="0" title="AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA"><code>qa:</code> <bdi>AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA</bdi></li>
+              <li><code>su:</code> <bdi>Suche</bdi></li>
+              <li><code>tr:</code> <bdi>transcriptreviewA</bdi></li>
+              <li><code>web:</code> <bdi>Portal</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="light" data-zustand="kopf-anwendungen-zwoelf-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn zeigt-fokus" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>api:</code> <bdi>Gateway</bdi></li>
+              <li><code>au:</code> <bdi>Auftrag</bdi></li>
+              <li><code>db:</code> <bdi>Datenbank</bdi></li>
+              <li><code>dok:</code> <bdi>Handbuch</bdi></li>
+              <li><code>fi:</code> <bdi>Finanzen</bdi></li>
+              <li><code>gw:</code> <bdi>gitreviewA</bdi></li>
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+              <li><code>log:</code> <bdi>Protokoll</bdi></li>
+              <li class="lang" tabindex="0" title="AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA"><code>qa:</code> <bdi>AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA</bdi></li>
+              <li><code>su:</code> <bdi>Suche</bdi></li>
+              <li><code>tr:</code> <bdi>transcriptreviewA</bdi></li>
+              <li><code>web:</code> <bdi>Portal</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="dark" data-zustand="kopf-anwendungen-zwoelf-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn zeigt-fokus" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>api:</code> <bdi>Gateway</bdi></li>
+              <li><code>au:</code> <bdi>Auftrag</bdi></li>
+              <li><code>db:</code> <bdi>Datenbank</bdi></li>
+              <li><code>dok:</code> <bdi>Handbuch</bdi></li>
+              <li><code>fi:</code> <bdi>Finanzen</bdi></li>
+              <li><code>gw:</code> <bdi>gitreviewA</bdi></li>
+              <li><code>kd:</code> <bdi>kanbanD</bdi></li>
+              <li><code>log:</code> <bdi>Protokoll</bdi></li>
+              <li class="lang" tabindex="0" title="AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA"><code>qa:</code> <bdi>AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA</bdi></li>
+              <li><code>su:</code> <bdi>Suche</bdi></li>
+              <li><code>tr:</code> <bdi>transcriptreviewA</bdi></li>
+              <li><code>web:</code> <bdi>Portal</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="kopf-anwendungen-lang"><h3>60 Zeichen · voller Name bei Fokus</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="light" data-zustand="kopf-anwendungen-lang-1120-light">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li class="lang voll" tabindex="0" title="AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA"><code>qa:</code> <bdi>AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="dark" data-zustand="kopf-anwendungen-lang-1120-dark">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li class="lang voll" tabindex="0" title="AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA"><code>qa:</code> <bdi>AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="light" data-zustand="kopf-anwendungen-lang-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li class="lang voll" tabindex="0" title="AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA"><code>qa:</code> <bdi>AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="dark" data-zustand="kopf-anwendungen-lang-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li class="lang voll" tabindex="0" title="AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA"><code>qa:</code> <bdi>AnwendungsverwaltungEntwicklungQualitätssicherungProduktionA</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="kopf-anwendungen-text"><h3>Markup als Text</h3>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="light" data-zustand="kopf-anwendungen-text-1120-light">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>tr:</code> <bdi>&lt;b&gt;x&lt;/b&gt;</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 1120 px · jb</figcaption>
+        <div class="bild" data-theme="dark" data-zustand="kopf-anwendungen-text-1120-dark">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>tr:</code> <bdi>&lt;b&gt;x&lt;/b&gt;</bdi></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="light" data-zustand="kopf-anwendungen-text-320-light">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>tr:</code> <bdi>&lt;b&gt;x&lt;/b&gt;</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel · 320 px · jb</figcaption>
+        <div class="bild touch handy-bild" data-theme="dark" data-zustand="kopf-anwendungen-text-320-dark">
+        <header class="kz handy-kopf">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+          <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+          <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+        </header>
+          <div class="titelzeile">
+            <h4 class="bordtitel">Entwicklung</h4>
+            <ul class="kopf-chips" aria-label="Anwendungen">
+              <li><code>tr:</code> <bdi>&lt;b&gt;x&lt;/b&gt;</bdi></li>
+            </ul>
+          </div>
+        <div class="handy-waehler" role="group" aria-label="Spalten">
+          <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+          <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+            <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+        </div>
+        </div>
+      </figure>
+    </div>
+  </section>
 </section>
 
 </div>

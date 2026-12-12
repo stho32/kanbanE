@@ -6,7 +6,7 @@ canvas:
 seed: .claude/wireframes/kanbanE.html
 art: mockup
 richtung: Blaugrau, eckig, dicht — IBM Plex Sans/Mono, dunkle Kopfzeile, Zeile 28 px (kd-tokens.css aus dem Host)
-stand: 2026-12-11
+stand: 2026-12-12
 zurueckgeholt:
 ---
 
@@ -87,6 +87,7 @@ Ein Richtungsvergleich entfällt.
 | 2026-12-08 | D0018 – I0163 Thema je Benutzer (R00099, B0972) | Neues Artboard [Rahmen der Oberfläche · Anzeige](D0018.dc.html#anzeige): Kontomenü, aktuelle Wahl, Speichern, Rücknahme, Ladefehler und Anmeldung, jeweils hell und dunkel bei 1120 und 360 px | Radiogruppe in einer am Kontoknopf verankerten Fläche. Das Thema wirkt sofort und wird bei Fehler zurückgenommen; die Anmeldung behält das zuletzt benutzte Thema (PO #163). |
 
 | 2026-12-11 | D0020 – Boardübersicht (#268) | [Boardübersicht](D0020.dc.html#aktiv) mit aktiven und archivierten Boards, Zeilenmenüs, Suche, Sortierwahl, Nachladen und Meldungszuständen je hell/dunkel bei 1120 und 360 px; D0007: [„Alle Boards“ im Umschalter](D0007.dc.html#archiv-board-umschalter) | ADR-0081, A00131, A00132 und PO #268. Bestandstokens und statische Zustandsansichten; „Mehr“ und `g b` erst mit I0161. Duplizieren im Entwurf gemäß geltendem Bestandsrecht (ADR-0066 E5). |
+| 2026-12-12 | I0078 · Anwendungen binden (#78) | [Ankreuzliste](D0008.dc.html#anwendungen), [Board-Kopf](D0007.dc.html#kopf-anwendungen), [Registermeldung](D0004.dc.html#anwendungen-gebunden-gemischt) · Wortlaute als Vorschlag zur PO-Freigabe | R00127, A00136, ADR-0083, PO #78: Mehrfachwahl; aktive und archivierte Boards halten getrennt nach Zahl fest. |
 
 ## Offene Fragen
 
