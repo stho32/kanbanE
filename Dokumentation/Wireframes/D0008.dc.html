@@ -526,6 +526,42 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
   .f-reihe>.btn{grid-column:1;grid-row:auto;order:1;justify-self:start}
   .f-reihe>.f-wert,.f-reihe>.hin,.f-reihe>.fehler,.f-reihe>.meldung{grid-column:1/-1}
 }
+/* I0082 · Vorschau unabhängig von den übrigen Reitern */
+#transkripte{color-scheme:light;background:var(--kd-bg);color:var(--kd-text)}
+#transkripte:has(#transkripte-dunkel:checked){color-scheme:dark}
+.tr-buehne{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:1120px;background:var(--kd-bg)}
+#transkripte:has(#transkripte-schmal:checked) .tr-buehne{max-width:360px}
+#transkripte:has(#transkripte-klein:checked) .tr-buehne{max-width:320px}
+.tr-buehne figure{scroll-margin:12px}
+.tr-buehne .einrichten span{padding-inline:8px}
+.tr-buehne [aria-current]{box-shadow:inset 3px 0 currentColor}
+.tr-buehne .inhalt{min-width:0;overflow-wrap:anywhere}
+.tr-ausschnitt{padding:16px;max-width:552px}
+.tr-ausschnitt>.textlink{margin-top:8px}
+.tr-buehne .karte{grid-template-columns:minmax(0,1fr);gap:12px}
+.tr-wahl{min-width:0;margin:0;padding:0;border:0}
+.tr-wahl legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px}
+.tr-segment{display:flex;width:fit-content;max-width:100%;margin-block:12px 8px;border:1px solid var(--kd-feld-rand)}
+.tr-segment label{display:flex;align-items:center;justify-content:center;gap:4px;min-height:max(var(--kd-ziel),var(--kd-row));min-width:48px;padding:4px 8px;cursor:pointer}
+.tr-segment label+label{border-left:1px solid var(--kd-feld-rand)}
+.tr-segment input{flex:none;margin:0;accent-color:var(--kd-accent-ink)}
+.tr-segment label:has(:checked){font-weight:600;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.tr-segment label:has(:focus-visible){outline:2px solid currentColor;outline-offset:-3px}
+.tr-segment input:focus-visible{outline:none}
+.tr-wahl:disabled .tr-segment label{cursor:default;background:var(--kd-sunken);color:var(--kd-muted)}
+.tr-wahl:disabled label:has(:checked){text-decoration:underline}
+.tr-wahl:has([value=vorgabe]:checked) .tr-eigen,
+.tr-wahl:not(:has([value=vorgabe]:checked)) .tr-folgt{display:none}
+@container (width <= 600px){
+  .tr-buehne .seite,.tr-buehne .kz,.tr-ausschnitt{--kd-ziel:48px}
+  .tr-ausschnitt{padding:12px}
+  .tr-segment label{padding-inline:5px}
+}
+@media(width <= 360px){
+  .tr-buehne{margin-inline:-8px}
+  .tr-buehne figcaption{padding-inline:8px}
+  .tr-buehne .bild{outline-offset:-1px}
+}
 </style>
 </helmet>
 </head>
@@ -535,6 +571,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
   <h1>D0008 · Board einrichten</h1>
   <a class="textlink" href="#berichte">Einrichten · Berichte</a>
   <a class="textlink" href="#termine">Einrichten · Termine</a>
+  <a class="textlink" href="#transkripte">Einrichten · Transkripte</a>
   <p class="unter">kanbanE · I0083 F0049 · R00104 · Statische Vorschau, keine laufende Anwendung.</p>
 </header>
 
@@ -6985,6 +7022,309 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       <li>Einmal „Speichern“ für den Abschnitt: nur Änderungen zusammen senden, nichts bei unverändertem Stand. Puffer und Zieltermin leer speichern wie Zurücksetzen. „Zurücksetzen“ nur bei gesetztem Wert: sofort nur dieses Feld als <code>null</code> senden, Gelb und Rot jeweils als eigenes Paar. Entwürfe anderer Felder nicht mitsenden.</li>
       <li>Bis zur Antwort alle Eingaben und Aktionen des Abschnitts sperren, auch per Tastatur. Fokus und Entwurf halten, erst die Antwort bestätigt den Stand. Bei unklarem Ausgang nachlesen statt wiederholen. Fehler am Feld ansagen, Eingabe erhalten, ersten Fehler fokussieren. Vor dem Senden ganze Zahlen und echte Kalendertage samt Grenzen prüfen. Gelb mit Rot an beiden Enden einschließlich Vorgaben vergleichen, auch nach einem Zurücksetzen. Keine Ordnung innerhalb eines Paares verlangen. Bei unklarem Zonenfehler vom Server beide Regeln an den Zonen zeigen.</li>
       <li>Bei <code>board.fever-geaendert</code> oder <code>board.berichtsbasis-geaendert</code> betroffenen Stand nachlesen, Hinweis neu bewerten, jüngste Lesung verwenden. Offene Eingaben und Fokus erhalten. „Einstellungen aktualisiert.“ erst nach dem Nachladen ansagen.</li>
+    </ul>
+  </aside>
+</section>
+<section class="bst" id="transkripte" aria-labelledby="transkripte-titel">
+  <h2 id="transkripte-titel">Einrichten · Transkripte</h2>
+  <p class="unter">I0082 · F0100 · R00132 · Alle Wortlaute sind Vorschläge zur PO-Freigabe. Statische Zustände, ab dem zweiten Bild nur der Inhalt. Tab zur Wahl, Pfeiltasten zum Ausprobieren, keine Speicherung.</p>
+  <nav class="verz" aria-label="Zustände der Transkripterfassung">
+    <a href="#transkripte-vorgabe-an">Vorgabe an</a>
+    <a href="#transkripte-vorgabe-aus">Vorgabe aus</a>
+    <a href="#transkripte-eigen-an">Eigener Wert an</a>
+    <a href="#transkripte-eigen-aus">Eigener Wert aus</a>
+    <a href="#transkripte-sendet">Sendet</a>
+    <a href="#transkripte-unbestaetigt">Unbestätigt</a>
+    <a href="#transkripte-fehler">Abgelehnt</a>
+    <a href="#transkripte-kein-recht">Kein Recht</a>
+    <a href="#transkripte-nicht-gefunden">Board nicht gefunden</a>
+    <a href="#transkripte-laedt">Laden</a>
+    <a href="#transkripte-ladefehler">Ladefehler</a>
+    <a href="#transkripte-live">Live</a>
+    <a href="#transkripte-fokus">Fensterfokus</a>
+    <a href="#transkripte-notiz">Notiz für den Bau</a>
+  </nav>
+  <fieldset class="vorschau-wahl">
+    <legend>Vorschau · Transkripte</legend>
+    <label><input id="transkripte-hell" type="radio" name="tr-thema" checked> Hell</label>
+    <label><input id="transkripte-dunkel" type="radio" name="tr-thema"> Dunkel</label>
+    <label><input id="transkripte-breit" type="radio" name="tr-breite" checked> Desktop · 1120 px</label>
+    <label><input id="transkripte-schmal" type="radio" name="tr-breite"> 360 px</label>
+    <label><input id="transkripte-klein" type="radio" name="tr-breite"> 320 px</label>
+  </fieldset>
+  <div class="tr-buehne">
+    <figure id="transkripte-vorgabe-an">
+      <figcaption>Vorgabe an · Entwicklung · mi</figcaption>
+      <div class="bild">
+        <header class="kz">
+          <b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+          <a href="#allgemein-einstieg">Einrichten</a>
+          <button type="button">Info</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+        </header>
+        <div class="seite">
+          <nav class="einrichten" aria-label="Einrichten">
+            <b>Einrichten</b>
+            <a href="#allgemein-einstieg">Allgemein</a>
+            <a href="#spalten-liste">Spalten</a>
+            <span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span>
+            <span aria-disabled="true">Termine</span>
+            <a href="#berichte-leer">Berichte</a>
+            <a href="#transkripte-vorgabe-an" aria-current="page">Transkripte</a>
+            <span aria-disabled="true">Board</span>
+            <a href="#allgemein-rechte">Rechte</a>
+          </nav>
+          <div class="inhalt">
+            <h3>Transkripte</h3>
+            <div class="karte">
+              <fieldset class="tr-wahl" aria-describedby="tr-vorgabe-an-hilfe">
+                <legend>Transkripte erfassen</legend>
+                <p id="tr-vorgabe-an-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+                <div class="tr-segment">
+                    <label><input type="radio" name="tr-vorgabe-an" value="an"><span>an</span></label>
+                    <label><input type="radio" name="tr-vorgabe-an" value="aus"><span>aus</span></label>
+                    <label><input type="radio" name="tr-vorgabe-an" value="vorgabe" checked><span>Vorgabe (derzeit an)</span></label>
+                </div>
+                <p class="tr-folgt">Dieses Board folgt der Vorgabe der Instanz.</p>
+                <p class="tr-eigen">Dieses Board hat einen eigenen Wert.</p>
+              </fieldset>
+              <p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-vorgabe-aus">
+      <figcaption>Vorgabe aus · ohne eigenen Wert</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <div class="karte">
+            <fieldset class="tr-wahl" aria-describedby="tr-vorgabe-aus-hilfe">
+              <legend>Transkripte erfassen</legend>
+              <p id="tr-vorgabe-aus-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+              <div class="tr-segment">
+                  <label><input type="radio" name="tr-vorgabe-aus" value="an"><span>an</span></label>
+                  <label><input type="radio" name="tr-vorgabe-aus" value="aus"><span>aus</span></label>
+                  <label><input type="radio" name="tr-vorgabe-aus" value="vorgabe" checked><span>Vorgabe (derzeit aus)</span></label>
+              </div>
+              <p class="tr-folgt">Dieses Board folgt der Vorgabe der Instanz.</p>
+              <p class="tr-eigen">Dieses Board hat einen eigenen Wert.</p>
+            </fieldset>
+            <p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-eigen-an">
+      <figcaption>Eigener Wert an · die Vorgabe ist ebenfalls an</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <div class="karte">
+            <fieldset class="tr-wahl" aria-describedby="tr-eigen-an-hilfe">
+              <legend>Transkripte erfassen</legend>
+              <p id="tr-eigen-an-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+              <div class="tr-segment">
+                  <label><input type="radio" name="tr-eigen-an" value="an" checked><span>an</span></label>
+                  <label><input type="radio" name="tr-eigen-an" value="aus"><span>aus</span></label>
+                  <label><input type="radio" name="tr-eigen-an" value="vorgabe"><span>Vorgabe (derzeit an)</span></label>
+              </div>
+              <p class="tr-folgt">Dieses Board folgt der Vorgabe der Instanz.</p>
+              <p class="tr-eigen">Dieses Board hat einen eigenen Wert.</p>
+            </fieldset>
+            <p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-eigen-aus">
+      <figcaption>Eigener Wert aus · nach Bestätigung</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <div class="karte">
+            <fieldset class="tr-wahl" aria-describedby="tr-eigen-aus-hilfe">
+              <legend>Transkripte erfassen</legend>
+              <p id="tr-eigen-aus-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+              <div class="tr-segment">
+                  <label><input type="radio" name="tr-eigen-aus" value="an"><span>an</span></label>
+                  <label><input type="radio" name="tr-eigen-aus" value="aus" checked><span>aus</span></label>
+                  <label><input type="radio" name="tr-eigen-aus" value="vorgabe"><span>Vorgabe (derzeit an)</span></label>
+              </div>
+              <p class="tr-folgt">Dieses Board folgt der Vorgabe der Instanz.</p>
+              <p class="tr-eigen">Dieses Board hat einen eigenen Wert.</p>
+            </fieldset>
+            <p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-sendet">
+      <figcaption>Sendet · von Vorgabe auf aus · letzter bestätigter Stand</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <div class="karte">
+            <fieldset class="tr-wahl" aria-describedby="tr-sendet-hilfe" disabled>
+              <legend>Transkripte erfassen</legend>
+              <p id="tr-sendet-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+              <div class="tr-segment">
+                  <label><input type="radio" name="tr-sendet" value="an"><span>an</span></label>
+                  <label><input type="radio" name="tr-sendet" value="aus"><span>aus</span></label>
+                  <label><input type="radio" name="tr-sendet" value="vorgabe" checked><span>Vorgabe (derzeit an)</span></label>
+              </div>
+              <p class="tr-folgt">Dieses Board folgt der Vorgabe der Instanz.</p>
+              <p class="tr-eigen">Dieses Board hat einen eigenen Wert.</p>
+            </fieldset>
+            <p class="meldung hinweis" role="status">„aus“ wird gespeichert …</p>
+            <p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-unbestaetigt">
+      <figcaption>Unbestätigt · letzter bestätigter Stand, keine weitere Wahl</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <div class="karte">
+            <fieldset class="tr-wahl" aria-describedby="tr-unbestaetigt-hilfe" disabled>
+              <legend>Transkripte erfassen</legend>
+              <p id="tr-unbestaetigt-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+              <div class="tr-segment">
+                  <label><input type="radio" name="tr-unbestaetigt" value="an"><span>an</span></label>
+                  <label><input type="radio" name="tr-unbestaetigt" value="aus"><span>aus</span></label>
+                  <label><input type="radio" name="tr-unbestaetigt" value="vorgabe" checked><span>Vorgabe (derzeit an)</span></label>
+              </div>
+              <p>Letzter bestätigter Stand: Dieses Board folgt der Vorgabe der Instanz.</p>
+            </fieldset>
+            <p class="meldung fehler" role="alert">Keine Bestätigung erhalten. Die Einstellung kann trotzdem gespeichert worden sein.</p>
+            <button type="button" class="btn fokus">Neuen Stand laden</button>
+            <p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-fehler">
+      <figcaption>Abgelehnt · 400 oder 413 · bisherige Wahl wieder bedienbar</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <div class="karte">
+            <fieldset class="tr-wahl" aria-describedby="tr-fehler-hilfe">
+              <legend>Transkripte erfassen</legend>
+              <p id="tr-fehler-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+              <div class="tr-segment">
+                  <label><input type="radio" name="tr-fehler" value="an"><span>an</span></label>
+                  <label><input type="radio" name="tr-fehler" value="aus"><span>aus</span></label>
+                  <label><input type="radio" name="tr-fehler" value="vorgabe" checked><span>Vorgabe (derzeit an)</span></label>
+              </div>
+              <p class="tr-folgt">Dieses Board folgt der Vorgabe der Instanz.</p>
+              <p class="tr-eigen">Dieses Board hat einen eigenen Wert.</p>
+            </fieldset>
+            <p class="meldung fehler" role="alert">Die Einstellung konnte nicht gespeichert werden. Wähle erneut.</p>
+            <p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-kein-recht">
+      <figcaption>Kein Recht · Direktaufruf (403) · tk oder jb, ohne Reiter</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Kein Recht</h3>
+          <p class="meldung fehler" role="alert">Du hast kein Recht, die Transkripterfassung für dieses Board einzurichten.</p>
+          <a class="textlink fokus" href="D0007.dc.html#zustand-board-aufgaben">Zurück zum Board</a>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-nicht-gefunden">
+      <figcaption>Board nicht gefunden · 404 · ohne Boarddaten</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Board nicht gefunden</h3>
+          <p class="meldung fehler" role="alert">Unter dieser Adresse gibt es kein Board, das du sehen kannst.</p>
+          <a class="textlink fokus" href="D0007.dc.html#umschalter-zuletzt">Zur Boardauswahl</a>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-laedt">
+      <figcaption>Laden · noch keine Wahl</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <p role="status">Einstellung wird geladen …</p>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-ladefehler">
+      <figcaption>Ladefehler · keine Schreibaktion</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <div class="karte">
+            <p class="meldung fehler" role="alert">Die Einstellung konnte nicht geladen werden.</p>
+            <button type="button" class="btn fokus">Erneut laden</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-live">
+      <figcaption>Live · zweites Fenster von ra nach der Änderung durch mi</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <div class="karte">
+            <fieldset class="tr-wahl" aria-describedby="tr-live-hilfe">
+              <legend>Transkripte erfassen</legend>
+              <p id="tr-live-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+              <div class="tr-segment">
+                  <label><input type="radio" name="tr-live" value="an"><span>an</span></label>
+                  <label><input type="radio" name="tr-live" value="aus" checked><span>aus</span></label>
+                  <label><input type="radio" name="tr-live" value="vorgabe"><span>Vorgabe (derzeit an)</span></label>
+              </div>
+              <p class="tr-folgt">Dieses Board folgt der Vorgabe der Instanz.</p>
+              <p class="tr-eigen">Dieses Board hat einen eigenen Wert.</p>
+            </fieldset>
+            <p class="meldung hinweis" role="status">Einstellung aktualisiert.</p>
+            <p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="transkripte-fokus">
+      <figcaption>Fensterfokus · Vorgabe von an auf aus · eigener Wert bleibt an</figcaption>
+      <div class="bild">
+        <div class="tr-ausschnitt inhalt">
+          <h3>Transkripte</h3>
+          <div class="karte">
+            <fieldset class="tr-wahl" aria-describedby="tr-fokus-hilfe">
+              <legend>Transkripte erfassen</legend>
+              <p id="tr-fokus-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+              <div class="tr-segment">
+                  <label><input type="radio" name="tr-fokus" value="an" checked><span>an</span></label>
+                  <label><input type="radio" name="tr-fokus" value="aus"><span>aus</span></label>
+                  <label><input type="radio" name="tr-fokus" value="vorgabe"><span>Vorgabe (derzeit aus)</span></label>
+              </div>
+              <p class="tr-folgt">Dieses Board folgt der Vorgabe der Instanz.</p>
+              <p class="tr-eigen">Dieses Board hat einen eigenen Wert.</p>
+            </fieldset>
+            <p class="meldung hinweis" role="status">Die Vorgabe wurde geändert: derzeit aus.</p>
+            <p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <aside class="notiz" id="transkripte-notiz">
+    <h3>Notiz für den Bau · Vorschlag zur PO-Freigabe</h3>
+    <ul>
+      <li>Nur Board-Administrator und Superadmin mit Sitzung sehen den Reiter. Für Bearbeiter und Eingeladene entfällt der Eintrag ganz. Bei Direktaufruf statt der Einrichtung den Ausweg zeigen, bei 404 auch keinen Boardnamen.</li>
+      <li>Tab setzt den Fokus auf die gewählte Option. Pfeiltasten wechseln wie ein Klick die Wahl, Leertaste wählt die fokussierte Option. Markierung im Kreis und Fettdruck zeigen die Auswahl, der Rahmen zeigt den Tastaturfokus.</li>
+      <li>Nur bei Änderung einmal senden: „an“ oder „aus“ per PUT, „Vorgabe“ per DELETE. Kein Dialog. Bis zur Antwort Wert und Quelle unverändert lassen, die ganze Gruppe sperren und das Ziel ansagen („an“, „aus“ oder „Vorgabe“). Erst die Antwort bestätigt den Stand. Danach Fokus zur gewählten Option, bei ungewissem Ausgang zum Nachladen statt erneut zu senden.</li>
+      <li>Beim Öffnen, bei Rückkehr zum Fenster und bei <code>board.transkripte-geaendert</code> nachlesen. Im zweiten Fenster den neuen Stand erst danach ansagen. Nur bei geänderter Vorgabe „Die Vorgabe wurde geändert: derzeit an.“ bzw. „Die Vorgabe wurde geändert: derzeit aus.“ anzeigen. Ein eigener Wert bleibt gewählt.</li>
     </ul>
   </aside>
 </section>
