@@ -8,10 +8,13 @@ namespace KanbanE.BL.Boards.Suche;
 internal sealed class BoardsuchRepository(string verbindung)
 {
     private const string Auswahlspalten = "SELECT b.Slug, b.Titel";
-    private const string TrefferUndReihenfolge = """
+    internal const string Treffer = """
            AND (CHARINDEX(@Suchtext, b.Titel COLLATE Latin1_General_100_CI_AI_SC) > 0
              OR CHARINDEX(@Suchtext, CONVERT(NVARCHAR(40), b.Slug) COLLATE Latin1_General_100_CI_AI_SC) > 0)
-         ORDER BY CASE
+        """;
+
+    internal const string Trefferfolge = """
+                  CASE
                       WHEN CHARINDEX(@Suchtext, b.Titel COLLATE Latin1_General_100_CI_AI_SC) = 1
                         OR CHARINDEX(@Suchtext, CONVERT(NVARCHAR(40), b.Slug) COLLATE Latin1_General_100_CI_AI_SC) = 1
                       THEN 0
@@ -19,6 +22,9 @@ internal sealed class BoardsuchRepository(string verbindung)
                   END,
                   b.Titel COLLATE Latin1_General_100_CI_AI_SC,
                   b.Id
+        """;
+
+    private const string TrefferUndReihenfolge = Treffer + "\nORDER BY " + Trefferfolge + "\n" + """
         OFFSET @Ueberspringen ROWS
          FETCH NEXT @BoardsMitFortsetzung ROWS ONLY;
         """;
