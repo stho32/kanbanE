@@ -1,0 +1,236 @@
+---
+id: R00134
+status: Neu
+datum: 2026-12-13
+---
+
+# R00134: Nur Sichtbares, überall
+
+## Beschreibung
+
+Wer kein Recht auf ein Board hat, erfährt von ihm nichts — nicht über Umschalter, Suche, Boardübersicht, Archiv, Aufgabenfenster, Berichte, Ereignisstrom oder API, nicht über Zähler und Seitenangaben, und eine direkte Adresse des Boards oder einer seiner Aufgaben bekommt dieselbe Antwort wie eine Adresse, die es nicht gibt. Jeder lesende Weg der API nennt dafür seine Wirkung als Pflichtangabe (wie die Schreibwege seit R00133); ein Weg ohne sie lässt das Programm nicht starten, und ein Test liest jede Ausgabe aller lesenden Wege nach einem Marker des verborgenen Boards und vergleicht sie mit einer Welt, in der es das Board nicht gibt. Die Oberfläche wird in jeder Sicht, die das verborgene Board berühren könnte, nach demselben Marker abgesucht.
+
+Zahlt ein auf: [Vision](R00000-vision.md) — Zielgruppe („jeder sieht nur, was ihn angeht“), Zielbild 2 (Benutzer mit Rechten je Board; API-Keys erben die Rechte ihres Benutzers), Leitplanke 3 (Oberfläche und Agenten über dieselbe REST-API) und Leitplanke 6 (ein Agent darf nie mehr als sein Benutzer).
+
+Nicht Umfang: Sperren für Eingeladene an Schreibwegen (R00133, I0089); Rechte an Aufgaben auf mehreren Boards beim Ändern und Löschen (I0091); verdeckte Verweise im Verlauf und bei „wartet auf“ (I0092); die Seitenkanäle der festen Ausnahmeliste (PO #90 Frage 2).
+
+### Domänenbezug
+- [Board](../Dokumentation/Domaenenwissen/D00001-board.md)
+- [Slug](../Dokumentation/Domaenenwissen/D00002-slug.md)
+- [Nummernkreis](../Dokumentation/Domaenenwissen/D00005-nummernkreis.md)
+- [Aufgabe](../Dokumentation/Domaenenwissen/D00006-aufgabe.md)
+- [Superadmin](../Dokumentation/Domaenenwissen/D00008-superadmin.md)
+- [Administrator eines Boards](../Dokumentation/Domaenenwissen/D00009-administrator-eines-boards.md)
+- [Recht](../Dokumentation/Domaenenwissen/D00010-recht.md)
+- [Stufe](../Dokumentation/Domaenenwissen/D00011-stufe.md)
+- [Sitzung](../Dokumentation/Domaenenwissen/D00013-sitzung.md)
+- [Ereignis](../Dokumentation/Domaenenwissen/D00016-ereignis.md)
+- [API-Key](../Dokumentation/Domaenenwissen/D00019-api-key.md)
+- [Zuletzt benutztes Board](../Dokumentation/Domaenenwissen/D00020-zuletzt-benutztes-board.md)
+- [Anfrage-Kennung](../Dokumentation/Domaenenwissen/D00027-anfrage-kennung.md)
+- [Instanzrecht](../Dokumentation/Domaenenwissen/D00044-instanzrecht.md)
+- [Weg (API)](../Dokumentation/Domaenenwissen/D00052-weg-api.md)
+- [API-Beschreibung](../Dokumentation/Domaenenwissen/D00053-api-beschreibung.md)
+
+„Wirkung (eines Wegs)“, „Mindeststufe“ und „Marker“ fehlen im Glossar — Eintrag durch den fachspezialisten (Definitionen: A00143, A00144).
+
+## User Stories
+
+Personen und Daten: `mi` „Mira Imhof“ ist Administratorin von „Entwicklung“ und „Personal“; `jb` „Jonas Bauer“ ist auf „Entwicklung“ eingeladen, hat auf „Personal“ kein Recht und hat einen API-Key. „Personal“ (Slug `zqx7personal`) trägt in jedem Textfeld den Marker `zqx7personal` (im Kürzelformat `ZQX`): Titel, Spalten, Aufgaben, Beschreibungen, Kommentare, Labels, Teilaufgaben, Info-Text, Transkriptwerte, Herkunftsverweis, eine archivierte Aufgabe. Die Aufgabe `entwicklung#3` liegt auf „Entwicklung“ und auf „Personal“. Zum Vergleich gibt es eine zweite Welt mit denselben Inhalten ohne „Personal“.
+
+### US-1
+
+**Nichts von „Personal“ in Listen, Zählern und Strom**
+
+Als `mi`, die „Personal“ nur für sich und die Personalabteilung führt, möchte ich, dass `jb` in keiner Antwort und keinem Ereignis etwas von „Personal“ erfährt, damit ein Board, auf das jemand kein Recht hat, für ihn nicht existiert.
+
+**Szenario: Suche nach dem Marker**
+- **Gegeben** die Welt mit „Personal“
+- **Wenn** `jb` die Boards nach `zqx7personal` sucht
+- **Dann** ist die Trefferliste leer, und die Gesamtzahl ist 0
+- **Und** dieselbe Suche als `mi` liefert genau einen Treffer „Personal“
+
+**Szenario: Zähler wie ohne „Personal“**
+- **Gegeben** beide Welten
+- **Wenn** `jb` Boardliste, Boardübersicht und Archiv mit jeder Seitengröße und Sortierung liest
+- **Dann** sind Gesamtzahl, „weitere vorhanden“, Kartenzahl und Archivzahl in beiden Welten gleich
+
+**Szenario: Ereignisstrom**
+- **Gegeben** `jb` hält den Ereignisstrom von „Entwicklung“ offen
+- **Wenn** `mi` auf „Personal“ eine Aufgabe anlegt, kommentiert und ein Recht ändert
+- **Dann** erreicht `jb` kein Ereignis
+- **Und** legt `mi` danach eine Aufgabe auf „Entwicklung“ an, erreicht ihn genau ein Ereignis
+
+### US-2
+
+**Direkte Adresse wie nicht vorhanden**
+
+Als `mi` möchte ich, dass `jb` mit der Adresse von „Personal“ dieselbe Antwort bekommt wie mit einer Adresse, die es nicht gibt, damit er nicht einmal erfährt, dass das Board existiert.
+
+**Szenario: Board und Aufgabe, mit Sitzung und mit Key**
+- **Gegeben** die Adressen `zqx7personal`, die Guid einer Aufgabe nur auf „Personal“ und `ZQX-1`, daneben `gibt-es-nicht`, eine frische Guid und `ZQX-999`
+- **Wenn** `jb` jeden lesenden Board- und Aufgabenweg mit beiden Adressen aufruft, mit Sitzung und mit seinem Key
+- **Dann** sind Status, Fehlercode, Rumpf und Köpfe je Weg gleich, bis auf Datum und Anfrage-Kennung
+- **Und** keine der Antworten ist 403 „Recht fehlt“
+
+**Szenario: Aufgabe auf zwei Boards**
+- **Gegeben** `entwicklung#3` liegt auch auf „Personal“
+- **Wenn** `jb` sie liest
+- **Dann** sieht er sie mit „Entwicklung“ als einzigem Board und ohne Marker
+
+### US-3
+
+**Entzug wirkt sofort**
+
+Als `mi` möchte ich, dass `jb` nach dem Entzug seines Rechts auf „Personal“ sofort nichts mehr davon sieht, damit ein Entzug nicht erst nach einer Neuanmeldung gilt.
+
+**Szenario: offener Strom und offene Sicht**
+- **Gegeben** `jb` darf „Personal“ bearbeiten und hat das Board in der Oberfläche offen
+- **Wenn** `mi` ihm das Recht entzieht
+- **Dann** endet sein Ereignisstrom spätestens 1 s nach der Antwort auf den Entzug, die Sicht meldet „Zugriff verloren“, „Personal“ verschwindet aus dem Umschalter, und kein sichtbarer Teil der Seite trägt mehr den Marker
+- **Und** sein nächster Aufruf von „Personal“ bekommt dieselbe Antwort wie für ein Board, das es nicht gibt
+
+### US-4
+
+**Die Oberfläche verrät nichts**
+
+Als `jb` möchte ich in keiner Sicht einen Titel, eine Aufgabe oder einen Hinweis von „Personal“ sehen, damit ich nur arbeite mit dem, was mich angeht.
+
+**Szenario: jede Sicht abgesucht**
+- **Gegeben** die Welt mit „Personal“
+- **Wenn** `jb` Umschalter (mit Suche nach dem Marker), Boardübersicht, Archiv, Board „Entwicklung“, das Aufgabenfenster von `entwicklung#3` und die Adressen des Boards und einer Aufgabe von „Personal“ öffnet
+- **Dann** steht der Marker in keinem Text, Titel, Hilfstext, Wert, Datenattribut und keinem Schlüssel des Browser-Speichers
+- **Und** die Adresse von „Personal“ zeigt dieselbe Seite wie die Adresse eines Boards, das es nicht gibt
+
+**Szenario: Gegenprobe als Administratorin**
+- **Gegeben** dieselben Sichten ohne die beiden Adressen
+- **Wenn** `mi` sie öffnet
+- **Dann** findet die Suche in jeder Sicht den Marker mindestens einmal
+
+## Funktionale Anforderungen
+
+- Jeder Weg der API trägt genau eine Wirkung, auch jeder lesende; für `GET` gelten `board` und `aufgabe` (Mindeststufe `eingeladen`, für Rechte und Löschfolgen `administrator`), `sichtbare` (Menge aus den sichtbaren Boards), `instanz`, `eigen`, `offen`, `anonym`.
+- Ein lesender Weg ohne Wirkung lässt das Programm nicht starten; die Meldung nennt den Weg. Fangweg und Dateiausgabe sind ausgenommen.
+- Die API-Beschreibung nennt die Wirkung auch für lesende Wege; die Wege mit `offen`, `eigen`, `anonym` bilden eine feste Liste mit Grund je Weg (A00144).
+- Ein Board oder eine Aufgabe, die der Aufrufer nicht sieht, bekommt dieselbe Antwort wie ein Ziel, das es nicht gibt — je Weg mit dessen Fehlercode (`board.nicht-gefunden`, `aufgabe.nicht-gefunden`, `board.unbekannt`), nie 403 „Recht fehlt“; 403 „Recht fehlt“ bleibt dem, der das Ziel sieht und zu wenig Stufe hat.
+- Bewusst nicht erfasst sind nur die Einträge der festen Ausnahmeliste (PO #90 Frage 2): Ereignisnummer im Strom, Nummer in einem boardübergreifenden Nummernkreis, instanzweite Verzeichnisse (Personen, Benutzer-Suche, Klassen, Signale, Anwendungen, Remotes, Transkriptvorgabe); eine Erweiterung braucht eine eigene Entscheidung des product-owners.
+
+## Nicht-funktionale Anforderungen
+
+- Sicherheit: kein Existenzorakel — Antworten für „nicht sichtbar“ und „nicht vorhanden“ sind je Weg nicht zu unterscheiden; nachgewiesen über alle lesenden Wege der Beschreibung, nicht über Beispiele.
+- Wartbarkeit: ein neuer lesender Weg scheitert am Start, bis er seine Wirkung nennt; ein neuer Weg mit `offen`, `eigen` oder `anonym` ist ein sichtbarer Diff der festen Liste; ein neues Textfeld ohne Marker in der Welt macht den Test rot.
+- Performance: keine Anforderung — keine neue Abfrage im Lesepfad; Metadatum und Startprüfung laufen einmal beim Start. Die Grenze „spätestens 1 s“ beim Stromende ist ein Zustellbudget des Bestands (ADR-0046), gewartet wird ereignisgenau.
+
+## Akzeptanzkriterien
+
+Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige nennt der entwickler im Bericht. Die Abtastung läuft über den API-Treiber gegen das echte Programm (Allquantor, kein Hot Path), Metadatum und Startprüfung als Unit- bzw. Integrationstest, die Oberfläche im Browser, weil DOM-Inhalt, Browser-Speicher und Live-Aktualisierung Browser-Eigenes sind. Die Angriffsmatrix I0090 des security-reviewers ergänzt diese Kriterien vor dem Bau (Zeilen S1–S12 aus `.factory/laeufe/90-architekt-1.md` sind hier schon enthalten).
+
+### Nichts von „Personal“ über die API (F0103)
+
+Fertig-Kriterium (wörtlich): Gegeben `jb` hat kein Recht auf „Personal“, in dem in jedem Textfeld ein Marker steht, und sieht „Entwicklung“, wenn er jeden lesenden Weg der API-Beschreibung mit Sitzung und mit seinem Key aufruft und den Ereignisstrom von „Entwicklung“ offen hält, während auf „Personal“ gearbeitet wird, dann steht in keiner Antwort und keiner Stromzeile der Marker, Zähler und Seitenangaben sind dieselben wie in einer Welt ohne „Personal“ (bis auf die feste Ausnahmeliste), jede Adresse von „Personal“ bekommt dieselbe Antwort wie eine Adresse, die es nicht gibt, dieselben Aufrufe der Administratorin `mi` zeigen den Marker, und ein lesender Weg ohne Wirkungsangabe lässt das Programm nicht starten.
+
+- [ ] **Erster Test** (API-Treiber): Gegeben die Welt mit „Personal“, wenn `jb` die Boards nach `zqx7personal` sucht, dann ist die Liste leer und die Gesamtzahl 0, und als `mi` ist es genau ein Eintrag; wenn `jb` `zqx7personal` direkt liest, dann ist die Antwort gleich der für `gibt-es-nicht` bis auf Datum und Anfrage-Kennung. Heute rot, weil die Beschreibung für lesende Wege noch keine Wirkung nennt und der Test seine Menge daraus zieht.
+- [ ] Gegeben jeder lesende Weg mit Wirkung `board` oder `aufgabe` (heute 9), wenn `jb` ihn mit der Adresse von „Personal“ und mit einer nicht vorhandenen Adresse aufruft — mit Sitzung, mit Key, mit gültigen und ungültigen Zusatzangaben (Spalte 999999, Seite hinter dem Ende, Suchtext = Marker) —, dann sind Status, Fehlercode, Rumpf und Köpfe je Weg gleich bis auf Datum und Anfrage-Kennung, und keine Antwort ist 403 „Recht fehlt“; ein Key an einem Weg nur mit Sitzung bekommt für beide Adressen 403 `anmeldung.sitzung-erforderlich`. (API-Treiber)
+- [ ] Gegeben die Aufgabe `entwicklung#3` auf beiden Boards, wenn `jb` sie und ihre Kommentare liest, dann 200, ihr einziges Board ist „Entwicklung“, Rückverweis und Herkunft nennen „Personal“ nicht, kein Marker. (API-Treiber)
+- [ ] Gegeben jeder lesende Weg mit Wirkung `sichtbare` (heute 3), wenn `jb` ihn ohne Suchtext, mit dem Marker, einem Teilwort des Markers und in anderer Groß-/Kleinschreibung, mit jeder angebotenen Seitengröße und Sortierung, aktiv und archiviert und hinter der letzten Seite liest, dann steht kein Marker im Rumpf, und Gesamtzahl, „weitere vorhanden“, Fortsetzungsmarke, Kartenzahl und Archivzahl sind dieselben wie in der Welt ohne „Personal“. Rechenbeispiel: Welt mit 2 Boards, `jb` sieht 1 → Gesamtzahl 1 in beiden Welten. (API-Treiber)
+- [ ] Gegeben `jb` öffnet den Strom von „Personal“, dann bekommt er dieselbe Antwort wie für `board=gibt-es-nicht` und keinen Strom; gegeben er hält den Strom von „Entwicklung“ offen, wenn `mi` auf „Personal“ eine Aufgabe anlegt, kommentiert und ein Recht ändert, dann erreicht ihn keine Zeile, und dieselbe Anlage auf „Entwicklung“ erreicht ihn genau einmal. (API-Treiber)
+- [ ] Gegeben `jb` darf „Personal“ bearbeiten und hält dessen Strom offen, wenn `mi` ihm das Recht entzieht, dann endet der Strom mit `zugriff.beendet` spätestens 1 s nach der Antwort auf den Entzug, und sein nächster Aufruf von „Personal“ bekommt die Antwort für ein Board, das es nicht gibt — ohne Neuanmeldung. (API-Treiber)
+- [ ] Gegeben **alle** lesenden Wege der Beschreibung, unabhängig von ihrer Wirkung, wenn `jb` jeden mit gültigen Zielen aus „Entwicklung“ aufruft, dann steht kein Marker in Rumpf und Köpfen, und die Rümpfe sind in beiden Welten gleich bis auf die feste Ausnahmeliste (Zeitstempel, Guids, Anfrage-Kennung, Ereignisnummer, Nummer in einem boardübergreifenden Kreis); ein Probeweg mit Wirkung `offen`, der den Titel von „Personal“ ausgibt, lässt den Test mit Weg und Fundstelle scheitern. (API-Treiber)
+- [ ] Gegeben die Wege mit Wirkung `instanz` (u. a. Nummernkreise, Kürzelfolgen, Benutzerverlauf), wenn `jb` sie mit Sitzung oder Key aufruft, dann bekommt er jedes Mal 403. (API-Treiber)
+- [ ] Gegeben die Beschreibung nennt weniger als 9 Board- und Aufgabenwege, weniger als 3 Mengenwege oder weniger lesende Wege mit Wirkung als lesende Wege, dann scheitert der Test, statt leer grün zu sein. (API-Treiber)
+- [ ] Gegeben die Welt, dann trägt jedes Textfeld der Feldliste des Welt-Bauers den Marker; ein Feld ohne Marker lässt den Test mit seinem Namen scheitern. (Integration)
+- [ ] Gegeben eine Sichtbarkeitsentscheidung ist abgeschaltet (je Fundstelle in A00144 einzeln, darunter der Filter der Boardsuche) oder „nicht sichtbar“ antwortet 403 statt 404, dann scheitert mindestens ein Test mit dem betroffenen Weg; mit allen Entscheidungen ist er grün. (Mutationsprobe, Ergebnisliste im Bericht)
+- [ ] Gegeben ein lesender Weg ohne Wirkung, wenn das Programm startet, dann verweigert es den Start und nennt den Weg; mit Wirkung startet es. (Integration)
+- [ ] Gegeben die Beschreibung, dann trägt jeder lesende Weg eine Wirkung nach dem Inventar A00144 (heute 35 = 7 `board` + 2 `aufgabe` + 3 `sichtbare` + 6 `instanz` + 9 `offen` + 2 `eigen` + 6 `anonym`), `GET /api/boards/{slug}/rechte` und `/loeschfolgen` mit Mindeststufe `administrator`, die übrigen Board- und Aufgabenwege mit `eingeladen`; die Beschreibungsseite zeigt die Wirkung auch für lesende Wege. (API-Treiber)
+- [ ] Gegeben die lesenden Wege mit `offen`, `eigen`, `anonym`, dann sind es genau die der festen Liste in A00144, je mit Grund; ein zusätzlicher Weg mit `offen` lässt den Test mit seinem Namen scheitern; kein Weg mit Board-Adresse, Aufgaben-Guid oder Board-Abfrage trägt `offen`, `eigen`, `anonym` oder `instanz`. (Integration)
+
+### Nichts von „Personal“ in der Oberfläche (F0104)
+
+Fertig-Kriterium (wörtlich): Gegeben `jb` hat kein Recht auf „Personal“, in dem in jedem Textfeld ein Marker steht, wenn er Umschalter, Suche, Boardübersicht, Archiv, das Aufgabenfenster einer Aufgabe auf „Entwicklung“ und „Personal“ sowie die direkten Adressen eines Boards und einer Aufgabe von „Personal“ öffnet, dann steht der Marker in keinem sichtbaren Text, Titel, Hilfstext, Wert, Datenattribut und keinem Schlüssel des Browser-Speichers, die direkten Adressen zeigen dieselbe Seite wie eine Adresse, die es nicht gibt, und wird `jb` ein Recht auf „Personal“ bei geöffneter Sicht entzogen, verschwindet „Personal“ ohne Neuladen; dieselben Sichten als Administratorin `mi` zeigen den Marker.
+
+- [ ] Gegeben `jb`, wenn er die acht Sichten öffnet (Umschalter mit Suche nach dem Marker, Boardübersicht, Archiv, Board „Entwicklung“, Aufgabenfenster `entwicklung#3` mit allen Abschnitten, Adresse des Boards „Personal“, Adresse einer Aufgabe von „Personal“), dann findet die Suche nach dem Marker in Text, Seitentitel, Hilfstexten, Werten, Datenattributen und Schlüsseln des Browser-Speichers 0 Funde. (Browser)
+- [ ] Gegeben die Adresse von „Personal“ und die eines Boards `gibt-es-nicht`, wenn `jb` beide öffnet, dann zeigen beide denselben Hinweis mit derselben Überschrift. (Browser)
+- [ ] Gegeben `mi`, wenn sie dieselben Sichten ohne die beiden Adressen öffnet, dann findet die Suche in jeder Sicht mindestens einen Marker. (Browser, Positivkontrolle)
+- [ ] Gegeben eine Probesicht mit dem Marker nur in einem versteckten Datenattribut, dann meldet die Suche 1 Fund mit Element und Attribut; ohne Marker 0. (Browser, Probe der Suche)
+- [ ] Gegeben `jb` darf „Personal“ bearbeiten, hat das Board offen und den Umschalter einmal geöffnet, wenn `mi` ihm das Recht entzieht, dann meldet die Sicht ohne Neuladen „Zugriff verloren“, „Personal“ fehlt im Umschalter, und die Suche findet im sichtbaren Teil 0 Marker. (Browser)
+- [ ] Gegeben die Suche, dann nennt ihr Ergebnis die Zahl der abgesuchten Sichten (8) und je Sicht die Zahl der gelesenen Elemente größer 0. (Browser)
+
+## Betroffene Verzeichnisstruktur
+
+- Metadatum und Startprüfung: `Source/KanbanE.Web/Api/` (`Wegmetadaten.cs`, `Wegliste.cs`, `Wegwirkung` aus R00133); Eintrag je lesendem Weg an den Endpunkten in `Source/KanbanE.Web/`.
+- Beschreibung: das Dokument von `GET /api/endpunkte` und die Beschreibungsseite (A00062), die Beschreibungsprüfung (A00063).
+- Sichtbarkeit selbst unverändert in `Source/KanbanE.BL/Boards/Rechte/` und den Interactors; geändert wird dort nur, was ein Test als Loch zeigt.
+- Tests: `Source/KanbanE.AcceptanceTests/Testsprache/` (Thema „Nur Sichtbares“: Marker-Welt, API- und Browser-Treiber), Testfälle unter `Testfaelle/Boards/Rechte/`; Startprüfung über `Treiber/Startverweigerung.cs`; feste Liste neben der aus R00133.
+
+## Technische Überlegungen
+
+### Ablauf
+
+Vorplanung aus der WBS (F0103: B1366–B1374, F0104: B1375–B1377); welche Bubbles es am Ende werden, entscheidet der entwickler. Beide Features sind parallel baubar; F0103 setzt auf den Mechanismus aus R00133 auf.
+
+1. **Marker-Welt zuerst** (B1366) — ein Welt-Bauer, zwei Welten (mit und ohne „Personal“), Feldliste mit Marker-Prüfung
+2. **Erster Test rot** — Suche nach dem Marker und direkte Adresse (Kriterium „Erster Test“)
+3. **Wirkung für Lesewege** (B1367, B1368) — `Wegwirkung` um `Sichtbare` und Lesestufe erweitern, Ausnahme für `GET` in der Startprüfung streichen, 35 Zuordnungen nach A00144
+4. **Feste Liste und Pfadregel** (B1369) — samt Ausnahmeliste des Differenzvergleichs an einer Stelle
+5. **Abtastung** — 5.1 Adresse wie nicht vorhanden (B1370), 5.2 Mengen und Zähler (B1371), 5.3 Strom und Entzug (B1372), 5.4 Markerscan und Differenz über alle `GET` (B1373)
+6. **Mutationsprobe** (B1374) — je Sichtbarkeitsentscheidung einzeln, zurück per `git checkout` + `touch`, erzwungener Neubau
+7. **Oberfläche** — 7.1 Markerscan einer Seite (B1375), 7.2 alle Sichten (B1376), 7.3 Entzug bei offener Sicht (B1377)
+
+### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
+
+**Wichtige Einstiegsstellen:** die Endpunkt-Registrierung in `KanbanE.Web` (ein `.Wirkung(…)` je `GET`), die Startprüfung aus R00133, das Dokument der API-Beschreibung. Keine Migration, keine Konfiguration, kein neuer Weg, kein neues Element der Oberfläche.
+
+- `Wegwirkung` (bestehend aus R00133, erweitert) — zusätzlich `static Wegwirkung Sichtbare`; `Board`/`Aufgabe` mit Mindeststufe `Eingeladen` für lesende Wege.
+- `Wegmetadaten.PruefeWirkungen` (bestehend aus R00133, geändert) — prüft auch `GET`; Fangweg und Dateiausgabe ausgenommen.
+- Marker-Welt (Testsprache) — `Gegeben Personal ist für jb verborgen`, liefert Welt 1 und Welt 2, Feldliste und Marker.
+- Sichtbarkeitsprüfung (Testsprache, API) — Wegliste der Beschreibung → Antworten je Weg und Ausweis → Marker-Funde, Differenzen, Antwortpaare.
+- Markerscan (Browser-Treiber) — Seite + Marker → Fundliste (Element, Attribut oder Speicherschlüssel).
+
+### Änderungen an bestehenden Klassen
+
+- alle Endpunkt-Klassen mit lesenden Wegen in `KanbanE.Web` — je Weg ein `.Wirkung(…)`.
+- Dokument der API-Beschreibung und Beschreibungsseite — Wirkung auch für lesende Wege.
+- Interactors und Repositories der Sichtbarkeit (A00144) — nur, wenn ein Test ein Loch zeigt.
+
+## Tests
+
+**Kandidaten für Unit Tests (pure Logik nach IOSP):**
+- `Wegwirkung` — Formen und Stufen ohne Seiteneffekte.
+- Startprüfung über eine Liste von Endpunkten — reine Auswahl der Wege ohne Wirkung.
+- Vergleich zweier Antworten bis auf die Ausnahmeliste — reine Funktion über zwei Rümpfe.
+
+**Integration:** Programmstart mit Probeweg; feste Liste und Pfadregel über die Wegliste; Marker an jedem Feld der Welt.
+**E2E:** API-Treiber für Adressen, Mengen, Strom, Markerscan und Differenz (US-1 bis US-3); Browser für die Sichten und den Entzug bei offener Sicht (US-3, US-4).
+
+## Abhängigkeiten
+- Abhängig von: R00133 (I0089 Eingeladen heißt nur sehen, rot, Zweig `karte/89`) — `Wegwirkung`, Startprüfung und Feld `wirkung` in der Beschreibung entstehen dort; R00040 (I0087 Rechte vergeben und entziehen, gruen) — Rechte und Entzug.
+- Blockiert: keine (kein Slice nennt I0090 in `Braucht`); I0092 Verdeckte Verweise kann die Marker-Welt wiederverwenden.
+
+## Offene Fragen
+- keine offenen; die Fragen der ADR-0089 sind vom product-owner entschieden (PO #90, `AI-Team/po-entscheidungen.md` Zeilen 467–468).
+
+## Manuelle Vorbereitungstätigkeiten
+- Angriffsmatrix I0090 durch den security-reviewer vor dem Bau (ADR-0089, Zeilen S1–S12); Zeilen, die über diese Kriterien hinausgehen, kommen über `/anforderung review` hinzu.
+
+## Manuelle Nachbereitungstätigkeiten
+- Lesende Wege aus `karte/77` bis `karte/82` (Klassen und Anwendungen je Board, Termine, Berichte, Transkripte) brauchen die Wirkungsangabe und Marker in ihren Textfeldern: wer nach I0090 merged, trägt sie nach, sonst verweigert der Start bzw. wird der Test rot.
+
+## Warum löst diese Anforderung das Problem? (Pflicht)
+
+Auslöser ist, dass alle zwölf Wege mit Boardinhalt die Sichtbarkeit heute richtig entscheiden, das aber nirgends bewiesen ist (X00002 nennt den „Test je Route“, gebaut ist er nicht), während sechs Zweige neue Lesewege bringen und das Kriterium ein Existenzorakel (403) verlangt hätte. Wenn jeder lesende Weg seine Wirkung als Pflichtangabe trägt, kennt die API-Beschreibung die vollständige Menge der Lesewege, und ein vergessener Weg scheitert am Start. Weil der Test seine Menge aus dieser Beschreibung zieht und **jede** Ausgabe — Rumpf, Köpfe, Zähler, Stromzeilen, Seite im Browser — nach dem Marker absucht und mit einer Welt ohne das Board vergleicht, wird auch ein falsch deklarierter Weg oder ein verräterischer Zähler rot, ohne dass jemand eine Liste pflegt. Die Mutationsprobe zeigt, dass jede einzelne Sichtbarkeitsentscheidung wirklich geprüft wird. Der Hebel liegt an der Ausgabe und nicht an einem zentralen Filter, weil Mengen, Zähler, Aufgabenregel und Rückverweis in den Abfragen stecken, die kein Filter vor dem Endpunkt sieht (ADR-0089, Variante A).
+
+## Missing-Docs
+- Wie der Test für Wege mit Pfadparametern (Kürzel, Guid, Spalte) gültige Ziele aus der Welt ableitet, ist in A00062 nicht beschrieben.
+
+## Notizen
+
+**Verworfene Alternativen** (ADR-0089):
+- A — zentraler Filter in der Web-Pipeline: sieht Mengen, Zähler, Aufgabenregel und Rückverweis nicht; Datenzugriff im Adapter.
+- C — SQL-Abtasttest je Lesung: Lesen nach geprüfter Id ist der Normalfall, die Ausnahmeliste wäre länger als die Regel.
+- D — Zeilenschutz in der Datenbank: zweite Wahrheit der Regel, Kontext je Verbindung.
+
+**Schnitt**: zwei Features nach Schnittstellen (API mit Strom, Oberfläche) wie bei I0089. Die Wirkung der Lesewege ist kein eigener Slice, weil der Test seine Menge aus ihr zieht und beide nur nacheinander gingen; „Entzug“ ist kein eigener Slice, sondern je ein Fall der beiden Schnittstellen.
+
+**Drei Amigos (still, Empfehlung übernommen)**: Leerfall „Beschreibung nennt keine Lesewege“ → aufgenommen (Untergrenzen 9, 3, Gleichheit der Zahlen); Fehlfall „ungültige Zusatzangabe an der Adresse von Personal“ → aufgenommen (nie 400 statt Antwort für nicht vorhanden, verglichen mit derselben Anfrage an eine nicht vorhandene Adresse); Grenzfall „Teilwort und Groß-/Kleinschreibung im Suchtext“ → aufgenommen; „Zeitorakel (Antwortzeit verrät Existenz)“ → verworfen als Kriterium, Härtung (Angriffsmatrix S5, nur bei geringer Last messbar); „Name einer Person nur auf Personal im Personenverzeichnis“ → verworfen, feste Ausnahmeliste (PO #90 Frage 2).
+
+**Umfang** (`/planung zaehlen I0090`, gezählt aus der WBS): 12 Bubbles — 4 Standard (2 h), 8 unklar (2–4 h); Rest 8 h klar + 16–32 h unklar (Richtwerte, ungemessen).
