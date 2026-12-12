@@ -1612,3 +1612,41 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-11 | #75 | Entwicklertest | entwicklertester | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 75-entwicklertester-2 · 1,06 $ · Karte gesamt 6,75 $ |
 | 2026-12-11 | #274 | Detailplanung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 274-security-reviewer-1 |
 | 2026-12-11 | #75 | Entwicklertest | entwickler | bestanden | 1 h 2 min | claude · sonnet · Lauf 75-entwickler-2 |
+| 2026-12-11 | #75 | Kennzahlen | — | — | 5 h 57 min | Läufe 16 (abgebrochen 1, befund 1, bestanden 13, blockiert 1) · Rollenzeit 5 h 32 min · Wartezeit 26 min · Nacharbeiten 0 · Kosten 6,75 $ · Durchlauf 5 h 57 min |
+| 2026-12-11 | #276 | Architektur | architekt | bestanden | 2 min | claude · sonnet · Lauf 276-architekt-1 |
+| 2026-12-11 | #276 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 276-product-owner-1 |
+| 2026-12-11 | #276 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 276-planer-1 |
+| 2026-12-11 | #269 | Architektur | architekt | bestanden | 5 min | claude · sonnet · Lauf 269-architekt-1 |
+| 2026-12-11 | #269 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 269-product-owner-1 |
+| 2026-12-11 | #269 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 269-planer-1 |
+| 2026-12-11 | #269 | Detailplanung | security-reviewer | bestanden | 5 min | claude · sonnet · Lauf 269-security-reviewer-1 |
+| 2026-12-11 | #269 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 269-product-owner-2 |
+| 2026-12-11 | #271 | Architektur | architekt | bestanden | 2 min | claude · sonnet · Lauf 271-architekt-1 |
+| 2026-12-11 | #271 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 271-product-owner-1 |
+| 2026-12-11 | #271 | Detailplanung | planer | bestanden | 5 min | claude · opus · Lauf 271-planer-1 |
+| 2026-12-11 | #271 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 271-product-owner-2 |
+| 2026-12-11 | #268 | Architektur | architekt | bestanden | 4 min | claude · sonnet · Lauf 268-architekt-1 |
+| 2026-12-11 | #268 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 268-product-owner-1 |
+| 2026-12-11 | #268 | Detailplanung | planer | bestanden | 7 min | claude · opus · Lauf 268-planer-1 |
+| 2026-12-11 | #268 | Detailplanung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 268-security-reviewer-1 |
+| 2026-12-11 | #268 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 268-product-owner-2 |
+| 2026-12-11 | #77 | Architektur | architekt | bestanden | 6 min | claude · sonnet · Lauf 77-architekt-1 |
+| 2026-12-11 | #77 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 77-product-owner-1 |
+| 2026-12-11 | #77 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 77-planer-1 |
+| 2026-12-11 | #77 | Detailplanung | security-reviewer | bestanden | 6 min | claude · sonnet · Lauf 77-security-reviewer-1 |
+| 2026-12-11 | #77 | Detailplanung | architekt | bestanden | 2 min | claude · sonnet · Lauf 77-architekt-2 |
+| 2026-12-11 | #77 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 77-product-owner-2 |
+| 2026-12-11 | #77 | Detailplanung | security-reviewer | bestanden | 2 min | claude · sonnet · Lauf 77-security-reviewer-2 |
+| 2026-12-11 | #77 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 77-planer-2 |
+| 2026-12-12 | #274 | Entwicklung | entwickler | bestanden | 10 h 20 min | claude · sonnet · Lauf 274-entwickler-1 |
+| 2026-12-12 | #269 | Detailplanung | gestalter | bestanden | 9 min | opencode · openai/gpt-6.2-sol · Lauf 269-gestalter-1 · 0,83 $ · Karte gesamt 0,83 $ |
+| 2026-12-12 | #271 | Detailplanung | gestalter | bestanden | 8 min | opencode · openai/gpt-6.2-sol · Lauf 271-gestalter-1 · 1,18 $ · Karte gesamt 1,18 $ |
+| 2026-12-12 | #268 | Detailplanung | gestalter | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 268-gestalter-1 · 1,49 $ · Karte gesamt 1,49 $ |
+| 2026-12-12 | #77 | Detailplanung | gestalter | bestanden | 13 min | opencode · openai/gpt-6.2-sol · Lauf 77-gestalter-1 · 1,06 $ · Karte gesamt 1,06 $ |
+| 2026-12-12 | #274 | Auto-Reviews | code-reviewer | abgebrochen | 2 min | Rechner neu gestartet · opencode · openai/gpt-6.2-sol · Lauf 274-code-reviewer-1 · 0,71 $ · Karte gesamt 0,71 $ |
+| 2026-12-12 | #274 | Auto-Reviews | security-reviewer | bestanden | 11 min | claude · sonnet · Lauf 274-security-reviewer-2 |
+| 2026-12-12 | #274 | Auto-Reviews | code-reviewer | bestanden | 5 min | opencode · openai/gpt-6.2-sol · Lauf 274-code-reviewer-2 · 0,85 $ · Karte gesamt 1,56 $ |
+| 2026-12-12 | #73 | Nacharbeit | entwickler | bestanden | 28 min | claude · sonnet · Lauf 73-entwickler-3 |
+| 2026-12-12 | #73 | Auto-Reviews | code-reviewer | bestanden | 42 min | claude · sonnet · Lauf 73-code-reviewer-1 |
+| 2026-12-12 | #274 | Nacharbeit | entwickler | bestanden | 10 min | claude · sonnet · Lauf 274-entwickler-2 |
+| 2026-12-12 | #73 | Auto-Reviews | ux-reviewer | bestanden | 58 min | opencode · openai/gpt-6.2-sol · Lauf 73-ux-reviewer-1 · 1,84 $ · Karte gesamt 13,73 $ |
