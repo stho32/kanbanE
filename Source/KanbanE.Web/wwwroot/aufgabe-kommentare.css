@@ -11,3 +11,8 @@
 .kommentar-abschnitt .beschr-lesetext p{white-space:pre-line}
 .kommentar-frueher{justify-self:start;max-width:100%;text-align:start;color:var(--kd-accent-ink);text-decoration:underline}
 .kommentar-frueher:hover,.kommentar-abschnitt .beschr-lesetext a:hover{color:var(--kd-link-hover)}
+.kommentar-zeitgruppe{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));align-items:baseline;gap:var(--kd-s2);min-width:0;max-width:100%}
+.kommentar-nachgetragen{padding:var(--kd-s1) var(--kd-s2);font-size:12px;font-weight:600;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.kommentar-zeitgruppe:focus-visible{outline-offset:2px}
+.kommentar-schreibzeit{display:none;grid-column:1 / -1;color:var(--kd-muted);font-size:12px}
+.kommentar-zeitgruppe:focus .kommentar-schreibzeit{display:block}

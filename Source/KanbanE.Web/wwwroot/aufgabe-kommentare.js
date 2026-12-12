@@ -9,8 +9,12 @@
   const HOECHSTENS = 20000;
   const SEITENGROESSE = 50;
   const UEBERSCHRIFTSTUFE = 4;
+  const ZEITFORMAT = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
   const WORTLAUT = {
     titel: "Kommentare",
+    nachgetragen: "nachgetragen",
+    geschriebenAm: "Geschrieben am",
     leer: "Noch keine Kommentare.",
     frueher: "Frühere Kommentare zeigen",
     frueherFehler: "Frühere Kommentare konnten nicht geladen werden.",
@@ -231,7 +235,7 @@
     metadatenDomElement.className = "kommentar-metadaten";
     const handeltUeberFremdenKey = typeof kommentar.ueber === "object" && kommentar.ueber !== null;
     if (handeltUeberFremdenKey) {
-      metadatenDomElement.append(kanbanE.aufgabeurheber.baue("", kommentar.person, kommentar.ueber), baueZeitpunkt(kommentar.zeitpunkt));
+      metadatenDomElement.append(kanbanE.aufgabeurheber.baue("", kommentar.person, kommentar.ueber), baueZeitangabe(kommentar));
       return metadatenDomElement;
     }
 
@@ -243,8 +247,39 @@
     kuerzelDomElement.textContent = String(person.kuerzel || "");
     nameDomElement.textContent = String(person.name || "");
     personDomElement.append(kuerzelDomElement, " ", nameDomElement);
-    metadatenDomElement.append(personDomElement, baueZeitpunkt(kommentar.zeitpunkt));
+    metadatenDomElement.append(personDomElement, baueZeitangabe(kommentar));
     return metadatenDomElement;
+  }
+
+  // Der Zeitpunkt allein, oder — bei einem Nachtrag — Zeitpunkt, Marke und Schreibzeit als eine Gruppe, die per Fokus die Schreibzeit zeigt (D0011 #kommentare-nachgetragen).
+  // Die Marke ist festes Wort, nie ein Datenfeld; nur `nachgetragen === true` setzt sie.
+  function baueZeitangabe(kommentar) {
+    const zeitDomElement = baueZeitpunkt(kommentar.zeitpunkt);
+    const istNachgetragen = kommentar.nachgetragen === true && typeof kommentar.id === "number";
+    if (!istNachgetragen) {
+      return zeitDomElement;
+    }
+
+    const markeId = "kommentar-" + kommentar.id + "-marke";
+    const schreibzeitId = "kommentar-" + kommentar.id + "-schreibzeit";
+    const gruppeDomElement = document.createElement("div");
+    gruppeDomElement.className = "kommentar-zeitgruppe";
+    gruppeDomElement.setAttribute("role", "group");
+    gruppeDomElement.tabIndex = 0;
+    gruppeDomElement.setAttribute("aria-labelledby", markeId);
+    gruppeDomElement.setAttribute("aria-describedby", schreibzeitId);
+    const markeDomElement = document.createElement("span");
+    markeDomElement.className = "kommentar-nachgetragen";
+    markeDomElement.id = markeId;
+    markeDomElement.textContent = WORTLAUT.nachgetragen;
+    const schreibzeitDomElement = document.createElement("span");
+    schreibzeitDomElement.className = "kommentar-schreibzeit";
+    schreibzeitDomElement.id = schreibzeitId;
+    const geschriebenDomElement = baueZeitpunkt(kommentar.geschriebenAm);
+    schreibzeitDomElement.append(WORTLAUT.geschriebenAm + " ", geschriebenDomElement);
+    markeDomElement.setAttribute("title", WORTLAUT.geschriebenAm + " " + geschriebenDomElement.textContent);
+    gruppeDomElement.append(zeitDomElement, markeDomElement, schreibzeitDomElement);
+    return gruppeDomElement;
   }
 
   function baueZeitpunkt(roherZeitpunkt) {
@@ -257,8 +292,7 @@
     }
 
     zeitDomElement.dateTime = zeitpunkt.toISOString();
-    const format = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-    zeitDomElement.textContent = format.format(zeitpunkt) + " Uhr";
+    zeitDomElement.textContent = ZEITFORMAT.format(zeitpunkt) + " Uhr";
     return zeitDomElement;
   }
 

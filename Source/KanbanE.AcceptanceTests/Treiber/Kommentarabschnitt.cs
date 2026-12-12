@@ -280,5 +280,60 @@ internal sealed class Kommentarabschnitt(IPage seite)
         }
         """);
 
+    // R00120 (I0241), Artboard D0011 #kommentare-nachgetragen: die Zeitgruppe mit Marke und Schreibzeit je Eintrag.
+    private ILocator Gruppe(int index) => Eintraege.Nth(index).Locator(".kommentar-zeitgruppe");
+
+    public async Task<string[]> MarkenJeEintragAsync() => await Eintraege.EvaluateAllAsync<string[]>(
+        "eintraege => eintraege.map(eintrag => Array.from(eintrag.querySelectorAll('.kommentar-nachgetragen')).map(marke => marke.textContent).join('|'))");
+
+    public async Task<int> MarkenGesamtAsync() => await Liste.Locator(".kommentar-nachgetragen").CountAsync();
+
+    public async Task SchreibzeitIstVerborgenAsync(int index) => await Assertions.Expect(Gruppe(index).Locator(".kommentar-schreibzeit")).ToBeHiddenAsync();
+
+    public async Task SchreibzeitIstSichtbarAsync(int index) => await Assertions.Expect(Gruppe(index).Locator(".kommentar-schreibzeit")).ToBeVisibleAsync();
+
+    public async Task<string> SchreibzeitTextAsync(int index) => await Gruppe(index).Locator(".kommentar-schreibzeit").TextContentAsync() ?? "";
+
+    public Task FokussiereDieZeitgruppeAsync(int index) => Gruppe(index).FocusAsync();
+
+    public async Task ZeitgruppeIstFokussiertAsync(int index) => await Assertions.Expect(Gruppe(index)).ToBeFocusedAsync();
+
+    public async Task<string?> HinweisDerMarkeAsync(int index) => await Gruppe(index).Locator(".kommentar-nachgetragen").GetAttributeAsync("title");
+
+    public async Task<string[]> ZugaenglicheGruppenAsync() => await Liste.GetByRole(AriaRole.Group, new() { Name = "nachgetragen", Exact = true })
+        .EvaluateAllAsync<string[]>("gruppen => gruppen.map(gruppe => gruppe.getAttribute('aria-describedby') + ':' + gruppe.tabIndex)");
+
+    public async Task<string[]> ZeitgruppenAbstandAsync() => await Liste.Locator(".kommentar-zeitgruppe").EvaluateAllAsync<string[]>(
+        "gruppen => gruppen.map(gruppe => String(gruppe.scrollWidth <= gruppe.parentElement.clientWidth + 1))");
+
+    public async Task<bool> MarkeIstSichtbarAbgesetztAsync(int index) => await Gruppe(index).Locator(".kommentar-nachgetragen").EvaluateAsync<bool>(
+        "marke => getComputedStyle(marke).backgroundColor !== getComputedStyle(marke.parentElement).backgroundColor && getComputedStyle(marke).backgroundColor !== 'rgba(0, 0, 0, 0)'");
+
+    // Die Körper aller Anhängen-Anfragen, wie sie der Browser sendet (Oberfläche sendet nie `zeitpunkt`).
+    public List<string> ZeichneDieKommentarkoerperAuf()
+    {
+        var koerper = new List<string>();
+        seite.Request += (_, anfrage) =>
+        {
+            if (anfrage.Method == "POST" && IstAnhaengen("POST " + new Uri(anfrage.Url).AbsolutePath))
+            {
+                koerper.Add(anfrage.PostData ?? "");
+            }
+        };
+        return koerper;
+    }
+
+    // Das Lesen der Seite beantwortet der Test mit eigenem JSON — so bestimmt er, was im Datenfeld steht (H4).
+    public Task AntworteAufDasLesenMitAsync(string json) => seite.RouteAsync(Kommentarweg, async route =>
+    {
+        if (route.Request.Method != "GET")
+        {
+            await route.FallbackAsync();
+            return;
+        }
+
+        await route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = json });
+    });
+
     public static bool IstAnhaengen(string anfrage) => Regex.IsMatch(anfrage, "^POST /api/aufgaben/[^/]+/kommentare$");
 }
