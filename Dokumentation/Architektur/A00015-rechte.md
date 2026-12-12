@@ -13,6 +13,7 @@ verwandt:
   - A00092
   - A00096
   - A00116
+  - A00143
 domaene: []
 ---
 
@@ -55,6 +56,7 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 - [ADR-0021: Board wechseln — Suche über sichtbare Boards, Sichtbarkeit als Quelle der Abfrage, Combobox im Popover](../ADRs/0021-board-wechseln-suche-ueber-sichtbare-boards-quelle-der-sichtbarkeit-und-combobox.md) — Akzeptiert, 2026-11-29 (Sichtbarkeit als Quelle der Suche)
 - [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Info-Text: Lesen ab `eingeladen`, Setzen ab `bearbeiten`, keine Board-Einstellung, auch für Agenten)
 - [ADR-0046: Rechte vergeben und entziehen — ein Weg je Berechtigtem, nur mit Sitzung, letzter Administrator unter der Boardsperre, Ereignisse `recht.*`, Strom endet sofort, eigenes Artboard D0009](../ADRs/0046-rechte-vergeben-und-entziehen-ein-weg-je-berechtigtem-nur-mit-sitzung-letzter-administrator-unter-der-boardsperre-ereignisse-recht-und-strom-endet-sofort-eigenes-artboard-d0009.md) — Akzeptiert, 2026-12-02
+- [ADR-0088: Eingeladen heißt nur sehen](../ADRs/0088-eingeladen-heisst-nur-sehen-jeder-schreibweg-nennt-seine-wirkung-als-pflichtangabe-der-start-verweigert-wege-ohne-sie-ein-allquantor-test-faehrt-jeden-board-und-aufgabenweg-als-eingeladener-mit-sitzung-und-key.md) — Akzeptiert, 2026-12-12 (Rechte bleiben je Interactor unter der Sperre; Durchsetzung über [A00143](A00143-wirkung-der-schreibwege.md))
 
 ## Offene Fragen
 
