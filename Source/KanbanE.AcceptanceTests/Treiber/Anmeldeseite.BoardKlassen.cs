@@ -225,12 +225,14 @@ internal sealed partial class Anmeldeseite
     {
         await _seite.Locator("#bk-bezeichnung").FillAsync(bezeichnung);
         await _seite.Locator("#bk-senden").ClickAsync();
+        await Assertions.Expect(_seite.Locator("#bk-formular")).ToBeHiddenAsync();
     }
 
     public async Task AendertNurDieFarbeAsync(string farbe)
     {
         await _seite.Locator($"#bk-farben input[value='{farbe}']").CheckAsync();
         await _seite.Locator("#bk-senden").ClickAsync();
+        await Assertions.Expect(_seite.Locator("#bk-formular")).ToBeHiddenAsync();
     }
 
     // Die Tastatur im Bestätigungsdialog: Umschalt+Tab und Tab kreisen im Dialog (Befund UX, Sollte).
