@@ -24,6 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../KanbanE.BL.Tests/Wege/Pfadwertregeln.cs" Link="Testdaten/Pfadwertregeln.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../KanbanE.BL/KanbanE.BL.csproj" />
     <ProjectReference Include="../KanbanE.Web/KanbanE.Web.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
