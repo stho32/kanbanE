@@ -1,12 +1,12 @@
 ---
-id: R00122
+id: R00126
 status: Erledigt
 datum: 2026-12-12
 ursprung: Bug-Report
 ursprungslauf: R00028
 ---
 
-# R00122: Kontomenü vor dem Festlegen des Ablageordners (#281)
+# R00126: Kontomenü vor dem Festlegen des Ablageordners (#281)
 
 ## Beschreibung
 
