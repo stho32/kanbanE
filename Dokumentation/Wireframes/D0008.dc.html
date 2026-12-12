@@ -361,6 +361,37 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 @media(width <= 360px){
   .klassen-buehne .bild{margin-inline:-8px}
 }
+/* I0080 · Unabhängige Vorschau wie bei Termine. */
+#berichte{color-scheme:light;background:var(--kd-bg);color:var(--kd-text)}
+#berichte:has(#berichte-dunkel:checked){color-scheme:dark}
+#berichte .b-buehne{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:1120px}
+#berichte:has(#berichte-schmal:checked) .b-buehne{max-width:360px}
+#berichte:has(#berichte-klein:checked) .b-buehne{max-width:320px}
+#berichte figure{scroll-margin:12px}
+#berichte .einrichten span{padding-inline:8px}
+#berichte .einrichten [aria-current]{box-shadow:inset 3px 0 currentColor}
+#berichte .inhalt,#berichte .karte{min-width:0;overflow-wrap:anywhere}
+#berichte .karte{grid-template-columns:minmax(0,1fr);max-width:680px;gap:12px}
+#berichte .karte+.karte{margin-top:12px}
+#berichte .btn-haupt{background:var(--kd-accent-ink);color:var(--kd-surface);border-color:transparent}
+#berichte [aria-disabled=true].btn,#berichte .inp[readonly],#berichte .b-wahl[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line)}
+#berichte .b-ausschnitt>.meldung{max-width:680px;margin-bottom:8px}
+#berichte input.inp{max-width:16ch;font:13px var(--kd-mono)}
+#berichte input::placeholder{color:var(--kd-muted);opacity:1}
+.b-ausschnitt{padding:16px}
+.b-aktionen{display:flex;flex-wrap:wrap;gap:8px}
+.b-wahl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;gap:12px;padding-block:4px}
+.b-wahl::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 3px 0}
+.b-wahl[aria-expanded=true]::after{transform:rotate(225deg);margin-block:3px 0}
+.b-liste{margin:0;padding:0;list-style:none;border:1px solid var(--kd-feld-rand);max-height:calc(6 * max(var(--kd-ziel),var(--kd-row)) + 12px);overflow:auto}
+.b-liste li{padding:4px 8px;display:flex;align-items:center;min-height:max(var(--kd-ziel),var(--kd-row))}
+.b-liste [aria-selected=true]{font-weight:600;background:var(--kd-accent-weak);color:var(--kd-accent-ink);box-shadow:inset 3px 0 currentColor}
+@container (width <= 600px){
+  #berichte .seite,#berichte .kz,.b-ausschnitt{--kd-ziel:48px}
+  .b-ausschnitt{padding:12px}
+}
+@media(width <= 360px){#berichte .bild{margin-inline:-8px;outline-offset:-1px}}
+@media(forced-colors:active){.b-liste [aria-selected=true]{text-decoration:underline}}
 </style>
 </helmet>
 </head>
@@ -368,6 +399,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 <main class="blatt">
 <header>
   <h1>D0008 · Board einrichten</h1>
+  <a class="textlink" href="#berichte">Einrichten · Berichte</a>
   <p class="unter">kanbanE · I0083 F0049 · R00104 · Statische Vorschau, keine laufende Anwendung.</p>
 </header>
 
@@ -4198,6 +4230,435 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       <li><b>Tastatur:</b> In Rückfragen Startfokus auf „Abbrechen“; Tab/Umschalt+Tab bleiben im Dialog, Escape und Abbrechen senden nichts und geben den Fokus an den Auslöser zurück. Inline-Formular: Escape bricht ab und führt zum Auslöser zurück. Der Ring markiert das vorgesehene Fokusziel; dieses Artboard löst keine Schreibvorgänge aus.</li>
       <li><b>Senden und Nachladen:</b> Auslöser behält sichtbaren Fokus und ist per <code>aria-disabled</code> und Auslösesperre gegen Doppelsenden geschützt. Eingaben bleiben sichtbar und sind vorübergehend nicht änderbar; Status separat höflich ansagen, z. B. „Quelle wird übernommen …“ oder „Klasse wird entfernt …“. Ein Weckruf lädt Board und Reiter nach, kein Seitenreload. Währenddessen bisherigen Stand und Entwurf halten, Fokus nicht versetzen, jüngste Lesung anwenden. Verschwindet Auslöser, Klasse oder Zugang, nicht auf <code>body</code> fallen: in den zugehörigen Fehlerzustand wechseln. Bei 409 Eingabe zur Korrektur behalten; bei inzwischen gültiger Vorgabe die Bearbeitungsaktionen entfernen und Vorgabe lesend zeigen.</li>
       <li><b>Offen zur PO-Freigabe:</b> Quellenlabels und Erklärung (einschließlich „Aktiv“/„Quelle übernehmen“), leerer Zustand, Folgen- und Rückfragetexte, Feldhilfen, Fehler- und Statuswortlaute einschließlich Grenze und fremder Änderung; siehe Zustände oben.</li>
+    </ul>
+  </aside>
+</section>
+<section class="bst" id="berichte" aria-labelledby="berichte-titel">
+  <h2 id="berichte-titel">Einrichten · Berichte</h2>
+  <p class="unter">I0080 · F0096 · R00130 · Heute: 12.12.2026. Alle Wortlaute sind Vorschläge zur Freigabe durch den Product Owner. Nach der ersten Ansicht folgen Ausschnitte.</p>
+  <nav class="verz" aria-label="Zustände der Berichtseinstellungen">
+    <a href="#berichte-leer">Ohne Wahl</a>
+    <a href="#berichte-gesetzt">Gesetzt</a>
+    <a href="#berichte-drei">3 Spalten</a>
+    <a href="#berichte-fuenfzig">50 Spalten</a>
+    <a href="#berichte-zukunft">Zukunft</a>
+    <a href="#berichte-sendet">Speichern</a>
+    <a href="#berichte-unbestaetigt">Unbestätigt</a>
+    <a href="#berichte-datum">Ungültiger Tag</a>
+    <a href="#berichte-frueh">Zu früh</a>
+    <a href="#berichte-spaet">Zu spät</a>
+    <a href="#berichte-entfernt">Spalte fehlt</a>
+    <a href="#berichte-kein-recht">Kein Recht</a>
+    <a href="#berichte-laedt">Laden</a>
+    <a href="#berichte-ladefehler">Ladefehler</a>
+    <a href="#berichte-datum-zurueck">Datum zurücksetzen</a>
+    <a href="#berichte-spalte-zurueck">Spalte zurücksetzen</a>
+    <a href="#berichte-live">Live</a>
+    <a href="#berichte-abschluss">Abschlusswechsel</a>
+    <a href="#berichte-notiz">Notiz für den Bau</a>
+  </nav>
+  <fieldset class="vorschau-wahl">
+    <legend>Vorschau · Berichte</legend>
+    <label><input id="berichte-hell" type="radio" name="berichte-thema" checked> Hell</label>
+    <label><input id="berichte-dunkel" type="radio" name="berichte-thema"> Dunkel</label>
+    <label><input id="berichte-breit" type="radio" name="berichte-breite" checked> Desktop · 1120 px</label>
+    <label><input id="berichte-schmal" type="radio" name="berichte-breite"> 360 px</label>
+    <label><input id="berichte-klein" type="radio" name="berichte-breite"> 320 px</label>
+  </fieldset>
+  <div class="b-buehne">
+    <figure id="berichte-leer">
+      <figcaption>Entwicklung · Ohne Wahl · erster Fokus im Inhalt</figcaption>
+      <div class="bild">
+        <header class="kz">
+          <b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+          <a href="#berichte-leer">Einrichten</a>
+          <button type="button">Info</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span></button>
+        </header>
+        <div class="seite">
+          <nav class="einrichten" aria-label="Einrichten">
+            <b>Einrichten</b>
+            <a href="#allgemein-einstieg">Allgemein</a>
+            <a href="#spalten-liste">Spalten</a>
+            <span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span>
+            <span aria-disabled="true">Termine</span>
+            <a href="#berichte-leer" aria-current="page">Berichte</a>
+            <span aria-disabled="true">Board</span>
+            <a href="#allgemein-rechte">Rechte</a>
+          </nav>
+          <div class="inhalt">
+            <h3>Berichte</h3>
+            <div class="karte" role="group" aria-labelledby="b-ab">
+              <div class="feld">
+                <label id="b-ab" for="b-tag">Rechnen ab</label>
+                <input class="inp fokus" id="b-tag" placeholder="TT.MM.JJJJ" aria-describedby="b-format">
+                <p class="hin" id="b-format">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+              </div>
+              <div class="b-aktionen"><button class="btn btn-haupt" type="button" aria-disabled="true">Speichern</button><button class="btn" type="button" aria-disabled="true">Zurücksetzen</button></div>
+            </div>
+            <div class="karte" role="group" aria-labelledby="b-bis">
+              <div class="feld">
+                <label id="b-bis" for="b-spalte">Erledigt heißt</label>
+                <button class="inp b-wahl" id="b-spalte" type="button" aria-haspopup="listbox" aria-expanded="false" aria-describedby="b-gilt"><span>Abschlussspalte folgen (derzeit: <bdi>Erledigt</bdi>)</span></button>
+                <p class="hin" id="b-gilt">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+              </div>
+              <div class="b-aktionen"><button class="btn btn-haupt" type="button" aria-disabled="true">Speichern</button><button class="btn" type="button" aria-disabled="true">Zurücksetzen</button></div>
+            </div>
+            <!-- I0081: weiterer Abschnitt hier im selben Reiter. -->
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-gesetzt">
+      <figcaption>Beide Werte bestätigt · „Prüfung“ bleibt auch beim Umsortieren gewählt</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-gesetzt-tag-name">
+            <div class="feld">
+              <label id="b-gesetzt-tag-name" for="b-gesetzt-tag">Rechnen ab</label>
+              <input id="b-gesetzt-tag" class="inp" value="01.11.2026" placeholder="TT.MM.JJJJ" aria-describedby="b-gesetzt-tag-hilfe">
+              <p class="hin" id="b-gesetzt-tag-hilfe">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn">Zurücksetzen</button></div>
+          </div>
+          <div class="karte" role="group" aria-labelledby="b-gesetzt-spalte-name">
+            <div class="feld">
+              <label id="b-gesetzt-spalte-name" for="b-gesetzt-spalte">Erledigt heißt</label>
+              <button type="button" id="b-gesetzt-spalte" class="inp b-wahl" aria-haspopup="listbox" aria-expanded="false" aria-describedby="b-gesetzt-spalte-hilfe"><span><bdi>Prüfung</bdi></span></button>
+              <p class="hin" id="b-gesetzt-spalte-hilfe">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-drei">
+      <figcaption>3 aktive Spalten · Entwurf vor dem Speichern</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-drei-spalte-name">
+            <div class="feld">
+              <label id="b-drei-spalte-name" for="b-drei-spalte">Erledigt heißt</label>
+              <button type="button" id="b-drei-spalte" class="inp b-wahl" aria-haspopup="listbox" aria-expanded="true" aria-controls="b-drei-spalte-liste" aria-describedby="b-drei-spalte-hilfe"><span><bdi>Prüfung</bdi></span></button>
+              <ul class="b-liste fokus" id="b-drei-spalte-liste" role="listbox" tabindex="0" aria-labelledby="b-drei-spalte-name" aria-activedescendant="b-drei-spalte-aktiv">
+                <li role="option" aria-selected="false"><span>Abschlussspalte folgen (derzeit: <bdi>Erledigt</bdi>)</span></li>
+                <li role="option" aria-selected="false"><bdi>Bereit</bdi></li>
+                <li role="option" aria-selected="true" id="b-drei-spalte-aktiv"><bdi>Prüfung</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Erledigt</bdi></li>
+              </ul>
+              <p class="hin" id="b-drei-spalte-hilfe">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt">Speichern</button><button type="button" class="btn" aria-disabled="true">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-fuenfzig">
+      <figcaption>50 aktive Spalten plus Vorgabe · Liste vertikal scrollbar · Ende führt zu „Erledigt“</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-voll-spalte-name">
+            <div class="feld">
+              <label id="b-voll-spalte-name" for="b-voll-spalte">Erledigt heißt</label>
+              <button type="button" id="b-voll-spalte" class="inp b-wahl" aria-haspopup="listbox" aria-expanded="true" aria-controls="b-voll-spalte-liste" aria-describedby="b-voll-spalte-hilfe"><span>Abschlussspalte folgen (derzeit: <bdi>Erledigt</bdi>)</span></button>
+              <ul class="b-liste fokus" id="b-voll-spalte-liste" role="listbox" tabindex="0" aria-labelledby="b-voll-spalte-name" aria-activedescendant="b-voll-spalte-aktiv">
+                <li role="option" aria-selected="true" id="b-voll-spalte-aktiv"><span>Abschlussspalte folgen (derzeit: <bdi>Erledigt</bdi>)</span></li>
+                <li role="option" aria-selected="false"><bdi>Bereit</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Prüfung</bdi></li>
+                <li role="option" aria-selected="false"><bdi>&lt;b&gt;x&lt;/b&gt;</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 4</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 5</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 6</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 7</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 8</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 9</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 10</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 11</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 12</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 13</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 14</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 15</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 16</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 17</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 18</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 19</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 20</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 21</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 22</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 23</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 24</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 25</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 26</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 27</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 28</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 29</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 30</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 31</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 32</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 33</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 34</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 35</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 36</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 37</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 38</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 39</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 40</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 41</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 42</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 43</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 44</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 45</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 46</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 47</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 48</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Schritt 49</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Erledigt</bdi></li>
+              </ul>
+              <p class="hin" id="b-voll-spalte-hilfe">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn" aria-disabled="true">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-zukunft">
+      <figcaption>Morgen · Hinweis schon bei vollständiger Eingabe, auch nach Bestätigung</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-morgen-tag-name">
+            <div class="feld">
+              <label id="b-morgen-tag-name" for="b-morgen-tag">Rechnen ab</label>
+              <input id="b-morgen-tag" class="inp" value="13.12.2026" placeholder="TT.MM.JJJJ" aria-describedby="b-morgen-tag-hilfe">
+              <p class="hin" id="b-morgen-tag-hilfe">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+            </div>
+            <p class="meldung hinweis" role="status">Vor dem 13.12.2026 zeigen die Berichte keine Tage.</p>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt">Speichern</button><button type="button" class="btn">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-sendet">
+      <figcaption>„Prüfung“ wird gesendet · Entwurf bleibt stehen, beide Felder gesperrt</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-sendet-tag-name">
+            <div class="feld">
+              <label id="b-sendet-tag-name" for="b-sendet-tag">Rechnen ab</label>
+              <input id="b-sendet-tag" class="inp" value="01.11.2026" placeholder="TT.MM.JJJJ" aria-describedby="b-sendet-tag-hilfe" readonly>
+              <p class="hin" id="b-sendet-tag-hilfe">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn" aria-disabled="true">Zurücksetzen</button></div>
+          </div>
+          <div class="karte" role="group" aria-labelledby="b-sendet-spalte-name">
+            <div class="feld">
+              <label id="b-sendet-spalte-name" for="b-sendet-spalte">Erledigt heißt</label>
+              <button type="button" id="b-sendet-spalte" class="inp b-wahl" aria-haspopup="listbox" aria-expanded="false" aria-disabled="true" aria-describedby="b-sendet-spalte-hilfe"><span><bdi>Prüfung</bdi></span></button>
+              <p class="hin" id="b-sendet-spalte-hilfe">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+            </div>
+            <p class="meldung hinweis" role="status">Einstellung wird gespeichert …</p>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt fokus" aria-disabled="true">Speichern</button><button type="button" class="btn" aria-disabled="true">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-unbestaetigt">
+      <figcaption>Antwort fehlt · kein automatischer zweiter Versuch</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-ungewiss-spalte-name">
+            <div class="feld">
+              <label id="b-ungewiss-spalte-name" for="b-ungewiss-spalte">Erledigt heißt</label>
+              <button type="button" id="b-ungewiss-spalte" class="inp b-wahl" aria-haspopup="listbox" aria-expanded="false" aria-disabled="true" aria-describedby="b-ungewiss-spalte-hilfe"><span><bdi>Prüfung</bdi></span></button>
+              <p class="hin" id="b-ungewiss-spalte-hilfe">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+            </div>
+            <p class="meldung fehler" role="alert">Keine Bestätigung erhalten. Die Einstellung kann trotzdem gespeichert worden sein.</p>
+            <button type="button" class="btn fokus">Neuen Stand laden</button>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn" aria-disabled="true">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-datum">
+      <figcaption>400 · Kein Kalendertag</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-datum-tag-name">
+            <div class="feld">
+              <label id="b-datum-tag-name" for="b-datum-tag">Rechnen ab</label>
+              <input id="b-datum-tag" class="inp fokus" value="30.02.2026" placeholder="TT.MM.JJJJ" aria-describedby="b-datum-tag-hilfe b-datum-tag-fehler" aria-invalid="true">
+              <p class="fehler" role="alert" id="b-datum-tag-fehler">Gib ein gültiges Datum im Format TT.MM.JJJJ ein.</p>
+              <p class="hin" id="b-datum-tag-hilfe">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt">Speichern</button><button type="button" class="btn">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-frueh">
+      <figcaption>400 · Einen Tag vor der Untergrenze</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-frueh-tag-name">
+            <div class="feld">
+              <label id="b-frueh-tag-name" for="b-frueh-tag">Rechnen ab</label>
+              <input id="b-frueh-tag" class="inp fokus" value="31.12.1999" placeholder="TT.MM.JJJJ" aria-describedby="b-frueh-tag-hilfe b-frueh-tag-fehler" aria-invalid="true">
+              <p class="fehler" role="alert" id="b-frueh-tag-fehler">Gib ein Datum vom 01.01.2000 bis zum 31.12.2100 ein.</p>
+              <p class="hin" id="b-frueh-tag-hilfe">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt">Speichern</button><button type="button" class="btn">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-spaet">
+      <figcaption>400 · Einen Tag nach der Obergrenze</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-spaet-tag-name">
+            <div class="feld">
+              <label id="b-spaet-tag-name" for="b-spaet-tag">Rechnen ab</label>
+              <input id="b-spaet-tag" class="inp fokus" value="01.01.2101" placeholder="TT.MM.JJJJ" aria-describedby="b-spaet-tag-hilfe b-spaet-tag-fehler" aria-invalid="true">
+              <p class="fehler" role="alert" id="b-spaet-tag-fehler">Gib ein Datum vom 01.01.2000 bis zum 31.12.2100 ein.</p>
+              <p class="hin" id="b-spaet-tag-hilfe">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt">Speichern</button><button type="button" class="btn">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-entfernt">
+      <figcaption>404 · Auswahl nachgelesen und wieder geöffnet · nur die verbliebenen Spalten</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-fehlt-spalte-name">
+            <div class="feld">
+              <label id="b-fehlt-spalte-name" for="b-fehlt-spalte">Erledigt heißt</label>
+              <button type="button" id="b-fehlt-spalte" class="inp b-wahl" aria-haspopup="listbox" aria-expanded="true" aria-controls="b-fehlt-spalte-liste" aria-describedby="b-fehlt-spalte-hilfe b-fehlt-spalte-fehler" aria-invalid="true"><span>Abschlussspalte folgen (derzeit: <bdi>Erledigt</bdi>)</span></button>
+              <p class="fehler" role="alert" id="b-fehlt-spalte-fehler">Die Spalte gibt es nicht mehr.</p>
+              <ul class="b-liste fokus" id="b-fehlt-spalte-liste" role="listbox" tabindex="0" aria-labelledby="b-fehlt-spalte-name" aria-activedescendant="b-fehlt-spalte-aktiv">
+                <li role="option" aria-selected="true" id="b-fehlt-spalte-aktiv"><span>Abschlussspalte folgen (derzeit: <bdi>Erledigt</bdi>)</span></li>
+                <li role="option" aria-selected="false"><bdi>Bereit</bdi></li>
+                <li role="option" aria-selected="false"><bdi>Erledigt</bdi></li>
+              </ul>
+              <p class="hin" id="b-fehlt-spalte-hilfe">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn" aria-disabled="true">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-kein-recht">
+      <figcaption>403 · statt der Einrichtung</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <h3>Kein Recht</h3>
+          <p class="meldung fehler" role="alert">Du hast kein Recht, die Berichte dieses Boards einzurichten.</p>
+          <a class="textlink fokus" href="D0007.dc.html#zustand-board-aufgaben">Zurück zum Board</a>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-laedt">
+      <figcaption>Erster Aufruf · noch keine Vorgaben anzeigen</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <h3>Berichte</h3>
+          <p role="status">Einstellungen werden geladen …</p>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-ladefehler">
+      <figcaption>Lesen fehlgeschlagen · keine Schreibaktionen</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <h3>Berichte</h3>
+          <div class="karte">
+            <p class="meldung fehler" role="alert">Die Einstellungen konnten nicht geladen werden.</p>
+            <button type="button" class="btn fokus">Erneut laden</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-datum-zurueck">
+      <figcaption>Aus „Gesetzt“ · nur „Rechnen ab“ zurückgesetzt und bestätigt</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-ohne-tag-tag-name">
+            <div class="feld">
+              <label id="b-ohne-tag-tag-name" for="b-ohne-tag-tag">Rechnen ab</label>
+              <input id="b-ohne-tag-tag" class="inp" value="" placeholder="TT.MM.JJJJ" aria-describedby="b-ohne-tag-tag-hilfe">
+              <p class="hin" id="b-ohne-tag-tag-hilfe">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn" aria-disabled="true">Zurücksetzen</button></div>
+          </div>
+          <div class="karte" role="group" aria-labelledby="b-ohne-tag-spalte-name">
+            <div class="feld">
+              <label id="b-ohne-tag-spalte-name" for="b-ohne-tag-spalte">Erledigt heißt</label>
+              <button type="button" id="b-ohne-tag-spalte" class="inp b-wahl" aria-haspopup="listbox" aria-expanded="false" aria-describedby="b-ohne-tag-spalte-hilfe"><span><bdi>Prüfung</bdi></span></button>
+              <p class="hin" id="b-ohne-tag-spalte-hilfe">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-spalte-zurueck">
+      <figcaption>Aus „Gesetzt“ · nur „Erledigt heißt“ zurückgesetzt und bestätigt</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-ohne-wahl-tag-name">
+            <div class="feld">
+              <label id="b-ohne-wahl-tag-name" for="b-ohne-wahl-tag">Rechnen ab</label>
+              <input id="b-ohne-wahl-tag" class="inp" value="01.11.2026" placeholder="TT.MM.JJJJ" aria-describedby="b-ohne-wahl-tag-hilfe">
+              <p class="hin" id="b-ohne-wahl-tag-hilfe">TT.MM.JJJJ · Der erste Tag zählt mit. Leer heißt: von Anfang an.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn">Zurücksetzen</button></div>
+          </div>
+          <div class="karte" role="group" aria-labelledby="b-ohne-wahl-spalte-name">
+            <div class="feld">
+              <label id="b-ohne-wahl-spalte-name" for="b-ohne-wahl-spalte">Erledigt heißt</label>
+              <button type="button" id="b-ohne-wahl-spalte" class="inp b-wahl" aria-haspopup="listbox" aria-expanded="false" aria-describedby="b-ohne-wahl-spalte-hilfe"><span>Abschlussspalte folgen (derzeit: <bdi>Erledigt</bdi>)</span></button>
+              <p class="hin" id="b-ohne-wahl-spalte-hilfe">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+            </div>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn" aria-disabled="true">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-live">
+      <figcaption>Andere Sitzung · nach dem Umbenennen von „Prüfung“ in „Review“ · Fokus bleibt erhalten</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <div class="karte" role="group" aria-labelledby="b-live-spalte-name">
+            <div class="feld">
+              <label id="b-live-spalte-name" for="b-live-spalte">Erledigt heißt</label>
+              <button type="button" id="b-live-spalte" class="inp b-wahl" aria-haspopup="listbox" aria-expanded="false" aria-describedby="b-live-spalte-hilfe"><span><bdi>Review</bdi></span></button>
+              <p class="hin" id="b-live-spalte-hilfe">Gilt für Burndown, Durchsatz und Fever-Chart dieses Boards. Kumulativer Fluss, Durchlaufzeit und ‚Wie lange noch‘ rechnen bis zur Abschlussspalte.</p>
+            </div>
+            <p class="meldung hinweis" role="status">Einstellungen aktualisiert.</p>
+            <div class="b-aktionen"><button type="button" class="btn btn-haupt" aria-disabled="true">Speichern</button><button type="button" class="btn">Zurücksetzen</button></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure id="berichte-abschluss">
+      <figcaption>Einrichten · Spalten · vor dem Wechsel, je nach Stand genau eine Variante</figcaption>
+      <div class="bild">
+        <div class="b-ausschnitt inhalt">
+          <p class="meldung hinweis" role="status"><b>Abschlussspalte wechselt.</b> Danach ist „QA“ die Abschlussspalte statt „Erledigt“. „Erledigt heißt“ folgt der neuen Abschlussspalte.</p>
+          <p class="meldung hinweis" role="status"><b>Abschlussspalte wechselt.</b> Danach ist „QA“ die Abschlussspalte statt „Erledigt“. „Erledigt heißt“ bleibt auf „<bdi>Prüfung</bdi>“.</p>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <aside class="notiz" id="berichte-notiz">
+    <h3>Notiz für den Bau · Vorschlag zur PO-Freigabe</h3>
+    <ul>
+      <li><b>Zugang:</b> Nur Board-Administrator und Superadmin mit Sitzung. Nachbarreiter nach Baustand. 403 ersetzt die Einrichtung, Fokus auf „Zurück zum Board“. Bei unsichtbarem Board die bestehende 404-Seite, nicht den Spaltenfehler zeigen.</li>
+      <li><b>Datum:</b> Mit Punkten tippen, auch per Tastatur. Erst vollständige Kalendertage auswerten. Beim Speichern unvollständiger oder unmöglicher Tage Eingabe erhalten, Fehler am Feld ansagen und Feld fokussieren. Beide Grenzen einschließlich. Leer speichern entspricht Zurücksetzen. Nur nach dem heutigen Tag (Ortszeit des Browsers) den Hinweis zeigen, auch beim Lesen. Für die spätere Berichtskopfleiste: „Dieser Bericht beginnt erst am TT.MM.JJJJ.“</li>
+      <li><b>Auswahl:</b> Eingabe- oder Leertaste öffnet. Pfeile, Pos1, Ende und Anfangsbuchstaben navigieren, aktive Option ins Sichtfeld rollen. Eingabe übernimmt in den Entwurf, Escape verwirft die Auswahl, Fokus zurück zum Feld. Nur aktive Spalten in Board-Reihenfolge, auch die letzte ausdrücklich wählbar. Nur der erste Eintrag folgt dem Abschluss. Auswahl per Id, Namen nur als Text, lange Namen umbrechen. Bei 404 der Spalte Stand und Liste nachlesen, Fehler ansagen und zur erneuten Wahl fokussieren.</li>
+      <li><b>Je Feld:</b> Tab vom Feld zu „Speichern“ und „Zurücksetzen“. Speichern nur bei Änderung, Zurücksetzen nur bei gesetztem Wert. Zurücksetzen sendet direkt die Vorgabe nur dieses Felds. Währenddessen „Einstellung wird zurückgesetzt …“. Bis zur Antwort beide Gruppen sperren, auch gegen erneutes Auslösen per Tastatur; Fokus und Entwurf halten. Erst die Antwort bestätigt den Stand. Den Entwurf des anderen Felds erhalten. Bei unklarem Ausgang erst nachlesen, keine Erfolgsmeldung.</li>
+      <li><b>Live:</b> Bei <code>board.berichtsbasis-geaendert</code> und <code>spalte.*</code> Stand und Auswahl im Hintergrund nachlesen. Jüngste Lesung verwenden, Fokus und laufende Eingaben erhalten. Ohne Entwurf erscheint eine fremde Wahl wie unter „Gesetzt“. Entfällt eine gewählte Spalte, wie beim Spaltenfehler vorgehen. Bei Lesefehler „Erneut laden“ anbieten. Den Hinweis unter „Spalten“ beim Abschlusswechsel vor dem Senden ergänzen.</li>
     </ul>
   </aside>
 </section>
