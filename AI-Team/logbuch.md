@@ -1650,3 +1650,6 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-12 | #73 | Auto-Reviews | code-reviewer | bestanden | 42 min | claude · sonnet · Lauf 73-code-reviewer-1 |
 | 2026-12-12 | #274 | Nacharbeit | entwickler | bestanden | 10 min | claude · sonnet · Lauf 274-entwickler-2 |
 | 2026-12-12 | #73 | Auto-Reviews | ux-reviewer | bestanden | 58 min | opencode · openai/gpt-6.2-sol · Lauf 73-ux-reviewer-1 · 1,84 $ · Karte gesamt 13,73 $ |
+| 2026-12-12 | #274 | Kennzahlen | — | — | 11 h 57 min | Läufe 8 (abgebrochen 1, bestanden 7) · Rollenzeit 11 h 4 min · Wartezeit 1 h 4 min · Nacharbeiten 1 · Kosten 1,56 $ · Durchlauf 11 h 57 min |
+| 2026-12-12 | #73 | Entwicklertest | entwicklertester | bestanden | 22 min | opencode · openai/gpt-6.2-sol · Lauf 73-entwicklertester-1 · 1,84 $ · Karte gesamt 15,57 $ |
+| 2026-12-12 | #73 | Nacharbeit | entwickler | bestanden | 6 min | claude · sonnet · Lauf 73-entwickler-4 |
