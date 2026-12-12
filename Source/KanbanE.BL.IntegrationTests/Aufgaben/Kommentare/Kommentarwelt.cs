@@ -1,6 +1,9 @@
 using KanbanE.BL.Aufgaben.Kommentare;
 using KanbanE.BL.Aufgaben.Lesen;
+using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using KanbanE.BL.IntegrationTests.Aufgaben.Lesen;
 using KanbanE.BL.IntegrationTests.Ereignisse;
 using KanbanE.BL.IntegrationTests.Testhilfen;
@@ -63,6 +66,49 @@ internal sealed class Kommentarwelt : IAsyncDisposable
     public Task<Kommentarergebnis> KommentiertAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, string text, Kommentarhaken? haken = null) =>
         new Kommentieren(Verbindung, Lese.Welt.Uhr, Verteiler, haken ?? Kommentarhaken.Keine)
             .AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), text);
+
+    // R00120 (I0241): ein Kommentar mit dem Wunsch `zeitpunkt`; die Uhr ist die gestellte der Welt oder eine eigene (zählende).
+    public Task<Kommentarergebnis> NachtragAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, string text, DateTimeOffset zeitpunkt,
+        Kommentarhaken? haken = null, TimeProvider? uhr = null) =>
+        new Kommentieren(Verbindung, uhr ?? Lese.Welt.Uhr, Verteiler, haken ?? Kommentarhaken.Keine)
+            .AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), text, new Nachtragswunsch(zeitpunkt));
+
+    // Eine übernommene Aufgabe: `aufgabe.angelegt` trägt den fachlichen Zeitpunkt, Aufgabe.AngelegtAm die Schreibzeit (die gestellte Uhr) — die Grenze eines
+    // Nachtrags muss aus der Historienzeile kommen (Angriffsmatrix I0241 D5). Angelegt vom Superadmin, der überall Administrator ist.
+    public async Task<Guid> LegeUebernommeneAufgabeAnAsync(string titel, DateTimeOffset angelegt, Board? board = null)
+    {
+        var ziel = board ?? Lese.Entwicklung;
+        var anlegen = new AufgabeAnlegen(Verbindung, Lese.Welt.Uhr, new KanbanE.BL.Ereignisse.LeererEreignisverteiler(), Guid.NewGuid);
+        var ergebnis = await anlegen.AusfuehrenAsync(Superadmin, new Aufgabenanfrage(titel, ziel.Slug, [], null, new Nachtragswunsch(angelegt)));
+        return ((Aufgabenanlageergebnis.AufgabeAngelegt)ergebnis).Aufgabe.Id;
+    }
+
+    // Setzt die Stufe eines Benutzers auf einem Board: 0 entzieht, 1 eingeladen, 2 bearbeiten, 3 Administrator.
+    public async Task SetzeStufeAsync(Board board, AngemeldeterBenutzer benutzer, byte stufe)
+    {
+        await Lese.Welt.EntziehAsync(board, benutzer);
+        if (stufe > 0)
+        {
+            await Lese.Welt.GewaehreAsync(board, benutzer, stufe);
+        }
+    }
+
+    public Task ArchiviereAsync(Board board) => Datenbank.FuehreAusAsync(Verbindung, $"""
+        UPDATE dbo.Board
+           SET ArchiviertAm = SYSDATETIMEOFFSET(),
+               ArchiviertVonBenutzerId = {Superadmin.Id}
+         WHERE Id = {board.Id};
+        """);
+
+    public async Task<Kommentarseite> SeiteAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, int limit = 50, long? frueher = null)
+    {
+        var ergebnis = await new KommentareLesen(Verbindung).AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), new Kommentarseitenwahl(limit, frueher));
+        Assert.That(ergebnis, Is.TypeOf<Kommentarleseergebnis.KommentarseiteGelesen>());
+        return ((Kommentarleseergebnis.KommentarseiteGelesen)ergebnis).Seite;
+    }
+
+    public static Kommentar[] Alle(Kommentarseite seite) =>
+        Enumerable.Range(0, seite.Kommentare.Kommentaranzahl).Select(index => seite.Kommentare[index]).ToArray();
 
     public static Kommentar Angehaengt(Kommentarergebnis ergebnis)
     {

@@ -15,15 +15,15 @@ internal sealed partial class AufgabeLesen
             INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
                  VALUES (N'entw', @Name, 2, SYSDATETIMEOFFSET());
 
-            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, BenutzerId, PersonId)
-                 SELECT @Aufgabe, N'Build grün', SYSDATETIMEOFFSET(), b.Id, a.Id
+            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, GeschriebenAm, BenutzerId, PersonId)
+                 SELECT @Aufgabe, N'Build grün', SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), b.Id, a.Id
                    FROM dbo.Benutzer b
                   CROSS JOIN dbo.Person a
                   WHERE b.Anmeldename = N'mi'
                     AND a.Kuerzel     = N'entw';
 
-            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, BenutzerId, PersonId)
-                 SELECT @Aufgabe, N'Freigabe', SYSDATETIMEOFFSET(), b.Id, b.PersonId
+            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, GeschriebenAm, BenutzerId, PersonId)
+                 SELECT @Aufgabe, N'Freigabe', SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), b.Id, b.PersonId
                    FROM dbo.Benutzer b
                   WHERE b.Anmeldename = N'mi';
 

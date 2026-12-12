@@ -96,8 +96,8 @@ internal sealed class Ausgliederungswelt : IAsyncDisposable
         await Datenbank.FuehreAusAsync(Verbindung, $"""
             INSERT INTO dbo.Signal (Schluessel) VALUES ('marke-sig');
             INSERT INTO dbo.AufgabeSignal (AufgabeId, SignalId) SELECT '{T1}', Id FROM dbo.Signal WHERE Schluessel = 'marke-sig';
-            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, BenutzerId, PersonId)
-                 SELECT '{T1}', N'Marke-Komm-234', SYSDATETIMEOFFSET(), b.Id, b.PersonId FROM dbo.Benutzer b WHERE b.Id = {Mi.Id};
+            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, GeschriebenAm, BenutzerId, PersonId)
+                 SELECT '{T1}', N'Marke-Komm-234', SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), b.Id, b.PersonId FROM dbo.Benutzer b WHERE b.Id = {Mi.Id};
             """);
         return await GibTeilaufgabenAsync(T1, "A", "B", "C");
     }

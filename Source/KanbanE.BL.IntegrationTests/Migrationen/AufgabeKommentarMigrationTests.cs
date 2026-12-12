@@ -117,8 +117,8 @@ public sealed class AufgabeKommentarMigrationTests
         await sql.OpenAsync();
         await using var befehl = sql.CreateCommand();
         befehl.CommandText = """
-            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, BenutzerId, PersonId)
-                 SELECT a.Id, @Text, SYSDATETIMEOFFSET(), b.Id, b.PersonId
+            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, GeschriebenAm, BenutzerId, PersonId)
+                 SELECT a.Id, @Text, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), b.Id, b.PersonId
                    FROM dbo.Aufgabe  a
                   CROSS JOIN dbo.Benutzer b;
             """;

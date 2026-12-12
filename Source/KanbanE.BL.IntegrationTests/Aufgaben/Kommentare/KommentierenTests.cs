@@ -1,4 +1,5 @@
 using KanbanE.BL.Aufgaben.Kommentare;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using KanbanE.BL.IntegrationTests.Aufgaben.Lesen;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 
@@ -19,7 +20,7 @@ public sealed class KommentierenTests
         welt.StelleUhr(Kommentarwelt.Zehn.AddMinutes(1));
         var zweiter = Kommentarwelt.Angehaengt(await welt.KommentiertAsync(welt.Superadmin, welt.Login, "Zweiter **fett**"));
 
-        Assert.That(erster, Is.EqualTo(new Kommentar(erster.Id, "Erster", new Kommentarperson("mi", "Mira Imhof"), Kommentarwelt.Zehn)));
+        Assert.That(erster, Is.EqualTo(new Kommentar(erster.Id, "Erster", new Kommentarperson("mi", "Mira Imhof"), Zeitangabe.Jetzt(Kommentarwelt.Zehn))));
         Assert.That(zweiter.Person.Kuerzel, Is.EqualTo("sa"));
         Assert.That(zweiter.Id, Is.GreaterThan(erster.Id));
         Assert.That(await welt.GespeicherteAsync(welt.Login), Is.EqualTo(new[]

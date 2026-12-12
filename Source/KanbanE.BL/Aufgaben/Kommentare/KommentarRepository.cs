@@ -1,16 +1,18 @@
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse.Nachtragen;
 
 namespace KanbanE.BL.Aufgaben.Kommentare;
 
-// Die handelnde Person kommt als Parameter, nie aus dem Benutzer (ADR-0072); die Antwort nennt das heutige Kürzel und den Namen.
+// Die handelnde Person kommt als Parameter, nie aus dem Benutzer (ADR-0072); die Antwort nennt das heutige Kürzel und den Namen. Zeitpunkt, Schreibzeit
+// und „nachgetragen“ kommen allein aus der Zeitangabe der Nachtragsentscheidung (ADR-0080 Festlegung 7), nie als Literal.
 internal sealed class KommentarRepository
 {
     private const string HaengeAn = """
         DECLARE @Geschrieben TABLE (Id BIGINT NOT NULL, PersonId INT NOT NULL);
 
-         INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, BenutzerId, PersonId)
+         INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId)
          OUTPUT INSERTED.Id, INSERTED.PersonId INTO @Geschrieben
-         SELECT @AufgabeId, @Text, @Jetzt, b.Id, @PersonId
+         SELECT @AufgabeId, @Text, @Zeitpunkt, @GeschriebenAm, @Nachgetragen, b.Id, @PersonId
            FROM dbo.Benutzer b
           WHERE b.Id          = @BenutzerId
             AND b.GeloeschtAm IS NULL;
@@ -33,15 +35,19 @@ internal sealed class KommentarRepository
            JOIN dbo.Person   eigentuemer ON eigentuemer.Id = b.PersonId;
         """;
 
-    public async Task<Kommentar> HaengeAnAsync(SqlTransaktion tx, Guid aufgabe, int benutzerId, int personId, string text, DateTimeOffset jetzt,
+    public async Task<Kommentar> HaengeAnAsync(SqlTransaktion tx, Guid aufgabe, int benutzerId, int personId, string text, Zeitangabe zeit,
         CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [new("@AufgabeId", aufgabe), new("@Text", text), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId), new("@PersonId", personId)];
-        var kommentare = await tx.LiesAsync(HaengeAn, parameter, leser => LiesKommentar(leser, text, jetzt), ct);
+        Abfrageparameter[] parameter =
+        [
+            new("@AufgabeId", aufgabe), new("@Text", text), new("@Zeitpunkt", zeit.Zeitpunkt), new("@GeschriebenAm", zeit.GeschriebenAm),
+            new("@Nachgetragen", zeit.Nachgetragen), new("@BenutzerId", benutzerId), new("@PersonId", personId)
+        ];
+        var kommentare = await tx.LiesAsync(HaengeAn, parameter, leser => LiesKommentar(leser, text, zeit), ct);
         return kommentare.Single();
     }
 
-    private static Kommentar LiesKommentar(Microsoft.Data.SqlClient.SqlDataReader leser, string text, DateTimeOffset jetzt)
+    private static Kommentar LiesKommentar(Microsoft.Data.SqlClient.SqlDataReader leser, string text, Zeitangabe zeit)
     {
         Kommentarperson? ueber = null;
         var hatFremdenEigentuemer = !leser.IsDBNull(3);
@@ -50,6 +56,6 @@ internal sealed class KommentarRepository
             ueber = new Kommentarperson(leser.GetString(3), leser.GetString(4));
         }
 
-        return new Kommentar(leser.GetInt64(0), text, new Kommentarperson(leser.GetString(1), leser.GetString(2)), jetzt, ueber);
+        return new Kommentar(leser.GetInt64(0), text, new Kommentarperson(leser.GetString(1), leser.GetString(2)), zeit, ueber);
     }
 }

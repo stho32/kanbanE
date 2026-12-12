@@ -26,8 +26,8 @@ internal static class Kommentarbestand
         """;
 
     private const string GibKommentare = """
-        INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, BenutzerId, PersonId)
-             SELECT @AufgabeId, CONCAT(@Praefix, z.n), SYSDATETIMEOFFSET(), b.Id, b.PersonId
+        INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, GeschriebenAm, BenutzerId, PersonId)
+             SELECT @AufgabeId, CONCAT(@Praefix, z.n), SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), b.Id, b.PersonId
                FROM (
                         SELECT TOP (@Anzahl)
                                ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS n

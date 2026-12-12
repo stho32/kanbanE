@@ -155,8 +155,8 @@ public sealed class KommentareLesenTests
     {
         var schon = await Datenbank.ZaehleAsync(welt.Verbindung, $"SELECT COUNT(*) FROM dbo.AufgabeKommentar WHERE AufgabeId = '{aufgabe}';");
         await Datenbank.FuehreAusAsync(welt.Verbindung, $"""
-            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, BenutzerId, PersonId)
-                 SELECT '{aufgabe}', CONCAT(N'K', {schon} + z.n), SYSDATETIMEOFFSET(), b.Id, b.PersonId
+            INSERT INTO dbo.AufgabeKommentar (AufgabeId, Text, Zeitpunkt, GeschriebenAm, BenutzerId, PersonId)
+                 SELECT '{aufgabe}', CONCAT(N'K', {schon} + z.n), SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), b.Id, b.PersonId
                    FROM (SELECT TOP ({anzahl}) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS n FROM sys.all_objects) z
                   CROSS JOIN dbo.Benutzer b
                   WHERE b.Id = {welt.Mi.Id}

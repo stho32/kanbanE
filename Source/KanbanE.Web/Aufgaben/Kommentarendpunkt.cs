@@ -2,6 +2,7 @@ using System.Text.Unicode;
 using KanbanE.BL.Aufgaben.Kommentare;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -17,7 +18,8 @@ internal static class Kommentarendpunkt
     public const string Pfad = "/api/aufgaben/{guid}/kommentare";
     private const int HoechstgroesseInByte = 256 * 1024;
     private const string GrundNichtGefunden = "aufgabe.nicht-gefunden";
-    private const string Angehaengt = "kommentar.angehaengt aufgabeId={AufgabeId} kommentarId={KommentarId} laenge={Laenge} benutzerId={BenutzerId}";
+    // nachgetragen=0|1, nie der Zeitwert und nie der Text (ADR-0080 Festlegung 11).
+    private const string Angehaengt = "kommentar.angehaengt aufgabeId={AufgabeId} kommentarId={KommentarId} laenge={Laenge} benutzerId={BenutzerId} nachgetragen={Nachgetragen}";
     private const string Gelesen = "kommentare.gelesen benutzerId={BenutzerId} aufgabeId={AufgabeId} ergebnis={Ergebnis} anzahl={Anzahl} abfragen={Abfragen}";
 
     public static void Bilde(IEndpointRouteBuilder app, Kommentieren kommentieren, KommentareLesen lesen)
@@ -25,12 +27,16 @@ internal static class Kommentarendpunkt
         Func<HttpContext, string, Task<IResult>> haengeAn = (kontext, guid) => HaengeAnAsync(kontext, guid, kommentieren);
         Func<HttpContext, string, Task<IResult>> liesSeite = (kontext, guid) => LiesAsync(kontext, guid, lesen);
         app.MapPost(Pfad, haengeAn).AuchMitKey()
-            .Beschreibe("Hängt einen Kommentar (Markdown, höchstens 20 000 Zeichen, nicht nur Leerraum) an eine Aufgabe; Person und Zeitpunkt kommen "
-                + "aus Sitzung und Server. Ein Kommentar ändert den Stand der Aufgabe nicht und lässt sich weder ändern noch löschen.")
+            .Beschreibe("Hängt einen Kommentar (Markdown, höchstens 20 000 Zeichen, nicht nur Leerraum) an eine Aufgabe; Person und Schreibzeit kommen "
+                + "aus Sitzung und Server. Optional trägt `zeitpunkt` (RFC 3339 mit Versatz) einen Kommentar zu einem früheren Zeitpunkt nach, nur für einen "
+                + "Administrator eines sichtbaren Boards der Aufgabe: der Zeitpunkt darf nicht vor der Anlage der Aufgabe liegen — die Aufgabe zuerst mit ihrem "
+                + "Zeitpunkt anlegen —, die Schreibzeit bleibt daneben, der Kommentar trägt `nachgetragen: true` und steht in der Eingangsreihenfolge. "
+                + "Ein Kommentar ändert den Stand der Aufgabe nicht und lässt sich weder ändern noch löschen.")
             .BeschreibeKoerper<Kommentareingabe>().Produces<Kommentarantwort>(StatusCodes.Status201Created)
-            .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | kommentar.leer | kommentar.zu-lang | kommentar.ungueltig")
-            .Fehler(403, "recht.fehlt").Fehler(404, GrundNichtGefunden).Fehler(413, "anfrage.zu-gross")
-            .Fehler(415, "anfrage.kein-json");
+            .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | kommentar.leer | kommentar.zu-lang | kommentar.ungueltig"
+                + " | zeitpunkt.ungueltig | zeitpunkt.zukunft | zeitpunkt.zu-frueh")
+            .Fehler(403, "recht.fehlt | zeitpunkt.recht-fehlt").Fehler(404, GrundNichtGefunden).Fehler(409, "zeitpunkt.vor-verlauf")
+            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapGet(Pfad, liesSeite).AuchMitKey()
             .Beschreibe("Liest die Kommentare einer Aufgabe seitenweise: ohne frueher die neuesten limit (Vorgabe 50, 1–200) in Eingangsreihenfolge; "
                 + "frueher aus der Antwort liefert die Seite davor und fehlt auf der ältesten.")
@@ -72,7 +78,7 @@ internal static class Kommentarendpunkt
         }
 
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        var ergebnis = await kommentieren.AusfuehrenAsync(benutzer, kennung, gelesen.Text!, kontext.RequestAborted);
+        var ergebnis = await kommentieren.AusfuehrenAsync(benutzer, kennung, gelesen.Text!, gelesen.Wunsch, kontext.RequestAborted);
         return Beantworte(kontext, benutzer, ergebnis);
     }
 
@@ -82,6 +88,9 @@ internal static class Kommentarendpunkt
         Kommentarergebnis.KommentarAbgewiesen ungueltig => WeiseAb(kontext, 400, Grundtext(ungueltig.Grund)),
         Kommentarergebnis.KommentarOhneSichtbareAufgabe => WeiseAb(kontext, 404, GrundNichtGefunden),
         Kommentarergebnis.OhneBearbeitungsrecht verboten => WeiseAb(kontext, 403, "recht.fehlt", verboten.Kennung),
+        Kommentarergebnis.OhneNachtragsrecht ohneRecht => WeiseAb(kontext, 403, Nachtragscodes.RechtFehlt, ohneRecht.Kennung),
+        Kommentarergebnis.ZeitpunktAbgewiesen abgewiesen => WeiseAb(kontext, 400, abgewiesen.Grund, abgewiesen.Kennung),
+        Kommentarergebnis.ZeitpunktVorDerAnlage vorDerAnlage => WeiseAb(kontext, 409, Nachtragscodes.VorVerlauf, vorDerAnlage.Kennung),
         _ => throw new InvalidOperationException("Unbekannter Ausgang beim Anhängen eines Kommentars.")
     };
 
@@ -95,7 +104,7 @@ internal static class Kommentarendpunkt
 
     private static IResult AntworteAngehaengt(AngemeldeterBenutzer benutzer, Kommentarergebnis.KommentarAngehaengt angehaengt)
     {
-        Log.Information(Angehaengt, angehaengt.Kennung.Text, angehaengt.Kommentar.Id, angehaengt.Laenge, benutzer.Id);
+        Log.Information(Angehaengt, angehaengt.Kennung.Text, angehaengt.Kommentar.Id, angehaengt.Laenge, benutzer.Id, angehaengt.Kommentar.Zeit.Nachgetragen ? 1 : 0);
         return Results.Json(Kommentarantwort.Aus(angehaengt.Kommentar), statusCode: StatusCodes.Status201Created);
     }
 
@@ -156,5 +165,5 @@ internal static class Kommentarendpunkt
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 
-    private sealed record Kommentareingabe(string Text);
+    private sealed record Kommentareingabe(string Text, string? Zeitpunkt = null);
 }

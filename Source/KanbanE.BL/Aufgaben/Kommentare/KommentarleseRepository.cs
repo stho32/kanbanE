@@ -1,4 +1,5 @@
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Aufgaben.Kommentare;
@@ -18,7 +19,8 @@ internal sealed class KommentarleseRepository
                    WHEN eigentuemer.Id = p.Id
                    THEN NULL
                    ELSE eigentuemer.Name
-               END AS UeberName
+               END AS UeberName,
+               k.GeschriebenAm, k.Nachgetragen
           FROM dbo.AufgabeKommentar k
           JOIN dbo.Person           p           ON p.Id = k.PersonId
           JOIN dbo.Benutzer         b           ON b.Id = k.BenutzerId
@@ -69,6 +71,6 @@ internal sealed class KommentarleseRepository
         }
 
         return new Kommentar(leser.GetInt64(0), leser.GetString(1), new Kommentarperson(leser.GetString(3), leser.GetString(4)),
-            leser.GetDateTimeOffset(2), ueber);
+            new Zeitangabe(leser.GetDateTimeOffset(2), leser.GetDateTimeOffset(7), leser.GetBoolean(8)), ueber);
     }
 }
