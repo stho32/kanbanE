@@ -1653,3 +1653,13 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-12 | #274 | Kennzahlen | — | — | 11 h 57 min | Läufe 8 (abgebrochen 1, bestanden 7) · Rollenzeit 11 h 4 min · Wartezeit 1 h 4 min · Nacharbeiten 1 · Kosten 1,56 $ · Durchlauf 11 h 57 min |
 | 2026-12-12 | #73 | Entwicklertest | entwicklertester | bestanden | 22 min | opencode · openai/gpt-6.2-sol · Lauf 73-entwicklertester-1 · 1,84 $ · Karte gesamt 15,57 $ |
 | 2026-12-12 | #73 | Nacharbeit | entwickler | bestanden | 6 min | claude · sonnet · Lauf 73-entwickler-4 |
+| 2026-12-12 | #73 | Kennzahlen | — | — | 18 h 29 min | Läufe 15 (bestanden 13, blockiert 2) · Rollenzeit 6 h 59 min · Wartezeit 35 min · Nacharbeiten 2 · Kosten 15,57 $ · Durchlauf 18 h 29 min |
+| 2026-12-12 | #269 | Entwicklung | entwickler | bestanden | 2 h 47 min | claude · sonnet · Lauf 269-entwickler-1 |
+| 2026-12-12 | #269 | Auto-Reviews | security-reviewer | bestanden | 13 min | claude · sonnet · Lauf 269-security-reviewer-2 |
+| 2026-12-12 | #269 | Auto-Reviews | ux-reviewer | bestanden | 30 min | opencode · openai/gpt-6.3-astra · Lauf 269-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,83 $ |
+| 2026-12-12 | #271 | Entwicklung | entwickler | bestanden | 1 h 28 min | opencode · openai/gpt-6.2-sol · Lauf 271-entwickler-1 · 4,02 $ · Karte gesamt 5,20 $ |
+| 2026-12-12 | #269 | Auto-Reviews | code-reviewer | befund | 35 min | opencode · openai/gpt-6.3-astra · Lauf 269-code-reviewer-1 · 0,00 $ · Karte gesamt 0,83 $ |
+| 2026-12-12 | #271 | Auto-Reviews | code-reviewer | bestanden | 53 min | claude · sonnet · Lauf 271-code-reviewer-1 |
+| 2026-12-12 | #269 | Entwicklertest | entwicklertester | bestanden | 12 min | opencode · openai/gpt-6.3-astra · Lauf 269-entwicklertester-1 · 0,00 $ · Karte gesamt 0,83 $ |
+| 2026-12-12 | #271 | Auto-Reviews | ux-reviewer | bestanden | 58 min | opencode · openai/gpt-6.3-astra · Lauf 271-ux-reviewer-1 · 0,00 $ · Karte gesamt 5,20 $ |
+| 2026-12-12 | #271 | Entwicklertest | entwicklertester | bestanden | 58 min | opencode · openai/gpt-6.3-astra · Lauf 271-entwicklertester-1 · 0,00 $ · Karte gesamt 5,20 $ |
