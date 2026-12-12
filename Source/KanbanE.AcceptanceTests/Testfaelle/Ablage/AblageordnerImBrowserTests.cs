@@ -25,6 +25,8 @@ public sealed class AblageordnerImBrowserTests
 
         await browser.SendeAblageordnerAsync(ordner);
         await browser.WarteAufZustandAsync("ablage-erledigt");
+        await browser.OeffneKontoAsync();
+        Assert.That(await browser.SichtbarerTextAsync(), Does.Contain("Anzeige"));
         Assert.That(await browser.SichtbarerTextAsync(), Does.Contain($"Ablageordner festgelegt: {ordner}").And.Contain("Die Instanz läuft"));
         await browser.NeuLadenAsync();
         Assert.That(await browser.ZustandAsync(), Is.EqualTo("angemeldet"));
@@ -45,6 +47,7 @@ public sealed class AblageordnerImBrowserTests
 
         await browser.OeffneKontoAsync();
         Assert.That(await browser.FokussiertesElementAsync(), Is.EqualTo("Abmelden"));
+        Assert.That(await browser.SichtbarerTextAsync(), Does.Not.Contain("Anzeige"));
         await browser.MeldeAbAsync();
         await browser.WarteAufZustandAsync("abgemeldet");
         await browser.MeldeSuperadminAnAsync(SuperadminFestlegen.Beispielpasswort);

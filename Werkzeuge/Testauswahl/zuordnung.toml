@@ -36,6 +36,11 @@ Strom = "Ereignisse"
 akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 
 [waechter]
+# Auch vor abgeschlossener Einrichtung muss der erste bedienbare Kontoeintrag stimmen.
+AblageordnerImBrowserTests = [
+    "Source/KanbanE.Web/wwwroot/index.html",
+    "Source/KanbanE.Web/wwwroot/anmeldung.js",
+]
 BoardzustandFilterSqlTests = [
     "Source/KanbanE.BL/**/*.cs",
     "Source/KanbanE.Web/**/*.cs",

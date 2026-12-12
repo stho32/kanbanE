@@ -424,6 +424,7 @@
     seite.setzeSichtbar("passwort-aendern-link", !nurEinrichtung);
     seite.setzeSichtbar("personen-link", !nurEinrichtung);
     seite.setzeSichtbar("keys-link", !nurEinrichtung);
+    seite.setzeSichtbar("anzeige-oeffnen", !nurEinrichtung);
     kanbanE.signale.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);

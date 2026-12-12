@@ -107,11 +107,12 @@ zusatz = ["vertrag.sh", "actionlint"]
 [[fall]]
 name = "#51"
 pfaddatei = "diff-I0051.txt"
-muss = ["AufgabeAnlegenImBrowserTests", "BoardAnsehenImBrowserTests", "BoardWechselnApiTests", "BoardWechselnImBrowserTests", "BoardsucheTests"]
+muss = ["AblageordnerImBrowserTests", "AufgabeAnlegenImBrowserTests", "BoardAnsehenImBrowserTests", "BoardWechselnApiTests", "BoardWechselnImBrowserTests", "BoardsucheTests"]
 # Karte #262: die Diff-Liste berührt Endpunkt-Dateien, daher laufen ApiKeyAnlegenTests (50 s) und VergebenesPasswortApiTests (154 s) als Wegwächter
 # mit, dazu die Zuschläge der Muss-Menge: 1907,75 + 285,29 s.
 ausgang = 11
-soll = 2193.04
+# #281: index.html zieht zusätzlich die Ablageprobe (90. Perzentil der Vorlage: 254,731766 s).
+soll = 2447.77
 
 [[fall]]
 name = "#11"
@@ -324,4 +325,16 @@ ohne_kappung = true
 name = "Kartenseite und Spaltenpfad ziehen Nachlesen im Strom und Formfehler (#273)"
 pfade = ["Source/KanbanE.Web/Boards/Boardleseendpunkt.cs", "Source/KanbanE.BL/Boards/Ansicht/KartenSeiteLesen.cs"]
 direkt = ["ZugUndAnlageImStromTests", "FehlerformTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Kontomenü-Markup prüft den Fokus vor dem Festlegen des Ablageordners"
+pfade = ["Source/KanbanE.Web/wwwroot/index.html"]
+muss = ["AblageordnerImBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Kontomenü-Logik prüft den Fokus vor dem Festlegen des Ablageordners"
+pfade = ["Source/KanbanE.Web/wwwroot/anmeldung.js"]
+muss = ["AblageordnerImBrowserTests"]
 ohne_kappung = true
