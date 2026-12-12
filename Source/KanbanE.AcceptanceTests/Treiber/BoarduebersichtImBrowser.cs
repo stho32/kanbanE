@@ -25,6 +25,7 @@ internal sealed class BoarduebersichtImBrowser(IPage seite)
         if (archivierte > 0)
         {
             await Expect(popover.GetByRole(AriaRole.Option).Last).ToHaveTextAsync($"Archivierte Boards ({archivierte})");
+            await PruefeLetzteZeilenAsync(popover);
             await alle.ClickAsync();
         }
         else
@@ -35,6 +36,17 @@ internal sealed class BoarduebersichtImBrowser(IPage seite)
         }
         await Expect(popover).ToBeHiddenAsync();
         await PruefeEinstiegAsync();
+    }
+
+    private static async Task PruefeLetzteZeilenAsync(ILocator popover)
+    {
+        var letzte = await popover.EvaluateAsync<string[]>("""
+            element => Array.from(element.querySelectorAll('button, a, [role=option]'))
+              .filter(e => e.getBoundingClientRect().height > 0)
+              .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+              .slice(-2).map(e => e.textContent.trim())
+            """);
+        Assert.That(letzte, Is.EqualTo(new[] { "Archivierte Boards (1)", "Alle Boards" }));
     }
 
     public async Task PruefeEinstiegAsync()

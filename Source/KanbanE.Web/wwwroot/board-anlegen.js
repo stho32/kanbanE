@@ -24,7 +24,7 @@
   let genannterSlug = null;
   let darfDuplizieren = false;
   let oeffnenderKlick = null;
-  const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard, oeffneArchiv);
+  const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard, oeffneArchiv, schliessePopover);
 
   function zeige() {
     wahlDomElement.hidden = false;

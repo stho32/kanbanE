@@ -3,8 +3,9 @@
 
   const kanbanE = window.kanbanE;
 
-  function bindeBoardwechsel(ort, waehleBoard, oeffneArchiv) {
+  function bindeBoardwechsel(ort, waehleBoard, oeffneArchiv, schliessePopover) {
     const bereichDomElement = document.getElementById("board-wechsel");
+    const alleDomElement = document.getElementById("board-alle");
     const sucheDomElement = document.getElementById("board-suche");
     const listentitelDomElement = document.getElementById("board-listentitel");
     const optionenDomElement = document.getElementById("board-optionen");
@@ -100,6 +101,11 @@
     function fuehreVormerkungAus() {
       const gemerkt = vorgemerkt;
       vorgemerkt = leereVormerkung();
+      if (gemerkt.schritte > 0 && gemerkt.schritte >= optionenDomElement.children.length) {
+        alleDomElement.focus();
+        if (gemerkt.oeffnen) alleDomElement.click();
+        return;
+      }
       if (optionenDomElement.children.length === 0 || (gemerkt.schritte === 0 && !gemerkt.oeffnen)) {
         return;
       }
@@ -165,6 +171,7 @@
       const optionen = boards.map((board, index) => bildeBoardoption(board, index, mitAdressen[index]));
       if (archivierte > 0) {
         optionen.push(bildeOption(`Archivierte Boards (${archivierte})`, optionen.length, oeffneArchiv));
+        optionen.at(-1).className = "board-archiv-option";
       }
       const hatOptionen = optionen.length > 0;
       optionenDomElement.replaceChildren(...optionen);
@@ -212,6 +219,10 @@
     }
 
     function scrolleOptionInDieListe(optionDomElement) {
+      if (archivierte > 0) {
+        optionDomElement.scrollIntoView({ block: "nearest" });
+        return;
+      }
       const listeRect = optionenDomElement.getBoundingClientRect();
       const optionRect = optionDomElement.getBoundingClientRect();
       const sichtOben = listeRect.top + optionenDomElement.clientTop;
@@ -227,6 +238,10 @@
     }
 
     function bewegeAktiveOption(richtung) {
+      if (!sucheLaeuft && richtung > 0 && aktiveOption + 1 >= optionenDomElement.children.length) {
+        alleDomElement.focus();
+        return;
+      }
       if (optionenDomElement.children.length === 0) {
         vorgemerkt.schritte = Math.max(0, vorgemerkt.schritte + richtung);
         return;
@@ -269,7 +284,7 @@
       waehleBoard(boards[aktiveOption].slug);
     }
 
-    const giltFuer = ziel => ziel === sucheDomElement && !bereichDomElement.hidden && (optionenDomElement.children.length > 0 || sucheLaeuft);
+    const giltFuer = ziel => ziel === sucheDomElement && !bereichDomElement.hidden;
     const tasten = kanbanE.tasten;
     tasten.registriere({ ort, kombination: "ArrowDown", text: "Nächstes Board", giltFuer, imEingabefeld: true,
       aktion: () => bewegeAktiveOption(1) });
@@ -277,6 +292,13 @@
       aktion: () => bewegeAktiveOption(-1) });
     tasten.registriere({ ort, kombination: "Enter", text: "Board öffnen", giltFuer, imEingabefeld: true,
       aktion: oeffneAktiveOption });
+    alleDomElement.addEventListener("click", () => schliessePopover(location.hash === "#/boards"));
+    alleDomElement.addEventListener("keydown", ereignis => {
+      if (ereignis.key !== "ArrowUp") return;
+      ereignis.preventDefault();
+      sucheDomElement.focus();
+      if (optionenDomElement.children.length) aktiviereOption(optionenDomElement.children.length - 1);
+    });
     sucheDomElement.addEventListener("input", aendereSuchtext);
     weitereDomElement.addEventListener("click", () => ladeMitAktion(weitereDomElement, seite + 1));
     erneutDomElement.addEventListener("click", () => ladeMitAktion(erneutDomElement, Number(erneutDomElement.dataset.seite)));

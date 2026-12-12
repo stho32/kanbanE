@@ -15,8 +15,10 @@ public sealed class BoarduebersichtImBrowserTests
         await using var seite = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/board/bau");
         await seite.Boardsicht.ZeigtTitelAsync("Bau");
         await seite.Boardwechsel.OeffneAsync();
+        seite.VergissApiAnfragen();
         await seite.Uebersicht.OeffneAlleAsync(1);
         await seite.Uebersicht.PruefeListeUndSucheAsync();
+        Assert.That(seite.SchreibendeApiAnfragen(), Is.Empty);
         await seite.Uebersicht.PruefeArchivUndVerlaufAsync();
     }
 
@@ -46,6 +48,7 @@ public sealed class BoarduebersichtImBrowserTests
         await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
         await using var seite = await welt.MeldeImBrowserAnAsync("ab");
         await seite.Boardwechsel.OeffneAsync();
+        seite.VergissApiAnfragen();
         await seite.Boardwechsel.SucheAsync("xyz");
         await seite.Boardwechsel.ZeigtHinweisAsync("Keine Treffer");
         await seite.Uebersicht.OeffneAlleAsync(0);

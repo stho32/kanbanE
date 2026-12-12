@@ -23,3 +23,16 @@
   #board-optionen{--option-zeile:max(var(--kd-row),var(--kd-ziel))}
   #board-suche,.board-suchaktion{min-block-size:var(--kd-ziel)}
 }
+#board-alle {display:flex;align-items:center}
+#board-popover:has(#board-anlegen:not([hidden])) #board-alle {display:none}
+@media (max-height: 36rem) {
+  #board-wechsel {gap:var(--kd-s1);padding-block:var(--kd-s1)}
+  #board-popover h2 {padding-block:var(--kd-s1)}
+}
+/* Das Archiv bleibt die letzte Pfeiloption. Bei sichtbarem Archiv scrollt das
+   Popover gemeinsam, damit die festen Ziele direkt unter den Aktionen stehen. */
+#board-wechsel:not([hidden]):has(.board-archiv-option),
+#board-optionen:has(.board-archiv-option) {display:contents}
+#board-wechsel:has(.board-archiv-option) > :is(.feld, p) {padding:var(--kd-s2) var(--kd-s4)}
+#board-optionen .board-archiv-option {order:1;border-top:1px solid var(--kd-line);padding-inline:var(--kd-s4)}
+#board-alle {order:2}
