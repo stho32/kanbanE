@@ -159,6 +159,19 @@ internal sealed class PlatzRepository
                             )
                        THEN 1
                        ELSE 0
+                   END AS BIT),
+               CAST(
+                   CASE
+                       WHEN EXISTS
+                            (
+                                SELECT 1
+                                  FROM dbo.BoardRecht administrierbar
+                                 WHERE administrierbar.BoardId = b.Id
+                                   AND administrierbar.BenutzerId = @BenutzerId
+                                   AND administrierbar.Stufe >= @Administrator
+                            )
+                       THEN 1
+                       ELSE 0
                    END AS BIT)
           FROM dbo.Platz  p
           JOIN dbo.Board  b ON b.Id = p.BoardId
@@ -236,10 +249,10 @@ internal sealed class PlatzRepository
         """;
 
     private static Abfrageparameter[] ParameterDerSichtbarenPlaetze(AngemeldeterBenutzer benutzer, Guid aufgabeId) =>
-        [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", aufgabeId), new("@Bearbeiten", (byte)Boardstufe.Bearbeiten)];
+        [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", aufgabeId), new("@Bearbeiten", (byte)Boardstufe.Bearbeiten), new("@Administrator", (byte)Boardstufe.Administrator)];
 
     private static SichtbarerPlatz LiesSichtbarenPlatz(SqlDataReader leser) =>
-        new(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), leser.GetInt32(3), leser.GetString(4), leser.GetBoolean(5));
+        new(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), leser.GetInt32(3), leser.GetString(4), leser.GetBoolean(5), leser.GetBoolean(6));
 
     internal async Task<bool> SperreBoardAsync(SqlTransaktion tx, int board, CancellationToken ct)
     {
