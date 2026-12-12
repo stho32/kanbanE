@@ -171,7 +171,7 @@ internal static class Boardleseendpunkt
         return Results.Json(Abweisung.Merke(kontext, GrundNichtGefunden), statusCode: StatusCodes.Status404NotFound);
     }
 
-    private static IResult FalscheLeseform(HttpContext kontext, Leseformgrund grund)
+    internal static IResult FalscheLeseform(HttpContext kontext, Leseformgrund grund)
     {
         var fehler = grund switch
         {
@@ -179,6 +179,7 @@ internal static class Boardleseendpunkt
             Leseformgrund.KartenProSpalte => "lesen.karten-pro-spalte-ungueltig",
             Leseformgrund.Limit => "lesen.limit-ungueltig",
             Leseformgrund.Cursor => "lesen.cursor-ungueltig",
+            Leseformgrund.Zustand => "lesen.zustand-ungueltig",
             Leseformgrund.Sortierung => "lesen.sortierung-ungueltig",
             Leseformgrund.Seite => "lesen.seite-ungueltig",
             Leseformgrund.ProSeite => "lesen.pro-seite-ungueltig",

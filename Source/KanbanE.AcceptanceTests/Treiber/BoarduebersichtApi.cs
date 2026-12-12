@@ -21,14 +21,16 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
         Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt[..Math.Min(120, antwort.Inhalt.Length)]);
         Assert.That(antwort.Kopfzeilen.Single(k => k.StartsWith("content-type:")), Does.StartWith("content-type: application/json"));
         Assert.That(antwort.Kopfzeilen, Does.Contain("cache-control: no-store"));
+        Assert.That(antwort.Kopfzeilen, Does.Contain("x-content-type-options: nosniff"));
         var seite = JsonSerializer.Deserialize<JsonElement>(antwort.Inhalt);
         Assert.That(seite.EnumerateObject().Select(f => f.Name), Is.EquivalentTo(new[] { "boards", "weiter", "archivierte" }));
         Assert.That(antwort.Kopfzeilen.Any(k => k.StartsWith("etag:") || k.StartsWith("last-modified:")), Is.False);
         foreach (var board in seite.GetProperty("boards").EnumerateArray())
         {
             var felder = new List<string> { "slug", "titel", "rolle", "ueberSuperadmin", "karten", "kennung", "zuletztBenutztAm" };
-            if (board.TryGetProperty("archiviertAm", out _))
+            if (board.TryGetProperty("archiviertAm", out var zeitpunkt))
             {
+                Assert.That(zeitpunkt.TryGetDateTimeOffset(out _), Is.True);
                 felder.AddRange(["archiviertAm", "archiviertVon"]);
             }
             Assert.That(board.EnumerateObject().Select(f => f.Name), Is.EquivalentTo(felder));
@@ -51,6 +53,7 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
         foreach (var (wer, anzahl) in new[] { ("mi", 1), ("tk", 0), ("jb", 0), ("ab", 0), ("sa", 2) })
         {
             var aktiv = Seite(await LiesAsync("", wer));
+            Assert.That(aktiv.GetProperty("boards").EnumerateArray().Any(b => b.TryGetProperty("archiviertAm", out _)), Is.False);
             Assert.That(aktiv.GetProperty("archivierte").GetInt32(), Is.EqualTo(anzahl));
             var archiv = Seite(await LiesAsync("?zustand=archiviert", wer));
             Assert.That(archiv.GetProperty("archivierte").GetInt32(), Is.EqualTo(anzahl));
@@ -112,6 +115,9 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
 
     public async Task PruefeZugangAsync()
     {
+        var wege = (await new BeschreibungApi(welt.Instanz).WeglisteAsync()).EnumerateArray();
+        var weg = wege.Single(e => e.GetProperty("pfad").GetString() == Weg && e.GetProperty("methode").GetString() == "GET");
+        Assert.That(weg.GetProperty("zugangsgrenze").GetString(), Is.EqualTo("sitzung"));
         var anonym = await welt.SendeAsync(new Apianfrage(HttpMethod.Get, Weg));
         Rechtevergabe.DannAbgewiesen(anonym, 401, "anmeldung.erforderlich");
         var mi = welt.Cookie("mi");
@@ -199,12 +205,23 @@ internal sealed class BoarduebersichtApi(Rechtevergabe welt)
             Assert.That(Seite(await LiesAsync("?proSeite=" + wert)).GetProperty("boards").GetArrayLength(), Is.EqualTo(1));
         }
         Assert.That(Seite(await LiesAsync("?seite=2147483647&proSeite=50")).GetProperty("boards").GetArrayLength(), Is.Zero);
-        foreach (var suchtext in new[] { "al", "Bau", "ENTW", "entwicklung", "%25", "_", "[a-z]", "a%25b", "%5C", "ÄLTSYSTEM", "🙂", "а", "ß", "%EF%BF%BD", "%C3%28" })
+        foreach (var suchtext in new[] { "al", "Bau", "ENTW", "entwicklung", "%", "_", "[a-z]", "a%b", "\\", "ÄLTSYSTEM", "🙂", "а", "ß", "\uFFFD" }.Select(Uri.EscapeDataString))
         {
             var auswahl = await welt.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/boards?q=" + suchtext, Cookie: welt.Cookie("mi")));
+            Assert.That(auswahl.Status, Is.EqualTo(200), suchtext);
             var liste = JsonSerializer.Deserialize<JsonElement>(auswahl.Inhalt);
             var seite = Seite(await LiesAsync("?q=" + suchtext));
             Assert.That(Slugs(seite), Is.EqualTo(Slugs(liste)), suchtext);
+        }
+        var zuLang = await welt.Instanz.SendeRohAsync(Weg + "?q=" + new string('a', 1024 * 1024), "Cookie: " + welt.Cookie("mi"));
+        Assert.That(zuLang.Status, Is.AnyOf(400, 414, 431));
+        var kaputt = await welt.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/boards?q=%C3%28", Cookie: welt.Cookie("mi")));
+        Assert.That(kaputt.Status, Is.AnyOf(200, 400));
+        var vergleich = await LiesAsync("?q=%C3%28");
+        Assert.That(vergleich.Status, Is.EqualTo(kaputt.Status));
+        if (kaputt.Status == 200)
+        {
+            Assert.That(Slugs(Seite(vergleich)), Is.EqualTo(Slugs(JsonSerializer.Deserialize<JsonElement>(kaputt.Inhalt))));
         }
         Seite(await LiesAsync("?q=" + Uri.EscapeDataString(string.Concat(Enumerable.Repeat("🙂", 100)))));
     }

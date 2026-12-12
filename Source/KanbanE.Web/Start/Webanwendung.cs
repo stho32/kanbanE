@@ -24,6 +24,7 @@ using KanbanE.BL.Benutzer.Handelnde;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Archivierung;
 using KanbanE.BL.Boards.Ansicht;
+using KanbanE.BL.Boards.Uebersicht;
 using KanbanE.BL.Boards.Bewegen;
 using KanbanE.BL.Boards.Info;
 using KanbanE.BL.Boards.Loeschung;
@@ -241,6 +242,7 @@ internal static class Webanwendung
         new Nummernkreisendpunkt(new NummernkreisAnlegen(konfiguration.Datenbank, Log.Logger), new NummernkreisPraefixBestaetigen(konfiguration.Datenbank),
             new BoardNummernkreisSetzen(konfiguration.Datenbank, TimeProvider.System), new NummernkreisListeLesen(konfiguration.Datenbank)).Bilde(app);
         new Boardtranskriptendpunkt(new BoardTranskriptLesen(konfiguration.Datenbank)).Bilde(app);
+        new Uebersichtsendpunkt(new BoardUebersichtLesen(konfiguration.Datenbank)).Bilde(app);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
             klassenauskunft, signalauskunft);
