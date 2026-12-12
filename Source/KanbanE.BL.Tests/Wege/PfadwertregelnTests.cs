@@ -33,6 +33,15 @@ public class PfadwertregelnTests
     }
 
     [Test]
+    public void Wenn_die_formen_in_grossschreibung_vorgelegt_werden_dann_weist_jede_regel_auch_sie_ab()
+    {
+        var befunde = Pfadwertregeln.Alle.SelectMany(regel => Pfadwertregeln.GrossKandidaten.Where(regel.NimmtAn).Select(kandidat => $"{regel.Name} nimmt `{kandidat}` an"));
+
+        Assert.That(Pfadwertregeln.Alle.Count * Pfadwertregeln.GrossKandidaten.Length, Is.EqualTo(33), "Positivkontrolle: 11 × 3 Fälle");
+        Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
+    }
+
+    [Test]
     public void Wenn_der_gueltige_beispielwert_vorgelegt_wird_dann_nimmt_jede_regel_ihn_an()
     {
         var befunde = Pfadwertregeln.Alle.Where(regel => !regel.NimmtAn(regel.GueltigerWert))

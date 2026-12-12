@@ -24,6 +24,10 @@ internal static class Pfadwertregeln
 {
     public static readonly string[] Kandidaten = [".", "..", "...", "%2e", ".a", "a.", "a.b"];
 
+    // Dieselben Formen in Großschreibung: die Regeln mit Großbuchstaben (Präfix, Zielkürzel) nähmen sonst nur an, was die Kleinschreibung der
+    // ersten Kandidaten schon abweist, und ein gelockerter Präfix mit Punkt bliebe unbemerkt (Mutationsprobe B1224).
+    public static readonly string[] GrossKandidaten = ["A.", ".A", "A.B"];
+
     private const string GueltigeGuid = "5b2f1c9e-8d3a-4f6b-9a1e-2c7d4e8f0a13";
 
     public static readonly IReadOnlyList<Pfadwertregel> Alle =
