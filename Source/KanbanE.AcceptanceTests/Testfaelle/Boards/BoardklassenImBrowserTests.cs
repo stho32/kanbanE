@@ -190,7 +190,7 @@ public sealed class BoardklassenImBrowserTests
         Assert.That((await welt.LiesAsync()).Klassen.Select(klasse => klasse.Bezeichnung), Is.EqualTo(new[] { "Fehler", "Neue Funktion" }));
     }
 
-    // Befund UX Muss 3: „Speichern“ sendet nur das Feld, das der Mensch geändert hat; was eine zweite Sitzung am anderen Feld gespeichert hat, bleibt.
+    // Befund UX Muss 3: „Speichern“ ändert nur das Feld, das der Mensch geändert hat; was eine zweite Sitzung am anderen Feld gespeichert hat, bleibt.
     [Test]
     public async Task Wenn_Mi_nur_den_Namen_aendert_und_eine_zweite_Sitzung_inzwischen_die_Farbe_geaendert_hat_dann_bleibt_die_neue_Farbe_und_umgekehrt()
     {
@@ -210,6 +210,25 @@ public sealed class BoardklassenImBrowserTests
         await mi.AendertNurDieFarbeAsync("blue");
         await mi.SiehtDieKlassenAsync(true, ("bug", "Defekt"), ("feature", "Neue Funktion"));
         Assert.That((await welt.LiesAsync()).Klassen.Last(), Is.EqualTo(new Klassenzeile("feature", "Neue Funktion", "blue")), "der gespeicherte Name bleibt");
+    }
+
+    // Haben beide dasselbe Feld geändert, überschreibt keiner den anderen blind: die Seite nennt es, die Liste zeigt den gespeicherten Stand.
+    [Test]
+    public async Task Wenn_beide_Sitzungen_denselben_Namen_aendern_dann_speichert_Mi_nichts_und_die_Seite_nennt_es()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+        Assert.That((await welt.WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneKlassenUeberEinrichtenAsync();
+
+        await mi.OeffneDasAendernAsync("bug");
+        Assert.That((await welt.Api.AendereAsync("entwicklung", "bug", welt.Mi, """{"bezeichnung":"Mangel","farbe":"red"}""")).Status, Is.EqualTo(200));
+        await mi.SiehtDieKlasseMitBezeichnungAsync("bug", "Mangel");
+        await mi.AendertNurDieBezeichnungAsync("Defekt");
+
+        await mi.SiehtDieMeldungAsync("Die Klasse wurde inzwischen geändert. Deine Änderung wurde nicht gespeichert. Die Liste wurde aktualisiert.");
+        await mi.SiehtDieKlassenAsync(true, ("bug", "Mangel"), ("feature", "Funktion"));
+        Assert.That((await welt.LiesAsync()).Klassen.First(), Is.EqualTo(new Klassenzeile("bug", "Mangel", "red")), "gespeichert bleibt der Stand der anderen Sitzung");
     }
 
     // Befund UX Sollte: Tab und Umschalt+Tab verlassen den Bestätigungsdialog nicht.

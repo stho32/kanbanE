@@ -25,7 +25,7 @@ internal sealed class Klassenendpunkt(KlassenAuskunft auskunft, KlassenvorgabePf
         BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
                 .Beschreibe("Legt als Superadmin eine Klasse mit festem Schlüssel an.")
                 .BeschreibeKoerper<Klassenanlage>().Produces<Klasse>(201))
-            .Fehler(409, "klasse.schluessel-vergeben | klasse.bezeichnung-vergeben | klasse.zu-viele");
+            .Fehler(409, "klasse.schluessel-vergeben | klasse.bezeichnung-vergeben | klasse.zu-viele | klasse.schluessel-erschoepft");
         BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync)
                 .Beschreibe("Ändert als Superadmin Bezeichnung und Farbe einer Klasse.")
                 .BeschreibeKoerper<Klassenpflegeangaben>().Produces<Klasse>())
@@ -134,7 +134,7 @@ internal sealed class Klassenendpunkt(KlassenAuskunft auskunft, KlassenvorgabePf
     {
         KeinRecht => StatusCodes.Status403Forbidden,
         Unbekannt => StatusCodes.Status404NotFound,
-        "klasse.bezeichnung-vergeben" or "klasse.schluessel-vergeben" or "klasse.zu-viele" => StatusCodes.Status409Conflict,
+        "klasse.bezeichnung-vergeben" or "klasse.schluessel-vergeben" or "klasse.zu-viele" or "klasse.schluessel-erschoepft" => StatusCodes.Status409Conflict,
         "klasse.schluessel-ungueltig" or "klasse.schluessel-reserviert" or "klasse.bezeichnung-ungueltig" or
             "klasse.farbe-ungueltig" or "klasse.farbe-kontrast" => StatusCodes.Status400BadRequest,
         _ => throw new ArgumentOutOfRangeException(nameof(fehler), fehler, "Kein HTTP-Status für diese Abweisung.")

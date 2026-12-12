@@ -7,7 +7,8 @@ using KanbanE.BL.Klassenvorgabe;
 namespace KanbanE.BL.Boardklassen;
 
 // Die Quelle der Klassen eines Boards wählen (ADR-0082 Entscheidung 2, N1): eine Ressource, ein Ergebnis — der Zustand danach. Alles in einer Transaktion unter der Sperre der Boardzeile.
-// Eine nicht leere eigene Liste wird nie überschrieben; die gleiche Quelle schreibt nichts (kein Ereignis, kein Weckruf). Karten ändern sich nie.
+// Eine nicht leere eigene Liste wird nie überschrieben; die gleiche Quelle schreibt nichts (kein Ereignis, kein Weckruf). Karten ändern sich nie. Der Wechsel, der eine nicht leere eigene
+// Liste verwirft, löscht nur, was der Mensch gesehen hat: nennt er die Schlüssel (erwartet) und die Liste ist inzwischen eine andere, schreibt der Weg nichts (ListeGeaendert).
 public sealed class KlassenquelleSetzen
 {
     private readonly Boardklassenzugang _zugang;
@@ -32,11 +33,12 @@ public sealed class KlassenquelleSetzen
         _haken = haken;
     }
 
-    public async Task<Boardklassenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Einstellungszugriff.Erlaubt vorpruefung, string? rohquelle, CancellationToken ct)
+    public async Task<Boardklassenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Einstellungszugriff.Erlaubt vorpruefung, string? rohquelle,
+        IReadOnlyCollection<string>? erwartet, CancellationToken ct)
     {
         List<GeschriebenesEreignis> weckrufe = [];
         var ergebnis = await _zugang.UnterSperreAsync(benutzer, vorpruefung.BoardId,
-            tx => SetzeAsync(tx, benutzer, vorpruefung.BoardId, rohquelle, weckrufe, ct), _vorSperre, ct);
+            tx => SetzeAsync(tx, benutzer, vorpruefung.BoardId, rohquelle, erwartet, weckrufe, ct), _vorSperre, ct);
         foreach (var weckruf in weckrufe)
         {
             await _verteiler.MeldenAsync(weckruf);
@@ -45,8 +47,8 @@ public sealed class KlassenquelleSetzen
         return ergebnis;
     }
 
-    private async Task<Boardklassenergebnis> SetzeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int boardId, string? rohquelle, List<GeschriebenesEreignis> weckrufe,
-        CancellationToken ct)
+    private async Task<Boardklassenergebnis> SetzeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int boardId, string? rohquelle,
+        IReadOnlyCollection<string>? erwartet, List<GeschriebenesEreignis> weckrufe, CancellationToken ct)
     {
         var gewollt = Klassenquellen.Lies(rohquelle);
         if (gewollt is not Klassenquelle nach)
@@ -60,12 +62,32 @@ public sealed class KlassenquelleSetzen
             return new Boardklassenergebnis.QuelleUnveraendert(boardId, nach, await _klassen.LiesListeAsync(tx, boardId, ct));
         }
 
+        var vorLoeschen = await HatSichDieListeGeaendertAsync(tx, boardId, von, nach, erwartet, ct);
+        if (vorLoeschen)
+        {
+            return new Boardklassenergebnis.ListeGeaendert(boardId);
+        }
+
         var jetzt = _uhr.GetUtcNow();
         await WechsleAsync(tx, boardId, von, nach, benutzer.Id, jetzt, ct);
         var weckruf = await _ereignisse.KlassenAnhaengenAsync(tx, boardId, benutzer, EreignisRepository.KlassenQuelleGesetzt,
             new { quelle = Klassenquellen.Wort(von) }, new { quelle = Klassenquellen.Wort(nach) }, jetzt, ct);
         weckrufe.Add(weckruf);
         return new Boardklassenergebnis.QuelleGesetzt(boardId, nach, await _klassen.LiesListeAsync(tx, boardId, ct));
+    }
+
+    // Nur wer etwas verliert (eigene, nicht leer → vorgabe oder keine) und angibt, welche Schlüssel er gesehen hat, muss den Stand getroffen haben; als Menge, die Reihenfolge der Liste zählt nicht.
+    private async Task<bool> HatSichDieListeGeaendertAsync(SqlTransaktion tx, int boardId, Klassenquelle von, Klassenquelle nach, IReadOnlyCollection<string>? erwartet, CancellationToken ct)
+    {
+        var verliertZeilen = von == Klassenquelle.Eigene && nach != Klassenquelle.Eigene;
+        if (!verliertZeilen || erwartet is null)
+        {
+            return false;
+        }
+
+        var aktuell = (await _klassen.LiesListeAsync(tx, boardId, ct)).Select(klasse => klasse.Schluessel).ToHashSet(StringComparer.Ordinal);
+        var gesehen = erwartet.ToHashSet(StringComparer.Ordinal);
+        return aktuell.Count > 0 && !aktuell.SetEquals(gesehen);
     }
 
     // Die Wechsel (von ≠ nach); die Reihenfolge der Schritte hält den zusammengesetzten Fremdschlüssel ein: Zeilen gibt es nur unter der Wahl `eigene`.

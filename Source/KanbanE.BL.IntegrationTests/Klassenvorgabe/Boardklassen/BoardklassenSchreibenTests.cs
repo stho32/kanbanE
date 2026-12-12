@@ -233,6 +233,55 @@ public sealed class BoardklassenSchreibenTests
     }
 
     [Test]
+    public async Task Wenn_der_Mensch_nur_ein_Feld_aendert_dann_bleibt_das_andere_wie_eine_andere_Sitzung_es_gespeichert_hat_und_dasselbe_Feld_zweimal_ist_ein_Konflikt()
+    {
+        await using var welt = await EigeneAsync();
+        var board = await welt.BoardAsync("Entwicklung");
+        await welt.SetzeQuelleAsync("entwicklung", "eigene");
+        await welt.AendereAsync("entwicklung", "bug", "Fehler", "teal");
+        var gesehen = new Klassenerwartung("Fehler", "red");
+
+        var nurName = await welt.AendereAsync("entwicklung", "bug", "Defekt", "red", gesehen: gesehen);
+        var nurFarbe = await welt.AendereAsync("entwicklung", "feature", "Funktion", "blue", gesehen: new Klassenerwartung("Funktion", "#b04a8c"));
+        var vorKonflikt = await welt.ZeilenallerTabellenAsync();
+        var nameKonflikt = await welt.AendereAsync("entwicklung", "bug", "Mangel", "red", gesehen: gesehen);
+        var farbeKonflikt = await welt.AendereAsync("entwicklung", "bug", "Fehler", "orange", gesehen: gesehen);
+        var nachKonflikt = await welt.ZeilenallerTabellenAsync();
+        var nichtsAngefasst = await welt.AendereAsync("entwicklung", "bug", "Fehler", "red", gesehen: gesehen);
+        var ohneErwartung = await welt.AendereAsync("entwicklung", "bug", "Mangel", "red");
+
+        Assert.That(nurName, Is.EqualTo(new Boardklassenergebnis.Geaendert(board.Id, new Klasse("bug", "Defekt", "teal"))), "die Farbe der anderen Sitzung bleibt");
+        Assert.That(nurFarbe, Is.EqualTo(new Boardklassenergebnis.Geaendert(board.Id, new Klasse("feature", "Funktion", "blue"))));
+        Assert.That((nameKonflikt, farbeKonflikt), Is.EqualTo((new Boardklassenergebnis.KlasseGeaendert(board.Id), new Boardklassenergebnis.KlasseGeaendert(board.Id))),
+            "ein Feld, das beide geändert haben, überschreibt keiner blind");
+        Assert.That(nachKonflikt, Is.EqualTo(vorKonflikt), "ein Konflikt schreibt nichts");
+        Assert.That(nichtsAngefasst, Is.EqualTo(new Boardklassenergebnis.Unveraendert(board.Id, new Klasse("bug", "Defekt", "teal"))), "nichts angefasst: es gilt, was gespeichert ist");
+        Assert.That(ohneErwartung, Is.EqualTo(new Boardklassenergebnis.Geaendert(board.Id, new Klasse("bug", "Mangel", "red"))), "ohne Erwartung bindet sich der Aufrufer nicht");
+    }
+
+    [Test]
+    public async Task Wenn_die_Klasse_nicht_mehr_so_ist_wie_gesehen_dann_bleibt_sie_beim_Entfernen_und_nichts_wird_geschrieben()
+    {
+        await using var welt = await EigeneAsync();
+        var board = await welt.BoardAsync("Entwicklung");
+        await welt.SetzeQuelleAsync("entwicklung", "eigene");
+        var vorher = await welt.ZeilenallerTabellenAsync();
+        welt.Verteiler.Meldungen.Clear();
+
+        var andererName = await welt.EntferneAsync("entwicklung", "bug", gesehen: new Klassenerwartung("Anders", null));
+        var andereFarbe = await welt.EntferneAsync("entwicklung", "bug", gesehen: new Klassenerwartung("Fehler", "blue"));
+        var andereSchreibweise = await welt.EntferneAsync("entwicklung", "bug", gesehen: new Klassenerwartung("FEHLER", "red"));
+
+        Assert.That((andererName, andereFarbe, andereSchreibweise), Is.EqualTo((
+            new Boardklassenergebnis.KlasseGeaendert(board.Id), new Boardklassenergebnis.KlasseGeaendert(board.Id), new Boardklassenergebnis.KlasseGeaendert(board.Id))));
+        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher));
+        Assert.That(welt.Verteiler.Meldungen, Is.Empty);
+
+        var wieGesehen = await welt.EntferneAsync("entwicklung", "bug", gesehen: new Klassenerwartung("Fehler", "RED"));
+        Assert.That(wieGesehen, Is.EqualTo(new Boardklassenergebnis.Entfernt(board.Id, "bug")));
+    }
+
+    [Test]
     public async Task Wenn_die_Bezeichnung_einer_anderen_Klasse_gewaehlt_wird_dann_409_aber_die_eigene_darf_ihre_Schreibweise_aendern()
     {
         await using var welt = await EigeneAsync();

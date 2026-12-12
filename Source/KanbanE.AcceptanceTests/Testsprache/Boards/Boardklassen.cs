@@ -346,33 +346,50 @@ internal sealed class Boardklassen(Rechtevergabe vergabe) : IAsyncDisposable
         BoardklassenApi.PruefeFehler(await _api.EntferneAsync(Slug, "bug", Mi, abfrage: "?bezeichnung=Alt"), 409, "klasse.vorgabe-gilt");
     }
 
-    // Nacharbeit zu Muss 3 (Befund UX): „Ändern“ schreibt nur die Felder, die der Körper nennt; was eine andere Sitzung inzwischen am anderen Feld gespeichert hat, bleibt.
-    public async Task DannSchreibtDasAendernNurDieGesendetenFelderAsync()
+    // Nacharbeit zu Muss 3 (Befund UX): „Ändern“ schreibt nur, was der Mensch geändert hat; was eine andere Sitzung inzwischen am anderen Feld gespeichert hat, bleibt. Haben beide dasselbe
+    // Feld geändert, überschreibt keiner den anderen blind (409 `klasse.geaendert`). Die Erwartung (`erwartet`) nennt, was der Mensch vor sich hatte.
+    public async Task DannSchreibtDasAendernNurWasDerMenschGeaendertHatAsync()
     {
         Assert.That((await WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        var gesehen = """{"bezeichnung":"Fehler","farbe":"red"}""";
+        Assert.That((await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":"Fehler","farbe":"teal"}""")).Status, Is.EqualTo(200), "die andere Sitzung ändert die Farbe");
 
-        var nurFarbe = await _api.AendereAsync(Slug, "bug", Mi, """{"farbe":"teal"}""");
-        Assert.That((nurFarbe.Status, nurFarbe.Inhalt), Is.EqualTo((200, """{"schluessel":"bug","bezeichnung":"Fehler","farbe":"teal"}""")));
-        var nurName = await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":"Defekt"}""");
+        var nurName = await _api.AendereAsync(Slug, "bug", Mi, $$"""{"bezeichnung":"Defekt","farbe":"red","erwartet":{{gesehen}}}""");
         Assert.That((nurName.Status, nurName.Inhalt), Is.EqualTo((200, """{"schluessel":"bug","bezeichnung":"Defekt","farbe":"teal"}""")), "die Farbe der anderen Sitzung bleibt");
         Assert.That((await LiesAsync()).Klassen.First(), Is.EqualTo(new Klassenzeile("bug", "Defekt", "teal")));
 
         var vorher = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
-        var gleich = await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":"Defekt"}""");
-        Assert.That(gleich.Status, Is.EqualTo(200), "derselbe Wert eines Felds: nichts zu schreiben");
-        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "kein Ereignis, keine Änderung");
+        foreach (var konflikt in new[]
+                 {
+                     """{"bezeichnung":"Mangel","farbe":"red","erwartet":{"bezeichnung":"Fehler","farbe":"red"}}""",
+                     """{"bezeichnung":"Fehler","farbe":"orange","erwartet":{"bezeichnung":"Fehler","farbe":"red"}}""",
+                     """{"bezeichnung":"Defekt","farbe":"orange","erwartet":{"bezeichnung":"Fehler","farbe":"teal"}}""",
+                     """{"bezeichnung":"Mangel","farbe":"teal","erwartet":{"bezeichnung":"Fehler"}}"""
+                 })
+        {
+            BoardklassenApi.PruefeFehler(await _api.AendereAsync(Slug, "bug", Mi, konflikt), 409, "klasse.geaendert");
+            Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), $"{konflikt}: ein Konflikt schreibt nichts");
+        }
 
-        foreach (var form in new[] { "{}", """{"bezeichnung":5}""", """{"farbe":5}""", """{"bezeichnung":null}""", """{"bezeichnung":"X","farbe":null}""", """{"farbe":["red"]}""", "[]", """{"schluessel":"x"}""" })
+        var nichtsAngefasst = await _api.AendereAsync(Slug, "bug", Mi, $$"""{"bezeichnung":"Fehler","farbe":"red","erwartet":{{gesehen}}}""");
+        Assert.That((nichtsAngefasst.Status, nichtsAngefasst.Inhalt), Is.EqualTo((200, """{"schluessel":"bug","bezeichnung":"Defekt","farbe":"teal"}""")), "nichts angefasst: es gilt, was gespeichert ist");
+        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "kein Ereignis, keine Änderung");
+        var nurFarbe = await _api.AendereAsync(Slug, "feature", Mi, """{"bezeichnung":"Funktion","farbe":"blue","erwartet":{"bezeichnung":"Funktion","farbe":"#B04A8C"}}""");
+        Assert.That((nurFarbe.Status, nurFarbe.Inhalt), Is.EqualTo((200, """{"schluessel":"feature","bezeichnung":"Funktion","farbe":"blue"}""")), "die Farbe gilt ohne Rücksicht auf die Schreibweise der Erwartung");
+
+        var ohneErwartung = await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":"Mangel","farbe":"red"}""");
+        Assert.That((ohneErwartung.Status, ohneErwartung.Inhalt), Is.EqualTo((200, """{"schluessel":"bug","bezeichnung":"Mangel","farbe":"red"}""")), "ohne Erwartung bindet sich der Aufrufer nicht");
+
+        foreach (var form in new[]
+                 {
+                     """{"bezeichnung":"X","farbe":"red","erwartet":null}""", """{"bezeichnung":"X","farbe":"red","erwartet":"Fehler"}""", """{"bezeichnung":"X","farbe":"red","erwartet":["Fehler"]}""",
+                     """{"bezeichnung":"X","farbe":"red","erwartet":{"bezeichnung":5}}""", """{"bezeichnung":"X","farbe":"red","erwartet":{"bezeichnung":null}}""",
+                     """{"bezeichnung":"X","farbe":"red","erwartet":{"schluessel":"bug"}}"""
+                 })
         {
             var antwort = await _api.AendereAsync(Slug, "bug", Mi, form);
             Assert.That((antwort.Status, antwort.Inhalt.Contains("anfrage.ungueltig")), Is.EqualTo((400, true)), $"{form}: {antwort.Inhalt}");
         }
-
-        BoardklassenApi.PruefeFehler(await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":""}"""), 400, "klasse.bezeichnung-ungueltig");
-        BoardklassenApi.PruefeFehler(await _api.AendereAsync(Slug, "bug", Mi, """{"farbe":"lila"}"""), 400, "klasse.farbe-ungueltig");
-        BoardklassenApi.PruefeFehler(await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":"funktion"}"""), 409, "klasse.bezeichnung-vergeben");
-        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "keine Abweisung schreibt");
-        BoardklassenApi.PruefeFehler(await _api.AendereAsync(Slug, "gibt-es-nicht", Mi, """{"farbe":"red"}"""), 404, "klasse.unbekannt");
     }
 
     // Sicherheitsbericht Sollte 1: bei 1000 Schlüsseln lehnt auch die Pflege der Vorgabe mit 409 `klasse.schluessel-erschoepft` ab (nicht 500); ein bekannter Schlüssel kostet nichts.

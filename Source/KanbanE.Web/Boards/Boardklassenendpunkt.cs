@@ -1,4 +1,5 @@
 using System.Text.Json;
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Klassenvorgabe;
 using KanbanE.BL.Boardklassen;
@@ -28,6 +29,8 @@ internal static class Boardklassenendpunkt
     private const string Werte = UngueltigeForm + " | " + Schluesselfehler + " | klasse.bezeichnung-ungueltig | klasse.farbe-ungueltig | klasse.farbe-kontrast";
     private const string KlasseUnbekannt = "klasse.unbekannt";
     private const string VorgabeGilt = "klasse.vorgabe-gilt";
+    private const string ListeGeaendert = "klasse.liste-geaendert";
+    private const string KlasseGeaendert = "klasse.geaendert";
 
     public static void Bilde(IEndpointRouteBuilder app, Boardklassenzugang zugang, KlassenquelleSetzen quelle, BoardklasseAnlegen anlegen, BoardklasseAendern aendern,
         BoardklasseEntfernen entfernen)
@@ -42,16 +45,18 @@ internal static class Boardklassenendpunkt
             .Beschreibe("Ändert Bezeichnung und Farbe einer eigenen Klasse des Boards, als Administrator mit Sitzung. Der Schlüssel bleibt fest.")
             .BeschreibeKoerper<Aenderungseingabe>().Produces<Klasse>()
             .Fehler(400, Werte).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt + " | " + KlasseUnbekannt)
-            .Fehler(409, "klasse.bezeichnung-vergeben | " + VorgabeGilt).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
+            .Fehler(409, "klasse.bezeichnung-vergeben | " + VorgabeGilt + " | " + KlasseGeaendert).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapDelete(Einzeln, (HttpContext kontext, string slug, string schluessel) => EntferneAsync(kontext, slug, schluessel, zugang, entfernen))
             .Beschreibe("Entfernt eine eigene Klasse aus der Liste des Boards, als Administrator mit Sitzung. Karten behalten ihren Schlüssel. Der Weg liest keinen Körper.")
-            .Produces(204).Fehler(400, Schluesselfehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt + " | " + KlasseUnbekannt)
-            .Fehler(409, VorgabeGilt);
+            .Abfrage("bezeichnung", "Bezeichnung, wie gesehen.")
+            .Abfrage("farbe", "Farbe, wie gesehen.")
+            .Produces(204).Fehler(400, Schluesselfehler + " | " + UngueltigeForm).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt + " | " + KlasseUnbekannt)
+            .Fehler(409, VorgabeGilt + " | " + KlasseGeaendert);
         app.MapPut(Quellenpfad, (HttpContext kontext, string slug) => SetzeQuelleAsync(kontext, slug, zugang, quelle))
             .Beschreibe("Wählt die Quelle der Klassen eines Boards (vorgabe, eigene, keine) als Administrator mit Sitzung; die Antwort nennt Quelle und wirksame Klassen.")
             .BeschreibeKoerper<Quelleneingabe>().Produces<Quellenantwort>()
             .Fehler(400, UngueltigeForm + " | klasse.quelle-ungueltig").Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
-            .Fehler(404, BoardUnbekannt).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
+            .Fehler(404, BoardUnbekannt).Fehler(409, ListeGeaendert).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     private static async Task<IResult> SetzeQuelleAsync(HttpContext kontext, string slug, Boardklassenzugang zugang, KlassenquelleSetzen quelle)
@@ -76,7 +81,13 @@ internal static class Boardklassenendpunkt
             return WeiseAb(kontext, 400, UngueltigeForm, erlaubt.BoardId);
         }
 
-        var ergebnis = await quelle.AusfuehrenAsync(benutzer, erlaubt, wort, kontext.RequestAborted);
+        var gesehen = LiesGeseheneSchluessel(dokument);
+        if (gesehen.IstUngueltig)
+        {
+            return WeiseAb(kontext, 400, UngueltigeForm, erlaubt.BoardId);
+        }
+
+        var ergebnis = await quelle.AusfuehrenAsync(benutzer, erlaubt, wort, gesehen.Schluessel, kontext.RequestAborted);
         return Beantworte(kontext, benutzer.Id, ergebnis);
     }
 
@@ -128,7 +139,13 @@ internal static class Boardklassenendpunkt
         }
 
         using var dokument = koerper.Dokument!;
-        var ergebnis = await aendern.AusfuehrenAsync(benutzer, erlaubt, schluessel, Jsonanfrage.Textfeld(dokument, "bezeichnung"), Jsonanfrage.Textfeld(dokument, "farbe"),
+        var gesehen = LiesGeseheneWerte(dokument);
+        if (gesehen.IstUngueltig)
+        {
+            return WeiseAb(kontext, 400, UngueltigeForm, erlaubt.BoardId);
+        }
+
+        var ergebnis = await aendern.AusfuehrenAsync(benutzer, erlaubt, schluessel, Jsonanfrage.Textfeld(dokument, "bezeichnung"), Jsonanfrage.Textfeld(dokument, "farbe"), gesehen.Erwartung,
             kontext.RequestAborted);
         return Beantworte(kontext, benutzer.Id, ergebnis);
     }
@@ -153,8 +170,65 @@ internal static class Boardklassenendpunkt
             return WeiseAbNachZugriff(kontext, zugriff);
         }
 
-        var ergebnis = await entfernen.AusfuehrenAsync(benutzer, erlaubt, schluessel, kontext.RequestAborted);
+        var erwartung = LiesErwartung(kontext);
+        if (erwartung is null)
+        {
+            return WeiseAb(kontext, 400, UngueltigeForm, erlaubt.BoardId);
+        }
+
+        var ergebnis = await entfernen.AusfuehrenAsync(benutzer, erlaubt, schluessel, erwartung, kontext.RequestAborted);
         return Beantworte(kontext, benutzer.Id, ergebnis);
+    }
+
+    // „erwartet“ des Quellenwechsels: fehlt das Feld, bindet sich der Aufruf nicht; sonst ein Feld aus Zeichenketten (die Schlüssel, die der Mensch gesehen hat).
+    private static (bool IstUngueltig, IReadOnlyCollection<string>? Schluessel) LiesGeseheneSchluessel(JsonDocument dokument)
+    {
+        if (!dokument.RootElement.TryGetProperty("erwartet", out var feld))
+        {
+            return (false, null);
+        }
+
+        var istListe = feld.ValueKind == JsonValueKind.Array;
+        if (!istListe || feld.EnumerateArray().Any(eintrag => eintrag.ValueKind != JsonValueKind.String))
+        {
+            return (true, null);
+        }
+
+        return (false, [.. feld.EnumerateArray().Select(eintrag => eintrag.GetString()!)]);
+    }
+
+    // „erwartet“ des Änderns: fehlt das Feld, bindet sich der Aufruf nicht; sonst ein Objekt, dessen Felder bezeichnung und farbe (je höchstens einmal, nur Zeichenketten) nennen, was der
+    // Aufrufer vor sich hatte.
+    private static (bool IstUngueltig, Klassenerwartung? Erwartung) LiesGeseheneWerte(JsonDocument dokument)
+    {
+        if (!dokument.RootElement.TryGetProperty("erwartet", out var feld))
+        {
+            return (false, null);
+        }
+
+        var hatNurTexte = feld.ValueKind == JsonValueKind.Object && feld.EnumerateObject().All(eintrag => eintrag.Value.ValueKind == JsonValueKind.String &&
+            eintrag.Name is "bezeichnung" or "farbe");
+        if (!hatNurTexte)
+        {
+            return (true, null);
+        }
+
+        return (false, new Klassenerwartung(TextOderNull(feld, "bezeichnung"), TextOderNull(feld, "farbe")));
+    }
+
+    private static string? TextOderNull(JsonElement objekt, string name) => objekt.TryGetProperty(name, out var wert) ? wert.GetString() : null;
+
+    // Die Erwartung des Entfernens aus der Adresse (kein Körper): jeder Parameter höchstens einmal; null = die Adresse ist unbrauchbar.
+    private static Klassenerwartung? LiesErwartung(HttpContext kontext)
+    {
+        var bezeichnung = Abfragewert.Aus(kontext.Request.Query["bezeichnung"]);
+        var farbe = Abfragewert.Aus(kontext.Request.Query["farbe"]);
+        if (bezeichnung.KommtMehrfach || farbe.KommtMehrfach)
+        {
+            return null;
+        }
+
+        return new Klassenerwartung(bezeichnung.Text, farbe.Text);
     }
 
     // Typ, Größe und Form des Körpers in dieser Reihenfolge, erst nach dem Recht.
@@ -222,6 +296,8 @@ internal static class Boardklassenendpunkt
         Boardklassenergebnis.ZuViele zuViele => WeiseAb(kontext, 409, "klasse.zu-viele", zuViele.BoardId),
         Boardklassenergebnis.Erschoepft erschoepft => WeiseAb(kontext, 409, "klasse.schluessel-erschoepft", erschoepft.BoardId),
         Boardklassenergebnis.VorgabeGilt gilt => WeiseAb(kontext, 409, VorgabeGilt, gilt.BoardId),
+        Boardklassenergebnis.ListeGeaendert geaendert => WeiseAb(kontext, 409, ListeGeaendert, geaendert.BoardId),
+        Boardklassenergebnis.KlasseGeaendert geaendert => WeiseAb(kontext, 409, KlasseGeaendert, geaendert.BoardId),
         _ => throw new InvalidOperationException("Der Ausgang der Klassenhandlung ist unbekannt.")
     };
 
@@ -273,9 +349,12 @@ internal static class Boardklassenendpunkt
     internal sealed record Anlageeingabe([property: System.Text.Json.Serialization.JsonRequired] string Schluessel, [property: System.Text.Json.Serialization.JsonRequired] string Bezeichnung,
         [property: System.Text.Json.Serialization.JsonRequired] string Farbe);
 
-    internal sealed record Aenderungseingabe([property: System.Text.Json.Serialization.JsonRequired] string Bezeichnung, [property: System.Text.Json.Serialization.JsonRequired] string Farbe);
+    internal sealed record Aenderungseingabe([property: System.Text.Json.Serialization.JsonRequired] string Bezeichnung, [property: System.Text.Json.Serialization.JsonRequired] string Farbe,
+        Erwartung? Erwartet = null);
 
-    internal sealed record Quelleneingabe([property: System.Text.Json.Serialization.JsonRequired] string Quelle);
+    internal sealed record Erwartung(string? Bezeichnung = null, string? Farbe = null);
+
+    internal sealed record Quelleneingabe([property: System.Text.Json.Serialization.JsonRequired] string Quelle, string[]? Erwartet = null);
 
     internal sealed record Quellenantwort(string Quelle, Klasse[] Klassen);
 }

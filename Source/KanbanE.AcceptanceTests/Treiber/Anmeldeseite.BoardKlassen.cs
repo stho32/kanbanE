@@ -283,7 +283,7 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(_seite.Locator("#bk-formular")).ToHaveAttributeAsync("aria-busy", "false");
         await Assertions.Expect(_seite.Locator("#bk-quelle-senden")).Not.ToHaveAttributeAsync("aria-disabled", "true");
         await Assertions.Expect(_seite.Locator("#bk-status")).ToHaveTextAsync("");
-        Assert.That(await _seite.EvaluateAsync<int>("() => document.querySelectorAll('#board-klassen [aria-disabled=\"true\"]').length"), Is.Zero, "kein Bedienelement bleibt gesperrt");
+        Assert.That(await _seite.EvaluateAsync<int>("() => document.querySelectorAll('#bk-inhalt [aria-disabled=\"true\"]').length"), Is.Zero, "kein Bedienelement bleibt gesperrt");
     }
 
     internal sealed record HaltenderWeg(Task Angekommen, Func<bool> Gibt)

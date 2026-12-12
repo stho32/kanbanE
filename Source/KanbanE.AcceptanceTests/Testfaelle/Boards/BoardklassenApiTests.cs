@@ -56,11 +56,11 @@ public sealed class BoardklassenApiTests
     }
 
     [Test]
-    public async Task Wenn_Mi_nur_ein_Feld_aendert_dann_bleibt_das_andere_wie_eine_andere_Sitzung_es_gespeichert_hat()
+    public async Task Wenn_Mi_nur_ein_Feld_aendert_dann_bleibt_das_andere_wie_eine_andere_Sitzung_es_gespeichert_hat_und_dasselbe_Feld_zweimal_ist_ein_Konflikt()
     {
         await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
 
-        await welt.DannSchreibtDasAendernNurDieGesendetenFelderAsync();
+        await welt.DannSchreibtDasAendernNurWasDerMenschGeaendertHatAsync();
     }
 
     [Test]

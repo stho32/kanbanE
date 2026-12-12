@@ -7,7 +7,8 @@ using KanbanE.BL.Klassenvorgabe;
 namespace KanbanE.BL.Boardklassen;
 
 // Eine eigene Klasse entfernen (ADR-0082 Entscheidung 4): die Zeile geht, nichts sonst. Karten mit dieser Klasse behalten den Schlüssel (fremde Klasse ist Bestand), ihr Verlauf bleibt;
-// die letzte Klasse zu entfernen lässt die Quelle `eigene` mit leerer Liste, nie still `keine` (N1).
+// die letzte Klasse zu entfernen lässt die Quelle `eigene` mit leerer Liste, nie still `keine` (N1). Nennt der Aufrufer, was er gesehen hat (Bezeichnung, Farbe), und stimmt die Zeile nicht
+// mehr damit überein, bleibt sie (KlasseGeaendert).
 public sealed class BoardklasseEntfernen
 {
     private readonly Boardklassenzugang _zugang;
@@ -27,7 +28,7 @@ public sealed class BoardklasseEntfernen
         _vorSperre = vorSperre;
     }
 
-    public async Task<Boardklassenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Einstellungszugriff.Erlaubt vorpruefung, string schluessel, CancellationToken ct)
+    public async Task<Boardklassenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Einstellungszugriff.Erlaubt vorpruefung, string schluessel, Klassenerwartung? erwartet, CancellationToken ct)
     {
         var schluesselfehler = Klassenschluessel.Pruefe(schluessel);
         if (schluesselfehler is not null)
@@ -36,7 +37,7 @@ public sealed class BoardklasseEntfernen
         }
 
         List<GeschriebenesEreignis> weckrufe = [];
-        var ergebnis = await _zugang.UnterSperreAsync(benutzer, vorpruefung.BoardId, tx => EntferneAsync(tx, benutzer, vorpruefung.BoardId, schluessel, weckrufe, ct), _vorSperre, ct);
+        var ergebnis = await _zugang.UnterSperreAsync(benutzer, vorpruefung.BoardId, tx => EntferneAsync(tx, benutzer, vorpruefung.BoardId, schluessel, erwartet, weckrufe, ct), _vorSperre, ct);
         foreach (var weckruf in weckrufe)
         {
             await _verteiler.MeldenAsync(weckruf);
@@ -45,7 +46,7 @@ public sealed class BoardklasseEntfernen
         return ergebnis;
     }
 
-    private async Task<Boardklassenergebnis> EntferneAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int boardId, string schluessel, List<GeschriebenesEreignis> weckrufe,
+    private async Task<Boardklassenergebnis> EntferneAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int boardId, string schluessel, Klassenerwartung? erwartet, List<GeschriebenesEreignis> weckrufe,
         CancellationToken ct)
     {
         var quelle = await _klassen.LiesQuelleAsync(tx, boardId, ct);
@@ -58,6 +59,11 @@ public sealed class BoardklasseEntfernen
         if (zeile is null)
         {
             return new Boardklassenergebnis.KlasseUnbekannt(boardId);
+        }
+
+        if (erwartet is not null && !erwartet.Trifft(zeile))
+        {
+            return new Boardklassenergebnis.KlasseGeaendert(boardId);
         }
 
         var jetzt = _uhr.GetUtcNow();

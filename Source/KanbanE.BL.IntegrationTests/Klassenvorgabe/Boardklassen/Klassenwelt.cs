@@ -103,10 +103,10 @@ internal sealed class Klassenwelt : IAsyncDisposable
         return (Einstellungszugriff.Erlaubt)zugriff;
     }
 
-    public async Task<Boardklassenergebnis> SetzeQuelleAsync(string slug, string? quelle, AngemeldeterBenutzer? benutzer = null)
+    public async Task<Boardklassenergebnis> SetzeQuelleAsync(string slug, string? quelle, AngemeldeterBenutzer? benutzer = null, IReadOnlyCollection<string>? gesehen = null)
     {
         var wer = benutzer ?? Mi;
-        return await Quelle.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), quelle, default);
+        return await Quelle.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), quelle, gesehen, default);
     }
 
     public async Task<Boardklassenergebnis> LegeAnAsync(string slug, string? schluessel, string? bezeichnung, string? farbe, AngemeldeterBenutzer? benutzer = null)
@@ -122,18 +122,18 @@ internal sealed class Klassenwelt : IAsyncDisposable
         await new BoardklasseAnlegen(Zugang, Repository, Welt.Uhr, Verteiler) { Themen = themen }.AusfuehrenAsync(Mi, await ErlaubtAsync(slug), schluessel, bezeichnung, farbe, default);
 
     public async Task<Boardklassenergebnis> AendereMitThemenAsync(string slug, string schluessel, string? bezeichnung, string? farbe, Klassenthemen themen) =>
-        await new BoardklasseAendern(Zugang, Welt.Uhr, Verteiler) { Themen = themen }.AusfuehrenAsync(Mi, await ErlaubtAsync(slug), schluessel, bezeichnung, farbe, default);
+        await new BoardklasseAendern(Zugang, Welt.Uhr, Verteiler) { Themen = themen }.AusfuehrenAsync(Mi, await ErlaubtAsync(slug), schluessel, bezeichnung, farbe, null, default);
 
-    public async Task<Boardklassenergebnis> AendereAsync(string slug, string schluessel, string? bezeichnung, string? farbe, AngemeldeterBenutzer? benutzer = null)
+    public async Task<Boardklassenergebnis> AendereAsync(string slug, string schluessel, string? bezeichnung, string? farbe, AngemeldeterBenutzer? benutzer = null, Klassenerwartung? gesehen = null)
     {
         var wer = benutzer ?? Mi;
-        return await Aendern.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), schluessel, bezeichnung, farbe, default);
+        return await Aendern.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), schluessel, bezeichnung, farbe, gesehen, default);
     }
 
-    public async Task<Boardklassenergebnis> EntferneAsync(string slug, string schluessel, AngemeldeterBenutzer? benutzer = null)
+    public async Task<Boardklassenergebnis> EntferneAsync(string slug, string schluessel, AngemeldeterBenutzer? benutzer = null, Klassenerwartung? gesehen = null)
     {
         var wer = benutzer ?? Mi;
-        return await Entfernen.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), schluessel, default);
+        return await Entfernen.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), schluessel, gesehen, default);
     }
 
     // Die Zeilen von Wahl und Klassen eines Boards als ein Text, auch für „byte-gleich“ (Audit eingeschlossen).

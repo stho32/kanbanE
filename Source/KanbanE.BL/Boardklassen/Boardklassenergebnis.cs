@@ -3,7 +3,7 @@ using KanbanE.BL.Klassenvorgabe;
 namespace KanbanE.BL.Boardklassen;
 
 // Der Ausgang jeder der vier Handlungen an den Klassen eines Boards als geschlossene Menge; die Abweisungen stehen in der Reihenfolge der Prüfung
-// (ADR-0082 Entscheidung 5: Sitzung → Board → Recht → Form → Klasse unbekannt → Konflikte).
+// (ADR-0082 Entscheidung 5: Sitzung → Board → Recht → Form → Klasse unbekannt → Konflikte → Erwartung des Menschen).
 public abstract record Boardklassenergebnis
 {
     private Boardklassenergebnis() { }
@@ -29,4 +29,7 @@ public abstract record Boardklassenergebnis
     public sealed record ZuViele(int BoardId) : Boardklassenergebnis;
     public sealed record Erschoepft(int BoardId) : Boardklassenergebnis;
     public sealed record VorgabeGilt(int BoardId) : Boardklassenergebnis;
+    // Der Mensch hat bestätigt, was er gesehen hat; inzwischen ist die Liste (Wechsel der Quelle) oder die Klasse (Entfernen) anders — nichts wurde geschrieben.
+    public sealed record ListeGeaendert(int BoardId) : Boardklassenergebnis;
+    public sealed record KlasseGeaendert(int BoardId) : Boardklassenergebnis;
 }

@@ -27,6 +27,30 @@ public sealed class KlassenquelleSetzenTests
         }
     }
 
+    [TestCase(Klassenquelle.Keine)]
+    [TestCase(Klassenquelle.Vorgabe)]
+    public async Task Wenn_die_Liste_nicht_mehr_die_gesehene_ist_dann_loescht_der_Wechsel_nichts_und_mit_dem_gesehenen_Stand_gelingt_er(Klassenquelle nach)
+    {
+        await using var welt = await Klassenwelt.MitBugUndFeatureAsync();
+        var board = await welt.BoardAsync("Entwicklung");
+        await welt.SetzeQuelleAsync("entwicklung", "eigene");
+        await welt.LegeAnAsync("entwicklung", "risiko", "Risiko", "orange");
+        var vorher = await welt.ZeilenallerTabellenAsync();
+        welt.Verteiler.Meldungen.Clear();
+
+        var ohneRisiko = await welt.SetzeQuelleAsync("entwicklung", Klassenquellen.Wort(nach), gesehen: ["bug", "feature"]);
+        var andereMenge = await welt.SetzeQuelleAsync("entwicklung", Klassenquellen.Wort(nach), gesehen: ["bug", "feature", "zzz"]);
+        var leer = await welt.SetzeQuelleAsync("entwicklung", Klassenquellen.Wort(nach), gesehen: []);
+
+        var veraltet = new Boardklassenergebnis.ListeGeaendert(board.Id);
+        Assert.That((ohneRisiko, andereMenge, leer), Is.EqualTo((veraltet, veraltet, veraltet)));
+        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher), "nichts geschrieben");
+        Assert.That(welt.Verteiler.Meldungen, Is.Empty, "kein Weckruf");
+
+        var gesehen = await welt.SetzeQuelleAsync("entwicklung", Klassenquellen.Wort(nach), gesehen: ["risiko", "feature", "bug", "bug"]);
+        Assert.That(gesehen, Is.InstanceOf<Boardklassenergebnis.QuelleGesetzt>());
+    }
+
     [TestCaseSource(nameof(AllePaare))]
     public async Task Jedes_Paar_der_neun_endet_im_Zustand_der_Tabelle_mit_dem_Ereignis_dem_Weckruf_und_unveraenderten_Karten(Klassenquelle von, Klassenquelle nach)
     {

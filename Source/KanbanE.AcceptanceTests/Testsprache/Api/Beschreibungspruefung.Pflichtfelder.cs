@@ -622,7 +622,7 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("PUT", BeschreibungApi.Spaltenstelleweg),
                 () => (proben.Spaltenweg(BeschreibungApi.Spaltenstelleweg), """{"index":0}"""), []);
             yield return new(("PUT", BeschreibungApi.Klassenquelleweg),
-                () => (BeschreibungApi.Klassenquelleweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"quelle":"eigene"}"""), [("quelle", Form)]);
+                () => (BeschreibungApi.Klassenquelleweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"quelle":"eigene"}"""), [("quelle", Form), ("erwartet", Form)]);
             // I0077: die Klasse des Anlegens heißt „Vertragsklasse“; Ändern arbeitet an ihr. Die Quelle „eigene“ steht durch das Beispiel davor.
             yield return new(("POST", BeschreibungApi.Klassenweg),
                 () => (BeschreibungApi.Klassenweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"schluessel":"vertrag","bezeichnung":"Vertragsklasse","farbe":"red"}"""),

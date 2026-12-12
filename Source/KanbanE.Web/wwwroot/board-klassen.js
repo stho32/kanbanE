@@ -33,6 +33,9 @@
     keinRecht: "Du darfst die Klassen dieses Boards nicht einrichten.",
     boardWeg: "Das Board ist nicht verfügbar.",
     klasseWeg: "Klasse nicht gefunden. Die Liste wurde aktualisiert.",
+    klasseGeaendert: "Die Klasse wurde inzwischen geändert und nicht entfernt. Die Liste wurde aktualisiert.",
+    klasseAnderswoGeaendert: "Die Klasse wurde inzwischen geändert. Deine Änderung wurde nicht gespeichert. Die Liste wurde aktualisiert.",
+    listeGeaendert: "Die Liste hat sich geändert.",
     vorgabeGilt: "Dieses Board folgt jetzt der Vorgabe. Wähle „Eigene Klassen“, um die Liste zu bearbeiten.",
     allgemein: "Die Aktion konnte nicht ausgeführt werden. Lade die Seite neu und versuche es erneut.",
     unbestaetigt: "Die Änderung konnte nicht bestätigt werden. Sie kann trotzdem erfolgt sein; die Liste wird neu gelesen.",
@@ -91,6 +94,9 @@
 
   function verwirf() {
     ansicht?.schliesseStrom?.();
+    // Wer die Seite während des Sendens verlässt, nimmt die Sperre nicht mit: die späte Antwort gehört der alten Ansicht und hebt sie nie auf (sende gibt dann null zurück).
+    if (ansicht?.sendet) setzeSendesperre(false);
+    setzeStatus("");
     ansicht = null;
     document.getElementById("board-klassen").hidden = true;
     element("navigation").hidden = true;
@@ -394,20 +400,39 @@
       return;
     }
 
-    const anzahl = kontext.klassen.length;
-    const verlust = anzahl === 1 ? "Die eine eigene Klasse samt Bezeichnung und Farbe geht" : "Die " + anzahl + " eigenen Klassen samt Bezeichnungen und Farben gehen";
-    if (auswahl === "vorgabe") {
-      frage(kontext, "Zur Vorgabe wechseln?", verlust + " verloren. Karten behalten ihre Klasse. Fehlt der Schlüssel in der Vorgabe, erscheint er auf diesem Board als Text ohne Farbe.",
-        "Zur Vorgabe wechseln", element("quelle-senden"), () => sendeQuelle(kontext, auswahl));
-    } else {
-      frage(kontext, "Keine Klassen mehr führen?", verlust + " verloren. Karten behalten ihre Klasse. Sie erscheint auf diesem Board als Text ohne Farbe.",
-        "Keine Klassen führen", element("quelle-senden"), () => sendeQuelle(kontext, auswahl));
-    }
+    frageVerlust(kontext, auswahl, false);
   });
 
-  async function sendeQuelle(kontext, quelle) {
-    const antwort = await sende(kontext, "quelle", "PUT", "/klassenquelle", { quelle });
+  // Die Rückfrage vor dem Verlust der eigenen Liste. Sie nennt, was der Mensch jetzt sieht, und merkt sich die Schlüssel dazu: nur diese Liste darf der Server verwerfen. Hat sie sich
+  // inzwischen geändert (409), steht die Rückfrage mit dem neuen Verlust noch einmal da.
+  function frageVerlust(kontext, auswahl, nachAenderung) {
+    const gesehen = kontext.klassen.map(klasse => klasse.schluessel);
+    const anzahl = gesehen.length;
+    const vorsatz = nachAenderung ? TEXTE.listeGeaendert + " " : "";
+    const verlust = vorsatz + (anzahl === 1 ? "Die eine eigene Klasse samt Bezeichnung und Farbe geht" : "Die " + anzahl + " eigenen Klassen samt Bezeichnungen und Farben gehen");
+    if (auswahl === "vorgabe") {
+      frage(kontext, "Zur Vorgabe wechseln?", verlust + " verloren. Karten behalten ihre Klasse. Fehlt der Schlüssel in der Vorgabe, erscheint er auf diesem Board als Text ohne Farbe.",
+        "Zur Vorgabe wechseln", element("quelle-senden"), () => sendeQuelle(kontext, auswahl, gesehen));
+    } else {
+      frage(kontext, "Keine Klassen mehr führen?", verlust + " verloren. Karten behalten ihre Klasse. Sie erscheint auf diesem Board als Text ohne Farbe.",
+        "Keine Klassen führen", element("quelle-senden"), () => sendeQuelle(kontext, auswahl, gesehen));
+    }
+  }
+
+  async function sendeQuelle(kontext, quelle, gesehen) {
+    const rumpf = gesehen === undefined ? { quelle } : { quelle, erwartet: gesehen };
+    const antwort = await sende(kontext, "quelle", "PUT", "/klassenquelle", rumpf);
     if (antwort === null) return;
+
+    if (antwort.status === 409 && antwort.inhalt?.fehler === "klasse.liste-geaendert") {
+      await liesNach(kontext);
+      if (!gilt(kontext)) return;
+
+      const verliertNoch = kontext.quelle === "eigene" && kontext.klassen !== null && kontext.klassen.length > 0;
+      if (verliertNoch) frageVerlust(kontext, quelle, true);
+      else element("quelle-senden").focus({ preventScroll: true });
+      return;
+    }
 
     if (antwort.status === 200 && QUELLENNAMEN.has(antwort.inhalt?.quelle) && Array.isArray(antwort.inhalt.klassen)) {
       kontext.auswahl = antwort.inhalt.quelle;
@@ -443,6 +468,7 @@
     if (fokusZurueck && rueckfrage?.ausloeser?.isConnected) rueckfrage.ausloeser.focus({ preventScroll: true });
   }
 
+  kanbanE.maskenbausteine.halteFokusImDialog(rueckfrageDomElement);
   element("rueckfrage-abbrechen").addEventListener("click", () => schliesseRueckfrage(true));
   rueckfrageDomElement.addEventListener("cancel", ereignis => {
     ereignis.preventDefault();
@@ -571,7 +597,9 @@
     element("formularfehler").textContent = "";
     const istAendern = formular.art === "aendern";
     const rumpf = { bezeichnung: element("bezeichnung").value, farbe: liesFarbwahl() };
-    if (!istAendern) rumpf.schluessel = element("schluessel").value;
+    // Beim Ändern gehört dazu, was der Mensch beim Öffnen sah: der Server schreibt nur, was er geändert hat, und lässt ein Feld, das eine andere Sitzung inzwischen geändert hat, nicht blind überschreiben.
+    if (istAendern) rumpf.erwartet = { bezeichnung: formular.klasse.bezeichnung, farbe: formular.klasse.farbe };
+    else rumpf.schluessel = element("schluessel").value;
     const pfad = istAendern ? "/" + encodeURIComponent(formular.klasse.schluessel) : "";
     const antwort = await sende(kontext, formular.art, istAendern ? "PUT" : "POST", pfad, rumpf);
     if (antwort === null) return;
@@ -589,6 +617,14 @@
     if (antwort.status === 404 && code === "klasse.unbekannt") {
       schliesseFormular(false);
       zeigeMeldung(TEXTE.klasseWeg);
+      await liesNach(kontext);
+      if (gilt(kontext)) element("meldung").focus();
+      return;
+    }
+
+    if (antwort.status === 409 && code === "klasse.geaendert") {
+      schliesseFormular(false);
+      zeigeMeldung(TEXTE.klasseAnderswoGeaendert);
       await liesNach(kontext);
       if (gilt(kontext)) element("meldung").focus();
       return;
@@ -633,7 +669,9 @@
   async function entferne(kontext, klasse) {
     const stelle = kontext.klassen.findIndex(kandidat => kandidat.schluessel === klasse.schluessel);
     const nachbar = kontext.klassen[stelle + 1] ?? kontext.klassen[stelle - 1];
-    const antwort = await sende(kontext, "entfernen", "DELETE", "/" + encodeURIComponent(klasse.schluessel), undefined);
+    // Die Klasse, wie die Rückfrage sie genannt hat: eine inzwischen geänderte entfernt der Server nicht.
+    const gesehen = "?bezeichnung=" + encodeURIComponent(klasse.bezeichnung) + "&farbe=" + encodeURIComponent(klasse.farbe);
+    const antwort = await sende(kontext, "entfernen", "DELETE", "/" + encodeURIComponent(klasse.schluessel) + gesehen, undefined);
     if (antwort === null) return;
 
     if (antwort.status === 204) {
@@ -646,7 +684,8 @@
     const code = antwort.inhalt?.fehler;
     const text = antwort.status === 404 && code === "klasse.unbekannt" ? TEXTE.klasseWeg
       : antwort.status === 409 && code === "klasse.vorgabe-gilt" ? TEXTE.vorgabeGilt
-        : antwort.status === 0 ? TEXTE.unbestaetigt : TEXTE.allgemein;
+        : antwort.status === 409 && code === "klasse.geaendert" ? TEXTE.klasseGeaendert
+          : antwort.status === 0 ? TEXTE.unbestaetigt : TEXTE.allgemein;
     zeigeMeldung(text);
     await liesNach(kontext);
     if (gilt(kontext)) element("meldung").focus();
