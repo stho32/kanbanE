@@ -238,7 +238,7 @@ internal sealed partial class Einrichtungsseite : IAsyncDisposable
 
     public async Task<string> MeldungAsync()
     {
-        var meldungen = _seite.Locator(".meldung[role=alert]:visible");
+        var meldungen = _seite.Locator(".meldung[role=alert]:visible:not(:empty)");
         var anzahl = await meldungen.CountAsync();
         if (anzahl == 0)
         {
