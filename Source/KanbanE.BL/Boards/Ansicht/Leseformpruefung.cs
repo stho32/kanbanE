@@ -5,6 +5,7 @@ namespace KanbanE.BL.Boards.Ansicht;
 public static class Leseformpruefung
 {
     private const string SortierungZuletzt = "zuletzt";
+    public static Leseformergebnis PruefeBoarduebersicht(Abfragewert zustand, Abfragewert sortierung, Abfragewert seite, Abfragewert proSeite, Abfragewert q) => new LeseformUngueltig(Leseformgrund.Seite);
 
     public static Leseformergebnis PruefeBoardlesen(Abfragewert kartenProSpalte)
     {

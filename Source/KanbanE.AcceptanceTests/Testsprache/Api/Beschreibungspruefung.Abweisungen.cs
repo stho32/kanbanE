@@ -127,6 +127,7 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", BeschreibungApi.Archivierungsweg, unbekannteArchivierung, null, _sitzung);
         yield return new("DELETE", BeschreibungApi.Archivierungsweg, unbekannteArchivierung, null, _sitzung);
         yield return new("GET", BeschreibungApi.Archivliste, BeschreibungApi.Archivliste + "?proSeite=0", null, _sitzung);
+        yield return new("GET", BeschreibungApi.Boarduebersicht, BeschreibungApi.Boarduebersicht + "?zustand=weg", null, _sitzung);
         yield return new("GET", BeschreibungApi.Loeschfolgenweg, "/api/boards/unbekannt/loeschfolgen", null, _sitzung);
         yield return new("DELETE", BeschreibungApi.Boardloeschweg, "/api/boards/unbekannt", null, _sitzung);
         yield return new("GET", "/api/benutzer", "/api/benutzer?seite=0", null, _sitzung);

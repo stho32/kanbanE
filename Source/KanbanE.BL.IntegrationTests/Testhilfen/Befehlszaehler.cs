@@ -14,9 +14,11 @@ internal sealed class Befehlszaehler : IDisposable
     private readonly IDisposable _abonnementDerListen;
     private readonly List<IDisposable> _abonnements = [];
     private long _stand;
+    private readonly Action<SqlCommand>? _beobachte;
 
-    public Befehlszaehler(string verbindungszeichenfolge)
+    public Befehlszaehler(string verbindungszeichenfolge, Action<SqlCommand>? beobachte = null)
     {
+        _beobachte = beobachte;
         _datenbank = new SqlConnectionStringBuilder(verbindungszeichenfolge).InitialCatalog;
         _abonnementDerListen = DiagnosticListener.AllListeners.Subscribe(new Beobachter<DiagnosticListener>(HoereAuf));
     }
@@ -46,6 +48,7 @@ internal sealed class Befehlszaehler : IDisposable
         var istEigene = ereignis.Value?.GetType().GetProperty("Command")?.GetValue(ereignis.Value) is SqlCommand { Connection: { } verbindung } && verbindung.Database == _datenbank;
         if (istEigene)
         {
+            _beobachte?.Invoke((SqlCommand)ereignis.Value!.GetType().GetProperty("Command")!.GetValue(ereignis.Value)!);
             Interlocked.Increment(ref _stand);
         }
     }

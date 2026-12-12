@@ -18,6 +18,7 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string Boardkopierweg = "/api/boards/{slug}/kopien";
     public const string Archivierungsweg = "/api/boards/{slug}/archivierung";
     public const string Archivliste = "/api/archivierte-boards";
+    public const string Boarduebersicht = "/api/board-uebersicht";
     public const string Spaltenweg = "/api/boards/{slug}/spalten";
     public const string Spaltennameweg = Spaltenweg + "/{id}/name";
     public const string Spaltenstelleweg = Spaltenweg + "/{id}/stelle";

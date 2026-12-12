@@ -132,6 +132,7 @@ internal sealed class ApiKeyApi(Testinstanz instanz)
         yield return RufeWegAsync("PUT", "/api/boards/probe/archivierung", autorisierung);
         yield return RufeWegAsync("DELETE", "/api/boards/probe/archivierung", adminAutorisierung);
         yield return RufeWegAsync("GET", BeschreibungApi.Archivliste, adminAutorisierung);
+        yield return RufeWegAsync("GET", BeschreibungApi.Boarduebersicht, adminAutorisierung);
         yield return RufeWegAsync("GET", "/api/boards/probe/loeschfolgen", autorisierung);
         yield return RufeWegAsync("DELETE", "/api/boards/probe", adminAutorisierung);
         yield return SendeAnlageAsync("{", null, autorisierung: autorisierung);

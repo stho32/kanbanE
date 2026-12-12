@@ -104,6 +104,8 @@ internal sealed partial class Beschreibungspruefung
         var archivierungsabruf = BeschreibungApi.Archivierungsweg.Replace("{slug}", slug, StringComparison.Ordinal);
         antworten.Add(("PUT", BeschreibungApi.Archivierungsweg),
             await instanz.SendeAsync(new Apianfrage(HttpMethod.Put, archivierungsabruf, Cookie: _sitzung)));
+        antworten.Add(("GET", BeschreibungApi.Boarduebersicht),
+            await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, BeschreibungApi.Boarduebersicht, Cookie: _sitzung)));
         antworten.Add(("GET", BeschreibungApi.Archivliste),
             await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, BeschreibungApi.Archivliste, Cookie: _sitzung)));
         antworten.Add(("GET", BeschreibungApi.Boardanlageweg),

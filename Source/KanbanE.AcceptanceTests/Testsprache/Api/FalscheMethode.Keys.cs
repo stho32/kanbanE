@@ -81,6 +81,7 @@ internal sealed partial class FalscheMethode
         Assert.That(sitzungswege.Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}"), Is.SupersetOf(new[]
         {
             $"PUT {BeschreibungApi.Archivierungsweg}", $"DELETE {BeschreibungApi.Archivierungsweg}", $"GET {BeschreibungApi.Archivliste}",
+            $"GET {BeschreibungApi.Boarduebersicht}",
             $"DELETE {BeschreibungApi.Boardloeschweg}", $"GET {BeschreibungApi.Loeschfolgenweg}"
         }));
         var befunde = new List<string>();
