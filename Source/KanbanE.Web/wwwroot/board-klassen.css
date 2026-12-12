@@ -1,0 +1,150 @@
+/* Einrichten · Klassen (I0077, Artboard D0008 #klassen): Quellenwahl, Liste, Formular, Rückfrage. Alle Ziele mindestens var(--kd-ziel). */
+#board-klassen :is(.inp, .btn) {
+  min-block-size: var(--kd-ziel);
+  min-inline-size: var(--kd-ziel);
+}
+
+#board-klassen .inp {
+  inline-size: 100%;
+}
+
+.bk-meldung {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bk-meldung:empty,
+#board-klassen .meldung:empty {
+  display: none;
+}
+
+.bk-karte {
+  display: grid;
+  gap: var(--kd-s3);
+  max-inline-size: 38rem;
+  margin-block: var(--kd-s4);
+  padding: var(--kd-s4);
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+  min-inline-size: 0;
+}
+
+.bk-karte h2,
+.bk-formular h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#bk-quelle {
+  display: grid;
+  gap: var(--kd-s2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bk-quellenwahl,
+.bk-farbwahl {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-s3);
+  min-block-size: var(--kd-ziel);
+}
+
+.bk-aktiv {
+  margin: 0;
+}
+
+.bk-formular {
+  display: grid;
+  gap: var(--kd-s3);
+  padding: var(--kd-s4);
+  border: 1px solid var(--kd-line);
+}
+
+.bk-farbe {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bk-farben {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2);
+}
+
+.bk-liste {
+  display: grid;
+  gap: var(--kd-s3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bk-zeile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--kd-s3) var(--kd-s4);
+  align-items: center;
+  padding: var(--kd-s3) var(--kd-s4);
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+  min-inline-size: 0;
+}
+
+.bk-zeile > .meldung {
+  grid-column: 1 / -1;
+}
+
+.bk-daten {
+  display: grid;
+  gap: var(--kd-s2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.bk-vorschauen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2);
+}
+
+.bk-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2);
+}
+
+.bk-aktionen [aria-disabled="true"],
+#bk-quelle-senden[aria-disabled="true"],
+#bk-anlegen[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.bk-dialog {
+  box-sizing: border-box;
+  inline-size: min(32rem, calc(100% - 2rem));
+  max-block-size: calc(100dvb - 2rem);
+  overflow: auto;
+}
+
+.bk-dialog h2 {
+  margin-block: 0 var(--kd-s2);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .bk-zeile {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .bk-zeile .bk-aktionen {
+    grid-column: 1 / -1;
+  }
+
+  .bk-karte {
+    max-inline-size: 100%;
+  }
+}

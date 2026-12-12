@@ -3,6 +3,7 @@
 
   const RECHTEEREIGNISSE = ["recht.gewaehrt", "recht.geaendert", "recht.entzogen"];
   const SPALTENEREIGNISSE = ["spalte.angelegt", "spalte.umbenannt", "spalte.geordnet", "spalte.entfernt"];
+  const KLASSENEREIGNISSE = ["klassen.quelle-gesetzt", "klasse.angelegt", "klasse.geaendert", "klasse.entfernt"];
   const KENNUNGSFORM = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   const GROESSTE_SPALTENID = 2147483647;
 
@@ -73,6 +74,12 @@
     for (const art of SPALTENEREIGNISSE) {
       strom.addEventListener(art, function () {
         if (weitere.beiSpalten) weitere.beiSpalten();
+      });
+    }
+    // Die vier Arten der Klassen des Boards: ein Weckruf ohne Inhalt, der Reiter und die Sicht lesen den Stand nach. Der Rahmen trägt nie eine Bezeichnung.
+    for (const art of KLASSENEREIGNISSE) {
+      strom.addEventListener(art, function () {
+        if (weitere.beiKlassen) weitere.beiKlassen();
       });
     }
     strom.addEventListener("aufgabe.fortschritt", function (ereignis) {

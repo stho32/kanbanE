@@ -471,6 +471,6 @@
     return domElement;
   }
 
-  kanbanE.klassen = { istRoute, setzePflegerecht, zeige, verwirf, setzeFarbe };
+  kanbanE.klassen = { istRoute, setzePflegerecht, zeige, verwirf, setzeFarbe, farbnamen };
   init();
 }());

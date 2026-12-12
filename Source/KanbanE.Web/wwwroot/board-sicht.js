@@ -419,7 +419,7 @@
     folgenderFokus = null;
     kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, (istSchlussrahmen, ohneGrund) => beiZugriffsende(board.slug, istSchlussrahmen, ohneGrund),
       { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach,
-        beiSpalten: () => liesSpaltenstrukturNach(sicht) });
+        beiSpalten: () => liesSpaltenstrukturNach(sicht), beiKlassen: () => liesKlassenNach(sicht) });
     zeigeRechteeintrag(board);
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
@@ -844,6 +844,12 @@
       return;
     }
 
+    karteDomElement.dataset.klasse = schluessel;
+    karteDomElement.append(baueKlassenzeile(karteDomElement, schluessel));
+  }
+
+  // Die Zeile mit der Klasse der Karte: bekannt mit Farbe und Bezeichnung, fremd (das Board führt sie nicht) als Text ohne Farbe.
+  function baueKlassenzeile(karteDomElement, schluessel) {
     const klassen = gezeigtesBoard?.klassen || [];
     const bekannt = klassen.find(klasse => klasse.schluessel === schluessel);
     const chipDomElement = document.createElement("span");
@@ -865,7 +871,46 @@
     chipDomElement.setAttribute("aria-label", "Klasse: " + chipDomElement.textContent);
     const zeileDomElement = neueMetadatenzeile();
     zeileDomElement.append(chipDomElement);
-    karteDomElement.append(zeileDomElement);
+    return zeileDomElement;
+  }
+
+  // Weckruf „klassen.*“/„klasse.*“: die Klassen des Boards neu lesen (die jüngste Lesung gewinnt) und die Chips der gezeigten Karten ersetzen.
+  async function liesKlassenNach(sicht) {
+    if (!sichtGilt(sicht)) return;
+
+    sicht.klassenlesung = (sicht.klassenlesung || 0) + 1;
+    const kennung = sicht.klassenlesung;
+    const antwort = await seite.frage("/api/boards/" + encodeURIComponent(sicht.slug) + "?kartenProSpalte=0", undefined, FRIST_IN_MILLISEKUNDEN);
+    if (!sichtGilt(sicht) || kennung !== sicht.klassenlesung) return;
+
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    if (antwort.status === 404) {
+      zeigeZugriffVerloren();
+      return;
+    }
+
+    if (antwort.status !== 200 || !Array.isArray(antwort.inhalt?.klassen)) return;
+
+    sicht.klassen = antwort.inhalt.klassen;
+    for (const karteDomElement of bahnenDomElement.querySelectorAll(".ka[data-klasse]")) {
+      ersetzeKlassenzeile(karteDomElement);
+    }
+  }
+
+  function ersetzeKlassenzeile(karteDomElement) {
+    const schluessel = karteDomElement.dataset.klasse;
+    const alteZeileDomElement = karteDomElement.querySelector(".karte-klasse")?.parentElement;
+    karteDomElement.classList.remove("karte-mit-klasse");
+    karteDomElement.style.removeProperty("--klasse-grund");
+    karteDomElement.style.removeProperty("--klasse-linie");
+    const neueZeileDomElement = baueKlassenzeile(karteDomElement, schluessel);
+    if (alteZeileDomElement) alteZeileDomElement.replaceWith(neueZeileDomElement);
+    else karteDomElement.append(neueZeileDomElement);
+    nenneDieKlasseImLinknamen(karteDomElement.firstElementChild, schluessel);
   }
 
   function fuegeMetadatenAn(karteDomElement, karte) {
@@ -1632,7 +1677,7 @@
     }
 
     const kennung = laufendeKennung;
-    const antwort = await seite.frage("/api/boards/" + encodeURIComponent(slug) + "?kartenProSpalte=1", undefined, FRIST_IN_MILLISEKUNDEN);
+    const antwort = await seite.frage("/api/boards/" + encodeURIComponent(slug) + "?kartenProSpalte=0", undefined, FRIST_IN_MILLISEKUNDEN);
     const istNochDasselbe = kennung === laufendeKennung && gezeigtesBoard !== null && gezeigtesBoard.slug === slug;
     if (istNochDasselbe && antwort.status === 404) {
       if (ohneGrund) {

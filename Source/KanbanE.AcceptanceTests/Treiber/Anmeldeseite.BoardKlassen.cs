@@ -1,0 +1,205 @@
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+
+namespace KanbanE.AcceptanceTests.Treiber;
+
+// Einrichten · Klassen (R00123 F0088, Artboard D0008 #klassen): Treiber der Seite — Selektoren stehen nur hier.
+internal sealed partial class Anmeldeseite
+{
+    private ILocator Klassenzeilen => _seite.Locator("#bk-liste > li");
+
+    private ILocator KlassenzeileMit(string schluessel) => _seite.Locator($"#bk-liste > li[data-schluessel='{schluessel}']");
+
+    public async Task OeffneKlassenUeberEinrichtenAsync()
+    {
+        await OeffneAllgemeinUeberEinrichtenAsync();
+        await _seite.Locator("#allgemein-navigation").GetByRole(AriaRole.Link, new() { Name = "Klassen", Exact = true }).ClickAsync();
+        await Assertions.Expect(_seite.Locator("#bk-inhalt")).ToBeVisibleAsync();
+    }
+
+    public async Task OeffneKlassenPerAdresseAsync(string slug) =>
+        await _seite.EvaluateAsync($"() => {{ window.location.hash = '#/board/{slug}/klassen'; }}");
+
+    // Am Handy steht „Einrichten“ im geschlossenen Kontomenü: dort führt die Adresse zur Seite.
+    public async Task OeffneKlassenUeberDieAdresseAsync(string slug)
+    {
+        await OeffneKlassenPerAdresseAsync(slug);
+        await Assertions.Expect(_seite.Locator("#bk-inhalt")).ToBeVisibleAsync();
+    }
+
+    public async Task HatKeinenKlassenreiterAsync()
+    {
+        await Assertions.Expect(_seite.GetByRole(AriaRole.Link, new() { Name = "Einrichten", Exact = true })).ToHaveCountAsync(0);
+    }
+
+    public async Task SiehtKeinRechtMitWegZurueckZumBoardAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#bk-ueberschrift")).ToHaveTextAsync("Kein Recht");
+        await Assertions.Expect(_seite.Locator("#bk-ueberschrift")).ToBeFocusedAsync();
+        await Assertions.Expect(_seite.Locator("#bk-sperrtext")).ToHaveTextAsync("Du darfst die Klassen dieses Boards nicht einrichten.");
+        await Assertions.Expect(_seite.Locator("#bk-zum-board")).ToBeVisibleAsync();
+        await Assertions.Expect(_seite.Locator("#bk-inhalt")).ToBeHiddenAsync();
+        await Assertions.Expect(Klassenzeilen).ToHaveCountAsync(0);
+    }
+
+    public async Task SiehtDieQuelleAsync(string aktiv, string listentitel)
+    {
+        await Assertions.Expect(_seite.Locator("#bk-aktiv")).ToHaveTextAsync(aktiv);
+        await Assertions.Expect(_seite.Locator("#bk-listentitel")).ToHaveTextAsync(listentitel);
+        await Assertions.Expect(_seite.Locator("#bk-quelle input:checked")).ToHaveCountAsync(1);
+    }
+
+    public async Task SiehtDieKlassenAsync(bool mitAktionen, params (string Schluessel, string Bezeichnung)[] erwartet)
+    {
+        await Assertions.Expect(Klassenzeilen).ToHaveCountAsync(erwartet.Length);
+        await Assertions.Expect(Klassenzeilen.Locator("[data-bk-name]")).ToHaveTextAsync(erwartet.Select(klasse => klasse.Bezeichnung).ToArray());
+        await Assertions.Expect(Klassenzeilen.Locator(".mono")).ToHaveTextAsync(erwartet.Select(klasse => klasse.Schluessel).ToArray());
+        await Assertions.Expect(Klassenzeilen.Locator("button")).ToHaveCountAsync(mitAktionen ? erwartet.Length * 2 : 0);
+        await Assertions.Expect(_seite.Locator("#bk-anlegen")).ToBeVisibleAsync(new() { Visible = mitAktionen });
+    }
+
+    public async Task SiehtDenLeerzustandAsync(string text)
+    {
+        await Assertions.Expect(_seite.Locator("#bk-leer")).ToHaveTextAsync(text);
+        await Assertions.Expect(Klassenzeilen).ToHaveCountAsync(0);
+    }
+
+    public async Task SiehtDieKeineKlassenAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#bk-keine-text")).ToHaveTextAsync("Dieses Board führt keine Klassen. Vorhandene Karten behalten ihre Klasse. Sie erscheint auf diesem Board als Text ohne Farbe.");
+        await Assertions.Expect(Klassenzeilen).ToHaveCountAsync(0);
+        await Assertions.Expect(_seite.Locator("#bk-anlegen")).ToBeHiddenAsync();
+    }
+
+    public async Task WaehltDieQuelleAsync(string wert) => await _seite.Locator($"#bk-quelle input[value='{wert}']").CheckAsync();
+
+    public async Task UebernimmtDieQuelleAsync() => await _seite.Locator("#bk-quelle-senden").ClickAsync();
+
+    public async Task SiehtDieRueckfrageAsync(string titel, string folge)
+    {
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage")).ToBeVisibleAsync();
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage-titel")).ToHaveTextAsync(titel);
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage-folge")).ToHaveTextAsync(folge);
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage-abbrechen")).ToBeFocusedAsync();
+    }
+
+    public async Task BrichtDieRueckfrageAbUndDerFokusKehrtZurueckAsync(string ausloeser)
+    {
+        await _seite.Locator("#bk-rueckfrage-abbrechen").ClickAsync();
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage")).ToBeHiddenAsync();
+        await Assertions.Expect(_seite.Locator(ausloeser)).ToBeFocusedAsync();
+    }
+
+    public async Task BestaetigtDieRueckfrageAsync() => await _seite.Locator("#bk-rueckfrage-senden").ClickAsync();
+
+    public async Task BrichtDieRueckfragePerEscapeAbAsync()
+    {
+        await _seite.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage")).ToBeHiddenAsync();
+    }
+
+    public int Quellenanfragen => ApiAnfragen.Count(anfrage => Regex.IsMatch(anfrage, "^PUT /api/boards/[^/]+/klassenquelle$"));
+
+    public int Klassenentfernungen => ApiAnfragen.Count(anfrage => Regex.IsMatch(anfrage, "^DELETE /api/boards/[^/]+/klassen/[a-z0-9-]+$"));
+
+    public async Task LegeKlasseAnAsync(string schluessel, string bezeichnung, string farbe)
+    {
+        await _seite.Locator("#bk-anlegen").ClickAsync();
+        await Assertions.Expect(_seite.Locator("#bk-schluessel")).ToBeFocusedAsync();
+        await _seite.Locator("#bk-schluessel").FillAsync(schluessel);
+        await FuelleBezeichnungUndFarbeAsync(bezeichnung, farbe);
+        await _seite.Locator("#bk-senden").ClickAsync();
+    }
+
+    // Das Formular ist nach einer Abweisung noch offen: Schlüssel, Bezeichnung und Farbe werden überschrieben, der Auslöser bleibt dort, wo er ist.
+    public async Task LegeKlasseNeuAnAsync(string schluessel, string bezeichnung, string farbe)
+    {
+        await _seite.Locator("#bk-schluessel").FillAsync(schluessel);
+        await FuelleBezeichnungUndFarbeAsync(bezeichnung, farbe);
+        await _seite.Locator("#bk-senden").ClickAsync();
+    }
+
+    public async Task AendereKlasseAsync(string schluessel, string bezeichnung, string farbe)
+    {
+        await KlassenzeileMit(schluessel).Locator("[data-aktion='aendern']").ClickAsync();
+        await Assertions.Expect(_seite.Locator("#bk-formulartitel")).ToHaveTextAsync("Klasse ändern");
+        await Assertions.Expect(_seite.Locator("#bk-bezeichnung")).ToBeFocusedAsync();
+        await Assertions.Expect(_seite.Locator("#bk-schluessel")).ToHaveAttributeAsync("readonly", "");
+        await FuelleBezeichnungUndFarbeAsync(bezeichnung, farbe);
+        await _seite.Locator("#bk-senden").ClickAsync();
+    }
+
+    private async Task FuelleBezeichnungUndFarbeAsync(string bezeichnung, string farbe)
+    {
+        await _seite.Locator("#bk-bezeichnung").FillAsync(bezeichnung);
+        if (farbe.StartsWith('#'))
+        {
+            await _seite.Locator("#bk-hex").FillAsync(farbe);
+        }
+        else
+        {
+            await _seite.Locator($"#bk-farben input[value='{farbe}']").CheckAsync();
+        }
+    }
+
+    public async Task SiehtAmFeldAsync(string feld, string meldung)
+    {
+        var eingabe = feld == "farbe" ? "#bk-hex" : $"#bk-{feld}";
+        await Assertions.Expect(_seite.Locator($"#bk-{feld}-fehler")).ToHaveTextAsync(meldung);
+        await Assertions.Expect(_seite.Locator(eingabe)).ToBeFocusedAsync();
+        await Assertions.Expect(_seite.Locator(eingabe)).ToHaveAttributeAsync("aria-invalid", "true");
+    }
+
+    public async Task SiehtAmKlassenformularAsync(string meldung)
+    {
+        await Assertions.Expect(_seite.Locator("#bk-formularfehler")).ToHaveTextAsync(meldung);
+        await Assertions.Expect(_seite.Locator("#bk-formularfehler")).ToBeFocusedAsync();
+    }
+
+    public async Task DasFormularBehaeltAsync(string schluessel, string bezeichnung)
+    {
+        await Assertions.Expect(_seite.Locator("#bk-schluessel")).ToHaveValueAsync(schluessel);
+        await Assertions.Expect(_seite.Locator("#bk-bezeichnung")).ToHaveValueAsync(bezeichnung);
+        await Assertions.Expect(_seite.Locator("#bk-formular")).ToBeVisibleAsync();
+    }
+
+    public async Task BrichtDasFormularPerEscapeAbAsync()
+    {
+        await _seite.Locator("#bk-bezeichnung").PressAsync("Escape");
+        await Assertions.Expect(_seite.Locator("#bk-formular")).ToBeHiddenAsync();
+        await Assertions.Expect(_seite.Locator("#bk-anlegen")).ToBeFocusedAsync();
+    }
+
+    public async Task FokusLiegtAufKlasseAsync(string schluessel) =>
+        await Assertions.Expect(KlassenzeileMit(schluessel).Locator("[data-bk-name]")).ToBeFocusedAsync();
+
+    public async Task FrageEntfernenAsync(string schluessel, string bezeichnung, string folge)
+    {
+        await KlassenzeileMit(schluessel).Locator("[data-aktion='entfernen']").ClickAsync();
+        await SiehtDieRueckfrageAsync($"Klasse „{bezeichnung}“ entfernen?", folge);
+    }
+
+    public async Task SiehtDieMeldungAsync(string text)
+    {
+        await Assertions.Expect(_seite.Locator("#bk-meldung")).ToHaveTextAsync(text);
+        await Assertions.Expect(_seite.Locator("#bk-meldung")).ToBeFocusedAsync();
+    }
+
+    public async Task NenntBezeichnungenNurAlsTextAsync()
+    {
+        Assert.That(await _seite.EvaluateAsync<int>("() => document.querySelectorAll('#board-klassen img, #board-klassen svg').length"), Is.Zero);
+        Assert.That(await _seite.EvaluateAsync<bool>("() => window.__x === undefined"), Is.True);
+    }
+
+    public async Task KlassenseiteLiestKeineBreiterAlsDasFensterAsync(int mindestgroesse)
+    {
+        Assert.That(await _seite.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > document.documentElement.clientWidth"), Is.False, "kein waagrechtes Scrollen");
+        var zuKlein = await _seite.EvaluateAsync<string[]>("""
+            (grenze) => Array.from(document.querySelectorAll('#board-klassen button, #board-klassen input[type=text]'))
+                .filter(e => e.offsetParent !== null)
+                .map(e => { const r = e.getBoundingClientRect(); return (r.width < grenze || r.height < grenze) ? e.textContent.trim() + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) : ''; })
+                .filter(t => t !== '')
+            """, mindestgroesse);
+        Assert.That(zuKlein, Is.Empty, $"Ziele mindestens {mindestgroesse} px");
+    }
+}
