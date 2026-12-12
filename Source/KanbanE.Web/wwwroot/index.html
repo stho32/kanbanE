@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="/board-allgemein.css">
 <link rel="stylesheet" href="/board-spalten.css">
 <link rel="stylesheet" href="/archiv.css">
+<link rel="stylesheet" href="/boards.css">
 <link rel="stylesheet" href="/board-loeschen.css">
 <link rel="stylesheet" href="/rueckweg.css">
 <link rel="stylesheet" href="/anzeige.css">
@@ -483,6 +484,21 @@
 <a href="#/boards" aria-current="page">Aktiv</a>
 <a href="#/archiv" id="boards-archiv">Archiviert</a>
 </nav>
+<div class="boards-werkzeuge" role="search" aria-label="Boardliste">
+<div class="feld"><label for="boards-suche">Boards suchen</label>
+<input class="inp" type="search" id="boards-suche" placeholder="Titel oder Adresse" autocomplete="off"></div>
+<div class="feld" id="boards-sortierfeld"><label for="boards-sortierung">Sortieren nach</label>
+<select class="inp" id="boards-sortierung"><option value="zuletzt">Zuletzt benutzt</option><option value="titel">Titel</option></select></div>
+<p id="boards-folge" hidden>Reihenfolge: beste Treffer zuerst</p>
+</div>
+<p>Die Kartenzahl umfasst auch archivierte Karten.</p>
+<ul id="boards-liste" aria-label="Boards"></ul>
+<p id="boards-status" role="status"></p>
+<p id="boards-leer" hidden>Lege ein neues Board an, um loszulegen.</p>
+<button type="button" class="btn" id="boards-leeren" hidden>Suche leeren</button>
+<p id="boards-fehler" class="meldung" role="alert"></p>
+<button type="button" class="btn" id="boards-erneut" hidden>Erneut versuchen</button>
+<button type="button" class="btn" id="boards-mehr" hidden>Mehr laden</button>
 </section>
 
 <section id="archiv-seite" class="archiv-seite" aria-labelledby="archiv-titel" hidden>

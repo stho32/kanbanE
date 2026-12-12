@@ -50,24 +50,164 @@
     kanbanE.seite.setzeTitel("Boardübersicht");
     kanbanE.boardAnlegen.nenneKeinBoard();
     element("titel").focus();
-    ansicht = {};
-    lade(ansicht);
+    element("suche").oninput = suche;
+    element("sortierung").onchange = () => beginne();
+    element("leeren").onclick = leereSuche;
+    element("mehr").onclick = element("erneut").onclick = () => lade(ansicht);
+    liesAdresse();
   }
 
   function verwirf() {
+    window.clearTimeout(ansicht?.timer);
     ansicht = null;
     element("seite").hidden = true;
     element("archiv").textContent = "Archiviert";
+    element("suche").value = "";
+    leereListe();
+  }
+
+  function liesAdresse() {
+    const werte = new URLSearchParams(location.hash.slice("#/boards".length));
+    const wert = name => werte.getAll(name).length === 1 ? werte.get(name) : "";
+    element("suche").value = begrenze(wert("q"));
+    element("sortierung").value = wert("sortierung") === "titel" ? "titel" : "zuletzt";
+    const seite = Number(wert("seite"));
+    beginne(Number.isSafeInteger(seite) && seite > 0 ? seite : 1);
+  }
+
+  function merkeAdresse(sicht) {
+    const werte = new URLSearchParams();
+    if (sicht.text) werte.set("q", sicht.text);
+    if (sicht.sortierung === "titel") werte.set("sortierung", "titel");
+    if (sicht.geladen > 1) werte.set("seite", sicht.geladen);
+    sicht.adresse = werte.size ? "#/boards?" + werte : "#/boards";
+    history.replaceState(history.state, "", sicht.adresse);
+  }
+
+  function suche() {
+    const feldDomElement = element("suche");
+    feldDomElement.value = begrenze(feldDomElement.value);
+    beginne(1, 150);
+  }
+
+  function leereSuche() {
+    element("suche").value = "";
+    element("suche").focus();
+    beginne();
+  }
+
+  function leereListe() {
+    element("liste").replaceChildren();
+    element("status").textContent = "";
+    element("fehler").textContent = "";
+    for (const id of ["mehr", "erneut", "leer", "leeren"]) element(id).hidden = true;
+  }
+
+  function beginne(bis = 1, pause = 0) {
+    window.clearTimeout(ansicht?.timer);
+    leereListe();
+    const text = element("suche").value.trim();
+    element("liste").setAttribute("aria-busy", "true");
+    element("sortierfeld").hidden = text !== "";
+    element("folge").hidden = text === "";
+    const sicht = { text, sortierung: element("sortierung").value, geladen: 0, bis, adresse: location.hash };
+    ansicht = sicht;
+    if (bis === 1) merkeAdresse(sicht);
+    if (pause) {
+      sicht.timer = window.setTimeout(() => lade(sicht), pause);
+    } else {
+      lade(sicht);
+    }
+  }
+
+  function aktuell(sicht) {
+    return sicht && sicht === ansicht && sicht.adresse === location.hash && !element("seite").hidden;
   }
 
   async function lade(sicht) {
-    const antwort = await kanbanE.seite.frage("/api/board-uebersicht?" + abfrage("", "zuletzt", 1));
-    if (sicht !== ansicht || !istRoute()) return;
+    if (!aktuell(sicht) || sicht.laedt) return;
+    zeigeLaden(sicht, true);
+    const query = abfrage(sicht.text, sicht.sortierung, sicht.geladen + 1);
+    const antwort = await kanbanE.seite.frage("/api/board-uebersicht?" + query);
+    if (!aktuell(sicht)) return;
+    zeigeLaden(sicht, false);
     if (antwort.status === 401) {
       kanbanE.anmeldung.zeigeSitzungAbgelaufen();
       return;
     }
-    if (antwort.status === 200) element("archiv").textContent = `Archiviert (${antwort.inhalt.archivierte})`;
+    if (antwort.status !== 200 || !Array.isArray(antwort.inhalt.boards)) {
+      zeigeFehler();
+      return;
+    }
+    sicht.geladen++;
+    zeichne(sicht, antwort.inhalt);
+    if (antwort.inhalt.weiter && sicht.geladen < sicht.bis) {
+      await lade(sicht);
+    } else {
+      merkeAdresse(sicht);
+    }
+  }
+
+  function zeigeLaden(sicht, laedt) {
+    sicht.laedt = laedt;
+    element("liste").setAttribute("aria-busy", String(laedt));
+    element("fehler").textContent = "";
+    element("mehr").setAttribute("aria-disabled", String(laedt));
+    element("erneut").setAttribute("aria-disabled", String(laedt));
+    const meldung = sicht.geladen ? "Weitere Boards werden geladen …" : "Boards werden geladen …";
+    element("status").textContent = laedt ? meldung : "";
+  }
+
+  function zeigeFehler() {
+    const hatFokus = document.activeElement === element("mehr");
+    element("mehr").hidden = true;
+    element("fehler").textContent = "Boards konnten nicht geladen werden.";
+    element("erneut").hidden = false;
+    if (hatFokus) element("erneut").focus();
+  }
+
+  function zeichne(sicht, inhalt) {
+    const fokusFolgt = [element("mehr"), element("erneut")].includes(document.activeElement);
+    element("archiv").textContent = `Archiviert (${inhalt.archivierte})`;
+    const neu = inhalt.boards.map(baueZeile);
+    element("liste").append(...neu);
+    element("erneut").hidden = true;
+    element("mehr").hidden = !inhalt.weiter;
+    const anzahl = element("liste").childElementCount;
+    element("status").textContent = beschreibeListe(anzahl, sicht.text);
+    element("leer").hidden = anzahl !== 0 || !!sicht.text;
+    element("leeren").hidden = anzahl !== 0 || !sicht.text;
+    if (fokusFolgt) (neu[0]?.querySelector("a") || element("titel")).focus();
+  }
+
+  function beschreibeListe(anzahl, text) {
+    if (!anzahl) return text ? `Keine Boards für „${text}“ gefunden.` : "Kein Board gefunden.";
+    return anzahl === 1 ? "1 Board angezeigt" : `${anzahl} Boards angezeigt`;
+  }
+
+  function baueZeile(board) {
+    const { titel, ziel, adresse, daten } = zeile(board);
+    const zeileDomElement = document.createElement("li");
+    const identitaetDomElement = document.createElement("div");
+    const kopfDomElement = document.createElement("h2");
+    const titelDomElement = mitText(ziel ? "a" : "bdi", titel);
+    if (ziel) titelDomElement.href = ziel;
+    kopfDomElement.append(titelDomElement);
+    identitaetDomElement.append(kopfDomElement, mitText("p", adresse));
+    const datenDomElement = document.createElement("dl");
+    for (const [name, wert] of Object.entries(daten)) {
+      const feldDomElement = document.createElement("div");
+      feldDomElement.append(mitText("dt", name), mitText("dd", wert));
+      datenDomElement.append(feldDomElement);
+    }
+    zeileDomElement.append(identitaetDomElement, datenDomElement);
+    return zeileDomElement;
+  }
+
+  function mitText(tag, text) {
+    const textDomElement = document.createElement(tag);
+    textDomElement.textContent = text;
+    return textDomElement;
   }
 
   kanbanE.boards = { zeile, abfrage, istRoute, zeige, verwirf };
