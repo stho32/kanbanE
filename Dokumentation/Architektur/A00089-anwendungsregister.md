@@ -28,7 +28,7 @@ Das Topic Anwendungsregister besitzt die in der Instanz eingetragenen Anwendunge
 ## Schnittstellen
 
 - eingehend: `Anwendungsauskunft.LiesAsync()` aus `GET /api/anwendungen` (jeder angemeldete Aufrufer, auch Key); `Anwendungsauskunft.KenntAsync(kuerzel)` für I0078 (Bindung), I0108 (Herkunft), I0122 (Commit-Verweise)
-- eingehend: `AnwendungAnlegen`, `AnwendungAendern`, `AnwendungEntfernen` (je ein Einstieg, Ausgänge: `Angelegt | Geaendert | Entfernt | KeinRecht | KuerzelUngueltig | NameUngueltig | RepositoryUngueltig | Unbekannt | KuerzelVergeben | NameVergeben | ZuViele`, ab I0078 `Gebunden`) aus `POST/PUT/DELETE /api/anwendungen[/{kuerzel}]` ([A00003](A00003-host-und-api.md))
+- eingehend: `AnwendungAnlegen`, `AnwendungAendern`, `AnwendungEntfernen` (je ein Einstieg, Ausgänge: `Angelegt | Geaendert | Entfernt | KeinRecht | KuerzelUngueltig | NameUngueltig | RepositoryUngueltig | Unbekannt | KuerzelVergeben | NameVergeben | ZuViele`, ab I0078 `Gebunden`, [A00135](A00135-board-anwendungen.md)) aus `POST/PUT/DELETE /api/anwendungen[/{kuerzel}]` ([A00003](A00003-host-und-api.md))
 - ausgehend: `dbo.Anwendung` über [A00005 Datenzugriff](A00005-datenzugriff.md); `Instanzrecht.DarfAnwendungsregisterPflegen(benutzer)` aus [A00021 Benutzer](A00021-benutzer.md) (rein, `IstSuperadmin`); Zeit über `TimeProvider`; Protokollzeilen `anwendung.*` ([X00001](Aspekte/X00001-logging-und-diagnose.md))
 - rein: `Anwendungskuerzel` (`^[a-z0-9]{1,8}$`), `Anwendungsname` (getrimmt 1–60), `Repositorytext` (null oder 1–500 Codepunkte, unverändert, ohne Steuerzeichen und Rand-Leerraum)
 
@@ -46,7 +46,7 @@ Das Topic Anwendungsregister besitzt die in der Instanz eingetragenen Anwendunge
 
 ## Offene Fragen
 
-- Darf Entfernen an gebundenen Boards mit 409 scheitern, und löst der Superadmin Bindungen? Empfehlung: ja (ADR-0040, Frage 1).
+- Darf Entfernen an gebundenen Boards mit 409 scheitern, und löst der Superadmin Bindungen? Empfehlung: ja (ADR-0040, Frage 1); Ausführung in [ADR-0083](../ADRs/0083-anwendungen-binden-bindungstabelle-je-board-und-anwendung-ueber-die-id-ein-weg-je-bindung-nur-administrator-mit-sitzung-kopf-der-sicht-nennt-kuerzel-und-name-entfernen-zaehlt-aktive-und-archivierte-boards.md): Zahl aktiver und archivierter Boards im 409, Bindungen gelöschter Boards entfallen mit.
 - Kürzelform 1–8 Kleinbuchstaben und Ziffern? Empfehlung: ja (ADR-0040, Frage 2).
 - Repository-Text für alle Angemeldeten lesbar? Empfehlung: ja (ADR-0040, Frage 3).
 - Mit I0108 bekommt `dbo.Anwendung` eine `Id` als Primärschlüssel-Ziel, `AufgabeHerkunft (AufgabeId, AnwendungId, Verweis)` verweist darauf; die Karte zeigt das aktuelle Kürzel (ADR-0048, Entscheidung 5; Betreiber-Regel 2026-12-02).
