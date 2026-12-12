@@ -423,6 +423,35 @@ internal sealed class EreignisRepository
         return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt, SpalteId: spalteId);
     }
 
+    internal const string KlassenQuelleGesetzt = "klassen.quelle-gesetzt";
+    internal const string KlasseAngelegt = "klasse.angelegt";
+    internal const string KlasseGeaendert = "klasse.geaendert";
+    internal const string KlasseEntfernt = "klasse.entfernt";
+
+    // Je Handlung an den Klassen eines Boards genau eine Zeile (ADR-0082 Entscheidung 8); die Werte nennen die Klasse über ihre Identität (klasseId), Bezeichnung und Farbe
+    // stehen nur als Wert im Verlauf. Der Weckruf trägt weder Schlüssel noch Bezeichnung (Strommeldung).
+    internal async Task<GeschriebenesEreignis> KlassenAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
+        string art, object? alterWert, object? neuerWert, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.HandelndePersonId)),
+            new("@Art", art), new("@AlterWert", JsonOderLeer(alterWert)), new("@NeuerWert", JsonOderLeer(neuerWert))
+        ];
+        var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
+    }
+
+    private static object JsonOderLeer(object? wert)
+    {
+        if (wert is null)
+        {
+            return DBNull.Value;
+        }
+
+        return JsonSerializer.Serialize(wert);
+    }
+
     internal const string BoardArchiviert = "board.archiviert";
     internal const string BoardZurueckgeholt = "board.zurueckgeholt";
     internal const string BoardGeloescht = "board.geloescht";

@@ -1,5 +1,6 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards;
+using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.IntegrationTests.Boards;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Klassenvorgabe;
@@ -19,6 +20,9 @@ internal sealed class Klassenwelt : IAsyncDisposable
         Welt = welt;
         Repository = new KlassenRepository(welt.Verbindung);
         Auskunft = new KlassenAuskunft(Repository);
+        Zugang = new Boardklassenzugang(welt.Verbindung);
+        Verteiler = new AufzeichnenderVerteiler(welt.Verbindung);
+        Quelle = new KlassenquelleSetzen(Zugang, welt.Uhr, Verteiler);
     }
 
     public Boardwelt Welt { get; }
@@ -28,6 +32,12 @@ internal sealed class Klassenwelt : IAsyncDisposable
     public KlassenRepository Repository { get; }
 
     public KlassenAuskunft Auskunft { get; }
+
+    public Boardklassenzugang Zugang { get; }
+
+    public AufzeichnenderVerteiler Verteiler { get; }
+
+    public KlassenquelleSetzen Quelle { get; }
 
     public AngemeldeterBenutzer Mi => Welt.Mi;
 
@@ -76,6 +86,39 @@ internal sealed class Klassenwelt : IAsyncDisposable
                   WHERE k.Schluessel = N'{klasse.Schluessel}';
             """);
     }
+
+    public async Task<Einstellungszugriff.Erlaubt> ErlaubtAsync(string slug, AngemeldeterBenutzer? benutzer = null)
+    {
+        var zugriff = await Zugang.PruefeAsync(benutzer ?? Mi, slug, default);
+        return (Einstellungszugriff.Erlaubt)zugriff;
+    }
+
+    public async Task<Boardklassenergebnis> SetzeQuelleAsync(string slug, string? quelle, AngemeldeterBenutzer? benutzer = null)
+    {
+        var wer = benutzer ?? Mi;
+        return await Quelle.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), quelle, default);
+    }
+
+    // Die Zeilen von Wahl und Klassen eines Boards als ein Text, auch für „byte-gleich“ (Audit eingeschlossen).
+    public async Task<string> ZustandAsync(int boardId) =>
+        (string)(await Datenbank.LiesWertAsync(Verbindung, $"""
+            SELECT CONCAT(
+                   ISNULL((SELECT CONCAT(Quelle, ',', GesetztAm, ',', GesetztVonBenutzerId) FROM dbo.BoardKlassenwahl WHERE BoardId = {boardId}), N'ohne Wahl'), N' | ',
+                   ISNULL((SELECT STRING_AGG(CONCAT(KlasseId, ':', Bezeichnung, ':', Farbe, ':', Position, ':', AngelegtAm, ':', GeaendertAm, ':', GeaendertVonBenutzerId) COLLATE DATABASE_DEFAULT, ';')
+                                  WITHIN GROUP (ORDER BY Position)
+                             FROM dbo.BoardKlasse WHERE BoardId = {boardId}), N'keine Zeilen'));
+            """))!;
+
+    // Die Zahl der Zeilen aller Tabellen, gezählt über sys.tables (nicht über eine Liste), für „nichts geschrieben“.
+    public async Task<string> ZeilenallerTabellenAsync() =>
+        (string)(await Datenbank.LiesWertAsync(Verbindung, """
+            SELECT STRING_AGG(CONCAT(t.name, ':', p.rows), ',') WITHIN GROUP (ORDER BY t.name)
+              FROM sys.tables t
+              JOIN sys.partitions p ON p.object_id = t.object_id
+                                   AND p.index_id IN (0, 1);
+            """))!;
+
+    public Task<int> ZeilenAsync(string tabelle) => Datenbank.ZaehleAsync(Verbindung, $"SELECT COUNT(*) FROM {tabelle};");
 
     public async Task<Klassenliste> LiesAsync(int boardId) => await Auskunft.WirksamFuerBoardAsync(boardId);
 
