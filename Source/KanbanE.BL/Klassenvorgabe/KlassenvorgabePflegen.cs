@@ -110,6 +110,7 @@ public sealed class KlassenvorgabePflegen
             Klassenausgang.SchluesselVergeben => "klasse.schluessel-vergeben",
             Klassenausgang.BezeichnungVergeben => "klasse.bezeichnung-vergeben",
             Klassenausgang.ZuViele => "klasse.zu-viele",
+            Klassenausgang.Erschoepft => "klasse.schluessel-erschoepft",
             _ => throw new ArgumentOutOfRangeException(nameof(ausgang), ausgang, "Kein Abweisungsgrund.")
         };
         return new(null, fehler);

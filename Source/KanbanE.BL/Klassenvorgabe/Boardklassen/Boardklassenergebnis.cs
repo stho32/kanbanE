@@ -17,6 +17,7 @@ public abstract record Boardklassenergebnis
     public sealed record BoardUnbekannt : Boardklassenergebnis;
     public sealed record KeinRecht(int BoardId) : Boardklassenergebnis;
     public sealed record QuelleAbgewiesen(int BoardId) : Boardklassenergebnis;
+    public sealed record AngabeFehlt(int BoardId) : Boardklassenergebnis;
     public sealed record SchluesselAbgewiesen(int BoardId, string Fehlercode) : Boardklassenergebnis;
     public sealed record BezeichnungAbgewiesen(int BoardId) : Boardklassenergebnis;
     public sealed record FarbeAbgewiesen(int BoardId, string Fehlercode) : Boardklassenergebnis;

@@ -20,9 +20,12 @@ public sealed class Boardeinstellungszugang(string verbindung)
     private readonly SqlZugriff _sql = new();
     private readonly RechteRepository _rechte = new(verbindung);
 
+    // Die Vorprüfung vor jeder Adresse und jedem Körper: nur eine Sitzung richtet ein, ein Key nie (Angriffsmatrix I0075 A2, I0077).
+    public static bool HatSitzung(AngemeldeterBenutzer benutzer) => benutzer.Zugang == Zugangsart.Sitzung;
+
     public async Task<Einstellungszugriff> PruefeAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct)
     {
-        var hatSitzung = benutzer.Zugang == Zugangsart.Sitzung;
+        var hatSitzung = HatSitzung(benutzer);
         if (!hatSitzung)
         {
             return new Einstellungszugriff.SitzungErforderlich();

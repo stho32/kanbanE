@@ -10,6 +10,8 @@ public sealed class Boardklassenzugang(string verbindung)
 {
     private readonly Boardeinstellungszugang _zugang = new(verbindung);
 
+    public static bool HatSitzung(AngemeldeterBenutzer benutzer) => Boardeinstellungszugang.HatSitzung(benutzer);
+
     public Task<Einstellungszugriff> PruefeAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct) => _zugang.PruefeAsync(benutzer, slug, ct);
 
     internal Task<Boardklassenergebnis> UnterSperreAsync(AngemeldeterBenutzer benutzer, int boardId, Func<SqlTransaktion, Task<Boardklassenergebnis>> aktion,

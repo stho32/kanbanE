@@ -1,0 +1,85 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Einstellungen;
+using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse;
+
+namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
+
+// Bezeichnung und Farbe einer eigenen Klasse ändern (ADR-0082 Entscheidung 4): nur diese Zeile, nur diese beiden Spalten und das Audit; mit denselben Werten wird nichts geschrieben.
+// Unter „vorgabe“ gilt die Vorgabe (409), unter „keine“ gibt es nichts zu ändern (404).
+public sealed class BoardklasseAendern
+{
+    private readonly Boardklassenzugang _zugang;
+    private readonly TimeProvider _uhr;
+    private readonly IEreignisverteiler _verteiler;
+    private readonly Func<CancellationToken, Task>? _vorSperre;
+    private readonly BoardKlassenRepository _klassen = new();
+    private readonly EreignisRepository _ereignisse = new();
+
+    // Die Themen der Kontrastprobe; nur die Proben setzen andere als die der Instanz (mit den echten Themen besteht jede Hexfarbe).
+    internal Klassenthemen Themen { get; init; } = Klassenthemen.Instanz;
+
+    public BoardklasseAendern(Boardklassenzugang zugang, TimeProvider uhr, IEreignisverteiler verteiler) : this(zugang, uhr, verteiler, null) { }
+
+    internal BoardklasseAendern(Boardklassenzugang zugang, TimeProvider uhr, IEreignisverteiler verteiler, Func<CancellationToken, Task>? vorSperre)
+    {
+        _zugang = zugang;
+        _uhr = uhr;
+        _verteiler = verteiler;
+        _vorSperre = vorSperre;
+    }
+
+    public async Task<Boardklassenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Einstellungszugriff.Erlaubt vorpruefung, string schluessel, string? bezeichnung,
+        string? farbe, CancellationToken ct)
+    {
+        var geprueft = Klassenangaben.Pruefe(vorpruefung.BoardId, schluessel, bezeichnung, farbe, Themen);
+        if (geprueft.Klasse is not { } klasse)
+        {
+            return geprueft.Abweisung!;
+        }
+
+        List<GeschriebenesEreignis> weckrufe = [];
+        var ergebnis = await _zugang.UnterSperreAsync(benutzer, vorpruefung.BoardId, tx => AendereAsync(tx, benutzer, vorpruefung.BoardId, klasse, weckrufe, ct), _vorSperre, ct);
+        foreach (var weckruf in weckrufe)
+        {
+            await _verteiler.MeldenAsync(weckruf);
+        }
+
+        return ergebnis;
+    }
+
+    private async Task<Boardklassenergebnis> AendereAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int boardId, Klasse klasse, List<GeschriebenesEreignis> weckrufe,
+        CancellationToken ct)
+    {
+        var quelle = await _klassen.LiesQuelleAsync(tx, boardId, ct);
+        if (quelle == Klassenquelle.Vorgabe)
+        {
+            return new Boardklassenergebnis.VorgabeGilt(boardId);
+        }
+
+        var zeile = await _klassen.LiesZeileAsync(tx, boardId, klasse.Schluessel, ct);
+        if (zeile is null)
+        {
+            return new Boardklassenergebnis.KlasseUnbekannt(boardId);
+        }
+
+        var hatBezeichnungEinerAnderen = await _klassen.HatBezeichnungAsync(tx, boardId, klasse.Bezeichnung, zeile.KlasseId, ct);
+        if (hatBezeichnungEinerAnderen)
+        {
+            return new Boardklassenergebnis.BezeichnungVergeben(boardId);
+        }
+
+        var istUnveraendert = string.Equals(zeile.Bezeichnung, klasse.Bezeichnung, StringComparison.Ordinal) && string.Equals(zeile.Farbe, klasse.Farbe, StringComparison.Ordinal);
+        if (istUnveraendert)
+        {
+            return new Boardklassenergebnis.Unveraendert(boardId, klasse);
+        }
+
+        var jetzt = _uhr.GetUtcNow();
+        await _klassen.AendereZeileAsync(tx, boardId, zeile.KlasseId, klasse.Bezeichnung, klasse.Farbe, benutzer.Id, jetzt, ct);
+        weckrufe.Add(await _ereignisse.KlassenAnhaengenAsync(tx, boardId, benutzer, EreignisRepository.KlasseGeaendert,
+            new { klasseId = zeile.KlasseId, bezeichnung = zeile.Bezeichnung, farbe = zeile.Farbe },
+            new { klasseId = zeile.KlasseId, bezeichnung = klasse.Bezeichnung, farbe = klasse.Farbe }, jetzt, ct));
+        return new Boardklassenergebnis.Geaendert(boardId, klasse);
+    }
+}

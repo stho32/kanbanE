@@ -23,6 +23,9 @@ internal sealed class Klassenwelt : IAsyncDisposable
         Zugang = new Boardklassenzugang(welt.Verbindung);
         Verteiler = new AufzeichnenderVerteiler(welt.Verbindung);
         Quelle = new KlassenquelleSetzen(Zugang, welt.Uhr, Verteiler);
+        Anlegen = new BoardklasseAnlegen(Zugang, Repository, welt.Uhr, Verteiler);
+        Aendern = new BoardklasseAendern(Zugang, welt.Uhr, Verteiler);
+        Entfernen = new BoardklasseEntfernen(Zugang, welt.Uhr, Verteiler);
     }
 
     public Boardwelt Welt { get; }
@@ -38,6 +41,12 @@ internal sealed class Klassenwelt : IAsyncDisposable
     public AufzeichnenderVerteiler Verteiler { get; }
 
     public KlassenquelleSetzen Quelle { get; }
+
+    public BoardklasseAnlegen Anlegen { get; }
+
+    public BoardklasseAendern Aendern { get; }
+
+    public BoardklasseEntfernen Entfernen { get; }
 
     public AngemeldeterBenutzer Mi => Welt.Mi;
 
@@ -99,6 +108,33 @@ internal sealed class Klassenwelt : IAsyncDisposable
         return await Quelle.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), quelle, default);
     }
 
+    public async Task<Boardklassenergebnis> LegeAnAsync(string slug, string? schluessel, string? bezeichnung, string? farbe, AngemeldeterBenutzer? benutzer = null)
+    {
+        var wer = benutzer ?? Mi;
+        return await Anlegen.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), schluessel, bezeichnung, farbe, default);
+    }
+
+    // Mit den echten Themen besteht jede Hexfarbe die Kontrastprobe; ein Thema, in dem die Farbe selbst der Grund ist, lässt „#808080“ durchfallen.
+    public static Klassenthemen StrengeThemen { get; } = new(Klassenthemen.Instanz.Hell with { Anteil = 1 }, Klassenthemen.Instanz.Dunkel with { Anteil = 1 });
+
+    public async Task<Boardklassenergebnis> LegeAnMitThemenAsync(string slug, string? schluessel, string? bezeichnung, string? farbe, Klassenthemen themen) =>
+        await new BoardklasseAnlegen(Zugang, Repository, Welt.Uhr, Verteiler) { Themen = themen }.AusfuehrenAsync(Mi, await ErlaubtAsync(slug), schluessel, bezeichnung, farbe, default);
+
+    public async Task<Boardklassenergebnis> AendereMitThemenAsync(string slug, string schluessel, string? bezeichnung, string? farbe, Klassenthemen themen) =>
+        await new BoardklasseAendern(Zugang, Welt.Uhr, Verteiler) { Themen = themen }.AusfuehrenAsync(Mi, await ErlaubtAsync(slug), schluessel, bezeichnung, farbe, default);
+
+    public async Task<Boardklassenergebnis> AendereAsync(string slug, string schluessel, string? bezeichnung, string? farbe, AngemeldeterBenutzer? benutzer = null)
+    {
+        var wer = benutzer ?? Mi;
+        return await Aendern.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), schluessel, bezeichnung, farbe, default);
+    }
+
+    public async Task<Boardklassenergebnis> EntferneAsync(string slug, string schluessel, AngemeldeterBenutzer? benutzer = null)
+    {
+        var wer = benutzer ?? Mi;
+        return await Entfernen.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), schluessel, default);
+    }
+
     // Die Zeilen von Wahl und Klassen eines Boards als ein Text, auch für „byte-gleich“ (Audit eingeschlossen).
     public async Task<string> ZustandAsync(int boardId) =>
         (string)(await Datenbank.LiesWertAsync(Verbindung, $"""
@@ -117,6 +153,20 @@ internal sealed class Klassenwelt : IAsyncDisposable
               JOIN sys.partitions p ON p.object_id = t.object_id
                                    AND p.index_id IN (0, 1);
             """))!;
+
+    // Führt Schlüssel direkt in dbo.Klasse ein („k0001“ …), je nach Lage mit oder ohne Einführenden (null heißt Vorgabe oder Bestand); für die Grenzen, die ohne Massenpflege nicht erreichbar sind.
+    public Task FuehreSchluesselDirektEinAsync(string vorsilbe, int anzahl, int? einfuehrerBenutzerId) =>
+        Datenbank.FuehreAusAsync(Verbindung, $"""
+            WITH nr AS (SELECT TOP ({anzahl}) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS n FROM sys.all_objects a CROSS JOIN sys.all_objects b)
+            INSERT INTO dbo.Klasse (Schluessel, ErstmalsVonBenutzerId)
+                 SELECT CONCAT('{vorsilbe}', n), {(einfuehrerBenutzerId is int id ? id.ToString() : "NULL")}
+                   FROM nr;
+            """);
+
+    public Task<int> SchluesselAsync() => Datenbank.ZaehleAsync(Verbindung, "SELECT COUNT(*) FROM dbo.Klasse;");
+
+    public Task<int> EingefuehrtVonAsync(int benutzerId) =>
+        Datenbank.ZaehleAsync(Verbindung, $"SELECT COUNT(*) FROM dbo.Klasse WHERE ErstmalsVonBenutzerId = {benutzerId};");
 
     public Task<int> ZeilenAsync(string tabelle) => Datenbank.ZaehleAsync(Verbindung, $"SELECT COUNT(*) FROM {tabelle};");
 
