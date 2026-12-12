@@ -27,5 +27,15 @@
     return `${tag}, ${uhrzeit}`;
   }
 
-  kanbanE.boards = { zeile };
+  function begrenze(text) {
+    return Array.from(text.replace(/\p{Cc}/gu, "")).slice(0, 100).join("");
+  }
+
+  function abfrage(text, sortierung, seite) {
+    const q = begrenze(text).trim();
+    const reihenfolge = q ? { q } : { sortierung };
+    return new URLSearchParams({ zustand: "aktiv", ...reihenfolge, seite, proSeite: 25 }).toString();
+  }
+
+  kanbanE.boards = { zeile, abfrage };
 }());

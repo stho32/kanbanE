@@ -705,6 +705,17 @@ thema = "Boards"
 flaeche = "browser"
 direkt = ["BoardEintragTests", "BoardtitelImBrowserTests", "VerwaisteBoardsInDerListeImBrowserTests", "FelderImBrowserTests"]
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/boards.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoarduebersichtImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/boards-zeile.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/boards-zeile.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/boards-zeile.test.cjs"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-wechsel.*"
 wirkung = "thema"
 thema = "Boards"

@@ -38,3 +38,17 @@ test("Ohne Nutzung, ohne Karten und mit ungültiger Adresse bleibt die Zeile ohn
   }
   assert.equal(boards.zeile({ slug: "a".repeat(40) }).ziel, "#/board/" + "a".repeat(40));
 });
+
+test("Erste Seite, Titel und angehängte Seite haben genau eine Sortierung", () => {
+  assert.equal(boards.abfrage("", "zuletzt", 1), "zustand=aktiv&sortierung=zuletzt&seite=1&proSeite=25");
+  assert.equal(boards.abfrage("  ", "titel", 2), "zustand=aktiv&sortierung=titel&seite=2&proSeite=25");
+});
+
+test("Trefferfolge statt Sortierung, einzeilig, maximal 100 Codepunkte", () => {
+  assert.equal(boards.abfrage(" Alt ", "titel", 1), "zustand=aktiv&q=Alt&seite=1&proSeite=25");
+  const text = "𐐀".repeat(98) + "&+";
+  const werte = new URLSearchParams(boards.abfrage(text + "Z", "titel", 2));
+  assert.equal(werte.get("q"), text);
+  assert.equal(werte.get("seite"), "2");
+  assert.equal(werte.has("sortierung"), false);
+});
