@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Data.SqlClient;
 using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
@@ -43,6 +44,17 @@ internal sealed class Boardklassen(Rechtevergabe vergabe) : IAsyncDisposable
     public string Mi => vergabe.Cookie("mi");
 
     public Task<BoardklassenApi.Boardklassen> LiesAsync() => _api.LiesAsync(Slug, Mi);
+
+    // Die gehaltene Anfrage des Menschen kommt erst beim Server an, wenn der Test sie freigibt: erst dann gilt die Quelle.
+    public async Task WartetBisDieQuelleGesetztIstAsync(string quelle)
+    {
+        var frist = DateTime.UtcNow.AddSeconds(15);
+        while ((await LiesAsync()).Quelle != quelle)
+        {
+            Assert.That(DateTime.UtcNow, Is.LessThan(frist), $"die Quelle „{quelle}“ wurde nicht gesetzt");
+            await Task.Delay(100);
+        }
+    }
 
     public async Task<Apiantwort> WaehleAsync(string quelle) => await _api.SetzeQuelleAsync(Slug, Mi, $$"""{"quelle":"{{quelle}}"}""");
 
@@ -261,6 +273,127 @@ internal sealed class Boardklassen(Rechtevergabe vergabe) : IAsyncDisposable
 
         var delete = await _api.EntferneAsync(Slug, "bug", vergabe.Cookie("sa"));
         Assert.That(delete.Status, Is.EqualTo(204), "der Superadmin ohne eigenes Recht richtet ein: " + delete.Inhalt);
+    }
+
+    // Nacharbeit zu Muss 1/B2 (Befund UX und Code): der Wechsel von „eigene“ löscht nur die Klassen, die der Mensch in der Rückfrage gesehen hat. Eine andere Sitzung, die inzwischen
+    // eine Klasse angelegt hat, macht die Bestätigung hinfällig: 409 `klasse.liste-geaendert`, nichts geschrieben; mit dem erneut gesehenen Stand gelingt der Wechsel.
+    public async Task DannLoeschtDerWechselNurDieGesehenenKlassenAsync()
+    {
+        foreach (var ziel in new[] { "keine", "vorgabe" })
+        {
+            Assert.That((await WaehleAsync("eigene")).Status, Is.EqualTo(200));
+            await GegebenEigeneKlasseAsync("risiko", "Risiko", "orange");
+            var vorher = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
+
+            foreach (var gesehen in new[] { """["bug","feature"]""", """["bug","feature","zzz"]""", "[]", """["bug","feature","risiko","risiko-zwei"]""" })
+            {
+                var veraltet = await _api.SetzeQuelleAsync(Slug, Mi, $$"""{"quelle":"{{ziel}}","erwartet":{{gesehen}}}""");
+                BoardklassenApi.PruefeFehler(veraltet, 409, "klasse.liste-geaendert");
+                Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), $"{ziel} mit {gesehen}: nichts geschrieben");
+            }
+
+            var danach = await LiesAsync();
+            Assert.That((danach.Quelle, danach.Klassen.Select(klasse => klasse.Schluessel)), Is.EqualTo(("eigene", new[] { "bug", "feature", "risiko" })));
+            foreach (var form in new[] { """{"quelle":"__","erwartet":"bug"}""", """{"quelle":"__","erwartet":[1]}""", """{"quelle":"__","erwartet":null}""", """{"quelle":"__","erwartet":{"bug":1}}""",
+                         """{"quelle":"__","erwartet":["bug",null]}""" })
+            {
+                var antwort = await _api.SetzeQuelleAsync(Slug, Mi, form.Replace("__", ziel));
+                Assert.That((antwort.Status, antwort.Inhalt.Contains("anfrage.ungueltig")), Is.EqualTo((400, true)), $"{form}: {antwort.Inhalt}");
+            }
+
+            Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "auch eine falsche Form schreibt nichts");
+            var gesehenUndGleich = await _api.SetzeQuelleAsync(Slug, Mi, $$"""{"quelle":"{{ziel}}","erwartet":["risiko","bug","feature"]}""");
+            Assert.That(gesehenUndGleich.Status, Is.EqualTo(200), gesehenUndGleich.Inhalt);
+            Assert.That(BoardklassenApi.LiesAntwort(gesehenUndGleich).Quelle, Is.EqualTo(ziel));
+        }
+
+        // Ohne Erwartung sagt der Aufrufer nichts über seinen Stand (wie `version` an den Karten); mit Erwartung, die nichts kostet (nichts zu verlieren), gilt sie nicht.
+        Assert.That((await WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        var ohne = await _api.SetzeQuelleAsync(Slug, Mi, """{"quelle":"keine"}""");
+        Assert.That(ohne.Status, Is.EqualTo(200), ohne.Inhalt);
+        var nichtsZuVerlieren = await _api.SetzeQuelleAsync(Slug, Mi, """{"quelle":"vorgabe","erwartet":["x"]}""");
+        Assert.That(nichtsZuVerlieren.Status, Is.EqualTo(200), nichtsZuVerlieren.Inhalt);
+    }
+
+    // Nacharbeit zu Muss 2 (Befund UX): „Entfernen“ gilt der Klasse, wie der Mensch sie in der Rückfrage gesehen hat; eine inzwischen umbenannte oder umgefärbte Klasse bleibt (409
+    // `klasse.geaendert`). Die Erwartung steht in der Adresse (`bezeichnung`, `farbe`), der Weg liest weiter keinen Körper.
+    public async Task DannEntferntDasEntfernenNurDieKlasseWieGesehenAsync()
+    {
+        Assert.That((await WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        var vorher = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
+
+        foreach (var abfrage in new[] { "?bezeichnung=Alt&farbe=%23b04a8c", "?bezeichnung=Funktion&farbe=red", "?bezeichnung=FUNKTION&farbe=%23b04a8c", "?bezeichnung=Funktion+&farbe=%23b04a8c",
+                     "?bezeichnung=Alt", "?farbe=red", "?bezeichnung=&farbe=%23b04a8c" })
+        {
+            BoardklassenApi.PruefeFehler(await _api.EntferneAsync(Slug, "feature", Mi, abfrage: abfrage), 409, "klasse.geaendert");
+            Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), $"{abfrage}: die Klasse bleibt");
+        }
+
+        foreach (var abfrage in new[] { "?bezeichnung=a&bezeichnung=b", "?bezeichnung=Funktion&bezeichnung=Funktion", "?farbe=%23b04a8c&farbe=%23b04a8c" })
+        {
+            BoardklassenApi.PruefeFehler(await _api.EntferneAsync(Slug, "feature", Mi, abfrage: abfrage), 400, "anfrage.ungueltig");
+        }
+
+        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "eine doppelte Erwartung ist keine Erwartung und schreibt nichts");
+        BoardklassenApi.PruefeFehler(await _api.EntferneAsync(Slug, "gibt-es-nicht", Mi, abfrage: "?bezeichnung=Alt"), 404, "klasse.unbekannt");
+        var entfernt = await _api.EntferneAsync(Slug, "feature", Mi, abfrage: "?bezeichnung=Funktion&farbe=%23b04a8c");
+        Assert.That((entfernt.Status, entfernt.Inhalt), Is.EqualTo((204, "")));
+        var nurName = await _api.EntferneAsync(Slug, "bug", Mi, abfrage: "?bezeichnung=Fehler");
+        Assert.That(nurName.Status, Is.EqualTo(204), "eine Erwartung nur zum Namen prüft nur den Namen");
+        Assert.That((await LiesAsync()).Klassen, Is.Empty);
+
+        Assert.That((await WaehleAsync("vorgabe")).Status, Is.EqualTo(200));
+        BoardklassenApi.PruefeFehler(await _api.EntferneAsync(Slug, "bug", Mi, abfrage: "?bezeichnung=Alt"), 409, "klasse.vorgabe-gilt");
+    }
+
+    // Nacharbeit zu Muss 3 (Befund UX): „Ändern“ schreibt nur die Felder, die der Körper nennt; was eine andere Sitzung inzwischen am anderen Feld gespeichert hat, bleibt.
+    public async Task DannSchreibtDasAendernNurDieGesendetenFelderAsync()
+    {
+        Assert.That((await WaehleAsync("eigene")).Status, Is.EqualTo(200));
+
+        var nurFarbe = await _api.AendereAsync(Slug, "bug", Mi, """{"farbe":"teal"}""");
+        Assert.That((nurFarbe.Status, nurFarbe.Inhalt), Is.EqualTo((200, """{"schluessel":"bug","bezeichnung":"Fehler","farbe":"teal"}""")));
+        var nurName = await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":"Defekt"}""");
+        Assert.That((nurName.Status, nurName.Inhalt), Is.EqualTo((200, """{"schluessel":"bug","bezeichnung":"Defekt","farbe":"teal"}""")), "die Farbe der anderen Sitzung bleibt");
+        Assert.That((await LiesAsync()).Klassen.First(), Is.EqualTo(new Klassenzeile("bug", "Defekt", "teal")));
+
+        var vorher = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
+        var gleich = await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":"Defekt"}""");
+        Assert.That(gleich.Status, Is.EqualTo(200), "derselbe Wert eines Felds: nichts zu schreiben");
+        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "kein Ereignis, keine Änderung");
+
+        foreach (var form in new[] { "{}", """{"bezeichnung":5}""", """{"farbe":5}""", """{"bezeichnung":null}""", """{"bezeichnung":"X","farbe":null}""", """{"farbe":["red"]}""", "[]", """{"schluessel":"x"}""" })
+        {
+            var antwort = await _api.AendereAsync(Slug, "bug", Mi, form);
+            Assert.That((antwort.Status, antwort.Inhalt.Contains("anfrage.ungueltig")), Is.EqualTo((400, true)), $"{form}: {antwort.Inhalt}");
+        }
+
+        BoardklassenApi.PruefeFehler(await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":""}"""), 400, "klasse.bezeichnung-ungueltig");
+        BoardklassenApi.PruefeFehler(await _api.AendereAsync(Slug, "bug", Mi, """{"farbe":"lila"}"""), 400, "klasse.farbe-ungueltig");
+        BoardklassenApi.PruefeFehler(await _api.AendereAsync(Slug, "bug", Mi, """{"bezeichnung":"funktion"}"""), 409, "klasse.bezeichnung-vergeben");
+        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "keine Abweisung schreibt");
+        BoardklassenApi.PruefeFehler(await _api.AendereAsync(Slug, "gibt-es-nicht", Mi, """{"farbe":"red"}"""), 404, "klasse.unbekannt");
+    }
+
+    // Sicherheitsbericht Sollte 1: bei 1000 Schlüsseln lehnt auch die Pflege der Vorgabe mit 409 `klasse.schluessel-erschoepft` ab (nicht 500); ein bekannter Schlüssel kostet nichts.
+    public async Task DannMeldetDieVorgabeBei1000SchluesselnErschoepftAlsKonfliktAsync()
+    {
+        await using (var verbindung = new SqlConnection(vergabe.Verbindung))
+        {
+            await verbindung.OpenAsync();
+            await using var befehl = verbindung.CreateCommand();
+            befehl.CommandText = """
+                WITH nr AS (SELECT TOP (998) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS n FROM sys.all_objects a CROSS JOIN sys.all_objects b)
+                INSERT INTO dbo.Klasse (Schluessel, ErstmalsVonBenutzerId) SELECT CONCAT('k', n), NULL FROM nr;
+                """;
+            await befehl.ExecuteNonQueryAsync();
+        }
+
+        var klassen = new KlassenApi(vergabe.Instanz);
+        var vorher = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
+        var neu = await klassen.LegeAnAsync(vergabe.Cookie("sa"), new Klassenzeile("einer-zuviel", "Einer zuviel", "red"));
+        BoardklassenApi.PruefeFehler(neu, 409, "klasse.schluessel-erschoepft");
+        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "nichts geschrieben");
     }
 
     // Der Mensch öffnet die Adresse des Boards und meldet sich an: erst dann zeigt die Oberfläche das Board.

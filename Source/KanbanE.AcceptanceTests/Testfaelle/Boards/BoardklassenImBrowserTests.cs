@@ -142,4 +142,125 @@ public sealed class BoardklassenImBrowserTests
 
         await mi.KlassenseiteLiestKeineBreiterAlsDasFensterAsync(breite < 600 ? 44 : 24);
     }
+
+    // Befund UX Muss 1 und Code B2 (Nacharbeit): die Rückfrage nennt den Verlust, den der Mensch gesehen hat; legt eine zweite Sitzung inzwischen eine Klasse an, löscht die alte
+    // Bestätigung sie nicht — die Seite fragt mit dem neuen Verlust erneut.
+    [TestCase("keine", "Keine Klassen mehr führen?", "Sie erscheint auf diesem Board als Text ohne Farbe.")]
+    [TestCase("vorgabe", "Zur Vorgabe wechseln?", "Fehlt der Schlüssel in der Vorgabe, erscheint er auf diesem Board als Text ohne Farbe.")]
+    public async Task Wenn_eine_zweite_Sitzung_waehrend_der_Rueckfrage_eine_Klasse_anlegt_dann_loescht_die_alte_Bestaetigung_sie_nicht_und_die_Seite_fragt_erneut(
+        string ziel, string titel, string ende)
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+        Assert.That((await welt.WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneKlassenUeberEinrichtenAsync();
+        await mi.WaehltDieQuelleAsync(ziel);
+        await mi.UebernimmtDieQuelleAsync();
+        await mi.SiehtDieRueckfrageAsync(titel, $"Die 2 eigenen Klassen samt Bezeichnungen und Farben gehen verloren. Karten behalten ihre Klasse. {ende}");
+
+        await welt.GegebenEigeneKlasseAsync("risiko", "Risiko", "orange");
+        await mi.DieListeHinterDerRueckfrageFuehrtAsync("bug", "feature", "risiko");
+        await mi.BestaetigtDieRueckfrageAsync();
+
+        await mi.SiehtDieRueckfrageAsync(titel, $"Die Liste hat sich geändert. Die 3 eigenen Klassen samt Bezeichnungen und Farben gehen verloren. Karten behalten ihre Klasse. {ende}");
+        var danach = await welt.LiesAsync();
+        Assert.That((danach.Quelle, danach.Klassen.Select(klasse => klasse.Schluessel)), Is.EqualTo(("eigene", new[] { "bug", "feature", "risiko" })), "nichts wurde gelöscht");
+        await mi.BestaetigtDieRueckfrageAsync();
+        await mi.SiehtDieQuelleAsync(ziel == "keine" ? "Keine Klassen" : "Vorgabe der Instanz folgen", ziel == "keine" ? "Keine Klassen" : "Vorgabe der Instanz · nur lesbar");
+        Assert.That((await welt.LiesAsync()).Quelle, Is.EqualTo(ziel));
+    }
+
+    // Befund UX Muss 2: „Entfernen“ gilt der Klasse, wie die Rückfrage sie genannt hat; hat eine zweite Sitzung sie inzwischen umbenannt, bleibt sie.
+    [Test]
+    public async Task Wenn_eine_zweite_Sitzung_die_Klasse_waehrend_der_Rueckfrage_umbenennt_dann_bleibt_sie_und_die_Seite_nennt_es()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+        Assert.That((await welt.WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneKlassenUeberEinrichtenAsync();
+        await mi.FrageEntfernenAsync("feature", "Funktion",
+            "Die Klasse wird nur aus der Liste dieses Boards entfernt. Betroffene Karten zeigen hier weiterhin den Schlüssel „feature“, aber ohne Farbe.");
+
+        Assert.That((await welt.Api.AendereAsync("entwicklung", "feature", welt.Mi, """{"bezeichnung":"Neue Funktion","farbe":"#b04a8c"}""")).Status, Is.EqualTo(200));
+        await mi.SiehtDieKlasseMitBezeichnungAsync("feature", "Neue Funktion");
+        await mi.BestaetigtDieRueckfrageAsync();
+
+        await mi.SiehtDieMeldungAsync("Die Klasse wurde inzwischen geändert und nicht entfernt. Die Liste wurde aktualisiert.");
+        await mi.SiehtDieKlassenAsync(true, ("bug", "Fehler"), ("feature", "Neue Funktion"));
+        Assert.That((await welt.LiesAsync()).Klassen.Select(klasse => klasse.Bezeichnung), Is.EqualTo(new[] { "Fehler", "Neue Funktion" }));
+    }
+
+    // Befund UX Muss 3: „Speichern“ sendet nur das Feld, das der Mensch geändert hat; was eine zweite Sitzung am anderen Feld gespeichert hat, bleibt.
+    [Test]
+    public async Task Wenn_Mi_nur_den_Namen_aendert_und_eine_zweite_Sitzung_inzwischen_die_Farbe_geaendert_hat_dann_bleibt_die_neue_Farbe_und_umgekehrt()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+        Assert.That((await welt.WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneKlassenUeberEinrichtenAsync();
+
+        await mi.OeffneDasAendernAsync("bug");
+        Assert.That((await welt.Api.AendereAsync("entwicklung", "bug", welt.Mi, """{"bezeichnung":"Fehler","farbe":"teal"}""")).Status, Is.EqualTo(200));
+        await mi.AendertNurDieBezeichnungAsync("Defekt");
+        await mi.SiehtDieKlasseMitBezeichnungAsync("bug", "Defekt");
+        Assert.That((await welt.LiesAsync()).Klassen.First(), Is.EqualTo(new Klassenzeile("bug", "Defekt", "teal")), "die gespeicherte Farbe bleibt");
+
+        await mi.OeffneDasAendernAsync("feature");
+        Assert.That((await welt.Api.AendereAsync("entwicklung", "feature", welt.Mi, """{"bezeichnung":"Neue Funktion","farbe":"#b04a8c"}""")).Status, Is.EqualTo(200));
+        await mi.AendertNurDieFarbeAsync("blue");
+        await mi.SiehtDieKlassenAsync(true, ("bug", "Defekt"), ("feature", "Neue Funktion"));
+        Assert.That((await welt.LiesAsync()).Klassen.Last(), Is.EqualTo(new Klassenzeile("feature", "Neue Funktion", "blue")), "der gespeicherte Name bleibt");
+    }
+
+    // Befund UX Sollte: Tab und Umschalt+Tab verlassen den Bestätigungsdialog nicht.
+    [Test]
+    public async Task Wenn_die_Rueckfrage_offen_ist_dann_kreisen_Tab_und_Umschalt_Tab_im_Dialog()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+        Assert.That((await welt.WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneKlassenUeberEinrichtenAsync();
+        await mi.FrageEntfernenAsync("feature", "Funktion",
+            "Die Klasse wird nur aus der Liste dieses Boards entfernt. Betroffene Karten zeigen hier weiterhin den Schlüssel „feature“, aber ohne Farbe.");
+
+        await mi.DerFokusKreistImDialogAsync();
+    }
+
+    // Befund Code B1: wer die Seite verlässt, während ein Quellenwechsel unterwegs ist, findet sie beim Wiederöffnen bedienbar — die späte Antwort hebt die Sperre nicht (mehr) auf
+    // und ändert die neue Ansicht nicht.
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_Mi_waehrend_des_Sendens_die_Seite_verlaesst_dann_ist_sie_beim_Wiederoeffnen_nicht_gesperrt(bool antwortErstNachDemWiederoeffnen)
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneKlassenUeberEinrichtenAsync();
+        var weg = await mi.HaeltDieNaechsteQuellenanfrageAsync();
+        await mi.WaehltDieQuelleAsync("eigene");
+        await mi.UebernimmtDieQuelleAsync();
+        await weg.Angekommen.WaitAsync(TimeSpan.FromSeconds(20));
+
+        await mi.VerlaesstDieKlassenseiteZumBoardAsync("entwicklung");
+        if (!antwortErstNachDemWiederoeffnen)
+        {
+            weg.GibFrei();
+            await welt.WartetBisDieQuelleGesetztIstAsync("eigene");
+        }
+
+        await mi.OeffneKlassenUeberDieAdresseAsync("entwicklung");
+        if (antwortErstNachDemWiederoeffnen)
+        {
+            await mi.DieKlassenseiteIstNichtGesperrtAsync();
+            weg.GibFrei();
+            await welt.WartetBisDieQuelleGesetztIstAsync("eigene");
+        }
+
+        await mi.DieKlassenseiteIstNichtGesperrtAsync();
+        await mi.SiehtDieQuelleAsync("Eigene Klassen", "Eigene Klassen");
+        await mi.WaehltDieQuelleAsync("keine");
+        await mi.UebernimmtDieQuelleAsync();
+        await mi.BestaetigtDieRueckfrageAsync();
+        await mi.SiehtDieQuelleAsync("Keine Klassen", "Keine Klassen");
+        await mi.DieKlassenseiteIstNichtGesperrtAsync();
+    }
 }

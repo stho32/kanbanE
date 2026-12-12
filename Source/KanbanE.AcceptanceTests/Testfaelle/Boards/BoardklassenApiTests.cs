@@ -38,4 +38,36 @@ public sealed class BoardklassenApiTests
 
         await welt.DannWerdenAlleDreiWegeNachAusweisPfadRechtUndFormAbgewiesenAsync();
     }
+
+    [Test]
+    public async Task Wenn_eine_andere_Sitzung_Klassen_anlegt_dann_loescht_der_Wechsel_nur_die_gesehenen_und_sonst_nichts()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+
+        await welt.DannLoeschtDerWechselNurDieGesehenenKlassenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_eine_andere_Sitzung_die_Klasse_aendert_dann_entfernt_Entfernen_nur_die_Klasse_wie_gesehen()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+
+        await welt.DannEntferntDasEntfernenNurDieKlasseWieGesehenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_Mi_nur_ein_Feld_aendert_dann_bleibt_das_andere_wie_eine_andere_Sitzung_es_gespeichert_hat()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+
+        await welt.DannSchreibtDasAendernNurDieGesendetenFelderAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_Instanz_1000_Schluessel_fuehrt_dann_antwortet_die_Pflege_der_Vorgabe_mit_409_statt_500()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+
+        await welt.DannMeldetDieVorgabeBei1000SchluesselnErschoepftAlsKonfliktAsync();
+    }
 }

@@ -20,8 +20,8 @@ internal sealed class BoardklassenApi(Testinstanz instanz)
         string? autorisierung = null, string? herkunft = null) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Put, Einzeln(slug, schluessel), rumpf, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt, Autorisierung: autorisierung));
 
-    public Task<Apiantwort> EntferneAsync(string slug, string schluessel, string? cookie, string? autorisierung = null, string? herkunft = null) =>
-        instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, Einzeln(slug, schluessel), Cookie: cookie, Herkunft: herkunft, Autorisierung: autorisierung));
+    public Task<Apiantwort> EntferneAsync(string slug, string schluessel, string? cookie, string? autorisierung = null, string? herkunft = null, string abfrage = "") =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, Einzeln(slug, schluessel) + abfrage, Cookie: cookie, Herkunft: herkunft, Autorisierung: autorisierung));
 
     // Die Klassen und die Quelle des Boards aus dem Lesen des Boards.
     public async Task<Boardklassen> LiesAsync(string slug, string cookie)

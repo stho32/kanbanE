@@ -202,4 +202,92 @@ internal sealed partial class Anmeldeseite
             """, mindestgroesse);
         Assert.That(zuKlein, Is.Empty, $"Ziele mindestens {mindestgroesse} px");
     }
+
+    // Befund UX und Code (Nacharbeit): was hinter der offenen Rückfrage in der Liste steht (die Seite liest auf den Weckruf nach).
+    public async Task DieListeHinterDerRueckfrageFuehrtAsync(params string[] schluessel)
+    {
+        await Assertions.Expect(Klassenzeilen).ToHaveCountAsync(schluessel.Length);
+        await Assertions.Expect(Klassenzeilen.Locator(".mono")).ToHaveTextAsync(schluessel);
+    }
+
+    public async Task SiehtDieKlasseMitBezeichnungAsync(string schluessel, string bezeichnung) =>
+        await Assertions.Expect(KlassenzeileMit(schluessel).Locator("[data-bk-name]")).ToHaveTextAsync(bezeichnung);
+
+    // Änderungen am Formular, wie ein Mensch sie macht: nur das Feld, das er anfasst.
+    public async Task OeffneDasAendernAsync(string schluessel)
+    {
+        await KlassenzeileMit(schluessel).Locator("[data-aktion='aendern']").ClickAsync();
+        await Assertions.Expect(_seite.Locator("#bk-formulartitel")).ToHaveTextAsync("Klasse ändern");
+        await Assertions.Expect(_seite.Locator("#bk-bezeichnung")).ToBeFocusedAsync();
+    }
+
+    public async Task AendertNurDieBezeichnungAsync(string bezeichnung)
+    {
+        await _seite.Locator("#bk-bezeichnung").FillAsync(bezeichnung);
+        await _seite.Locator("#bk-senden").ClickAsync();
+    }
+
+    public async Task AendertNurDieFarbeAsync(string farbe)
+    {
+        await _seite.Locator($"#bk-farben input[value='{farbe}']").CheckAsync();
+        await _seite.Locator("#bk-senden").ClickAsync();
+    }
+
+    // Die Tastatur im Bestätigungsdialog: Umschalt+Tab und Tab kreisen im Dialog (Befund UX, Sollte).
+    public async Task DerFokusKreistImDialogAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage-abbrechen")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Shift+Tab");
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage-senden")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage-abbrechen")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage-senden")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(_seite.Locator("#bk-rueckfrage-abbrechen")).ToBeFocusedAsync();
+        Assert.That(await _seite.EvaluateAsync<bool>("() => document.getElementById('bk-rueckfrage').contains(document.activeElement)"), Is.True);
+    }
+
+    // Befund Code B1: die nächste Anfrage zum Quellenwechsel geht erst zum Server, wenn der Test sie freigibt — bis dahin ist die Seite „am Senden“.
+    public async Task<HaltenderWeg> HaeltDieNaechsteQuellenanfrageAsync()
+    {
+        var angekommen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var gehalten = 0;
+        await _seite.RouteAsync("**/api/boards/*/klassenquelle", async route =>
+        {
+            if (Interlocked.Increment(ref gehalten) > 1)
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            angekommen.SetResult();
+            await freigabe.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await route.ContinueAsync();
+        });
+        return new HaltenderWeg(angekommen.Task, () => freigabe.TrySetResult());
+    }
+
+    public async Task VerlaesstDieKlassenseiteZumBoardAsync(string slug)
+    {
+        await _seite.EvaluateAsync($"() => {{ window.location.hash = '#/board/{slug}'; }}");
+        await Assertions.Expect(_seite.Locator("#bk-inhalt")).ToBeHiddenAsync();
+        await Boardsicht.IstImZustandAsync("board");
+    }
+
+    // Nach dem Wiederöffnen ist die Seite wie neu: nichts ist gesperrt oder „beschäftigt“, und die Quelle lässt sich wählen und übernehmen.
+    public async Task DieKlassenseiteIstNichtGesperrtAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#bk-quellenformular")).ToHaveAttributeAsync("aria-busy", "false");
+        await Assertions.Expect(_seite.Locator("#bk-formular")).ToHaveAttributeAsync("aria-busy", "false");
+        await Assertions.Expect(_seite.Locator("#bk-quelle-senden")).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await Assertions.Expect(_seite.Locator("#bk-status")).ToHaveTextAsync("");
+        Assert.That(await _seite.EvaluateAsync<int>("() => document.querySelectorAll('#board-klassen [aria-disabled=\"true\"]').length"), Is.Zero, "kein Bedienelement bleibt gesperrt");
+    }
+
+    internal sealed record HaltenderWeg(Task Angekommen, Func<bool> Gibt)
+    {
+        public void GibFrei() => Gibt();
+    }
 }
