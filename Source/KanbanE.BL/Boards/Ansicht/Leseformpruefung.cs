@@ -9,18 +9,13 @@ public static class Leseformpruefung
     public static Leseformergebnis PruefeBoarduebersicht(Abfragewert zustand, Abfragewert sortierung, Abfragewert seite,
         Abfragewert proSeite, Abfragewert q)
     {
-        // Anders als im Umschalter zählen Codepunkte. Steuerzeichen sind auch am Rand unzulässig.
-        if (q.Text?.Any(char.IsControl) == true || Suchtext.Lies(q, 200) is Suchtextergebnis.Ungueltig)
+        var suche = Suchtext.LiesNachCodepunkten(q, 100);
+        if (suche is Suchtextergebnis.Ungueltig)
         {
             return new LeseformUngueltig(Leseformgrund.Suche);
         }
-        var text = q.Text?.Trim();
-        var laenge = text?.EnumerateRunes().Count() ?? 0;
-        if (laenge > 100)
-        {
-            return new LeseformUngueltig(Leseformgrund.Suche);
-        }
-        var fehler = PruefeSortierung(sortierung, laenge > 0, erlaubtTitel: true);
+        var text = suche as Suchtextergebnis.Text;
+        var fehler = PruefeSortierung(sortierung, text is not null, erlaubtTitel: true);
         if (fehler is not null)
         {
             return fehler;
@@ -40,7 +35,7 @@ public static class Leseformpruefung
             return new LeseformUngueltig(Leseformgrund.Zustand);
         }
         return new Boarduebersichtsform(zustand.Text ?? "aktiv", sortierung.Text ?? SortierungZuletzt,
-            (int)nummer.Value, (int)groesse.Value, laenge == 0 ? null : text, laenge);
+            (int)nummer.Value, (int)groesse.Value, text?.Wert, text?.Laenge ?? 0);
     }
 
     public static Leseformergebnis PruefeBoardlesen(Abfragewert kartenProSpalte)
