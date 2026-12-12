@@ -1663,3 +1663,8 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-12 | #269 | Entwicklertest | entwicklertester | bestanden | 12 min | opencode · openai/gpt-6.3-astra · Lauf 269-entwicklertester-1 · 0,00 $ · Karte gesamt 0,83 $ |
 | 2026-12-12 | #271 | Auto-Reviews | ux-reviewer | bestanden | 58 min | opencode · openai/gpt-6.3-astra · Lauf 271-ux-reviewer-1 · 0,00 $ · Karte gesamt 5,20 $ |
 | 2026-12-12 | #271 | Entwicklertest | entwicklertester | bestanden | 58 min | opencode · openai/gpt-6.3-astra · Lauf 271-entwicklertester-1 · 0,00 $ · Karte gesamt 5,20 $ |
+| 2026-12-12 | #271 | Kennzahlen | — | — | 14 h 40 min | Läufe 9 (bestanden 9) · Rollenzeit 4 h 37 min · Wartezeit 17 min · Nacharbeiten 0 · Kosten 5,20 $ · Durchlauf 14 h 40 min |
+| 2026-12-12 | #275 | Entwicklung | entwickler | bestanden | 4 h 3 min | opencode · openai/gpt-6.3-astra · Lauf 275-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-12 | #280 | Entwicklung | entwickler | bestanden | 20 min | opencode · openai/gpt-6.3-astra · Lauf 280-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-12 | #275 | Auto-Reviews | code-reviewer | bestanden | 28 min | claude · sonnet · Lauf 275-code-reviewer-1 |
+| 2026-12-12 | #280 | Auto-Reviews | code-reviewer | bestanden | 8 min | claude · sonnet · Lauf 280-code-reviewer-1 |
