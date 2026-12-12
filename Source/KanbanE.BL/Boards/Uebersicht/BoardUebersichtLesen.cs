@@ -6,10 +6,19 @@ namespace KanbanE.BL.Boards.Uebersicht;
 
 public sealed class BoardUebersichtLesen(string verbindung)
 {
-    public Task<Boarduebersichtergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Abfragewert zustand,
+    public async Task<Boarduebersichtergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Abfragewert zustand,
         Abfragewert sortierung, Abfragewert seite, Abfragewert proSeite, Abfragewert q, CancellationToken ct)
     {
-        _ = verbindung;
-        return Task.FromResult<Boarduebersichtergebnis>(new Boarduebersichtergebnis.FalscheLeseform(Leseformgrund.Seite));
+        if (benutzer.Zugang != Zugangsart.Sitzung)
+        {
+            return new Boarduebersichtergebnis.SitzungErforderlich();
+        }
+        var form = Leseformpruefung.PruefeBoarduebersicht(zustand, sortierung, seite, proSeite, q);
+        return form switch
+        {
+            LeseformUngueltig fehler => new Boarduebersichtergebnis.FalscheLeseform(fehler.Grund),
+            Boarduebersichtsform gueltig => await new BoarduebersichtRepository(verbindung).LiesAsync(benutzer, gueltig, ct),
+            _ => throw new InvalidOperationException("Unbekannte Leseform der Boardübersicht.")
+        };
     }
 }
