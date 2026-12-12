@@ -9,8 +9,8 @@ internal sealed record Uebersichtsantwort(ReadOnlyCollection<Uebersichtsantwort.
 {
     public sealed record Eintrag(string Slug, string Titel, string Rolle, bool UeberSuperadmin, int Karten, string Kennung,
         DateTimeOffset? ZuletztBenutztAm,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? ArchiviertAm,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArchivierendePerson? ArchiviertVon);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? ArchiviertAm = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArchivierendePerson? ArchiviertVon = null);
 
     public static Uebersichtsantwort Aus(Boarduebersichtergebnis.Gefunden seite)
     {
