@@ -13,6 +13,13 @@ internal static class Boardteile
             ["Text"], ["BoardId", "Version", "GeaendertAm", "GeaendertVonBenutzerId", "GeaendertVonPersonId"]);
         yield return new KopierterBoardteil("dbo.BoardTranskriptwert", "WertKopierenAsync", "Die gespeicherte Vorgabe bleibt erhalten und ist unwirksam.",
             ["Erfassen"], ["BoardId", "GesetztAm", "GesetztVonBenutzerId"]);
+        yield return new KopierterBoardteil("dbo.BoardKlassenwahl", "KlassenwahlKopierenAsync",
+            "Die Wahl der Klassen bleibt erhalten und ist unwirksam; ohne Wahl der Vorlage hat auch die Kopie keine und folgt der Vorgabe.",
+            ["Quelle"], ["BoardId", "GesetztAm", "GesetztVonBenutzerId"]);
+        yield return new KopierterBoardteil("dbo.BoardKlasse", "KlassenKopierenAsync",
+            "Die eigenen Klassen bleiben erhalten und sind unwirksam; die Kopie behält die Identität (KlasseId), nie den Schlüssel als Text.",
+            ["KlasseId", "Bezeichnung", "Farbe", "Position"],
+            ["BoardId", "Quelle", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId"]);
         yield return new NichtKopiert("dbo.BoardRecht", "Die Kopie hat nur den Kopierer als Administrator.",
             "Gespeicherte Rechte verleihen keinen Zugriff auf das gelöschte Board.");
         yield return new NichtKopiert("dbo.BoardNutzung", "Nutzung ist personenbezogen und beginnt beim Öffnen.",

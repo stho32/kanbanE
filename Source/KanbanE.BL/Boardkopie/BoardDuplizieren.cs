@@ -5,6 +5,7 @@ using KanbanE.BL.Boards.Info;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using KanbanE.BL.Nummernkreise;
 using KanbanE.BL.Transkripterfassung;
 
@@ -19,7 +20,11 @@ public sealed class BoardDuplizieren(string verbindung, TimeProvider uhr, IEreig
     private readonly BoardInfoRepository _info = new(verbindung);
     private readonly TranskripterfassungRepository _transkripte = new(verbindung);
     private readonly RechteRepository _rechte = new(verbindung);
+    private readonly BoardKlassenRepository _klassen = new();
     private readonly EreignisRepository _ereignisse = new();
+
+    // Haken der Wettlaufproben: läuft mit dem Namen des Schritts nach jedem Kopierschritt der Klassen.
+    internal Func<string, CancellationToken, Task>? Haken { get; init; }
 
     public async Task<Kopierergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string vorlageSlug, string rohtitel,
         CancellationToken ct = default)
@@ -95,8 +100,19 @@ public sealed class BoardDuplizieren(string verbindung, TimeProvider uhr, IEreig
         var spalten = await _boards.SpaltenKopierenAsync(tx, vorlageId, boardId, benutzer.Id, jetzt, ct);
         await _info.KopierenAsync(tx, vorlageId, boardId, benutzer, jetzt, ct);
         await _transkripte.WertKopierenAsync(tx, vorlageId, boardId, benutzer.Id, jetzt, ct);
+        await _klassen.KlassenwahlKopierenAsync(tx, vorlageId, boardId, benutzer.Id, jetzt, ct);
+        await HakenAsync("nach-der-klassenwahl", ct);
+        await _klassen.KlassenKopierenAsync(tx, vorlageId, boardId, benutzer.Id, jetzt, ct);
         await _rechte.GewaehrenAsync(tx, boardId, benutzer, Boardstufe.Administrator, jetzt, ct);
         var ereignis = await _ereignisse.BoardDupliziertAnhaengenAsync(tx, boardId, vorlageId, benutzer, titel.Titel, jetzt, ct);
         return (new Kopierergebnis.Dupliziert(new Board(boardId, titel.Slug, titel.Titel, spalten.Spalten, kreis)), ereignis);
+    }
+
+    private async Task HakenAsync(string schritt, CancellationToken ct)
+    {
+        if (Haken is not null)
+        {
+            await Haken(schritt, ct);
+        }
     }
 }
