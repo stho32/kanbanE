@@ -1,0 +1,40 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { runInNewContext } = require("node:vm");
+const test = require("node:test");
+
+const window = { kanbanE: {} };
+for (const datei of ["board-eintrag", "boards"]) {
+  const quelle = require.resolve(`../../Source/KanbanE.Web/wwwroot/${datei}.js`);
+  runInNewContext(readFileSync(quelle, "utf8"), { window, URLSearchParams });
+}
+const boards = window.kanbanE.boards;
+
+for (const [rolle, ueberSuperadmin, erwartet] of [
+  ["administrator", false, "Administrator"], ["bearbeiten", false, "Bearbeiter"],
+  ["eingeladen", false, "Eingeladen"], ["administrator", true, "über Superadmin"]
+]) {
+  test(`Zeile für ${erwartet} zeigt die eigene Nutzung und alle Karten`, () => {
+    const titel = "<img src=x onerror=alert(1)>";
+    const board = { slug: "altsystem", titel, rolle, ueberSuperadmin, karten: 17, kennung: "alt", zuletztBenutztAm: "2026-12-08T09:14:00" };
+    const zeile = boards.zeile(board);
+    assert.equal(zeile.ziel, "#/board/altsystem");
+    assert.equal(zeile.titel, titel);
+    assert.equal(zeile.adresse, "Adresse: altsystem");
+    assert.deepEqual({ ...zeile.daten }, {
+      "Eigene Rolle": erwartet, "Karten gesamt": 17, "Zuletzt benutzt": "08.12.2026, 09:14", Nummernkreis: "alt"
+    });
+  });
+}
+
+test("Ohne Nutzung, ohne Karten und mit ungültiger Adresse bleibt die Zeile ohne Verweis", () => {
+  for (const slug of [null, "../a", "x-", "-x", "a/b", "a".repeat(41)]) {
+    const zeile = boards.zeile({ slug, karten: 0, zuletztBenutztAm: null });
+    assert.equal(zeile.ziel, null);
+    assert.equal(zeile.daten["Karten gesamt"], 0);
+    assert.equal(zeile.daten["Zuletzt benutzt"], "Nie benutzt");
+  }
+  assert.equal(boards.zeile({ slug: "a".repeat(40) }).ziel, "#/board/" + "a".repeat(40));
+});

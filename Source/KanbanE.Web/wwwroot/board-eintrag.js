@@ -43,5 +43,5 @@
     return adresseDomElement;
   }
 
-  window.kanbanE.boardEintrag = { markiereGleichnamige, baue };
+  window.kanbanE.boardEintrag = { markiereGleichnamige, baue, istGueltigerSlug };
 }());
