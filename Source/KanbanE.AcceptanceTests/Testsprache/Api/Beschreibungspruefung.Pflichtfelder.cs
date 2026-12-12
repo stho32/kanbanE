@@ -44,6 +44,27 @@ internal sealed partial class Beschreibungspruefung
         proben.DannStehtJedeEinzeilerAbweisungOhneFehlschlagImProtokoll();
     }
 
+    // R00120 (I0241) Angriffsmatrix F4: jeder Weg der Ausnahmeliste nennt `zeitpunkt` in seinem Körper und die Codes des Nachtragens in seinen Antworten.
+    public async Task PruefeDieNachtragswegeNennenIhreCodesAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var operationen = OperationenAus(dokument);
+        foreach (var weg in BeschreibungApi.WegeMitNachtrag)
+        {
+            Assert.That(operationen.TryGetValue(weg, out var operation), Is.True, $"{weg}: der Weg fehlt in der Beschreibung");
+            var schema = SchemaZu(dokument, SchemaVon(operation.GetProperty("requestBody")));
+            Assert.That(schema.GetProperty("properties").EnumerateObject().Select(feld => feld.Name), Does.Contain("zeitpunkt"), $"{weg}: Körperfeld zeitpunkt");
+            var antworten = operation.GetProperty("responses");
+            PruefeFehlercodes(antworten, "400", "zeitpunkt.ungueltig", "zeitpunkt.zukunft", "zeitpunkt.zu-frueh");
+            PruefeFehlercodes(antworten, "403", "zeitpunkt.recht-fehlt");
+            var istDerKommentarweg = weg == ("POST", BeschreibungApi.Kommentarweg);
+            if (istDerKommentarweg)
+            {
+                PruefeFehlercodes(antworten, "409", "zeitpunkt.vor-verlauf");
+            }
+        }
+    }
+
     // R00075 K2: an jeden JSON-Weg und an beide Herkunfts- und Signalwege kommt der Anfang des Beispiels mit 5 Bytes je
     // Sekunde. Die Proben laufen gleichzeitig, jede in dem Zustand, in dem das Beispiel angenommen würde: der Test dauert so etwa eine Schonfrist.
     public async Task PruefeTroepfelnUeberJedenWegAsync()
@@ -240,7 +261,7 @@ internal sealed partial class Beschreibungspruefung
         public async Task TasteDenNachtragAb(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
         {
             var weg = $"{beispiel.Weg.Methode} {pfad}";
-            var liestDenNachtrag = beispiel.Weg == ("POST", BeschreibungApi.Aufgabenweg) || beispiel.Weg == ("POST", BeschreibungApi.Bewegungsroute);
+            var liestDenNachtrag = BeschreibungApi.WegeMitNachtrag.Contains(beispiel.Weg);
             if (liestDenNachtrag)
             {
                 return;
@@ -263,8 +284,8 @@ internal sealed partial class Beschreibungspruefung
 
         public void DannWurdeJederAndereWegDreimalAbgetastet()
         {
-            var mitKoerper = Beispiele(this).Count() - 2;
-            Assert.That(_wegeMitNachtrag, Is.EqualTo(mitKoerper), "Positivkontrolle: jeder Weg mit Körper außer Anlegen und Bewegen");
+            var mitKoerper = Beispiele(this).Count() - BeschreibungApi.WegeMitNachtrag.Length;
+            Assert.That(_wegeMitNachtrag, Is.EqualTo(mitKoerper), "Positivkontrolle: jeder Weg mit Körper außer den Wegen der Ausnahmeliste");
             Assert.That(_nachtragsproben, Is.EqualTo(Nachtragsvarianten.Length * mitKoerper));
         }
 
@@ -628,7 +649,7 @@ internal sealed partial class Beschreibungspruefung
                     """{"kurzstatus":"Probe"}"""), [("kurzstatus", Einzeilig)]);
             yield return new(("POST", "/api/aufgaben/{guid}/kommentare"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/kommentare", """{"text":"Probe"}"""),
-                [("text", Mehrzeilig)]);
+                [("text", Mehrzeilig), ("zeitpunkt", Form)]);
             yield return new(("POST", "/api/aufgaben/{guid}/teilaufgaben"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/teilaufgaben", """{"text":"Probe"}"""),
                 [("id", Form), ("text", Einzeilig)]);

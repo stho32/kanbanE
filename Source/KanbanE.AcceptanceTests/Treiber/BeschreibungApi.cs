@@ -30,6 +30,14 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string Aufgabenweg = "/api/aufgaben";
     public const string Passwortweg = "/api/wer/passwort";
     public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
+    public const string Kommentarweg = "/api/aufgaben/{guid}/kommentare";
+
+    // Die eine Ausnahmeliste (ADR-0080 „Durchsetzung“, Angriffsmatrix I0241 F2): genau diese drei Wege lesen das Feld `zeitpunkt`; jeder andere Weg
+    // mit Körper weist es ab. Abtastung, Beschreibungstest und Positivproben lesen diese Liste, nie eine eigene Zahl.
+    public static readonly ImmutableArray<(string Methode, string Pfad)> WegeMitNachtrag =
+    [
+        ("POST", Aufgabenweg), ("POST", Bewegungsroute), ("POST", Kommentarweg)
+    ];
     public const string Infoweg = "/api/boards/{slug}/info";
     public const string Boardtitelweg = "/api/boards/{slug}/titel";
     public const string Stromweg = "/api/ereignisse";

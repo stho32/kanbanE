@@ -123,6 +123,13 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Agent_die_drei_Wege_mit_zeitpunkt_nachliest_dann_nennt_jeder_Koerperfeld_und_Codes_und_der_Kommentarweg_den_409()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeDieNachtragswegeNennenIhreCodesAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_in_irgendein_einzeiliges_Feld_Richtungs_Nullbreiten_Trenn_oder_Steuerzeichen_sendet_dann_400_mit_dem_Code_des_Felds()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();
