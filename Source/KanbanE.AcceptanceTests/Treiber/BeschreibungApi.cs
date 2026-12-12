@@ -23,6 +23,9 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string Spaltennameweg = Spaltenweg + "/{id}/name";
     public const string Spaltenstelleweg = Spaltenweg + "/{id}/stelle";
     public const string Spaltenentfernenweg = Spaltenweg + "/{id}";
+    public const string Klassenquelleweg = "/api/boards/{slug}/klassenquelle";
+    public const string Klassenweg = "/api/boards/{slug}/klassen";
+    public const string Klasseneinzelweg = Klassenweg + "/{schluessel}";
     public const string Boardloeschweg = "/api/boards/{slug}";
     public const string Loeschfolgenweg = Boardloeschweg + "/loeschfolgen";
     public const string Sitzungsweg = "/api/sitzung";

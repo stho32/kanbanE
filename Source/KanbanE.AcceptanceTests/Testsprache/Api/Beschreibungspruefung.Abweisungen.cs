@@ -104,6 +104,16 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", BeschreibungApi.Spaltenstelleweg, $"{boards}/unbekannt/spalten/abc/stelle", """{"index":0}""", _sitzung);
         yield return new("DELETE", BeschreibungApi.Spaltenentfernenweg, $"{boards}/unbekannt/spalten/1", null, _sitzung);
         yield return new("DELETE", BeschreibungApi.Spaltenentfernenweg, $"{boards}/unbekannt/spalten/abc", null, _sitzung);
+        yield return new("PUT", BeschreibungApi.Klassenquelleweg, $"{boards}/unbekannt/klassenquelle", """{"quelle":"eigene"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Klassenquelleweg, $"{boards}/unbekannt/klassenquelle", """{"quelle":"x"}""", _sitzung);
+        yield return new("POST", BeschreibungApi.Klassenweg, $"{boards}/unbekannt/klassen", """{"schluessel":"neu","bezeichnung":"Neu","farbe":"red"}""", _sitzung);
+        yield return new("POST", BeschreibungApi.Klassenweg, $"{boards}/unbekannt/klassen", """{"schluessel":"neu"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/bug", """{"bezeichnung":"Neu","farbe":"red"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/BUG", """{"bezeichnung":"Neu","farbe":"red"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/none", """{"bezeichnung":"Neu","farbe":"red"}""", _sitzung);
+        yield return new("DELETE", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/bug", null, _sitzung);
+        yield return new("DELETE", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/BUG", null, _sitzung);
+        yield return new("DELETE", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/none", null, _sitzung);
         const string aufgabe = "/api/aufgaben/{guid}";
         var unbekannteAufgabe = "/api/aufgaben/" + Guid.Empty.ToString("D");
         yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"beschreibung":"x"}""", _sitzung);

@@ -621,6 +621,16 @@ internal sealed partial class Beschreibungspruefung
                 () => (proben.Spaltenweg(BeschreibungApi.Spaltennameweg), """{"name":"Vertragsspalte"}"""), [("name", Einzeilig)]);
             yield return new(("PUT", BeschreibungApi.Spaltenstelleweg),
                 () => (proben.Spaltenweg(BeschreibungApi.Spaltenstelleweg), """{"index":0}"""), []);
+            yield return new(("PUT", BeschreibungApi.Klassenquelleweg),
+                () => (BeschreibungApi.Klassenquelleweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"quelle":"eigene"}"""), [("quelle", Form)]);
+            // I0077: die Klasse des Anlegens heißt „Vertragsklasse“; Ändern arbeitet an ihr. Die Quelle „eigene“ steht durch das Beispiel davor.
+            yield return new(("POST", BeschreibungApi.Klassenweg),
+                () => (BeschreibungApi.Klassenweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"schluessel":"vertrag","bezeichnung":"Vertragsklasse","farbe":"red"}"""),
+                [("schluessel", Form), ("bezeichnung", Einzeilig), ("farbe", Form)]);
+            yield return new(("PUT", BeschreibungApi.Klasseneinzelweg),
+                () => (BeschreibungApi.Klasseneinzelweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal).Replace("{schluessel}", "vertrag", StringComparison.Ordinal),
+                    """{"bezeichnung":"Vertragsklasse 2","farbe":"blue"}"""),
+                [("bezeichnung", Einzeilig), ("farbe", Form)]);
             yield return new(("POST", BeschreibungApi.Benutzerweg),
                 () => (BeschreibungApi.Benutzerweg, """{"anmeldename":"beispiel","kuerzel":"bs","name":"Beispiel","passwort":"probe-passwort-42"}"""),
                 [("anmeldename", Form), ("kuerzel", Form), ("name", Einzeilig), ("passwort", Geheim)]);

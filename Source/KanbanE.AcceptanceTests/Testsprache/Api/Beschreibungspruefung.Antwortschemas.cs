@@ -58,6 +58,17 @@ internal sealed partial class Beschreibungspruefung
             await _api.SendeJsonAsync("PUT", $"{spaltenweg}/{spaltenkennung}/name", """{"name":"Schemaspalte 2"}""", _sitzung));
         antworten.Add(("PUT", BeschreibungApi.Spaltenstelleweg),
             await _api.SendeJsonAsync("PUT", $"{spaltenweg}/{spaltenkennung}/stelle", """{"index":0}""", _sitzung));
+        var quellenweg = BeschreibungApi.Klassenquelleweg.Replace("{slug}", slug, StringComparison.Ordinal);
+        var quelle = await _api.SendeJsonAsync("PUT", quellenweg, """{"quelle":"eigene"}""", _sitzung);
+        Assert.That(quelle.Status, Is.EqualTo(200), quelle.Inhalt);
+        antworten.Add(("PUT", BeschreibungApi.Klassenquelleweg), quelle);
+        var klassenweg = BeschreibungApi.Klassenweg.Replace("{slug}", slug, StringComparison.Ordinal);
+        var angelegteKlasse = await _api.SendeJsonAsync("POST", klassenweg, """{"schluessel":"schema","bezeichnung":"Schemaklasse","farbe":"red"}""", _sitzung);
+        Assert.That(angelegteKlasse.Status, Is.EqualTo(201), angelegteKlasse.Inhalt);
+        antworten.Add(("POST", BeschreibungApi.Klassenweg), angelegteKlasse);
+        antworten.Add(("PUT", BeschreibungApi.Klasseneinzelweg),
+            await _api.SendeJsonAsync("PUT", $"{klassenweg}/schema", """{"bezeichnung":"Schemaklasse 2","farbe":"blue"}""", _sitzung));
+        Assert.That((await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{klassenweg}/schema", Cookie: _sitzung))).Status, Is.EqualTo(204));
         // DELETE antwortet 204 ohne Körper: es gibt kein Schema zu halten; die Probe räumt die Spalte weg, bevor das Board archiviert wird.
         Assert.That((await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{spaltenweg}/{spaltenkennung}", Cookie: _sitzung))).Status, Is.EqualTo(204));
         var benutzer = await _api.SendeJsonAsync("POST", BeschreibungApi.Benutzerweg,
