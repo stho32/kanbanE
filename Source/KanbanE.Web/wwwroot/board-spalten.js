@@ -87,6 +87,7 @@
     element("navigation").hidden = true;
     element("inhalt").hidden = true;
     element("sperre").hidden = true;
+    element("zum-board").hidden = true;
     listeDomElement.replaceChildren();
     schliesseFormular();
     schliesseOrdnung();
@@ -110,6 +111,7 @@
     seite.setzeTitel("Spalten – " + antwort.inhalt.titel);
     uebernimmSpalten(kontext, antwort.inhalt.spalten, null);
     element("inhalt").hidden = false;
+    setzeRueckwegZumBoard(kontext, true);
     abonniere(kontext);
   }
 
@@ -148,8 +150,7 @@
     if (dialogDomElement.open) dialogDomElement.close();
     ueberschriftDomElement.textContent = titel;
     element("sperrtext").textContent = text;
-    element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);
-    element("zum-board").hidden = !mitRueckwegZumBoard;
+    setzeRueckwegZumBoard(kontext, mitRueckwegZumBoard);
     element("zur-startseite").hidden = mitRueckwegZumBoard || mitNeuladen;
     element("neuladen").hidden = !mitNeuladen;
     element("sperre").hidden = false;
@@ -160,6 +161,12 @@
     }
 
     ueberschriftDomElement.focus();
+  }
+
+  function setzeRueckwegZumBoard(kontext, sichtbar) {
+    element("sperre").after(element("zum-board"));
+    element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);
+    element("zum-board").hidden = !sichtbar;
   }
 
   function abonniere(kontext) {
