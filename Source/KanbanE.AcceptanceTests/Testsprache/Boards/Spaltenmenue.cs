@@ -25,7 +25,8 @@ internal sealed class Spaltenmenue(Rechtevergabe rechte) : IAsyncDisposable
         }
     }
 
-    public async Task<Anmeldeseite> WennOeffnetAsync(string person, int breite = 1280, bool dunkel = false, string slug = Board, bool ohneWeckrufe = false)
+    public async Task<Anmeldeseite> WennOeffnetAsync(string person, int breite = 1280, bool dunkel = false, string slug = Board,
+        string titel = "Entwicklung", bool ohneWeckrufe = false)
     {
         var seite = await MeldeImBrowserAnAsync(person, breite, dunkel);
         try
@@ -36,7 +37,7 @@ internal sealed class Spaltenmenue(Rechtevergabe rechte) : IAsyncDisposable
                 await seite.NeuLadenAsync();
             }
             await seite.Boardsicht.WechsleZurAdresseAsync("#/board/" + slug);
-            await seite.Boardsicht.ZeigtTitelAsync(slug == Board ? "Entwicklung" : "QA-Team");
+            await seite.Boardsicht.ZeigtTitelAsync(titel);
             return seite;
         }
         catch

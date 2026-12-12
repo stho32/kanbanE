@@ -109,20 +109,25 @@ public sealed class SpaltenmenueImBrowserTests
         await seite.Spaltenmenue.ZeigtAdministratoreintraegeAsync();
     }
 
-    [TestCase("mi", false, "entwicklung")]
-    [TestCase("mi", true, "qa-team")]
-    [TestCase("sa", false, "entwicklung")]
-    [TestCase("sa", true, "entwicklung")]
-    public async Task Wenn_Spalten_einrichten_gewaehlt_wird_dann_folgen_Adresse_Fokus_und_Rueckweg(string person, bool perTastatur, string slug)
+    [TestCase("mi", false, "entwicklung", "Entwicklung")]
+    [TestCase("mi", true, "qa-team", "QA-Team")]
+    [TestCase("sa", false, "entwicklung", "Entwicklung")]
+    [TestCase("sa", true, "entwicklung", "Entwicklung")]
+    public async Task Wenn_Spalten_einrichten_gewaehlt_wird_dann_folgen_Adresse_Fokus_und_Rueckweg(string person, bool perTastatur, string slug, string titel)
     {
         await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
-        if (slug == "qa-team") await fall.GegebenQaTeamAsync();
-        await using var seite = await fall.WennOeffnetAsync(person, slug: slug);
+        var richtetQaTeamEin = slug == "qa-team";
+        if (richtetQaTeamEin)
+        {
+            await fall.GegebenQaTeamAsync();
+        }
+
+        await using var seite = await fall.WennOeffnetAsync(person, slug: slug, titel: titel);
         await seite.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
 
         await seite.Spaltenmenue.WaehleSpaltenEinrichtenAsync(perTastatur, slug);
 
-        await seite.Boardsicht.ZeigtTitelAsync(slug == "qa-team" ? "QA-Team" : "Entwicklung");
+        await seite.Boardsicht.ZeigtTitelAsync(titel);
     }
 
     [Test]
@@ -143,6 +148,8 @@ public sealed class SpaltenmenueImBrowserTests
         await mira.Spaltenmenue.KnopfIstFokussiertAsync("In Arbeit");
         await tom.Spaltenmenue.KnopfIstFokussiertAsync("Erledigt");
         await mira.Spaltenmenue.SagtAnAsync("In Arbeit an Stelle 1 von 3");
+        await mira.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
+        await mira.Spaltenmenue.VersucheGesperrtenZugAsync("links", "Schon die erste Spalte");
         Assert.That(mira.Ordnungsanfragen, Is.EqualTo(1));
     }
 
@@ -158,12 +165,34 @@ public sealed class SpaltenmenueImBrowserTests
         await menue.VersucheGesperrtenZugAsync(richtung, grund);
         await mira.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "0"));
         Assert.That(mira.Ordnungsanfragen, Is.Zero);
-        if (richtung == "links") await menue.OrdneNachRechtsAsync();
-        else await menue.OrdneNachLinksAsync();
-
-        await menue.SagtAnAsync(richtung == "links" ? "Zu erledigen an Stelle 2 von 3" :
-            "Erledigt an Stelle 2 von 3. Abschlussspalte ist jetzt „In Arbeit“.");
+        var sperrtLinkenRand = richtung == "links";
+        if (sperrtLinkenRand)
+        {
+            await menue.OrdneNachRechtsAsync();
+            await menue.SagtAnAsync("Zu erledigen an Stelle 2 von 3");
+        }
+        else
+        {
+            await menue.OrdneNachLinksAsync();
+            await menue.SagtAnAsync("Erledigt an Stelle 2 von 3. Abschlussspalte ist jetzt „In Arbeit“.");
+        }
         Assert.That(mira.Ordnungsanfragen, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_nur_eine_Spalte_bleibt_dann_sind_beide_Richtungen_mit_eigenem_Grund_gesperrt()
+    {
+        await using var fall = await Spaltenmenue.GegebenEntwicklungAsync();
+        await fall.WennEinZweiterAdministratorEineSpalteEntferntAsync("Zu erledigen");
+        await fall.WennEinZweiterAdministratorEineSpalteEntferntAsync("Erledigt");
+        await using var mira = await fall.WennOeffnetAsync("mi");
+        await mira.Spaltenmenue.OeffneAsync("In Arbeit", Menueausloeser.Knopf);
+
+        await mira.Spaltenmenue.VersucheGesperrtenZugAsync("links", "Schon die erste Spalte");
+        await mira.Spaltenmenue.VersucheGesperrtenZugAsync("rechts", "Schon die letzte Spalte");
+
+        await mira.Boardsicht.ZeigtSpaltenAsync(("In Arbeit", "0"));
+        Assert.That(mira.Ordnungsanfragen, Is.Zero);
     }
 
     [Test]
