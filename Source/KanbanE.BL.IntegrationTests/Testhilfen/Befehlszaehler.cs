@@ -45,10 +45,10 @@ internal sealed class Befehlszaehler : IDisposable
             return;
         }
 
-        var istEigene = ereignis.Value?.GetType().GetProperty("Command")?.GetValue(ereignis.Value) is SqlCommand { Connection: { } verbindung } && verbindung.Database == _datenbank;
-        if (istEigene)
+        var befehl = ereignis.Value?.GetType().GetProperty("Command")?.GetValue(ereignis.Value) as SqlCommand;
+        if (befehl?.Connection?.Database == _datenbank)
         {
-            _beobachte?.Invoke((SqlCommand)ereignis.Value!.GetType().GetProperty("Command")!.GetValue(ereignis.Value)!);
+            _beobachte?.Invoke(befehl);
             Interlocked.Increment(ref _stand);
         }
     }

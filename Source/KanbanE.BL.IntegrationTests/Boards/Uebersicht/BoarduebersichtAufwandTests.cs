@@ -16,8 +16,8 @@ public sealed class BoarduebersichtAufwandTests
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
         await Uebersichtsbestand.AnlegenAsync(welt, 10000);
-        // Der Index hat schon vor der Messung eine Wurzel und Blätter. Sonst misst man den Ebenenwechsel mit.
-        await Uebersichtsbestand.KartenAsync(welt, "board-09999", 2000);
+        // Der Index hat schon vor der Messung eine Wurzel, Zwischenebene und Blätter. Sonst misst man den Ebenenwechsel mit.
+        await Uebersichtsbestand.KartenAsync(welt, "board-09999", 100000);
         var vorher = await LeseaufwandAsync(welt, welt.Superadmin);
         Assert.That(vorher, Is.Positive);
         for (var n = 41; n <= 45; n++)
@@ -33,21 +33,29 @@ public sealed class BoarduebersichtAufwandTests
 
     private static async Task<int> LeseaufwandAsync(Boardwelt welt, AngemeldeterBenutzer wer, string? q = null)
     {
-        var werte = new List<int>();
-        using var zaehler = new Befehlszaehler(welt.Verbindung, befehl =>
+        // Originalbefehl einschließlich Parameter beobachten und unverändert unter STATISTICS IO wiederholen.
+        SqlCommand? kopie = null;
+        using (var zaehler = new Befehlszaehler(welt.Verbindung, befehl => kopie = befehl.Clone()))
         {
-            befehl.CommandText = "SET STATISTICS IO ON;\n" + befehl.CommandText;
-            befehl.Connection!.InfoMessage += (_, e) =>
+            var seite = await LiesAsync(welt, wer, 1, 25, q);
+            Assert.That(seite.Boards, Has.Count.EqualTo(q is null ? 25 : 0));
+            Assert.That(zaehler.Stand, Is.EqualTo(1));
+        }
+        await using var befehl = kopie!;
+        await using var verbindung = new SqlConnection(welt.Verbindung);
+        await verbindung.OpenAsync();
+        var werte = new List<int>();
+        verbindung.InfoMessage += (_, e) =>
+        {
+            foreach (Match m in Regex.Matches(e.Message, @"'Platz'.*?logical reads (\d+)"))
             {
-                foreach (Match m in Regex.Matches(e.Message, @"'Platz'.*?logical reads (\d+)"))
-                {
-                    werte.Add(int.Parse(m.Groups[1].Value));
-                }
-            };
-        });
-        var seite = await LiesAsync(welt, wer, 1, 25, q);
-        Assert.That(seite.Boards, Has.Count.EqualTo(q is null ? 25 : 0));
-        Assert.That(zaehler.Stand, Is.EqualTo(1));
+                werte.Add(int.Parse(m.Groups[1].Value));
+            }
+            if (e.Message.Contains("'Platz'")) TestContext.Out.WriteLine(e.Message);
+        };
+        befehl.Connection = verbindung;
+        befehl.CommandText = "SET LANGUAGE us_english; SET STATISTICS IO ON;\n" + befehl.CommandText;
+        await befehl.ExecuteNonQueryAsync();
         return werte.Sum();
     }
 
