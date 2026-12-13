@@ -3,7 +3,7 @@
 
   const kanbanE = window.kanbanE;
 
-  function bindeBoardwechsel(ort, waehleBoard, oeffneArchiv, schliessePopover) {
+  function bindeBoardwechsel(ort, waehleBoard, schliessePopover) {
     const bereichDomElement = document.getElementById("board-wechsel");
     const alleDomElement = document.getElementById("board-alle");
     const sucheDomElement = document.getElementById("board-suche");
@@ -15,7 +15,6 @@
     let laufnummer = 0;
     let wartezeit;
     let boards = [];
-    let archivierte = 0;
     let seite = 1;
     let aktiveOption = 0;
     let sucheLaeuft = false;
@@ -44,7 +43,6 @@
       const nummer = ++laufnummer;
       window.clearTimeout(wartezeit);
       boards = [];
-      archivierte = 0;
       seite = 1;
       sucheLaeuft = true;
       vorgemerkt = leereVormerkung();
@@ -89,9 +87,6 @@
       }
 
       boards = boards.concat(antwort.inhalt.boards);
-      const anzahlArchivierte = antwort.inhalt.archivierte;
-      const hatArchivierte = zuletzt && Number.isSafeInteger(anzahlArchivierte) && anzahlArchivierte > 0;
-      if (hatArchivierte) archivierte = anzahlArchivierte;
       seite = seitennummer;
       zeigeBoards(zuletzt, antwort.inhalt.weiter === true);
       fuehreVormerkungAus();
@@ -169,10 +164,6 @@
     function zeichneOptionen(listentitel) {
       const mitAdressen = kanbanE.boardEintrag.markiereGleichnamige(boards);
       const optionen = boards.map((board, index) => bildeBoardoption(board, index, mitAdressen[index]));
-      if (archivierte > 0) {
-        optionen.push(bildeOption(`Archivierte Boards (${archivierte})`, optionen.length, oeffneArchiv));
-        optionen.at(-1).className = "board-archiv-option";
-      }
       const hatOptionen = optionen.length > 0;
       optionenDomElement.replaceChildren(...optionen);
       optionenDomElement.hidden = !hatOptionen;
@@ -219,10 +210,6 @@
     }
 
     function scrolleOptionInDieListe(optionDomElement) {
-      if (archivierte > 0) {
-        optionDomElement.scrollIntoView({ block: "nearest" });
-        return;
-      }
       const listeRect = optionenDomElement.getBoundingClientRect();
       const optionRect = optionDomElement.getBoundingClientRect();
       const sichtOben = listeRect.top + optionenDomElement.clientTop;
@@ -277,10 +264,6 @@
     }
 
     function waehleAktiveOption() {
-      if (aktiveOption === boards.length && archivierte > 0) {
-        oeffneArchiv();
-        return;
-      }
       waehleBoard(boards[aktiveOption].slug);
     }
 

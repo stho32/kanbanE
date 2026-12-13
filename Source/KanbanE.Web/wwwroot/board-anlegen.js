@@ -25,7 +25,7 @@
   let genannterSlug = null;
   let darfDuplizieren = false;
   let oeffnenderKlick = null;
-  const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard, oeffneArchiv, schliessePopover);
+  const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard, schliessePopover);
 
   function zeige() {
     wahlDomElement.hidden = false;
@@ -107,12 +107,6 @@
     neuDomElement.hidden = true;
     zeigeKopierknopf();
     ansageDomElement.textContent = "";
-  }
-
-  function oeffneArchiv() {
-    const istSchonOffen = window.location.hash === "#/archiv";
-    schliessePopover(istSchonOffen);
-    if (!istSchonOffen) window.location.hash = "#/archiv";
   }
 
   function waehleBoard(slug) {
