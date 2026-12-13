@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using KanbanE.AcceptanceTests.Testsprache;
+using KanbanE.AcceptanceTests.Testsprache.Api;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 
 namespace KanbanE.AcceptanceTests.Treiber;
@@ -68,6 +69,21 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
 
     public async Task<JsonElement> WeglisteWurzelAsync() => LiesJson(await SichtAsync(1));
 
+    public Task<Apiantwort> ListeAsync(string abfrage = "", string? cookie = null, string? host = null, string? autorisierung = null,
+        IReadOnlyList<KeyValuePair<string, string>>? koepfe = null) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Endpunktgrenzen.Pfad + abfrage, Cookie: cookie, Host: host, Autorisierung: autorisierung,
+            KoerperbytesLesen: true, Zusatzkoepfe: koepfe));
+
+    public Task<Rohantwort> ListeRohAsync(string abfrage) =>
+        instanz.SendeRohMitMethodeAsync("GET", Endpunktgrenzen.Pfad + abfrage, [], null);
+
+    public async Task<JsonElement> VollformWurzelAsync()
+    {
+        var antwort = await ListeAsync(Endpunktgrenzen.Voll);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        return LiesJson(antwort);
+    }
+
     public async Task<JsonElement> WeglisteAsync() => (await WeglisteWurzelAsync()).GetProperty("endpunkte");
 
     public async Task<string> RichteEinAsync()
@@ -106,6 +122,19 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
 
     public static void PruefeVollstaendigenKoerper(Apiantwort antwort, string weg) =>
         Assert.That(antwort.Status, Is.InRange(200, 299), $"{weg}: {antwort.Inhalt}");
+
+    // Status, die drei Kopfzeilen, die für jeden Aufrufer gleich sein müssen, und die Körperbytes.
+    public static string Fingerabdruck(Apiantwort antwort) =>
+        Fingerabdruck(antwort.Status, antwort.Kopfzeilen, antwort.Koerperbytes.ToArray());
+
+    public static string Fingerabdruck(Rohantwort antwort) => Fingerabdruck(antwort.Status, antwort.Kopfzeilen, antwort.Koerper);
+
+    private static string Fingerabdruck(int status, IEnumerable<string> kopfzeilen, byte[] koerper)
+    {
+        string[] massgeblich = ["content-type:", "cache-control:", "x-content-type-options:"];
+        var koepfe = kopfzeilen.Where(zeile => massgeblich.Any(kopf => zeile.StartsWith(kopf, StringComparison.Ordinal)));
+        return $"{status}|{string.Join('|', koepfe)}|{Convert.ToBase64String(koerper)}";
+    }
 
     public static JsonElement LiesJson(Apiantwort antwort)
     {
