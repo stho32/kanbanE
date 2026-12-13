@@ -1796,3 +1796,16 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-13 | #290 | Backlog | entwickler | bestanden | 19 min | claude · sonnet · Lauf 290-entwickler-1 |
 | 2026-12-13 | #290 | Entwicklung | code-reviewer | bestanden | 4 min | opencode · openai/gpt-6.3-astra · Lauf 290-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-13 | #81 | Detailplanung | entwickler | bestanden | 2 h 40 min | claude · sonnet · Lauf 81-entwickler-1 |
+| 2026-12-13 | #290 | Kennzahlen | — | — | 23 min | Läufe 2 (bestanden 2) · Rollenzeit 23 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 23 min |
+| 2026-12-13 | #81 | Entwicklung | code-reviewer | befund | 5 min | opencode · openai/gpt-6.3-astra · Lauf 81-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #79 | Entwicklertest | entwickler | bestanden | 27 min | claude · sonnet · Lauf 79-entwickler-5 |
+| 2026-12-13 | #81 | Entwicklung | ux-reviewer | bestanden | 14 min | opencode · openai/gpt-6.3-astra · Lauf 81-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #81 | Entwicklung | security-reviewer | bestanden | 16 min | claude · sonnet · Lauf 81-security-reviewer-2 |
+| 2026-12-13 | #79 | Entwicklertest | entwickler | bestanden | 10 min | claude · sonnet · Lauf 79-entwickler-6 |
+| 2026-12-13 | #288 | Backlog | entwickler | bestanden | 27 min | claude · sonnet · Lauf 288-entwickler-1 |
+| 2026-12-13 | #288 | Entwicklung | code-reviewer | bestanden | 2 min | opencode · openai/gpt-6.3-astra · Lauf 288-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #78 | Detailplanung | planer | bestanden | 8 min | claude · opus · Lauf 78-planer-3 |
+| 2026-12-13 | #81 | Auto-Reviews | entwickler | bestanden | 28 min | claude · sonnet · Lauf 81-entwickler-2 |
+| 2026-12-13 | #81 | Auto-Reviews | code-reviewer | bestanden | 3 min | opencode · openai/gpt-6.3-astra · Lauf 81-code-reviewer-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #81 | Entwicklertest | entwicklertester | bestanden | 8 min | opencode · openai/gpt-6.3-astra · Lauf 81-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #79 | Entwicklertest | entwickler | bestanden | 16 min | claude · sonnet · Lauf 79-entwickler-7 |
