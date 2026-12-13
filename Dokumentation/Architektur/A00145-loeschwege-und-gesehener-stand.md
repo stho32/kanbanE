@@ -43,21 +43,21 @@ Alle 20 Wege, die Gegenstände entfernen (`MapDelete` und Lösch-POSTs/PUTs; die
 | 3 | `POST …/teilaufgaben/entfernen` (bis 100) | Teilaufgaben | ja | O je Eintrag, alles oder nichts | K, Rückgängig | – | wie 2 | gedeckt (Rückgängig) |
 | 4 | `DELETE /api/boards/{slug}/klassen/{schluessel}` | Boardklasse | ja (Bezeichnung, Farbe) | O `?bezeichnung&farbe` (409 `klasse.geaendert`) | S | nein, Hinweis nach 409 | `Boards/BoardklassenImBrowserTests.cs:236`, `Boards/BoardklassenApiTests.cs:59` | gedeckt |
 | 5 | `PUT /api/boards/{slug}/klassenquelle` (löscht eigene Liste) | Klassenliste des Boards | ja | O `erwartet` (die gesehenen Schlüssel) | S | nein, erneute Frage | `Boards/BoardklassenImBrowserTests.cs:150`, `Boards/BoardklassenApiTests.cs:51` | gedeckt |
-| 6 | `DELETE /api/boards/{slug}` | Board samt Spalten, Rechten, Klassen, Terminen, Einstellungen (Aufgaben und Nummern bleiben) | ja (Titel, Karten, Struktur) | – | R: Tippbestätigung der Adresse, Folgen (`karten`, `nurHier`) nur beim Öffnen gelesen | nein | keiner (`Boards/BoardLoeschenImBrowserTests.cs:21,28` nur Fehler und Lesesichten) | **Lücke** |
-| 7 | `DELETE /api/boards/{slug}/spalten/{id}` | Spalte (weich) | ja (Name, Stelle) | – | R (nennt Namen, Kartenzahl) | nein | keiner; Karten schützt der Server unter Sperre (409 mit `karten`) | Lücke klein |
-| 8 | `DELETE /api/anwendungen/{kuerzel}` | Anwendung samt Zuordnungen zu Remotes | ja (Name, Remotes, Kürzel; altes Kürzel bleibt vergeben) | – | R | kein Strom | keiner (`Anwendungsregister/ZuordnungenBrowserTests.cs:78,155` prüfen Zuordnen, nicht Entfernen); Aufgaben mit Herkunft schützt der Server (409) | **Lücke** |
-| 9 | `DELETE /api/git-remotes/{kuerzel}` | Remote (Kürzel, Name, Basis) | ja, Kürzel wiederverwendbar (`ZuordnungenBrowserTests.cs:155`) | – | R (nennt Kürzel) | kein Strom | keiner (`Anwendungsregister/GitRemotesBrowserTests.cs:192` nur Ändern); zugeordneten Remote schützt der Server | **Lücke** (falsches Ziel möglich) |
-| 10 | `DELETE /api/klassen/{schluessel}` (Instanzvorgabe) | Vorgabeeintrag Klasse | ja (Bezeichnung, Farbe) | – | R (nennt Bezeichnung) | kein Strom | keiner | **Lücke** |
-| 11 | `DELETE /api/signale/{schluessel}` (Instanzvorgabe) | Signaleinrichtung | ja | – | R | kein Strom | keiner | **Lücke** |
-| 12 | `DELETE /api/aufgaben/{guid}/fortschritt` | Fortschrittswert und Meldung der Aufgabe | ja (PUT) | – | K (Editor „Entfernen“) | Lesung | keiner | PO-Frage |
-| 13 | `DELETE /api/boards/{slug}/rechte/{kuerzel}` | Recht einer Person (Stufe) | ja (PUT setzt Stufe) | – | nur Selbstentzug R, sonst K | Strom | keiner | PO-Frage |
-| 14 | `DELETE /api/aufgaben/{guid}/zustaendige/{kuerzel}` | Zuordnung | nein (Menge) | – (idempotent) | K | – | – | Ausnahme |
-| 15 | `DELETE /api/aufgaben/{guid}/herkunft/{element}` | Zuordnung | nein | – (idempotent) | K, Rückgängig | – | – | Ausnahme |
-| 16 | `DELETE /api/aufgaben/{guid}/signale/{schluessel}` | Zuordnung | nein | – (idempotent) | K | – | – | Ausnahme |
-| 17 | `PUT/DELETE /api/boards/{slug}/archivierung` | Zustand archiviert | nein (Schalter, wiederholbar) | – | K | Strom | – | Ausnahme |
-| 18 | `DELETE /api/benutzer/{kuerzel}` | Benutzer (still gelegt, Zeile bleibt) | ja, Kürzel nie wieder frei | – (409 `benutzer.geloescht` bei Wiederholung) | R (nennt Name) | – | `Benutzerverwaltung/BenutzerLoeschenBrowserTests.cs:211` | Ausnahme |
-| 19 | `DELETE /api/wer/keys/{id}` | eigener API-Key (Widerruf) | nein | – | R | – | – | Ausnahme |
-| 20 | `DELETE /api/sitzung` | eigene Sitzung | nein | – | K | – | – | Ausnahme |
+| 6 | `DELETE /api/boards/{slug}` | Board samt Spalten, Rechten, Klassen, Terminen, Einstellungen (Aufgaben und Nummern bleiben) | ja (Titel, Karten, Struktur) | – | R: Tippbestätigung der Adresse, Folgen (`karten`, `nurHier`) nur beim Öffnen gelesen | nein | keiner (`Boards/BoardLoeschenImBrowserTests.cs:21,28` nur Fehler und Lesesichten) | Lücke → Karte #293 (sicherheit) |
+| 7 | `DELETE /api/boards/{slug}/spalten/{id}` | Spalte (weich) | ja (Name, Stelle) | – | R (nennt Namen, Kartenzahl) | nein | keiner; Karten schützt der Server unter Sperre (409 mit `karten`) | Ausnahme: Server prüft Leere unter Sperre, weich gelöscht, Verlust null |
+| 8 | `DELETE /api/anwendungen/{kuerzel}` | Anwendung samt Zuordnungen zu Remotes | ja (Name, Remotes, Kürzel; altes Kürzel bleibt vergeben) | – | R | kein Strom | keiner (`Anwendungsregister/ZuordnungenBrowserTests.cs:78,155` prüfen Zuordnen, nicht Entfernen); Aufgaben mit Herkunft schützt der Server (409) | Lücke → Karte #294 (sicherheit, nach #78) |
+| 9 | `DELETE /api/git-remotes/{kuerzel}` | Remote (Kürzel, Name, Basis) | ja, Kürzel wiederverwendbar (`ZuordnungenBrowserTests.cs:155`) | – | R (nennt Kürzel) | kein Strom | keiner (`Anwendungsregister/GitRemotesBrowserTests.cs:192` nur Ändern); zugeordneten Remote schützt der Server | Lücke → Karte #295 (sicherheit) |
+| 10 | `DELETE /api/klassen/{schluessel}` (Instanzvorgabe) | Vorgabeeintrag Klasse | ja (Bezeichnung, Farbe) | – | R (nennt Bezeichnung) | kein Strom | keiner | Lücke → Karte #296 |
+| 11 | `DELETE /api/signale/{schluessel}` (Instanzvorgabe) | Signaleinrichtung | ja | – | R | kein Strom | keiner | Lücke → Karte #296 |
+| 12 | `DELETE /api/aufgaben/{guid}/fortschritt` | Fortschrittswert und Meldung der Aufgabe | ja (PUT) | – | K (Editor „Entfernen“) | Lesung | keiner | Ausnahme: Verlauf hält den Wert, „letzter gewinnt“ ist die Absicht des Editors |
+| 13 | `DELETE /api/boards/{slug}/rechte/{kuerzel}` | Recht einer Person (Stufe) | ja (PUT setzt Stufe) | – | nur Selbstentzug R, sonst K | Strom | keiner | Ausnahme: Entzug gilt der Person, wiedervergebbar, Server schützt letzten Administrator (409 `recht.letzter-administrator`) |
+| 14 | `DELETE /api/aufgaben/{guid}/zustaendige/{kuerzel}` | Zuordnung | nein (Menge) | – (idempotent) | K | – | – | Ausnahme: Menge, Schalter oder eigene Sache, idempotent bzw. Ziel eindeutig |
+| 15 | `DELETE /api/aufgaben/{guid}/herkunft/{element}` | Zuordnung | nein | – (idempotent) | K, Rückgängig | – | – | Ausnahme: Menge, Schalter oder eigene Sache, idempotent bzw. Ziel eindeutig |
+| 16 | `DELETE /api/aufgaben/{guid}/signale/{schluessel}` | Zuordnung | nein | – (idempotent) | K | – | – | Ausnahme: Menge, Schalter oder eigene Sache, idempotent bzw. Ziel eindeutig |
+| 17 | `PUT/DELETE /api/boards/{slug}/archivierung` | Zustand archiviert | nein (Schalter, wiederholbar) | – | K | Strom | – | Ausnahme: Menge, Schalter oder eigene Sache, idempotent bzw. Ziel eindeutig |
+| 18 | `DELETE /api/benutzer/{kuerzel}` | Benutzer (still gelegt, Zeile bleibt) | ja, Kürzel nie wieder frei | – (409 `benutzer.geloescht` bei Wiederholung) | R (nennt Name) | – | `Benutzerverwaltung/BenutzerLoeschenBrowserTests.cs:211` | Ausnahme: Menge, Schalter oder eigene Sache, idempotent bzw. Ziel eindeutig |
+| 19 | `DELETE /api/wer/keys/{id}` | eigener API-Key (Widerruf) | nein | – | R | – | – | Ausnahme: Menge, Schalter oder eigene Sache, idempotent bzw. Ziel eindeutig |
+| 20 | `DELETE /api/sitzung` | eigene Sitzung | nein | – | K | – | – | Ausnahme: Menge, Schalter oder eigene Sache, idempotent bzw. Ziel eindeutig |
 
 Nicht aufgeführt, weil sie ersetzen statt entfernen: `PUT /api/anwendungen/{kuerzel}/remotes` (trägt `basis` als gesehenen Stand), `PATCH` an Aufgaben (Feld leeren).
 
@@ -67,7 +67,11 @@ Nicht aufgeführt, weil sie ersetzen statt entfernen: `PUT /api/anwendungen/{kue
 
 ## Entscheidungen
 
-Keine ADR: die Lücken werden nach dem bestehenden Muster geschlossen, es fällt keine neue tragende Entscheidung. Eine ADR entsteht, falls der PO für die Wege 12 und 13 den Stand verlangt (dann gilt „jeder DELETE eines änderbaren Gegenstands trägt den gesehenen Stand“ als Regel des Hosts).
+Stand nach PO-Entscheidung (Karte #291, `AI-Team/po-entscheidungen.md`, Block „#291 Löschwege“). Keine ADR; die Regel steht hier.
+
+**Regel für künftige Löschwege**: Jeder `DELETE` (und jeder Lösch-POST/PUT) eines änderbaren Gegenstands mit eigenem Inhalt trägt den gesehenen Stand (Adresse, `If-Match` oder Körper nach dem Muster oben); Abweichung ergibt 409, der Gegenstand besteht. Die Oberfläche sendet ihn immer, für Agenten ist er optional (fehlt er, gewinnt der letzte; Agenten löschen idempotent), wie bei Termin, Teilaufgabe und Boardklasse. Ausnahme nur für Mengen, Schalter, eigene Sachen und weich Gelöschtes ohne Verlust, und nur mit einer Zeile in der Tabelle oben (Spalte Urteil mit Grund).
+
+Urteile: gedeckt Wege 1–5; Ausnahme Wege 7, 12, 13 und 14–20 (Grund je Zeile); Lücken Weg 6 (#293), 8 (#294), 9 (#295), 10 und 11 (#296).
 
 ## Bewertung der Lücken
 
@@ -78,9 +82,11 @@ Keine ADR: die Lücken werden nach dem bestehenden Muster geschlossen, es fällt
 | 3 | 9 Remote | mittel | ja, kleiner Eintrag; falsches Ziel möglich | Remote `a` wird zu `c` umbenannt, ein neuer Remote bekommt `a` (Kürzel wird frei), die alte Rückfrage entfernt den neuen |
 | 4 | 10, 11 Klasse, Signal (Vorgabe) | niedrig | ja, Bezeichnung und Farbe; Aufgaben bleiben | zweite Sitzung ändert die Farbe, die alte Rückfrage löscht den geänderten Eintrag |
 | 5 | 7 Spalte | niedrig | nein, nur leere Spalten, weich gelöscht | zweite Sitzung benennt um, die alte Rückfrage entfernt die leere Spalte unter neuem Namen |
-| 6 | 12 Fortschritt, 13 Rechte | niedrig | Fortschritt: ja, im Verlauf nachlesbar; Rechte: nein, aber Sicherheitswirkung | Stufe in zweiter Sitzung erhöht, Entzug aus altem Stand nimmt den Administrator |
+| 6 | 12 Fortschritt, 13 Rechte | niedrig | Fortschritt: ja, im Verlauf nachlesbar; Rechte: nein, aber Sicherheitswirkung | Lücke → Karte #293 (sicherheit) |
 
 ## Empfehlungen
+
+Vor der PO-Entscheidung; maßgeblich ist der Abschnitt „Entscheidungen“.
 
 (a) nachrüsten, nach dem Muster der Boardklassen (Stand optional in der Adresse, Oberfläche sendet ihn, 409 mit Hinweis):
 
@@ -97,8 +103,7 @@ Keine ADR: die Lücken werden nach dem bestehenden Muster geschlossen, es fällt
 
 ## Offene Fragen
 
-- Frage an den product-owner: Wege 7, 12, 13 als begründete Ausnahme „letzter gewinnt“ führen (Empfehlung ja) oder den gesehenen Stand verlangen?
-- Soll der gesehene Stand für Agenten (Key) Pflicht werden? Empfehlung: nein, optional wie bei Boardklassen und Teilaufgaben, damit Agenten idempotent löschen können.
+Keine; beide Fragen sind vom PO entschieden (Ausnahmen Wege 7, 12, 13: ja; Stand für Agenten: optional).
 
 ## Notizen / Quellen
 
