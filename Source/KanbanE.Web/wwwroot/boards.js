@@ -68,7 +68,7 @@
   let verwirfAnlegen = null;
 
   function istRoute() {
-    return location.hash.split("?")[0] === "#/boards";
+    return ["#/boards", "#/archiv"].includes(location.hash.split("?")[0]);
   }
 
   function zeige() {
@@ -77,6 +77,10 @@
     kanbanE.seite.setzeZustand("angemeldet");
     kanbanE.seite.setzeTitel("Boardübersicht");
     kanbanE.boardAnlegen.nenneKeinBoard();
+    for (const reiter of element("seite").querySelectorAll("nav a")) {
+      if (reiter.hash === location.hash.split("?")[0]) reiter.setAttribute("aria-current", "page");
+      else reiter.removeAttribute("aria-current");
+    }
     element("titel").focus();
     element("suche").oninput = suche;
     element("sortierung").onchange = () => beginne();
@@ -99,7 +103,7 @@
   }
 
   function liesAdresse() {
-    const { werte, seite } = maske.liesAdresswerte(location.hash.slice("#/boards?".length));
+    const { werte, seite } = maske.liesAdresswerte(location.hash.split("?").slice(1).join("?"));
     const wert = name => werte.get(name)?.length === 1 ? werte.get(name)[0] : "";
     // Boards erlauben 100 Codepunkte statt der 64 UTF-16-Einheiten anderer Masken.
     element("suche").value = begrenze(wert("q") || "");
@@ -112,7 +116,7 @@
     if (sicht.text) werte.set("q", sicht.text);
     if (sicht.sortierung === "titel") werte.set("sortierung", "titel");
     if (sicht.geladen > 1) werte.set("seite", sicht.geladen);
-    sicht.adresse = werte.size ? "#/boards?" + werte : "#/boards";
+    sicht.adresse = werte.size ? sicht.pfad + "?" + werte : sicht.pfad;
     history.replaceState(history.state, "", sicht.adresse);
   }
 
@@ -143,7 +147,9 @@
     element("liste").setAttribute("aria-busy", "true");
     element("sortierfeld").hidden = text !== "";
     element("folge").hidden = text === "";
-    const sicht = { fokusziele, text, sortierung: element("sortierung").value, geladen: 0, bis, adresse: location.hash };
+    const pfad = location.hash.split("?")[0];
+    const zustand = pfad === "#/archiv" ? "archiviert" : "aktiv";
+    const sicht = { pfad, zustand, fokusziele, text, sortierung: element("sortierung").value, geladen: 0, bis, adresse: location.hash };
     ansicht = sicht;
     if (bis === 1) merkeAdresse(sicht);
     if (pause) {
@@ -160,7 +166,7 @@
   async function lade(sicht) {
     if (!aktuell(sicht) || sicht.laedt) return;
     zeigeLaden(sicht, true);
-    const query = abfrage(sicht.text, sicht.sortierung, sicht.geladen + 1);
+    const query = abfrage(sicht.text, sicht.sortierung, sicht.geladen + 1, sicht.zustand);
     const antwort = await kanbanE.seite.frage("/api/board-uebersicht?" + query);
     if (!aktuell(sicht)) return;
     zeigeLaden(sicht, false);
@@ -204,15 +210,17 @@
   function zeichne(sicht, inhalt) {
     const fokusFolgt = [element("mehr"), element("erneut")].includes(document.activeElement);
     element("archiv").textContent = `Archiviert (${inhalt.archivierte})`;
-    const neu = inhalt.boards.map(baueZeile);
+    const neu = inhalt.boards.map(board => baueZeile(board, sicht.zustand)).filter(Boolean);
     element("liste").append(...neu);
     element("erneut").hidden = true;
     element("mehr").hidden = !inhalt.weiter;
     const anzahl = element("liste").childElementCount;
-    element("status").textContent = beschreibeListe(anzahl, sicht.text);
+    const imArchiv = sicht.zustand === "archiviert";
+    element("leer").textContent = imArchiv ? "Kein archiviertes Board." : "Lege ein neues Board an, um loszulegen.";
+    element("status").textContent = !anzahl && !sicht.text && imArchiv ? "" : beschreibeListe(anzahl, sicht.text);
     element("leer").hidden = anzahl !== 0 || !!sicht.text;
     element("leeren").hidden = anzahl !== 0 || !sicht.text;
-    if (fokusFolgt) (neu[0]?.querySelector("a") || element("titel")).focus();
+    if (fokusFolgt) (neu[0]?.querySelector("a, button") || element("titel")).focus();
   }
 
   function beschreibeListe(anzahl, text) {
@@ -220,8 +228,10 @@
     return anzahl === 1 ? "1 Board angezeigt" : `${anzahl} Boards angezeigt`;
   }
 
-  function baueZeile(board) {
-    const { titel, ziel, adresse, daten, aktionen } = zeile(board);
+  function baueZeile(board, zustand) {
+    const inhalt = zeile(board, zustand);
+    if (!inhalt) return null;
+    const { titel, ziel, adresse, daten, aktionen, vermerk } = inhalt;
     const zeileDomElement = document.createElement("li");
     const identitaetDomElement = document.createElement("div");
     const kopfDomElement = document.createElement("h2");
@@ -230,6 +240,7 @@
     if (ziel) titelDomElement.id = "boards-link-" + board.slug;
     kopfDomElement.append(titelDomElement);
     identitaetDomElement.append(kopfDomElement, mitText("p", adresse));
+    if (vermerk) identitaetDomElement.append(mitText("p", vermerk));
     const datenDomElement = document.createElement("dl");
     for (const [name, wert] of Object.entries(daten)) {
       const feldDomElement = document.createElement("div");

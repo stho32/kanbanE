@@ -69,7 +69,6 @@
 
   function aktuelleKontoroute() {
     if (kanbanE.boards.istRoute()) return "boards";
-    if (kanbanE.archiv.istRoute()) return "archiv";
 
     if (kanbanE.passwortAendern.istRoute()) {
       return "passwort";
@@ -164,14 +163,14 @@
     kanbanE.boardBerichte.verwirf();
     kanbanE.archiv.verwirf();
     kanbanE.boards.verwirf();
-    if (ziel === "archiv" || ziel === "boards") {
+    if (ziel === "boards") {
       kanbanE.boardRechte.verwirf();
       kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
       kanbanE.passwortAendern.verwirf();
       kanbanE.keys.verwirf();
-      kanbanE[ziel].zeige();
+      kanbanE.boards.zeige();
       return;
     }
     if (ziel === "rechte" || ziel === "allgemein" || ziel === "spalten" || ziel === "board-klassen" || ziel === "board-berichte") {
