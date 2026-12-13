@@ -261,29 +261,29 @@
   {
     "Ziel": "GET /%2%65%2e",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
     "Ziel": "GET /%20..",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
     "Ziel": "GET /%252e",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
     "Ziel": "GET /%252e%252e",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
@@ -324,8 +324,8 @@
   {
     "Ziel": "GET /%2e%2e%2e",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
@@ -366,22 +366,22 @@
   {
     "Ziel": "GET /%C0%AE%C0%AE",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
     "Ziel": "GET /%EF%BC%8E%EF%BC%8E",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
     "Ziel": "GET /%u002e%u002e",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
@@ -415,15 +415,15 @@
   {
     "Ziel": "GET /...",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
     "Ziel": "GET /....",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
@@ -436,8 +436,8 @@
   {
     "Ziel": "GET /..;/x",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
@@ -464,15 +464,15 @@
   {
     "Ziel": "GET ///",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
     "Ziel": "GET ////",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
@@ -492,15 +492,15 @@
   {
     "Ziel": "GET /a.",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
     "Ziel": "GET /a..",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   },
   {
@@ -772,8 +772,8 @@
   {
     "Ziel": "GET /e//spalten",
     "Status": 200,
-    "Laenge": 107233,
-    "Pruefsumme": "7F671932F6338D120D183821C5E56B14A2F145702461430E7C0E818432E72928",
+    "Laenge": 106690,
+    "Pruefsumme": "8F9601A965423D2C46C9C1A90B02C47D0AF3D1440AEC34CCE3F8A89CC7327914",
     "Anfang": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n"
   }
 ]
