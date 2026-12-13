@@ -70,3 +70,4 @@
   justify-content: space-between;
   gap: var(--kd-s3);
 }
+#boards-liste .rueckholfehler { grid-column: 1 / -1; }

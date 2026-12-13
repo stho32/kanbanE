@@ -262,6 +262,7 @@
     anker.setAttribute("aria-haspopup", "menu");
     anker.setAttribute("aria-expanded", "false");
     anker.onclick = () => {
+      if (anker.getAttribute("aria-disabled") === "true") return;
       if (anker.getAttribute("aria-expanded") === "true") {
         kanbanE.menue.schliesse(true);
         return;
@@ -278,6 +279,7 @@
     const beiFehler = (status, meldung) => zeigeAktionsfehler(anker, status, meldung);
     element("aktionsfehler").hidden = true;
     switch (text) {
+      case "Zurückholen": holeZeileZurueck(board, anker); break;
       case "Öffnen": location.hash = ziel; break;
       case "Einrichten": location.hash = ziel + "/allgemein"; break;
       case "Duplizieren …":
@@ -308,6 +310,8 @@
   }
 
   function melde(text, board = null) {
+    element("oeffnen").hidden = true;
+    element("oeffnen").removeAttribute("href");
     element("hinweis").hidden = !text;
     element("hinweistext").textContent = text;
     const knopfDomElement = element("rueckgaengig");
@@ -344,6 +348,63 @@
       return;
     }
     melde("Das Zurückholen konnte nicht bestätigt werden. Bitte erneut versuchen.", board);
+  }
+
+  async function holeZeileZurueck(board, anker) {
+    if (anker.getAttribute("aria-disabled") === "true") return;
+    const sicht = ansicht;
+    const zeileDomElement = anker.closest("li");
+    zeileDomElement.querySelector(".rueckholfehler")?.remove();
+    anker.setAttribute("aria-disabled", "true");
+    anker.removeAttribute("aria-label");
+    anker.textContent = "Wird zurückgeholt …";
+    anker.focus();
+    melde("");
+    const antwort = await kanbanE.archiv.holeBoardZurueck(board.slug);
+    if (!aktuell(sicht)) return;
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
+      return;
+    }
+    const folgt = document.activeElement === anker;
+    if (antwort.status === 403) {
+      zeigeAktionsfehler(anker, 403, "Du darfst dieses Board nicht zurückholen.");
+      return;
+    }
+    if (antwort.status === 200 || antwort.status === 404) {
+      meldeRueckholung(board, antwort.status);
+      aktualisiere(anker, folgt);
+      return;
+    }
+    anker.removeAttribute("aria-disabled");
+    anker.setAttribute("aria-label", "Aktionen für " + board.titel);
+    anker.textContent = "Aktionen";
+    zeigeRueckholfehler(board, anker, folgt);
+  }
+
+  function meldeRueckholung(board, status) {
+    if (status === 404) {
+      melde("Das Board ist nicht mehr im Archiv.");
+      return;
+    }
+    melde(`Board „${board.titel}“ ist wieder da.`);
+    const linkDomElement = element("oeffnen");
+    linkDomElement.href = "#/board/" + encodeURIComponent(board.slug);
+    linkDomElement.hidden = false;
+  }
+
+  function zeigeRueckholfehler(board, anker, folgt) {
+    const gruppe = document.createElement("div");
+    gruppe.className = "rueckholfehler";
+    const meldung = mitText("p", kanbanE.archiv.rueckholfehler);
+    meldung.setAttribute("role", "alert");
+    const erneut = mitText("button", "Erneut versuchen");
+    erneut.type = "button";
+    erneut.className = "btn";
+    erneut.onclick = () => holeZeileZurueck(board, anker);
+    gruppe.append(meldung, erneut);
+    anker.after(gruppe);
+    if (folgt) erneut.focus();
   }
 
   function zeigeAktionsfehler(anker, status, text) {

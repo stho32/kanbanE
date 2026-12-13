@@ -289,5 +289,5 @@
   element("erneut").addEventListener("click", () => ladeSeite(ansicht));
   element("rueckgaengig").addEventListener("click", macheArchivierungRueckgaengig);
   window.addEventListener("hashchange", aktualisiereHinweisSichtbarkeit);
-  kanbanE.archiv = { holeBoardZurueck, istRoute, zeige, verwirf, zeigeArchiviert, zeigeGeloescht, beendeSitzung };
+  kanbanE.archiv = { rueckholfehler, holeBoardZurueck, istRoute, zeige, verwirf, zeigeArchiviert, zeigeGeloescht, beendeSitzung };
 }());

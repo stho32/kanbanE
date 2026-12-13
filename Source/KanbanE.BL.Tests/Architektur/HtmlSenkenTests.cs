@@ -41,7 +41,7 @@ public sealed partial class HtmlSenkenTests
             ("boards.js", """case "Einrichten": location.hash = ziel + "/allgemein"; break;"""),
             ("boards.js", """location.hash = "#/board/" + board.slug;"""),
             ("board-duplizieren.js", """element("link").href = "#/board/" + board.slug;"""),
-            ("archiv.js", """linkDomElement.href = "#/board/" + encodeURIComponent(board.slug);"""),
+            ("boards.js", """linkDomElement.href = "#/board/" + encodeURIComponent(board.slug);"""),
             ("archiv.js", """location.hash = "#/";"""),
             ("archiv.js", """location.hash = "#/";"""),
             ("board-anlegen.js", """if (!istSchonOffen) window.location.hash = "#/archiv";"""),
