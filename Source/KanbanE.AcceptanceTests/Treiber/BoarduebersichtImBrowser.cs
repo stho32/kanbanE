@@ -209,12 +209,17 @@ internal sealed partial class BoarduebersichtImBrowser(IPage seite)
 
     public async Task PruefeArchivUndVerlaufAsync(int anzahl = 1)
     {
+        var vorher = seite.Url;
+        var suche = await Suche.InputValueAsync();
         await Archiv(anzahl).ClickAsync();
         await Expect(Archiv(anzahl)).ToHaveAttributeAsync("aria-current", "page");
         await Expect(seite.Locator("#boards-titel")).ToBeFocusedAsync();
         Assert.That(seite.Url, Does.EndWith("#/archiv"));
         await seite.GoBackAsync();
-        await PruefeEinstiegAsync();
+        await Expect(Bereich.GetByText("Aktiv", new() { Exact = true })).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(Archiv(anzahl)).ToBeVisibleAsync();
+        await Expect(Suche).ToHaveValueAsync(suche);
+        Assert.That(seite.Url, Is.EqualTo(vorher));
         await seite.GoForwardAsync();
         await Expect(Archiv(anzahl)).ToHaveAttributeAsync("aria-current", "page");
         await Expect(seite.Locator("#boards-titel")).ToBeFocusedAsync();
