@@ -255,6 +255,8 @@ public sealed class BoardDuplizierenIntegrationTests
                    FROM dbo.Klasse WHERE Schluessel = 'kopie-{board.Id}';
             INSERT INTO dbo.BoardTermin (BoardId, Name, Datum, Farbe, Linie, Staerke, Version, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
                  VALUES ({board.Id}, N'Release', '2026-12-15', 'red', 'gestrichelt', 'dick', 1, SYSDATETIMEOFFSET(), {welt.Jb.Id}, SYSDATETIMEOFFSET(), {welt.Jb.Id});
+            INSERT INTO dbo.BoardBerichtsbasis (BoardId, RechnenAb, ErledigtSpalteId, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+                 VALUES ({board.Id}, '2026-11-01', NULL, SYSDATETIMEOFFSET(), {welt.Jb.Id}, SYSDATETIMEOFFSET(), {welt.Jb.Id});
             """);
 
     private static async Task PruefeKopierteWerteAsync(string verbindung, int vorlageId, int kopieId, int kopiererId)
