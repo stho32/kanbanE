@@ -26,10 +26,10 @@ internal static class Anwendungsbindungsendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, Anwendungsbindungszugang zugang, AnwendungBinden binden, AnwendungLoesen loesen)
     {
-        app.MapPut(Einzeln, (HttpContext kontext, string slug, string kuerzel) => FuehreAusAsync(kontext, slug, kuerzel, zugang, binden.AusfuehrenAsync, bindet: true))
+        app.MapPut(Einzeln, (HttpContext kontext, string slug, string kuerzel) => FuehreAusAsync(kontext, slug, kuerzel, zugang, binden.AusfuehrenAsync, bindet: true)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Bindet das Board an eine Anwendung des Registers, ohne Körper; Administrator mit Sitzung. Ein zweites Binden ändert nichts." + Stand)
             .Produces<Anwendungsbindungsantwort>().Fehler(400, Anfragefehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt).Fehler(409, AnwendungAusgetauscht);
-        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string kuerzel) => FuehreAusAsync(kontext, slug, kuerzel, zugang, loesen.AusfuehrenAsync, bindet: false))
+        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string kuerzel) => FuehreAusAsync(kontext, slug, kuerzel, zugang, loesen.AusfuehrenAsync, bindet: false)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Löst die Bindung des Boards an eine Anwendung des Registers, ohne Körper; Administrator mit Sitzung. Ist das Board nicht gebunden, ändert sich nichts." + Stand)
             .Produces(204).Fehler(400, Anfragefehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt).Fehler(409, AnwendungAusgetauscht);
     }

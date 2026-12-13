@@ -18,7 +18,7 @@ internal sealed class Anmeldungsendpunkt(AnmeldungEinrichten anmeldungEinrichten
     public void Bilde(IEndpointRouteBuilder app)
     {
         Func<HttpContext, string, Task<IResult>> richteEin = RichteEinAsync;
-        app.MapPost(Pfad, richteEin)
+        app.MapPost(Pfad, richteEin).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Richtet als Superadmin mit Sitzung einer aktiven Person der Art Mensch ohne Benutzer eine Anmeldung ein: Anmeldename und Erstpasswort; " +
                 "die Person behält Id, Kürzel, Name und Zuständigkeiten, beim ersten Anmelden muss sie ein eigenes Passwort wählen. Agenten, Personen mit " +
                 "Benutzer und stillgelegte Personen werden abgewiesen. Das Kürzel im Pfad trifft binär genau eine Person. Die Antwort nennt das Passwort nie.")

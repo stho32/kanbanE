@@ -28,17 +28,17 @@ internal sealed class Signaleendpunkt(SignalAuskunft auskunft, SignalePflegen pf
         app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync)
             .Beschreibe("Listet die eingerichteten Signale und zuletzt das eingebaute Signal „Fällig“.")
             .Produces<Signallistenantwort>();
-        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
+        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Legt als Superadmin ein Signal mit festem Schlüssel an.")
             .BeschreibeKoerper<Signalanlage>().Produces<Signal>(201))
             .Fehler(400, $"{AnfrageUngueltig} | {SchluesselUngueltig} | signal.schluessel-reserviert | {UngueltigeWerte}")
             .Fehler(409, $"{SchluesselVergeben} | {BezeichnungVergeben} | {ZuViele}");
-        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync)
+        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Ändert als Superadmin Bezeichnung und Farbe eines Signals.")
             .BeschreibeKoerper<Signalpflegeangaben>().Produces<Signal>())
             .Fehler(400, $"{AnfrageUngueltig} | {SchluesselUngueltig} | {UngueltigeWerte}")
             .Fehler(404, Unbekannt).Fehler(409, $"{Eingebaut} | {BezeichnungVergeben}");
-        app.MapDelete(Einzelpfad, EntferneAsync)
+        app.MapDelete(Einzelpfad, EntferneAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Entfernt als Superadmin ein Signal, ohne Aufgaben zu ändern.")
             .Produces(204).Fehler(400, SchluesselUngueltig).Fehler(403, SignalePflegen.KeinRecht)
             .Fehler(404, Unbekannt).Fehler(409, Eingebaut);

@@ -18,7 +18,7 @@ internal sealed class Benutzerpasswortendpunkt(PasswortSetzen passwortSetzen)
     public void Bilde(IEndpointRouteBuilder app)
     {
         Func<HttpContext, string, Task<IResult>> setze = SetzeAsync;
-        app.MapPut(Pfad, setze)
+        app.MapPut(Pfad, setze).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Setzt als Superadmin einem anderen Benutzer ein neues Passwort: er muss es bei der nächsten Anmeldung ersetzen, " +
                 "seine Sitzungen enden, seine API-Keys pausieren bis dahin.")
             .BeschreibeKoerper<Passwortsetzeingabe>().Produces(204)

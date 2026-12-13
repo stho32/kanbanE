@@ -32,17 +32,17 @@ internal static class Termineendpunkt
         app.MapGet(Sammlung, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).AuchMitKey()
             .Beschreibe("Liest die Termine eines sichtbaren Boards nach Datum, Name, Id (auch mit Key).")
             .Produces<Terminantwort>().Fehler(401, "anmeldung.erforderlich").Fehler(404, BoardUnbekannt);
-        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen))
+        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Setzt einen Termin (Name, Datum, Farbe, Linie, Stärke), höchstens 20 je Board; Administrator mit Sitzung.")
             .BeschreibeKoerper<Termineingabekoerper>().Produces<Termin>(201)
             .Fehler(400, Werte).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt)
             .Fehler(409, "termin.name-vergeben | termin.zu-viele").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapPut(Einzeln, (HttpContext kontext, string slug, string id) => AendereAsync(kontext, slug, id, zugang, aendern))
+        app.MapPut(Einzeln, (HttpContext kontext, string slug, string id) => AendereAsync(kontext, slug, id, zugang, aendern)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Ändert einen Termin mit dem gesehenen Stand (version); Administrator mit Sitzung.")
             .BeschreibeKoerper<Terminaenderungskoerper>().Produces<Termin>()
             .Fehler(400, Werte + " | " + IdUngueltig + " | termin.version-ungueltig").Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
             .Fehler(404, BoardUnbekannt + " | " + TerminUnbekannt).Fehler(409, "termin.veraltet | termin.name-vergeben").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string id) => EntferneAsync(kontext, slug, id, zugang, entfernen))
+        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string id) => EntferneAsync(kontext, slug, id, zugang, entfernen)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Entfernt einen Termin ohne Körper, nur solange sein Stand der gesehene ist (?version=n); Administrator mit Sitzung.")
             .Abfragezahl("version", "Stand des Termins, wie gelesen (ganze Zahl ab 1); Pflicht — ein veralteter Stand entfernt nichts (409).")
             .Produces(204).Fehler(400, IdUngueltig + " | " + UngueltigeForm + " | " + VersionUngueltig).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)

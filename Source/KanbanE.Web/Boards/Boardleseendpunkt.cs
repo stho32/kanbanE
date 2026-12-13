@@ -40,7 +40,7 @@ internal static class Boardleseendpunkt
             .Abfrage("nach", "Optionaler Cursor aus „weiter“ einer vorigen Seite derselben Spalte.")
             .Abfragezahl("limit", "Kartenzahl je Seite: 1 <= limit <= 200 (Vorgabe 50).")
             .Produces<Kartenseitenantwort>().Fehler(400, "spalte.ungueltig | lesen.limit-ungueltig | lesen.cursor-ungueltig").Fehler(404, GrundNichtGefunden);
-        app.MapPost(Pfad + "/{slug}/benutzt", merke).Beschreibe("Merkt das sichtbare Board als benutzt. Der Aufruf hat keinen Körper.")
+        app.MapPost(Pfad + "/{slug}/benutzt", merke).Wirkung(Wirkungen.Eigen).Beschreibe("Merkt das sichtbare Board als benutzt. Der Aufruf hat keinen Körper.")
             .Produces(204).Fehler(404, GrundNichtGefunden).Fehler(413, "anfrage.zu-gross");
     }
 

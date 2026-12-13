@@ -1,3 +1,4 @@
+using KanbanE.Web.Api;
 using KanbanE.BL.Wege;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Protokoll;
@@ -17,7 +18,7 @@ internal static class Fangwegendpunkt
             var antwort = Fangweg.Entscheide(kontext.Request.Method, methoden);
             await SendeAsync(kontext, antwort);
         };
-        app.MapFallback("/api/{**rest}", fange).AuchMitKey();
+        app.MapFallback("/api/{**rest}", fange).OhneWirkung(Wirkungsausnahme.Fangweg).AuchMitKey();
     }
 
     private static async Task SendeAsync(HttpContext kontext, Fangantwort antwort)

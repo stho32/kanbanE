@@ -14,7 +14,7 @@ internal static class Passwortendpunkt
     public static void Bilde(IEndpointRouteBuilder app, Passwortaenderung aenderung)
     {
         Func<HttpContext, Task<IResult>> route = kontext => AendereAsync(kontext, aenderung);
-        app.MapPut("/api/wer/passwort", route).AuchBeiPasswortpflicht()
+        app.MapPut("/api/wer/passwort", route).Wirkung(Wirkungen.Eigen).AuchBeiPasswortpflicht()
             .Beschreibe("Ändert das eigene Passwort und beendet andere Sitzungen des Benutzers.")
             .BeschreibeKoerper<Passworteingabe>().Produces(204)
             .Fehler(400, "anfrage.ungueltig | passwort.zu-kurz | passwort.zu-lang | passwort.bisheriges-falsch | passwort.unveraendert")

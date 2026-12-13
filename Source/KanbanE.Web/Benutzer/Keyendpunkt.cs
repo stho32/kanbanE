@@ -17,13 +17,13 @@ internal static class Keyendpunkt
     {
         Func<HttpContext, Task<IResult>> anlegen = kontext => AnlegenAsync(kontext, interactor);
         Func<HttpContext, Task<IResult>> lesen = kontext => LesenAsync(kontext, interactor);
-        app.MapPost(Pfad, anlegen).Beschreibe("Legt einen eigenen API-Key an und gibt seinen Schlüssel einmal aus.")
+        app.MapPost(Pfad, anlegen).Wirkung(Wirkungen.Eigen).Beschreibe("Legt einen eigenen API-Key an und gibt seinen Schlüssel einmal aus.")
             .BeschreibeKoerper<Keyeingabe>().Produces<Keyausgabe>(201)
             .Fehler(400, "anfrage.ungueltig | name.ungueltig").Fehler(403, "anmeldung.sitzung-erforderlich")
             .Fehler(409, "key.name-vergeben | key.zu-viele").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapGet(Pfad, lesen).Beschreibe("Listet die eigenen API-Keys ohne Schlüssel, mit letzter Nutzungsminute und handelnder Person (beide null, wenn nie erfasst).")
             .Produces<KeylistenAntwort>().Fehler(403, "anmeldung.sitzung-erforderlich");
-        app.MapDelete(Einzelpfad, (HttpContext kontext, string id) => WiderrufenAsync(kontext, widerrufen, id))
+        app.MapDelete(Einzelpfad, (HttpContext kontext, string id) => WiderrufenAsync(kontext, widerrufen, id)).Wirkung(Wirkungen.Eigen)
             .Beschreibe("Widerruft einen eigenen API-Key endgültig; die Zeile bleibt mit ihrem Zeitpunkt in der Liste, ein zweiter Widerruf ändert nichts.")
             .Produces(204).Fehler(403, "anmeldung.sitzung-erforderlich").Fehler(404, "key.unbekannt");
     }

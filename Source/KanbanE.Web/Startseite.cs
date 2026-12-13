@@ -1,3 +1,5 @@
+using KanbanE.BL.Wege;
+using KanbanE.Web.Api;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -40,8 +42,8 @@ internal sealed partial class Startseite
         // Das Muster des Rückfalls ohne Angabe überspringt Adressen mit Dateiendung. Dieser zweite Rückfall beantwortet auch
         // eine Adresse auf ".js" ohne Datei mit der Startseite (200 statt 404); die Auslieferungsprüfung nutzt das als
         // Positivkontrolle. Andere Endungen ohne Datei bleiben bei 404.
-        app.MapFallback(@"/{**skript:regex(\.js$)}", beantworte);
-        app.MapFallback(beantworte);
+        app.MapFallback(@"/{**skript:regex(\.js$)}", beantworte).OhneWirkung(Wirkungsausnahme.Startseite);
+        app.MapFallback(beantworte).OhneWirkung(Wirkungsausnahme.Startseite);
     }
 
     private async Task Beantworte(HttpContext kontext)

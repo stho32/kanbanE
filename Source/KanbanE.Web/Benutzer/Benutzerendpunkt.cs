@@ -48,7 +48,7 @@ internal static class Benutzerendpunkt
             var ergebnis = await benutzerAnlegen.AnlegenAsync(aufrufer, rohangaben, kontext.RequestAborted);
             return Beantworte(kontext, ergebnis);
         };
-        app.MapPost(Pfad, handler).Beschreibe("Legt als Superadmin einen menschlichen Benutzer an.")
+        app.MapPost(Pfad, handler).Wirkung(Wirkungen.Instanz).Beschreibe("Legt als Superadmin einen menschlichen Benutzer an.")
             .BeschreibeKoerper<Benutzereingabe>().Produces<Benutzerantwort>(201)
             .Fehler(400, "anfrage.ungueltig | anmeldename.ungueltig | kuerzel.ungueltig | name.ungueltig | passwort.zu-kurz | passwort.zu-lang")
             .Fehler(403, "recht.fehlt").Fehler(409, "benutzer.kuerzel-vergeben | benutzer.anmeldename-vergeben")

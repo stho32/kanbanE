@@ -18,7 +18,7 @@ internal static class Loeschendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, BoardLoeschen loeschen, LoeschfolgenLesen folgen)
     {
-        app.MapDelete(Boardweg, (HttpContext kontext, string slug) => LoescheAsync(kontext, slug, loeschen))
+        app.MapDelete(Boardweg, (HttpContext kontext, string slug) => LoescheAsync(kontext, slug, loeschen)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Löscht ein verwaltetes Board, ohne Aufgaben oder Nummern zu entfernen. Der Weg liest keinen Körper.")
             .Produces<Loeschantwort>().Fehler(StatusCodes.Status401Unauthorized, OhneAnmeldung)
             .Fehler(StatusCodes.Status403Forbidden, Verboten).Fehler(StatusCodes.Status404NotFound, NichtGefunden);

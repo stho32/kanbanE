@@ -26,7 +26,7 @@ internal static class Kommentarendpunkt
     {
         Func<HttpContext, string, Task<IResult>> haengeAn = (kontext, guid) => HaengeAnAsync(kontext, guid, kommentieren);
         Func<HttpContext, string, Task<IResult>> liesSeite = (kontext, guid) => LiesAsync(kontext, guid, lesen);
-        app.MapPost(Pfad, haengeAn).AuchMitKey()
+        app.MapPost(Pfad, haengeAn).Wirkung(Wirkungen.AufgabeBearbeitenMitNachtrag).AuchMitKey()
             .Beschreibe("Hängt einen Kommentar (Markdown, höchstens 20 000 Zeichen, nicht nur Leerraum) an eine Aufgabe; Person und Schreibzeit kommen "
                 + "aus Sitzung und Server. Optional trägt `zeitpunkt` (RFC 3339 mit Versatz) einen Kommentar zu einem früheren Zeitpunkt nach, nur für einen "
                 + "Administrator eines sichtbaren Boards der Aufgabe: der Zeitpunkt darf nicht vor der Anlage der Aufgabe liegen — die Aufgabe zuerst mit ihrem "

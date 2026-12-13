@@ -23,7 +23,7 @@ internal static class Aufgabenaenderungsendpunkt
     public static void Bilde(IEndpointRouteBuilder app, AufgabeAendern aendern)
     {
         Func<HttpContext, string, Task<IResult>> aendereAufgabe = (kontext, guid) => AendereAsync(kontext, guid, aendern);
-        app.MapPatch(Pfad, aendereAufgabe).AuchMitKey()
+        app.MapPatch(Pfad, aendereAufgabe).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey()
             .Beschreibe("Ändert Beschreibung, Titel, Klasse (Schlüssel), Labels und Fälligkeit (JJJJ-MM-TT) einer Aufgabe in einem Zug; mit version "
                 + "nur, solange der Stand gilt. Ein fehlendes Feld bleibt, null entfernt Klasse, Labels und Fälligkeit.")
             .BeschreibeKoerper<Aenderungseingabe>().Produces<Aufgabenleseantwort>()

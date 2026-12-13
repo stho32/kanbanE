@@ -23,7 +23,7 @@ internal sealed class Transkriptvorgabeendpunkt(TranskriptvorgabeLesen lesen, Tr
             .Beschreibe("Nennt die Vorgabe „Transkripte erfassen“ der Instanz (an oder aus) mit dem letzten Setzer und dem Zeitpunkt; solange niemand sie gesetzt hat, steht sie auf an und beide fehlen. " +
                 "Sie gilt für jedes Board ohne eigenen Wert; welcher Wert für ein Board gilt, sagt GET /api/boards/{slug}/transkripte.")
             .Produces<Transkriptvorgabeantwort>();
-        app.MapPut(Pfad, (Func<HttpContext, Task<IResult>>)SetzeAsync)
+        app.MapPut(Pfad, (Func<HttpContext, Task<IResult>>)SetzeAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Setzt als Superadmin mit Sitzung die Vorgabe „Transkripte erfassen“ der Instanz auf einen absoluten Wert: erfassen ist genau true oder false. " +
                 "Die Änderung wirkt sofort für alle Boards ohne eigenen Wert und nicht rückwirkend; ein unveränderter Wert behält Setzer und Zeitpunkt.")
             .BeschreibeKoerper<Transkriptvorgabeeingabe>().Produces<Transkriptvorgabeantwort>()

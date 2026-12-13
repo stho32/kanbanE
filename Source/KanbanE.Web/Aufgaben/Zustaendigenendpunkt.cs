@@ -26,8 +26,8 @@ internal static class Zustaendigenendpunkt
             AendereAsync(kontext, guid, kuerzel, aendern, Zustaendigenrichtung.Setzen);
         Func<HttpContext, string, string, Task<IResult>> entferne = (kontext, guid, kuerzel) =>
             AendereAsync(kontext, guid, kuerzel, aendern, Zustaendigenrichtung.Entfernen);
-        Beschreibe(app.MapPut(Pfad, setze).AuchMitKey(), "Macht eine Person an einer Aufgabe zuständig; wiederholbar, ein wiederholter Aufruf ändert nichts.");
-        Beschreibe(app.MapDelete(Pfad, entferne).AuchMitKey(),
+        Beschreibe(app.MapPut(Pfad, setze).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey(), "Macht eine Person an einer Aufgabe zuständig; wiederholbar, ein wiederholter Aufruf ändert nichts.");
+        Beschreibe(app.MapDelete(Pfad, entferne).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey(),
             "Entfernt eine Person von den Zuständigen einer Aufgabe, auch eine stillgelegte und die letzte; wiederholbar, ein wiederholter Aufruf ändert nichts.");
     }
 

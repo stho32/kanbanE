@@ -19,12 +19,12 @@ internal static class Aufgabenfortschrittsendpunkt
     {
         Func<HttpContext, string, Task<IResult>> setze = (kontext, guid) => SetzeAsync(kontext, guid, setzen);
         Func<HttpContext, string, Task<IResult>> entferne = (kontext, guid) => EntferneAsync(kontext, guid, loeschen);
-        Beschreibe(app.MapPut(Pfad, setze).AuchMitKey(),
+        Beschreibe(app.MapPut(Pfad, setze).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey(),
             "Ersetzt den Fortschritt vollständig: prozent (ganzzahlig, 0 bis 100) und kurzstatus (einzeilig, 1 bis 120 Codepunkte "
             + "nach NFC und Trimmen). Mindestens eine Angabe, höchstens 4 KiB. Unveränderte Stände behalten den Setzzeitpunkt.",
             Formfehler + " | fortschritt.prozent-ungueltig | fortschritt.kurzstatus-ungueltig | fortschritt.leer")
             .BeschreibeKoerper<Fortschrittseingabe>().Produces<Fortschrittsantwort>().Fehler(415, "anfrage.kein-json");
-        Beschreibe(app.MapDelete(Pfad, entferne).AuchMitKey(), "Entfernt den Fortschritt der Aufgabe, auch wenn keiner gesetzt ist. Ohne Körper.", Formfehler)
+        Beschreibe(app.MapDelete(Pfad, entferne).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey(), "Entfernt den Fortschritt der Aufgabe, auch wenn keiner gesetzt ist. Ohne Körper.", Formfehler)
             .Produces(StatusCodes.Status204NoContent);
     }
 

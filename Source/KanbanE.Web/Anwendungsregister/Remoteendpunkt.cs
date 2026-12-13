@@ -26,16 +26,16 @@ internal sealed class Remoteendpunkt(Remoteauskunft auskunft, RemoteregisterPfle
             .Beschreibe("Listet die Git-Remotes der Instanz nach Kürzel mit der Zahl der zugeordneten Anwendungen." + Zweck +
                 " Die Adresse einer Anwendung ist Basis + Pfad der Zuordnung; aufgerufen wird sie als git clone -- <klonAdresse> mit dem eigenen Schlüssel des Agenten.")
             .Produces<RemotelisteAntwort>();
-        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
+        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Trägt als Superadmin mit Sitzung einen Git-Remote ein: Kürzel, Name und Basis in einer von drei Formen " +
                     "(ssh://[benutzer@]host[:port]/pfad/, https mit host[:port] und Pfad /[segment/]* ohne Benutzerangabe, benutzer@host:pfad/); der Port ist optional." + Zweck)
                 .BeschreibeKoerper<RemoteKoerper>().Produces<GitRemoteeingabe>(201))
             .Fehler(409, "remote.kuerzel-vergeben | remote.name-vergeben | remote.zu-viele");
-        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync)
+        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Ändert als Superadmin mit Sitzung Kürzel, Name und Basis eines Remotes; alle Verweise hängen an der Id, das Kürzel ist änderbar." + Zweck)
                 .BeschreibeKoerper<RemoteKoerper>().Produces<GitRemoteeingabe>())
             .Fehler(404, Unbekannt).Fehler(409, "remote.kuerzel-vergeben | remote.name-vergeben");
-        app.MapDelete(Einzelpfad, EntferneAsync)
+        app.MapDelete(Einzelpfad, EntferneAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Entfernt als Superadmin mit Sitzung einen Remote, dem keine Anwendung zugeordnet ist.")
             .Produces(204).Fehler(400, "remote.kuerzel-ungueltig").Fehler(403, KeinRecht + " | anmeldung.sitzung-erforderlich")
             .Fehler(404, Unbekannt).Fehler(409, Verwendet);

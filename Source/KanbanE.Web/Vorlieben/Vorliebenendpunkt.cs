@@ -18,7 +18,7 @@ internal sealed class Vorliebenendpunkt(VorliebenSetzen setzen)
     public void Bilde(IEndpointRouteBuilder app)
     {
         Func<HttpContext, Task<IResult>> route = SetzeAsync;
-        app.MapPatch(Pfad, route)
+        app.MapPatch(Pfad, route).Wirkung(Wirkungen.Eigen)
             .Beschreibe("Setzt als angemeldeter Benutzer mit Sitzung das eigene Thema (system, hell oder dunkel) und antwortet mit dem vollständigen Satz der " +
                 "Vorlieben. Das Ziel ist immer der Benutzer der Sitzung; ein API-Key liest das Thema über GET /api/wer, setzt es aber nicht.")
             .BeschreibeKoerper<Vorliebeneingabe>().Produces<Vorliebenantwort>()

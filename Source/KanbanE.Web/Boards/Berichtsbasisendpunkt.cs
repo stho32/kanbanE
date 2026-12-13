@@ -32,13 +32,13 @@ internal static class Berichtsbasisendpunkt
             .Beschreibe("Liest „Rechnen ab“ und „Erledigt heißt“ (ohne Wahl die Abschlussspalte) eines sichtbaren Boards.")
             .Produces<Berichtsbasisantwort>().Fehler(404, BoardUnbekannt);
         app.MapPut(RechnenAbPfad, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, zugang, "rechnen-ab", Eingabe.Datum, (benutzer, erlaubt, eingabe, ct) =>
-                rechnenAb.AusfuehrenAsync(benutzer, erlaubt, ((Berichtsbasiseingabe.Datum)eingabe).Wert, ct)))
+                rechnenAb.AusfuehrenAsync(benutzer, erlaubt, ((Berichtsbasiseingabe.Datum)eingabe).Wert, ct))).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Setzt „Rechnen ab“ (JJJJ-MM-TT, 2000 bis 2100) oder mit null zurück, als Administrator mit Sitzung.")
             .BeschreibeKoerper<Datumseingabe>().Produces<Berichtsbasisantwort>()
             .Fehler(400, "anfrage.ungueltig | berichtsbasis.datum-ungueltig").Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt)
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapPut(ErledigtHeisstPfad, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, zugang, "erledigt-heisst", Eingabe.Spalte, (benutzer, erlaubt, eingabe, ct) =>
-                erledigtHeisst.AusfuehrenAsync(benutzer, erlaubt, ((Berichtsbasiseingabe.Spalte)eingabe).Id, ct)))
+                erledigtHeisst.AusfuehrenAsync(benutzer, erlaubt, ((Berichtsbasiseingabe.Spalte)eingabe).Id, ct))).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Setzt „Erledigt heißt“ (Id einer aktiven Spalte) oder mit null zurück, als Administrator mit Sitzung.")
             .BeschreibeKoerper<Spalteneingabe>().Produces<Berichtsbasisantwort>()
             .Fehler(400, "anfrage.ungueltig | berichtsbasis.spalte-ungueltig").Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt + " | " + SpalteUnbekannt)

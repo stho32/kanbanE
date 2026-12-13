@@ -35,24 +35,24 @@ internal static class Boardklassenendpunkt
     public static void Bilde(IEndpointRouteBuilder app, Boardklassenzugang zugang, KlassenquelleSetzen quelle, BoardklasseAnlegen anlegen, BoardklasseAendern aendern,
         BoardklasseEntfernen entfernen)
     {
-        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen))
+        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Legt eine eigene Klasse am Ende der Liste des Boards an, als Administrator mit Sitzung. Unter „keine“ beginnt dabei die eigene Liste; unter „vorgabe“ gilt die Vorgabe.")
             .BeschreibeKoerper<Anlageeingabe>().Produces<Klasse>(201)
             .Fehler(400, Werte).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt)
             .Fehler(409, "klasse.schluessel-vergeben | klasse.bezeichnung-vergeben | klasse.zu-viele | klasse.schluessel-erschoepft | " + VorgabeGilt)
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapPut(Einzeln, (HttpContext kontext, string slug, string schluessel) => AendereAsync(kontext, slug, schluessel, zugang, aendern))
+        app.MapPut(Einzeln, (HttpContext kontext, string slug, string schluessel) => AendereAsync(kontext, slug, schluessel, zugang, aendern)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Ändert Bezeichnung und Farbe einer eigenen Klasse des Boards, als Administrator mit Sitzung. Der Schlüssel bleibt fest.")
             .BeschreibeKoerper<Aenderungseingabe>().Produces<Klasse>()
             .Fehler(400, Werte).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt + " | " + KlasseUnbekannt)
             .Fehler(409, "klasse.bezeichnung-vergeben | " + VorgabeGilt + " | " + KlasseGeaendert).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string schluessel) => EntferneAsync(kontext, slug, schluessel, zugang, entfernen))
+        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string schluessel) => EntferneAsync(kontext, slug, schluessel, zugang, entfernen)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Entfernt eine eigene Klasse aus der Liste des Boards, als Administrator mit Sitzung. Karten behalten ihren Schlüssel. Der Weg liest keinen Körper.")
             .Abfrage("bezeichnung", "Bezeichnung, wie gesehen.")
             .Abfrage("farbe", "Farbe, wie gesehen.")
             .Produces(204).Fehler(400, Schluesselfehler + " | " + UngueltigeForm).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt + " | " + KlasseUnbekannt)
             .Fehler(409, VorgabeGilt + " | " + KlasseGeaendert);
-        app.MapPut(Quellenpfad, (HttpContext kontext, string slug) => SetzeQuelleAsync(kontext, slug, zugang, quelle))
+        app.MapPut(Quellenpfad, (HttpContext kontext, string slug) => SetzeQuelleAsync(kontext, slug, zugang, quelle)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Wählt die Quelle der Klassen eines Boards (vorgabe, eigene, keine) als Administrator mit Sitzung; die Antwort nennt Quelle und wirksame Klassen.")
             .BeschreibeKoerper<Quelleneingabe>().Produces<Quellenantwort>()
             .Fehler(400, UngueltigeForm + " | klasse.quelle-ungueltig").Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)

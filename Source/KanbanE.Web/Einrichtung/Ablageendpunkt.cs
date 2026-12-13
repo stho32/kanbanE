@@ -14,7 +14,7 @@ internal static class Ablageendpunkt
     internal static void Bilde(IEndpointRouteBuilder app, Ablageordner ablage)
     {
         Func<HttpContext, Task<IResult>> handler = kontext => FestlegenAsync(kontext, ablage);
-        app.MapPost(Pfad, handler)
+        app.MapPost(Pfad, handler).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Legt einmalig den geprüften Ablageordner fest. Nur der Superadmin mit Sitzung darf ihn wählen.")
             .BeschreibeKoerper<Ablageeingabe>().Produces<Ablageantwort>()
             .Fehler(400, "anfrage.ungueltig | ablage.pfad-ungueltig | ablage.nicht-erlaubt | ablage.nicht-vorhanden | ablage.kein-ordner | ablage.nicht-schreibbar")

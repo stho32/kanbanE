@@ -1,6 +1,7 @@
 using System.Reflection;
 using KanbanE.BL.Start;
 using KanbanE.BL.Wege;
+using KanbanE.Web.Anmeldung;
 using Microsoft.OpenApi;
 
 namespace KanbanE.Web.Api;
@@ -29,6 +30,19 @@ internal static class Wegmetadaten
         }
     }
 
+    // ADR-0088: jeder Schreibweg nennt genau eine Wirkung; ein Weg ohne sie lässt das Programm nicht starten.
+    public static void PruefeWirkungen(IEndpointRouteBuilder app)
+    {
+        var wege = app.DataSources.SelectMany(quelle => quelle.Endpoints).OfType<RouteEndpoint>();
+        var wirkungswege = wege.Select(LiesWirkungsweg).ToList();
+        var verstoesse = Wirkungspruefung.Verstoesse(wirkungswege);
+        var hatVerstoesse = verstoesse.Count > 0;
+        if (hatVerstoesse)
+        {
+            throw new StartVerweigertException(Startcode.Unerwartet, string.Join(" ", verstoesse));
+        }
+    }
+
     public static TBuilder Beschreibe<TBuilder>(this TBuilder weg, string zusammenfassung) where TBuilder : IEndpointConventionBuilder =>
         weg.WithMetadata(new Wegmetadatum(zusammenfassung));
 
@@ -44,6 +58,16 @@ internal static class Wegmetadaten
     // Accepts<T> greift auch ins Routing ein; bei falschem Medientyp soll der Handler selbst antworten.
     public static RouteHandlerBuilder BeschreibeKoerper<T>(this RouteHandlerBuilder weg) =>
         weg.WithMetadata(new Koerperangabe(typeof(T)));
+
+    private static Wirkungsweg LiesWirkungsweg(RouteEndpoint weg)
+    {
+        var methoden = weg.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods.ToList() ?? [];
+        var muster = weg.RoutePattern.RawText ?? weg.DisplayName ?? "";
+        var angaben = weg.Metadata.GetOrderedMetadata<Wegwirkung>().ToList();
+        var ausnahme = weg.Metadata.GetMetadata<Wirkungsausnahmeangabe>()?.Ausnahme ?? Wirkungsausnahme.Keine;
+        var istAnonym = Anonymitaet.Des(weg) != Anonymitaet.Keine;
+        return new Wirkungsweg(methoden, muster, angaben, ausnahme, istAnonym, Keyfreigabe.GiltFuer(weg));
+    }
 
     private static Wegsignatur LiesSignatur(RouteEndpoint weg)
     {

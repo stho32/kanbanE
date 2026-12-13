@@ -39,15 +39,15 @@ internal sealed class Nummernkreisendpunkt(NummernkreisAnlegen anlegen, Nummernk
             .Abfrage("seite", "Nummer der Boardseite je Kreis, ab 1; Standard 1.")
             .Produces<Nummernkreislisteantwort>()
             .Fehler(400, Formfehler).Fehler(403, KeinRecht + " | anmeldung.sitzung-erforderlich");
-        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
+        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Legt als Superadmin mit Sitzung einen boardübergreifenden Nummernkreis an. Das Präfix ist danach nie änderbar und wird nie wieder vergeben." + Zweck)
                 .BeschreibeKoerper<Praefixeingabe>().Produces<Nummernkreisantwort>(201))
             .Fehler(409, PraefixVergeben);
-        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, BestaetigeAsync)
+        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, BestaetigeAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Bestätigt als Superadmin mit Sitzung das Präfix eines Nummernkreises: ein gleiches Präfix antwortet 200 ohne Änderung, ein abweichendes 409, weil ein Präfix nie geändert wird." + Zweck)
                 .BeschreibeKoerper<Praefixeingabe>().Produces<Nummernkreisantwort>())
             .Fehler(404, KreisUnbekannt).Fehler(409, PraefixUnveraenderlich);
-        BeschreibeSchreibkoerper(app.MapPut(Zuordnungsroute, StelleUmAsync)
+        BeschreibeSchreibkoerper(app.MapPut(Zuordnungsroute, StelleUmAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Stellt als Superadmin mit Sitzung ein Board auf einen Nummernkreis: kreis ist das Präfix eines globalen Kreises oder genau eigen für den eigenen Kreis des Boards. " +
                     "Die Umstellung wirkt auf Aufgaben, deren Anlegen danach beginnt; vorhandene Aufgaben behalten ihre Nummer, der Zähler eines Kreises wird nie zurückgesetzt.")
                 .BeschreibeKoerper<Kreiseingabe>().Produces<Kreisantwort>())

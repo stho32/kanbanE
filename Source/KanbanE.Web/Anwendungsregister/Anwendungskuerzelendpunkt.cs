@@ -26,7 +26,7 @@ internal sealed class Anwendungskuerzelendpunkt(AnwendungskuerzelAendern interac
             .Produces<Anwendungskuerzelfolgen>()
             .Fehler(400, Eingabefehler).Fehler(403, KeinRecht + " | anmeldung.sitzung-erforderlich")
             .Fehler(404, Unbekannt).Fehler(409, Vergeben);
-        app.MapPut(Einzelpfad + "/kuerzel", (Func<HttpContext, string, Task<IResult>>)WechsleAsync)
+        app.MapPut(Einzelpfad + "/kuerzel", (Func<HttpContext, string, Task<IResult>>)WechsleAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Ändert als Superadmin das Kürzel einer Anwendung mit bestaetigt: true; das bisherige Kürzel wird nie wieder frei. Der Kopf If-Match mit dem ETag der Folgenantwort bindet die Bestätigung an diese Anwendung; steht das Kürzel inzwischen für eine andere, antwortet der Weg mit 412 und schreibt nichts.")
             .BeschreibeKoerper<Kuerzelwechseleingabe>().Produces<Anwendung>()
             .Fehler(400, Eingabefehler + " | kuerzel.unbestaetigt").Fehler(403, KeinRecht + " | anmeldung.sitzung-erforderlich")

@@ -18,10 +18,10 @@ internal static class Archivierungsendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, Boardarchivierung archivierung, ArchivierteBoardsLesen lesen)
     {
-        app.MapPut(Aenderungsweg, (HttpContext kontext, string slug) => ArchiviereAsync(kontext, slug, archivierung))
+        app.MapPut(Aenderungsweg, (HttpContext kontext, string slug) => ArchiviereAsync(kontext, slug, archivierung)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Archiviert ein verwaltetes Board. Der Weg liest keinen Körper.")
             .Produces<Archivierungsantwort>().Fehler(401, OhneAnmeldung).Fehler(403, KeinRecht + " | " + SitzungErforderlich).Fehler(404, NichtGefunden);
-        app.MapDelete(Aenderungsweg, (HttpContext kontext, string slug) => HoleZurueckAsync(kontext, slug, archivierung))
+        app.MapDelete(Aenderungsweg, (HttpContext kontext, string slug) => HoleZurueckAsync(kontext, slug, archivierung)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Holt ein verwaltetes Board aus dem Archiv zurück. Der Weg liest keinen Körper.")
             .Produces<Zurueckholantwort>().Fehler(401, OhneAnmeldung).Fehler(403, KeinRecht + " | " + SitzungErforderlich).Fehler(404, NichtGefunden);
         Func<HttpContext, Task<IResult>> liesArchiv = kontext => LiesArchivAsync(kontext, lesen);

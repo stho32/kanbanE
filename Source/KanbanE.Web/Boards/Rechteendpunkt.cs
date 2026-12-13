@@ -23,13 +23,13 @@ internal sealed class Rechteendpunkt(RechteLesen lesen, RechtSetzen setzen, Rech
         app.MapGet(Route, LiesAsync)
             .Beschreibe("Listet als Administrator des Boards die Berechtigten mit Stufe und Zeitpunkt seit dieser Stufe; Administratoren zuerst.")
             .Produces<Rechtelistenantwort>().Fehler(403, KeinRecht).Fehler(404, BoardNichtGefunden);
-        app.MapPut(Einzelroute, SetzeAsync)
+        app.MapPut(Einzelroute, SetzeAsync).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Gibt als Administrator des Boards einem Benutzer eine Stufe oder ändert sie; eine gleiche Stufe ändert nichts.")
             .BeschreibeKoerper<Stufenangabe>().Produces<Rechtantwort>()
             .Fehler(400, "anfrage.ungueltig | stufe.ungueltig").Fehler(403, KeinRecht).Fehler(404, BoardNichtGefunden + " | " + ZielUnbekannt)
             .Fehler(409, "recht.superadmin | recht.letzter-administrator")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapDelete(Einzelroute, EntzieheAsync)
+        app.MapDelete(Einzelroute, EntzieheAsync).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Entzieht als Administrator des Boards einem Benutzer das Recht; ohne Recht bleibt es still.")
             .Produces(204).Fehler(403, KeinRecht).Fehler(404, BoardNichtGefunden + " | " + ZielUnbekannt)
             .Fehler(409, "recht.superadmin | recht.letzter-administrator");

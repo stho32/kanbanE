@@ -19,7 +19,7 @@ internal static class Boardkopieendpunkt
     public static void Bilde(IEndpointRouteBuilder app, BoardDuplizieren interactor)
     {
         Func<HttpContext, string, Task<IResult>> handler = (kontext, slug) => DupliziereAsync(kontext, slug, interactor);
-        app.MapPost(Boards + "/{slug}/kopien", handler)
+        app.MapPost(Boards + "/{slug}/kopien", handler).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Legt als Administrator der Vorlage eine Kopie der Board-Struktur ohne Aufgaben oder fremde Rechte an.")
             .BeschreibeKoerper<Boardendpunkt.Boardeingabe>().Produces<Kopierantwort>(201)
             .Produces<Boardendpunkt.Adresskonflikt>(409)

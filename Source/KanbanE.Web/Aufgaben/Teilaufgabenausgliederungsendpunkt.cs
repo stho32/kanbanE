@@ -21,7 +21,7 @@ internal static class Teilaufgabenausgliederungsendpunkt
     public static void Bilde(IEndpointRouteBuilder app, TeilaufgabeAusgliedern ausgliedern)
     {
         Func<HttpContext, string, string, Task<IResult>> handler = (kontext, guid, id) => AusgliederAsync(kontext, guid, id, ausgliedern);
-        app.MapPost(Pfad, handler).AuchMitKey()
+        app.MapPost(Pfad, handler).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey()
             .Beschreibe("Gliedert eine Teilaufgabe als eigene Aufgabe auf einem Board der Aufgabe aus: der Text wird Titel (über 200 Zeichen gekürzt, der volle Text wird "
                 + "Beschreibung), Klasse und Labels kommen von der Quelle, sonst nichts; die neue Aufgabe steht oben in der ersten oder der gewählten Spalte. Die Teilaufgabe "
                 + "verschwindet, ihre Historie nennt die neue Aufgabe. Version ist Pflicht (der Weg ist nicht umkehrbar), ein Wiederholen nach Erfolg ergibt 404. Alles oder nichts.")

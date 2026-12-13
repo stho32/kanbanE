@@ -40,7 +40,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
         app.MapGet(Einzelpfad, (Func<HttpContext, string, Task<IResult>>)LiesEineAsync).AuchMitKey()
             .Beschreibe("Liest eine Anwendung mit Klon-Adresse (klonAdresse) und Zuordnungen (remotes)." + Zweck)
             .Produces<Anwendungsansicht>().Fehler(400, Kuerzelfehler).Fehler(404, Unbekannt);
-        app.MapPut(Einzelpfad + "/remotes", (Func<HttpContext, string, Task<IResult>>)SetzeRemotesAsync)
+        app.MapPut(Einzelpfad + "/remotes", (Func<HttpContext, string, Task<IResult>>)SetzeRemotesAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Ersetzt als Superadmin mit Sitzung alle Zuordnungen einer Anwendung zu Git-Remotes in einer Transaktion: je Eintrag das Kürzel des Remotes, " +
                 "der Pfad und klonenVon; höchstens ein Pfad je Remote, bei mindestens einem Eintrag genau eine Klonquelle, eine leere Liste ist gültig. " +
                 "Optional nennt ein Eintrag zusammen name und basis des Remotes, wie der Absender sie gelesen hat; trifft das Kürzel heute einen anderen Remote, " +
@@ -48,15 +48,15 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
             .BeschreibeKoerper<ZuordnungenKoerper>().Produces<Anwendungsansicht>()
             .Fehler(400, Zuordnungsfehler).Fehler(403, KeinRecht + " | anmeldung.sitzung-erforderlich").Fehler(404, Unbekannt)
             .Fehler(409, "anwendung.remote-geaendert").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
+        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Trägt als Superadmin eine Anwendung ein; auch frühere Kürzel bleiben vergeben.")
                 .BeschreibeKoerper<AnwendungAnlegenKoerper>().Produces<Anwendung>(201))
             .Fehler(409, "anwendung.kuerzel-vergeben | anwendung.name-vergeben | anwendung.zu-viele");
-        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync)
+        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Ändert als Superadmin Name und Repository-Text einer Anwendung.")
                 .BeschreibeKoerper<AnwendungAendernKoerper>().Produces<Anwendung>())
             .Fehler(404, Unbekannt).Fehler(409, "anwendung.name-vergeben");
-        app.MapDelete(Einzelpfad, EntferneAsync)
+        app.MapDelete(Einzelpfad, EntferneAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Entfernt als Superadmin eine Anwendung aus dem Register.")
             .Produces(204).Fehler(400, Kuerzelfehler).Fehler(403, KeinRecht).Fehler(404, Unbekannt).Fehler(409, Verwendet + " | " + Gebunden);
     }

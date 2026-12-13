@@ -45,7 +45,7 @@ internal static class Einrichtungsendpunkt
             var ergebnis = await einrichtung.SuperadminFestlegenAsync(passwort, kontext.RequestAborted);
             return Beantworte(kontext.Response, ergebnis);
         };
-        app.MapPost(Pfad, handler).AnonymWaehrendDerEinrichtung()
+        app.MapPost(Pfad, handler).Wirkung(Wirkungen.Anonym).AnonymWaehrendDerEinrichtung()
             .Beschreibe("Legt bei offener Einrichtung den Superadmin fest und setzt sein Sitzungscookie.")
             .BeschreibeKoerper<Einrichtungseingabe>().Produces<Anmeldeantwort>()
             .Fehler(400, "anfrage.ungueltig | passwort.zu-kurz | passwort.zu-lang")

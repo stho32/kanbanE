@@ -23,8 +23,8 @@ internal static class Aufgabenherkunftsendpunkt
     {
         Func<HttpContext, Task<IResult>> setze = kontext => AendereAsync(kontext, aendern, Aufgabenherkunftsrichtung.Setzen);
         Func<HttpContext, Task<IResult>> entferne = kontext => AendereAsync(kontext, aendern, Aufgabenherkunftsrichtung.Entfernen);
-        Beschreibe(app.MapPut(Pfad, setze).AuchMitKey(), "Setzt eine Herkunft {kürzel}:{verweis} an einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
-        Beschreibe(app.MapDelete(Pfad, entferne).AuchMitKey(), "Entfernt eine Herkunft {kürzel}:{verweis} von einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
+        Beschreibe(app.MapPut(Pfad, setze).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey(), "Setzt eine Herkunft {kürzel}:{verweis} an einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
+        Beschreibe(app.MapDelete(Pfad, entferne).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey(), "Entfernt eine Herkunft {kürzel}:{verweis} von einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
     }
 
     private static void Beschreibe(RouteHandlerBuilder weg, string text)

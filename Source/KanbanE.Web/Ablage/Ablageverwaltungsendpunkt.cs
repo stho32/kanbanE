@@ -24,7 +24,7 @@ internal static class Ablageverwaltungsendpunkt
             .Fehler(409, "einrichtung.ablage-fehlt");
 
         Func<HttpContext, Task<IResult>> aendern = kontext => AendereAsync(kontext, ablage);
-        app.MapPut(Pfad, aendern)
+        app.MapPut(Pfad, aendern).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Stellt den Ablageordner auf einen anderen vorhandenen Ordner um. Dateien bleiben, wo sie liegen. Nur der Superadmin mit Sitzung.")
             .BeschreibeKoerper<Ablageaenderung>().Produces<Ablageantwort>()
             .Fehler(400, "anfrage.ungueltig | ablage.pfad-ungueltig | ablage.nicht-erlaubt | ablage.nicht-vorhanden | ablage.kein-ordner | ablage.nicht-schreibbar | ablage.ineinander")

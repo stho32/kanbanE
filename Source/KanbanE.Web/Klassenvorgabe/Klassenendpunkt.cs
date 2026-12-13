@@ -22,15 +22,15 @@ internal sealed class Klassenendpunkt(KlassenAuskunft auskunft, KlassenvorgabePf
     {
         app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync)
             .Beschreibe("Listet die Klassen-Vorgabe in Anlegereihenfolge.").Produces<KlassenlistenAntwort>();
-        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
+        BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Legt als Superadmin eine Klasse mit festem Schlüssel an.")
                 .BeschreibeKoerper<Klassenanlage>().Produces<Klasse>(201))
             .Fehler(409, "klasse.schluessel-vergeben | klasse.bezeichnung-vergeben | klasse.zu-viele | klasse.schluessel-erschoepft");
-        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync)
+        BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Ändert als Superadmin Bezeichnung und Farbe einer Klasse.")
                 .BeschreibeKoerper<Klassenpflegeangaben>().Produces<Klasse>())
             .Fehler(404, Unbekannt).Fehler(409, "klasse.bezeichnung-vergeben");
-        app.MapDelete(Einzelpfad, EntferneAsync)
+        app.MapDelete(Einzelpfad, EntferneAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Entfernt als Superadmin eine Klasse, ohne Aufgaben zu ändern.")
             .Produces(204).Fehler(400, Schluesselfehler).Fehler(403, KeinRecht).Fehler(404, Unbekannt);
     }

@@ -24,8 +24,8 @@ internal static class Aufgabensignalendpunkt
             AendereAsync(kontext, guid, schluessel, aendern, Aufgabensignalrichtung.Setzen);
         Func<HttpContext, string, string, Task<IResult>> nimmZurueck = (kontext, guid, schluessel) =>
             AendereAsync(kontext, guid, schluessel, aendern, Aufgabensignalrichtung.Zuruecknehmen);
-        Beschreibe(app.MapPut(Pfad, setze).AuchMitKey(), "Setzt ein eingerichtetes Signal an einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
-        Beschreibe(app.MapDelete(Pfad, nimmZurueck).AuchMitKey(),
+        Beschreibe(app.MapPut(Pfad, setze).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey(), "Setzt ein eingerichtetes Signal an einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
+        Beschreibe(app.MapDelete(Pfad, nimmZurueck).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey(),
             "Nimmt ein Signal von einer Aufgabe zurück, auch ein nicht mehr eingerichtetes; wiederholbar, ein wiederholter Aufruf ändert nichts.");
     }
 

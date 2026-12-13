@@ -35,7 +35,7 @@ internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, B
             .Produces<Benutzersuchantwort>()
             .Fehler(400, Suchtextfehler)
             .AuchMitKey();
-        app.MapDelete(Einzelpfad, loescheBenutzer)
+        app.MapDelete(Einzelpfad, loescheBenutzer).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Löscht als Superadmin einen Benutzer durch Stilllegen: Sitzungen enden, API-Keys werden widerrufen, Boardrechte entzogen, "
                 + "die Person stillgelegt; die Zeile bleibt, Anmeldename und Kürzel bleiben vergeben. Nennt die Boards, die dadurch keinen Administrator mehr haben.")
             .Produces<Loeschantwort>()

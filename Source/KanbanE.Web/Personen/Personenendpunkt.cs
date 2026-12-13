@@ -44,7 +44,7 @@ internal static class Personenendpunkt
             .Produces<Personensuchantwort>()
             .Fehler(StatusCodes.Status400BadRequest, Suchtextfehler);
         Func<HttpContext, Task<IResult>> handler = kontext => LegePersonAnAsync(kontext, personAnlegen);
-        app.MapPost(Pfad, handler).AuchMitKey()
+        app.MapPost(Pfad, handler).Wirkung(Wirkungen.Offen).AuchMitKey()
             .Beschreibe("Legt als angemeldeter Benutzer einen Agenten oder einen Menschen ohne Benutzerkonto an. Mit einem Key nur Agenten: art „human“ ist mit Key 403 anmeldung.sitzung-erforderlich, nichts wird angelegt.")
             .BeschreibeKoerper<Personenkoerper>().Produces<Personenkoerper>(StatusCodes.Status201Created)
             .Fehler(StatusCodes.Status400BadRequest, "anfrage.ungueltig | kuerzel.ungueltig | name.ungueltig | art.ungueltig")

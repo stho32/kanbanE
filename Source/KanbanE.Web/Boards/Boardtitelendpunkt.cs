@@ -16,7 +16,7 @@ internal static class Boardtitelendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, BoardUmbenennen umbenennen)
     {
-        app.MapPut("/api/boards/{slug}/titel", (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, umbenennen))
+        app.MapPut("/api/boards/{slug}/titel", (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, umbenennen)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Benennt ein Board als Administrator mit Sitzung um. Adresse und Aufgabennummern bleiben unverändert.")
             .BeschreibeKoerper<Titeleingabe>().Produces<Titelantwort>()
             .Fehler(400, UngueltigeForm + " | board.titel-leer | board.titel-zu-lang | board.titel-ohne-adresse | board.titel-ungueltig")

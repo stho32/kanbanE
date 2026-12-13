@@ -28,7 +28,7 @@ internal static class Feverendpunkt
         app.MapGet(Pfad, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).AuchMitKey()
             .Beschreibe("Liest die Fever-Einstellungen eines sichtbaren Boards (Puffer, Perzentil, Wochentage, Zonen, Auflösung, Zieltermin) und in vorgabe, welche Felder der Vorgabe folgen.")
             .Produces<Feverantwort>().Fehler(404, BoardUnbekannt);
-        app.MapPatch(Pfad, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, zugang, setzen))
+        app.MapPatch(Pfad, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, zugang, setzen)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Ändert die genannten Fever-Einstellungen (mindestens ein Feld); ein fehlendes Feld bleibt, null setzt es auf die Vorgabe zurück (Puffer und Zieltermin: nicht gesetzt); "
                 + "als Administrator mit Sitzung.")
             .BeschreibeKoerper<Fevereingabebeschreibung>().Produces<Feverantwort>()

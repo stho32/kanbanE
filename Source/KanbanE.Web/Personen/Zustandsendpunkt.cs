@@ -18,7 +18,7 @@ internal sealed class Zustandsendpunkt(PersonZustandSetzen zustandSetzen)
     public void Bilde(IEndpointRouteBuilder app)
     {
         Func<HttpContext, string, Task<IResult>> setze = SetzeAsync;
-        app.MapPut(Pfad, setze)
+        app.MapPut(Pfad, setze).Wirkung(Wirkungen.Offen)
             .Beschreibe("Legt als angemeldeter Benutzer mit Sitzung eine Person still oder holt sie zurück; der gleiche Zielzustand ändert nichts und " +
                 "antwortet wie ein Erfolg. Einen Agenten darf jeder, einen abgebildeten Menschen nur der Superadmin; eine Person mit Benutzer " +
                 "wird nur über das Löschen ihres Benutzers stillgelegt. Die Art ändert sich nie.")

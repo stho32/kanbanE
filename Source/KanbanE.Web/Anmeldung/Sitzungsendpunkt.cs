@@ -41,7 +41,7 @@ internal static class Sitzungsendpunkt
             var ergebnis = await anmeldung.AnmeldenAsync(zugangsdaten.Anmeldename, zugangsdaten.Passwort, alterWert, kontext.RequestAborted);
             return Beantworte(kontext.Response, ergebnis);
         };
-        app.MapPost(Pfad, anmelden).Anonym()
+        app.MapPost(Pfad, anmelden).Wirkung(Wirkungen.Anonym).Anonym()
             .Beschreibe("Meldet den Benutzer mit Passwort an und setzt sein Sitzungscookie.")
             .BeschreibeKoerper<Zugangsdaten>().Produces<Anmeldeantwort>()
             .Fehler(400, "anfrage.ungueltig").Fehler(401, "anmeldung.fehlgeschlagen")
@@ -54,7 +54,7 @@ internal static class Sitzungsendpunkt
             Sitzungscookie.LasseAblaufen(kontext.Response);
             Log.Information("anmeldung.abgemeldet sitzung={Sitzung}", BeschreibeAbmeldung(warBeendet));
             return Results.NoContent();
-        }).Anonym().WithMetadata(new PruefeAutorisierungAuchAnonym())
+        }).Wirkung(Wirkungen.Anonym).Anonym().WithMetadata(new PruefeAutorisierungAuchAnonym())
             .Beschreibe("Beendet die Sitzung und lässt das Sitzungscookie ablaufen.").Produces(204)
             .Fehler(401, "anmeldung.erforderlich").Fehler(403, "anmeldung.sitzung-erforderlich");
     }

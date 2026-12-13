@@ -30,7 +30,7 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
             .Fehler(400, "anfrage.ungueltig | kuerzel.ungueltig | kuerzel.unveraendert")
             .Fehler(403, "recht.fehlt | anmeldung.sitzung-erforderlich").Fehler(404, "person.unbekannt").Fehler(409, "person.kuerzel-vergeben");
         Func<HttpContext, string, Task<IResult>> wechsle = WechsleAsync;
-        app.MapPut(Wechselpfad, wechsle)
+        app.MapPut(Wechselpfad, wechsle).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Ändert als Superadmin das Kürzel einer Person, nur mit bestaetigt: true; Zuständigkeiten, Rechte, Keys und Verlauf folgen, " +
                 "das bisherige Kürzel wird nie wieder frei. If-Match bindet die Bestätigung an den ETag der Folgenantwort. " +
                 "Nur genau dieser Wert passt; ein abweichender Stand ergibt 412. Ohne If-Match ändert sich das Verhalten nicht.")

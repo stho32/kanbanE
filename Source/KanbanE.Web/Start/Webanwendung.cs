@@ -111,6 +111,7 @@ internal static class Webanwendung
         BindeEndpunkteAn(app, konfiguration, ablage, new Zertifikatsablage(zertifikatsordner));
         Wegmetadaten.PruefeEindeutigeFehlerstatus(app);
         Wegmetadaten.PruefeHandlersignaturen(app);
+        Wegmetadaten.PruefeWirkungen(app);
         return app;
     }
 
