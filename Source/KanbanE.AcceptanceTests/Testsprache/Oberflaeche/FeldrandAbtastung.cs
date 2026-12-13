@@ -26,7 +26,7 @@ internal static class FeldrandAbtastung
         ["aufgabe-teilaufgaben.js"] = ["Aufgabenfenster: Teilaufgaben", "Aufgabenfenster: Teilaufgabe bearbeiten"],
         ["board-klassen.js"] = ["Boardklassen"], // Farbwahl als Radio-Gruppe im Formular; die Ansicht öffnet das Formular der eigenen Liste.
         ["board-berichte.js"] = ["Boardberichte"], // Datumsfeld und Spaltenwahl der Berichtsbasis.
-        ["board-anwendungen.js"] = ["Boardanwendungen"], // Kreuzkästchen je registrierter Anwendung; die Ansicht misst die Kästchen der Liste.
+        ["board-anwendungen.js"] = ["Boardanwendungen"], // Nur Kreuzkästchen je registrierter Anwendung, kein Textfeld: die Ansicht misst den Fokusring der Kästchen.
         ["board-termine.js"] = ["Boardtermine"], // Name und Datum im Formular; Farbe, Linie und Stärke sind Radio-Gruppen; die Ansicht öffnet das Formular zum Anlegen.
         ["board-fever.js"] = ["Boardfever"], // Zahlenfelder, Auswahlen und Zieltermin der Fever-Einstellungen.
         ["board-rechte.js"] = ["Boardrechte"], // Radio-Gruppe; die Ansicht misst zusätzlich Suche und Rechteauswahl.
@@ -45,7 +45,7 @@ internal static class FeldrandAbtastung
         yield return new("Boardtitel", $"{Board}/allgemein", "#allgemein-titel");
         yield return new("Boardklassen", $"{Board}/klassen", "#bk-bezeichnung", "label.bk-quellenwahl:has(input[value=eigene])", "#bk-quelle-senden", "#bk-anlegen");
         yield return new("Boardberichte", $"{Board}/berichte", "#bb-datum", "#bb-spalte");
-        yield return new("Boardanwendungen", $"{Board}/anwendungen", "#ba-liste input[type=checkbox]");
+        yield return new("Boardanwendungen", $"{Board}/anwendungen", "#ba-liste input[type=checkbox]") { NurWahlfelder = true };
         yield return new("Boardtermine", $"{Board}/termine", "#bt-name", "#bt-anlegen");
         yield return new("Boardfever", $"{Board}/berichte", "#bf-puffer", "#bf-perzentil", "#bf-gelb-von", "#bf-zieltermin");
         yield return new("Benutzer anlegen", Benutzer, "#personen-anmeldename", "#personen-neu", "label:has([name=art][value=mit])");

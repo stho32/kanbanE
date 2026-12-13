@@ -10,6 +10,9 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
         textarea, select, [role=textbox], [role=searchbox], [role=combobox], [contenteditable=true], .felder-wahl
         """;
 
+    // Wahlfelder (Kreuzkästchen, Radioknöpfe) zeichnet der Browser selbst und sie zählen nicht als Textfelder; ihren Fokusring misst die Abtastung trotzdem.
+    private const string Wahlfelder = "input[type=checkbox], input[type=radio]";
+
     public async Task StelleDarstellungEinAsync(Feldthema thema, int breite)
     {
         await seite.SetViewportSizeAsync(breite, 900);
@@ -46,7 +49,11 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
             """, Felder);
     }
 
-    public async Task<Ringmessung[]> MissFokusringeAsync()
+    public Task<Ringmessung[]> MissFokusringeAsync() => MissFokusringeAsync(Felder);
+
+    public Task<Ringmessung[]> MissFokusringeDerWahlfelderAsync() => MissFokusringeAsync(Wahlfelder);
+
+    private async Task<Ringmessung[]> MissFokusringeAsync(string selektor)
     {
         await seite.Keyboard.PressAsync("Shift");
         return await LiesMesswerteAsync<Ringmessung[]>("""
@@ -56,7 +63,7 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
               feld.blur();
               return ring;
             })
-            """, Felder);
+            """, selektor);
     }
 
     public Task<Ringmessung> MissFokusringAsync() => LiesMesswerteAsync<Ringmessung>("() => missRing(document.activeElement)", "");

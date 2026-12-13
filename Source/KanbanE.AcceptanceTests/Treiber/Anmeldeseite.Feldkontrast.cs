@@ -38,6 +38,9 @@ internal sealed class Feldansicht(string name, string pfad, string sichtbaresFel
     public string SichtbaresFeld { get; } = sichtbaresFeld;
     public bool NurSchmal { get; init; }
 
+    // Die Ansicht hat nur Kreuzkästchen oder Radioknöpfe, keine Textfelder: gemessen wird der Fokusring der Wahlfelder, nicht der Rand von Textfeldern.
+    public bool NurWahlfelder { get; init; }
+
     public IEnumerable<string> AusloeserInReihenfolge()
     {
         foreach (var schritt in _ausloeser)

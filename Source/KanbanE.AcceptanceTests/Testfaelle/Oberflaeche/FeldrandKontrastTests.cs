@@ -97,7 +97,7 @@ public sealed class FeldrandKontrastTests
             try
             {
                 await seite.ZeigeFeldansichtAsync(ansicht);
-                await TasteAnsichtAbAsync(ansicht.Name, seite.Feldkontrast, befunde, ansicht.NurSchmal);
+                await TasteAnsichtAbAsync(ansicht.Name, seite.Feldkontrast, befunde, ansicht.NurSchmal, ansicht.NurWahlfelder);
             }
             catch (Exception fehler) when (fehler is TimeoutException or Microsoft.Playwright.PlaywrightException)
             {
@@ -106,17 +106,23 @@ public sealed class FeldrandKontrastTests
         }
     }
 
-    private static async Task TasteAnsichtAbAsync(string ansicht, FeldkontrastImBrowser browser, List<string> befunde, bool nurSchmal = false)
+    private static async Task TasteAnsichtAbAsync(string ansicht, FeldkontrastImBrowser browser, List<string> befunde, bool nurSchmal = false, bool nurWahlfelder = false)
     {
-        await TasteBreiteAbAsync(ansicht, Feldansicht.SchmaleBreite, browser, befunde);
+        await TasteBreiteAbAsync(ansicht, Feldansicht.SchmaleBreite, browser, befunde, nurWahlfelder);
         if (!nurSchmal)
         {
-            await TasteBreiteAbAsync(ansicht, BreiteDesktop, browser, befunde);
+            await TasteBreiteAbAsync(ansicht, BreiteDesktop, browser, befunde, nurWahlfelder);
         }
     }
 
-    private static async Task TasteBreiteAbAsync(string ansicht, int breite, FeldkontrastImBrowser browser, List<string> befunde)
+    private static async Task TasteBreiteAbAsync(string ansicht, int breite, FeldkontrastImBrowser browser, List<string> befunde, bool nurWahlfelder = false)
     {
+        if (nurWahlfelder)
+        {
+            await TasteWahlfelderAbAsync(ansicht, breite, browser, befunde);
+            return;
+        }
+
         Feldmessung[] systemdunkel = [];
         foreach (var thema in Enum.GetValues<Feldthema>())
         {
@@ -135,6 +141,24 @@ public sealed class FeldrandKontrastTests
             {
                 befunde.Add($"{ort}: Der erzwungene Feldrand weicht vom Systemthema ab.");
             }
+        }
+    }
+
+    // Ansicht ohne Textfelder: mindestens ein sichtbares Wahlfeld, und jeder Fokusring hält die Ringregel (3:1, 2 px breit, 2 px Abstand, sichtbar, unterscheidbar).
+    private static async Task TasteWahlfelderAbAsync(string ansicht, int breite, FeldkontrastImBrowser browser, List<string> befunde)
+    {
+        foreach (var thema in Enum.GetValues<Feldthema>())
+        {
+            await browser.StelleDarstellungEinAsync(thema, breite);
+            var ort = $"{ansicht} · {thema} · {breite}px";
+            var ringe = await browser.MissFokusringeDerWahlfelderAsync();
+            if (ringe.Length == 0)
+            {
+                befunde.Add($"{ort}: keine Wahlfelder gemessen");
+            }
+
+            befunde.AddRange(ringe.Where(ring => !IstErkennbar(ring))
+                .Select(ring => $"{ort} · {ring.Name}: Fokus {ring.Kontrast:F2}:1, {ring.Breite}px, Abstand {ring.Abstand}px, sichtbar={ring.IstSichtbar}, unterscheidbar={ring.Unterscheidbar}"));
         }
     }
 
