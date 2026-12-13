@@ -133,7 +133,7 @@ internal sealed partial class Beschreibungspruefung
         Assert.That(instanz.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "anfrage.abgewiesen"), Is.GreaterThan(0), "Positivkontrolle: die Abweisungen laufen");
     }
 
-    private const long Zuwachsgrenze = 24L * 1024 * 1024;
+    private const long Zuwachsgrenze = 4L * 1024 * 1024;
 
     private long Arbeitsspeicher()
     {
