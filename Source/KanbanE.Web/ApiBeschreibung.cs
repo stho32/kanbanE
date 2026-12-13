@@ -1,9 +1,11 @@
+using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
+using KanbanE.Web.Protokoll;
 using Serilog;
 
 namespace KanbanE.Web;
@@ -29,6 +31,7 @@ internal sealed class ApiBeschreibung(IOpenApiDocumentProvider anbieter)
                 && (pfad == "api" || pfad.StartsWith("api/", StringComparison.Ordinal));
             optionen.CreateSchemaReferenceId = Schemanamen.Vergebe;
             optionen.AddOperationTransformer(Wegtransformer.Ergaenze);
+            optionen.AddOperationTransformer(Endpunktantwortschema.Ergaenze);
             optionen.AddDocumentTransformer(Dokumenttransformer.Ergaenze);
         });
 
@@ -42,7 +45,11 @@ internal sealed class ApiBeschreibung(IOpenApiDocumentProvider anbieter)
         app.MapGet(Dokument, dokument).Anonym()
             .Beschreibe("Liefert die vollständige API-Beschreibung als OpenAPI 3.1.").Produces<JsonObject>();
         app.MapGet(Liste, liste).Anonym()
-            .Beschreibe("Listet die Wege der Instanz knapp nach Pfad und Methode.").Produces<Wegliste>();
+            .Beschreibe("Listet die Wege der Instanz knapp nach Pfad und Methode; mit weg die Einzelheiten eines Pfads, mit format=voll die Liste mit Zusammenfassungen.")
+            .Abfrage("weg", "Ein Pfad wie in der Liste (mit {…}, roh oder kodiert, höchstens 256 Zeichen): liefert Zusammenfassung, Fehlercodes, Körperschema und Abfragen je Methode. Nicht zusammen mit format.")
+            .Abfrage("format", "kurz (Vorgabe: Methode, Pfad und Zugang je Weg) oder voll (zusätzlich die Zusammenfassung je Weg). Nicht zusammen mit weg.")
+            .Produces<Kurzwegliste>().Produces<Wegliste>().Produces<Einzelheitenantwort>()
+            .Fehler(400, Endpunktfehler.Ungueltig).Fehler(404, Endpunktfehler.Unbekannt);
         app.MapGet(Seite, seite).Anonym()
             .Beschreibe("Zeigt die API-Beschreibung als lesbare HTML-Seite.").Produces<string>(contentType: "text/html");
     }
@@ -56,9 +63,33 @@ internal sealed class ApiBeschreibung(IOpenApiDocumentProvider anbieter)
 
     private async Task<IResult> LiefereListeAsync(HttpContext kontext)
     {
-        var sichten = await HoleOderBaueAsync(kontext.RequestAborted);
+        var wahl = Endpunktwahl.Aus(kontext.Request.Query);
         VerbieteTypraten(kontext);
-        return Results.Bytes(sichten.Liste, Json);
+        var istUngueltig = wahl is Endpunktwahl.Ungueltig;
+        if (istUngueltig)
+        {
+            return Results.Json(Abweisung.Merke(kontext, Endpunktfehler.Ungueltig), statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var sichten = await HoleOderBaueAsync(kontext.RequestAborted);
+        return wahl switch
+        {
+            Endpunktwahl.Kurzform => Results.Bytes(sichten.Kurzform, Json),
+            Endpunktwahl.Vollform => Results.Bytes(sichten.Vollform, Json),
+            Endpunktwahl.Einzelheiten einzelheiten => LiefereEinzelheiten(kontext, sichten, einzelheiten.Pfad),
+            _ => throw new InvalidOperationException("Unbekannte Wahl der Endpunkteliste.")
+        };
+    }
+
+    private static IResult LiefereEinzelheiten(HttpContext kontext, Beschreibungssichten sichten, string pfad)
+    {
+        var kenntDenPfad = sichten.Einzelheiten.TryGetValue(pfad, out var bytes);
+        if (!kenntDenPfad)
+        {
+            return Results.Json(Abweisung.Merke(kontext, Endpunktfehler.Unbekannt), statusCode: StatusCodes.Status404NotFound);
+        }
+
+        return Results.Bytes(bytes!, Json);
     }
 
     private static void VerbieteTypraten(HttpContext kontext) => kontext.Response.Headers.XContentTypeOptions = "nosniff";
@@ -108,15 +139,18 @@ internal sealed class ApiBeschreibung(IOpenApiDocumentProvider anbieter)
         using var json = await JsonDocument.ParseAsync(strom, cancellationToken: CancellationToken.None);
         var kompaktesDokument = JsonSerializer.SerializeToUtf8Bytes(json.RootElement);
         var wege = Wegliste.Aus(json.RootElement);
-        var sichten = new Beschreibungssichten(kompaktesDokument, wege.AlsJson(), Beschreibungsseite.Rendere(json.RootElement));
+        var sichten = new Beschreibungssichten(kompaktesDokument, wege.AlsKurzform(), wege.AlsVollform(), Wegeinzelheiten.Aus(json.RootElement),
+            Beschreibungsseite.Rendere(json.RootElement));
         Log.Information("api.beschreibung-gebaut anzahl={Anzahl}", wege.Endpunkte.Count);
         return sichten;
     }
 
-    private sealed class Beschreibungssichten(byte[] dokument, byte[] liste, byte[] seite)
+    private sealed class Beschreibungssichten(byte[] dokument, byte[] kurzform, byte[] vollform, FrozenDictionary<string, byte[]> einzelheiten, byte[] seite)
     {
         public byte[] Dokument { get; } = dokument;
-        public byte[] Liste { get; } = liste;
+        public byte[] Kurzform { get; } = kurzform;
+        public byte[] Vollform { get; } = vollform;
+        public FrozenDictionary<string, byte[]> Einzelheiten { get; } = einzelheiten;
         public byte[] Seite { get; } = seite;
     }
 }

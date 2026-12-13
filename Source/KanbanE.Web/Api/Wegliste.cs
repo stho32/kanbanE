@@ -39,7 +39,13 @@ internal sealed class Wegliste
         return new Wegliste(wege);
     }
 
-    public byte[] AlsJson() => JsonSerializer.SerializeToUtf8Bytes(this, Json);
+    public byte[] AlsVollform() => JsonSerializer.SerializeToUtf8Bytes(this, Json);
+
+    public byte[] AlsKurzform()
+    {
+        var kurzeintraege = Endpunkte.Select(eintrag => new Kurzeintrag(eintrag.Methode, eintrag.Pfad, eintrag.Anonym, eintrag.Zugangsgrenze)).ToList();
+        return JsonSerializer.SerializeToUtf8Bytes(new Kurzwegliste(Ausweis, Wegehinweis.Standard, kurzeintraege), Json);
+    }
 
     internal sealed record Eintrag(string Methode, string Pfad, string Anonym, string Zugangsgrenze, string Zusammenfassung);
 }
