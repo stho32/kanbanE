@@ -149,6 +149,12 @@ Das Budget für `openapi.json` in Entscheidung 4 steigt von 256 KiB auf **320 Ki
 
 Regel: **Wird 320 KiB erreicht, geht die Frage an den product-owner; die Grenze wird nicht still angehoben.**
 
+## Ergänzung 2026-12-13 (Budget der Endpunktliste, Karte #80, PO #80)
+
+Das Budget für `GET /api/endpunkte` steigt von 32 KiB (32 768 Byte) auf **40 KiB (40 960 Byte)**; `openapi.json` bleibt bei 320 KiB. Anlass: Mit I0080 misst die Liste 33 422 Byte, die Grenze war überschritten. Die Anhebung hat der product-owner entschieden (`AI-Team/po-entscheidungen.md` Zeile 478, Commit 87b046d9); gekürzt wird nicht, Zusammenfassungen werden nicht um der Grenze willen verstümmelt. Der Text oben und die Ergänzung vom 2026-12-07 bleiben unverändert; maßgeblich für die Fitness Function von `endpunkte` ist diese Ergänzung.
+
+Regel: **Schwelle 36 864 Byte (90 %).** Misst ein Bericht des entwicklers diesen Wert oder mehr, kommt Karte #287 „Endpunkte-Beschreibung als Kurzform“ vor die nächste Karte, die einen Weg bringt. **Wird 40 960 Byte erreicht, geht die Frage an den product-owner; die Grenze wird danach nie wieder still angehoben.** Jeder Bericht eines entwicklers nennt die Messung (Byte vorher → nachher).
+
 ## Quellen / Bezuege
 
 - Vision R00000 (Leitplanken 1, 3, 5, 6); Auftrag `Dokumentation/Auftrag/kanbanE-auftrag.md` (Abschnitt API); WBS I0033; ADR-0003, ADR-0007, ADR-0009 (R2), ADR-0012 (Anmeldepflicht, Abtasttest), ADR-0017 (Ereignisnamen), ADR-0022 (Weg `bewegen`), ADR-0023 (kein Trimmen); Quellcode: `Source/KanbanE.Web/ApiBeschreibung.cs`, `ApiWege.cs`, `Anmeldung/Anonymitaet.cs`, `Anmeldung/Anmeldepflicht.cs`, `Einrichtung/Einrichtungssperre.cs`, `Start/Webanwendung.cs`, `Fehlerantwort.cs`, `Jsonanfrage.cs`, `Boards/Boardendpunkt.cs`.
