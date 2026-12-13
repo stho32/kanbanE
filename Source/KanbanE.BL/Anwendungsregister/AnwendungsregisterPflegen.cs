@@ -30,6 +30,11 @@ public sealed class AnwendungsregisterPflegen(AnwendungRepository repository, Ti
             return new(null, "anwendung.verwendet", entfernt.Aufgaben);
         }
 
+        if (entfernt.Ausgang == Anwendungsausgang.Gebunden)
+        {
+            return new(null, "anwendung.gebunden", null, entfernt.Boards, entfernt.Archiviert);
+        }
+
         if (entfernt.Ausgang != Anwendungsausgang.Erfolg)
         {
             return Abgewiesen(entfernt.Ausgang);

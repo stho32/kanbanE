@@ -58,6 +58,22 @@ public sealed class AnwendungRepository
           FROM dbo.AufgabeHerkunft WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
          WHERE AnwendungId = @Id;
         """;
+    // Boards, die die Anwendung halten: aktive und archivierte, nie gelöschte (PO #78). Ohne Sperrhinweis auf dbo.Board — die Sperrfolge Boardzeile → Anwendung bleibt unverletzt.
+    private static readonly string ZaehleBindungen = $$"""
+        SELECT CASE WHEN b.ArchiviertAm IS NULL THEN 0 ELSE 1 END, COUNT(*)
+          FROM dbo.BoardAnwendung ba WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
+          JOIN dbo.Board b ON b.Id = ba.BoardId
+         WHERE ba.AnwendungId = @Id
+           AND {{Boardzustand.NichtGeloescht("b")}}
+         GROUP BY CASE WHEN b.ArchiviertAm IS NULL THEN 0 ELSE 1 END;
+        """;
+    // Die Bindungen gelöschter Boards halten nichts fest und fallen mit der Anwendung, in derselben Transaktion.
+    private const string LoescheBindungen = """
+        DELETE
+          FROM dbo.BoardAnwendung
+         WHERE AnwendungId = @Id;
+        """;
+    private const int FremdschluesselVerletzt = 547;
     private const string Entferne = """
         DELETE
           FROM dbo.Anwendung
@@ -168,7 +184,20 @@ public sealed class AnwendungRepository
         }
     }
 
-    internal Task<Entfernausgang> EntfernenAsync(string kuerzel, CancellationToken ct = default) =>
+    internal async Task<Entfernausgang> EntfernenAsync(string kuerzel, CancellationToken ct = default)
+    {
+        try
+        {
+            return await EntferneInEinerTransaktionAsync(kuerzel, ct);
+        }
+        catch (SqlException fehler) when (fehler.Number == FremdschluesselVerletzt)
+        {
+            // Der Riegel der Datenbank hat eine Bindung gefunden, die das Zählen nicht sah: ein zweiter Lauf zählt sie und meldet 409 statt eines Serverfehlers.
+            return await EntferneInEinerTransaktionAsync(kuerzel, ct);
+        }
+    }
+
+    private Task<Entfernausgang> EntferneInEinerTransaktionAsync(string kuerzel, CancellationToken ct) =>
         _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.InTransaktionAsync(transaktion => EntferneUnterSperreAsync(transaktion, kuerzel, ct), ct), ct);
 
@@ -189,11 +218,21 @@ public sealed class AnwendungRepository
             return new Entfernausgang(Anwendungsausgang.Verwendet, aufgaben.Single());
         }
 
+        var gebunden = await transaktion.LiesAsync(ZaehleBindungen, id, leser => (Archiviert: leser.GetInt32(0) == 1, Anzahl: leser.GetInt32(1)), ct);
+        var boards = gebunden.Where(zeile => !zeile.Archiviert).Sum(zeile => zeile.Anzahl);
+        var archiviert = gebunden.Where(zeile => zeile.Archiviert).Sum(zeile => zeile.Anzahl);
+        var istGebunden = boards + archiviert > 0;
+        if (istGebunden)
+        {
+            return new Entfernausgang(Anwendungsausgang.Gebunden, 0, boards, archiviert);
+        }
+
         if (_nachDemZaehlen is not null)
         {
             await _nachDemZaehlen(ct);
         }
 
+        await transaktion.FuehreAusAsync(LoescheBindungen, id, ct);
         // Die Zuordnungen gehören zur Anwendung und halten sie nicht fest; die Remotes bleiben (R00057 K6). Eine Transaktion.
         await transaktion.FuehreAusAsync(LoescheZuordnungen, id, ct);
         await transaktion.FuehreAusAsync(Entferne, id, ct);
@@ -283,6 +322,6 @@ public sealed class AnwendungRepository
     }
 }
 
-internal enum Anwendungsausgang { Erfolg, Unbekannt, KuerzelVergeben, NameVergeben, ZuViele, Verwendet }
+internal enum Anwendungsausgang { Erfolg, Unbekannt, KuerzelVergeben, NameVergeben, ZuViele, Verwendet, Gebunden }
 
-internal sealed record Entfernausgang(Anwendungsausgang Ausgang, int Aufgaben);
+internal sealed record Entfernausgang(Anwendungsausgang Ausgang, int Aufgaben, int Boards = 0, int Archiviert = 0);
