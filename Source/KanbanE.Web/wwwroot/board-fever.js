@@ -16,7 +16,7 @@
   const ZAHLENFORM = /^[0-9]{1,4}$/;
   // Die Vorgaben stehen hier einmal; ein Browsertest gleicht sie gegen die Werte des Servers ab (Bubble B1345).
   const VORGABE = { perzentil: 95, wochentage: 5, gelb: { von: 10, bis: 70 }, rot: { von: 30, bis: 100 }, aufloesung: "tag" };
-  const AUFLOESUNG_TEXT = { tag: "Tag", woche: "Woche (alle 7 T)", monat: "Monat (30 T)" };
+  const AUFLOESUNG_TEXT = { tag: "Tag", woche: "Woche (alle 7 Tage)", monat: "Monat (alle 30 Tage)" };
   const TEXTE = {
     laedt: "Einstellungen werden geladen …",
     sendet: "Einstellung wird gespeichert …",
@@ -48,7 +48,7 @@
     ansicht = { host, stand: null, lesung: 0, gelesen: true, offeneLesungen: new Set(), sendet: false, unbestaetigt: false, rechnenAb, angezeigt: null, verwirftEntwuerfe: false };
     element("laedt").hidden = false;
     formularDomElement.hidden = false;
-    lade(ansicht);
+    lese(ansicht);
   }
 
   function verwirf() {
@@ -78,18 +78,6 @@
   function istFeverstand(inhalt) {
     return (inhalt?.puffer === null || Number.isInteger(inhalt?.puffer)) && Number.isInteger(inhalt?.perzentil) && Number.isInteger(inhalt?.wochentage) && istZone(inhalt?.gelb) && istZone(inhalt?.rot)
       && typeof inhalt?.aufloesung === "string" && (inhalt?.zieltermin === null || typeof inhalt?.zieltermin === "string") && Array.isArray(inhalt?.vorgabe);
-  }
-
-  async function lade(kontext) {
-    const antwort = await liesStand(kontext.host.slug);
-    if (!gilt(kontext)) return;
-
-    element("laedt").hidden = true;
-    if (!pruefeAntwort(kontext, antwort)) return;
-
-    element("ladefehler").hidden = true;
-    element("felder").hidden = false;
-    uebernimm(kontext, antwort.inhalt, KEINE_ENTWUERFE);
   }
 
   const KEINE_ENTWUERFE = {};
@@ -122,11 +110,16 @@
     return false;
   }
 
-  // Die jüngste Lesung gewinnt; eine ältere Antwort, die später eintrifft, wird verworfen. Falsch heißt nur: die Lesung scheiterte; ohne geladenen Stand gibt es nichts nachzulesen.
+  // Die jüngste Lesung gewinnt; eine ältere Antwort, die später eintrifft, wird verworfen. Falsch heißt nur: die jüngste Lesung scheiterte. Auch die erste Lesung zählt: ein Weckruf, der
+  // währenddessen eintrifft, löst eine Nachlesung aus, damit der gezeigte Stand nicht älter ist als das Ereignis.
   async function liesNach() {
     const kontext = ansicht;
-    if (!kontext || kontext.stand === null) return true;
+    if (!kontext) return true;
 
+    return lese(kontext);
+  }
+
+  async function lese(kontext) {
     const lauf = liesEinmal(kontext);
     kontext.offeneLesungen.add(lauf);
     await lauf;
@@ -142,20 +135,30 @@
     if (!gilt(kontext) || kennung !== kontext.lesung) return;
 
     // Gilt die jüngste Lesung, entscheidet sie über „gelesen“; eine ältere, überholte Antwort ändert daran nichts.
+    element("laedt").hidden = true;
     kontext.gelesen = pruefeAntwort(kontext, antwort);
-    if (kontext.gelesen) uebernimm(kontext, antwort.inhalt, kontext.verwirftEntwuerfe ? KEINE_ENTWUERFE : findeEntwuerfe(kontext));
+    if (!kontext.gelesen) return;
+
+    element("ladefehler").hidden = true;
+    element("felder").hidden = false;
+    uebernimm(kontext, antwort.inhalt, kontext.verwirftEntwuerfe || kontext.stand === null ? KEINE_ENTWUERFE : findeEntwuerfe(kontext));
   }
 
   // „Neuen Stand laden“ nach einer unbestätigten Antwort: erst der gelesene Stand ersetzt die Eingaben und gibt das Senden wieder frei.
   async function ladeNeu() {
     const kontext = ansicht;
-    if (!kontext || kontext.stand === null) return true;
+    if (!kontext) return true;
 
     kontext.verwirftEntwuerfe = true;
     const gelesen = await liesNach();
     kontext.verwirftEntwuerfe = false;
     if (gelesen) kontext.unbestaetigt = false;
     return gelesen;
+  }
+
+  // Wahr, solange eine Änderung ohne Bestätigung offen ist: die Warnung der Seite bleibt, bis ladeNeu den Stand gelesen hat.
+  function istUnbestaetigt() {
+    return ansicht?.unbestaetigt === true;
   }
 
   function setzeRechnenAb(iso) {
@@ -370,7 +373,7 @@
 
     element("ladefehler").hidden = true;
     element("laedt").hidden = false;
-    lade(kontext);
+    lese(kontext);
   });
 
   function kannSenden(kontext) {
@@ -460,5 +463,5 @@
     ziel.focus({ preventScroll: true });
   }
 
-  kanbanE.boardFever = { zeige, verwirf, liesNach, ladeNeu, setzeRechnenAb };
+  kanbanE.boardFever = { zeige, verwirf, liesNach, ladeNeu, setzeRechnenAb, istUnbestaetigt };
 }());

@@ -138,6 +138,7 @@ public sealed class FeverImBrowserTests
         await mi.SiehtDieFeverVorgabeAsync("gelb", $"Vorgabe aktiv: {server.GetProperty("gelb").GetProperty("von").GetInt32()} → {server.GetProperty("gelb").GetProperty("bis").GetInt32()} %");
         await mi.SiehtDieFeverVorgabeAsync("rot", $"Vorgabe aktiv: {server.GetProperty("rot").GetProperty("von").GetInt32()} → {server.GetProperty("rot").GetProperty("bis").GetInt32()} %");
         await mi.SiehtDieFeverVorgabeAsync("aufloesung", "Vorgabe aktiv: Tag");
+        await mi.SiehtDieFeverAufloesungsoptionenAsync("Tag", "Woche (alle 7 Tage)", "Monat (alle 30 Tage)");
         Assert.That(server.GetProperty("aufloesung").GetString(), Is.EqualTo("tag"));
         await mi.SiehtDieFeverVorgabeAsync("puffer", "Vorgabe aktiv: kein Puffer");
         await mi.SiehtDieFeverVorgabeAsync("zieltermin", "Vorgabe aktiv: nicht gesetzt");
@@ -256,6 +257,136 @@ public sealed class FeverImBrowserTests
         await mi.LaedtDenNeuenStandNachFeverAsync(steuerung);
         await mi.SiehtDieFeverWarnungKeineBestaetigungAsync(false);
         await mi.SiehtDenFeverstandAsync("9|95|5|10-70|30-100|tag|-");
+    }
+
+    // Befund B1 (Code-Review #81): die Warnung „Keine Bestätigung“ und die Sperre gehören zusammen; kein Speichern auf der Seite hebt die Warnung auf, solange der Fever-Abschnitt gesperrt ist.
+    [TestCase("datum-speichern")]
+    [TestCase("datum-zuruecksetzen")]
+    [TestCase("spalte-speichern")]
+    [TestCase("spalte-zuruecksetzen")]
+    public async Task Wenn_nach_einer_verlorenen_Fever_Antwort_Rechnen_ab_oder_Erledigt_heisst_gespeichert_wird_dann_bleiben_Warnung_und_Nachladeknopf_bis_zur_Klaerung_und_danach_laesst_sich_Fever_speichern(string aktion)
+    {
+        const string Folgen = "Abschlussspalte folgen (derzeit: Erledigt)";
+        await using var welt = await Fever.GegebenEntwicklungAsync();
+        if (aktion == "datum-zuruecksetzen")
+        {
+            await welt.AndereSitzungSetztRechnenAbAsync("2026-10-01");
+        }
+
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        var steuerung = await mi.BeobachtetDieFeverAenderungenAsync();
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await mi.SiehtDenFeverstandAsync(Vorgabestand);
+        if (aktion == "spalte-zuruecksetzen")
+        {
+            await mi.WaehltDieErledigtspalteAsync("In Arbeit");
+            await mi.SpeichertDieErledigtspalteAsync();
+            await mi.SiehtDenBerichtsstandAsync("", "In Arbeit");
+        }
+
+        steuerung.AntwortVerloren = true;
+        await mi.GibtFeverEinAsync("puffer", "9");
+        await mi.SpeichertFeverAsync();
+        await mi.SiehtDieFeverWarnungKeineBestaetigungAsync(true);
+        await welt.DannLiestDieApiAsync("9|95|5|10-70|30-100|tag|-|perzentil,wochentage,gelb,rot,aufloesung");
+        steuerung.AntwortVerloren = false;
+
+        switch (aktion)
+        {
+            case "datum-speichern":
+                await mi.GibtDasBerichtsdatumEinAsync("01.11.2026");
+                await mi.SpeichertDasBerichtsdatumAsync();
+                await mi.SiehtDenBerichtsstandAsync("01.11.2026", Folgen);
+                break;
+            case "datum-zuruecksetzen":
+                await mi.SiehtDenBerichtsstandAsync("01.10.2026", Folgen);
+                await mi.SetztDasBerichtsdatumZurueckAsync();
+                await mi.SiehtDenBerichtsstandAsync("", Folgen);
+                break;
+            case "spalte-speichern":
+                await mi.WaehltDieErledigtspalteAsync("In Arbeit");
+                await mi.SpeichertDieErledigtspalteAsync();
+                await mi.SiehtDenBerichtsstandAsync("", "In Arbeit");
+                break;
+            default:
+                await mi.SetztDieErledigtspalteZurueckAsync();
+                await mi.SiehtDenBerichtsstandAsync("", Folgen);
+                break;
+        }
+
+        await mi.SiehtDieFeverWarnungKeineBestaetigungAsync(true);
+        await mi.GibtFeverEinAsync("puffer", "10");
+        await mi.SpeichertFeverAsync();
+        await Task.Delay(300);
+        Assert.That(steuerung.Koerper, Has.Count.EqualTo(1), "vor der Klärung sendet der Fever-Abschnitt nichts");
+        await mi.SiehtDieFeverWarnungKeineBestaetigungAsync(true);
+
+        steuerung.LesenFaelltAus = true;
+        await mi.LaedtDenNeuenStandNachFeverAsync(steuerung);
+        await mi.SiehtDieFeverWarnungKeineBestaetigungAsync(true);
+
+        steuerung.LesenFaelltAus = false;
+        await mi.LaedtDenNeuenStandNachFeverAsync(steuerung);
+        await mi.SiehtDieFeverWarnungKeineBestaetigungAsync(false);
+        await mi.SiehtDenFeverstandAsync("9|95|5|10-70|30-100|tag|-");
+        await mi.GibtFeverEinAsync("puffer", "10");
+        await mi.SpeichertFeverAsync();
+        await welt.DannLiestDieApiAsync("10|95|5|10-70|30-100|tag|-|perzentil,wochentage,gelb,rot,aufloesung");
+        await mi.SiehtDenFeverstandAsync("10|95|5|10-70|30-100|tag|-");
+    }
+
+    // Härtung aus dem Code-Review #81: ein Weckruf während der ersten Lesung löst eine Nachlesung aus; „aktualisiert“ gilt erst, wenn der angezeigte Stand der gelesene ist.
+    [Test]
+    public async Task Wenn_der_Weckruf_waehrend_der_ersten_Lesung_eintrifft_dann_liest_die_Seite_nach_und_meldet_die_Aktualisierung_erst_mit_dem_gelesenen_Stand()
+    {
+        await using var welt = await Fever.GegebenEntwicklungAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        var steuerung = await mi.BeobachtetDieFeverAenderungenAsync();
+        steuerung.ErstesLesenAnhalten = true;
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await welt.WarteAufOffeneStroemeAsync(1);
+        await mi.WartetBisDasErsteFeverLesenUnterwegsIstAsync(steuerung);
+
+        await welt.AndereSitzungSetztAsync("""{"puffer":12}""");
+        var nachgelesen = await mi.SiehtEinZweitesFeverLesenAsync(steuerung);
+        steuerung.GibDasErsteLesenFrei();
+
+        await mi.SiehtDenFeverstandAsync("12|95|5|10-70|30-100|tag|-");
+        await mi.SiehtDieAktualisierungsmeldungAsync();
+        Assert.That(nachgelesen, Is.True, "der Weckruf löste ein zweites Lesen aus");
+    }
+
+    // Härtung aus dem Code-Review #81: scheitert das Lesen nach einem Weckruf, steht nicht mehr „aktualisiert“, sondern, dass die Anzeige nicht aktuell sein kann; das nächste gelungene Lesen meldet wieder „aktualisiert“.
+    [TestCase("fever")]
+    [TestCase("berichtsbasis")]
+    public async Task Wenn_das_Lesen_nach_einem_Weckruf_scheitert_dann_steht_die_Anzeige_als_nicht_aktuell_und_nicht_als_aktualisiert(string lesen)
+    {
+        await using var welt = await Fever.GegebenEntwicklungAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        var fever = await mi.BeobachtetDieFeverAenderungenAsync();
+        var netz = await mi.LegtDasNetzNachBedarfLahmAsync();
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await mi.SiehtDenFeverstandAsync(Vorgabestand);
+        await welt.WarteAufOffeneStroemeAsync(1);
+
+        await welt.AndereSitzungSetztAsync("""{"puffer":12}""");
+        await mi.SiehtDenFeverstandAsync("12|95|5|10-70|30-100|tag|-");
+        await mi.SiehtDieAktualisierungsmeldungAsync();
+
+        fever.LesenFaelltAus = lesen == "fever";
+        netz.LesenFaelltAus = lesen == "berichtsbasis";
+        await welt.AndereSitzungSetztAsync("""{"puffer":20}""");
+        await mi.SiehtDenBerichtshinweisAsync("Die Einstellungen konnten nicht neu geladen werden. Die Anzeige ist möglicherweise nicht aktuell.");
+        if (lesen == "fever")
+        {
+            await mi.SiehtDenFeverstandAsync("12|95|5|10-70|30-100|tag|-");
+        }
+
+        fever.LesenFaelltAus = false;
+        netz.LesenFaelltAus = false;
+        await welt.AndereSitzungSetztAsync("""{"puffer":21}""");
+        await mi.SiehtDenFeverstandAsync("21|95|5|10-70|30-100|tag|-");
+        await mi.SiehtDieAktualisierungsmeldungAsync();
     }
 
     // R00131 Tastatur und Kontrast: Tab folgt der Feldfolge mit sichtbarem Fokus, Eingabe speichert; jeder Text hält 4,5:1 bei 360 px in hell und beiden dunklen Themen.

@@ -63,6 +63,8 @@ internal sealed partial class Anmeldeseite
 
     public async Task SiehtDieFeverVorgabeAsync(string feld, string text) => await Assertions.Expect(Feverfeld(feld + "-vorgabe")).ToHaveTextAsync(text);
 
+    public async Task SiehtDieFeverAufloesungsoptionenAsync(params string[] texte) => await Assertions.Expect(Feverfeld("aufloesung").Locator("option")).ToHaveTextAsync(texte);
+
     public async Task SiehtDieFeverEinheitAsync(string text) => await Assertions.Expect(Feverfeld("puffer-einheit")).ToHaveTextAsync(text);
 
     public async Task SiehtDenFeverfehlerAsync(string feld, string text, string fokus)
@@ -98,6 +100,20 @@ internal sealed partial class Anmeldeseite
         }
     }
 
+    // Die erste Lesung des Fever-Stands ist unterwegs und holt den Stand des Servers von jetzt; die Seite sieht ihn erst nach der Freigabe.
+    public async Task WartetBisDasErsteFeverLesenUnterwegsIstAsync(Feversteuerung steuerung) => await steuerung.ErstesLesenGeholt.WaitAsync(TimeSpan.FromSeconds(15));
+
+    // Kommt ein zweites Lesen an den Server, hat die Seite auf den Weckruf reagiert; es kommt keines, wenn der Weckruf während der ersten Lesung verloren geht (dann nach drei Sekunden falsch).
+    public async Task<bool> SiehtEinZweitesFeverLesenAsync(Feversteuerung steuerung)
+    {
+        for (var versuch = 0; versuch < 30 && steuerung.Lesungen < 2; versuch++)
+        {
+            await _seite.WaitForTimeoutAsync(100);
+        }
+
+        return steuerung.Lesungen >= 2;
+    }
+
     public async Task SiehtDieAktualisierungsmeldungAsync() => await Assertions.Expect(_seite.Locator("#bb-status")).ToHaveTextAsync("Einstellungen aktualisiert.");
 
     // Zeichnet jede Änderung an den Fever-Einstellungen auf, die den Server erreicht, mit ihrem Körper; antwortet auf Wunsch erst, wenn der Test freigibt, oder gar nicht (die Antwort geht verloren).
@@ -108,10 +124,22 @@ internal sealed partial class Anmeldeseite
         {
             if (route.Request.Method != "PATCH")
             {
+                steuerung.ZaehleLesung();
                 if (steuerung.LesenFaelltAus)
                 {
                     steuerung.ZaehleLesefehler();
                     await route.AbortAsync();
+                    return;
+                }
+
+                if (steuerung.NimmtDasErsteLesenAus())
+                {
+                    // Der Server antwortet jetzt, die Seite bekommt die Antwort erst, wenn der Test sie freigibt: ein Stand, der beim Eintreffen schon überholt sein kann.
+                    await using var anfragen = await _playwright.APIRequest.NewContextAsync(new() { IgnoreHTTPSErrors = true, StorageState = await _kontext.StorageStateAsync() });
+                    var antwort = await anfragen.FetchAsync(route.Request.Url, new() { Method = "GET", Headers = new Dictionary<string, string> { ["Accept"] = "application/json" } });
+                    steuerung.MeldeDasErsteLesenGeholt();
+                    await steuerung.WarteAufDieFreigabeDesErstenLesensAsync();
+                    await route.FulfillAsync(new() { Response = antwort });
                     return;
                 }
 
@@ -234,7 +262,11 @@ internal sealed partial class Anmeldeseite
     internal sealed class Feversteuerung
     {
         private readonly TaskCompletionSource _frei = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _geholt = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _erstesLesenFrei = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int _lesefehler;
+        private int _lesungen;
+        private int _ersteLesungVergeben;
 
         public ConcurrentQueue<string> Koerper { get; } = new();
 
@@ -243,6 +275,22 @@ internal sealed partial class Anmeldeseite
         public volatile bool AntwortVerloren;
 
         public volatile bool LesenFaelltAus;
+
+        public volatile bool ErstesLesenAnhalten;
+
+        public Task ErstesLesenGeholt => _geholt.Task;
+
+        public int Lesungen => Volatile.Read(ref _lesungen);
+
+        public void ZaehleLesung() => Interlocked.Increment(ref _lesungen);
+
+        public bool NimmtDasErsteLesenAus() => ErstesLesenAnhalten && Interlocked.Exchange(ref _ersteLesungVergeben, 1) == 0;
+
+        public void MeldeDasErsteLesenGeholt() => _geholt.TrySetResult();
+
+        public Task WarteAufDieFreigabeDesErstenLesensAsync() => _erstesLesenFrei.Task;
+
+        public void GibDasErsteLesenFrei() => _erstesLesenFrei.TrySetResult();
 
         public int Lesefehler => Volatile.Read(ref _lesefehler);
 

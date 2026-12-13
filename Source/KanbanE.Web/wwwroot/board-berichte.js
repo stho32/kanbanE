@@ -26,6 +26,7 @@
     spalte: "Einstellung wird gespeichert …",
     spalteZurueck: "Einstellung wird zurückgesetzt …",
     live: "Einstellungen aktualisiert.",
+    nichtAktuell: "Die Einstellungen konnten nicht neu geladen werden. Die Anzeige ist möglicherweise nicht aktuell.",
     keinRecht: "Du hast kein Recht, die Berichte dieses Boards einzurichten.",
     boardWeg: "Das Board ist nicht verfügbar.",
     ladefehler: "Die Einstellungen konnten nicht geladen werden.",
@@ -59,7 +60,7 @@
     if (!treffer) return;
 
     verwirf();
-    ansicht = { slug: liesSlug(treffer[1]), hash: window.location.hash, stand: null, spalten: null, sendet: null, lesung: 0, offeneLesungen: new Set(), uebernommen: 0, verwirftEntwuerfe: false,
+    ansicht = { slug: liesSlug(treffer[1]), hash: window.location.hash, stand: null, spalten: null, sendet: null, lesung: 0, offeneLesungen: new Set(), uebernommen: 0, verwirftEntwuerfe: false, nichtAktuell: false,
       angezeigtesDatum: "", angezeigteAuswahl: FOLGT_DER_ABSCHLUSSSPALTE, schliesseStrom: null };
     seite.zeigeNur(["board-berichte"]);
     seite.setzeZustand("angemeldet");
@@ -226,10 +227,24 @@
     }
 
     const lesbar = boardTitel.istBoardstand(boardAntwort, kontext.slug) && istSpaltenliste(boardAntwort.inhalt.spalten) && standAntwort.status === 200 && istBerichtsstand(standAntwort.inhalt);
-    if (!lesbar || !feverGelesen) return;
+    if (!lesbar || !feverGelesen) {
+      // Ein gescheitertes Lesen nach einem Weckruf lässt nie die Erfolgsmeldung eines früheren Lesens stehen: die Anzeige kann veraltet sein.
+      if (optionen.live && !kontext.sendet) {
+        kontext.nichtAktuell = true;
+        setzeStatus(TEXTE.nichtAktuell);
+      }
+
+      return;
+    }
 
     uebernimm(kontext, standAntwort.inhalt, boardAntwort.inhalt.spalten, kontext.verwirftEntwuerfe ? KEINE_ENTWUERFE : findeEntwuerfe(kontext));
-    if (meldeLive) setzeStatus(TEXTE.live);
+    if (meldeLive) {
+      kontext.nichtAktuell = false;
+      setzeStatus(TEXTE.live);
+    } else if (kontext.nichtAktuell && !kontext.sendet) {
+      kontext.nichtAktuell = false;
+      setzeStatus("");
+    }
   }
 
   // Ein Feld, in dem der Mensch etwas anderes stehen hat als den zuletzt gezeigten Stand, trägt einen Entwurf.
@@ -465,9 +480,9 @@
     // Erst der vom Server gelesene Stand ersetzt die Eingaben und nimmt die Warnung weg; scheitert das Lesen, bleibt beides stehen.
     const vorher = kontext.uebernommen;
     kontext.verwirftEntwuerfe = true;
-    await Promise.all([liesNach(kontext), kanbanE.boardFever.ladeNeu()]);
+    const [, feverGelesen] = await Promise.all([liesNach(kontext), kanbanE.boardFever.ladeNeu()]);
     kontext.verwirftEntwuerfe = false;
-    if (!gilt(kontext) || kontext.uebernommen === vorher) return;
+    if (!gilt(kontext) || kontext.uebernommen === vorher || !feverGelesen || kanbanE.boardFever.istUnbestaetigt()) return;
 
     element("unbestaetigt").hidden = true;
     ueberschriftDomElement.focus();
@@ -477,7 +492,8 @@
     if (kontext.sendet) return null;
 
     element("fehler").textContent = "";
-    element("unbestaetigt").hidden = true;
+    // Die Warnung gehört beiden Abschnitten: ein Speichern hier nimmt sie nicht weg, solange der Fever-Abschnitt gesperrt ist und nur „Neuen Stand laden“ ihn freigibt.
+    if (!kanbanE.boardFever.istUnbestaetigt()) element("unbestaetigt").hidden = true;
     kontext.sendet = art;
     setzeSendesperre(true);
     setzeStatus(TEXTE[art]);
