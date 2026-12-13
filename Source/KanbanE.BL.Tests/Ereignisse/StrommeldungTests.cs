@@ -33,6 +33,7 @@ public sealed class StrommeldungTests
         ("klasse.angelegt", ["id", "art", "board", "zeit"]),
         ("klasse.geaendert", ["id", "art", "board", "zeit"]),
         ("klasse.entfernt", ["id", "art", "board", "zeit"]),
+        ("board.berichtsbasis-geaendert", ["id", "art", "board", "zeit"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
         ("recht.entzogen", ["id", "art", "board", "zeit"])
@@ -95,6 +96,19 @@ public sealed class StrommeldungTests
         Assert.That(rahmen, Does.Contain($"event: {art}\n").And.Contain("\"board\":\"entwicklung\""), "Positivkontrolle: Art und Board stehen im Rahmen");
         Assert.That(rahmen, Does.Not.Contain("Geheimprojekt").And.Not.Contain("risiko").And.Not.Contain("orange").And.Not.Contain("aufgabe").And.Not.Contain("spalte"));
         Assert.That(Daten(rahmen).EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "id", "art", "board", "zeit" }));
+    }
+
+    // B1326 (ADR-0085 Entscheidung 7; Angriffsmatrix I0080 J1): der Weckruf der Berichtsbasis trägt weder Datum noch Spalten-Id noch Namen.
+    [Test]
+    public void Wenn_die_Berichtsbasis_gemeldet_wird_dann_traegt_der_Rahmen_weder_Datum_noch_Spalte_noch_Namen()
+    {
+        var ereignis = new GeschriebenesEreignis(7, 1, "board.berichtsbasis-geaendert", Zeit, Aufgabe, 5, 3);
+
+        var rahmen = Strommeldung.Bilde(ereignis, "entwicklung")!;
+
+        Assert.That(rahmen, Does.Contain("event: board.berichtsbasis-geaendert\n").And.Contain("\"board\":\"entwicklung\""), "Positivkontrolle: Art und Board stehen im Rahmen");
+        Assert.That(Daten(rahmen).EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "id", "art", "board", "zeit" }));
+        Assert.That(rahmen, Does.Not.Contain("aufgabe").And.Not.Contain("spalte").And.Not.Contain("von").And.Not.Contain("nach").And.Not.Contain("2026-11-01"));
     }
 
     [Test]

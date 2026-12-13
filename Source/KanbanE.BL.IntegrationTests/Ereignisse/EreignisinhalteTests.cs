@@ -16,6 +16,7 @@ using KanbanE.BL.Benutzerverwaltung.Anmeldungseinrichten;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Boardklassen;
 using KanbanE.BL.Boardkopie;
+using KanbanE.BL.Boards.Berichtsbasis;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Boards.Archivierung;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
@@ -123,6 +124,12 @@ public sealed class EreignisinhalteTests
         var klasseGeaendert = await new BoardklasseAendern(klassenzugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, klassenrecht, "risiko", "Wagnis", "red", null, default);
         var klasseEntfernt = await new BoardklasseEntfernen(klassenzugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, klassenrecht, "risiko", null, default);
 
+        var berichtszugang = new Berichtsbasiszugang(verbindung);
+        var berichtsrecht = (Einstellungszugriff.Erlaubt)await berichtszugang.PruefeAsync(welt.Mi, entwurf.Slug, default);
+        var rechnenAb = await new RechnenAbSetzen(berichtszugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, berichtsrecht, new DateOnly(2026, 11, 1), default);
+        var erledigtHeisst = await new ErledigtHeisstSetzen(berichtszugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, berichtsrecht, entwurf.Spalten.Abschlussspalte.Id, default);
+        Assert.That(rechnenAb, Is.TypeOf<Berichtsbasisergebnis.Gesetzt>());
+        Assert.That(erledigtHeisst, Is.TypeOf<Berichtsbasisergebnis.Gesetzt>());
         Assert.That(klassenquelle, Is.TypeOf<Boardklassenergebnis.QuelleGesetzt>());
         Assert.That(klasseAngelegt, Is.TypeOf<Boardklassenergebnis.Angelegt>());
         Assert.That(klasseGeaendert, Is.TypeOf<Boardklassenergebnis.Geaendert>());
@@ -161,7 +168,7 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
             "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "aufgabe.zustaendige", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
-            "board.angelegt", "board.dupliziert", "board.umbenannt", "klasse.angelegt", "klasse.entfernt", "klasse.geaendert", "klassen.quelle-gesetzt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
+            "board.angelegt", "board.dupliziert", "board.erledigt-heisst-gesetzt", "board.rechnen-ab-gesetzt", "board.umbenannt", "klasse.angelegt", "klasse.entfernt", "klasse.geaendert", "klassen.quelle-gesetzt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
             "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
