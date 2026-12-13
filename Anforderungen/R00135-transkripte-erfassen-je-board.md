@@ -1,10 +1,10 @@
 ---
-id: R00132
+id: R00135
 status: Neu
 datum: 2026-12-12
 ---
 
-# R00132: „Transkripte erfassen“ je Board — eigenen Wert setzen und zurück auf die Vorgabe, über die API und im Reiter „Transkripte“
+# R00135: „Transkripte erfassen“ je Board — eigenen Wert setzen und zurück auf die Vorgabe, über die API und im Reiter „Transkripte“
 
 ## Beschreibung
 
