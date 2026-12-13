@@ -12,7 +12,8 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
 public sealed class AlsAgentBeschreibungTests
 {
     private const int GrenzeOpenapiInByte = 327_680;
-    private const int GrenzeEndpunkteInByte = 32_768;
+    // PO #80 (po-entscheidungen.md Zeile 478): Grenze von /api/endpunkte 40 960 Byte, Schwelle 36 864 Byte (90 %); erreichen heißt Frage an den PO.
+    private const int GrenzeEndpunkteInByte = 40_960;
     private static readonly ImmutableArray<string> Codes = ["wer.ungueltig", "wer.unbekannt", "wer.keine-vertretung", "wer.stillgelegt", "wer.umbenannt"];
 
     [Test]

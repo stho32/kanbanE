@@ -392,7 +392,8 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
             if (sicht == 1)
             {
                 listenlaenge = danach.Koerperbytes.Length;
-                Assert.That(listenlaenge, Is.InRange(1, 32_768));
+                // PO #80 (po-entscheidungen.md Zeile 478): Grenze von /api/endpunkte 40 960 Byte.
+                Assert.That(listenlaenge, Is.InRange(1, 40_960));
             }
         }
 
