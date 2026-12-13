@@ -18,7 +18,7 @@ public sealed class BoardklassenschemaTests
         var board = await welt.MiLegtAnAsync("Entwicklung");
 
         Assert.That(await Namen(welt, "SELECT name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID(N'dbo.BoardKlassenwahl')"),
-            Is.EquivalentTo(new[] { "PK_BoardKlassenwahl", "UX_BoardKlassenwahl_Quelle" }));
+            Is.EquivalentTo(new[] { "PK_BoardKlassenwahl", "UX_BoardKlassenwahl_Board" }));
         Assert.That(await Namen(welt, "SELECT name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID(N'dbo.BoardKlasse')"),
             Is.EquivalentTo(new[] { "PK_BoardKlasse", "UX_BoardKlasse_Bezeichnung", "UX_BoardKlasse_Position" }));
         Assert.That(await Namen(welt, "SELECT name FROM sys.foreign_keys WHERE parent_object_id = OBJECT_ID(N'dbo.BoardKlasse')"),

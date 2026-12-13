@@ -15,11 +15,11 @@ internal static class Boardteile
             ["Erfassen"], ["BoardId", "GesetztAm", "GesetztVonBenutzerId"]);
         yield return new KopierterBoardteil("dbo.BoardKlassenwahl", "KlassenwahlKopierenAsync",
             "Die Wahl der Klassen bleibt erhalten und ist unwirksam; ohne Wahl der Vorlage hat auch die Kopie keine und folgt der Vorgabe.",
-            ["Quelle"], ["BoardId", "GesetztAm", "GesetztVonBenutzerId"]);
+            ["Quelle"], ["BoardId", "QuelleNr", "GesetztAm", "GesetztVonBenutzerId"]);
         yield return new KopierterBoardteil("dbo.BoardKlasse", "KlassenKopierenAsync",
             "Die eigenen Klassen bleiben erhalten und sind unwirksam; die Kopie behält die Identität (KlasseId), nie den Schlüssel als Text.",
             ["KlasseId", "Bezeichnung", "Farbe", "Position"],
-            ["BoardId", "Quelle", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId"]);
+            ["BoardId", "Quelle", "QuelleNr", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId"]);
         yield return new KopierterBoardteil("dbo.BoardBerichtsbasis", "BerichtsbasisKopierenAsync",
             "Die Einstellung bleibt gespeichert und ist unwirksam; sie hält keine Spalte fest, weil beim Löschen des Boards alle Spalten bleiben.",
             ["RechnenAb"], ["BoardId", "ErledigtSpalteId", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId"]);
