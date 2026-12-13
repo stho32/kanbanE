@@ -1,10 +1,10 @@
 ---
-id: R00127
+id: R00132
 status: Neu
 datum: 2026-12-12
 ---
 
-# R00127: Anwendungen binden — Bindung über die API, Reiter „Anwendungen“, Kopf der Board-Sicht, Meldung im Register
+# R00132: Anwendungen binden — Bindung über die API, Reiter „Anwendungen“, Kopf der Board-Sicht, Meldung im Register
 
 ## Beschreibung
 
