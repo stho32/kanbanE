@@ -10,6 +10,7 @@ internal sealed partial class Anmeldeseite
     public async Task ArchiviereDasBoardAsync(string titel)
     {
         var rueckfrage = await OeffneArchivierungsdialogAsync(titel);
+        await Assertions.Expect(rueckfrage.Locator("#archiv-dialog-rueckfrage")).ToContainTextAsync("Du kannst das Board unter „Boardübersicht → Archiviert“ zurückholen.");
         await BetaetigeMitEnterAsync(rueckfrage.GetByRole(AriaRole.Button, new() { Name = "Archivieren", Exact = true }));
         await Assertions.Expect(_seite.GetByText($"Board „{titel}“ archiviert.", new() { Exact = true })).ToBeVisibleAsync();
         await Assertions.Expect(_seite.GetByRole(AriaRole.Button, new() { Name = "Rückgängig", Exact = true })).ToBeVisibleAsync();
@@ -36,29 +37,30 @@ internal sealed partial class Anmeldeseite
     public async Task OeffneArchivUeberDenBoardumschalterAsync(string archivierterTitel, int anzahl)
     {
         await BetaetigeMitEnterAsync(_seite.Locator("#board-umschalter"));
-        var archiv = _seite.GetByRole(AriaRole.Option, new() { Name = $"Archivierte Boards ({anzahl})", Exact = true });
-        await Assertions.Expect(archiv).ToBeVisibleAsync();
+        await Assertions.Expect(_seite.Locator("#board-optionen")).ToHaveAttributeAsync("aria-busy", "false");
+        await Assertions.Expect(_seite.GetByRole(AriaRole.Option, new() { Name = "Archivierte Boards" })).ToHaveCountAsync(0);
         await Assertions.Expect(_seite.GetByRole(AriaRole.Option, new() { Name = archivierterTitel, Exact = true })).ToHaveCountAsync(0);
-        var suche = _seite.GetByRole(AriaRole.Combobox, new() { Name = "Board suchen" });
         var anzahlOptionen = await _seite.Locator("#board-optionen").GetByRole(AriaRole.Option).CountAsync();
-        for (var index = 1; index < anzahlOptionen; index++)
-        {
-            await suche.PressAsync("ArrowDown");
-        }
-        await Assertions.Expect(archiv).ToHaveAttributeAsync("aria-selected", "true");
-        await suche.PressAsync("Enter");
-        await Assertions.Expect(_seite.GetByRole(AriaRole.Heading, new() { Name = "Archivierte Boards", Exact = true })).ToBeFocusedAsync();
+        for (var index = 0; index < Math.Max(1, anzahlOptionen); index++) await _seite.Keyboard.PressAsync("ArrowDown");
+        await Assertions.Expect(_seite.Locator("#board-alle")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Enter");
+        var reiter = _seite.GetByRole(AriaRole.Link, new() { Name = $"Archiviert ({anzahl})", Exact = true });
+        await BetaetigeMitEnterAsync(reiter);
+        await Assertions.Expect(_seite.Locator("#boards-archiv")).ToHaveAttributeAsync("aria-current", "page");
+        await Assertions.Expect(_seite.Locator("#boards-titel")).ToBeFocusedAsync();
         Assert.That(await _seite.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"), Is.True);
     }
 
     public async Task HoleDasBoardAusDemArchivAsync(string titel, int anzahl)
     {
-        var karten = _seite.Locator("#archiv-liste").GetByText($"{anzahl} Karten", new() { Exact = true });
+        var karten = _seite.Locator("#boards-liste dt:text-is('Karten gesamt') + dd");
+        await Assertions.Expect(karten).ToHaveTextAsync(anzahl.ToString());
         await Assertions.Expect(karten).ToBeVisibleAsync();
-        var zurueckholen = _seite.GetByRole(AriaRole.Button, new() { Name = $"{titel} zurückholen", Exact = true });
+        await BetaetigeMitEnterAsync(_seite.GetByRole(AriaRole.Button, new() { Name = $"Aktionen für {titel}" }));
+        var zurueckholen = _seite.GetByRole(AriaRole.Menuitem, new() { Name = "Zurückholen" });
         await HoleMitGehaltenerAntwortZurueckAsync(zurueckholen);
-        await Assertions.Expect(zurueckholen).ToHaveCountAsync(0);
-        await Assertions.Expect(_seite.Locator("#archiv-leer")).ToHaveTextAsync("Kein archiviertes Board.");
+        await Assertions.Expect(_seite.Locator("#boards-liste li")).ToHaveCountAsync(0);
+        await Assertions.Expect(_seite.Locator("#boards-leer")).ToHaveTextAsync("Kein archiviertes Board.");
         await Assertions.Expect(_seite.GetByText($"Board „{titel}“ ist wieder da.", new() { Exact = true })).ToBeVisibleAsync();
         await BetaetigeMitEnterAsync(_seite.GetByRole(AriaRole.Link, new() { Name = "Board öffnen", Exact = true }));
         await Boardsicht.ZeigtTitelAsync(titel);
@@ -74,14 +76,30 @@ internal sealed partial class Anmeldeseite
 
     public async Task PruefeFehlerBeimZurueckholenAsync(string titel, int antwortstatus)
     {
+        if (antwortstatus is 403 or 404)
+        {
+            await _seite.RouteAsync("**/api/board-uebersicht?*", route => route.FulfillAsync(new()
+            {
+                Json = new { boards = Array.Empty<object>(), weiter = false, archivierte = 0 }
+            }));
+        }
         await _seite.RouteAsync("**/api/boards/altsystem/archivierung", route => AntworteMitArchivfehlerAsync(route, antwortstatus),
             new() { Times = 1 });
-        var zeile = _seite.Locator("#archiv-liste li").Filter(new() { HasText = titel });
-        await BetaetigeMitEnterAsync(zeile.GetByRole(AriaRole.Button, new() { Name = $"{titel} zurückholen", Exact = true }));
-        if (antwortstatus == 404)
+        var zeile = _seite.Locator("#boards-liste li").Filter(new() { HasText = titel });
+        await BetaetigeMitEnterAsync(zeile.GetByRole(AriaRole.Button, new() { Name = $"Aktionen für {titel}" }));
+        await BetaetigeMitEnterAsync(_seite.GetByRole(AriaRole.Menuitem, new() { Name = "Zurückholen" }));
+        if (antwortstatus == 401)
+        {
+            await Assertions.Expect(_seite.Locator("form#anmeldung")).ToBeVisibleAsync();
+            return;
+        }
+        if (antwortstatus is 403 or 404)
         {
             await Assertions.Expect(zeile).ToHaveCountAsync(0);
-            await Assertions.Expect(_seite.Locator("#archiv-ansage")).ToHaveTextAsync("Das Board ist nicht mehr im Archiv.");
+            await Assertions.Expect(_seite.Locator("#boards-leer")).ToBeVisibleAsync();
+            await Assertions.Expect(_seite.GetByRole(AriaRole.Link, new() { Name = "Board öffnen" })).ToHaveCountAsync(0);
+            if (antwortstatus == 404) await Assertions.Expect(_seite.Locator("#boards-hinweistext")).ToHaveTextAsync("Das Board ist nicht mehr im Archiv.");
+            else await Assertions.Expect(_seite.Locator("#boards-aktionsfehler")).ToBeVisibleAsync();
             return;
         }
 
@@ -91,7 +109,7 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(erneut).ToBeFocusedAsync();
         await BetaetigeMitEnterAsync(erneut);
         await Assertions.Expect(zeile).ToHaveCountAsync(0);
-        await Assertions.Expect(_seite.Locator("#archiv-ansage")).ToHaveTextAsync($"Board „{titel}“ ist wieder da.");
+        await Assertions.Expect(_seite.Locator("#boards-hinweistext")).ToHaveTextAsync($"Board „{titel}“ ist wieder da.");
     }
 
     private static Task AntworteMitArchivfehlerAsync(IRoute route, int antwortstatus)
@@ -108,7 +126,7 @@ internal sealed partial class Anmeldeseite
     {
         var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var aufrufe = 0;
-        await _seite.RouteAsync(adresse => new Uri(adresse).AbsolutePath == "/api/archivierte-boards", async route =>
+        await _seite.RouteAsync(adresse => adresse.Contains("/api/board-uebersicht?zustand=archiviert", StringComparison.Ordinal), async route =>
         {
             if (Interlocked.Increment(ref aufrufe) == 1)
             {
@@ -122,27 +140,29 @@ internal sealed partial class Anmeldeseite
         try
         {
             await OeffneArchivUeberDenBoardumschalterAsync(titel, 1);
-            await Assertions.Expect(_seite.Locator("#archiv-laden")).ToHaveTextAsync("Archivierte Boards werden geladen …");
-            await Assertions.Expect(_seite.Locator("#archiv-leer")).ToBeHiddenAsync();
+            await Assertions.Expect(_seite.Locator("#boards-status")).ToHaveTextAsync("Boards werden geladen …");
+            await Assertions.Expect(_seite.Locator("#boards-leer")).ToBeHiddenAsync();
         }
         finally
         {
             freigabe.TrySetResult();
         }
 
-        await Assertions.Expect(_seite.Locator("#archiv-ladefehler")).ToHaveTextAsync("Archivierte Boards konnten nicht geladen werden.");
+        await Assertions.Expect(_seite.Locator("#boards-fehler")).ToHaveTextAsync("Boards konnten nicht geladen werden.");
         await BetaetigeMitEnterAsync(_seite.GetByRole(AriaRole.Button, new() { Name = "Erneut versuchen", Exact = true }));
-        var zeilen = _seite.Locator("#archiv-liste li");
+        var zeilen = _seite.Locator("#boards-liste li");
         await Assertions.Expect(zeilen).ToHaveCountAsync(20);
         await BetaetigeMitEnterAsync(_seite.GetByRole(AriaRole.Button, new() { Name = "Mehr laden", Exact = true }));
         await Assertions.Expect(zeilen).ToHaveCountAsync(21);
+        await Assertions.Expect(zeilen.First).ToContainTextAsync("<img src=x onerror=alert(1)>");
+        await Assertions.Expect(zeilen.Locator("img")).ToHaveCountAsync(0);
         await NeuLadenAsync();
         await Assertions.Expect(zeilen).ToHaveCountAsync(21);
     }
 
     public async Task PruefeArchiveintragIstNurTextAsync(string titel)
     {
-        var archiv = _seite.Locator("#archiv-liste");
+        var archiv = _seite.Locator("#boards-liste");
         await Assertions.Expect(archiv.GetByRole(AriaRole.Heading, new() { Name = titel, Exact = true })).ToBeVisibleAsync();
         await Assertions.Expect(archiv.Locator("img")).ToHaveCountAsync(0);
         Assert.That(await _seite.EvaluateAsync<bool>("() => typeof window.__x === 'undefined'"), Is.True);
@@ -220,9 +240,9 @@ internal sealed partial class Anmeldeseite
         var boards = nummern.Select(nummer => new
         {
             slug = $"probe-{nummer}", titel = $"Archivprobe {nummer}", archiviertAm = "2026-12-09T10:30:00Z",
-            archiviertVon = new { kuerzel = "mi", name = "Mira Imhof" }, karten = nummer
+            archiviertVon = new { kuerzel = "mi", name = "<img src=x onerror=alert(1)>" }, karten = nummer
         });
-        var antwort = JsonSerializer.Serialize(new { boards, weiter = ersteSeite });
+        var antwort = JsonSerializer.Serialize(new { boards, weiter = ersteSeite, archivierte = 21 });
         return route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = antwort });
     }
 

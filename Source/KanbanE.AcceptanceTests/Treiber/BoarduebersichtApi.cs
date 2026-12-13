@@ -6,6 +6,18 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class BoarduebersichtApi(Rechtevergabe welt)
 {
+    public async Task PruefeArchivaktionenAsync(string wer, bool erlaubt)
+    {
+        foreach (var (slug, pfad) in new[] { ("altsystem", "altsystem/archivierung"), ("loeschprobe", "loeschprobe") })
+        {
+            Assert.That(Slugs(Seite(await LiesAsync("?zustand=archiviert"))), Does.Contain(slug));
+            var antwort = await welt.SendeAsync(new Apianfrage(HttpMethod.Delete, "/api/boards/" + pfad, Cookie: welt.Cookie(wer)));
+            if (erlaubt) Assert.That(antwort.Status, Is.EqualTo(200));
+            else Assert.That(antwort.Status, Is.AnyOf(403, 404));
+            Assert.That(Slugs(Seite(await LiesAsync("?zustand=archiviert"))).Contains(slug), Is.Not.EqualTo(erlaubt));
+        }
+    }
+
     // Die Rechtevergabe lässt heute kein schwächeres Recht für den Superadmin mehr zu.
     public async Task GegebenSuperadminMitEinladungAsync()
     {

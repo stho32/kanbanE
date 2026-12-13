@@ -17,6 +17,120 @@ internal sealed partial class BoarduebersichtImBrowser(IPage seite)
     private ILocator Knopf(string name) => Bereich.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
     private ILocator Archiv(int anzahl) => Bereich.GetByRole(AriaRole.Link, new() { Name = $"Archiviert ({anzahl})" });
 
+    public async Task PruefeArchivsucheAsync()
+    {
+        await Expect(Zeilen).ToHaveCountAsync(25);
+        await Knopf("Mehr laden").ClickAsync();
+        await Expect(Zeilen).ToHaveCountAsync(27);
+        await Suche.FillAsync("Altsys");
+        await Expect(Zeilen.GetByRole(AriaRole.Heading)).ToHaveTextAsync(new[] { "Altsystem" });
+        await Expect(Archiv(27)).ToHaveAttributeAsync("aria-current", "page");
+        Assert.That(seite.Url, Does.EndWith("#/archiv?q=Altsys"));
+    }
+
+    public async Task PruefeArchivmitteAsync()
+    {
+        await Expect(Zeilen.GetByRole(AriaRole.Heading)).ToHaveTextAsync(new[] { "Altsystem", "Altakte", "Archiv 2019" });
+        await seite.Locator("#board-umschalter").ClickAsync();
+        await Expect(seite.Locator("#board-optionen")).ToHaveAttributeAsync("aria-busy", "false");
+        await PruefeLetzteZeilenAsync(seite.Locator("#board-popover"));
+        await seite.Keyboard.PressAsync("Escape");
+        var anker = Knopf("Aktionen für Altakte");
+        foreach (var knopf in new[] { "Abbrechen", "Löschen" })
+        {
+            await anker.ClickAsync();
+            await seite.GetByRole(AriaRole.Menuitem, new() { Name = "Löschen …" }).ClickAsync();
+            await Dialog.GetByRole(AriaRole.Textbox).FillAsync("altakte");
+            await ImDialog(knopf).ClickAsync();
+            if (knopf == "Abbrechen")
+            {
+                await Expect(anker).ToBeFocusedAsync();
+                await Expect(Zeilen).ToHaveCountAsync(3);
+            }
+        }
+        await Expect(Archiv(2)).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(Zeilen.GetByRole(AriaRole.Heading)).ToHaveTextAsync(new[] { "Altsystem", "Archiv 2019" });
+        await Expect(Knopf("Aktionen für Archiv 2019")).ToBeFocusedAsync();
+        await Expect(Bereich.Locator("[aria-live=polite]")).ToHaveTextAsync("Board „Altakte“ gelöscht.");
+    }
+
+    public async Task PruefeReiterwechselAsync(int verzoegerung)
+    {
+        await Expect(Link("Entwicklung")).ToBeVisibleAsync();
+        var wartet = new TaskCompletionSource<IRoute>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await seite.RouteAsync("**/api/board-uebersicht?zustand=archiviert*", route =>
+        {
+            wartet.SetResult(route);
+            return Task.CompletedTask;
+        }, new() { Times = 1 });
+        await Archiv(0).PressAsync("Enter");
+        var alt = await wartet.Task.WaitAsync(TimeSpan.FromSeconds(8));
+        Assert.That(alt.Request.Url, Does.EndWith("seite=1&proSeite=25"));
+        await Bereich.GetByText("Aktiv", new() { Exact = true }).PressAsync("Enter");
+        await Expect(Link("Entwicklung")).ToBeVisibleAsync();
+        await Task.Delay(verzoegerung);
+        await seite.RunAndWaitForRequestFinishedAsync(() => alt.FulfillAsync(new() { Status = 503 }),
+            new() { Predicate = r => r.Url == alt.Request.Url });
+        await seite.EvaluateAsync("() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))");
+        await Expect(Link("Entwicklung")).ToBeVisibleAsync();
+        await Expect(seite.Locator("#boards-fehler")).ToBeEmptyAsync();
+        await seite.GoBackAsync();
+        await Expect(Archiv(0)).ToHaveAttributeAsync("aria-current", "page");
+        await seite.RouteAsync("**/api/board-uebersicht?*", route => route.FulfillAsync(new() { Status = 401 }));
+        await Suche.FillAsync("Altsys");
+        await Expect(seite.Locator("form#anmeldung")).ToBeVisibleAsync();
+    }
+
+    public async Task PruefeArchivangebotAsync(bool erlaubt)
+    {
+        await Expect(Archiv(erlaubt ? 2 : 0)).ToHaveAttributeAsync("aria-current", "page");
+        if (!erlaubt)
+        {
+            await Expect(Bereich.GetByText("Kein archiviertes Board.")).ToBeVisibleAsync();
+            await Expect(Zeilen).ToHaveCountAsync(0);
+            return;
+        }
+        foreach (var titel in new[] { "Altsystem", "Loeschprobe" })
+        {
+            await Knopf("Aktionen für " + titel).ClickAsync();
+            await Expect(Eintraege).ToHaveTextAsync(new[] { "Zurückholen", "Löschen …" });
+            await seite.Keyboard.PressAsync("Escape");
+        }
+    }
+
+    public async Task PruefeArchivReiterAsync()
+    {
+        await Expect(Archiv(2)).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(Zeilen).ToHaveCountAsync(2);
+        foreach (var (titel, zahl) in new[] { ("Altsystem", "3"), ("Altakte", "0") })
+        {
+            var zeile = Zeilen.Filter(new() { HasText = titel });
+            await Expect(zeile.GetByRole(AriaRole.Heading)).ToHaveTextAsync(titel);
+            await Expect(zeile).ToContainTextAsync("Archiviert von Mira Imhof (mi) am ");
+            await Expect(zeile.Locator("dt:text-is('Karten gesamt') + dd")).ToHaveTextAsync(zahl);
+            await Expect(zeile.GetByRole(AriaRole.Link)).ToHaveCountAsync(0);
+        }
+        await Bereich.GetByText("Aktiv", new() { Exact = true }).PressAsync("Enter");
+        await Expect(Link("Entwicklung")).ToBeVisibleAsync();
+        await Archiv(2).PressAsync("Enter");
+        await Expect(Archiv(2)).ToHaveAttributeAsync("aria-current", "page");
+        await WaehleAsync("Zurückholen");
+        await Expect(Archiv(1)).ToBeVisibleAsync();
+        await Expect(Bereich.GetByText("Board „Altsystem“ ist wieder da.")).ToBeVisibleAsync();
+        await Expect(Bereich.GetByRole(AriaRole.Link, new() { Name = "Board öffnen" })).ToHaveAttributeAsync("href", "#/board/altsystem");
+        await Bereich.GetByText("Aktiv", new() { Exact = true }).ClickAsync();
+        await Expect(Link("Altsystem")).ToBeVisibleAsync();
+        await Archiv(1).ClickAsync();
+        await Expect(Archiv(1)).ToHaveAttributeAsync("aria-current", "page");
+        await Knopf("Aktionen für Altakte").ClickAsync();
+        await seite.GetByRole(AriaRole.Menuitem, new() { Name = "Löschen …" }).ClickAsync();
+        await Dialog.GetByRole(AriaRole.Textbox).FillAsync("altakte");
+        await seite.Locator("#loesch-senden").ClickAsync();
+        await Expect(Archiv(0)).ToBeVisibleAsync();
+        await Expect(Bereich.GetByText("Kein archiviertes Board.")).ToBeVisibleAsync();
+        await Expect(seite.Locator("#boards-titel")).ToBeFocusedAsync();
+    }
+
     public async Task OeffneAlleAsync(int archivierte)
     {
         var popover = seite.Locator("#board-popover");
@@ -24,7 +138,6 @@ internal sealed partial class BoarduebersichtImBrowser(IPage seite)
         await Expect(alle).ToBeVisibleAsync();
         if (archivierte > 0)
         {
-            await Expect(popover.GetByRole(AriaRole.Option).Last).ToHaveTextAsync($"Archivierte Boards ({archivierte})");
             await PruefeLetzteZeilenAsync(popover);
             await alle.ClickAsync();
         }
@@ -44,9 +157,10 @@ internal sealed partial class BoarduebersichtImBrowser(IPage seite)
             element => Array.from(element.querySelectorAll('button, a, [role=option]'))
               .filter(e => e.getBoundingClientRect().height > 0)
               .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
-              .slice(-2).map(e => e.textContent.trim())
+              .slice(-1).map(e => e.textContent.trim())
             """);
-        Assert.That(letzte, Is.EqualTo(new[] { "Archivierte Boards (1)", "Alle Boards" }));
+        await Expect(popover.GetByRole(AriaRole.Option, new() { Name = "Archivierte Boards" })).ToHaveCountAsync(0);
+        Assert.That(letzte, Is.EqualTo(new[] { "Alle Boards" }));
     }
 
     public async Task PruefeEinstiegAsync()
@@ -96,12 +210,14 @@ internal sealed partial class BoarduebersichtImBrowser(IPage seite)
     public async Task PruefeArchivUndVerlaufAsync(int anzahl = 1)
     {
         await Archiv(anzahl).ClickAsync();
-        await Expect(seite.Locator("#archiv-titel")).ToBeFocusedAsync();
+        await Expect(Archiv(anzahl)).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(seite.Locator("#boards-titel")).ToBeFocusedAsync();
         Assert.That(seite.Url, Does.EndWith("#/archiv"));
         await seite.GoBackAsync();
-        await Expect(Archiv(anzahl)).ToBeVisibleAsync();
+        await PruefeEinstiegAsync();
         await seite.GoForwardAsync();
-        await Expect(seite.Locator("#archiv-titel")).ToBeFocusedAsync();
+        await Expect(Archiv(anzahl)).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(seite.Locator("#boards-titel")).ToBeFocusedAsync();
     }
 
     public async Task PruefeLeerAsync()

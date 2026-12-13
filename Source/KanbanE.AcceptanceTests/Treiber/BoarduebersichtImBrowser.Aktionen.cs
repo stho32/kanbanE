@@ -62,6 +62,7 @@ internal sealed partial class BoarduebersichtImBrowser
     public async Task PruefeArchivierungAsync()
     {
         await BeginneArchivierungAsync();
+        await Expect(Dialog.Locator("#archiv-dialog-rueckfrage")).ToContainTextAsync("Du kannst das Board unter „Boardübersicht → Archiviert“ zurückholen.");
         await ImDialog("Abbrechen").ClickAsync();
         await Expect(Aktionen).ToBeFocusedAsync();
         await Expect(Archiv(0)).ToBeVisibleAsync();

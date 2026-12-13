@@ -7,6 +7,88 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Akzeptanz")]
 public sealed class BoarduebersichtImBrowserTests
 {
+    [TestCase(0)]
+    [TestCase(500)]
+    public async Task ArchivReiter_ignoriert_alte_Antworten(int verzoegerung)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/boards");
+        await seite.Uebersicht.PruefeReiterwechselAsync(verzoegerung);
+    }
+
+    [Test]
+    public async Task ArchivReiter_blaettert_und_sucht_ohne_den_Zaehler_zu_filtern()
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        var api = new BoardarchivApi(welt.Instanz, welt.Cookie("mi"));
+        foreach (var titel in Enumerable.Range(1, 26).Select(n => $"Akte{n}").Append("Altsystem"))
+        {
+            await welt.LegeBoardAnAsync("mi", titel);
+            await api.ArchiviereAsync(titel.ToLowerInvariant(), titel);
+        }
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/archiv");
+        await seite.Uebersicht.PruefeArchivsucheAsync();
+    }
+
+    [Test]
+    public async Task ArchivReiter_loescht_die_mittlere_Zeile()
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        var api = new BoardarchivApi(welt.Instanz, welt.Cookie("mi"));
+        foreach (var titel in new[] { "Archiv 2019", "Altakte", "Altsystem" })
+        {
+            await welt.LegeBoardAnAsync("mi", titel);
+            var slug = titel.ToLowerInvariant().Replace(' ', '-');
+            await api.MerkeBenutzungAsync(slug);
+            await api.ArchiviereAsync(slug, titel);
+        }
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/archiv");
+        await seite.Uebersicht.PruefeArchivmitteAsync();
+    }
+
+    [Test]
+    public async Task ArchivReiter_zeigt_beide_Boards_und_ihre_Aktionen()
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await welt.LegeBoardAnAsync("mi", "Altsystem");
+        await welt.LegeBoardAnAsync("mi", "Altakte");
+        Assert.That((await welt.WennGibtAsync("mi", "tk", "bearbeiten", "altsystem")).Status, Is.EqualTo(200));
+        var api = new BoardarchivApi(welt.Instanz, welt.Cookie("mi"));
+        await api.LegeDreiKartenAnAsync("altsystem", "entwicklung", welt.Verbindung);
+        await api.ArchiviereAsync("altsystem", "Altsystem");
+        await api.ArchiviereAsync("altakte", "Altakte");
+        await using var tom = await welt.MeldeImBrowserAnAsync("tk", pfad: "/#/archiv");
+        await tom.Uebersicht.PruefeArchivangebotAsync(false);
+        await using var mira = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/archiv");
+        await mira.Uebersicht.PruefeArchivReiterAsync();
+        Assert.That(mira.ApiAnfragen, Has.Some.StartWith("GET /api/board-uebersicht"));
+        Assert.That(mira.ApiAnfragen, Has.None.StartWith("GET /api/archivierte-boards"));
+    }
+
+    [TestCase("jb", "eingeladen", false)]
+    [TestCase("tk", "bearbeiten", false)]
+    [TestCase("mi", "administrator", true)]
+    [TestCase("sa", "ohne", true)]
+    [TestCase("sa", "eingeladen", true)]
+    public async Task ArchivReiter_Angebot_entspricht_Server(string wer, string rolle, bool erlaubt)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        foreach (var titel in new[] { "Altsystem", "Loeschprobe", "Vorlage", "Archivprobe" })
+        {
+            await welt.LegeBoardAnAsync("mi", titel);
+            if (wer is "jb" or "tk")
+                Assert.That((await welt.WennGibtAsync("mi", wer, rolle, titel.ToLowerInvariant())).Status, Is.EqualTo(200));
+        }
+        var api = new BoarduebersichtApi(welt);
+        if (wer == "sa" && rolle == "eingeladen") await api.GegebenSuperadminMitEinladungAsync();
+        var archiv = new BoardarchivApi(welt.Instanz, welt.Cookie("mi"));
+        await archiv.ArchiviereAsync("altsystem", "Altsystem");
+        await archiv.ArchiviereAsync("loeschprobe", "Loeschprobe");
+        await using var seite = await welt.MeldeImBrowserAnAsync(wer == "sa" ? "superadmin" : wer, pfad: "/#/archiv");
+        await seite.Uebersicht.PruefeArchivangebotAsync(erlaubt);
+        await api.PruefeArchivaktionenAsync(wer, erlaubt);
+    }
+
     [Test]
     public async Task Archivieren_fuehrt_zur_vorigen_Zeile_und_zuletzt_zur_Ueberschrift()
     {

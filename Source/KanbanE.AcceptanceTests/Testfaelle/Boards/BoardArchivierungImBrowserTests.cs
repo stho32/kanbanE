@@ -60,6 +60,8 @@ public sealed class BoardArchivierungImBrowserTests
         await Boardarchiv.PruefeOffenenBoardtabAsync();
     }
 
+    [TestCase(401)]
+    [TestCase(403)]
     [TestCase(404)]
     [TestCase(500)]
     [TestCase(0)]

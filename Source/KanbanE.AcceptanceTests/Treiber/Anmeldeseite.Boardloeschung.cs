@@ -43,7 +43,7 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(_seite.GetByText($"Board „{titel}“ gelöscht.", new() { Exact = true })).ToBeVisibleAsync();
         await Assertions.Expect(_seite.GetByRole(AriaRole.Button, new() { Name = "Rückgängig", Exact = true })).ToHaveCountAsync(0);
         Assert.That(ApiAnfragen.Count(anfrage => anfrage == $"DELETE /api/boards/{slug}"), Is.EqualTo(1));
-        var angesagt = _seite.Locator("[role=status]").Filter(new() { HasText = $"Board „{titel}“ gelöscht." });
+        var angesagt = _seite.Locator("[role=status], [aria-live=polite]").Filter(new() { HasText = $"Board „{titel}“ gelöscht." });
         await Assertions.Expect(angesagt.First).ToBeAttachedAsync();
         Assert.That(await _seite.EvaluateAsync<string>("document.activeElement.tagName"), Is.Not.EqualTo("BODY"));
         Assert.That(await _seite.EvaluateAsync<bool>("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), Is.True,
@@ -69,16 +69,17 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(Loeschausloeser(titel, true)).ToHaveCountAsync(0);
         if (folgezeile is null)
         {
-            await Assertions.Expect(_seite.Locator("#archiv-leer")).ToBeVisibleAsync();
-            await Assertions.Expect(_seite.Locator("#archiv-titel")).ToBeFocusedAsync();
+            await Assertions.Expect(_seite.Locator("#boards-leer")).ToBeVisibleAsync();
+            await Assertions.Expect(_seite.Locator("#boards-titel")).ToBeFocusedAsync();
             await PruefeArchivFehltImUmschalterAsync();
             return;
         }
 
-        var zeilentitel = _seite.Locator("#archiv-liste").GetByRole(AriaRole.Heading, new() { Name = folgezeile, Exact = true });
-        await Assertions.Expect(zeilentitel).ToBeFocusedAsync();
+        await Assertions.Expect(Loeschausloeser(folgezeile, true)).ToBeFocusedAsync();
+        await Assertions.Expect(_seite.Locator("#boards-archiv")).ToHaveTextAsync("Archiviert (1)");
         await BetaetigeMitEnterAsync(_seite.Locator("#board-umschalter"));
-        await Assertions.Expect(_seite.GetByRole(AriaRole.Option, new() { Name = "Archivierte Boards (1)", Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(_seite.Locator("#board-optionen")).ToHaveAttributeAsync("aria-busy", "false");
+        await Assertions.Expect(_seite.GetByRole(AriaRole.Option, new() { Name = "Archivierte Boards" })).ToHaveCountAsync(0);
     }
 
     private async Task BestaetigeMitGehaltenemDoppelaufrufAsync(ILocator dialog, ILocator loeschen, string slug)
@@ -165,8 +166,8 @@ internal sealed partial class Anmeldeseite
     public async Task PruefeKeineLoeschaktionImArchivAsync()
     {
         await OeffneHashAsync("#/archiv");
-        await Assertions.Expect(_seite.Locator("#archiv-leer")).ToBeVisibleAsync();
-        await Assertions.Expect(_seite.Locator("#archiv-liste button")).ToHaveCountAsync(0);
+        await Assertions.Expect(_seite.Locator("#boards-leer")).ToBeVisibleAsync();
+        await Assertions.Expect(_seite.Locator("#boards-liste button")).ToHaveCountAsync(0);
     }
 
     public async Task PruefeLoeschfehlerAsync(string slug, bool folgen, int status, string code, string meldung)
@@ -261,7 +262,7 @@ internal sealed partial class Anmeldeseite
         var name = "Board löschen …";
         if (ausArchiv)
         {
-            name = $"Löschen …: {titel}";
+            name = $"Aktionen für {titel}";
         }
 
         return _seite.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
@@ -270,6 +271,10 @@ internal sealed partial class Anmeldeseite
     private async Task<ILocator> OeffneLoeschdialogAsync(ILocator knopf)
     {
         await BetaetigeMitEnterAsync(knopf);
+        if (await knopf.GetAttributeAsync("aria-haspopup") == "menu")
+        {
+            await BetaetigeMitEnterAsync(_seite.GetByRole(AriaRole.Menuitem, new() { Name = "Löschen …" }));
+        }
         var dialog = _seite.GetByRole(AriaRole.Dialog, new() { Name = "Board löschen", Exact = true });
         await Assertions.Expect(dialog).ToBeVisibleAsync();
         return dialog;
