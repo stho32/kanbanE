@@ -433,7 +433,24 @@ internal sealed class EreignisRepository
 
     // Je Handlung an den Klassen eines Boards genau eine Zeile (ADR-0082 Entscheidung 8); die Werte nennen die Klasse über ihre Identität (klasseId), Bezeichnung und Farbe
     // stehen nur als Wert im Verlauf. Der Weckruf trägt weder Schlüssel noch Bezeichnung (Strommeldung).
-    internal async Task<GeschriebenesEreignis> KlassenAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
+    internal Task<GeschriebenesEreignis> KlassenAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
+        string art, object? alterWert, object? neuerWert, DateTimeOffset jetzt, CancellationToken ct) =>
+        EinstellungAnhaengenAsync(tx, boardId, benutzer, art, alterWert, neuerWert, jetzt, ct);
+
+    internal const string TerminGesetzt = "board.termin-gesetzt";
+    internal const string TerminGeaendert = "board.termin-geaendert";
+    internal const string TerminEntfernt = "board.termin-entfernt";
+
+    // Je Handlung an den Terminen eines Boards genau eine Zeile (ADR-0084 Entscheidung 7); der Wert nennt den Termin nur über seine Id (terminId), nie Name, Datum oder Gestalt.
+    internal Task<GeschriebenesEreignis> TerminAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
+        string art, int terminId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        var wert = new { terminId };
+        var istEntfernt = art == TerminEntfernt;
+        return EinstellungAnhaengenAsync(tx, boardId, benutzer, art, istEntfernt ? wert : null, istEntfernt ? null : wert, jetzt, ct);
+    }
+
+    private async Task<GeschriebenesEreignis> EinstellungAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
         string art, object? alterWert, object? neuerWert, DateTimeOffset jetzt, CancellationToken ct)
     {
         Abfrageparameter[] parameter =
