@@ -159,6 +159,83 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(Berichtedatum).ToHaveValueAsync(steuerung.Eingabe);
     }
 
+    // Netz nach Bedarf: Die Speicherungen erreichen den Server, ihre Antwort geht aber verloren (der Mensch weiß nicht, ob gespeichert ist); das Lesen des Stands fällt aus.
+    public async Task<Netzstoerung> LegtDasNetzNachBedarfLahmAsync()
+    {
+        var stoerung = new Netzstoerung();
+        foreach (var pfad in new[] { "rechnen-ab", "erledigt-heisst" })
+        {
+            await _seite.RouteAsync("**/api/boards/*/" + pfad, async route =>
+            {
+                if (!stoerung.SpeicherungOhneAntwort)
+                {
+                    await route.ContinueAsync();
+                    return;
+                }
+
+                // Die Anfrage geht über einen eigenen Kontext mit den Cookies von jetzt zum Server (selbstsigniertes Zertifikat der Testinstanz); die Antwort wird verworfen.
+                await using var anfragen = await _playwright.APIRequest.NewContextAsync(new() { IgnoreHTTPSErrors = true, StorageState = await _kontext.StorageStateAsync() });
+                await anfragen.FetchAsync(route.Request.Url, new() { Method = route.Request.Method, Headers = route.Request.Headers.Where(zeile => !new[] { "host", "content-length", "cookie", "accept-encoding" }.Contains(zeile.Key, StringComparer.OrdinalIgnoreCase)), DataByte = route.Request.PostDataBuffer });
+                await route.AbortAsync();
+            });
+        }
+
+        await _seite.RouteAsync("**/api/boards/*/berichtsbasis", async route =>
+        {
+            if (stoerung.LesenFaelltAus && route.Request.Method == "GET")
+            {
+                stoerung.ZaehleLesefehler();
+                await route.AbortAsync();
+                return;
+            }
+
+            await route.ContinueAsync();
+        });
+        return stoerung;
+    }
+
+    public async Task LaedtDenNeuenStandAsync(Netzstoerung stoerung)
+    {
+        var vorher = stoerung.Lesefehler;
+        await _seite.Locator("#bb-neuer-stand").ClickAsync();
+        if (stoerung.LesenFaelltAus)
+        {
+            for (var versuch = 0; versuch < 50 && stoerung.Lesefehler == vorher; versuch++)
+            {
+                await _seite.WaitForTimeoutAsync(100);
+            }
+
+            Assert.That(stoerung.Lesefehler, Is.GreaterThan(vorher), "das Nachladen hat den Server versucht");
+            await _seite.WaitForTimeoutAsync(300);
+        }
+    }
+
+    public async Task SiehtDieWarnungKeineBestaetigungAsync(bool sichtbar)
+    {
+        if (sichtbar)
+        {
+            await Assertions.Expect(_seite.Locator("#bb-unbestaetigt")).ToBeVisibleAsync();
+            await Assertions.Expect(_seite.Locator("#bb-unbestaetigt-text")).ToHaveTextAsync("Keine Bestätigung erhalten. Die Einstellung kann trotzdem gespeichert worden sein.");
+        }
+        else
+        {
+            await Assertions.Expect(_seite.Locator("#bb-unbestaetigt")).ToBeHiddenAsync();
+        }
+    }
+
+    internal sealed class Netzstoerung
+    {
+        private int _lesefehler;
+
+        public volatile bool SpeicherungOhneAntwort;
+
+        public volatile bool LesenFaelltAus;
+
+        public int Lesefehler => Volatile.Read(ref _lesefehler);
+
+        public void ZaehleLesefehler() => Interlocked.Increment(ref _lesefehler);
+    }
+
     internal sealed class Anhaltesteuerung
     {
         private readonly TaskCompletionSource _frei = new(TaskCreationOptions.RunContinuationsAsynchronously);

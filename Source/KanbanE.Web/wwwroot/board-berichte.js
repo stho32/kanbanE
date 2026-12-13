@@ -35,6 +35,7 @@
     unbestaetigt: "Keine Bestätigung erhalten. Die Einstellung kann trotzdem gespeichert worden sein.",
     allgemein: "Die Aktion konnte nicht ausgeführt werden. Lade die Seite neu und versuche es erneut."
   };
+  const KEINE_ENTWUERFE = { datum: false, auswahl: false };
   let ansicht = null;
 
   function istRoute() {
@@ -58,7 +59,7 @@
     if (!treffer) return;
 
     verwirf();
-    ansicht = { slug: liesSlug(treffer[1]), hash: window.location.hash, stand: null, spalten: null, sendet: null, lesung: 0, offeneLesungen: new Set(),
+    ansicht = { slug: liesSlug(treffer[1]), hash: window.location.hash, stand: null, spalten: null, sendet: null, lesung: 0, offeneLesungen: new Set(), uebernommen: 0, verwirftEntwuerfe: false,
       angezeigtesDatum: "", angezeigteAuswahl: FOLGT_DER_ABSCHLUSSSPALTE, schliesseStrom: null };
     seite.zeigeNur(["board-berichte"]);
     seite.setzeZustand("angemeldet");
@@ -98,7 +99,7 @@
     boardTitel.zeigeEinrichtenNavigation(element("navigation"), kontext.slug, "berichte");
     kanbanE.boardAnlegen.nenneBoard(kontext.slug, boardAntwort.inhalt.titel, "administrator");
     seite.setzeTitel("Berichte – " + boardAntwort.inhalt.titel);
-    uebernimm(kontext, standAntwort.inhalt, boardAntwort.inhalt.spalten);
+    uebernimm(kontext, standAntwort.inhalt, boardAntwort.inhalt.spalten, findeEntwuerfe(kontext));
     element("inhalt").hidden = false;
     setzeRueckwegZumBoard(kontext, true);
     abonniere(kontext);
@@ -204,20 +205,24 @@
     const lesbar = boardTitel.istBoardstand(boardAntwort, kontext.slug) && istSpaltenliste(boardAntwort.inhalt.spalten) && standAntwort.status === 200 && istBerichtsstand(standAntwort.inhalt);
     if (!lesbar) return;
 
-    uebernimm(kontext, standAntwort.inhalt, boardAntwort.inhalt.spalten);
+    uebernimm(kontext, standAntwort.inhalt, boardAntwort.inhalt.spalten, kontext.verwirftEntwuerfe ? KEINE_ENTWUERFE : findeEntwuerfe(kontext));
     if (meldeLive) setzeStatus(TEXTE.live);
   }
 
-  // Übernimmt Stand und Spalten. Eine Eingabe, die der Mensch geändert hat, bleibt stehen; sonst folgt das Feld dem Stand.
-  function uebernimm(kontext, stand, spalten) {
-    const datumEntwurf = datumDomElement.value !== kontext.angezeigtesDatum;
-    const auswahlEntwurf = spalteDomElement.value !== kontext.angezeigteAuswahl && spalteDomElement.options.length > 0;
+  // Ein Feld, in dem der Mensch etwas anderes stehen hat als den zuletzt gezeigten Stand, trägt einen Entwurf.
+  function findeEntwuerfe(kontext) {
+    return { datum: datumDomElement.value !== kontext.angezeigtesDatum, auswahl: spalteDomElement.value !== kontext.angezeigteAuswahl && spalteDomElement.options.length > 0 };
+  }
+
+  // Übernimmt den vom Server bestätigten Stand und die Spalten. Ein Feld mit Entwurf, den die Aufrufer behalten wollen, bleibt stehen; jedes andere Feld folgt dem Stand.
+  function uebernimm(kontext, stand, spalten, behalte) {
     const gewaehlt = spalteDomElement.value;
+    kontext.uebernommen += 1;
     kontext.stand = { rechnenAb: stand.rechnenAb, spalteId: stand.erledigtHeisst.spalteId, name: stand.erledigtHeisst.name, gesetzt: stand.erledigtHeisst.gesetzt };
     kontext.spalten = spalten.map(spalte => ({ id: spalte.id, name: spalte.name, abschluss: spalte.abschluss === true }));
     kontext.angezeigtesDatum = anzeigeform(stand.rechnenAb);
-    if (!datumEntwurf) datumDomElement.value = kontext.angezeigtesDatum;
-    zeichneAuswahl(kontext, auswahlEntwurf ? gewaehlt : null);
+    if (!behalte.datum) datumDomElement.value = kontext.angezeigtesDatum;
+    zeichneAuswahl(kontext, behalte.auswahl ? gewaehlt : null);
     zeichneZustand(kontext);
   }
 
@@ -321,7 +326,6 @@
     const kontext = ansicht;
     if (!kontext || !gilt(kontext) || kontext.sendet || kontext.stand === null || istGesperrt(element("datum-zurueck"))) return;
 
-    datumDomElement.value = "";
     sendeDatum(kontext, "", true);
   });
 
@@ -378,17 +382,10 @@
     await behandleFehler(kontext, antwort, "spalte", spalteDomElement);
   }
 
-  // Die Antwort nennt den ganzen Stand; der Entwurf des anderen Felds bleibt erhalten, das gesendete Feld folgt dem Stand.
+  // Die bestätigte Antwort nennt den ganzen Stand: das gesendete Feld folgt ihm, auch wenn dort ein anderer Entwurf stand; der Entwurf des anderen Felds bleibt erhalten.
   function uebernimmAntwort(kontext, stand, gesendet) {
-    const datumEntwurf = gesendet !== "datum" && datumDomElement.value !== kontext.angezeigtesDatum;
-    const auswahlEntwurf = gesendet !== "spalte" && spalteDomElement.value !== kontext.angezeigteAuswahl;
-    const merkeDatum = datumDomElement.value;
-    const merkeAuswahl = spalteDomElement.value;
-    uebernimm(kontext, stand, kontext.spalten);
-    kontext.angezeigtesDatum = anzeigeform(stand.rechnenAb);
-    datumDomElement.value = datumEntwurf ? merkeDatum : kontext.angezeigtesDatum;
-    if (auswahlEntwurf && Array.from(spalteDomElement.options).some(option => option.value === merkeAuswahl)) spalteDomElement.value = merkeAuswahl;
-    zeichneZustand(kontext);
+    const entwuerfe = findeEntwuerfe(kontext);
+    uebernimm(kontext, stand, kontext.spalten, { datum: gesendet !== "datum" && entwuerfe.datum, auswahl: gesendet !== "spalte" && entwuerfe.auswahl });
     liesNach(kontext);
   }
 
@@ -441,14 +438,15 @@
     const kontext = ansicht;
     if (!kontext || !gilt(kontext)) return;
 
-    element("unbestaetigt").hidden = true;
-    // Der unbestätigte Stand ist ungewiss: der Entwurf weicht dem gelesenen Stand.
-    datumDomElement.value = "";
-    spalteDomElement.value = FOLGT_DER_ABSCHLUSSSPALTE;
-    kontext.angezeigtesDatum = "";
-    kontext.angezeigteAuswahl = FOLGT_DER_ABSCHLUSSSPALTE;
+    // Erst der vom Server gelesene Stand ersetzt die Eingaben und nimmt die Warnung weg; scheitert das Lesen, bleibt beides stehen.
+    const vorher = kontext.uebernommen;
+    kontext.verwirftEntwuerfe = true;
     await liesNach(kontext);
-    if (gilt(kontext)) ueberschriftDomElement.focus();
+    kontext.verwirftEntwuerfe = false;
+    if (!gilt(kontext) || kontext.uebernommen === vorher) return;
+
+    element("unbestaetigt").hidden = true;
+    ueberschriftDomElement.focus();
   });
 
   async function sende(kontext, art, pfad, rumpf) {

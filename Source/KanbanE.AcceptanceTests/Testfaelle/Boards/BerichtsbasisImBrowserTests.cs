@@ -165,6 +165,97 @@ public sealed class BerichtsbasisImBrowserTests
         await welt.DannLiestDieApiAsync(null, null);
     }
 
+    // Nach jeder bestätigten Antwort zeigt der Reiter den Serverstand: das gesendete Feld folgt ihm, auch wenn der Mensch dort etwas anderes stehen hatte; das andere Feld behält seinen Entwurf.
+    [Test]
+    public async Task Wenn_Mi_mit_Entwurf_im_Feld_zuruecksetzt_oder_speichert_dann_zeigt_das_gesendete_Feld_den_Serverstand_und_das_andere_behaelt_seinen_Entwurf()
+    {
+        const string folgen = "Abschlussspalte folgen (derzeit: Erledigt)";
+        await using var welt = await Berichtsbasis.GegebenEntwicklungMitPruefungAsync();
+        await welt.AndereSitzungSetztAsync("2026-11-01", "Prüfung");
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await mi.SiehtDenBerichtsstandAsync("01.11.2026", "Prüfung");
+
+        await mi.WaehltDieErledigtspalteAsync("In Arbeit");
+        await mi.GibtDasBerichtsdatumEinAsync("02.11.2026");
+        await mi.SetztDieErledigtspalteZurueckAsync();
+        await welt.DannLiestDieApiAsync("2026-11-01", null);
+        await mi.SiehtDenBerichtsstandAsync("02.11.2026", folgen);
+
+        await mi.WaehltDieErledigtspalteAsync("In Arbeit");
+        await mi.GibtDasBerichtsdatumEinAsync("05.11.2026");
+        await mi.SetztDasBerichtsdatumZurueckAsync();
+        await welt.DannLiestDieApiAsync(null, null);
+        await mi.SiehtDenBerichtsstandAsync("", "In Arbeit");
+
+        await mi.GibtDasBerichtsdatumEinAsync("03.11.2026");
+        await mi.SpeichertDasBerichtsdatumAsync();
+        await welt.DannLiestDieApiAsync("2026-11-03", null);
+        await mi.SiehtDenBerichtsstandAsync("03.11.2026", "In Arbeit");
+
+        await mi.GibtDasBerichtsdatumEinAsync("04.11");
+        await mi.SpeichertDieErledigtspalteAsync();
+        await welt.DannLiestDieApiAsync("2026-11-03", "In Arbeit");
+        await mi.SiehtDenBerichtsstandAsync("04.11", "In Arbeit");
+    }
+
+    // Solange der Server nichts bestätigt hat, bleiben Eingabe und Warnung stehen; der Reiter gibt nie einen unbestätigten Wert als gespeichert aus.
+    [Test]
+    public async Task Wenn_die_Antwort_des_Speicherns_verloren_geht_und_das_Nachladen_scheitert_dann_bleiben_Eingabe_und_Warnung_bis_der_Server_den_Stand_bestaetigt()
+    {
+        const string folgen = "Abschlussspalte folgen (derzeit: Erledigt)";
+        await using var welt = await Berichtsbasis.GegebenEntwicklungMitPruefungAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await mi.SiehtDenBerichtsstandAsync("", folgen);
+        var netz = await mi.LegtDasNetzNachBedarfLahmAsync();
+
+        netz.SpeicherungOhneAntwort = true;
+        netz.LesenFaelltAus = true;
+        await mi.GibtDasBerichtsdatumEinAsync("01.11.2026");
+        await mi.WaehltDieErledigtspalteAsync("Prüfung");
+        await mi.SpeichertDasBerichtsdatumAsync();
+        await mi.SiehtDieWarnungKeineBestaetigungAsync(true);
+        await welt.DannLiestDieApiAsync("2026-11-01", null);
+        await mi.SiehtDenBerichtsstandAsync("01.11.2026", "Prüfung");
+
+        await mi.LaedtDenNeuenStandAsync(netz);
+        await mi.SiehtDieWarnungKeineBestaetigungAsync(true);
+        await mi.SiehtDenBerichtsstandAsync("01.11.2026", "Prüfung");
+        await mi.LaedtDenNeuenStandAsync(netz);
+        await mi.SiehtDieWarnungKeineBestaetigungAsync(true);
+        await mi.SiehtDenBerichtsstandAsync("01.11.2026", "Prüfung");
+
+        netz.LesenFaelltAus = false;
+        await mi.LaedtDenNeuenStandAsync(netz);
+        await mi.SiehtDieWarnungKeineBestaetigungAsync(false);
+        await mi.SiehtDenBerichtsstandAsync("01.11.2026", folgen);
+    }
+
+    [Test]
+    public async Task Wenn_die_Antwort_des_Zuruecksetzens_verloren_geht_dann_bleibt_das_Datum_stehen_und_die_Warnung_sichtbar()
+    {
+        await using var welt = await Berichtsbasis.GegebenEntwicklungMitPruefungAsync();
+        await welt.AndereSitzungSetztAsync("2026-11-01", "Prüfung");
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await mi.SiehtDenBerichtsstandAsync("01.11.2026", "Prüfung");
+        var netz = await mi.LegtDasNetzNachBedarfLahmAsync();
+        netz.SpeicherungOhneAntwort = true;
+        netz.LesenFaelltAus = true;
+
+        await mi.SetztDasBerichtsdatumZurueckAsync();
+
+        await mi.SiehtDieWarnungKeineBestaetigungAsync(true);
+        await welt.DannLiestDieApiAsync(null, "Prüfung");
+        await mi.SiehtDenBerichtsstandAsync("01.11.2026", "Prüfung");
+
+        await mi.SetztDieErledigtspalteZurueckAsync();
+        await mi.SiehtDieWarnungKeineBestaetigungAsync(true);
+        await welt.DannLiestDieApiAsync(null, null);
+        await mi.SiehtDenBerichtsstandAsync("01.11.2026", "Prüfung");
+    }
+
     // R00130 Kriterium 187: Tastaturlauf und Kontrast 4,5:1 bei 360 px, hell und dunkel.
     [Test]
     public async Task Wenn_Mi_die_Berichte_nur_mit_der_Tastatur_bedient_dann_fuehrt_Tab_durch_alle_Elemente_mit_sichtbarem_Fokus_und_Eingabe_speichert()
