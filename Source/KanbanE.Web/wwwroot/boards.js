@@ -299,7 +299,7 @@
   function aktualisiere(anker, fokusFolgt = true) {
     const zeileDomElement = anker.closest("li");
     const nachbarn = [zeileDomElement?.nextElementSibling, zeileDomElement?.previousElementSibling];
-    const ziele = [anker.id, zeileDomElement?.querySelector("a")?.id, ...nachbarn.map(zeile => zeile?.querySelector("a")?.id)];
+    const ziele = [anker.id, zeileDomElement?.querySelector("a")?.id, ...nachbarn.map(zeile => zeile?.querySelector("a, button")?.id)];
     beginne(Math.max(1, ansicht.geladen), 0, fokusFolgt ? ziele : null);
   }
 
