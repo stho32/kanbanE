@@ -116,7 +116,8 @@ ausgang = 11
 # #281: index.html zieht zusätzlich die Ablageprobe (90. Perzentil der Vorlage: 254,731766 s).
 # #282: drei weitere Browserwächter und die Archivprobe (+803,03 s einschließlich Zuschlägen).
 # #286: Anlegen (380,28 s) und schmale Kopfzeile (P90: 254,73 s); Ansehen und Wechseln schon im Diff.
-soll = 3885.81
+# #292: BoardLoeschenApiTests wacht über die Boardwege und steht damit auch in dieser Diff-Liste (P90 der Vorlage: 254,73 s).
+soll = 4140.54
 
 [[fall]]
 name = "#11"

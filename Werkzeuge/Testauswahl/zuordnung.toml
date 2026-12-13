@@ -143,6 +143,17 @@ VergebenesPasswortApiTests = [
     "Source/KanbanE.Web/ApiBeschreibung.cs",
     "Source/KanbanE.Web/ApiWege.cs",
 ]
+# Wächter neuer Boardwege (Karte #292): ruft jeden beschriebenen Weg unter `/api/boards/{slug}` auf gelöschtem und unbekanntem Board auf.
+# Wie BoardArchivierungApiTests nur die Boardwege, nicht jede Endpunktdatei (sonst sprengt er das Budget der Key-Fälle).
+BoardLoeschenApiTests = [
+    "Source/KanbanE.Web/Boards/**/*.cs",
+    "Source/KanbanE.Web/Klassenvorgabe/Klassenendpunkt.cs",
+    "Source/KanbanE.Web/Nummernkreise/Nummernkreisendpunkt.cs",
+    "Source/KanbanE.Web/Transkripterfassung/Boardtranskriptendpunkt.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+    "Source/KanbanE.AcceptanceTests/Treiber/BoardLoeschApi.cs",
+]
 
 [themen.Api]
 leit = ["BeschreibungspruefungTests"]
