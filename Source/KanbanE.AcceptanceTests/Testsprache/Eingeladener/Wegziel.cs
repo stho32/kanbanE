@@ -22,6 +22,12 @@ internal sealed class Wegziel(Eingeladenenwelt welt, string slug, Guid aufgabe)
             SELECT Id FROM dbo.Spalte WHERE BoardId = (SELECT Id FROM dbo.Board WHERE Slug = N'{slug}') ORDER BY Id OFFSET {nummer - 1} ROWS FETCH NEXT 1 ROWS ONLY;
             """);
 
+    public async Task LegeAuchAufAsync(string anderesBoard)
+    {
+        var spalte = await Datenbankleser.TextAsync(welt.Verbindung, $"SELECT TOP 1 s.Name FROM dbo.Spalte s JOIN dbo.Board b ON b.Id = s.BoardId WHERE b.Slug = N'{anderesBoard}' ORDER BY s.Id;");
+        await Zweitplatz.PlatziereAuchAsync(welt.Verbindung, aufgabe, anderesBoard, spalte);
+    }
+
     public async Task<JsonElement> ReicheAsync(string methode, string pfad, string? koerper)
     {
         var antwort = await welt.RufeAlsMiAsync(methode, pfad, koerper);

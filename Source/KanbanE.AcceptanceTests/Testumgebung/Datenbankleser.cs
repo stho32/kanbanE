@@ -13,6 +13,15 @@ internal static class Datenbankleser
 
     public static Task<int> LiesIntAsync(string verbindungszeichenfolge, string sql) => LiesZahlAsync(verbindungszeichenfolge, sql);
 
+    public static async Task<string> TextAsync(string verbindungszeichenfolge, string sql)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = sql;
+        return (string)(await befehl.ExecuteScalarAsync() ?? throw new InvalidOperationException("Kein Wert: " + sql));
+    }
+
     public static async Task<int[]> BoardbestandAsync(string verbindungszeichenfolge)
     {
         string[] tabellen = ["Board", "Nummernkreis", "Spalte", "BoardRecht", "BoardEreignis"];

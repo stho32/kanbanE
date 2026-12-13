@@ -13,4 +13,25 @@ public class EingeladenerSiehtNurTests
         await using var welt = await Eingeladenenwelt.GegebenAsync();
         await new EingeladenerSchreibtNie(welt).PruefeJedenBoardUndAufgabenwegAsync();
     }
+
+    [Test]
+    public async Task Wenn_jb_nur_eingeladen_ist_dann_bekommt_er_auf_jedem_Instanzweg_mit_Sitzung_und_Key_403()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        await new EingeladenerSchreibtNie(welt).PruefeJedenInstanzwegAsync();
+    }
+
+    [Test]
+    public async Task Wenn_eine_Aufgabe_auf_zwei_Boards_liegt_und_jb_nur_auf_einem_bearbeiten_darf_dann_aendert_er_die_Aufgabe_aber_nicht_das_Board_auf_dem_er_eingeladen_ist()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        await new Kontrollfaelle(welt).PruefeGemischtAsync();
+    }
+
+    [Test]
+    public async Task Wenn_jb_von_bearbeiten_auf_eingeladen_herabgestuft_wird_dann_bekommt_er_mit_Sitzung_und_Key_sofort_403()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        await new Kontrollfaelle(welt).PruefeHerabstufungWirktSofortAsync();
+    }
 }

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using static KanbanE.AcceptanceTests.Testsprache.Eingeladener.Eingeladenenwelt;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
@@ -72,6 +73,52 @@ internal sealed class EingeladenerSchreibtNie(Eingeladenenwelt welt)
             $"{menge.Count(weg => weg.Zugangsgrenze == "auch-key")} mit Key.");
         Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
     }
+
+    public async Task PruefeJedenInstanzwegAsync()
+    {
+        var wege = (await LiesSchreibwegeAsync(welt)).Where(weg => weg.Wirkung == "instanz").ToList();
+        Assert.That(wege, Has.Count.GreaterThanOrEqualTo(20), "Positivkontrolle: die Beschreibung nennt Instanzwege");
+        var befunde = new List<string>();
+        foreach (var weg in wege)
+        {
+            var pfad = Beispielpfad(weg.Pfad);
+            var koerper = KoerperDesInstanzwegs(weg.Name);
+            var mitSitzung = await welt.RufeAlsJbMitSitzungAsync(weg.Methode, pfad, koerper);
+            PruefeAbweisung(befunde, weg, "Sitzung", mitSitzung, RechtFehlt, 403);
+            var mitKey = await welt.RufeAlsJbMitKeyAsync(weg.Methode, pfad, koerper);
+            var codeMitKey = RechtFehlt;
+            if (weg.Zugangsgrenze == "sitzung")
+            {
+                codeMitKey = SitzungErforderlich;
+            }
+
+            PruefeAbweisung(befunde, weg, "Key", mitKey, codeMitKey, 403);
+            var alsSuperadmin = await welt.RufeAsync(weg.Methode, pfad, koerper, welt.Welt.Superadmin, null);
+            if (alsSuperadmin.Status == 403)
+            {
+                befunde.Add($"{weg.Name}: die Gegenprobe als Superadmin bekommt 403 {alsSuperadmin.Inhalt}");
+            }
+        }
+
+        TestContext.Out.WriteLine($"Instanzwege als jb geprüft: {wege.Count}.");
+        Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
+    }
+
+    // Die Ablage prüft zuerst die Form des Körpers und dann das Recht; mit gültiger Form bekommt jb 403. Der Pfad existiert nicht, die Gegenprobe legt nichts fest.
+    private static string KoerperDesInstanzwegs(string weg)
+    {
+        var istAblage = weg == "POST /api/einrichtung/ablage";
+        if (istAblage)
+        {
+            return Koerper(new { pfad = "/nicht/vorhanden/i0089" });
+        }
+
+        return "{}";
+    }
+
+    private static string Beispielpfad(string muster) => muster
+        .Replace("{slug}", "entwicklung").Replace("{kuerzel}", "mi").Replace("{schluessel}", "probe").Replace("{id}", "1")
+        .Replace("{guid}", Guid.Empty.ToString()).Replace("{element}", "kd:probe").Replace("{kennung}", "1");
 
     private async Task<IReadOnlyList<string>> PruefeWegAsync(Schreibweg weg)
     {
