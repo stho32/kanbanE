@@ -14,6 +14,7 @@ verwandt:
   - A00030
   - A00034
   - A00124
+  - A00148
 domaene: []
 ---
 
@@ -40,6 +41,7 @@ Der Baustein zeigt ein Menü aus Einträgen an einem Anker und führt es nach de
 
 ## Offene Fragen
 
+- `kuerzel` je Eintrag steht im Vertrag, ist in `menue.js` noch nicht umgesetzt (sichtbares `<kbd>`, zugängliche Beschreibung); die Hauptnavigation ([A00148](A00148-hauptnavigation-der-oberflaeche.md), ADR-0093) braucht es als Erste.
 - Umbau von `aufgabe-signale.js` und den Popovern auf den Baustein: bewusst nicht Teil von I0058; Karte für später, wenn ein Menü Fehler zeigt, die der Baustein schon behoben hat.
 - Gestalt (Abstand, Schatten, Dunkel): Artboard D0007 des gestalter.
 

@@ -12,6 +12,7 @@ quellen:
 verwandt:
   - A00033
   - A00030
+  - A00148
 domaene: []
 ---
 
@@ -33,12 +34,15 @@ Das Register hält die Tastenkürzel der Oberfläche an einem Ort, entscheidet a
 ## Entscheidungen
 
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
+- [ADR-0093: Hauptnavigation und Seitenkürzel](../ADRs/0093-hauptnavigation-und-seitenkuerzel-seiten-melden-ihr-ziel-selbst-an-nur-gebautes-und-erlaubtes-wird-angeboten-menue-mehr-und-g-folgen-aus-einer-liste-folgezustand-und-seitenweiter-ort-im-tastenregister-rechte-nur-als-anzeige.md) — Akzeptiert, 2026-12-14 (Folge und Ort `*`)
 
 ## Offene Fragen
 
-- Folgen aus mehreren Tasten (`g b`) bringt D0018; das Register wird dann um einen Folgezustand erweitert, ohne die Einträge zu ändern.
+- ~~Folgen aus mehreren Tasten (`g b`) bringt D0018~~ — entschieden in [ADR-0093](../ADRs/0093-hauptnavigation-und-seitenkuerzel-seiten-melden-ihr-ziel-selbst-an-nur-gebautes-und-erlaubtes-wird-angeboten-menue-mehr-und-g-folgen-aus-einer-liste-folgezustand-und-seitenweiter-ort-im-tastenregister-rechte-nur-als-anzeige.md): Folgezustand und Ort `*` (Soll, siehe Notizen); die Einträge ändern sich nicht.
 
 ## Notizen / Quellen
+
+**Soll (I0161, ADR-0093)**: (a) Ort `"*"` — Einträge gelten an jedem Seitenort, nie bei offenem Fenster oder fremdem Menü; `liste(ort)` hängt sie an, wenn `ort` der geltende Seitenort ist. (b) Folge — `kombination` mit Leerzeichen (`"g p"`), Folgezustand 1500 ms, die zweite Taste löst aus oder verwirft; reine Umschalttasten verwerfen nicht, `Escape` verwirft ohne `preventDefault`; die Schutzregeln gelten für beide Tasten. `registriere` weist ab: gleiche Kombination in `*` und im Seitenort, Einzeltaste als Präfix einer Folge, Folge länger als zwei Tasten. Einzige Nutzerin der Folgen ist [A00148](A00148-hauptnavigation-der-oberflaeche.md).
 
 Schutzregeln, einmal: nichts auslösen, wenn der Fokus in einem Eingabefeld, einer Auswahl oder einem editierbaren Bereich liegt und die Kombination weder Strg noch Alt trägt; `event.repeat` ignorieren; bei offenem Fenster gelten nur die Einträge des Fensters; Meta zählt wie Strg. Die Grenze der Module: ein Modul ruft nie `addEventListener('keydown')` selbst.
 
