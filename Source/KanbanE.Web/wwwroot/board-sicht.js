@@ -115,7 +115,10 @@
     const fokusLiegtAufVerschwindendemKopfelement = aktivesDomElement === rechteLinkDomElement
       || aktivesDomElement === einrichtenLinkDomElement || aktivesDomElement === infoKnopfDomElement;
     if (fokusLiegtAufVerschwindendemKopfelement) {
-      document.getElementById("board-umschalter").focus({ preventScroll: true });
+      // Im schmalen Kopf bleiben wir im Menü: Der erste boardunabhängige Eintrag übersteht den Wechsel.
+      const imKontomenue = document.getElementById("kontomenue").contains(aktivesDomElement);
+      const fokuszielDomElement = document.getElementById(imKontomenue ? "passwort-aendern-link" : "board-umschalter");
+      fokuszielDomElement.focus({ preventScroll: true });
     }
 
     vergissDasFenster();

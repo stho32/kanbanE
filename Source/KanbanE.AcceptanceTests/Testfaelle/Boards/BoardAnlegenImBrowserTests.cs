@@ -269,7 +269,7 @@ public sealed class BoardAnlegenImBrowserTests
 
         if (weg == Verlassen.Kontoknopf)
         {
-            await boards.ZeigtAusgangUndOffenesKontomenueAsync(true);
+            await boards.ZeigtAusgangUndOffenesKontomenueAsync();
         }
 
         await PruefeEntwicklungAsync(boards);
@@ -322,7 +322,7 @@ public sealed class BoardAnlegenImBrowserTests
         await boards.AdresseIstAsync("planung");
         if (weg == Verlassen.Kontoknopf)
         {
-            await boards.ZeigtAusgangUndOffenesKontomenueAsync(false);
+            await boards.ZeigtGeladenesBoardMitOffenemKontomenueAsync("Planung");
         }
 
         await fall.DannSindBoardsGespeichertAsync(2, eigeneRechte == 0 ? 0 : 2);

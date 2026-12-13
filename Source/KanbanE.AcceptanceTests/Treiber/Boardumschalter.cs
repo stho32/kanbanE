@@ -566,7 +566,7 @@ internal sealed class Boardumschalter(IPage seite)
         if (weg == Verlassen.Kontoknopf)
         {
             await seite.Locator("#kontoknopf").ClickAsync();
-            await Assertions.Expect(seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
+            await PruefeKontofokusAsync("Einrichten");
         }
         else if (weg == Verlassen.Tab)
         {
@@ -603,20 +603,32 @@ internal sealed class Boardumschalter(IPage seite)
         await PruefeFokusNichtZurueckgeholtAsync();
     }
 
-    public async Task ZeigtAusgangUndOffenesKontomenueAsync(bool mitAusgang)
+    public async Task ZeigtGeladenesBoardMitOffenemKontomenueAsync(string titel)
     {
-        await Assertions.Expect(seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
+        await new Boardsicht(seite).ZeigtTitelAsync(titel);
+        // Beim Boardwechsel verschwinden die Verwaltungslinks während des Ladens (R00082).
+        await PruefeOffenesKontomenueAsync("Passwort ändern");
+    }
+
+    public async Task ZeigtAusgangUndOffenesKontomenueAsync()
+    {
+        await PruefeOffenesKontomenueAsync("Einrichten");
+        Assert.That(await TrifftMittelpunktAsync("#board-fehler"), Is.True, "Der Ausgang ist verdeckt");
+    }
+
+    private async Task PruefeOffenesKontomenueAsync(string fokusziel)
+    {
+        await PruefeKontofokusAsync(fokusziel);
         foreach (var eintrag in new[] { "#passwort-aendern-link", "#keys-link", "#abmelden" })
         {
             await Assertions.Expect(seite.Locator(eintrag)).ToBeVisibleAsync();
             Assert.That(await TrifftMittelpunktAsync(eintrag), Is.True, $"{eintrag} ist verdeckt");
         }
-
-        if (mitAusgang)
-        {
-            Assert.That(await TrifftMittelpunktAsync("#board-fehler"), Is.True, "Der Ausgang ist verdeckt");
-        }
     }
+
+    private Task PruefeKontofokusAsync(string name) =>
+        Assertions.Expect(seite.Locator("#kontomenue").GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true }))
+            .ToBeFocusedAsync();
 
     private Task<bool> TrifftMittelpunktAsync(string auswahl) => seite.Locator(auswahl).EvaluateAsync<bool>("""
         element => {
