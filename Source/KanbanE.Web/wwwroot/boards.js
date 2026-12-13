@@ -4,8 +4,9 @@
   const kanbanE = window.kanbanE;
   const maske = kanbanE.maskenbausteine;
 
-  function zeilenaktionen({ rolle, ueberSuperadmin }) {
+  function zeilenaktionen({ rolle, ueberSuperadmin }, zustand) {
     if (rolle !== "administrator" && ueberSuperadmin !== true) return [];
+    if (zustand === "archiviert") return ["Zurückholen", "Löschen …"];
     return ["Öffnen", "Einrichten", "Duplizieren …", "Archivieren …", "Löschen …"];
   }
 
@@ -16,7 +17,7 @@
     const rollen = { administrator: "Administrator", bearbeiten: "Bearbeiter", eingeladen: "Eingeladen" };
     return {
       titel: board.titel,
-      aktionen: gueltig ? zeilenaktionen(board) : [],
+      aktionen: gueltig ? zeilenaktionen(board, zustand) : [],
       vermerk: imArchiv ? archivierungszeit(board) : "",
       ziel: gueltig && !imArchiv ? "#/board/" + board.slug : null,
       adresse: gueltig ? "Adresse: " + board.slug : "",
