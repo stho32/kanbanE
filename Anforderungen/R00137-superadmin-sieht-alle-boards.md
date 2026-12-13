@@ -123,9 +123,9 @@ Als `mi` möchte ich sicher sein, dass nur das eine Superadmin-Konto den Durchgr
 
 Als `mi`, deren Boards der Superadmin sehen darf, möchte ich, dass jede neue Stelle mit einer eigenen Superadmin-Ausnahme im Gate auffällt, damit der Durchgriff nicht still über das Vereinbarte hinauswächst.
 
-**Szenario: achtzehnte Datei**
-- **Gegeben** die feste Liste der 17 Dateien, die das Superadmin-Merkmal unter Boards und Aufgaben nennen
-- **Wenn** eine weitere Datei das Merkmal nennt oder eine Datei der Liste es nicht mehr nennt
+**Szenario: neue Datei in irgendeinem Ordner**
+- **Gegeben** die feste Liste der 44 Dateien in der Geschäftslogik, die das Superadmin-Merkmal nennen (17 für den Durchgriff unter Boards und Aufgaben, 27 für Konto und Instanz), und die feste Liste der 21 Dateien, die das Instanzrecht fragen
+- **Wenn** eine weitere Datei das Merkmal nennt oder das Instanzrecht fragt — gleich in welchem Ordner, etwa unter `Boardkopie/` — oder eine Datei der Liste es nicht mehr tut
 - **Dann** wird das Gate rot und nennt die Datei
 
 ## Funktionale Anforderungen
@@ -157,7 +157,7 @@ Als `mi`, deren Boards der Superadmin sehen darf, möchte ich, dass jede neue St
 - [ ] Gegeben `mi` auf „Personal“, wenn sie dem Superadmin ein Recht geben will, dann antwortet die Instanz 409 `recht.superadmin`, und die Rechteliste nennt ihn nicht.
 
 ### Halt
-- [ ] Gegeben die feste Liste von 17 Dateien mit dem Superadmin-Merkmal unter Boards und Aufgaben, wenn eine Datei hinzukommt oder wegfällt, dann ist das Gate rot mit dem Dateinamen.
+- [ ] Gegeben die feste Liste der 44 Dateien der Geschäftslogik mit dem Superadmin-Merkmal (17 Durchgriff unter Boards und Aufgaben + 27 Konto und Instanz = 44) und die feste Liste der 21 Dateien, die das Instanzrecht fragen, wenn in irgendeinem Ordner eine Datei hinzukommt oder wegfällt (Probe: neue Datei mit dem Merkmal unter `Boardkopie/`), dann ist das Gate rot mit dem Dateinamen.
 - [ ] Gegeben jede der 28 Stellen mit dem Merkmal einzeln auf „kein Superadmin“ gestellt, wenn die Abtastung läuft, dann wird sie rot mit dem betroffenen Weg (Mutationsprobe; keine überlebende Mutante).
 
 **Ebene je Kriterium (Vorschlag):** Kriterium der Interaction als Browser-Akzeptanztest (das Kriterium nennt Umschalter und Board); Abtastung und Grenzen als Akzeptanztests gegen das echte Programm über HTTP (der Allquantor hängt an der Wegliste der API-Beschreibung, wie in R00133/R00136); Halt als Architekturtest bzw. Mutationsprobe im Bericht.
@@ -188,7 +188,7 @@ Tests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Superadmin/` (neuer Theme
 - `DurchgriffDesSuperadminTests` (Testfälle S1–S6) — fährt die Wegliste als `sa` und als `mi` und vergleicht je Weg.
 - `Durchgriffsabtastung` (Testsprache) — Wegliste + Welt + Benutzer → Antworten je Weg; Abweichungen als benannte Liste.
   - `Abweichungen Vergleiche(Wegliste wege, Testbenutzer pruefling, Testbenutzer kontrolle)`
-- `DurchgriffNurAnDenBenanntenStellen` (Architekturtest) — feste Menge der 17 Dateipfade, `Is.EquivalentTo`.
+- `DurchgriffNurAnDenBenanntenStellen` (Architekturtest) — feste Mengen über den ganzen Quelltext der Geschäftslogik: 44 Dateipfade mit dem Merkmal (Gruppen „Durchgriff“ 17, „Konto und Instanz“ 27) und 21 mit Aufruf des Instanzrechts, `Is.EquivalentTo`.
 
 ### Änderungen an bestehenden Klassen
 Keine geplant. Findet die Abtastung eine Lücke, wird sie an der Stelle der Entscheidung (A00015) behoben, nie mit einer neuen Ausnahme an einem Endpunkt.
@@ -233,3 +233,4 @@ Drei Amigos (still, Empfehlung gilt): Grenzwert Wegzahl → aufgenommen als Unte
 
 **Berichtigungen** (über `/anforderung review`, still nach Empfehlung):
 - **Kopf `X-KanbanE-Wer: sa` wird abgewiesen, nicht übergangen** (berichtigt 2026-12-13, Lauf 93-planer-2, Anlass Angriffsmatrix-I0093 S4.1/S4.3 und Bericht 93-security-reviewer-1): US-4 „Kopf“ und das Kriterium S4 verlangten „dieselben Antworten wie ohne den Kopf“. Nach A00120 und `Handelndenaufloesung` (die Anmeldepflicht löst den Kopf vor jedem Weg auf) bekommt ein Key mit dem Kürzel eines Menschen an jedem Weg 403 `wer.keine-vertretung`, ein abgelöstes Kürzel 403 `wer.umbenannt` — auch dort, wo `jb` ohne Kopf 200 oder 404 bekäme. Das Schutzziel bleibt (kein Durchgriff, kein Ereignis, kein Inhalt von „Personal“); berichtigt sind Szenario, Kriterium und das Fertig-Kriterium von B1392.
+- **Wächter über die ganze Geschäftslogik** (berichtigt 2026-12-13, Lauf 93-planer-2, Anlass Angriffsmatrix-I0093 Abschnitt „Wächter“ und Bericht 93-security-reviewer-1 Punkt 4): Der Wächter zählte nur `Boards/` und `Aufgaben/`; ein Boardweg in einem anderen Ordner (etwa `Boardkopie/`), der den Superadmin unterscheidet, wäre nicht aufgefallen. Jetzt gilt die feste Menge für jeden Ordner der Geschäftslogik (Stand `karte/93` ce63c26b: 44 Dateien, Textsuche `IstSuperadmin` ohne Groß-/Kleinschreibung — 17 Durchgriff, 27 Konto und Instanz unter `Benutzer/` 19, `Benutzerverwaltung/` 6, `Personen/` 1, `Start/` 1), dazu die Menge der 21 Dateien, die `Instanzrecht` fragen, weil eine Instanzprüfung den Superadmin ohne das Wort im Text unterscheidet. Berichtigt: US-5, Kriterium „Halt“, Klassen-Entwurf, B1388.
