@@ -68,6 +68,10 @@ internal sealed partial class Beschreibungspruefung
             await _api.SendeJsonAsync("PUT", BeschreibungApi.Erledigtheisstweg.Replace("{slug}", slug, StringComparison.Ordinal), $$"""{"spalteId":{{spaltenkennung}}}""", _sitzung));
         antworten.Add(("GET", BeschreibungApi.Berichtsbasisweg),
             await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, BeschreibungApi.Berichtsbasisweg.Replace("{slug}", slug, StringComparison.Ordinal), Cookie: _sitzung)));
+        antworten.Add(("PATCH", BeschreibungApi.Feverweg),
+            await _api.SendeJsonAsync("PATCH", BeschreibungApi.Feverweg.Replace("{slug}", slug, StringComparison.Ordinal), """{"puffer":14,"gelb":{"von":10,"bis":60}}""", _sitzung));
+        antworten.Add(("GET", BeschreibungApi.Feverweg),
+            await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, BeschreibungApi.Feverweg.Replace("{slug}", slug, StringComparison.Ordinal), Cookie: _sitzung)));
         // Die Spalte hält „Erledigt heißt“ fest: erst zurücksetzen, dann kann die Probe sie unten wieder entfernen.
         Assert.That((await _api.SendeJsonAsync("PUT", BeschreibungApi.Erledigtheisstweg.Replace("{slug}", slug, StringComparison.Ordinal), """{"spalteId":null}""", _sitzung)).Status, Is.EqualTo(200));
         var klassenweg = BeschreibungApi.Klassenweg.Replace("{slug}", slug, StringComparison.Ordinal);

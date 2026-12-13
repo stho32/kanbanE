@@ -198,10 +198,11 @@ internal sealed partial class Beschreibungspruefung
             {
                 Assert.That(pflichtfelder, Is.Empty, $"{methode} {pfad}: eine Teiländerung hat keine Pflichtfelder");
                 var leer = await SendeAsync(methode, pfad, "{}", beispiel.Anonym);
-                if (IstTeilaufgabenaenderung(beispiel) || IstVorliebenaenderung(beispiel))
+                if (IstTeilaufgabenaenderung(beispiel) || IstVorliebenaenderung(beispiel) || IstFeveraenderung(beispiel))
                 {
                     // R00051 K2 und Angriffsmatrix I0104 T5, E6: an einer Teilaufgabe nennt eine Änderung mindestens ein Feld; „nichts genannt“ ist ein Fehler der Anfrage.
-                    // Ebenso bei den Vorlieben (Angriffsmatrix I0163 E2): eine leere Änderung ist 400 anfrage.ungueltig, nie 200.
+                    // Ebenso bei den Vorlieben (Angriffsmatrix I0163 E2) und den Fever-Einstellungen (Angriffsmatrix I0081 B2): eine leere Änderung ist 400 anfrage.ungueltig, nie 200 — ein leerer Körper
+                    // darf nicht als „alles zurücksetzen“ oder als stille Änderung gelten.
                     Assert.That((leer.Status, leer.Inhalt), Is.EqualTo((400, """{"fehler":"anfrage.ungueltig"}""")), $"{methode} {pfad} mit {{}}: keine Änderung genannt");
                     return;
                 }
@@ -296,6 +297,9 @@ internal sealed partial class Beschreibungspruefung
 
         private static bool IstVorliebenaenderung(Koerperbeispiel beispiel) =>
             beispiel.Weg.Methode == "PATCH" && beispiel.Weg.Pfad == Vorlieben.ThemaJeBenutzer.Pfad;
+
+        private static bool IstFeveraenderung(Koerperbeispiel beispiel) =>
+            beispiel.Weg.Methode == "PATCH" && beispiel.Weg.Pfad == BeschreibungApi.Feverweg;
 
         private static bool IstTeilaufgabentext(Koerperbeispiel beispiel, string feld) =>
             feld == "text" && beispiel.Weg.Pfad.Contains("/teilaufgaben", StringComparison.Ordinal);
@@ -628,6 +632,9 @@ internal sealed partial class Beschreibungspruefung
                 () => (BeschreibungApi.Rechnenabweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"datum":"2026-11-01"}"""), [("datum", Form)]);
             yield return new(("PUT", BeschreibungApi.Erledigtheisstweg),
                 () => (BeschreibungApi.Erledigtheisstweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"spalteId":null}"""), []);
+            // I0081: der Fever-Weg nimmt null an (zurücksetzen); kein Feld ist Pflicht, das Beispiel ist in jedem Zustand gültig.
+            yield return new(("PATCH", BeschreibungApi.Feverweg),
+                () => (BeschreibungApi.Feverweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"puffer":null}"""), [("aufloesung", Form), ("zieltermin", Form)]);
             // I0077: die Klasse des Anlegens heißt „Vertragsklasse“; Ändern arbeitet an ihr. Die Quelle „eigene“ steht durch das Beispiel davor.
             yield return new(("POST", BeschreibungApi.Klassenweg),
                 () => (BeschreibungApi.Klassenweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"schluessel":"vertrag","bezeichnung":"Vertragsklasse","farbe":"red"}"""),

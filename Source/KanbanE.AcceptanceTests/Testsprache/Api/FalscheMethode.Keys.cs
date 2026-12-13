@@ -32,6 +32,8 @@ internal sealed partial class FalscheMethode
             "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte", "GET /api/boards/{slug}/berichtsbasis",
             // I0079 R00129 K2: die Termine eines Boards lesen auch Agenten mit Key; Setzen bleibt Sitzungsweg.
             "GET /api/boards/{slug}/termine",
+            // I0081 R00131: die Fever-Einstellung eines Boards lesen auch Agenten mit Key; Setzen (PATCH) bleibt Sitzungsweg.
+            "GET /api/boards/{slug}/fever",
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben.
             "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id}/karten", "GET /api/boards/{slug}/info",
             "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",
@@ -56,7 +58,7 @@ internal sealed partial class FalscheMethode
     public async Task DannNimmtJederKeyWegDenKeyAnAsync()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
-        Assert.That(keyWege, Has.Count.EqualTo(39), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080) und die Termine eines Boards (I0079)");
+        Assert.That(keyWege, Has.Count.EqualTo(40), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079) und die Fever-Einstellung (I0081)");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

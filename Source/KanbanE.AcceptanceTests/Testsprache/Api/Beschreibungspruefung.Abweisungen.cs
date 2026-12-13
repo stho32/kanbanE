@@ -108,6 +108,9 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", BeschreibungApi.Klassenquelleweg, $"{boards}/unbekannt/klassenquelle", """{"quelle":"x"}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Rechnenabweg, $"{boards}/unbekannt/rechnen-ab", """{"datum":"2026-11-01"}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Rechnenabweg, $"{boards}/unbekannt/rechnen-ab", """{"datum":"morgen"}""", _sitzung);
+        yield return new("PATCH", BeschreibungApi.Feverweg, $"{boards}/unbekannt/fever", """{"puffer":5}""", _sitzung);
+        yield return new("PATCH", BeschreibungApi.Feverweg, $"{boards}/unbekannt/fever", """{"puffer":0}""", _sitzung);
+        yield return new("GET", BeschreibungApi.Feverweg, $"{boards}/unbekannt/fever", null, _sitzung);
         yield return new("PUT", BeschreibungApi.Erledigtheisstweg, $"{boards}/unbekannt/erledigt-heisst", """{"spalteId":1}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Erledigtheisstweg, $"{boards}/unbekannt/erledigt-heisst", """{"spalteId":"x"}""", _sitzung);
         yield return new("POST", BeschreibungApi.Klassenweg, $"{boards}/unbekannt/klassen", """{"schluessel":"neu","bezeichnung":"Neu","farbe":"red"}""", _sitzung);

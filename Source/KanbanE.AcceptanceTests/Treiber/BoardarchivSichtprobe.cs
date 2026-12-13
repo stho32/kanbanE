@@ -37,7 +37,9 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
             new("GET", BeschreibungApi.Termineweg),
             new("POST", BeschreibungApi.Termineweg, """{"name":"Probe","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick"}"""),
             new("PUT", BeschreibungApi.Termineinzelweg, """{"name":"Probe","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick","version":1}"""),
-            new("DELETE", BeschreibungApi.Termineinzelweg)
+            new("DELETE", BeschreibungApi.Termineinzelweg),
+            new("GET", BeschreibungApi.Feverweg),
+            new("PATCH", BeschreibungApi.Feverweg, """{"puffer":5}""")
         };
         var wege = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.endpunkt" &&
             zeile.Text("pfad")?.StartsWith(boardpfad, StringComparison.Ordinal) == true && !IstVerwaltungsweg(zeile)).ToArray();

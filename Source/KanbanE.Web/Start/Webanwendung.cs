@@ -42,6 +42,7 @@ using KanbanE.BL.Instanz;
 using KanbanE.BL.Klassenvorgabe;
 using KanbanE.BL.Boardklassen;
 using KanbanE.BL.Boards.Berichtsbasis;
+using KanbanE.BL.Boards.Fever;
 using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using KanbanE.BL.Anwendungsregister;
 using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
@@ -243,6 +244,8 @@ internal static class Webanwendung
         var terminzugang = new Terminzugang(konfiguration.Datenbank);
         Termineendpunkt.Bilde(app, terminzugang, new Boardtermine(konfiguration.Datenbank), new TerminAnlegen(terminzugang, TimeProvider.System, verteiler),
             new TerminAendern(terminzugang, TimeProvider.System, verteiler), new TerminEntfernen(terminzugang, TimeProvider.System, verteiler));
+        var feverzugang = new Feverzugang(konfiguration.Datenbank);
+        Feverendpunkt.Bilde(app, feverzugang, new Boardfever(konfiguration.Datenbank), new FeverSetzen(feverzugang, TimeProvider.System, verteiler));
         new Klassenendpunkt(klassenauskunft, new KlassenvorgabePflegen(klassen, TimeProvider.System, Log.Logger)).Bilde(app);
         var anwendungen = new AnwendungRepository(konfiguration.Datenbank);
         var registerpflege = new AnwendungsregisterPflegen(anwendungen, TimeProvider.System, Log.Logger);

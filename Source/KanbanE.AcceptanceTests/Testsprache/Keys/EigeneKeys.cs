@@ -231,6 +231,8 @@ internal sealed partial class EigeneKeys(
             "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte", "GET /api/boards/{slug}/berichtsbasis",
             // I0079 R00129 K2: die Termine eines Boards lesen auch Agenten mit Key; Setzen bleibt Sitzungsweg.
             "GET /api/boards/{slug}/termine",
+            // I0081 R00131: die Fever-Einstellung eines Boards lesen auch Agenten mit Key; Setzen (PATCH) bleibt Sitzungsweg.
+            "GET /api/boards/{slug}/fever",
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben (R00103 K3).
             "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id}/karten", "GET /api/boards/{slug}/info",
             "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",
