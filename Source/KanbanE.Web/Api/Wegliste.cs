@@ -34,7 +34,7 @@ internal sealed class Wegliste
                 }
 
                 var wirkung = Wirkungsfelder.Aus(operation.Value);
-                wege.Add(new Eintrag(operation.Name.ToUpperInvariant(), pfad.Name, anonym, zugangsgrenze, wirkung.Wirkung, wirkung.Mindeststufe, wirkung.Nachtragsstufe, titel));
+                wege.Add(new Eintrag(operation.Name.ToUpperInvariant(), pfad.Name, anonym, zugangsgrenze, titel, wirkung.Wirkung, wirkung.Mindeststufe, wirkung.Nachtragsstufe));
             }
         }
 
@@ -49,5 +49,6 @@ internal sealed class Wegliste
         return JsonSerializer.SerializeToUtf8Bytes(new Kurzwegliste(Ausweis, Wegehinweis.Standard, kurzeintraege), Json);
     }
 
-    internal sealed record Eintrag(string Methode, string Pfad, string Anonym, string Zugangsgrenze, string? Wirkung, string? Mindeststufe, string? Nachtragsstufe, string Zusammenfassung);
+    internal sealed record Eintrag(string Methode, string Pfad, string Anonym, string Zugangsgrenze, string Zusammenfassung, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Wirkung = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Mindeststufe = null, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Nachtragsstufe = null);
 }

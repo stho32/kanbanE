@@ -48,7 +48,7 @@ internal sealed partial class Beschreibungspruefung
         var antwort = await _api.ListeAsync(Endpunktgrenzen.Voll);
         Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
         BeschreibungApi.PruefeInhaltstyp(antwort, BeschreibungApi.Json);
-        const string eintragsform = """\{"methode":"[^"]*","pfad":"[^"]*","anonym":"[^"]*","zugangsgrenze":"[^"]*"(?:,"wirkung":"[^"]*")?(?:,"mindeststufe":"[^"]*")?(?:,"nachtragsstufe":"[^"]*")?,"zusammenfassung":"(?:[^"\\]|\\.)*"\}""";
+        const string eintragsform = """\{"methode":"[^"]*","pfad":"[^"]*","anonym":"[^"]*","zugangsgrenze":"[^"]*","zusammenfassung":"(?:[^"\\]|\\.)*"(?:,"wirkung":"[^"]*")?(?:,"mindeststufe":"[^"]*")?(?:,"nachtragsstufe":"[^"]*")?\}""";
         var bisherigeForm = $"^\\{{\"ausweis\":\\{{.*?\\}},\"endpunkte\":\\[{eintragsform}(?:,{eintragsform})*\\]\\}}$";
         Assert.That(antwort.Inhalt, Does.Match(bisherigeForm), "Wurzel, Reihenfolge und Felder wie die Liste vor R00134");
 

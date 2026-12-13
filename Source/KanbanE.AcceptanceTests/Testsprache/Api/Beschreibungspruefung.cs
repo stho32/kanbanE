@@ -239,8 +239,9 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         var zugangsgrenzen = ProtokollierteZugangsgrenzen();
         foreach (var eintrag in liste)
         {
-            Assert.That(eintrag.EnumerateObject().Select(feld => feld.Name),
-                Is.EquivalentTo(new[] { "methode", "pfad", "anonym", "zugangsgrenze", "zusammenfassung" }));
+            var felder = eintrag.EnumerateObject().Select(feld => feld.Name).ToArray();
+            Assert.That(felder, Is.SupersetOf(new[] { "methode", "pfad", "anonym", "zugangsgrenze", "zusammenfassung" }));
+            Assert.That(felder, Is.SubsetOf(new[] { "methode", "pfad", "anonym", "zugangsgrenze", "zusammenfassung" }.Concat(Kurzformfelder.RechtNachI0089)));
             var weg = WegAus(eintrag);
             Assert.That(Text(eintrag, "zusammenfassung"), Is.EqualTo(Text(dokument[weg], "summary")), weg.ToString());
             Assert.That(Text(eintrag, "anonym"), Is.EqualTo(Text(dokument[weg], "x-anonym")), weg.ToString());
