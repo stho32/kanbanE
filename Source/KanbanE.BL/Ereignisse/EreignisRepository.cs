@@ -430,6 +430,8 @@ internal sealed class EreignisRepository
     internal const string RechnenAbGesetzt = "board.rechnen-ab-gesetzt";
     internal const string ErledigtHeisstGesetzt = "board.erledigt-heisst-gesetzt";
     internal const string BerichtsbasisGeaendert = "board.berichtsbasis-geaendert";
+    internal const string FeverGesetzt = "board.fever-gesetzt";
+    internal const string FeverGeaendert = "board.fever-geaendert";
 
     // Je Handlung an den Klassen eines Boards genau eine Zeile (ADR-0082 Entscheidung 8); die Werte nennen die Klasse über ihre Identität (klasseId), Bezeichnung und Farbe
     // stehen nur als Wert im Verlauf. Der Weckruf trägt weder Schlüssel noch Bezeichnung (Strommeldung).
@@ -474,6 +476,22 @@ internal sealed class EreignisRepository
         ];
         var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
         return new GeschriebenesEreignis(nummern.Single(), boardId, BerichtsbasisGeaendert, jetzt);
+    }
+
+    // Je wirksame Änderung der Fever-Einstellungen genau eine Zeile im Verlauf (ADR-0086 Entscheidung 7): `board.fever-gesetzt` mit {alt, neu} nur der geänderten Felder (Zahlen, Wörter, Datum als
+    // Text, Zone als {von, bis}, leer als null; nie ein Name, nie eine Id). Der Weckruf trägt eine eigene, inhaltslose Art.
+    internal async Task<GeschriebenesEreignis> FeverAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
+        IReadOnlyList<Boards.Fever.Fevergeaendertes> wechsel, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        var alt = wechsel.ToDictionary(eintrag => eintrag.Feld, eintrag => eintrag.Alt);
+        var neu = wechsel.ToDictionary(eintrag => eintrag.Feld, eintrag => eintrag.Neu);
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.HandelndePersonId)),
+            new("@Art", FeverGesetzt), new("@AlterWert", JsonOderLeer(alt)), new("@NeuerWert", JsonOderLeer(neu))
+        ];
+        var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), boardId, FeverGeaendert, jetzt);
     }
 
     private static object JsonOderLeer(object? wert)

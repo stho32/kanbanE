@@ -42,6 +42,7 @@ public static class Strommeldung
         [EreignisRepository.TerminGesetzt] = [],
         [EreignisRepository.TerminGeaendert] = [],
         [EreignisRepository.TerminEntfernt] = [],
+        [EreignisRepository.FeverGeaendert] = [],
         ["recht.gewaehrt"] = [],
         ["recht.geaendert"] = [],
         ["recht.entzogen"] = []
