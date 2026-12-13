@@ -1781,3 +1781,12 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-13 | #79 | Entwicklung | entwickler | bestanden | 41 min | claude · sonnet · Lauf 79-entwickler-2 |
 | 2026-12-13 | #278 | Entwicklung | entwickler | bestanden | 54 min | opencode · openai/gpt-6.3-astra · Lauf 278-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-13 | #278 | Entwicklung | planer | bestanden | 2 min | claude · opus · Lauf 278-planer-2 |
+| 2026-12-13 | #80 | Kennzahlen | — | — | 11 h 41 min | Läufe 17 (befund 1, bestanden 16) · Rollenzeit 4 h 13 min · Wartezeit 5 min · Nacharbeiten 2 · Kosten 0,00 $ · Durchlauf 11 h 41 min |
+| 2026-12-13 | #278 | Entwicklung | ux-reviewer | bestanden | 12 min | opencode · openai/gpt-6.3-astra · Lauf 278-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #278 | Entwicklung | code-reviewer | bestanden | 12 min | claude · sonnet · Lauf 278-code-reviewer-1 |
+| 2026-12-13 | #278 | Auto-Reviews | entwickler | bestanden | 21 min | claude · sonnet · Lauf 278-entwickler-2 |
+| 2026-12-13 | #278 | Entwicklertest | entwicklertester | bestanden | 19 min | opencode · openai/gpt-6.3-astra · Lauf 278-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #79 | Nacharbeit | entwickler | bestanden | 1 h 16 min | claude · sonnet · Lauf 79-entwickler-3 |
+| 2026-12-13 | #79 | Nacharbeit | security-reviewer | bestanden | 11 min | claude · sonnet · Lauf 79-security-reviewer-2 |
+| 2026-12-13 | #79 | Nacharbeit | ux-reviewer | befund | 18 min | opencode · openai/gpt-6.3-astra · Lauf 79-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #79 | Nacharbeit | code-reviewer | befund | 22 min | opencode · openai/gpt-6.3-astra · Lauf 79-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
