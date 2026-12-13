@@ -63,3 +63,41 @@ for (const rolle of ["administrator", "bearbeiten", "eingeladen", "unbekannt"]) 
     });
   }
 }
+
+const eintrag = {
+  slug: "altsystem", titel: "Altsystem", karten: 3, rolle: "administrator",
+  archiviertAm: "2026-12-08T10:30:00", archiviertVon: { kuerzel: "mi", name: "Mira Imhof" }
+};
+
+test("Archivabfrage behält den Zustand bei der Suche", () => {
+  assert.equal(boards.abfrage("", "zuletzt", 1, "archiviert"), "zustand=archiviert&sortierung=zuletzt&seite=1&proSeite=25");
+  assert.equal(boards.abfrage("Alt", "titel", 1, "archiviert"), "zustand=archiviert&q=Alt&seite=1&proSeite=25");
+});
+
+test("Archivzeile ohne Link verlangt Zeitpunkt und Person", () => {
+  const zeile = boards.zeile(eintrag, "archiviert");
+  assert.equal(zeile.ziel, null);
+  assert.equal(zeile.vermerk, "Archiviert von Mira Imhof (mi) am 08.12.2026 um 10:30 Uhr");
+  for (const fehler of [{ archiviertAm: null }, { archiviertAm: "?" }, { archiviertVon: { name: "Mira" } },
+    { archiviertVon: { kuerzel: "mi" } }, { slug: "../weg" }, { karten: -1 }]) {
+    assert.equal(boards.zeile({ ...eintrag, ...fehler }, "archiviert"), null);
+  }
+});
+
+test("Im Archiv nur Zurückholen und Löschen für die Verwaltung", () => {
+  for (const rolle of ["administrator", "bearbeiten", "eingeladen", "unbekannt"]) {
+    for (const ueberSuperadmin of [true, false]) {
+      const zeile = boards.zeile({ ...eintrag, rolle, ueberSuperadmin }, "archiviert");
+      const erwartet = ueberSuperadmin || rolle === "administrator" ? ["Zurückholen", "Löschen …"] : [];
+      assert.deepEqual(Array.from(zeile.aktionen), erwartet);
+    }
+  }
+});
+
+test("Die Oberfläche enthält keinen zweiten Archivleseweg", () => {
+  const { readdirSync } = require("node:fs");
+  const ordner = require("node:path").dirname(require.resolve("../../Source/KanbanE.Web/wwwroot/boards.js"));
+  for (const datei of readdirSync(ordner).filter(name => /\.(js|html)$/.test(name))) {
+    assert.doesNotMatch(readFileSync(`${ordner}/${datei}`, "utf8"), /\/api\/archivierte-boards|archiv-seite/, datei);
+  }
+});

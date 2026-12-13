@@ -9,13 +9,16 @@
     return ["Öffnen", "Einrichten", "Duplizieren …", "Archivieren …", "Löschen …"];
   }
 
-  function zeile(board) {
+  function zeile(board, zustand = "aktiv") {
+    const imArchiv = zustand === "archiviert";
+    if (imArchiv && !istArchiveintrag(board)) return null;
     const gueltig = kanbanE.boardEintrag.istGueltigerSlug(board.slug);
     const rollen = { administrator: "Administrator", bearbeiten: "Bearbeiter", eingeladen: "Eingeladen" };
     return {
       titel: board.titel,
       aktionen: gueltig ? zeilenaktionen(board) : [],
-      ziel: gueltig ? "#/board/" + board.slug : null,
+      vermerk: imArchiv ? archivierungszeit(board) : "",
+      ziel: gueltig && !imArchiv ? "#/board/" + board.slug : null,
       adresse: gueltig ? "Adresse: " + board.slug : "",
       daten: {
         "Eigene Rolle": board.ueberSuperadmin ? "über Superadmin" : rollen[board.rolle],
@@ -24,6 +27,21 @@
         Nummernkreis: board.kennung
       }
     };
+  }
+
+  function istArchiveintrag(board) {
+    return board && kanbanE.boardEintrag.istGueltigerSlug(board.slug) &&
+      typeof board.titel === "string" && Number.isInteger(board.karten) && board.karten >= 0 &&
+      typeof board.archiviertVon?.kuerzel === "string" && typeof board.archiviertVon?.name === "string" &&
+      typeof board.archiviertAm === "string" && Number.isFinite(Date.parse(board.archiviertAm));
+  }
+
+  function archivierungszeit(board) {
+    const datum = new Date(board.archiviertAm);
+    const tag = datum.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const uhrzeit = datum.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const person = board.archiviertVon;
+    return `Archiviert von ${person.name} (${person.kuerzel}) am ${tag} um ${uhrzeit} Uhr`;
   }
 
   function letzteNutzung(zeitpunkt) {
@@ -38,10 +56,10 @@
     return Array.from(text).filter(zeichen => !maske.hatSteuerzeichen(zeichen)).slice(0, 100).join("");
   }
 
-  function abfrage(text, sortierung, seite) {
+  function abfrage(text, sortierung, seite, zustand = "aktiv") {
     const q = maske.kuerzeSuchtextrand(begrenze(text));
     const reihenfolge = q ? { q } : { sortierung };
-    return new URLSearchParams({ zustand: "aktiv", ...reihenfolge, seite, proSeite: 25 }).toString();
+    return new URLSearchParams({ zustand, ...reihenfolge, seite, proSeite: 25 }).toString();
   }
 
   const element = id => document.getElementById("boards-" + id);
