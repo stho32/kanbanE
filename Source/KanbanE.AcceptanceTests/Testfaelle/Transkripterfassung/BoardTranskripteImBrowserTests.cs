@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache.Transkripterfassung;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Transkripterfassung;
 
@@ -149,5 +150,127 @@ public sealed class BoardTranskripteImBrowserTests
         await mi.SiehtDieTranskriptwahlAsync("vorgabe", "folgt", "Vorgabe (derzeit an)");
 
         await mi.JederTextDerTranskripteHaelt45ZuEinInAllenThemenBei360PixelAsync();
+    }
+
+    // Nacharbeit zu B1354 (Code-Review B1, UX-Muss „Sendesperre nach ausbleibender Bestätigung“): nach verlorener Antwort ist die Wahl nach jedem Ausweg wieder frei.
+    private static async Task<BoardTranskripteImBrowserVoraussetzung> GegebenAntwortVerlorenAsync()
+    {
+        var welt = await BoardTranskripte.GegebenEntwicklungAsync();
+        var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        var steuerung = await mi.BeobachtetDieTranskriptwahlAsync();
+        await mi.OeffneTranskripteUeberEinrichtenAsync();
+        await mi.SiehtDieTranskriptwahlAsync("vorgabe", "folgt", "Vorgabe (derzeit an)");
+        steuerung.AntwortVerloren = true;
+        await mi.WaehltTranskriptAsync("aus");
+        await mi.SiehtDieWarnungKeineBestaetigungBeiDenTranskriptenAsync(true);
+        await mi.DieTranskriptwahlIstNachAusgebliebenerBestaetigungGesperrtAsync();
+        steuerung.AntwortVerloren = false;
+        return new(welt, mi, steuerung);
+    }
+
+    private sealed record BoardTranskripteImBrowserVoraussetzung(BoardTranskripte Welt, Anmeldeseite Mi, Anmeldeseite.Transkriptsteuerung Steuerung) : IAsyncDisposable
+    {
+        public async ValueTask DisposeAsync()
+        {
+            await Mi.DisposeAsync();
+            await Welt.DisposeAsync();
+        }
+    }
+
+    [TestCase("entwicklung", "vorgabe-folgt", TestName = "Wenn_der_Reiter_nach_ausgebliebener_Bestaetigung_verlassen_und_dasselbe_Board_wieder_geoeffnet_wird_dann_ist_die_Wahl_frei")]
+    [TestCase("geheim", "aus-eigen", TestName = "Wenn_der_Reiter_nach_ausgebliebener_Bestaetigung_verlassen_und_ein_anderes_Board_geoeffnet_wird_dann_ist_die_Wahl_frei")]
+    public async Task Wenn_der_Reiter_nach_ausgebliebener_Bestaetigung_verlassen_wird_dann_ist_die_Wahl_beim_Wiederoeffnen_frei(string slug, string erwartung)
+    {
+        await using var voraus = await GegebenAntwortVerlorenAsync();
+        var (_, mi, steuerung) = voraus;
+        await mi.WechseltInDenReiterBerichteAsync("entwicklung");
+        await mi.OeffneTranskriptePerAdresseAsync(slug);
+
+        await mi.SiehtDieTranskriptwahlAsync("aus", "eigen", "Vorgabe (derzeit an)");
+        await mi.DieTranskriptwahlIstFreiAsync();
+        await mi.WaehltTranskriptAsync("an");
+        await mi.SiehtDieTranskriptwahlAsync("an", "eigen", "Vorgabe (derzeit an)");
+        Assert.That(steuerung.Aufrufe, Has.Count.EqualTo(2), $"{erwartung}: die abweichende Wahl löst genau einen weiteren Schreibaufruf aus");
+    }
+
+    [Test]
+    public async Task Wenn_Neuen_Stand_laden_scheitert_und_Erneut_laden_gelingt_dann_ist_die_Wahl_frei()
+    {
+        await using var voraus = await GegebenAntwortVerlorenAsync();
+        var (_, mi, steuerung) = voraus;
+        steuerung.LesenScheitert = true;
+        await mi.LaedtDenNeuenTranskriptstandAsync();
+        await mi.SiehtDenLadefehlerDerTranskripteAsync();
+
+        steuerung.LesenScheitert = false;
+        await mi.KlicktErneutLadenAsync();
+        await mi.SiehtDieTranskriptwahlAsync("aus", "eigen", "Vorgabe (derzeit an)");
+        await mi.DieTranskriptwahlIstFreiAsync();
+        await mi.WaehltTranskriptAsync("an");
+        await mi.SiehtDieTranskriptwahlAsync("an", "eigen", "Vorgabe (derzeit an)");
+        Assert.That(steuerung.Aufrufe, Has.Count.EqualTo(2), "genau ein weiterer Schreibaufruf");
+    }
+
+    [Test]
+    public async Task Wenn_Neuen_Stand_laden_unmittelbar_gelingt_dann_ist_die_Wahl_frei_Positivkontrolle()
+    {
+        await using var voraus = await GegebenAntwortVerlorenAsync();
+        var (_, mi, steuerung) = voraus;
+        await mi.LaedtDenNeuenTranskriptstandAsync();
+        await mi.SiehtDieTranskriptwahlAsync("aus", "eigen", "Vorgabe (derzeit an)");
+        await mi.DieTranskriptwahlIstFreiAsync();
+        await mi.WaehltTranskriptAsync("an");
+        await mi.SiehtDieTranskriptwahlAsync("an", "eigen", "Vorgabe (derzeit an)");
+        Assert.That(steuerung.Aufrufe, Has.Count.EqualTo(2), "genau ein weiterer Schreibaufruf");
+    }
+
+    [TestCase("Enter")]
+    [TestCase("Space")]
+    public async Task Wenn_die_Antwort_bei_reiner_Tastaturbedienung_ausbleibt_dann_ist_Neuen_Stand_laden_fokussiert_und_jeder_Ausweg_per_Tastatur_erreichbar(string taste)
+    {
+        await using var welt = await BoardTranskripte.GegebenEntwicklungAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        var steuerung = await mi.BeobachtetDieTranskriptwahlAsync();
+        await mi.OeffneTranskripteUeberEinrichtenAsync();
+        await mi.SiehtDieTranskriptwahlAsync("vorgabe", "folgt", "Vorgabe (derzeit an)");
+
+        steuerung.AntwortVerloren = true;
+        await mi.WaehltTranskriptMitDerTastaturAsync("ArrowLeft");
+        await mi.SiehtDieWarnungKeineBestaetigungBeiDenTranskriptenAsync(true);
+        await mi.NeuenTranskriptstandIstFokussiertAsync();
+        await mi.TabUndUmschaltTabFuehrenAusDerTranskriptgruppeAsync();
+
+        // Scheitert das Lesen, bleibt der verbleibende Ausweg („Erneut laden“) per Tab erreichbar.
+        steuerung.AntwortVerloren = false;
+        steuerung.LesenScheitert = true;
+        await mi.FokussiertNeuenTranskriptstandAsync();
+        await mi.DrueckeTasteAsync(taste);
+        await mi.SiehtDenLadefehlerDerTranskripteAsync();
+        await mi.TabVomUeberschriftZumErneutLadenAsync();
+
+        // Gelingt es: genau eine Lesung je Tastendruck, kein zweiter Schreibaufruf, die gewählte Option hat den Fokus, die Gruppe ist bedienbar.
+        steuerung.LesenScheitert = false;
+        await mi.DrueckeTasteAsync("Enter");
+        await mi.SiehtDieTranskriptwahlAsync("aus", "eigen", "Vorgabe (derzeit an)");
+        await mi.DieTranskriptwahlIstFreiAsync();
+        await mi.WaehltTranskriptMitDerTastaturAsync("ArrowRight");
+        await mi.SiehtDieTranskriptwahlAsync("vorgabe", "folgt", "Vorgabe (derzeit an)");
+        Assert.That(steuerung.Aufrufe, Has.Count.EqualTo(2), "ein Schreibaufruf vor dem Verlust, einer danach");
+    }
+
+    [TestCase("Enter")]
+    [TestCase("Space")]
+    public async Task Wenn_Neuen_Stand_laden_per_Tastatur_gelingt_dann_liest_die_Seite_genau_einmal_und_fokussiert_die_gewaehlte_Option(string taste)
+    {
+        await using var voraus = await GegebenAntwortVerlorenAsync();
+        var (_, mi, steuerung) = voraus;
+        await mi.FokussiertNeuenTranskriptstandAsync();
+        var lesungenVorher = steuerung.Lesungen;
+        await mi.DrueckeTasteAsync(taste);
+        await mi.SiehtDieTranskriptwahlAsync("aus", "eigen", "Vorgabe (derzeit an)");
+        await mi.DieGewaehlteTranskriptoptionIstFokussiertAsync();
+        await mi.DieTranskriptwahlIstFreiAsync();
+        Assert.That(steuerung.Lesungen - lesungenVorher, Is.EqualTo(1), $"{taste} löst den Leseweg genau einmal aus");
+        Assert.That(steuerung.Aufrufe, Has.Count.EqualTo(1), "kein zweiter Schreibaufruf");
     }
 }

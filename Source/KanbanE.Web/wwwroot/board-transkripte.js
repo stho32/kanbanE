@@ -59,8 +59,9 @@
 
   function verwirf() {
     ansicht?.schliesseStrom?.();
-    // Wer die Seite während des Sendens verlässt, nimmt die Sperre nicht mit; die späte Antwort gehört der alten Ansicht und hebt sie nie auf.
-    if (ansicht?.sendet) setzeSendesperre(false);
+    // Wer die Seite verlässt, nimmt keine Sperre mit — weder die des laufenden Sendens (die späte Antwort gehört der alten Ansicht und hebt sie nie auf) noch die nach ausgebliebener
+    // Bestätigung: das Formular wird weiterverwendet und kommt frei zurück.
+    setzeSendesperre(false);
     ansicht = null;
     document.getElementById("board-transkripte").hidden = true;
     for (const bereich of ["navigation", "inhalt", "sperre", "zum-board", "zur-auswahl", "ladefehler", "laedt", "unbestaetigt"]) element(bereich).hidden = true;
@@ -269,12 +270,13 @@
     }
 
     if (antwort.status === 0) {
-      // Der Ausgang ist ungewiss: kein zweites Senden, nur „Neuen Stand laden“ gibt die Gruppe wieder frei.
+      // Der Ausgang ist ungewiss: kein zweites Senden, nur „Neuen Stand laden“ gibt die Gruppe wieder frei. Die Auswahl ist gesperrt, der Ausweg bekommt den Fokus, und Tab
+      // bleibt frei (WCAG 2.1.2): die Sperre ist keine Tastaturfalle. Der Absatz meldet sich als Warnung, der Fokus gehört dem Knopf.
       kontext.unbestaetigt = true;
-      setzeSendesperre(true);
+      setzeSendesperre(true, true);
       element("unbestaetigt-text").textContent = TEXTE.unbestaetigt;
       element("unbestaetigt").hidden = false;
-      element("unbestaetigt").focus();
+      element("neuer-stand").focus();
       return;
     }
 
@@ -322,14 +324,13 @@
     if (!gilt(kontext)) return null;
 
     kontext.sendet = null;
-    if (antwort.status !== 0) setzeSendesperre(false);
-    else formularDomElement.setAttribute("aria-busy", "true");
+    setzeSendesperre(false);
     setzeStatus("");
     return antwort;
   }
 
-  function setzeSendesperre(sperren) {
-    kanbanE.maskenbausteine.sperreBeimSenden(formularDomElement, sperren);
+  function setzeSendesperre(sperren, tabVerlaesstErlaubt = false) {
+    kanbanE.maskenbausteine.sperreBeimSenden(formularDomElement, sperren, tabVerlaesstErlaubt);
   }
 
   function setzeStatus(text) {

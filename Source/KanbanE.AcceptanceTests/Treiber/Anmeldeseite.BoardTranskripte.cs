@@ -89,6 +89,60 @@ internal sealed partial class Anmeldeseite
 
     public async Task LaedtDenNeuenTranskriptstandAsync() => await _seite.Locator("#btr-neuer-stand").ClickAsync();
 
+    // Die Abnahme-Proben der Nacharbeit: nach ausgebliebener Bestätigung, nach dem Verlassen des Reiters, nach gescheitertem und erfolgreichem Lesen.
+    public async Task WechseltInDenReiterBerichteAsync(string slug)
+    {
+        await _seite.EvaluateAsync($"() => {{ window.location.hash = '#/board/{slug}/berichte'; }}");
+        await Assertions.Expect(_seite.Locator("#board-transkripte")).ToBeHiddenAsync();
+    }
+
+    // Frei heißt: nichts im Formular ist gesperrt oder belegt, keine Warnung steht mehr da.
+    public async Task DieTranskriptwahlIstFreiAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#btr-formular")).ToHaveAttributeAsync("aria-busy", "false");
+        await Assertions.Expect(_seite.Locator("#btr-formular [aria-disabled=true]")).ToHaveCountAsync(0);
+        await Assertions.Expect(_seite.Locator("#btr-unbestaetigt")).ToBeHiddenAsync();
+    }
+
+    public async Task DieTranskriptwahlIstNachAusgebliebenerBestaetigungGesperrtAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#btr-formular")).ToHaveAttributeAsync("aria-busy", "true");
+        await Assertions.Expect(_seite.Locator("#btr-formular input[name=btr-wahl][aria-disabled=true]")).ToHaveCountAsync(3);
+    }
+
+    public async Task KlicktErneutLadenAsync() => await _seite.Locator("#btr-neu-laden").ClickAsync();
+
+    public async Task SiehtDenLadefehlerDerTranskripteAsync() => await Assertions.Expect(_seite.Locator("#btr-ladefehler")).ToBeVisibleAsync();
+
+    // Tastatur: der Fokus liegt auf dem Ausweg; Enter bzw. Leertaste lösen ihn aus.
+    public async Task NeuenTranskriptstandIstFokussiertAsync() => await Assertions.Expect(_seite.Locator("#btr-neuer-stand")).ToBeFocusedAsync();
+
+    public async Task DrueckeTasteAsync(string taste) => await _seite.Keyboard.PressAsync(taste);
+
+    public async Task FokussiertNeuenTranskriptstandAsync() => await _seite.Locator("#btr-neuer-stand").FocusAsync();
+
+    public async Task DieGewaehlteTranskriptoptionIstFokussiertAsync() =>
+        await Assertions.Expect(_seite.Locator("#btr-formular input[name=btr-wahl]:checked")).ToBeFocusedAsync();
+
+    // Die gesperrte Gruppe hält den Fokus nicht fest (WCAG 2.1.2): Tab geht zum Ausweg, Umschalt+Tab hinaus aus dem Formular.
+    public async Task TabUndUmschaltTabFuehrenAusDerTranskriptgruppeAsync()
+    {
+        var gewaehlt = _seite.Locator("#btr-formular input[name=btr-wahl]:checked");
+        await gewaehlt.FocusAsync();
+        await _seite.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(_seite.Locator("#btr-neuer-stand")).ToBeFocusedAsync();
+        await gewaehlt.FocusAsync();
+        await _seite.Keyboard.PressAsync("Shift+Tab");
+        Assert.That(await _seite.EvaluateAsync<bool>("() => document.activeElement.closest('#btr-formular') === null"), Is.True, "Umschalt+Tab führt aus der gesperrten Gruppe hinaus");
+    }
+
+    public async Task TabVomUeberschriftZumErneutLadenAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#btr-ueberschrift")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(_seite.Locator("#btr-neu-laden")).ToBeFocusedAsync();
+    }
+
     // Rückkehr zum Fenster: der Browser meldet es der Seite als „focus“ des Fensters.
     public async Task KehrtZumFensterZurueckAsync() => await _seite.EvaluateAsync("() => window.dispatchEvent(new Event('focus'))");
 
@@ -106,6 +160,13 @@ internal sealed partial class Anmeldeseite
         {
             if (route.Request.Method == "GET")
             {
+                steuerung.ZaehleLesung();
+                if (steuerung.LesenScheitert)
+                {
+                    await route.AbortAsync();
+                    return;
+                }
+
                 await route.ContinueAsync();
                 return;
             }
@@ -178,6 +239,14 @@ internal sealed partial class Anmeldeseite
         public volatile bool Anhalten;
 
         public volatile bool AntwortVerloren;
+
+        public volatile bool LesenScheitert;
+
+        private int _lesungen;
+
+        public int Lesungen => Volatile.Read(ref _lesungen);
+
+        public void ZaehleLesung() => Interlocked.Increment(ref _lesungen);
 
         public Task WarteAsync() => _frei.Task;
 
