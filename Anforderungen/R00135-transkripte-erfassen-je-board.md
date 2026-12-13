@@ -149,6 +149,7 @@ Als Administratorin möchte ich in „Einrichten · Transkripte“ sehen, was f�
 ## Nicht-funktionale Anforderungen
 - Sicherheit: Abweisungsfolge Sitzung (401, Key 403) → Pfad → Sichtbarkeit (404) → Recht (403) → beim Setzen Format (415) → Größe 1 KiB (413) → Körper (400); keine Abweisung schreibt oder weckt; Weckruf und Protokoll tragen keinen Text aus der Anfrage.
 - Nebenläufigkeit: zwei gleichzeitige Wahlen am selben Board ergeben den Stand der später bestätigten, ohne doppelte Zeile, ohne Fehler, ohne Verklemmung; das Ereignis jeder Wahl nennt Alt und Neu dieser Wahl.
+- Größe der API-Beschreibung: `PUT` und `DELETE` sind zwei neue Wege. Es gelten die Grenzen aus PO #287 (2): Kurzform von `GET /api/endpunkte` höchstens 24 576 Byte (Schwelle 22 118 Byte, 90 %), Vollform (`?format=voll`) höchstens 49 152 Byte ohne Schwelle; nie still anheben. Ist #287 beim Bau noch nicht auf `main`, gilt für `endpunkte` die Grenze aus PO #80 (Zeile 478): 40 960 Byte, Schwelle 36 864 Byte. Der Bericht des entwicklers nennt die Messung vor und nach dem Bau; ab der Schwelle kommt die Karte „Kurzform kompakter“ (vor #287: „Endpunkte-Beschreibung als Kurzform“) vor die nächste Karte mit einem neuen Weg, beim Erreichen der Grenze geht eine Frage an den PO.
 - Benutzerfreundlichkeit: Reiter bei 360 px ohne waagrechtes Scrollen, hell und dunkel mit Kontrast 4,5:1, per Tastatur bedienbar; der gewählte Zustand ist nicht nur an der Farbe erkennbar.
 
 ## Akzeptanzkriterien
@@ -165,6 +166,7 @@ Als Administratorin möchte ich in „Einrichten · Transkripte“ sehen, was f�
 - [ ] Gegeben „Entwicklung“ ohne eigenen Wert, wenn `tk` oder `jb` aus wählt oder zurück auf die Vorgabe stellt, dann 403 `recht.fehlt`; mit dem API-Key von `mi` 403 `anmeldung.sitzung-erforderlich`, auch bei einem unbekannten Board; ohne Anmeldung 401; in keinem Fall ändert sich etwas.
 - [ ] Gegeben „Geheim“, wenn `tk` dessen Wert liest, setzt oder zurücksetzt, dann 404 `board.nicht-gefunden` — dieselbe Antwort wie für ein Board, das es nicht gibt; ebenso für „Altprojekt“ beim Setzen durch `mi` oder `sa`.
 - [ ] Gegeben `sa` ohne Recht auf „Entwicklung“, wenn er aus wählt, dann 200, und `jb` liest `aus/board`.
+- [ ] Gegeben die laufende Instanz nach dem Bau, wenn ein Agent die API-Beschreibung liest, dann stehen `PUT` und `DELETE /api/boards/{slug}/transkripte` darin als nicht anonym und nicht mit API-Key nutzbar, `GET` an derselben Adresse weiter mit API-Key; die Kurzform misst höchstens 24 576 Byte und die Vollform höchstens 49 152 Byte (vor #287: `endpunkte` höchstens 40 960 Byte). Rechenbeispiel: misst die Kurzform vorher 21 900 Byte und kommen 260 Byte dazu, sind es 22 160 Byte — unter der Grenze, aber über der Schwelle 22 118 Byte, also folgt die Karte „Kurzform kompakter“.
 - [ ] Gegeben eine offene Sicht von „Entwicklung“ am Strom, wenn `mi` aus wählt und danach zurück auf die Vorgabe stellt, dann kommt je Wahl genau ein Weckruf ohne Inhalt, und der Verlauf hat genau zwei Einträge: `vorgabe → aus` und `aus → vorgabe`; stellt `sa` die Vorgabe der Instanz um, kommt für „Entwicklung“ kein Weckruf.
 
 ### Kopie trägt den Wert (F0099)
@@ -172,7 +174,7 @@ Als Administratorin möchte ich in „Einrichten · Transkripte“ sehen, was f�
 - [ ] Gegeben „Neu“ ohne eigenen Wert, wenn `mi` es dupliziert und `sa` danach die Vorgabe auf aus stellt, dann liest die Kopie `aus/vorgabe, vorgabe aus`.
 
 ### Reiter „Transkripte“ (F0100)
-- [ ] Gegeben „Entwicklung“ ohne eigenen Wert und Vorgabe an, wenn `mi` „Einrichten“ öffnet, dann steht der Reiter „Transkripte“ nach „Berichte“ und vor „Board“; im Reiter stehen der Hinweis, dass die Wahl nur für künftig abgelegte Transkripte gilt und abgelegte bleiben, die Wahl „an · aus · Vorgabe (derzeit an)“ mit „Vorgabe“ gewählt und der Satz, dass das Board der Vorgabe der Instanz folgt.
+- [ ] Gegeben „Entwicklung“ ohne eigenen Wert und Vorgabe an, wenn `mi` „Einrichten“ öffnet, dann steht der Reiter „Transkripte“ genau einmal in der Leiste, nach „Berichte“ und vor „Rechte“ (der heutige ausgegraute Platzhalter „Transkripte“ wird zum Reiter, kein zweiter Eintrag); im Reiter stehen der Hinweis, dass die Wahl nur für künftig abgelegte Transkripte gilt und abgelegte bleiben, die Wahl „an · aus · Vorgabe (derzeit an)“ mit „Vorgabe“ gewählt und der Satz, dass das Board der Vorgabe der Instanz folgt.
 - [ ] Gegeben „Entwicklung“ mit eigenem Wert an bzw. aus, wenn `mi` den Reiter öffnet, dann ist „an“ bzw. „aus“ gewählt mit dem Satz, dass das Board einen eigenen Wert hat, und „Vorgabe (derzeit an)“ nennt die Vorgabe.
 - [ ] Gegeben dieselbe Lage ohne eigenen Wert, wenn `mi` „aus“ wählt, dann sendet die Seite genau eine Änderung, die Wahl ist gesperrt und die Anzeige unverändert, bis die Antwort kommt, danach ist „aus“ gewählt, auch nach Neuladen; wählt sie „Vorgabe“, sendet die Seite genau ein Zurücksetzen; die schon gewählte Wahl sendet nichts; es gibt keinen Bestätigungsdialog.
 - [ ] Gegeben `mi` bedient den Reiter nur per Tastatur, wenn sie mit den Pfeiltasten „aus“ wählt, dann gilt dasselbe wie beim Klick, mit höchstens einer Änderung je Wahl.
@@ -183,7 +185,7 @@ Als Administratorin möchte ich in „Einrichten · Transkripte“ sehen, was f�
 - [ ] Gegeben 360 px Breite, hell und dunkel, wenn `mi` den Reiter ansieht und bedient, dann ist alles ohne waagrechtes Scrollen erreichbar, mit Kontrast 4,5:1 lesbar, und der gewählte Zustand ist nicht nur an der Farbe erkennbar.
 
 ## Betroffene Verzeichnisstruktur
-Logik im Themenordner `Source/KanbanE.BL/Transkripterfassung/` (A00106: Interactors `BoardTranskriptSetzen` und `BoardTranskriptZuruecksetzen`, `TranskripterfassungRepository` als einziger Schreiber von `dbo.BoardTranskriptwert`, Wertregel); keine Migration; Zugang `Boardeinstellungszugang` aus I0077; Web-Adapter neben dem Lese-Weg `GET /api/boards/{slug}/transkripte` (`Boardtranskriptendpunkt`); Oberfläche in `Source/KanbanE.Web/wwwroot/` (Reiter neben den übrigen Reitern von „Einrichten“, A00142); Tests spiegeln die Themenordner in `KanbanE.BL.Tests`, `KanbanE.BL.IntegrationTests`, `KanbanE.AcceptanceTests`; die Hilfe `Testumgebung/Transkriptbestand.cs` entfällt.
+Logik im Themenordner `Source/KanbanE.BL/Transkripterfassung/` (A00106: Interactors `BoardTranskriptSetzen` und `BoardTranskriptZuruecksetzen`, `TranskripterfassungRepository` als einziger Schreiber von `dbo.BoardTranskriptwert`, Wertregel); keine Migration — die Tabelle samt `GesetztVonBenutzerId` besteht seit `0030_transkripterfassung.sql` und verweist per `BoardId` (Primärschlüssel); bräuchte der Bau doch eine, wäre 0045 die nächste freie Nummer (0044 hat #78); Zugang `Boardeinstellungszugang` (ADR-0082, auf `main` unter `Source/KanbanE.BL/Boards/Einstellungen/`); Web-Adapter neben dem Lese-Weg `GET /api/boards/{slug}/transkripte` (`Boardtranskriptendpunkt`); Oberfläche in `Source/KanbanE.Web/wwwroot/` (Reiter neben den übrigen Reitern von „Einrichten“, A00142); Tests spiegeln die Themenordner in `KanbanE.BL.Tests`, `KanbanE.BL.IntegrationTests`, `KanbanE.AcceptanceTests`; die Hilfe `Testumgebung/Transkriptbestand.cs` entfällt.
 
 ## Technische Überlegungen
 
@@ -213,7 +215,7 @@ Klassen nach A00106 und A00142:
 - `Transkriptwahl` (Wertregel) — strenger Boolean aus dem Körper; das Ereigniswort `an | aus | vorgabe` an einer Stelle.
 - `Transkriptregel.Wirksam` (besteht) bleibt die eine Auflösung.
 
-Artboard (Quelle der Darstellung, keine Kriterien): `Dokumentation/Wireframes/D0008.dc.html`, Abschnitt `#transkripte` — fehlt heute; der gestalter zeichnet ihn vor dem Bau von F0100 nach dem Rahmen PO #82 (4), Freigabe durch den product-owner. Vorlage `Dokumentation/Auftrag/Wireframes/BoardEinrichten.html` (Eintrag „Transkripte“, Segment „an · aus · Vorgabe“).
+Artboard (Quelle der Darstellung, keine Kriterien): `Dokumentation/Wireframes/D0008.dc.html`, Abschnitt `#transkripte` — gezeichnet nach dem Rahmen PO #82 (4) und freigegeben, bindend wie gezeichnet (PO #82 (5)). Die Reiterleiste des Artboards zeigt nach „Transkripte“ einen ausgegrauten Eintrag „Board“ vor „Rechte“; die Anwendung hat keinen Reiter „Board“, maßgeblich ist das Kriterium „nach ‚Berichte‘ und vor ‚Rechte‘“. Vorlage `Dokumentation/Auftrag/Wireframes/BoardEinrichten.html` (Eintrag „Transkripte“, Segment „an · aus · Vorgabe“).
 
 ### Änderungen an bestehenden Klassen
 - `Boardtranskriptendpunkt` (`PUT`, `DELETE`, `vorgabe` in der Antwort); `TranskripterfassungRepository` (drei Methoden); `Strommeldung.ZusatzfelderJeArt` (`board.transkripte-geaendert` ohne Zusatzfelder); Ereignisarten (`board.transkripte-gesetzt`); Reiterleiste von „Einrichten“ (neuer Eintrag); Testumgebung (`Transkriptbestand` entfällt, Bausteine aus R00098 laufen über den Weg).
@@ -224,14 +226,15 @@ Nach Skill `test-pyramide`: Modultests für den Körper und das Ereigniswort; In
 Ebene je Kriterium (Vorschlag planer): F0099 Akzeptanz (API-Treiber) bis auf die zwei Wettlaufkriterien (Integration mit Haken) und den Weckruf (Integration am Verteiler, eine Akzeptanzzeile für „kein Weckruf bei Vorgabewechsel“); Kopie Akzeptanz über den Duplizieren-Weg; F0100 Modultest (Treiber in-process) für genau eine Änderung, Sperre, „schon gewählt sendet nichts“, Tastatur, „keine Antwort“; Browser für Reiterleiste, Stand, Recht, Live, Fokus nach Vorgabewechsel, 360 px, hell/dunkel.
 
 ## Abhängigkeiten
-- Abhängig von: I0026 Vorgabe „Transkripte erfassen“ setzen (grün, R00098), I0050 Board ansehen (grün), I0084 Board duplizieren (grün, Kopierschritt besteht); I0077 Klassen des Boards (rot, karte/77) für den `Boardeinstellungszugang` (dort B1250 grün) — kein zweiter Zugang; innerhalb: F0100 braucht F0099.
-- Vor dem Bau von F0099: Angriffsmatrix-I0082 (security-reviewer, Label `sicherheit`) — Eckpunkte unter „Offene Fragen“; ihre Entscheidungen werden Kriterien dieser Anforderung.
-- Vor dem Bau von F0100: Artboard D0008 `#transkripte` (gestalter, Freigabe product-owner).
+- Abhängig von: I0026 Vorgabe „Transkripte erfassen“ setzen (grün, R00098), I0050 Board ansehen (grün), I0084 Board duplizieren (grün, Kopierschritt besteht); I0077 Klassen des Boards für den `Boardeinstellungszugang` (ADR-0082, mit #77 auf `main`) — kein zweiter Zugang; innerhalb: F0100 braucht F0099.
+- Angriffsmatrix-I0082 liegt vor (`Dokumentation/Sicherheit/Angriffsmatrix-I0082.md`); ihre Entscheidungen gelten als Kriterien dieser Anforderung.
+- Artboard D0008 `#transkripte` liegt vor, freigegeben (PO #82 (5)).
+- Größe der API-Beschreibung nach #287 (R00134, Kurz- und Vollform); ohne #287 auf `main` gilt die Grenze aus PO #80.
 - Blockiert: I0125 Transkript ablegen (das Abweisen bei „aus“, PO #82 (3)).
 
 ## Offene Fragen
 - PO #82 (1)–(4) entschieden (eigener Reiter, `vorgabe` in der Antwort, Kriterium geteilt, Rahmen des Artboards); die Kriterien folgen ihnen.
-- „zuletzt gesetzt von … am …“ im Reiter: ADR-0087 E7 und A00142 nennen die Zeile, die Antwortform trägt Setzer und Zeit aber nicht, und der Rahmen PO #82 (4) nennt sie nicht. Empfehlung und Stand dieser Anforderung: weglassen (der Verlauf des Boards trägt die Historie); entscheidet der product-owner bei der Freigabe des Artboards (WBS, Offene Fragen „‚Transkripte erfassen‘ je Board“ (a)).
+- „zuletzt gesetzt von … am …“ im Reiter: entschieden, **weglassen** (PO #82 (a)); die Antwort `{erfassen, quelle, vorgabe}` trägt weder Setzer noch Zeit. ADR-0087 E7 und A00142 Z. 33 nennen die Zeile noch — Berichtigung durch den architekt.
 - Eckpunkte für die Angriffsmatrix (security-reviewer, vor dem Bau von F0099), aus ADR-0087: Key schreibt (`PUT`, `DELETE` → 403 vor Pfad und Board), Key liest; Eingeladener, Bearbeiter, Superadmin auf fremdem Board; nicht sichtbares, archiviertes, gelöschtes Board (404 ohne Orakel, auch bei `DELETE`); Randformen `"true"`, `1`, `0`, `null`, fehlendes Feld, zweites Feld, doppelter Schlüssel, Liste, leerer Körper; `DELETE` mit Körper; Körper über 1 KiB (Content-Length, chunked); fremde Herkunft mit Sitzung; Wettlauf Setzen gegen Zurücksetzen; Weckruf und Protokoll ohne Anfragetext.
 
 ## Manuelle Vorbereitungstätigkeiten
