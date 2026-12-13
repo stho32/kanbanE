@@ -25,7 +25,7 @@ internal static class Endpunktgrenzen
 }
 
 // Positivliste der Kurzform: nur Felder mit endlichem Wertevorrat (R00134, Regel für jedes künftige Feld). Ein neues Feld ist eine bewusste Wahl,
-// die hier eine Zeile bekommt; die Felder des Rechts kommen mit I0089 und bekommen dort ihren Wertevorrat.
+// die hier eine Zeile bekommt; die Felder der Wirkung (I0089, ADR-0088) tragen ihren Wertevorrat unten.
 internal static class Kurzformfelder
 {
     public static readonly ImmutableArray<string> Pflicht = ["methode", "pfad", "anonym", "zugangsgrenze"];
@@ -33,6 +33,9 @@ internal static class Kurzformfelder
     public static readonly ImmutableArray<string> Methoden = ["GET", "POST", "PUT", "PATCH", "DELETE"];
     public static readonly ImmutableArray<string> Anonymitaet = ["immer", "einrichtung", "nein"];
     public static readonly ImmutableArray<string> Zugangsgrenzen = ["anonym", "sitzung", "auch-key"];
+    public static readonly ImmutableArray<string> Wirkungen = ["board", "aufgabe", "instanz", "eigen", "offen", "anonym"];
+    public static readonly ImmutableArray<string> Mindeststufen = ["bearbeiten", "administrator"];
+    public static readonly ImmutableArray<string> Nachtragsstufen = ["administrator"];
     public const int LaengeEinesWerts = 32;
 
     public static ImmutableArray<string> Vorrat(string feld) => feld switch
@@ -40,6 +43,9 @@ internal static class Kurzformfelder
         "methode" => Methoden,
         "anonym" => Anonymitaet,
         "zugangsgrenze" => Zugangsgrenzen,
+        "wirkung" => Wirkungen,
+        "mindeststufe" => Mindeststufen,
+        "nachtragsstufe" => Nachtragsstufen,
         _ => []
     };
 }

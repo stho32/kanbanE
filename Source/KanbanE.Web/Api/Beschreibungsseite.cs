@@ -39,7 +39,7 @@ internal static class Beschreibungsseite
     {
         seite.Append($"""
             <h2>{Kodiere(pfad.Name)}</h2>
-            <table><thead><tr><th scope="col">Methode</th><th scope="col">Zugang</th><th scope="col">Zusammenfassung</th>
+            <table><thead><tr><th scope="col">Methode</th><th scope="col">Zugang</th><th scope="col">Wirkung</th><th scope="col">Zusammenfassung</th>
             <th scope="col">Parameter</th><th scope="col">Körper</th><th scope="col">Antworten</th></tr></thead><tbody>
             """);
         foreach (var operation in pfad.Value.EnumerateObject().OrderBy(verb => verb.Name, StringComparer.Ordinal))
@@ -55,8 +55,9 @@ internal static class Beschreibungsseite
         var inhalt = operation.Value;
         var methode = Kodiere(operation.Name.ToUpperInvariant());
         var zugang = Kodiere(Zugangstext(Text(inhalt, Wegtransformer.Zugangsfeld)));
+        var wirkung = Kodiere(Wirkungstext(Wirkungsfelder.Aus(inhalt)));
         var zusammenfassung = Kodiere(Text(inhalt, "summary"));
-        seite.Append($"""<tr><th scope="row">{methode}</th><td>{zugang}</td><td>{zusammenfassung}</td><td>""");
+        seite.Append($"""<tr><th scope="row">{methode}</th><td>{zugang}</td><td>{wirkung}</td><td>{zusammenfassung}</td><td>""");
         SchreibeParameter(seite, inhalt);
         seite.Append("</td><td>");
         if (inhalt.TryGetProperty("requestBody", out var koerper))
@@ -153,6 +154,27 @@ internal static class Beschreibungsseite
         Zugangsgrenze.Sitzung => "nur Sitzung",
         _ => throw new ArgumentOutOfRangeException(nameof(zugangsgrenze), zugangsgrenze, "Unbekannte Zugangsgrenze.")
     };
+
+    private static string Wirkungstext(Wirkungsfelder felder)
+    {
+        if (felder.Wirkung is null)
+        {
+            return "—";
+        }
+
+        var text = felder.Wirkung;
+        if (felder.Mindeststufe is not null)
+        {
+            text += " ab " + felder.Mindeststufe;
+        }
+
+        if (felder.Nachtragsstufe is not null)
+        {
+            text += ", Nachtrag " + felder.Nachtragsstufe;
+        }
+
+        return text;
+    }
 
     private static string Ortsangabe(string ort) => ort switch
     {

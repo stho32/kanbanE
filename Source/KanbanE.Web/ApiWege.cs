@@ -1,3 +1,4 @@
+using KanbanE.BL.Wege;
 using KanbanE.Web.Anmeldung;
 using Serilog;
 
@@ -6,6 +7,7 @@ namespace KanbanE.Web;
 internal static class ApiWege
 {
     private const string JedeMethode = "*";
+    private const string KeineWirkung = "-";
 
     public static void Protokolliere(IEndpointRouteBuilder app)
     {
@@ -22,10 +24,14 @@ internal static class ApiWege
             var anonymitaet = Anonymitaet.Des(endpunkt);
             var zugangsgrenze = Zugangsgrenze.Von(endpunkt);
             var passwortpflicht = PasswortpflichtDes(endpunkt, anonymitaet);
+            var wirkung = endpunkt.Metadata.GetMetadata<Wegwirkung>();
+            var wirkungstext = wirkung?.ArtText ?? KeineWirkung;
+            var mindeststufe = wirkung?.MindeststufeText ?? KeineWirkung;
+            var nachtragsstufe = wirkung?.NachtragsstufeText ?? KeineWirkung;
             foreach (var methode in MethodenDes(endpunkt))
             {
-                Log.Information("api.endpunkt methode={Methode} pfad={Pfad} anonym={Anonym} zugangsgrenze={Zugangsgrenze} passwortpflicht={Passwortpflicht}",
-                    methode, pfad, anonymitaet.Art, zugangsgrenze, passwortpflicht);
+                Log.Information("api.endpunkt methode={Methode} pfad={Pfad} anonym={Anonym} zugangsgrenze={Zugangsgrenze} passwortpflicht={Passwortpflicht} wirkung={Wirkung} mindeststufe={Mindeststufe} nachtragsstufe={Nachtragsstufe}",
+                    methode, pfad, anonymitaet.Art, zugangsgrenze, passwortpflicht, wirkungstext, mindeststufe, nachtragsstufe);
             }
         }
     }

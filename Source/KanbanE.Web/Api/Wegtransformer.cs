@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using KanbanE.BL.Benutzer.Handelnde;
+using KanbanE.BL.Wege;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Einrichtung;
 using Microsoft.AspNetCore.OpenApi;
@@ -12,6 +13,9 @@ internal static class Wegtransformer
 {
     public const string Anonymitaetsfeld = "x-anonym";
     public const string Zugangsfeld = "x-zugangsgrenze";
+    public const string Wirkungsfeld = "x-wirkung";
+    public const string Mindeststufenfeld = "x-mindeststufe";
+    public const string Nachtragsstufenfeld = "x-nachtragsstufe";
     private const string Json = "application/json";
 
     public static async Task Ergaenze(OpenApiOperation operation, OpenApiOperationTransformerContext kontext, CancellationToken ct)
@@ -22,6 +26,7 @@ internal static class Wegtransformer
         var dokument = kontext.Document ?? throw new InvalidOperationException("Das OpenAPI-Dokument fehlt im Wegtransformer.");
         var zugangsgrenze = Zugangsgrenze.Von(metadaten);
         ErgaenzeZugang(operation, dokument, anonymitaet, zugangsgrenze);
+        ErgaenzeWirkung(operation, metadaten.OfType<Wegwirkung>().LastOrDefault());
         ErgaenzeAbfragen(operation, metadaten.OfType<Abfrageangabe>());
         ErgaenzeWerkopf(operation, zugangsgrenze);
         var koerper = metadaten.OfType<Koerperangabe>().LastOrDefault();
@@ -69,6 +74,27 @@ internal static class Wegtransformer
         {
             [new OpenApiSecuritySchemeReference(Dokumenttransformer.Sitzung, dokument)] = []
         });
+    }
+
+    // Die Felder stehen nur, wo sie belegt sind: ein lesender Weg trägt keine Wirkung, nur Board und Aufgabe tragen Stufen.
+    private static void ErgaenzeWirkung(OpenApiOperation operation, Wegwirkung? wirkung)
+    {
+        if (wirkung is null)
+        {
+            return;
+        }
+
+        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+        operation.Extensions[Wirkungsfeld] = new JsonNodeExtension(JsonValue.Create(wirkung.ArtText));
+        if (wirkung.MindeststufeText is { } mindeststufe)
+        {
+            operation.Extensions[Mindeststufenfeld] = new JsonNodeExtension(JsonValue.Create(mindeststufe));
+        }
+
+        if (wirkung.NachtragsstufeText is { } nachtragsstufe)
+        {
+            operation.Extensions[Nachtragsstufenfeld] = new JsonNodeExtension(JsonValue.Create(nachtragsstufe));
+        }
     }
 
     private static void ErgaenzeWerkopf(OpenApiOperation operation, string zugangsgrenze)

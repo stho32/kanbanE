@@ -251,6 +251,7 @@ internal sealed partial class Beschreibungspruefung
         Assert.That(Text(operation, "anonym"), Is.EqualTo(Text(ausDemDokument, "x-anonym")), weg);
         Assert.That(Text(operation, "zugangsgrenze"), Is.EqualTo(Text(ausDemDokument, "x-zugangsgrenze")), weg);
         Assert.That(Text(operation, "zusammenfassung"), Is.EqualTo(Text(ausDemDokument, "summary")), weg);
+        PruefeWirkungsfelder(operation, ausDemDokument, weg);
 
         var erwartetFehler = ausDemDokument.GetProperty("responses").EnumerateObject().Where(antwort => !antwort.Name.StartsWith('2')).ToArray();
         if (erwartetFehler.Length == 0)

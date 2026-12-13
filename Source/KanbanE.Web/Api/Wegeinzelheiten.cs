@@ -27,7 +27,9 @@ internal static class Wegeinzelheiten
         var operation = verb.Value;
         var anonym = operation.GetProperty(Wegtransformer.Anonymitaetsfeld).GetString() ?? "";
         var zugangsgrenze = operation.GetProperty(Wegtransformer.Zugangsfeld).GetString() ?? "";
-        return new Operationseinzelheit(verb.Name.ToUpperInvariant(), anonym, zugangsgrenze, LiesZusammenfassung(operation),
+        var wirkung = Wirkungsfelder.Aus(operation);
+        return new Operationseinzelheit(verb.Name.ToUpperInvariant(), anonym, zugangsgrenze, wirkung.Wirkung, wirkung.Mindeststufe, wirkung.Nachtragsstufe,
+            LiesZusammenfassung(operation),
             LiesFehler(operation), LiesKoerper(operation, schemas), LiesAbfragen(operation));
     }
 

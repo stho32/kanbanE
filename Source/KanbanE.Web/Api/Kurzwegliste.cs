@@ -3,7 +3,7 @@ namespace KanbanE.Web.Api;
 // R00134: die Kurzform der Endpunkteliste. Nur Felder mit endlichem Wertevorrat; Freitext steht in der Vollform und in den Einzelheiten je Weg.
 internal sealed record Kurzwegliste(Ausweisangabe Ausweis, Wegehinweis Mehr, IReadOnlyList<Kurzeintrag> Endpunkte);
 
-internal sealed record Kurzeintrag(string Methode, string Pfad, string Anonym, string Zugangsgrenze);
+internal sealed record Kurzeintrag(string Methode, string Pfad, string Anonym, string Zugangsgrenze, string? Wirkung, string? Mindeststufe, string? Nachtragsstufe);
 
 // Feste Sätze mit relativen Adressen: nichts davon hängt an der Anfrage (kein Host, kein Eingabewert).
 internal sealed record Wegehinweis(string Weg, string Voll, string Dokument)

@@ -1,11 +1,12 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace KanbanE.Web.Api;
 
 internal sealed class Wegliste
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
     private Wegliste(List<Eintrag> wege)
     {
@@ -32,7 +33,8 @@ internal sealed class Wegliste
                     titel = zusammenfassung.GetString() ?? "";
                 }
 
-                wege.Add(new Eintrag(operation.Name.ToUpperInvariant(), pfad.Name, anonym, zugangsgrenze, titel));
+                var wirkung = Wirkungsfelder.Aus(operation.Value);
+                wege.Add(new Eintrag(operation.Name.ToUpperInvariant(), pfad.Name, anonym, zugangsgrenze, wirkung.Wirkung, wirkung.Mindeststufe, wirkung.Nachtragsstufe, titel));
             }
         }
 
@@ -43,9 +45,9 @@ internal sealed class Wegliste
 
     public byte[] AlsKurzform()
     {
-        var kurzeintraege = Endpunkte.Select(eintrag => new Kurzeintrag(eintrag.Methode, eintrag.Pfad, eintrag.Anonym, eintrag.Zugangsgrenze)).ToList();
+        var kurzeintraege = Endpunkte.Select(eintrag => new Kurzeintrag(eintrag.Methode, eintrag.Pfad, eintrag.Anonym, eintrag.Zugangsgrenze, eintrag.Wirkung, eintrag.Mindeststufe, eintrag.Nachtragsstufe)).ToList();
         return JsonSerializer.SerializeToUtf8Bytes(new Kurzwegliste(Ausweis, Wegehinweis.Standard, kurzeintraege), Json);
     }
 
-    internal sealed record Eintrag(string Methode, string Pfad, string Anonym, string Zugangsgrenze, string Zusammenfassung);
+    internal sealed record Eintrag(string Methode, string Pfad, string Anonym, string Zugangsgrenze, string? Wirkung, string? Mindeststufe, string? Nachtragsstufe, string Zusammenfassung);
 }

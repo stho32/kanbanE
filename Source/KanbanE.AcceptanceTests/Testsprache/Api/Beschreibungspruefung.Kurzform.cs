@@ -48,7 +48,7 @@ internal sealed partial class Beschreibungspruefung
         var antwort = await _api.ListeAsync(Endpunktgrenzen.Voll);
         Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
         BeschreibungApi.PruefeInhaltstyp(antwort, BeschreibungApi.Json);
-        const string eintragsform = """\{"methode":"[^"]*","pfad":"[^"]*","anonym":"[^"]*","zugangsgrenze":"[^"]*","zusammenfassung":"(?:[^"\\]|\\.)*"\}""";
+        const string eintragsform = """\{"methode":"[^"]*","pfad":"[^"]*","anonym":"[^"]*","zugangsgrenze":"[^"]*"(?:,"wirkung":"[^"]*")?(?:,"mindeststufe":"[^"]*")?(?:,"nachtragsstufe":"[^"]*")?,"zusammenfassung":"(?:[^"\\]|\\.)*"\}""";
         var bisherigeForm = $"^\\{{\"ausweis\":\\{{.*?\\}},\"endpunkte\":\\[{eintragsform}(?:,{eintragsform})*\\]\\}}$";
         Assert.That(antwort.Inhalt, Does.Match(bisherigeForm), "Wurzel, Reihenfolge und Felder wie die Liste vor R00134");
 
@@ -123,5 +123,6 @@ internal sealed partial class Beschreibungspruefung
         Assert.That(Text(eintrag, "anonym"), Is.EqualTo(Text(dokumentoperation, "x-anonym")), weg);
         Assert.That(Text(eintrag, "zugangsgrenze"), Is.EqualTo(Text(dokumentoperation, "x-zugangsgrenze")), weg);
         Assert.That(Text(eintrag, "zugangsgrenze"), Is.EqualTo(zugangsgrenzeAusProtokoll), $"{weg}: gleich der Zeile api.endpunkt");
+        PruefeWirkungsfelder(eintrag, dokumentoperation, weg);
     }
 }
