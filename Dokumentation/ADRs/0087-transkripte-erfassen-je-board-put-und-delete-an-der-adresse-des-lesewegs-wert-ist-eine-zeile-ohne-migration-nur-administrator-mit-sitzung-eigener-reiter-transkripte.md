@@ -1,8 +1,9 @@
 # ADR-0087: „Transkripte erfassen“ je Board — `PUT` und `DELETE` an der Adresse des Lesewegs, der Wert bleibt eine Zeile ohne Migration, nur Administrator mit Sitzung, eigener Reiter „Transkripte“
 
-**Status**: Akzeptiert — Fragen 1 und 2 unten gelten nach Empfehlung bis zur Antwort des PO
+**Status**: Akzeptiert — Fragen 1 und 2 unten vom PO beantwortet (PO #82 (1), (2), gleich der Empfehlung)
 **Datum**: 2026-12-12
 **Entscheider**: Claude (autonom, architekt, Auftrag Director, Karte #82 I0082, Lauf 82-architekt-1)
+**Nachtrag 2026-12-13** (Lauf 82-architekt-2, Karte #82): E7 ohne „zuletzt gesetzt von … am …“ (PO #82 (a)); Reiter „nach ‚Berichte‘, vor ‚Rechte‘“ statt „vor dem Abschnitt ‚Board‘“; Zugangsbaustein, Reiterleiste und Artboard sind auf `main`; keine Migration weiter richtig (`0030`); Grenzen der API-Beschreibung nach ADR-0090 ergänzt; Fragen 1 und 2 beantwortet.
 **Kontext-Anforderung**: — (WBS I0082 „‚Transkripte erfassen‘ je Board“, D0008; PO #80 (5): „Transkripte erfassen“ gehört nicht in den Reiter „Berichte“; DoD aus ADR-0066 Entscheidung 4)
 **Erprobt durch**: nichts gebaut (Auftrag: kein Build); Bestand am Quelltext von `main` (09e050d1) und an den Architekturständen von `karte/77` (ADR-0082) und `karte/81` (ADR-0086) gelesen
 **Ergänzt**: ADR-0059 (Tabellen, Auflösung, Leseweg; kündigt `PUT`/`DELETE` an derselben Adresse und ein Board-Ereignis an), ADR-0064 (nur Sitzung), ADR-0066 (Kopierschritt besteht), ADR-0073 (Fehlerform), ADR-0078 und ADR-0082 (Zugangsbaustein, Sperrfolge, Weckruf-Regel), ADR-0085/0086 (Reiter unter „Einrichten“)
@@ -20,8 +21,8 @@ Kriterium (WBS I0082): Gegeben die Vorgabe der Instanz „an“, wenn ein Admini
 | Kopie (I0084, gebaut) | `Boardteile` führt `dbo.BoardTranskriptwert` als `KopierterBoardteil` (`WertKopierenAsync`); I0084 trägt die Zeile „Kopie trägt den Transkriptwert“ | `Boardkopie/Boardteile.cs` |
 | Hilfe der Testumgebung | `Transkriptbestand.SetzeBoardwertAsync` schreibt die Zeile direkt „bis I0082“ | `AcceptanceTests/Testumgebung/Transkriptbestand.cs` |
 | Wirkung „abweisen“ | gibt es nicht: `ErfasstFuerAlleAsync` und das Ablegen sind **I0125** (rot, Braucht I0082) | WBS I0125, ADR-0059 Frage 3 |
-| Zugangsbaustein | `Boardeinstellungszugang` (Sitzung, Sichtbarkeit, Stufe, Sperre der Boardzeile) steht in ADR-0082 auf `karte/77`, **nicht auf `main`**; auf `main` gibt es nur den `Spaltenzugang` | ADR-0082 Entscheidung „Zugangsbaustein“ |
-| Reiter unter „Einrichten“ | `main`: „Allgemein“, „Spalten“; `karte/77..80`: „Klassen“, „Anwendungen“, „Termine“, „Berichte“; Wireframe `BoardEinrichten.html` führt zusätzlich „Fever“, **„Transkripte“**, „Rechte“, „Board“ (Abschnitt „Berichte und Transkripte“ mit Segment „an · aus · Vorgabe“); PO #80 (5) hält „Transkripte erfassen“ aus „Berichte“ heraus | `BoardEinrichten.html`, `AI-Team/po-entscheidungen.md` (Zeile #80 (5)) |
+| Zugangsbaustein | `Boardeinstellungszugang` (Sitzung, Sichtbarkeit, Stufe, Sperre der Boardzeile) steht in ADR-0082 und **ist seit I0077 auf `main`** (zur Zeit der Entscheidung nur auf `karte/77`; Nachtrag 2026-12-13) | ADR-0082 Entscheidung „Zugangsbaustein“, `Boards/Einstellungen/Boardeinstellungszugang.cs` |
+| Reiter unter „Einrichten“ | `main` (Nachtrag 2026-12-13, Reiterleiste `board-einrichten-navigation` in `index.html`): „Allgemein“, „Spalten“, „Klassen“, „Anwendungen“ (grau), „Termine“, „Berichte“, „Fever“ (grau), „Transkripte“ (grau), „Rechte“ — einen Reiter „Board“ gibt es nicht; zur Zeit der Entscheidung `main`: „Allgemein“, „Spalten“; Wireframe `BoardEinrichten.html` führt zusätzlich „Fever“, **„Transkripte“**, „Rechte“, „Board“ (Abschnitt „Berichte und Transkripte“ mit Segment „an · aus · Vorgabe“); PO #80 (5) hält „Transkripte erfassen“ aus „Berichte“ heraus | `BoardEinrichten.html`, `AI-Team/po-entscheidungen.md` (Zeile #80 (5)) |
 
 **Kräfte / Szenarien (mit Maß)**:
 1. **Eine Wahrheit, eine Lesestelle** — der geltende Wert wird nur über `Transkriptregel.Wirksam` bestimmt; der neue Weg ändert nur, was gespeichert ist (Probe: nach jedem Setzen und Zurücksetzen liefert `GET` dasselbe wie die Antwort des Schreibwegs; Architekturtest „nur das Topic `Transkripterfassung` greift auf die Tabelle zu“).
@@ -77,13 +78,13 @@ Dieser Schnitt liefert **Wert setzen und zurücksetzen und die Auflösung am Les
 
 | | Variante | Stärke | Schwäche |
 |---|---|---|---|
-| **A** | **Eigener Reiter „Transkripte“ unter „Einrichten“** (nach „Berichte“, vor dem Abschnitt „Board“; Reihenfolge wie `BoardEinrichten.html`, dort ein eigener Eintrag) | das Wireframe führt den Eintrag; PO #80 (5) hält ihn aus „Berichte“ heraus; der Reiter ist ohne Bezug zu I0080/I0081 baubar; Platz für später („n Boards ohne eigenen Wert“ gehört der Vorgabe-Seite, nicht hier) | ein Reiter für ein Segment ist dünn |
+| **A** | **Eigener Reiter „Transkripte“ unter „Einrichten“** (nach „Berichte“, vor „Rechte“; der graue Platzhalter „Transkripte“ der Leiste wird zum Reiter; Nachtrag 2026-12-13, vorher „vor dem Abschnitt ‚Board‘“) | das Wireframe führt den Eintrag; PO #80 (5) hält ihn aus „Berichte“ heraus; der Reiter ist ohne Bezug zu I0080/I0081 baubar; Platz für später („n Boards ohne eigenen Wert“ gehört der Vorgabe-Seite, nicht hier) | ein Reiter für ein Segment ist dünn |
 | B | Abschnitt im Reiter „Allgemein“ | kein neuer Reiter | „Allgemein“ trägt Titel und Adresse (I0083); mischt Namen mit einer Wirkungseinstellung; Allgemein ist der Einstieg für Umbenennen/Duplizieren, nicht für Agentenverhalten |
 | C | Abschnitt im Reiter „Berichte“ (Wireframe-Abschnitt „Berichte und Transkripte“) | wie gezeichnet | **verworfen durch PO #80 (5)** (eigene Interaction, nicht Teil der Berichte); I0080/I0081 hängen am selben Reiter, ein Blocker mehr |
 
-**Gewählt A (Frage 1 an den PO).** Inhalt: erklärender Satz (gilt nur für **dieses** Board; abgelegt wird nur, wenn der Wert für **alle** Boards der Karte an ist; abgelegte Transkripte bleiben), Segment **„an · aus · Vorgabe (derzeit an|aus)“** nach `BoardEinrichten.html` mit dem geltenden Wert und seiner Quelle, „zuletzt gesetzt von … am …“ nur bei eigenem Wert; Wahl „an“/„aus“ → ein `PUT`, „Vorgabe“ → ein `DELETE` (Sendesperre nach A00105, Segment gesperrt während des Sendens), Zustand nach jedem Senden aus der Antwort (nicht optimistisch); Fehler 400/403/404 in Worten; Pfeiltasten im Segment; erreichbar für Administrator und Superadmin, Bearbeiter und Eingeladene sehen den Reiter nicht. Kein Fremdtext (X00013: keine Besonderheit). **Regel in zwei Sprachen**: die Worte `an | aus | vorgabe` und die Antwortform stehen je Seite einmal.
+**Gewählt A (Frage 1 an den PO).** Inhalt: erklärender Satz (gilt nur für **dieses** Board; abgelegt wird nur, wenn der Wert für **alle** Boards der Karte an ist; abgelegte Transkripte bleiben), Segment **„an · aus · Vorgabe (derzeit an|aus)“** nach `BoardEinrichten.html` mit dem geltenden Wert und seiner Quelle; **kein** „zuletzt gesetzt von … am …“ — die Antwort `{erfassen, quelle, vorgabe}` trägt weder Setzer noch Zeit (PO #82 (a), Artboard D0008 ohne diese Zeile; Nachtrag 2026-12-13); Wahl „an“/„aus“ → ein `PUT`, „Vorgabe“ → ein `DELETE` (Sendesperre nach A00105, Segment gesperrt während des Sendens), Zustand nach jedem Senden aus der Antwort (nicht optimistisch); Fehler 400/403/404 in Worten; Pfeiltasten im Segment; erreichbar für Administrator und Superadmin, Bearbeiter und Eingeladene sehen den Reiter nicht. Kein Fremdtext (X00013: keine Besonderheit). **Regel in zwei Sprachen**: die Worte `an | aus | vorgabe` und die Antwortform stehen je Seite einmal.
 
-**Artboard nötig** (gestalter, vor dem Bau der Oberfläche; Freigabe product-owner): D0008 „Einrichten · Transkripte“ (Vorgabe an, Vorgabe aus, eigener Wert an/aus, sendet, unbestätigt, 400/403/404, Laden, Ladefehler, live nachgeladen; 320 und 1280 px, hell und dunkel). Das Artboard D0008 enthält heute keinen Abschnitt „Transkripte“.
+**Artboard** (liegt vor und ist freigegeben, PO #82 (5), Nachtrag 2026-12-13; ursprünglich: nötig, gestalter vor dem Bau der Oberfläche): D0008 „Einrichten · Transkripte“ (Vorgabe an, Vorgabe aus, eigener Wert an/aus, sendet, unbestätigt, 400/403/404, Laden, Ladefehler, live nachgeladen; 320 und 1280 px, hell und dunkel). Zur Zeit der Entscheidung enthielt D0008 keinen Abschnitt „Transkripte“.
 
 ## Entscheidung (Zusammenfassung)
 
@@ -93,14 +94,15 @@ Dieser Schnitt liefert **Wert setzen und zurücksetzen und die Auflösung am Les
 4. **Kriterium teilen**: I0082 am Lese-Weg, Abweisen in I0125.
 5. **Kopierschritt unverändert**; Testhilfe wird ersetzt.
 6. **Ereignis** `board.transkripte-gesetzt` `{alt, neu}`, Weckruf `board.transkripte-geaendert`.
-7. **Eigener Reiter „Transkripte“** unter „Einrichten“, Artboard zuerst.
+7. **Eigener Reiter „Transkripte“** unter „Einrichten“ (nach „Berichte“, vor „Rechte“), Artboard zuerst (liegt vor).
 
 ## Konsequenzen
 
 - Positiv: kleiner Schnitt ohne Migration; jede Eigenschaft hat einen Besitzer; I0125 findet Wert, Auflösung und Weg fertig vor; „zurück auf Vorgabe“ löscht, folgt also künftigen Vorgabewechseln.
 - Kosten: zwei Verben an einer Adresse, ein Ereignis, ein Weckruf, ein Reiter.
 - Nicht gelöst: der Reiter erfährt eine Änderung der Vorgabe erst beim nächsten Lesen (Fokus, Öffnen); die **Wirkung** ist bis I0125 nicht abnehmbar.
-- Abhängigkeit im Bau: der `Boardeinstellungszugang` kommt aus `karte/77` (I0077); ist er beim Bau von I0082 nicht auf `main`, braucht I0082 ihn **zuerst** (Reihenfolge, nicht Nachbau: kein zweiter Zugang). Ring-Vorsicht (ADR-0054): `Transkripterfassung` ← `Boardkopie` (ruft `WertKopierenAsync`) und `Transkripterfassung` → Zugang; zeigt der Ring-Test R6 einen Ring, wird der Zugang am Host eingespeist (wie ADR-0082).
+- Abhängigkeit im Bau: der `Boardeinstellungszugang` (ADR-0082, I0077) ist auf `main` (Nachtrag 2026-12-13); I0082 nutzt ihn, kein zweiter Zugang. Ring-Vorsicht (ADR-0054): `Transkripterfassung` ← `Boardkopie` (ruft `WertKopierenAsync`) und `Transkripterfassung` → Zugang; zeigt der Ring-Test R6 einen Ring, wird der Zugang am Host eingespeist (wie ADR-0082).
+- Größe der API-Beschreibung (Nachtrag 2026-12-13): `PUT` und `DELETE` sind zwei neue Wege in `GET /api/endpunkte`; es gelten die Grenzen aus ADR-0090 (Karte #287, noch nicht auf `main`): Kurzform 24 576 Byte (Schwelle 22 118), Vollform 49 152 Byte; bis dahin 40 960 Byte (Schwelle 36 864) nach PO #80. Der Bericht des entwicklers nennt beide Formen vorher → nachher; keine Grenze wird still angehoben.
 - Schreibweg mit Zugriffsgrenze ⇒ **schlanke Angriffsmatrix nötig** (Label `sicherheit`); sichtbare Änderung ⇒ Label `oberflaeche`.
 - **Durchsetzung**: Beschreibungsprobe der Zugangsgrenze (A00063: `PUT`/`DELETE` ohne `.AuchMitKey()`, `GET` mit), Architekturtest „nur `Transkripterfassung` greift auf `dbo.BoardTranskriptwert` zu“, `Boardteile`-Wächter (Zeile besteht), Mutanten aus Entscheidung 3.
 
@@ -124,7 +126,7 @@ Dieser Schnitt liefert **Wert setzen und zurücksetzen und die Auflösung am Les
 ## Betroffen für den planer (WBS und Anforderung ändert der planer)
 
 - **Kriterium von I0082 teilen** (Muster I0079–I0081): I0082 nimmt Setzen, Zurücksetzen und Auflösung am Lese-Weg ab: „Gegeben die Vorgabe der Instanz ‚an‘, wenn ein Administrator ‚Entwicklung‘ auf ‚aus‘ stellt, dann liefert `GET /api/boards/{slug}/transkripte` `erfassen: false, quelle: board`; ‚zurück auf Vorgabe‘ entfernt den eigenen Wert (`quelle: vorgabe`), und ändert der Superadmin danach die Vorgabe, folgt das Board; eine Kopie des Boards (I0084) trägt den eigenen Wert.“ Die Hälfte „wird ein Transkript … abgewiesen“ gehört **I0125** (dort als „ist eines der Boards aus, kommt 409“ schon geführt; I0125 Braucht I0082). Ohne Teilung bliebe I0082 bis I0125 nicht abnehmbar (Alternative: Rückweg `kriterium_fehlt`; Empfehlung: teilen).
-- **`Braucht` ergänzen**: I0077 (Zugangsbaustein `Boardeinstellungszugang`), solange er nicht auf `main` ist.
+- **`Braucht` ergänzen**: I0077 (Zugangsbaustein `Boardeinstellungszugang`); seit 2026-12-13 auf `main`, die Abhängigkeit ist erfüllt.
 - **Zwei Features** nach „Schnittstellen“ (erst der Weg, dann die Seite): F-a Wert je Board über die API samt Ereignis, Weckruf, Kopie-Zeile (erfüllt das Kriterium allein), F-b Reiter „Transkripte“ (Artboard nötig; Label `oberflaeche`).
 - **Bubbles** (Skizze): Wertregel `Transkriptwahl` (rein: Vorgabewort `an|aus|vorgabe`, strenger Boolean); Repository (`LiesBoardwertUnterSperre`, `SetzeBoardwert`, `LoescheBoardwert`); Interactors `BoardTranskriptSetzen` und `BoardTranskriptZuruecksetzen` über dem `Boardeinstellungszugang`; Endpunkte `PUT`/`DELETE` samt Beschreibung (`.Beschreibe`, `.Fehler`, A00121; 1 KiB) und `vorgabe` im Lese-Weg; Ereignisart und Weckruf; Treiber und Testfälle (`Transkriptbestand` ersetzen, B0964-Notiz); Wächter und Haken-Probe; Reiter. **Kein** Register-Eintrag, **keine** Migration, **kein** neuer Kopierschritt.
 - Angriffsmatrix `Dokumentation/Sicherheit/Angriffsmatrix-I0082.md` durch den security-reviewer vor dem Bau.
