@@ -162,45 +162,45 @@ Als Administratorin möchte ich die Termine meines Boards in „Einrichten“ se
 ## Akzeptanzkriterien
 
 ### Termine über die API setzen, ändern, entfernen und lesen (F0093)
-- [ ] Gegeben „Entwicklung“ ohne Termine, wenn `mi` mit Sitzung „Release“ am 2026-12-15 in `red`, `gestrichelt`, `dick` setzt, dann antwortet die API 201 mit diesen Werten und `version` 1, und das Lesen der Termine liefert für `mi`, `tk`, `jb` und mit dem API-Key von `mi` genau diesen Termin mit allen fünf Werten.
-- [ ] Gegeben „Release“ am 2026-12-15, wenn `mi` „Jahresende“ (2026-12-31) und „Abnahme“ (2026-12-15) setzt, dann lautet die gelesene Folge „Abnahme“, „Release“, „Jahresende“.
-- [ ] Gegeben heute der 12.12.2026, wenn `mi` „Review“ am 2026-12-01 setzt, dann antwortet die API 201; 2000-01-01 und 2100-12-31 gelten ebenso, 1999-12-31, 2101-01-01, 2026-02-30, `2026-12-15T10:00` und `15.12.2026` werden mit 400 `termin.datum-ungueltig` abgewiesen.
-- [ ] Gegeben „Release“ mit `version` 1, wenn `mi` mit `version` 1 auf den 2026-12-19 ändert, dann 200 mit `version` 2; ändert `ra` danach mit `version` 1, dann 409 `termin.veraltet`, und „Release“ bleibt am 2026-12-19 in `red`.
-- [ ] Gegeben „Release“ mit `version` 2, wenn `mi` ihn mit `version` 2 und denselben fünf Werten ändert, dann 200 mit `version` 2, ohne Ereignis und ohne Weckruf.
-- [ ] Gegeben „Release“ und „Review“, wenn `mi` „Release“ in „RELEASE“ umbenennt, dann 200; benennt sie ihn in „review“ um, dann 409 `termin.name-vergeben`.
-- [ ] Gegeben nur „Release“, wenn `mi` ihn entfernt und noch einmal entfernt, dann 204, danach 404 `termin.nicht-gefunden`, und die Liste ist leer.
-- [ ] Gegeben 20 Termine, wenn `mi` einen 21. setzt, dann 409 `termin.zu-viele`, und es bleiben 20; nach dem Entfernen eines Termins gelingt das Setzen wieder (19 + 1 = 20).
-- [ ] Gegeben 19 Termine, wenn `mi` und `ra` gleichzeitig je einen Termin setzen, dann antwortet genau einer 201 und einer 409 `termin.zu-viele`, und es sind 20 Termine.
-- [ ] Gegeben „Release“ mit `version` 1, wenn `mi` und `ra` gleichzeitig mit `version` 1 ändern, dann antwortet genau einer 200 und einer 409 `termin.veraltet`, in beiden Reihenfolgen.
-- [ ] Gegeben „Release“ auf „Entwicklung“, wenn `mi` auf „Entwicklung“ „release“ und auf „Betrieb“ „Release“ setzt, dann 409 `termin.name-vergeben` bzw. 201.
-- [ ] Gegeben ein Name aus 100 Zeichen, wenn `mi` ihn setzt, dann 201; mit 101 Zeichen 400 `termin.name-zu-lang`, nur aus Leerzeichen 400 `termin.name-leer`, mit einem Steuerzeichen 400 `termin.name-ungueltig`.
-- [ ] Gegeben „Entwicklung“ ohne Termine, wenn `mi` Farbe `#ff0000`, Linie `wellig` oder Stärke `fett` sendet, dann 400 `termin.farbe-ungueltig`, `termin.linie-ungueltig` bzw. `termin.staerke-ungueltig`; mit Farbe `#ff0000` und Datum `15.12.2026` zugleich 400 `termin.datum-ungueltig` (Datum wird vor Farbe geprüft); in keinem Fall entsteht ein Termin.
-- [ ] Gegeben „Entwicklung“ ohne Termine, wenn `mi` einen Körper über 2 KiB, kein JSON oder ein unbekanntes Feld sendet, dann 400 `anfrage.ungueltig`, und es entsteht kein Termin.
-- [ ] Gegeben „Release“ auf „Entwicklung“, wenn `tk` oder `jb` setzt, ändert oder entfernt, dann 403 `recht.fehlt`; mit dem API-Key von `mi` 403 `anmeldung.sitzung-erforderlich`, auch bei unbekanntem Board; `tk` auf „Geheim“ 404 `board.nicht-gefunden`; in keinem Fall ändert sich ein Termin.
-- [ ] Gegeben „Altprojekt“ (archiviert) mit „Release“, wenn `mi` oder der Superadmin dort einen Termin setzt, ändert oder entfernt, dann 404 `board.nicht-gefunden`, und „Release“ bleibt.
-- [ ] Gegeben der Superadmin ohne Recht auf „Entwicklung“, wenn er „Review“ setzt, dann 201, und `jb` liest „Review“.
-- [ ] Gegeben „Termin A“ auf „Betrieb“, wenn `mi` seine Id auf „Entwicklung“ ändert oder entfernt, dann 404 `termin.nicht-gefunden`, und „Termin A“ bleibt unverändert; eine Id wie `abc` oder mit 10 Ziffern ergibt 400 `termin.id-ungueltig`.
-- [ ] Gegeben „Geheim“ mit „Release“, wenn `tk` die Termine von „Geheim“ liest, dann 404 `board.nicht-gefunden` — dieselbe Antwort wie für ein Board, das es nicht gibt.
-- [ ] Gegeben „Release“ wird gesetzt, geändert und entfernt, wenn eine offene Sicht des Boards den Strom liest, dann kommt je Handlung ein Weckruf, der weder „Release“ noch die Id des Termins enthält, und der Verlauf hat je Handlung genau einen Eintrag.
+- [x] Gegeben „Entwicklung“ ohne Termine, wenn `mi` mit Sitzung „Release“ am 2026-12-15 in `red`, `gestrichelt`, `dick` setzt, dann antwortet die API 201 mit diesen Werten und `version` 1, und das Lesen der Termine liefert für `mi`, `tk`, `jb` und mit dem API-Key von `mi` genau diesen Termin mit allen fünf Werten.
+- [x] Gegeben „Release“ am 2026-12-15, wenn `mi` „Jahresende“ (2026-12-31) und „Abnahme“ (2026-12-15) setzt, dann lautet die gelesene Folge „Abnahme“, „Release“, „Jahresende“.
+- [x] Gegeben heute der 12.12.2026, wenn `mi` „Review“ am 2026-12-01 setzt, dann antwortet die API 201; 2000-01-01 und 2100-12-31 gelten ebenso, 1999-12-31, 2101-01-01, 2026-02-30, `2026-12-15T10:00` und `15.12.2026` werden mit 400 `termin.datum-ungueltig` abgewiesen.
+- [x] Gegeben „Release“ mit `version` 1, wenn `mi` mit `version` 1 auf den 2026-12-19 ändert, dann 200 mit `version` 2; ändert `ra` danach mit `version` 1, dann 409 `termin.veraltet`, und „Release“ bleibt am 2026-12-19 in `red`.
+- [x] Gegeben „Release“ mit `version` 2, wenn `mi` ihn mit `version` 2 und denselben fünf Werten ändert, dann 200 mit `version` 2, ohne Ereignis und ohne Weckruf.
+- [x] Gegeben „Release“ und „Review“, wenn `mi` „Release“ in „RELEASE“ umbenennt, dann 200; benennt sie ihn in „review“ um, dann 409 `termin.name-vergeben`.
+- [x] Gegeben nur „Release“, wenn `mi` ihn entfernt und noch einmal entfernt, dann 204, danach 404 `termin.nicht-gefunden`, und die Liste ist leer.
+- [x] Gegeben 20 Termine, wenn `mi` einen 21. setzt, dann 409 `termin.zu-viele`, und es bleiben 20; nach dem Entfernen eines Termins gelingt das Setzen wieder (19 + 1 = 20).
+- [x] Gegeben 19 Termine, wenn `mi` und `ra` gleichzeitig je einen Termin setzen, dann antwortet genau einer 201 und einer 409 `termin.zu-viele`, und es sind 20 Termine.
+- [x] Gegeben „Release“ mit `version` 1, wenn `mi` und `ra` gleichzeitig mit `version` 1 ändern, dann antwortet genau einer 200 und einer 409 `termin.veraltet`, in beiden Reihenfolgen.
+- [x] Gegeben „Release“ auf „Entwicklung“, wenn `mi` auf „Entwicklung“ „release“ und auf „Betrieb“ „Release“ setzt, dann 409 `termin.name-vergeben` bzw. 201.
+- [x] Gegeben ein Name aus 100 Zeichen, wenn `mi` ihn setzt, dann 201; mit 101 Zeichen 400 `termin.name-zu-lang`, nur aus Leerzeichen 400 `termin.name-leer`, mit einem Steuerzeichen 400 `termin.name-ungueltig`.
+- [x] Gegeben „Entwicklung“ ohne Termine, wenn `mi` Farbe `#ff0000`, Linie `wellig` oder Stärke `fett` sendet, dann 400 `termin.farbe-ungueltig`, `termin.linie-ungueltig` bzw. `termin.staerke-ungueltig`; mit Farbe `#ff0000` und Datum `15.12.2026` zugleich 400 `termin.datum-ungueltig` (Datum wird vor Farbe geprüft); in keinem Fall entsteht ein Termin.
+- [x] Gegeben „Entwicklung“ ohne Termine, wenn `mi` einen Körper über 2 KiB, kein JSON oder ein unbekanntes Feld sendet, dann 400 `anfrage.ungueltig`, und es entsteht kein Termin.
+- [x] Gegeben „Release“ auf „Entwicklung“, wenn `tk` oder `jb` setzt, ändert oder entfernt, dann 403 `recht.fehlt`; mit dem API-Key von `mi` 403 `anmeldung.sitzung-erforderlich`, auch bei unbekanntem Board; `tk` auf „Geheim“ 404 `board.nicht-gefunden`; in keinem Fall ändert sich ein Termin.
+- [x] Gegeben „Altprojekt“ (archiviert) mit „Release“, wenn `mi` oder der Superadmin dort einen Termin setzt, ändert oder entfernt, dann 404 `board.nicht-gefunden`, und „Release“ bleibt.
+- [x] Gegeben der Superadmin ohne Recht auf „Entwicklung“, wenn er „Review“ setzt, dann 201, und `jb` liest „Review“.
+- [x] Gegeben „Termin A“ auf „Betrieb“, wenn `mi` seine Id auf „Entwicklung“ ändert oder entfernt, dann 404 `termin.nicht-gefunden`, und „Termin A“ bleibt unverändert; eine Id wie `abc` oder mit 10 Ziffern ergibt 400 `termin.id-ungueltig`.
+- [x] Gegeben „Geheim“ mit „Release“, wenn `tk` die Termine von „Geheim“ liest, dann 404 `board.nicht-gefunden` — dieselbe Antwort wie für ein Board, das es nicht gibt.
+- [x] Gegeben „Release“ wird gesetzt, geändert und entfernt, wenn eine offene Sicht des Boards den Strom liest, dann kommt je Handlung ein Weckruf, der weder „Release“ noch die Id des Termins enthält, und der Verlauf hat je Handlung genau einen Eintrag.
 
 ### Kopie trägt die Termine (F0093)
-- [ ] Gegeben „Entwicklung“ mit „Release“ (2026-12-15) und „Review“ (2026-12-01) und „Betrieb“ ohne Termin, wenn `mi` beide dupliziert, dann trägt die Kopie von „Entwicklung“ beide Termine mit denselben fünf Werten und eigenen Ids, die Kopie von „Betrieb“ keinen (Kopie trägt die Einstellung).
-- [ ] Gegeben die Kopie von „Entwicklung“, wenn `mi` dort „Release“ ändert oder entfernt, dann ist „Release“ in „Entwicklung“ unverändert.
-- [ ] Gegeben „Entwicklung“ mit 20 Terminen, wenn `mi` es dupliziert, dann trägt die Kopie 20 Termine.
+- [x] Gegeben „Entwicklung“ mit „Release“ (2026-12-15) und „Review“ (2026-12-01) und „Betrieb“ ohne Termin, wenn `mi` beide dupliziert, dann trägt die Kopie von „Entwicklung“ beide Termine mit denselben fünf Werten und eigenen Ids, die Kopie von „Betrieb“ keinen (Kopie trägt die Einstellung).
+- [x] Gegeben die Kopie von „Entwicklung“, wenn `mi` dort „Release“ ändert oder entfernt, dann ist „Release“ in „Entwicklung“ unverändert.
+- [x] Gegeben „Entwicklung“ mit 20 Terminen, wenn `mi` es dupliziert, dann trägt die Kopie 20 Termine.
 
 ### Reiter „Termine“ in „Einrichten“ (F0094)
-- [ ] Gegeben „Review“ (01.12.2026) und „Release“ (15.12.2026) bei heute 12.12.2026, wenn `mi` „Einrichten · Termine“ öffnet, dann sieht sie „Review“, dann „Release“ mit Name, Datum, Farbe mit Namen, Linienprobe und Stärke, „Review“ als vergangen markiert; ein Termin am 12.12.2026 gilt nicht als vergangen.
-- [ ] Gegeben keine Termine, wenn `mi` die Seite öffnet, dann sagt sie, dass es noch keine Termine gibt, und bietet das Anlegen an.
-- [ ] Gegeben `mi` gibt „Jahresende“ am 31.12.2026 in `blue`, `gepunktet`, `mittel` ein, wenn sie Farbe, Linie oder Stärke wechselt, dann folgt die Vorschau jedem Wechsel vor dem Speichern; nach dem Speichern steht „Jahresende“ mit dem Stand der Antwort in der Liste.
+- [x] Gegeben „Review“ (01.12.2026) und „Release“ (15.12.2026) bei heute 12.12.2026, wenn `mi` „Einrichten · Termine“ öffnet, dann sieht sie „Review“, dann „Release“ mit Name, Datum, Farbe mit Namen, Linienprobe und Stärke, „Review“ als vergangen markiert; ein Termin am 12.12.2026 gilt nicht als vergangen.
+- [x] Gegeben keine Termine, wenn `mi` die Seite öffnet, dann sagt sie, dass es noch keine Termine gibt, und bietet das Anlegen an.
+- [x] Gegeben `mi` gibt „Jahresende“ am 31.12.2026 in `blue`, `gepunktet`, `mittel` ein, wenn sie Farbe, Linie oder Stärke wechselt, dann folgt die Vorschau jedem Wechsel vor dem Speichern; nach dem Speichern steht „Jahresende“ mit dem Stand der Antwort in der Liste.
 - [ ] Gegeben jede der 16 × 3 × 3 = 144 Kombinationen aus Farbe, Linie und Stärke, wenn die Vorschau sie zeigt, dann hat jede eine eigene Darstellung, und die Linienarten sind auch ohne Farbe unterscheidbar.
 - [ ] Gegeben `mi` speichert, wenn die Antwort noch aussteht, dann ändert sich die Liste nicht, und ein zweites Speichern sendet nichts.
-- [ ] Gegeben `ra` hat „Release“ inzwischen geändert, wenn `mi` ihre Änderung speichert, dann sagt die Seite das und bietet den neuen Stand an, und „Release“ behält die Werte von `ra`.
-- [ ] Gegeben ein leerer Name, ein schon vergebener Name oder ein Datum außerhalb 2000–2100, wenn `mi` speichert, dann steht die Meldung in Worten am Feld, und ihre Eingabe bleibt.
+- [x] Gegeben `ra` hat „Release“ inzwischen geändert, wenn `mi` ihre Änderung speichert, dann sagt die Seite das und bietet den neuen Stand an, und „Release“ behält die Werte von `ra`.
+- [x] Gegeben ein leerer Name, ein schon vergebener Name oder ein Datum außerhalb 2000–2100, wenn `mi` speichert, dann steht die Meldung in Worten am Feld, und ihre Eingabe bleibt.
 - [ ] Gegeben 20 Termine, wenn `mi` die Seite öffnet, dann bietet sie kein Anlegen an und sagt, dass höchstens 20 Termine möglich sind; hat ein anderer Administrator den 20. gerade gesetzt, sagt die Seite es nach dem Speichern und zeigt den neuen Stand.
-- [ ] Gegeben `mi` entfernt „Review“, wenn sie die Nachfrage abbricht, dann bleibt „Review“; bestätigt sie, verschwindet „Review“ mit der Antwort.
-- [ ] Gegeben `ra` hat die Seite offen, wenn `mi` einen Termin anlegt, ändert oder entfernt, dann zeigt die Seite von `ra` den neuen Stand ohne Neuladen.
-- [ ] Gegeben `tk` (bearbeiten) und `jb` (eingeladen), wenn sie „Einrichten“ öffnen bzw. die Adresse von „Einrichten · Termine“ direkt aufrufen, dann gibt es keinen Zugang „Termine“ bzw. „kein Recht“ mit Weg zurück zum Board.
-- [ ] Gegeben ein Termin mit dem Namen `<b>x</b>`, wenn die Seite ihn zeigt, dann erscheint der Name als Text.
+- [x] Gegeben `mi` entfernt „Review“, wenn sie die Nachfrage abbricht, dann bleibt „Review“; bestätigt sie, verschwindet „Review“ mit der Antwort.
+- [x] Gegeben `ra` hat die Seite offen, wenn `mi` einen Termin anlegt, ändert oder entfernt, dann zeigt die Seite von `ra` den neuen Stand ohne Neuladen.
+- [x] Gegeben `tk` (bearbeiten) und `jb` (eingeladen), wenn sie „Einrichten“ öffnen bzw. die Adresse von „Einrichten · Termine“ direkt aufrufen, dann gibt es keinen Zugang „Termine“ bzw. „kein Recht“ mit Weg zurück zum Board.
+- [x] Gegeben ein Termin mit dem Namen `<b>x</b>`, wenn die Seite ihn zeigt, dann erscheint der Name als Text.
 - [ ] Gegeben 360 px Breite, hell und dunkel, wenn `mi` die Seite per Tastatur bedient, dann ist alles — auch das Datum — ohne waagrechtes Scrollen erreichbar und mit Kontrast 4,5:1 lesbar.
 
 ## Betroffene Verzeichnisstruktur
