@@ -7,6 +7,29 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Akzeptanz")]
 public sealed class BoarduebersichtImBrowserTests
 {
+    [Test]
+    public async Task Archivieren_fuehrt_zur_vorigen_Zeile_und_zuletzt_zur_Ueberschrift()
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await welt.LegeBoardAnAsync("mi", "Altsystem");
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/boards?sortierung=titel");
+        await seite.Uebersicht.PruefeLetzteZeilenBeimArchivierenAsync();
+    }
+
+    [Test]
+    public async Task Loeschen_in_der_Mitte_fuehrt_zur_folgenden_Zeile()
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        var api = new BoardarchivApi(welt.Instanz, welt.Cookie("mi"));
+        foreach (var titel in new[] { "Planung", "Altsystem", "Bau" })
+        {
+            await welt.LegeBoardAnAsync("mi", titel);
+            await api.MerkeBenutzungAsync(titel.ToLowerInvariant());
+        }
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/boards");
+        await seite.Uebersicht.PruefeMitteAsync();
+    }
+
     [TestCase("jb", "eingeladen", false)]
     [TestCase("tk", "bearbeiten", false)]
     [TestCase("mi", "administrator", true)]

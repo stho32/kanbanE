@@ -5,6 +5,28 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed partial class BoarduebersichtImBrowser
 {
+    public async Task PruefeLetzteZeilenBeimArchivierenAsync()
+    {
+        await Expect(Zeilen.GetByRole(AriaRole.Link)).ToHaveTextAsync(new[] { "Altsystem", "Entwicklung" });
+        await Knopf("Aktionen für Entwicklung").ClickAsync();
+        await seite.GetByRole(AriaRole.Menuitem, new() { Name = "Archivieren …" }).ClickAsync();
+        await ImDialog("Archivieren").ClickAsync();
+        await Expect(Link("Altsystem")).ToBeFocusedAsync();
+        await Expect(Archiv(1)).ToBeVisibleAsync();
+        await BeginneArchivierungAsync();
+        await ImDialog("Archivieren").ClickAsync();
+        await Expect(Archiv(2)).ToBeVisibleAsync();
+        await Expect(Zeilen).ToHaveCountAsync(0);
+        await Expect(Bereich.GetByRole(AriaRole.Heading, new() { Name = "Boardübersicht" })).ToBeFocusedAsync();
+    }
+
+    public async Task PruefeMitteAsync()
+    {
+        await Expect(Zeilen.GetByRole(AriaRole.Link)).ToHaveTextAsync(new[] { "Bau", "Altsystem", "Planung", "Entwicklung" });
+        await WaehleAsync("Löschen …");
+        await PruefeLoeschenAsync("Planung");
+    }
+
     private ILocator Aktionen => Knopf("Aktionen für Altsystem");
     private ILocator Eintraege => seite.GetByRole(AriaRole.Menuitem);
     private ILocator Link(string titel) => Zeilen.GetByRole(AriaRole.Link, new() { Name = titel, Exact = true });
@@ -82,7 +104,7 @@ internal sealed partial class BoarduebersichtImBrowser
             case "Öffnen": await seite.WaitForURLAsync("**/#/board/altsystem"); break;
             case "Einrichten": await Expect(seite.Locator("#allgemein-titel")).ToHaveValueAsync("Altsystem"); break;
             case "Duplizieren …": await PruefeKopieAsync(); break;
-            case "Löschen …": await PruefeLoeschenAsync(); break;
+            case "Löschen …": await PruefeLoeschenAsync("Entwicklung"); break;
             default: Assert.Fail(aktion); break;
         }
     }
@@ -97,14 +119,14 @@ internal sealed partial class BoarduebersichtImBrowser
         await Expect(Link("Zweitboard")).ToBeVisibleAsync();
     }
 
-    private async Task PruefeLoeschenAsync()
+    private async Task PruefeLoeschenAsync(string nachfolger)
     {
         await ImDialog("Abbrechen").ClickAsync();
         await Expect(Aktionen).ToBeFocusedAsync();
         await WaehleAsync("Löschen …");
         await Dialog.GetByRole(AriaRole.Textbox).FillAsync("altsystem");
         await seite.Locator("#loesch-senden").ClickAsync();
-        await Expect(Link("Entwicklung")).ToBeFocusedAsync();
+        await Expect(Link(nachfolger)).ToBeFocusedAsync();
         await Expect(Link("Altsystem")).ToHaveCountAsync(0);
     }
 
