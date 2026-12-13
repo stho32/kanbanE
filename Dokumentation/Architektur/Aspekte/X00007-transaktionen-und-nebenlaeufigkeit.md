@@ -15,6 +15,7 @@ betrifft:
   - A00055
   - A00079
   - A00139
+  - A00147
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Datenzugriff/
@@ -37,6 +38,7 @@ Keine — der Katalog lässt das je System entscheiden; entschieden ist es in [A
 - Karten bewegen ordnet ein Board über die Sperre seiner Zeile (`UPDLOCK, ROWLOCK`, dann Zielspalte `HOLDLOCK`, dann Platz); Anlegen nimmt sie nicht, weil es nur Werte ≤ 0 vergibt; mehrere Boards in einer Transaktion werden aufsteigend nach Id gesperrt; keine Wiederholungsschleife; **Schreiber der Spalten** (anlegen, umbenennen, ordnen, entfernen) nehmen `UPDLOCK, ROWLOCK` auf der Boardzeile und schreiben sie nie; **Entfernen** sperrt die Spaltenzeile mit `XLOCK` (nicht `UPDLOCK`: U verträgt die `HOLDLOCK`-Lesesperre der Karten-Schreiber) vor der Zählung der Plätze, Folge Board → Spalte → Platz ([ADR-0078](../../ADRs/0078-spalten-einrichten-ein-weg-je-handlung-id-bleibt-dichte-position-entfernen-nur-ohne-plaetze-obergrenze-50-nur-administrator-mit-sitzung.md)); ([ADR-0022](../../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md), Probe: 0 Verklemmungen gegen 26 ohne Sperre).
 - **Isolation:** die Datenbank liest mit `READ_COMMITTED_SNAPSHOT` (der Läufer setzt es vor dem ersten Journalzugriff); Lesen ohne Hinweis sieht die letzte bestätigte Version und nimmt keine Sperren, Leser und Schreiber verklemmen nicht (Karte #184: Boardsicht gegen Anlegen, vorher 1205 → 500; [ADR-0031](../../ADRs/0031-lesen-ohne-sperren-read-committed-snapshot-vom-laeufer-gesetzt-schreibende-lesezugriffe-behalten-ihre-sperren.md)). **Regel:** ein Lesen in einer schreibenden Transaktion, das als Wache dient, nennt `READCOMMITTEDLOCK`, `UPDLOCK` oder `HOLDLOCK` (Beispiel: Platz-Lesungen des Bewegens).
 - Topics reichen einander die Transaktion (`SqlTransaktion`), nie SQL; Sperrreihenfolge: Board-Zeile vor Rechte-Zeilen, Zähler zuletzt.
+- Schreiber der Aufgabe (Herkunft, Commit-Verweise): Zeile der Aufgabe (`UPDLOCK`) vor den Zeilen der Anwendungen, mehrere Anwendungen **aufsteigend nach Id**; `Anwendung` entfernen nimmt die Registersperre, dann die Anwendung, dann zählt es die Verweise ([ADR-0092](../../ADRs/0092-commit-verweise-hinterlegen-eigene-tabelle-je-aufgabe-mit-anwendungs-id-und-hash-ein-sammelweg-alles-oder-nichts-praefix-gilt-als-doppelt-ohne-versionssprung-mit-historienzeile-und-meldung.md)).
 - Historientabellen (`BoardEreignis`, `AufgabeEreignis`, `Spaltenwechsel`) sind nur anhängend; ein `INSTEAD OF`-Trigger sperrt `UPDATE`/`DELETE` (Leitplanke 7, „die Historie wird nie geändert"; [ADR-0014](../../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md)). `TRUNCATE` fängt er nicht (Probe); zweite Linie ist ein Login ohne `db_owner`.
 - Ereignisse an den Live-Strom verlassen den Prozess erst **nach** dem Commit ([ADR-0007](../../ADRs/0007-rechtepruefung-und-ereignisstrom.md)).
 - Lange Transaktionen über der Schwelle (Vorgabe 1000 ms) werden mit Dauer protokolliert (I0008).

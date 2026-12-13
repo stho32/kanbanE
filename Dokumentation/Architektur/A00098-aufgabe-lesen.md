@@ -30,7 +30,8 @@ Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in e
 - ausgehend: Sichtbarkeit über [A00015 Rechte](A00015-rechte.md) — sichtbar, wenn der Benutzer mindestens ein Board der Aufgabe sieht oder Superadmin ist; die Antwort nennt nur sichtbare Boards
 - Soll (I0106): `zustaendige: [{kuerzel, name, stillgelegt}]` — `stillgelegt` (Wahrheitswert) kommt mit I0106 dazu, damit das Fenster eine stillgelegte Zuständige als solche zeigt und weiter entfernbar macht; additiv, bestehende Leser ignorieren es; kein weiterer Personenwert (Art, Anmeldung) in dieser Antwort
 - Soll (ADR-0067, Fortschritt): `fortschritt: null | {prozent, kurzstatus, gesetztAm, von: {kuerzel, name}}` — ein `LEFT JOIN` auf `dbo.AufgabeFortschritt` ([A00114](A00114-aufgabe-fortschritt.md)); additiv, die Version der Aufgabe ändert sich durch den Fortschritt nie
-- ausgehend: `ansichten` als Rechenregel im Interactor (immer `inhalt`, `zeiten`, `details`, `verlauf`; `kosten`, `commits`, `laeufe` erst mit ihren Daten und ihren Karten)
+- Soll (ADR-0092, Commit-Verweise): `commits: [{anwendung, hash}]` nach `Nr` (Aufnahmereihenfolge) mit dem heutigen Kürzel über `JOIN dbo.Anwendung` ([A00147](A00147-aufgabe-commit-verweise.md)); eine Abfrage mit fester Zahl, eigener Lesewert `Commiteintrag(Kuerzel, Hash)` ohne Abhängigkeit zur Schreibkomponente; additiv
+- ausgehend: `ansichten` als Rechenregel im Interactor (immer `inhalt`, `zeiten`, `details`, `verlauf`; `kosten`, `commits`, `laeufe` erst mit ihren Daten und ihren Karten; ab ADR-0092 nimmt `Ansichtenliste.Rechne` einen Befund `{hatKosten, hatCommits, hatLaeufe}`, Reihenfolge Inhalt, Zeiten, Details, Kosten, Commits, Läufe, Verlauf; das Menü zeigt höchstens diese Liste und nur Namen mit angemeldetem Modul, B0547)
 
 ## Abhaengigkeiten
 
@@ -40,6 +41,7 @@ Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in e
 
 - [ADR-0048: Aufgabenfenster](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Entscheidungen 2, 8)
 - [ADR-0054: Zyklenfreiheit in allen Topics](../ADRs/0054-zyklenfreiheit-in-allen-topics-herkunft-im-lesen-als-eigener-lesewert-verweise-nur-ueber-typen-auf-oberster-ebene-vor-adr-0053.md) — Akzeptiert, 2026-12-03 (Entscheidung 1B: eigener Lesewert `Herkunftseintrag`, keine Abhängigkeit zu `Aufgabenherkunft`)
+- [ADR-0092: Commit-Verweise hinterlegen](../ADRs/0092-commit-verweise-hinterlegen-eigene-tabelle-je-aufgabe-mit-anwendungs-id-und-hash-ein-sammelweg-alles-oder-nichts-praefix-gilt-als-doppelt-ohne-versionssprung-mit-historienzeile-und-meldung.md) — Akzeptiert, 2026-12-13 (Festlegung 9: `commits` und `ansichten`)
 
 ## Offene Fragen
 
