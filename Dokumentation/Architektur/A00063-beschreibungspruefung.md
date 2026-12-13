@@ -27,6 +27,7 @@ Die Beschreibungsprüfung beweist mit Akzeptanztests gegen das gestartete Progra
 
 - eingehend: `dotnet test Source/KanbanE.AcceptanceTests --filter TestCategory=Akzeptanz`
 - ausgehend: `GET /api`, `GET /api/endpunkte`, `GET /api/openapi.json` ohne Cookie, in der Einrichtung „offen“ und danach; die Zeilen `api.endpunkt` und `api.beschreibung-gebaut` aus dem Konsolenprotokoll als Orakel
+- ausgehend: `GET /api/endpunkte` (Kurzform), `?format=voll`, `?weg=<Pfad>` je Pfad der Prüfmenge M und die Fehlerfälle der Abfrage; Größen je Form, Feld-Positivliste der Kurzform, Abgleich der Einzelheiten mit dem Dokument (Prüfungen T1 bis T9 der ADR-0090, Mutanten dort)
 - ausgehend: Beispielkörper je Weg mit Körper (Tabelle im Test) für die Pflichtfeld-Probe
 
 ## Abhaengigkeiten
@@ -37,6 +38,7 @@ Die Beschreibungsprüfung beweist mit Akzeptanztests gegen das gestartete Progra
 
 ## Entscheidungen
 
+- [ADR-0090: Endpunkte als Kurzform](../ADRs/0090-endpunkte-als-kurzform-ohne-freitext-einzelheiten-eines-wegs-mit-weg-die-bisherige-liste-mit-format-voll-eigene-grenzen-je-form.md) — Akzeptiert, 2026-12-13 (Wächter T1–T9)
 - [ADR-0024: API-Beschreibung lesen](../ADRs/0024-api-beschreibung-lesen-openapi-aus-der-routentabelle-eigenes-metadatum-einmal-gebaut-und-seite-ohne-fremdcode.md) — Akzeptiert, 2026-11-30
 
 ## Offene Fragen
