@@ -159,6 +159,7 @@ Als `mi`, deren Boards der Superadmin sehen darf, möchte ich, dass jede neue St
 
 ### Halt
 - [ ] Gegeben die feste Liste der 44 Dateien der Geschäftslogik mit dem Superadmin-Merkmal (17 Durchgriff unter Boards und Aufgaben + 27 Konto und Instanz = 44) und die feste Liste der 21 Dateien, die das Instanzrecht fragen, wenn in irgendeinem Ordner eine Datei hinzukommt oder wegfällt (Probe: neue Datei mit dem Merkmal unter `Boardkopie/`), dann ist das Gate rot mit dem Dateinamen.
+- [ ] Gegeben die Beschreibung aller Wege (Stand `karte/89`: 25 Schreibwege mit Wirkung „Instanz“; weniger lässt den Test scheitern), wenn ein Schreibweg mit Wirkung „Instanz“ Keys annimmt (Probe: Nummernkreis anlegen bekommt `.AuchMitKey()`), dann ist das Gate rot mit Methode und Pfad des Wegs; ohne diese Änderung ist die Menge solcher Wege leer. Grund: die Instanzrechte fragen nur das Merkmal, nicht den Zugang — allein dieser Halt hält den Key des Superadmin von der Instanz fern (Angriffsmatrix S2.4).
 - [ ] Gegeben jede der 28 Stellen mit dem Merkmal einzeln auf „kein Superadmin“ gestellt, wenn die Abtastung läuft, dann wird sie rot mit dem betroffenen Weg (Mutationsprobe; keine überlebende Mutante).
 
 **Ebene je Kriterium (Vorschlag):** Kriterium der Interaction als Browser-Akzeptanztest (das Kriterium nennt Umschalter und Board); Abtastung und Grenzen als Akzeptanztests gegen das echte Programm über HTTP (der Allquantor hängt an der Wegliste der API-Beschreibung, wie in R00133/R00136); Halt als Architekturtest bzw. Mutationsprobe im Bericht.
@@ -170,7 +171,7 @@ Tests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Superadmin/` (neuer Theme
 
 ### Ablauf
 1. **Kriterium-Test zuerst** (braucht weder I0089 noch I0090) — B1387
-2. **Wächter** über die feste Dateiliste — B1388
+2. **Wächter** über die feste Dateiliste — B1388; **Instanzwege nur mit Sitzung** über die Beschreibung (S2.4) — B1395
 3. **Abtastung** nach dem Merge von I0089 und I0090
    - 3.1 Schreibwege mit Sitzung (S1) — B1389
    - 3.2 dieselben mit Key (S2) — B1390
@@ -190,6 +191,7 @@ Tests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Superadmin/` (neuer Theme
 - `DurchgriffDesSuperadminTests` (Testfälle S1–S6) — fährt die Wegliste als `sa` und als `mi` und vergleicht je Weg.
 - `Durchgriffsabtastung` (Testsprache) — Wegliste + Welt + Benutzer → Antworten je Weg; Abweichungen als benannte Liste.
   - `Abweichungen Vergleiche(Wegliste wege, Testbenutzer pruefling, Testbenutzer kontrolle)`
+- `InstanzwegeNurMitSitzung` (Test über die Beschreibung der Wege) — Menge der Schreibwege mit Wirkung `instanz` und Zugang `auch-key`, Soll leer; Menge der Instanzwege ≥ 25.
 - `DurchgriffNurAnDenBenanntenStellen` (Architekturtest) — feste Mengen über den ganzen Quelltext der Geschäftslogik: 44 Dateipfade mit dem Merkmal (Gruppen „Durchgriff“ 17, „Konto und Instanz“ 27) und 21 mit Aufruf des Instanzrechts, `Is.EquivalentTo`.
 
 ### Änderungen an bestehenden Klassen
@@ -237,3 +239,4 @@ Drei Amigos (still, Empfehlung gilt): Grenzwert Wegzahl → aufgenommen als Unte
 - **Kopf `X-KanbanE-Wer: sa` wird abgewiesen, nicht übergangen** (berichtigt 2026-12-13, Lauf 93-planer-2, Anlass Angriffsmatrix-I0093 S4.1/S4.3 und Bericht 93-security-reviewer-1): US-4 „Kopf“ und das Kriterium S4 verlangten „dieselben Antworten wie ohne den Kopf“. Nach A00120 und `Handelndenaufloesung` (die Anmeldepflicht löst den Kopf vor jedem Weg auf) bekommt ein Key mit dem Kürzel eines Menschen an jedem Weg 403 `wer.keine-vertretung`, ein abgelöstes Kürzel 403 `wer.umbenannt` — auch dort, wo `jb` ohne Kopf 200 oder 404 bekäme. Das Schutzziel bleibt (kein Durchgriff, kein Ereignis, kein Inhalt von „Personal“); berichtigt sind Szenario, Kriterium und das Fertig-Kriterium von B1392.
 - **Wächter über die ganze Geschäftslogik** (berichtigt 2026-12-13, Lauf 93-planer-2, Anlass Angriffsmatrix-I0093 Abschnitt „Wächter“ und Bericht 93-security-reviewer-1 Punkt 4): Der Wächter zählte nur `Boards/` und `Aufgaben/`; ein Boardweg in einem anderen Ordner (etwa `Boardkopie/`), der den Superadmin unterscheidet, wäre nicht aufgefallen. Jetzt gilt die feste Menge für jeden Ordner der Geschäftslogik (Stand `karte/93` ce63c26b: 44 Dateien, Textsuche `IstSuperadmin` ohne Groß-/Kleinschreibung — 17 Durchgriff, 27 Konto und Instanz unter `Benutzer/` 19, `Benutzerverwaltung/` 6, `Personen/` 1, `Start/` 1), dazu die Menge der 21 Dateien, die `Instanzrecht` fragen, weil eine Instanzprüfung den Superadmin ohne das Wort im Text unterscheidet. Berichtigt: US-5, Kriterium „Halt“, Klassen-Entwurf, B1388.
 - **Aufgabe ohne aktives Board angleichen** (ergänzt 2026-12-13, Lauf 93-planer-2, Anlass PO #93 Zeile 517 zu Angriffsmatrix-I0093 S6.2/S6.6): Der Bestand ließ den Superadmin an fünf Stellen auf eine Aufgabe schreiben, die nur auf einem gelöschten oder archivierten Board liegt, wo `mi` 404 bekommt. Die Beschreibung („gelöschte Boards bleiben 404“) und das Kriterium „dieselbe Antwort wie `mi`“ verlangten das schon; neu sind das ausdrückliche Kriterium zur Aufgabe nur auf solchen Boards mit der Ausnahme der verwaisten Aufgabe, die geplante Änderung an fünf Klassen (B1396), Ablauf 3.6 und der Rot-Beleg.
+- **Instanzwege nur mit Sitzung als Halt** (ergänzt 2026-12-13, Lauf 93-planer-2, Anlass Angriffsmatrix-I0093 S2.4, Muss für den Bau): `DarfBenutzerVerwalten`, `DarfKlassenvorgabePflegen`, `DarfAnwendungsregisterPflegen`, `DarfAblageFestlegen` prüfen nur das Merkmal (`Instanzrecht.cs:7-16`); dass der Key des Superadmin die Instanz nicht erreicht, hängt allein am fehlenden `.AuchMitKey()`. Die Probe mit `jb` (I0089) fängt das nicht, weil `jb` schon am Merkmal scheitert. Neu: Kriterium unter „Halt“, Ablauf 2, Klassen-Entwurf, B1395. Lesewege der Instanz (etwa die Personenliste, S2.6) nehmen Keys weiter an und sind nicht Teil dieser Menge.
