@@ -7,6 +7,19 @@ namespace KanbanE.BL.Boards.Berichtsbasis;
 // dann INSERT oder UPDATE, und das UPDATE setzt nur die Spalte der eigenen Einstellung — die andere bleibt, wie sie ist. Die Boardzeile wird nie geschrieben.
 internal sealed class BoardBerichtsbasisRepository
 {
+    // Liest eine Zeile der Lesestelle (Spalten: RechnenAb, Id und Name der wirksamen Spalte, ErledigtSpalteId der Wahl, Id der Abschlussspalte).
+    internal static Berichtsbasisstand LiesStand(Microsoft.Data.SqlClient.SqlDataReader leser)
+    {
+        DateOnly? rechnenAb = null;
+        if (!leser.IsDBNull(0))
+        {
+            rechnenAb = DateOnly.FromDateTime(leser.GetDateTime(0));
+        }
+
+        var istGesetzt = !leser.IsDBNull(3);
+        return new Berichtsbasisstand(rechnenAb, leser.GetInt32(1), leser.GetString(2), istGesetzt, leser.GetInt32(4));
+    }
+
     private const string LiesZeile = """
         SELECT RechnenAb, ErledigtSpalteId
           FROM dbo.BoardBerichtsbasis

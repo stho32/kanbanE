@@ -254,6 +254,8 @@ public class ArchitekturTests
             Path.Combine("Boards", "Rechte", "Verwaltung", "AlleRechteEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtSetzen.cs"),
+            Path.Combine("Boards", "Berichtsbasis", "ErledigtHeisstSetzen.cs"),
+            Path.Combine("Boards", "Berichtsbasis", "RechnenAbSetzen.cs"),
             Path.Combine("Boards", "Spalten", "SpalteAnlegen.cs"),
             Path.Combine("Boards", "Spalten", "SpalteEntfernen.cs"),
             Path.Combine("Boards", "Spalten", "SpalteOrdnen.cs"),

@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Text.Json;
+using KanbanE.BL.Abfragen;
 
 namespace KanbanE.BL.Boards.Berichtsbasis;
 
@@ -16,15 +16,13 @@ public static class Erledigtspalte
             return null;
         }
 
-        // Nur die Schreibweise ganzer Zahlen: „1.0“, „1e0“ und „-0“ sind andere Texte als „1“.
-        var text = wert.GetRawText();
-        var istGanzeZahl = text.Length is >= 1 and <= 10 && text.All(char.IsAsciiDigit);
-        var istInt = istGanzeZahl && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id >= 1;
-        if (!istInt)
+        // Nur die Schreibweise ganzer Zahlen: „1.0“, „1e0“ und „-0“ sind andere Texte als „1“. Die Spanne liest die eine Ziffernspanne des Hauses.
+        var id = Ziffernspanne.Lies(Abfragewert.Aus([wert.GetRawText()]), vorgabe: 0, kleinste: 1, groesste: int.MaxValue);
+        if (id is null)
         {
             return null;
         }
 
-        return int.Parse(text, NumberStyles.None, CultureInfo.InvariantCulture);
+        return (int)id.Value;
     }
 }

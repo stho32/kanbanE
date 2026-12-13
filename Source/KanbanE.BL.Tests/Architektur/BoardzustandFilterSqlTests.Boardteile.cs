@@ -19,6 +19,8 @@ public sealed partial class BoardzustandFilterSqlTests
         ["BoardleseRepository.cs/LiesErsteSeite/Platz"] = "Die Zählung ist an die gefilterte Spalte und deren Board gebunden.",
         ["BoardleseRepository.cs/LiesSeiteNachCursor/Platz"] = "Die Zählung ist an die gefilterte Spalte und deren Board gebunden.",
         ["BoardleseRepository.cs/LiesSpaltenMitErsterSeite/Platz"] = "Die Zählung ist an die gefilterte Spalte und deren Board gebunden.",
+        ["Boardberichtsbasis.cs/LiesStand/Spalte"] = "Die Spalten sind über BoardId an die äußere Boardzeile gebunden, die als aktiv gefiltert ist.",
+        ["BoardBerichtsbasisRepository.cs/SucheSpalte/Spalte"] = "Die Suche läuft unter der Sperre der aktiven Boardzeile und bindet die Spalte über BoardId an dieses Board.",
         ["BoardInfoRepository.cs/SperreStand/BoardInfo"] = "Die Version wird nur als interne Schreibvoraussetzung unter der Infozeilensperre gelesen.",
         ["BoardInfoRepository.cs/KopiereVorlageninfo/BoardInfo"] = "Die Kopie liest unter der Sperre der geprüften aktiven Vorlage.",
         ["BoardRepository.cs/KopiereAktiveSpalten/Spalte"] = "Vorlagenspalten und ihre Rückzuordnung werden unter derselben Vorlagensperre gelesen.",

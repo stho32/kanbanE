@@ -1,9 +1,9 @@
-using KanbanE.BL.Aufgaben.Aendern;
+using System.Globalization;
 
 namespace KanbanE.BL.Boards.Berichtsbasis;
 
-// „Rechnen ab“: ein Kalendertag, genau JJJJ-MM-TT aus zehn ASCII-Zeichen, vom 01.01.2000 bis zum 31.12.2100 einschließlich (ADR-0085 Entscheidung 1). Den einen strengen Parser des Hauses stellt
-// Faelligkeitsregel (invariante Kultur, kein Zeitanteil, kein Leerraum, keine fremden Ziffern); hier kommen die Länge, die ASCII-Probe und der Bereich dazu. Dieselbe Regel steht im Reiter
+// „Rechnen ab“: ein Kalendertag, genau JJJJ-MM-TT aus zehn ASCII-Zeichen, vom 01.01.2000 bis zum 31.12.2100 einschließlich (ADR-0085 Entscheidung 1). Der Parser ist TryParseExact mit der
+// invarianten Kultur (kein Zeitanteil, kein Leerraum, keine fremden Ziffern, wie bei der Fälligkeit; das Topic Aufgaben darf Boards nicht kennen, sonst bilden beide einen Ring); dazu kommen die Länge, die ASCII-Probe und der Bereich. Dieselbe Regel steht im Reiter
 // „Berichte“ (board-berichte.js) ein zweites Mal; beide Seiten werden an den Grenzen mit dem kleinsten und größten zulässigen Wert gegengeprobt.
 public static class Berichtsbasisdatum
 {
@@ -19,13 +19,13 @@ public static class Berichtsbasisdatum
             return null;
         }
 
-        var tag = Faelligkeitsregel.Pruefe(roh);
-        var liegtImBereich = tag is DateOnly gelesen && gelesen >= Fruehestens && gelesen <= Spaetestens;
+        var istKalendertag = DateOnly.TryParseExact(roh, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var gelesen);
+        var liegtImBereich = istKalendertag && gelesen >= Fruehestens && gelesen <= Spaetestens;
         if (!liegtImBereich)
         {
             return null;
         }
 
-        return tag;
+        return gelesen;
     }
 }

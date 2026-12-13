@@ -9,7 +9,7 @@ namespace KanbanE.BL.Boards.Berichtsbasis;
 // (LEFT JOIN, fehlt sie, gilt „keine Wahl“), die abgeleitete Abschlussspalte und der Name der wirksamen Spalte; die Zahl der Anweisungen hängt nicht von der Zahl der Spalten ab.
 public sealed class Boardberichtsbasis(string verbindung)
 {
-    private const string LiesStand = """
+    private static readonly string LiesStand = $$"""
         SELECT bb.RechnenAb, w.Id, w.Name, bb.ErledigtSpalteId, a.Id
           FROM dbo.Board b
           CROSS APPLY (SELECT TOP (1) s.Id
@@ -19,7 +19,8 @@ public sealed class Boardberichtsbasis(string verbindung)
                         ORDER BY s.Position DESC) a
           LEFT JOIN dbo.BoardBerichtsbasis bb ON bb.BoardId = b.Id
           JOIN dbo.Spalte w ON w.Id = ISNULL(bb.ErledigtSpalteId, a.Id)
-         WHERE b.Id = @BoardId;
+         WHERE b.Id = @BoardId
+           AND {{Boardzustand.Aktiv("b")}};
         """;
 
     private readonly SqlZugriff _sql = new();
@@ -28,7 +29,7 @@ public sealed class Boardberichtsbasis(string verbindung)
     // null: das Board gibt es nicht (oder es hat keine aktive Spalte). Das Recht, das Board zu sehen, prüft der Aufrufer.
     public async Task<Berichtsbasisstand?> LiesAsync(int boardId, CancellationToken ct = default)
     {
-        var staende = await _sql.MitVerbindungAsync(verbindung, sql => sql.LiesAsync(LiesStand, [new("@BoardId", boardId)], Lies, ct), ct);
+        var staende = await _sql.MitVerbindungAsync(verbindung, sql => sql.LiesAsync(LiesStand, [new("@BoardId", boardId)], BoardBerichtsbasisRepository.LiesStand, ct), ct);
         return staende.SingleOrDefault();
     }
 
@@ -47,19 +48,7 @@ public sealed class Boardberichtsbasis(string verbindung)
 
     internal static async Task<Berichtsbasisstand?> LiesAsync(SqlTransaktion tx, int boardId, CancellationToken ct)
     {
-        var staende = await tx.LiesAsync(LiesStand, [new("@BoardId", boardId)], Lies, ct);
+        var staende = await tx.LiesAsync(LiesStand, [new("@BoardId", boardId)], BoardBerichtsbasisRepository.LiesStand, ct);
         return staende.SingleOrDefault();
-    }
-
-    private static Berichtsbasisstand Lies(Microsoft.Data.SqlClient.SqlDataReader leser)
-    {
-        DateOnly? rechnenAb = null;
-        if (!leser.IsDBNull(0))
-        {
-            rechnenAb = DateOnly.FromDateTime(leser.GetDateTime(0));
-        }
-
-        var istGesetzt = !leser.IsDBNull(3);
-        return new Berichtsbasisstand(rechnenAb, leser.GetInt32(1), leser.GetString(2), istGesetzt, leser.GetInt32(4));
     }
 }
