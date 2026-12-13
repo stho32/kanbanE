@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -7,8 +8,8 @@ namespace KanbanE.AcceptanceTests.Testsprache.Api;
 // Einzelheiten je Weg und Seite; ein lesender Weg trägt keines der drei Felder.
 internal sealed partial class Beschreibungspruefung
 {
-    private static readonly string[] Wirkungsfeldnamen = ["wirkung", "mindeststufe", "nachtragsstufe"];
-    private static readonly string[] Lesemethoden = ["GET", "HEAD", "OPTIONS"];
+    private static readonly ImmutableArray<string> Wirkungsfeldnamen = ["wirkung", "mindeststufe", "nachtragsstufe"];
+    private static readonly ImmutableArray<string> Lesemethoden = ["GET", "HEAD", "OPTIONS"];
 
     // Die feste Liste der Wege ohne Boardbezug (A00143): jede Änderung ist ein sichtbarer Diff dieser Zeilen, jeder Eintrag trägt seinen Grund.
     public static readonly IReadOnlyDictionary<string, (string Wirkung, string Grund)> FesteListe = new Dictionary<string, (string, string)>

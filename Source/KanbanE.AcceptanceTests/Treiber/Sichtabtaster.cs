@@ -57,13 +57,13 @@ internal sealed partial class Sichtabtaster
         }
         """;
 
-    private Sichtabtaster(IPage seite, string[] erlaubteAufrufe)
+    private Sichtabtaster(IPage seite, IReadOnlyList<string> erlaubteAufrufe)
     {
         _seite = seite;
         _erlaubt = erlaubteAufrufe.Select(muster => new Regex(muster)).ToArray();
     }
 
-    public static async Task<Sichtabtaster> BereiteAsync(IPage seite, string[] erlaubteAufrufe)
+    public static async Task<Sichtabtaster> BereiteAsync(IPage seite, IReadOnlyList<string> erlaubteAufrufe)
     {
         await seite.Context.AddInitScriptAsync(TastenSpion);
         var abtaster = new Sichtabtaster(seite, erlaubteAufrufe);

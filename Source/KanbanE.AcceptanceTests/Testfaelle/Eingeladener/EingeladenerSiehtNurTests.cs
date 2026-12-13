@@ -55,4 +55,11 @@ public class EingeladenerSiehtNurTests
         await using var welt = await Eingeladenenwelt.GegebenAsync();
         await new Sichtabtastung(welt).PruefeAbtasterAnDerProbesichtAsync();
     }
+
+    [Test]
+    public async Task Wenn_jb_nur_bearbeiten_darf_dann_bekommt_er_auf_den_drei_Nachtragswegen_403_und_der_Stand_bleibt_und_mi_gelingt_der_Nachtrag()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        await new Kontrollfaelle(welt).PruefeNachtragBrauchtAdministratorAsync();
+    }
 }

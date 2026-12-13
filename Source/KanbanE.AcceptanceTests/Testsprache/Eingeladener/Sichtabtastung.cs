@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Treiber;
 using Microsoft.Playwright;
@@ -9,12 +10,12 @@ namespace KanbanE.AcceptanceTests.Testsprache.Eingeladener;
 // zu sehen bekommt, nicht ein Selektor: der Abtaster bedient alles, was sichtbar ist, und zählt die schreibenden Aufrufe.
 internal sealed class Sichtabtastung(Eingeladenenwelt welt)
 {
-    private static readonly string[] BegleitaufrufeJeder =
+    private static readonly ImmutableArray<string> BegleitaufrufeJeder =
     [
         @"^POST /api/boards/[^/]+/benutzt$", @"^PATCH /api/wer/vorlieben$", @"^(POST|DELETE) /api/sitzung$"
     ];
 
-    private static readonly string[] ErlaubteAufrufeDesEingeladenen = [.. BegleitaufrufeJeder, @"^POST /api/boards$"];
+    private static readonly ImmutableArray<string> ErlaubteAufrufeDesEingeladenen = [.. BegleitaufrufeJeder, @"^POST /api/boards$"];
 
     private static readonly (string Name, Func<Wegziel, string> Adresse)[] Sichten =
     [

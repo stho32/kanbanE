@@ -45,4 +45,32 @@ internal sealed class Kontrollfaelle(Eingeladenenwelt welt)
         var mitKey = await welt.RufeAlsJbMitKeyAsync("POST", ziel.Aufgabenpfad + "/kommentare", kommentar);
         Assert.That((mitKey.Status, EingeladenerSchreibtNie.Fehlercode(mitKey)), Is.EqualTo((403, "recht.fehlt")), "H5: und mit demselben Key");
     }
+
+    // Angriffsmatrix I0089 Teil N (I0253 teilt die Probe): wer bearbeiten darf, trägt nichts nach; die Nachtragsstufe der drei Wege ist Administrator.
+    public async Task PruefeNachtragBrauchtAdministratorAsync()
+    {
+        var ziel = await welt.NeuesZielAsync();
+        await Aufgabenbestand.SetzeStufeAsync(welt.Verbindung, ziel.Slug, AufgabeAnlegen.Jb, 2);
+        var zeitpunkt = DateTimeOffset.UtcNow.AddSeconds(-1).ToString("O");
+        var zweiteSpalte = await ziel.SpalteAsync(2);
+        var nachtraege = new (string Methode, string Pfad, string Koerper)[]
+        {
+            ("POST", $"/api/boards/{ziel.Slug}/bewegen", Koerper(new { aufgabe = ziel.Aufgabe, spalte = zweiteSpalte, zeitpunkt })),
+            ("POST", "/api/aufgaben", Koerper(new { titel = "Nachgetragen", board = ziel.Slug, zeitpunkt })),
+            ("POST", ziel.Aufgabenpfad + "/kommentare", Koerper(new { text = "Nachgetragen", zeitpunkt }))
+        };
+
+        foreach (var (methode, pfad, koerper) in nachtraege)
+        {
+            var vorher = await Datenbankstand.LiesAsync(welt.Verbindung);
+            var mitSitzung = await welt.RufeAlsJbMitSitzungAsync(methode, pfad, koerper);
+            Assert.That((mitSitzung.Status, EingeladenerSchreibtNie.Fehlercode(mitSitzung)), Is.EqualTo((403, "zeitpunkt.recht-fehlt")), $"{methode} {pfad} als Bearbeiter mit Sitzung");
+            var mitKey = await welt.RufeAlsJbMitKeyAsync(methode, pfad, koerper);
+            Assert.That((mitKey.Status, EingeladenerSchreibtNie.Fehlercode(mitKey)), Is.EqualTo((403, "zeitpunkt.recht-fehlt")), $"{methode} {pfad} als Bearbeiter mit Key");
+            var nachher = await Datenbankstand.LiesAsync(welt.Verbindung);
+            Assert.That(vorher.Abweichungen(nachher), Is.Empty, $"{methode} {pfad}: der Fachstand bleibt");
+            var alsMi = await welt.RufeAlsMiAsync(methode, pfad, koerper);
+            Assert.That(alsMi.Status, Is.InRange(200, 299).Or.EqualTo(409), $"Gegenprobe als Administratorin {methode} {pfad}: {alsMi.Inhalt}");
+        }
+    }
 }
