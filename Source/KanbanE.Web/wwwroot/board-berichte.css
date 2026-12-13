@@ -63,3 +63,78 @@
     max-inline-size: 100%;
   }
 }
+
+/* Einrichten · Berichte · Fever-Chart (I0081, Artboard D0008 #fever): derselbe Kartenrahmen, Felder in einer Spalte, Zonen als zwei Zahlenfelder je Zeile. */
+.bf-karte[hidden],
+#bf-felder[hidden] {
+  display: none;
+}
+
+.bf-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kd-s2);
+}
+
+.bf-zeile .inp {
+  inline-size: auto;
+  flex: 1 1 8rem;
+  max-inline-size: 16rem;
+}
+
+.bf-zonen {
+  display: grid;
+  gap: var(--kd-s3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.bf-zonen legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.bf-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kd-s2);
+}
+
+.bf-zone .bf-zahl {
+  inline-size: 5rem;
+  flex: 0 0 5rem;
+}
+
+.bf-zonenname {
+  min-inline-size: 3rem;
+  font-weight: 600;
+}
+
+.bf-zone > p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+#bf-felder .feld > p {
+  margin: var(--kd-s1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+#bf-formular :is(.inp, .btn) {
+  min-block-size: var(--kd-ziel);
+  min-inline-size: var(--kd-ziel);
+}
+
+#bf-formular .meldung:empty,
+#bf-formular .hin:empty {
+  display: none;
+}
+
+#bf-formular [aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}

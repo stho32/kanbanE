@@ -6,6 +6,7 @@
   const KLASSENEREIGNISSE = ["klassen.quelle-gesetzt", "klasse.angelegt", "klasse.geaendert", "klasse.entfernt"];
   const BERICHTSEREIGNIS = "board.berichtsbasis-geaendert";
   const TERMINEREIGNISSE = ["board.termin-gesetzt", "board.termin-geaendert", "board.termin-entfernt"];
+  const FEVEREREIGNIS = "board.fever-geaendert";
   const KENNUNGSFORM = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   const GROESSTE_SPALTENID = 2147483647;
 
@@ -94,6 +95,10 @@
         if (weitere.beiTermine) weitere.beiTermine();
       });
     }
+    // Der Weckruf der Fever-Einstellungen: ohne Inhalt, der Abschnitt liest den Stand nach.
+    strom.addEventListener(FEVEREREIGNIS, function () {
+      if (weitere.beiFever) weitere.beiFever();
+    });
     strom.addEventListener("aufgabe.fortschritt", function (ereignis) {
       const kennung = pruefeKennung(leseRahmen(ereignis)?.aufgabe);
       if (kennung !== "" && weitere.beiFortschritt) {

@@ -73,6 +73,7 @@
 
   function verwirf() {
     ansicht?.schliesseStrom?.();
+    kanbanE.boardFever.verwirf();
     // Wer die Seite während des Sendens verlässt, nimmt die Sperre nicht mit: die späte Antwort gehört der alten Ansicht und hebt sie nie auf (sende gibt dann null zurück).
     if (ansicht?.sendet) setzeSendesperre(false);
     ansicht = null;
@@ -103,6 +104,27 @@
     element("inhalt").hidden = false;
     setzeRueckwegZumBoard(kontext, true);
     abonniere(kontext);
+    kanbanE.boardFever.zeige(feverHost(kontext), kontext.stand.rechnenAb);
+  }
+
+  // Was der Fever-Abschnitt von dieser Seite braucht: das Board, die Gültigkeit der Ansicht und die Zustände, in die er sie schicken darf.
+  function feverHost(kontext) {
+    return {
+      slug: kontext.slug,
+      gilt: () => gilt(kontext),
+      setzeStatus,
+      zeigeKeinRecht: () => zeigeSperre(kontext, "Kein Recht", TEXTE.keinRecht, true),
+      zeigeBoardWeg: () => zeigeSperre(kontext, "Board nicht gefunden", TEXTE.boardWeg, false),
+      zeigeUnbestaetigt: text => {
+        element("unbestaetigt-text").textContent = text;
+        element("unbestaetigt").hidden = false;
+        element("unbestaetigt").focus();
+      },
+      zeigeFehler: text => {
+        element("fehler").textContent = text;
+        element("fehler").focus();
+      }
+    };
   }
 
   function liesStand(slug) {
@@ -174,7 +196,7 @@
   function abonniere(kontext) {
     const leseNach = () => liesNach(kontext, { live: true });
     kontext.schliesseStrom = kanbanE.strom.oeffne(kontext.slug, leseNach, () => {}, {
-      beiBerichte: leseNach, beiSpalten: leseNach, beiTitel: leseNach, beiRechten: leseNach, beiZugriffsende: leseNach
+      beiBerichte: leseNach, beiFever: leseNach, beiSpalten: leseNach, beiTitel: leseNach, beiRechten: leseNach, beiZugriffsende: leseNach
     });
   }
 
@@ -193,7 +215,8 @@
     kontext.lesung += 1;
     const kennung = kontext.lesung;
     const meldeLive = optionen.live && kontext.stand !== null && !kontext.sendet;
-    const [boardAntwort, standAntwort] = await Promise.all([boardTitel.lies(kontext.slug), liesStand(kontext.slug)]);
+    // Der Fever-Abschnitt liest zugleich nach; „Einstellungen aktualisiert.“ gilt erst, wenn auch er übernommen hat.
+    const [boardAntwort, standAntwort, feverGelesen] = await Promise.all([boardTitel.lies(kontext.slug), liesStand(kontext.slug), kanbanE.boardFever.liesNach()]);
     if (!gilt(kontext) || kennung !== kontext.lesung) return;
 
     const zuStand = [boardAntwort.status, standAntwort.status].some(status => status === 401 || status === 404) || (boardAntwort.status === 200 && boardAntwort.inhalt.recht !== "administrator");
@@ -203,7 +226,7 @@
     }
 
     const lesbar = boardTitel.istBoardstand(boardAntwort, kontext.slug) && istSpaltenliste(boardAntwort.inhalt.spalten) && standAntwort.status === 200 && istBerichtsstand(standAntwort.inhalt);
-    if (!lesbar) return;
+    if (!lesbar || !feverGelesen) return;
 
     uebernimm(kontext, standAntwort.inhalt, boardAntwort.inhalt.spalten, kontext.verwirftEntwuerfe ? KEINE_ENTWUERFE : findeEntwuerfe(kontext));
     if (meldeLive) setzeStatus(TEXTE.live);
@@ -221,6 +244,7 @@
     kontext.stand = { rechnenAb: stand.rechnenAb, spalteId: stand.erledigtHeisst.spalteId, name: stand.erledigtHeisst.name, gesetzt: stand.erledigtHeisst.gesetzt };
     kontext.spalten = spalten.map(spalte => ({ id: spalte.id, name: spalte.name, abschluss: spalte.abschluss === true }));
     kontext.angezeigtesDatum = anzeigeform(stand.rechnenAb);
+    kanbanE.boardFever.setzeRechnenAb(stand.rechnenAb);
     if (!behalte.datum) datumDomElement.value = kontext.angezeigtesDatum;
     zeichneAuswahl(kontext, behalte.auswahl ? gewaehlt : null);
     zeichneZustand(kontext);
@@ -441,7 +465,7 @@
     // Erst der vom Server gelesene Stand ersetzt die Eingaben und nimmt die Warnung weg; scheitert das Lesen, bleibt beides stehen.
     const vorher = kontext.uebernommen;
     kontext.verwirftEntwuerfe = true;
-    await liesNach(kontext);
+    await Promise.all([liesNach(kontext), kanbanE.boardFever.ladeNeu()]);
     kontext.verwirftEntwuerfe = false;
     if (!gilt(kontext) || kontext.uebernommen === vorher) return;
 
@@ -495,5 +519,5 @@
     if (ansicht) zeige();
   });
 
-  kanbanE.boardBerichte = { istRoute, zeige, verwirf };
+  kanbanE.boardBerichte = { istRoute, zeige, verwirf, pruefeDatum, anzeigeform };
 }());

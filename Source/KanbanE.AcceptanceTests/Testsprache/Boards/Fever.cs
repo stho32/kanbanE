@@ -263,6 +263,48 @@ internal sealed class Fever(Rechtevergabe vergabe) : IAsyncDisposable
         }
     }
 
+    public async Task<Anmeldeseite> ImBrowserAufEntwicklungAsync(string kuerzel, bool dunkel = false, int breite = 1120)
+    {
+        var seite = await vergabe.MeldeImBrowserAnAsync(kuerzel, dunkel, breite, false, "/#/board/" + Slug);
+        try
+        {
+            await seite.Boardsicht.IstImZustandAsync("board");
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
+    public Task WarteAufOffeneStroemeAsync(int anzahl) => vergabe.WarteAufOffeneStroemeAsync(anzahl);
+
+    // Das zweite Fenster des Tests: ein anderer Mensch ändert die Einstellung über die API.
+    public async Task AndereSitzungSetztAsync(string rumpf) => Assert.That((await SetzeAsync(rumpf)).Status, Is.EqualTo(200));
+
+    public async Task AndereSitzungSetztRechnenAbAsync(string datum)
+    {
+        var antwort = await new BerichtsbasisApi(vergabe.Instanz).SetzeRechnenAbAsync(Slug, Mi, $$"""{"datum":"{{datum}}"}""");
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
+
+    // Der Stand in der Schreibweise von FeverApi.LiesStand; der Klick und die Antwort der Anwendung sind nebenläufig, deshalb wird bis zu fünf Sekunden nachgefragt.
+    public async Task DannLiestDieApiAsync(string erwartet)
+    {
+        var stand = await LiesAsync();
+        for (var versuch = 0; versuch < 50 && stand != erwartet; versuch++)
+        {
+            await Task.Delay(100);
+            stand = await LiesAsync();
+        }
+
+        Assert.That(stand, Is.EqualTo(erwartet));
+    }
+
+    // Die Vorgabewerte der Seite gegen die des Servers (Board ohne Zeile): der Server nennt sie, die Seite zeigt sie.
+    public async Task<string> VorgabenDesServersAsync() => await LiesAsync();
+
     private static async Task<int> Datenbank(string verbindung, string sql)
     {
         await using var sqlVerbindung = new Microsoft.Data.SqlClient.SqlConnection(verbindung);
