@@ -1810,3 +1810,13 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-13 | #81 | Entwicklertest | entwicklertester | bestanden | 8 min | opencode · openai/gpt-6.3-astra · Lauf 81-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-13 | #79 | Entwicklertest | entwickler | bestanden | 16 min | claude · sonnet · Lauf 79-entwickler-7 |
 | 2026-12-13 | #79 | Kennzahlen | — | — | 18 h 33 min | Läufe 17 (befund 3, bestanden 14) · Rollenzeit 7 h 31 min · Wartezeit 18 min · Nacharbeiten 2 · Kosten 0,00 $ · Durchlauf 18 h 33 min |
+| 2026-12-13 | #288 | Kennzahlen | — | — | 30 min | Läufe 2 (bestanden 2) · Rollenzeit 30 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 30 min |
+| 2026-12-13 | #81 | Entwicklertest | entwickler | bestanden | 54 min | claude · sonnet · Lauf 81-entwickler-3 |
+| 2026-12-13 | #78 | Detailplanung | entwickler | bestanden | 2 h 1 min | claude · sonnet · Lauf 78-entwickler-1 |
+| 2026-12-13 | #285 | Architektur | entwickler | bestanden | 19 min | claude · sonnet · Lauf 285-entwickler-1 |
+| 2026-12-13 | #78 | Auto-Reviews | code-reviewer | befund | 7 min | opencode · openai/gpt-6.3-astra · Lauf 78-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #78 | Entwicklung | security-reviewer | bestanden | 10 min | claude · sonnet · Lauf 78-security-reviewer-2 |
+| 2026-12-13 | #78 | Auto-Reviews | ux-reviewer | befund | 11 min | opencode · openai/gpt-6.3-astra · Lauf 78-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #292 | Backlog | entwickler | bestanden | 25 min | claude · sonnet · Lauf 292-entwickler-1 |
+| 2026-12-13 | #89 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 89-planer-2 |
+| 2026-12-13 | #287 | Backlog | architekt | bestanden | 7 min | claude · sonnet · Lauf 287-architekt-1 |
