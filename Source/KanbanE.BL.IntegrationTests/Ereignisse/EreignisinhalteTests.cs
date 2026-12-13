@@ -15,6 +15,7 @@ using KanbanE.BL.Benutzer.Neusetzen;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungseinrichten;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Boardklassen;
+using KanbanE.BL.Boards.Anwendungen;
 using KanbanE.BL.Boardkopie;
 using KanbanE.BL.Boards.Berichtsbasis;
 using KanbanE.BL.Boards.Einstellungen;
@@ -124,6 +125,13 @@ public sealed class EreignisinhalteTests
         var klasseGeaendert = await new BoardklasseAendern(klassenzugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, klassenrecht, "risiko", "Wagnis", "red", null, default);
         var klasseEntfernt = await new BoardklasseEntfernen(klassenzugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, klassenrecht, "risiko", null, default);
 
+        var bindungszugang = new Anwendungsbindungszugang(verbindung);
+        var bindungsrecht = (Einstellungszugriff.Erlaubt)await bindungszugang.PruefeAsync(welt.Mi, entwurf.Slug, default);
+        var gebunden = await new AnwendungBinden(bindungszugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, bindungsrecht, "kd", default);
+        var geloest = await new AnwendungLoesen(bindungszugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, bindungsrecht, "kd", default);
+        Assert.That(gebunden, Is.TypeOf<Anwendungsbindungsergebnis.Gebunden>());
+        Assert.That(geloest, Is.TypeOf<Anwendungsbindungsergebnis.Geloest>());
+
         var berichtszugang = new Berichtsbasiszugang(verbindung);
         var berichtsrecht = (Einstellungszugriff.Erlaubt)await berichtszugang.PruefeAsync(welt.Mi, entwurf.Slug, default);
         var rechnenAb = await new RechnenAbSetzen(berichtszugang, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, berichtsrecht, new DateOnly(2026, 11, 1), default);
@@ -168,7 +176,7 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
             "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "aufgabe.zustaendige", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
-            "board.angelegt", "board.dupliziert", "board.erledigt-heisst-gesetzt", "board.rechnen-ab-gesetzt", "board.umbenannt", "klasse.angelegt", "klasse.entfernt", "klasse.geaendert", "klassen.quelle-gesetzt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
+            "board.angelegt", "board.anwendung-gebunden", "board.anwendung-geloest", "board.dupliziert", "board.erledigt-heisst-gesetzt", "board.rechnen-ab-gesetzt", "board.umbenannt", "klasse.angelegt", "klasse.entfernt", "klasse.geaendert", "klassen.quelle-gesetzt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
             "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
@@ -180,6 +188,7 @@ public sealed class EreignisinhalteTests
             Assert.That(FachlicheSchluesselIn(wert.Json), Is.Empty, $"{wert.Art}: {wert.Json}");
         }
 
+        var kdIdBindung = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Anwendung WHERE Kuerzel = 'kd';"))!;
         var zustaendigeIds = werte.First(wert => wert.Art == "aufgabe.angelegt").Json;
         Assert.That(zustaendigeIds, Does.Contain($"\"zustaendigeIds\":[{welt.Mi.EigenePersonId},{kd}]"));
         Assert.That(werte.Where(wert => wert.Art == "board.angelegt").Select(wert => wert.Json),
@@ -189,6 +198,8 @@ public sealed class EreignisinhalteTests
         using var kopierwert = JsonDocument.Parse(werte.Single(wert => wert.Art == "board.dupliziert").Json);
         Assert.That(kopierwert.RootElement.GetProperty("vorlageBoardId").GetInt32(), Is.EqualTo(entwurf.Id));
         Assert.That(kopierwert.RootElement.GetProperty("titel").GetString(), Is.EqualTo(kopiertitel));
+        Assert.That(werte.Where(wert => wert.Art is "board.anwendung-gebunden" or "board.anwendung-geloest").Select(wert => wert.Json),
+            Is.EqualTo(new[] { $"{{\"anwendungId\":{kdIdBindung}}}", $"{{\"anwendungId\":{kdIdBindung}}}" }), "gebunden (neuer Wert) und gelöst (alter Wert): nur die Id der Anwendung, nie Kürzel oder Name (R00132 Matrix I)");
         Assert.That(werte.Single(wert => wert.Art == "benutzer.angelegt").Json, Is.EqualTo("{}"));
         Assert.That(werte.Single(wert => wert.Art == "benutzer.anmeldung-eingerichtet").Json, Is.EqualTo("{\"wiedereingerichtet\":false}"),
             "Ersteinrichtung: nur das Merkmal, nie Kürzel, Anmeldename, Name oder Hash (Angriffsmatrix I0206 H1)");

@@ -225,6 +225,8 @@ leit = ["AufgabeFortschrittMigrationTests", "BoardArchivierungMigrationTests"]
 zieht = ["Boards", "Klassenvorgabe"]
 [themen.Boardtermine]
 zieht = ["Boards"]
+[themen.Boardanwendungen]
+zieht = ["Boards", "Anwendungsregister"]
 [themen.Vorlieben]
 leit = ["ThemaApiTests", "ThemaAusweisApiTests", "ThemaStartBrowserTests"]
 zieht = ["Benutzer"]
@@ -677,6 +679,27 @@ muster = "Werkzeuge/Tests/termin-linie.test.cjs"
 wirkung = "thema"
 thema = "Boardtermine"
 zusatz = ["node --test Werkzeuge/Tests/termin-linie.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.BL/Boards/Anwendungen/*.cs"
+wirkung = "thema"
+thema = "Boardanwendungen"
+direkt = ["BoardAnwendungSchemaTests", "AnwendungenSchreibenTests", "AnwendungenLesenTests", "AnwendungenWettlaufTests", "AnwendungEntfernenTests", "BoardanwendungApiTests", "BoardanwendungImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/Boards/Anwendungsbindungsendpunkt.cs"
+wirkung = "thema"
+thema = "Boardanwendungen"
+direkt = ["BoardanwendungApiTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-anwendungen.*"
+wirkung = "thema"
+thema = "Boardanwendungen"
+direkt = ["BoardanwendungImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/strom-anwendungen.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/strom-anwendungen.test.cjs"
+wirkung = "thema"
+thema = "Boardanwendungen"
+zusatz = ["node --test Werkzeuge/Tests/strom-anwendungen.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Boards/Umbenennen/*.cs"
 wirkung = "thema"

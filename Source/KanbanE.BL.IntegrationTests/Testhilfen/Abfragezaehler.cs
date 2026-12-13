@@ -20,10 +20,11 @@ internal sealed class Abfragezaehler : IDisposable
     public const string Berichtsbasis = "LEFT JOIN dbo.BoardBerichtsbasis";
     public const string Boardtermine = "FROM dbo.BoardTermin";
     public const string Fever = "LEFT JOIN dbo.BoardFever";
+    public const string Boardanwendungen = "FROM dbo.BoardAnwendung ba";
 
     private const string Listenername = "SqlClientDiagnosticListener";
     private const string Befehlsereignis = "Microsoft.Data.SqlClient.WriteCommandBefore";
-    private static readonly ImmutableArray<string> Muster = [Kuerzelabfrage, Register, Herkunft, Aufgabentexte, Infobereiche, Zuordnungslesen, VerwaisteBoards, Berichtsbasis, Boardtermine, Fever];
+    private static readonly ImmutableArray<string> Muster = [Kuerzelabfrage, Register, Herkunft, Aufgabentexte, Infobereiche, Zuordnungslesen, VerwaisteBoards, Berichtsbasis, Boardtermine, Fever, Boardanwendungen];
 
     private readonly string _datenbank;
     private readonly Dictionary<string, long> _gezaehlt = Muster.ToDictionary(muster => muster, _ => 0L);
