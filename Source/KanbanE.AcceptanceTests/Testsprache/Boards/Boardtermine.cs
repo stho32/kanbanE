@@ -54,10 +54,41 @@ internal sealed class Boardtermine(Rechtevergabe vergabe) : IAsyncDisposable
         var ohneNeues = await _api.AendereAsync(Slug, id.ToString(), vergabe.Cookie("sa"), TermineApi.Aenderung("Release", "2026-12-19", "red", "gestrichelt", "dick", 2));
         Assert.That((ohneNeues.Status, ohneNeues.Inhalt.Contains("\"version\":2")), Is.EqualTo((200, true)), "ohne neue Werte bleibt der Stand");
 
-        var entfernt = await _api.EntferneAsync(Slug, id.ToString(), Mi);
+        var entfernt = await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "version=2");
         Assert.That((entfernt.Status, entfernt.Inhalt), Is.EqualTo((204, "")));
-        TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi), 404, "termin.nicht-gefunden");
+        TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "version=2"), 404, "termin.nicht-gefunden");
         Assert.That((await _api.LiesAsync(Slug, Mi)).Inhalt, Is.EqualTo("""{"termine":[]}"""));
+    }
+
+    // Befund Muss (code-/ux-reviewer 79, Datenverlust): das Entfernen gilt nur für den Stand, den der Mensch sah. Ein veralteter Stand ist 409 `termin.veraltet`, die Zeile bleibt und
+    // nichts wird geweckt; fehlt der Stand oder ist er unlesbar, ist es ein 400 vor jeder Suche; erst der aktuelle Stand entfernt (Gegenprobe).
+    public async Task DannEntferntDasEntfernenNurDenGesehenenStandAsync()
+    {
+        var id = TermineApi.LiesId(await _api.SetzeAsync(Slug, Mi, TermineApi.Rumpf()));
+        var geaendert = await _api.AendereAsync(Slug, id.ToString(), vergabe.Cookie("sa"), TermineApi.Aenderung("Release 2", "2026-12-19", "red", "gestrichelt", "dick", 1));
+        Assert.That(geaendert.Status, Is.EqualTo(200), geaendert.Inhalt);
+        var vorher = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
+        var termine = await Termineinhalt.LiesAsync(vergabe.Verbindung);
+
+        TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "version=1"), 409, "termin.veraltet", "alter Stand");
+        TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "version=2147483647"), 409, "termin.veraltet", "größter Stand");
+        TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "version=3"), 409, "termin.veraltet", "Stand aus der Zukunft");
+        TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: null), 400, "anfrage.ungueltig", "ohne Stand");
+        TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "andere=2"), 400, "anfrage.ungueltig", "nur ein fremder Schlüssel");
+        foreach (var abfrage in new[] { "version=", "version=0", "version=-1", "version=%2B2", "version=2.0", "version=02", "version=abc", "version=2%20", "version=99999999999999999999",
+                     "version=2147483648", "version=2&version=2", "version=2&version=1", "Version=2", "version%5B%5D=2", "version=%EF%BC%92" })
+        {
+            TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: abfrage), 400, "termin.version-ungueltig", abfrage);
+        }
+
+        TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, "999999", Mi, abfrage: "version=2"), 404, "termin.nicht-gefunden", "unbekannter Termin vor dem Stand");
+        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "keine Abweisung schreibt eine Zeile");
+        Assert.That(await Termineinhalt.LiesAsync(vergabe.Verbindung), Is.EqualTo(termine), "der geänderte Termin steht unverändert da");
+        Assert.That(TermineApi.LiesNamen(await _api.LiesAsync(Slug, Mi)), Is.EqualTo(new[] { "Release 2" }));
+
+        var aktuell = await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "version=2");
+        Assert.That((aktuell.Status, aktuell.Inhalt), Is.EqualTo((204, "")), "Gegenprobe: der aktuelle Stand entfernt");
+        Assert.That(TermineApi.LiesNamen(await _api.LiesAsync(Slug, Mi)), Is.Empty);
     }
 
     // Matrix A, C: je Weg dieselben Abweisungen in derselben Reihenfolge, nach jeder keine geschriebene Zeile.
@@ -303,7 +334,7 @@ internal sealed class Boardtermine(Rechtevergabe vergabe) : IAsyncDisposable
     public Task<Apiantwort> AendereAsync(int id, string name, string datum, string farbe, string linie, string staerke, int version) =>
         _api.AendereAsync(Slug, id.ToString(), Mi, TermineApi.Aenderung(name, datum, farbe, linie, staerke, version));
 
-    public Task<Apiantwort> EntferneAsync(int id) => _api.EntferneAsync(Slug, id.ToString(), Mi);
+    public Task<Apiantwort> EntferneAsync(int id, int version = 1) => _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: $"version={version}");
 
     public Task<Apiantwort> EntferneMitSitzungAsync(int id, string kuerzel) => _api.EntferneAsync(Slug, id.ToString(), vergabe.Cookie(kuerzel));
 

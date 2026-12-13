@@ -63,6 +63,56 @@ public sealed class BoardterminImBrowserTests
         await mi.SiehtDieTermineAsync(("Release", "21.12.2026", false), ("<b>x</b>", "31.12.2026", false), ("Abnahme", "01.01.2027", false));
     }
 
+    // Befund Muss (code-/ux-reviewer 79, Datenverlust): eine Rückfrage zum Entfernen gilt dem Stand, den der Mensch sah — nach einer Änderung durch eine zweite Sitzung entfernt sie nichts.
+    [Test]
+    public async Task Wenn_eine_zweite_Sitzung_den_Termin_aendert_waehrend_die_Rueckfrage_offen_ist_dann_schliesst_die_Seite_die_Rueckfrage_und_entfernt_erst_eine_neue_Bestaetigung()
+    {
+        await using var welt = await Boardtermine.GegebenEntwicklungAsync();
+        var id = System.Text.Json.JsonDocument.Parse((await welt.SetzeAsync("Release", "2026-12-15")).Inhalt).RootElement.GetProperty("id").GetInt32();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneTermineUeberDieAdresseAsync("entwicklung");
+        await mi.SiehtDieTermineAsync(("Release", "15.12.2026", false));
+
+        await mi.KlicktEntfernenAsync("Release");
+        await mi.SiehtDieEntfernenRueckfrageAsync("Release", "15.12.2026");
+        Assert.That((await welt.AendereAsync(id, "Release", "2026-12-19", "red", "gestrichelt", "dick", 1)).Status, Is.EqualTo(200));
+
+        await mi.SiehtDieTermineAsync(("Release", "19.12.2026", false));
+        await mi.SiehtDieGeschlosseneRueckfrageMitHinweisAufDenGeaendertenTerminAsync();
+        Assert.That((await welt.LiesAsync()).Inhalt, Does.Contain("2026-12-19"), "der geänderte Termin steht noch");
+
+        // Gegenprobe: eine neue Bestätigung des aktuellen Stands entfernt.
+        await mi.KlicktEntfernenAsync("Release");
+        await mi.SiehtDieEntfernenRueckfrageAsync("Release", "19.12.2026");
+        await mi.BestaetigtDasEntfernenDesTerminsAsync();
+        await mi.SiehtDenLeerzustandAsync();
+        Assert.That((await welt.LiesAsync()).Inhalt, Is.EqualTo("""{"termine":[]}"""));
+    }
+
+    // Kommt die Bestätigung vor der Antwort der Lesung an (der Mensch sieht noch den alten Stand), lehnt der Server das Entfernen ab: 409, die Seite sagt es und zeigt den neuen Stand.
+    [Test]
+    public async Task Wenn_die_Rueckfrage_mit_dem_alten_Stand_bestaetigt_wird_dann_lehnt_der_Server_ab_und_die_Seite_zeigt_den_neuen_Stand_mit_Hinweis()
+    {
+        await using var welt = await Boardtermine.GegebenEntwicklungAsync();
+        var id = System.Text.Json.JsonDocument.Parse((await welt.SetzeAsync("Release", "2026-12-15")).Inhalt).RootElement.GetProperty("id").GetInt32();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneTermineUeberDieAdresseAsync("entwicklung");
+        await mi.SiehtDieTermineAsync(("Release", "15.12.2026", false));
+        var haltung = await mi.HaeltDieLesungDerTermineAnAsync();
+
+        await mi.KlicktEntfernenAsync("Release");
+        await mi.SiehtDieEntfernenRueckfrageAsync("Release", "15.12.2026");
+        Assert.That((await welt.AendereAsync(id, "Release", "2026-12-19", "red", "gestrichelt", "dick", 1)).Status, Is.EqualTo(200));
+        await mi.WartetAufDieAngehalteneLesungAsync(haltung);
+        await mi.BestaetigtDasEntfernenDesTerminsAsync();
+        await Task.Delay(400);
+        Assert.That((await welt.LiesAsync()).Inhalt, Does.Contain("2026-12-19"), "der Server hat den geänderten Termin nicht entfernt");
+
+        haltung.Gib();
+        await mi.SiehtDieTermineAsync(("Release", "19.12.2026", false));
+        await mi.SiehtDenHinweisDassDerTerminNichtEntferntWurdeAsync();
+    }
+
     [Test]
     public async Task Wenn_Jb_ohne_Administratorrecht_die_Adresse_oeffnet_dann_steht_Kein_Recht_und_Mi_sieht_die_Seite_auch_bei_360_px_ohne_Ueberlauf()
     {

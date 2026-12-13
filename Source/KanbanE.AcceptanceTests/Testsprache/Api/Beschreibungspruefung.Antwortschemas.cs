@@ -85,7 +85,7 @@ internal sealed partial class Beschreibungspruefung
         antworten.Add(("PUT", BeschreibungApi.Termineinzelweg), await _api.SendeJsonAsync("PUT", $"{termineweg}/{terminkennung}",
             """{"name":"Schematermin","datum":"2026-12-19","farbe":"blue","linie":"gepunktet","staerke":"duenn","version":1}""", _sitzung));
         antworten.Add(("GET", BeschreibungApi.Termineweg), await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, termineweg, Cookie: _sitzung)));
-        Assert.That((await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{termineweg}/{terminkennung}", Cookie: _sitzung))).Status, Is.EqualTo(204));
+        Assert.That((await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{termineweg}/{terminkennung}?version=2", Cookie: _sitzung))).Status, Is.EqualTo(204));
         // DELETE antwortet 204 ohne Körper: es gibt kein Schema zu halten; die Probe räumt die Spalte weg, bevor das Board archiviert wird.
         Assert.That((await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{spaltenweg}/{spaltenkennung}", Cookie: _sitzung))).Status, Is.EqualTo(204));
         var benutzer = await _api.SendeJsonAsync("POST", BeschreibungApi.Benutzerweg,

@@ -18,8 +18,10 @@ internal sealed class TermineApi(Testinstanz instanz)
         string? herkunft = null) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Put, Einzeln(slug, id), rumpf, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt, Autorisierung: autorisierung));
 
-    public Task<Apiantwort> EntferneAsync(string slug, string id, string? cookie, string? autorisierung = null, string? herkunft = null, string? rumpf = null) =>
-        instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, Einzeln(slug, id), rumpf, rumpf is null ? null : Json, cookie, herkunft, Autorisierung: autorisierung));
+    // Das Entfernen trägt den gesehenen Stand in der Adresse; die Voreinstellung `version=1` ist der Stand eines frisch gesetzten Termins, `null` lässt die Abfrage weg.
+    public Task<Apiantwort> EntferneAsync(string slug, string id, string? cookie, string? autorisierung = null, string? herkunft = null, string? rumpf = null, string? abfrage = "version=1") =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, Einzeln(slug, id) + (abfrage is null ? "" : "?" + abfrage), rumpf, rumpf is null ? null : Json, cookie, herkunft,
+            Autorisierung: autorisierung));
 
     public Task<Apiantwort> SendeAsync(HttpMethod methode, string pfad, string? cookie, string? rumpf = null) =>
         instanz.SendeAsync(new Apianfrage(methode, pfad, rumpf, rumpf is null ? null : Json, cookie));

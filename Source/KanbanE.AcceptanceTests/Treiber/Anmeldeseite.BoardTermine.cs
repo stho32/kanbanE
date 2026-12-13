@@ -89,6 +89,47 @@ internal sealed partial class Anmeldeseite
 
     public async Task BestaetigtDasEntfernenDesTerminsAsync() => await _seite.Locator("#bt-rueckfrage-senden").ClickAsync();
 
+    // Befund Muss (79, Datenverlust): die Rückfrage gilt dem Stand, den der Mensch sah. Ändert eine andere Sitzung den Termin, schließt die Seite die Rückfrage und sagt es; entfernt wird nichts.
+    public async Task SiehtDieGeschlosseneRueckfrageMitHinweisAufDenGeaendertenTerminAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#bt-rueckfrage")).ToBeHiddenAsync();
+        await Assertions.Expect(_seite.Locator("#bt-meldung")).ToHaveTextAsync("Der Termin wurde inzwischen geändert. Er wurde nicht entfernt. Prüfe den neuen Stand und entferne ihn bei Bedarf erneut.");
+        await Assertions.Expect(_seite.Locator("#bt-meldung")).ToBeFocusedAsync();
+    }
+
+    // Hält die Lesungen der Liste an (der Weckruf kommt an, die Antwort der Liste noch nicht): die Seite zeigt noch den alten Stand, die Rückfrage bleibt offen.
+    public async Task<Terminanhaltung> HaeltDieLesungDerTermineAnAsync()
+    {
+        var anhaltung = new Terminanhaltung();
+        await _seite.RouteAsync("**/api/boards/*/termine", async route =>
+        {
+            if (route.Request.Method == "GET")
+            {
+                await anhaltung.Zaehle();
+            }
+
+            await route.ContinueAsync();
+        });
+        return anhaltung;
+    }
+
+    public async Task WartetAufDieAngehalteneLesungAsync(Terminanhaltung anhaltung)
+    {
+        for (var versuch = 0; versuch < 200 && anhaltung.Anfragen == 0; versuch++)
+        {
+            await _seite.WaitForTimeoutAsync(50);
+        }
+
+        Assert.That(anhaltung.Anfragen, Is.GreaterThan(0), "der Weckruf hat die Lesung der Liste ausgelöst");
+        await Assertions.Expect(_seite.Locator("#bt-rueckfrage")).ToBeVisibleAsync();
+    }
+
+    public async Task SiehtDenHinweisDassDerTerminNichtEntferntWurdeAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#bt-rueckfrage")).ToBeHiddenAsync();
+        await Assertions.Expect(_seite.Locator("#bt-meldung")).ToHaveTextAsync("Der Termin wurde inzwischen geändert. Er wurde nicht entfernt. Prüfe den neuen Stand und entferne ihn bei Bedarf erneut.");
+    }
+
     public async Task SiehtDenVeraltetHinweisMitNeuemStandAsync()
     {
         await Assertions.Expect(_seite.Locator("#bt-formularfehler")).ToContainTextAsync("Der Termin wurde inzwischen geändert.");

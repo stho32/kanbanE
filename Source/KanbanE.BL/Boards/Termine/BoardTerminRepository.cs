@@ -48,7 +48,8 @@ internal sealed class BoardTerminRepository
     private const string Entferne = """
         DELETE dbo.BoardTermin
          WHERE BoardId = @BoardId
-           AND Id = @Id;
+           AND Id = @Id
+           AND Version = @Version;
         """;
     // Duplizieren (ADR-0084 Entscheidung 6): alle Termine der Vorlage in einer Anweisung; neue Ids, Version 1, Audit der Kopie.
     private const string Kopiere = """
@@ -86,8 +87,8 @@ internal sealed class BoardTerminRepository
         return await tx.FuehreAusAsync(Aendere, parameter, ct) == 1;
     }
 
-    internal Task<int> EntferneAsync(SqlTransaktion tx, int boardId, int id, CancellationToken ct) =>
-        tx.FuehreAusAsync(Entferne, [new("@BoardId", boardId), new("@Id", id)], ct);
+    internal async Task<bool> EntferneAsync(SqlTransaktion tx, int boardId, int id, int version, CancellationToken ct) =>
+        await tx.FuehreAusAsync(Entferne, [new("@BoardId", boardId), new("@Id", id), new("@Version", version)], ct) == 1;
 
     internal Task<int> TermineKopierenAsync(SqlTransaktion tx, int vorlageId, int boardId, int benutzerId, DateTimeOffset jetzt, CancellationToken ct) =>
         tx.FuehreAusAsync(Kopiere, [new("@VorlageId", vorlageId), new("@BoardId", boardId), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)], ct);

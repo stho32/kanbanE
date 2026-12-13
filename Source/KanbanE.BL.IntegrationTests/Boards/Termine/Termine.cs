@@ -84,10 +84,11 @@ internal sealed class Termine : IAsyncDisposable
         return await Aendern.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), id, name, datum, farbe, linie, staerke, version, default);
     }
 
-    public async Task<Terminergebnis> EntferneAsync(string slug, int id, AngemeldeterBenutzer? benutzer = null)
+    // Der Stand 1 ist der eines frisch gesetzten Termins.
+    public async Task<Terminergebnis> EntferneAsync(string slug, int id, AngemeldeterBenutzer? benutzer = null, long? version = 1)
     {
         var wer = benutzer ?? Mi;
-        return await Entfernen.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), id, default);
+        return await Entfernen.AusfuehrenAsync(wer, await ErlaubtAsync(slug, wer), id, version, default);
     }
 
     public async Task<int> IdVonAsync(string name, int? boardId = null) =>

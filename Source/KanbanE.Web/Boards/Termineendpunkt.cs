@@ -21,6 +21,7 @@ internal static class Termineendpunkt
     private const string BoardUnbekannt = "board.nicht-gefunden";
     private const string UngueltigeForm = "anfrage.ungueltig";
     private const string IdUngueltig = "termin.id-ungueltig";
+    private const string VersionUngueltig = "termin.version-ungueltig";
     private const string TerminUnbekannt = "termin.nicht-gefunden";
     private const string Verboten = KeinRecht + " | " + SitzungErforderlich;
     private const string Werte = UngueltigeForm + " | termin.name-leer | termin.name-ungueltig | termin.name-zu-lang | termin.datum-ungueltig | termin.farbe-ungueltig | termin.linie-ungueltig | termin.staerke-ungueltig";
@@ -42,9 +43,10 @@ internal static class Termineendpunkt
             .Fehler(400, Werte + " | " + IdUngueltig + " | termin.version-ungueltig").Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
             .Fehler(404, BoardUnbekannt + " | " + TerminUnbekannt).Fehler(409, "termin.veraltet | termin.name-vergeben").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapDelete(Einzeln, (HttpContext kontext, string slug, string id) => EntferneAsync(kontext, slug, id, zugang, entfernen))
-            .Beschreibe("Entfernt einen Termin ohne Körper; Administrator mit Sitzung.")
-            .Produces(204).Fehler(400, IdUngueltig + " | " + UngueltigeForm).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
-            .Fehler(404, BoardUnbekannt + " | " + TerminUnbekannt);
+            .Beschreibe("Entfernt einen Termin ohne Körper, nur solange sein Stand der gesehene ist (?version=n); Administrator mit Sitzung.")
+            .Abfragezahl("version", "Stand des Termins, wie gelesen (ganze Zahl ab 1); Pflicht — ein veralteter Stand entfernt nichts (409).")
+            .Produces(204).Fehler(400, IdUngueltig + " | " + UngueltigeForm + " | " + VersionUngueltig).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
+            .Fehler(404, BoardUnbekannt + " | " + TerminUnbekannt).Fehler(409, "termin.veraltet");
     }
 
     private static async Task<IResult> LiesAsync(HttpContext kontext, string slug, Boardtermine lesen)
@@ -140,7 +142,13 @@ internal static class Termineendpunkt
             return WeiseAb(kontext, 400, UngueltigeForm, erlaubt.BoardId);
         }
 
-        var ergebnis = await entfernen.AusfuehrenAsync(benutzer, erlaubt, terminId, kontext.RequestAborted);
+        var stand = Terminstand.Lies(kontext.Request.Query);
+        if (stand.IstUngueltig)
+        {
+            return WeiseAb(kontext, 400, VersionUngueltig, erlaubt.BoardId);
+        }
+
+        var ergebnis = await entfernen.AusfuehrenAsync(benutzer, erlaubt, terminId, stand.Version, kontext.RequestAborted);
         return Beantworte(kontext, benutzer.Id, ergebnis);
     }
 

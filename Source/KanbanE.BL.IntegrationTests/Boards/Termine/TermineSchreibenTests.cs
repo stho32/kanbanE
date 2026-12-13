@@ -246,6 +246,40 @@ public sealed class TermineSchreibenTests
         Assert.That(welt.Verteiler.Meldungen, Has.Count.EqualTo(1), "das zweite Entfernen weckt niemanden");
     }
 
+    // Befund Muss (79, Datenverlust): das Entfernen gilt dem gesehenen Stand — veraltet ist veraltet (Zeile bleibt, kein Ereignis, kein Weckruf), ohne lesbaren Stand wird nichts gesucht.
+    [Test]
+    public async Task Wenn_das_Entfernen_einen_anderen_Stand_traegt_dann_ist_es_veraltet_oder_abgewiesen_und_nichts_wird_geschrieben_und_erst_der_aktuelle_Stand_entfernt()
+    {
+        await using var welt = await Termine.WeltAsync();
+        var id = ((Terminergebnis.Angelegt)await welt.LegeAnAsync("entwicklung", "Release")).Termin.Id;
+        await welt.AendereAsync("entwicklung", id, "Release 2", "2026-12-19", "red", "gestrichelt", "dick", 1);
+        welt.Verteiler.Meldungen.Clear();
+        var vorher = await welt.ZeilenallerTabellenAsync();
+        var zustand = await welt.ZustandAsync();
+        var board = welt.Board.Id;
+
+        var alt = await welt.EntferneAsync("entwicklung", id, version: 1);
+        var zukunft = await welt.EntferneAsync("entwicklung", id, version: 3);
+        var obergrenze = await welt.EntferneAsync("entwicklung", id, version: int.MaxValue);
+        var ohneStand = await welt.EntferneAsync("entwicklung", id, version: null);
+        var nichtPositiv = await welt.EntferneAsync("entwicklung", id, version: 0);
+        var zuGross = await welt.EntferneAsync("entwicklung", id, version: long.MaxValue);
+        var unbekannt = await welt.EntferneAsync("entwicklung", id + 1000, version: 2);
+
+        Assert.That(new[] { alt, zukunft, obergrenze }, Has.All.EqualTo(new Terminergebnis.Veraltet(board)));
+        Assert.That(ohneStand, Is.EqualTo(new Terminergebnis.AngabeFehlt(board)));
+        Assert.That(new[] { nichtPositiv, zuGross }, Has.All.EqualTo(new Terminergebnis.WertAbgewiesen(board, "termin.version-ungueltig")));
+        Assert.That(unbekannt, Is.EqualTo(new Terminergebnis.TerminUnbekannt(board)));
+        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher), "keine Abweisung schreibt eine Zeile");
+        Assert.That(await welt.ZustandAsync(), Is.EqualTo(zustand), "der geänderte Termin steht unverändert da");
+        Assert.That(welt.Verteiler.Meldungen, Is.Empty, "keine Abweisung weckt jemanden");
+
+        var aktuell = await welt.EntferneAsync("entwicklung", id, version: 2);
+
+        Assert.That(aktuell, Is.EqualTo(new Terminergebnis.Entfernt(board, id)));
+        Assert.That(await welt.ZeilenAsync(), Is.Zero);
+    }
+
     [Test]
     public async Task Wenn_die_Id_zu_einem_anderen_Board_gehoert_dann_ist_sie_unbekannt_wie_eine_erfundene_und_der_fremde_Termin_bleibt_unveraendert()
     {
@@ -279,7 +313,7 @@ public sealed class TermineSchreibenTests
 
         var anlegen = await welt.Anlegen.AusfuehrenAsync(key, erlaubt, "Release", "2026-12-15", "red", "gestrichelt", "dick", default);
         var aendern = await welt.Aendern.AusfuehrenAsync(key, erlaubt, 1, "Release", "2026-12-15", "red", "gestrichelt", "dick", 1, default);
-        var entfernen = await welt.Entfernen.AusfuehrenAsync(key, erlaubt, 1, default);
+        var entfernen = await welt.Entfernen.AusfuehrenAsync(key, erlaubt, 1, 1, default);
 
         Assert.That(new[] { anlegen, aendern, entfernen }, Has.All.TypeOf<Terminergebnis.SitzungErforderlich>());
         Assert.That(Abfragezaehler.Unterschied(vorher, zaehler.Messe())[Abfragezaehler.Boardtermine], Is.Zero);

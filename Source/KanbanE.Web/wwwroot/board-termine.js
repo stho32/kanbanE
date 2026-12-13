@@ -28,6 +28,7 @@
     leer: "Noch keine Termine.",
     grenze: "Pro Board sind höchstens 20 Termine möglich.",
     terminWeg: "Der Termin wurde bereits entfernt.",
+    terminGeaendert: "Der Termin wurde inzwischen geändert. Er wurde nicht entfernt. Prüfe den neuen Stand und entferne ihn bei Bedarf erneut.",
     zuViele: "Termin nicht angelegt. Das Board hat inzwischen 20 Termine.",
     veraltet: "Der Termin wurde inzwischen geändert. Deine Änderung wurde nicht gespeichert. Beim Laden wird dein Entwurf ersetzt.",
     allgemein: "Die Aktion konnte nicht ausgeführt werden. Lade die Seite neu und versuche es erneut.",
@@ -260,6 +261,19 @@
     kontext.fokuswunsch = null;
     zeichne(kontext);
     stelleFokusWieder(fokusVorher);
+    pruefeRueckfrage(kontext);
+  }
+
+  // Die Rückfrage zum Entfernen gilt dem Stand, den der Mensch sah: ist der Termin inzwischen geändert oder weg, schließt sie und sagt es — entfernt wird nichts (Befund Muss, Datenverlust).
+  function pruefeRueckfrage(kontext) {
+    const rueckfrage = kontext.rueckfrage;
+    if (!rueckfrage) return;
+
+    const aktuell = kontext.termine.find(termin => termin.id === rueckfrage.termin.id);
+    if (aktuell?.version === rueckfrage.termin.version) return;
+
+    schliesseRueckfrage(false);
+    zeigeMeldung(aktuell ? TEXTE.terminGeaendert : TEXTE.terminWeg).focus();
   }
 
   function merkeFokus() {
@@ -430,7 +444,7 @@
   async function entferne(kontext, termin) {
     const stelle = kontext.termine.findIndex(kandidat => kandidat.id === termin.id);
     const nachbar = kontext.termine[stelle + 1] ?? kontext.termine[stelle - 1];
-    const antwort = await sende(kontext, "entfernen", "DELETE", "/" + termin.id, undefined);
+    const antwort = await sende(kontext, "entfernen", "DELETE", "/" + termin.id + "?version=" + termin.version, undefined);
     if (antwort === null) return;
 
     if (antwort.status === 204) {
@@ -441,7 +455,8 @@
     if (await behandleAllgemeinenFehler(kontext, antwort)) return;
 
     const code = antwort.inhalt?.fehler;
-    const text = antwort.status === 404 && code === "termin.nicht-gefunden" ? TEXTE.terminWeg : antwort.status === 0 ? TEXTE.unbestaetigtEntfernen : TEXTE.allgemein;
+    const istVeraltet = antwort.status === 409 && code === "termin.veraltet";
+    const text = antwort.status === 404 && code === "termin.nicht-gefunden" ? TEXTE.terminWeg : istVeraltet ? TEXTE.terminGeaendert : antwort.status === 0 ? TEXTE.unbestaetigtEntfernen : TEXTE.allgemein;
     zeigeMeldung(text);
     await liesNach(kontext);
     if (gilt(kontext)) element("meldung").focus();

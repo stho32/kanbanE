@@ -56,7 +56,7 @@ public sealed class TermineWettlaufTests
         var zweiter = await ZweiteAdministratorinAsync(welt);
 
         var (entfernt, gesetzt, _) = await ErsterAmHakenAsync(welt,
-            haken => new TerminEntfernen(welt.Zugang, welt.Welt.Uhr, welt.Verteiler) { Haken = haken }.AusfuehrenAsync(welt.Mi, welt.ErlaubtAsync("entwicklung").Result, id, default),
+            haken => new TerminEntfernen(welt.Zugang, welt.Welt.Uhr, welt.Verteiler) { Haken = haken }.AusfuehrenAsync(welt.Mi, welt.ErlaubtAsync("entwicklung").Result, id, 1, default),
             async () => await welt.LegeAnAsync("entwicklung", "Neu", benutzer: zweiter));
 
         Assert.That(entfernt, Is.TypeOf<Terminergebnis.Entfernt>());
@@ -123,7 +123,7 @@ public sealed class TermineWettlaufTests
         var zweiter = await ZweiteAdministratorinAsync(welt);
 
         var (entfernt, geaendert, _) = await ErsterAmHakenAsync(welt,
-            haken => new TerminEntfernen(welt.Zugang, welt.Welt.Uhr, welt.Verteiler) { Haken = haken }.AusfuehrenAsync(welt.Mi, welt.ErlaubtAsync("entwicklung").Result, id, default),
+            haken => new TerminEntfernen(welt.Zugang, welt.Welt.Uhr, welt.Verteiler) { Haken = haken }.AusfuehrenAsync(welt.Mi, welt.ErlaubtAsync("entwicklung").Result, id, 1, default),
             async () => await welt.AendereAsync("entwicklung", id, "Release", "2026-12-19", "red", "gestrichelt", "dick", 1, zweiter));
 
         Assert.That(entfernt, Is.TypeOf<Terminergebnis.Entfernt>());
@@ -132,8 +132,9 @@ public sealed class TermineWettlaufTests
         Assert.That((await welt.EreignisseAsync("board.termin-geaendert")).Count, Is.Zero);
     }
 
+    // Befund Muss (79, Datenverlust): wer den Stand 1 sah, entfernt die inzwischen geänderte Zeile nicht — das Entfernen ist veraltet, die Zeile bleibt, es gibt nur das Ereignis der Änderung.
     [Test]
-    public async Task Wenn_Aendern_zuerst_laeuft_dann_entfernt_das_Entfernen_danach_die_geaenderte_Zeile_und_beide_Ereignisse_stehen_in_der_Reihe()
+    public async Task Wenn_Aendern_zuerst_laeuft_dann_weist_das_Entfernen_mit_dem_alten_Stand_ab_und_die_geaenderte_Zeile_bleibt()
     {
         await using var welt = await Termine.WeltAsync();
         var id = ((Terminergebnis.Angelegt)await welt.LegeAnAsync("entwicklung", "Release")).Termin.Id;
@@ -141,10 +142,15 @@ public sealed class TermineWettlaufTests
 
         var (geaendert, entfernt, _) = await ErsterAmHakenAsync(welt,
             haken => new TerminAendern(welt.Zugang, welt.Welt.Uhr, welt.Verteiler) { Haken = haken }.AusfuehrenAsync(welt.Mi, welt.ErlaubtAsync("entwicklung").Result, id, "Release", "2026-12-19", "red", "gestrichelt", "dick", 1, default),
-            async () => await welt.EntferneAsync("entwicklung", id, zweiter));
+            async () => await welt.EntferneAsync("entwicklung", id, zweiter, 1));
 
         Assert.That(geaendert, Is.TypeOf<Terminergebnis.Geaendert>());
-        Assert.That(entfernt, Is.TypeOf<Terminergebnis.Entfernt>());
+        Assert.That(entfernt, Is.EqualTo(new Terminergebnis.Veraltet(welt.Board.Id)));
+        Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1), "die geänderte Zeile bleibt");
+        Assert.That((await welt.EreignisseAsync("board.termin-entfernt")).Count, Is.Zero);
+
+        var aktuell = await welt.EntferneAsync("entwicklung", id, zweiter, 2);
+        Assert.That(aktuell, Is.TypeOf<Terminergebnis.Entfernt>(), "Gegenprobe: der aktuelle Stand entfernt");
         Assert.That(await welt.ZeilenAsync(), Is.Zero);
     }
 
@@ -157,7 +163,7 @@ public sealed class TermineWettlaufTests
         welt.Verteiler.Meldungen.Clear();
 
         var (erster, danach, _) = await ErsterAmHakenAsync(welt,
-            haken => new TerminEntfernen(welt.Zugang, welt.Welt.Uhr, welt.Verteiler) { Haken = haken }.AusfuehrenAsync(welt.Mi, welt.ErlaubtAsync("entwicklung").Result, id, default),
+            haken => new TerminEntfernen(welt.Zugang, welt.Welt.Uhr, welt.Verteiler) { Haken = haken }.AusfuehrenAsync(welt.Mi, welt.ErlaubtAsync("entwicklung").Result, id, 1, default),
             async () => await welt.EntferneAsync("entwicklung", id, zweiter));
 
         Assert.That(erster, Is.TypeOf<Terminergebnis.Entfernt>());

@@ -16,6 +16,14 @@ public sealed class BoardterminApiTests
     }
 
     [Test]
+    public async Task Wenn_das_Entfernen_einen_veralteten_Stand_traegt_dann_ist_es_409_und_der_geaenderte_Termin_bleibt_und_erst_der_aktuelle_Stand_entfernt()
+    {
+        await using var welt = await Boardtermine.GegebenEntwicklungAsync();
+
+        await welt.DannEntferntDasEntfernenNurDenGesehenenStandAsync();
+    }
+
+    [Test]
     public async Task Wenn_Key_Fremde_oder_falsche_Angaben_die_Termine_pflegen_wollen_dann_gilt_je_Weg_dieselbe_Reihenfolge_und_nichts_wird_geschrieben()
     {
         await using var welt = await Boardtermine.GegebenEntwicklungAsync();
