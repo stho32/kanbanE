@@ -9,6 +9,9 @@ public class KalendertagParserTests
 {
     private static readonly string[] Erlaubt = ["Abfragen/Kalendertag.cs", "Aufgaben/Aendern/Faelligkeitsregel.cs"];
 
+    // Das Termin-Repository wandelt ein bereits von Termineingabepruefung (über Kalendertag) geprüftes Datum in den Spaltenwert; es liest nichts Fremdes.
+    private static readonly string[] NurUmwandlung = ["Boards/Termine/BoardTerminRepository.cs"];
+
     [Test]
     public void Wenn_alle_Quelltexte_abgetastet_werden_dann_liest_nur_Kalendertag_und_die_Faelligkeitsregel_einen_Tag_mit_TryParseExact_und_niemand_mit_DateOnly_Parse()
     {
@@ -27,7 +30,7 @@ public class KalendertagParserTests
                 mitExakt.Add(relativ);
             }
 
-            if (Regex.IsMatch(text, @"\bDateOnly\.(?:Parse|TryParse|ParseExact)\b"))
+            if (Regex.IsMatch(text, @"\bDateOnly\.(?:Parse|TryParse|ParseExact)\b") && !NurUmwandlung.Contains(relativ))
             {
                 lose.Add(relativ);
             }

@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Text;
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Farben;
 using KanbanE.BL.Fremdtext;
 
@@ -91,24 +91,6 @@ public static class Termineingabepruefung
     // Unicode-Nichtzeichen (U+FDD0–U+FDEF und U+xFFFE/U+xFFFF) gehören in keinen Namen (Angriffsmatrix I0079 D4), auch wenn der Einzeiler sie durchlässt.
     private static bool IstNichtzeichen(Rune zeichen) => zeichen.Value is >= 0xFDD0 and <= 0xFDEF || (zeichen.Value & 0xFFFE) == 0xFFFE;
 
-    private static bool IstGueltigesDatum(string datum)
-    {
-        var hatFesteLaenge = datum.Length == 10;
-        if (!hatFesteLaenge)
-        {
-            return false;
-        }
-
-        var hatNurAsciiZiffernUndStriche = datum[4] == '-' && datum[7] == '-' && IstZiffern(datum, 0, 4)
-            && IstZiffern(datum, 5, 2) && IstZiffern(datum, 8, 2);
-        if (!hatNurAsciiZiffernUndStriche)
-        {
-            return false;
-        }
-
-        var istKalendertag = DateOnly.TryParseExact(datum, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var tag);
-        return istKalendertag && tag >= FruehestesDatum && tag <= SpaetestesDatum;
-    }
-
-    private static bool IstZiffern(string text, int ab, int anzahl) => text.AsSpan(ab, anzahl).IndexOfAnyExceptInRange('0', '9') < 0;
+    // Der Kalendertag kommt aus dem einen strengen Parser (Kalendertag); ein eigener Nachbau daneben ist ein Befund (KalendertagParserTests).
+    private static bool IstGueltigesDatum(string datum) => Kalendertag.Pruefe(datum, FruehestesDatum, SpaetestesDatum) is not null;
 }
