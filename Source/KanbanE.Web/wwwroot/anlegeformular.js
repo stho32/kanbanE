@@ -89,7 +89,7 @@
       }
 
       if (!warOffen) {
-        beiGeschlossenemFehler();
+        beiGeschlossenemFehler?.();
         return;
       }
 

@@ -485,7 +485,26 @@
 </div>
 </section>
 <section id="boards-seite" aria-labelledby="boards-titel" hidden>
+<header class="boards-kopf">
 <h1 id="boards-titel" tabindex="-1">Boardübersicht</h1>
+<button class="btn btn-haupt" id="boards-neu" type="button" aria-haspopup="dialog">Neues Board</button>
+</header>
+<dialog class="dlg board-kopie-dialog" id="boards-dialog" aria-labelledby="boards-neu-kopf">
+<div class="dlg-kopf"><h2 id="boards-neu-kopf">Board anlegen</h2>
+<p id="boards-neu-ansage" role="status"></p></div>
+<form id="boards-neu-anlegen" novalidate aria-busy="false">
+<div class="dlg-inhalt">
+<div class="feld"><label for="boards-neu-titel">Titel</label>
+<input class="inp" id="boards-neu-titel" type="text" autocomplete="off" spellcheck="false" aria-describedby="boards-neu-titel-hilfe">
+<p class="hilfe" id="boards-neu-titel-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p></div>
+<p class="meldung" id="boards-neu-fehler" role="alert" tabindex="-1" hidden></p>
+</div>
+<div class="dlg-fuss">
+<button class="btn" id="boards-neu-abbrechen" type="button">Abbrechen</button>
+<button class="btn btn-haupt" id="boards-neu-absenden" type="submit">Anlegen</button>
+</div>
+</form>
+</dialog>
 <nav aria-label="Boardzustand">
 <a href="#/boards" aria-current="page">Aktiv</a>
 <a href="#/archiv" id="boards-archiv">Archiviert</a>

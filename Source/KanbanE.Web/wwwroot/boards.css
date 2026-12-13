@@ -63,3 +63,10 @@
   grid-column: 1 / -1;
   scroll-margin-block: var(--kd-s3);
 }
+.boards-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kd-s3);
+}

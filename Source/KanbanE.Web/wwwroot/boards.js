@@ -47,12 +47,14 @@
   const element = id => document.getElementById("boards-" + id);
   let ansicht = null;
   let archiviert = null;
+  let verwirfAnlegen = null;
 
   function istRoute() {
     return location.hash.split("?")[0] === "#/boards";
   }
 
   function zeige() {
+    verwirfAnlegen ??= bindeAnlegen();
     kanbanE.seite.zeigeNur(["boards-seite"]);
     kanbanE.seite.setzeZustand("angemeldet");
     kanbanE.seite.setzeTitel("Boardübersicht");
@@ -66,6 +68,7 @@
   }
 
   function verwirf() {
+    verwirfAnlegen?.();
     melde("");
     element("aktionsfehler").hidden = true;
     element("aktionsfehler").textContent = "";
@@ -321,6 +324,34 @@
     if (status === 404) text = "Das Board ist nicht mehr verfügbar. Die Liste wurde aktualisiert.";
     element("aktionsfehler").textContent = text;
     element("aktionsfehler").hidden = false;
+  }
+
+  function bindeAnlegen() {
+    const dialogDomElement = element("dialog");
+    const neuDomElement = element("neu");
+    const formular = kanbanE.anlegeformular.binde("boards-neu-", {
+      istOffen: () => dialogDomElement.open,
+      beiErfolg: board => {
+        dialogDomElement.close();
+        location.hash = "#/board/" + board.slug;
+      }
+    });
+    neuDomElement.onclick = () => maske.oeffneDialog(dialogDomElement, element("neu-titel"));
+    function abbrechen() {
+      if (formular.sendet()) return;
+      maske.schliesseDialog(dialogDomElement, neuDomElement);
+      formular.verwirf();
+    }
+    element("neu-abbrechen").onclick = abbrechen;
+    dialogDomElement.oncancel = ereignis => {
+      ereignis.preventDefault();
+      abbrechen();
+    };
+    maske.halteFokusImDialog(dialogDomElement);
+    return () => {
+      if (dialogDomElement.open) dialogDomElement.close();
+      formular.verwirf();
+    };
   }
 
   function mitText(tag, text) {
