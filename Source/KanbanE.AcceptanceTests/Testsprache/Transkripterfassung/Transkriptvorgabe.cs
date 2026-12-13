@@ -53,8 +53,12 @@ internal sealed class Transkriptvorgabe : IAsyncDisposable
         }
     }
 
-    public Task GegebenDasBoardHatDenEigenenWertAsync(string slug, bool erfassen) =>
-        Transkriptbestand.SetzeBoardwertAsync(_einrichtung.Verbindungszeichenfolge, slug, erfassen);
+    // Über den Weg der Anwendung (I0082), gesetzt vom Superadmin; mi hat auf den Boards nur Leserechte.
+    public async Task GegebenDasBoardHatDenEigenenWertAsync(string slug, bool erfassen)
+    {
+        var antwort = await new BoardTranskripteApi(Instanz).WaehleAsync(slug, _sa, erfassen);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
 
     public async Task<string> GegebenEinKeyVonAsync(string cookie)
     {
@@ -84,9 +88,24 @@ internal sealed class Transkriptvorgabe : IAsyncDisposable
         Assert.That(TranskriptvorgabeApi.LiesBoardwert(antwort), Is.EqualTo(new Boardwert(erfassen, quelle)), slug);
     }
 
-    public Task<int> SuperadminIdAsync() => Transkriptbestand.SuperadminIdAsync(_einrichtung.Verbindungszeichenfolge);
+    public async Task<int> SuperadminIdAsync() =>
+        (int)(await LiesSkalarAsync("SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1;"))!;
 
-    public Task<string> VorgabezeileAsync() => Transkriptbestand.VorgabezeileAsync(_einrichtung.Verbindungszeichenfolge);
+    // „Zustand unverändert“: die ganze Zeile der Vorgabe, Zeichen für Zeichen vergleichbar.
+    public async Task<string> VorgabezeileAsync() =>
+        (string)(await LiesSkalarAsync("""
+            SELECT CONCAT(Id, '|', Erfassen, '|', ISNULL(FORMAT(GesetztAm, 'O'), 'leer'), '|', ISNULL(CONVERT(VARCHAR(20), GesetztVonBenutzerId), 'leer'))
+              FROM dbo.Transkriptvorgabe;
+            """))!;
+
+    private async Task<object?> LiesSkalarAsync(string sql)
+    {
+        await using var verbindung = new Microsoft.Data.SqlClient.SqlConnection(_einrichtung.Verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = sql;
+        return await befehl.ExecuteScalarAsync();
+    }
 
     public async Task StarteDasProgrammNeuAsync()
     {
