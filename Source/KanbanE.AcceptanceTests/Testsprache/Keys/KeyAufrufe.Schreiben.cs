@@ -301,6 +301,7 @@ internal sealed partial class KeyAufrufe
             ("POST", "/api/wer/keys", Factory), ("GET", "/api/wer/keys", Factory), ("PUT", "/api/wer/passwort", Factory), ("PATCH", "/api/wer/vorlieben", Factory),
             ("DELETE", "/api/sitzung", Factory), ("POST", "/api/boards/entwicklung/benutzt", Factory), ("GET", "/api/boards/entwicklung/rechte", Factory),
             ("PUT", "/api/boards/entwicklung/rechte/mi", Factory), ("DELETE", "/api/boards/entwicklung/rechte/mi", Factory),
+            ("PUT", "/api/boards/entwicklung/transkripte", Factory), ("DELETE", "/api/boards/entwicklung/transkripte", Factory),
             ("PUT", "/api/personen/entw/zustand", Factory), ("POST", "/api/personen/entw/anmeldung", Factory), ("PUT", "/api/personen/entw/kuerzel", Factory),
             ("GET", "/api/personen/entw/kuerzel-folgen", Factory), ("POST", "/api/benutzer", Admin), ("PUT", "/api/benutzer/mi/passwort", Admin),
             ("POST", "/api/signale", Admin), ("PUT", "/api/ablage", Admin), ("PUT", "/api/transkripte/vorgabe", Admin), ("POST", "/api/git-remotes", Admin),

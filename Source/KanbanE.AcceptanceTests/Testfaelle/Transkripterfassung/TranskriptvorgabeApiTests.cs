@@ -209,7 +209,9 @@ public sealed class TranskriptvorgabeApiTests
         {
             ["GET /api/transkripte/vorgabe"] = "auch-key",
             ["PUT /api/transkripte/vorgabe"] = "sitzung",
-            ["GET /api/boards/{slug}/transkripte"] = "auch-key"
+            ["GET /api/boards/{slug}/transkripte"] = "auch-key",
+            ["PUT /api/boards/{slug}/transkripte"] = "sitzung",
+            ["DELETE /api/boards/{slug}/transkripte"] = "sitzung"
         }));
     }
 

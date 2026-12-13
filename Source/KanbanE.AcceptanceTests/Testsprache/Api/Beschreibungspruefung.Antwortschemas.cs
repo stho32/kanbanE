@@ -103,6 +103,9 @@ internal sealed partial class Beschreibungspruefung
         Assert.That(benutzer.Status, Is.EqualTo(201), benutzer.Inhalt);
         antworten.Add(("DELETE", BenutzerverwaltungApi.Einzelroute),
             await instanz.SendeAsync(BenutzerverwaltungApi.Loeschen("sl", _sitzung)));
+        var transkriptweg = BeschreibungApi.Transkriptweg.Replace("{slug}", slug, StringComparison.Ordinal);
+        antworten.Add(("PUT", BeschreibungApi.Transkriptweg), await _api.SendeJsonAsync("PUT", transkriptweg, """{"erfassen":false}""", _sitzung));
+        antworten.Add(("DELETE", BeschreibungApi.Transkriptweg), await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, transkriptweg, Cookie: _sitzung)));
         antworten.Add(("PUT", TranskriptvorgabeApi.Pfad), await _api.SendeJsonAsync("PUT", TranskriptvorgabeApi.Pfad, """{"erfassen":false}""", _sitzung));
         var agent = await _api.SendeJsonAsync("POST", BeschreibungApi.Personenweg, """{"kuerzel":"schema","name":"Schema","art":"agent"}""", _sitzung);
         Assert.That(agent.Status, Is.EqualTo(201), agent.Inhalt);

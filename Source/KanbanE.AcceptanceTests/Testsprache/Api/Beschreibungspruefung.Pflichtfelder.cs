@@ -727,6 +727,9 @@ internal sealed partial class Beschreibungspruefung
                 () => ("/api/anwendungen/probe/remotes", """{"remotes":[{"remote":"probe","pfad":"a.git","klonenVon":true}]}"""), []);
             yield return new(("PUT", "/api/anwendungen/{kuerzel}/kuerzel"),
                 () => ("/api/anwendungen/probe/kuerzel", """{"neu":"probe2","bestaetigt":true}"""), [("neu", Form)]);
+            // I0082: das Feld des Boardwegs ist ein Wahrheitswert, das Beispiel in jedem Zustand gültig.
+            yield return new(("PUT", BeschreibungApi.Transkriptweg),
+                () => (BeschreibungApi.Transkriptweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"erfassen":false}"""), []);
             // R00098: ein Wahrheitswert ist kein Zeichenkettenfeld; das Beispiel nennt das einzige Pflichtfeld.
             yield return new(("PUT", TranskriptvorgabeApi.Pfad), () => (TranskriptvorgabeApi.Pfad, """{"erfassen":false}"""), []);
             // R00100: die Wege der Nummernkreise tragen je genau ein Formfeld; das Präfix des Beispiels besteht nach dem Anlegen, das Board ist das der Probe.

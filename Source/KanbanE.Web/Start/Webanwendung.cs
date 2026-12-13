@@ -262,7 +262,10 @@ internal static class Webanwendung
             new TranskriptvorgabeSetzen(konfiguration.Datenbank, TimeProvider.System, Log.Logger)).Bilde(app);
         new Nummernkreisendpunkt(new NummernkreisAnlegen(konfiguration.Datenbank, Log.Logger), new NummernkreisPraefixBestaetigen(konfiguration.Datenbank),
             new BoardNummernkreisSetzen(konfiguration.Datenbank, TimeProvider.System), new NummernkreisListeLesen(konfiguration.Datenbank)).Bilde(app);
-        new Boardtranskriptendpunkt(new BoardTranskriptLesen(konfiguration.Datenbank)).Bilde(app);
+        var transkriptzugang = new Transkriptzugang(konfiguration.Datenbank);
+        new Boardtranskriptendpunkt(new BoardTranskriptLesen(konfiguration.Datenbank), transkriptzugang,
+            new BoardTranskriptSetzen(konfiguration.Datenbank, transkriptzugang, TimeProvider.System, verteiler),
+            new BoardTranskriptZuruecksetzen(konfiguration.Datenbank, transkriptzugang, TimeProvider.System, verteiler)).Bilde(app);
         new Uebersichtsendpunkt(new BoardUebersichtLesen(konfiguration.Datenbank)).Bilde(app);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
