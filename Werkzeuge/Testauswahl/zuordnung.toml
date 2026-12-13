@@ -740,6 +740,12 @@ thema = "Boards"
 flaeche = "browser"
 direkt = ["BoardEintragTests", "BoardtitelImBrowserTests", "VerwaisteBoardsInDerListeImBrowserTests", "FelderImBrowserTests"]
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/anlegeformular.js"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardAnlegenImBrowserTests", "BoarduebersichtImBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/boards.*"
 wirkung = "thema"
 thema = "Boards"
