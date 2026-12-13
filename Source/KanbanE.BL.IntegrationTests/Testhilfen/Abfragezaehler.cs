@@ -17,10 +17,11 @@ internal sealed class Abfragezaehler : IDisposable
     public const string Infobereiche = "LOWER(i.Text)";
     public const string Zuordnungslesen = "LEFT JOIN dbo.AnwendungRemote";
     public const string VerwaisteBoards = "dbo.BenutzerEreignis";
+    public const string Berichtsbasis = "LEFT JOIN dbo.BoardBerichtsbasis";
 
     private const string Listenername = "SqlClientDiagnosticListener";
     private const string Befehlsereignis = "Microsoft.Data.SqlClient.WriteCommandBefore";
-    private static readonly ImmutableArray<string> Muster = [Kuerzelabfrage, Register, Herkunft, Aufgabentexte, Infobereiche, Zuordnungslesen, VerwaisteBoards];
+    private static readonly ImmutableArray<string> Muster = [Kuerzelabfrage, Register, Herkunft, Aufgabentexte, Infobereiche, Zuordnungslesen, VerwaisteBoards, Berichtsbasis];
 
     private readonly string _datenbank;
     private readonly Dictionary<string, long> _gezaehlt = Muster.ToDictionary(muster => muster, _ => 0L);
