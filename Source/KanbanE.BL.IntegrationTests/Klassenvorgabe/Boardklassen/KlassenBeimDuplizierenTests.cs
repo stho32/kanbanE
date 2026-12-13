@@ -84,7 +84,7 @@ public sealed class KlassenBeimDuplizierenTests
         {
             Haken = async (_, _) =>
             {
-                nachWahl.SetResult();
+                nachWahl.TrySetResult();
                 await weiter.Task;
             }
         };
