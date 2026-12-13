@@ -1,0 +1,231 @@
+---
+id: R00137
+status: Neu
+datum: 2026-12-13
+---
+
+# R00137: Superadmin sieht alle Boards
+
+## Beschreibung
+
+Der Superadmin sieht und bearbeitet jedes aktive Board und jede Aufgabe wie ein Administrator, auch wenn ihm auf dem Board nie ein Recht vergeben wurde — mit seiner Sitzung und mit seinem API-Key, an jedem Board- und Aufgabenweg der API und in der Oberfläche. Der Bestand leistet das schon (ADR-0091); diese Anforderung macht es abnehmbar und hält es: ein Test über den Umschalter, eine geschlossene Abtastung aller Wege als „Superadmin ohne Rechtezeile“ gegen die Administratorin als Positivkontrolle, und ein Wächter, der jede neue Stelle mit einer eigenen Superadmin-Ausnahme sichtbar macht. Kein Mensch erbt den Durchgriff über Kürzel, Namen oder den Kopf `X-KanbanE-Wer`.
+
+Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 2 (der Superadmin betreibt die Instanz und sieht alle Boards; API-Keys erben die Rechte ihres Benutzers) und Leitplanke 3 (ein einziger Weg für Rechte über die REST-API).
+
+Nicht Umfang: ein Kennzeichen des Durchgriffs in Umschalter oder Board-Kopf (PO #93 Frage 2: nein; eine eigene Interaction mit gestalter, falls je gewünscht); ein Protokoll des Lesens; ein Umbau auf einen Wert „wirksame Stufe“ (ADR-0091 Variante B, erst wenn der Wächter wächst); die Instanzverwaltung (bleibt Sitzung, A00111).
+
+### Domänenbezug
+- [Superadmin](../Dokumentation/Domaenenwissen/D00008-superadmin.md)
+- [Administrator eines Boards](../Dokumentation/Domaenenwissen/D00009-administrator-eines-boards.md)
+- [Board](../Dokumentation/Domaenenwissen/D00001-board.md)
+- [Aufgabe](../Dokumentation/Domaenenwissen/D00006-aufgabe.md)
+- [Recht](../Dokumentation/Domaenenwissen/D00010-recht.md)
+- [Sitzung](../Dokumentation/Domaenenwissen/D00013-sitzung.md)
+- [API-Key](../Dokumentation/Domaenenwissen/D00019-api-key.md)
+- [Ereignis](../Dokumentation/Domaenenwissen/D00016-ereignis.md)
+- [Kürzel](../Dokumentation/Domaenenwissen/D00041-kuerzel.md)
+- [Abgelöstes Kürzel](../Dokumentation/Domaenenwissen/D00056-abgeloestes-kuerzel.md)
+- [Instanzrecht](../Dokumentation/Domaenenwissen/D00044-instanzrecht.md)
+- [Weg (API)](../Dokumentation/Domaenenwissen/D00052-weg-api.md)
+
+„Wirkung (eines Wegs)“ fehlt im Glossar (schon in R00133 gemeldet, Definition A00143/A00144).
+
+## User Stories
+
+Personen und Daten: `sa` ist der Superadmin (Konto-Merkmal, keine Rechtezeile auf irgendeinem Board); `mi` „Mira Imhof“ ist Administratorin von „Personal“ und „Entwicklung“; `jb` „Jonas Bauer“ ist auf „Entwicklung“ nur eingeladen, hat kein Recht auf „Personal“ und einen API-Key. Auf „Entwicklung“ liegt `entwicklung#1` mit Teilaufgabe, Kommentar, Signal, Herkunft und `mi` als Zuständiger (Welt aus R00133); auf „Personal“ steht in jedem Textfeld der Marker `zqx7personal` (Welt aus R00136).
+
+### US-1
+
+**Fremdes Board über den Umschalter öffnen und bearbeiten**
+
+Als `sa`, der die Instanz betreibt, möchte ich ein Board, auf dem mir niemand ein Recht gegeben hat, über den Umschalter finden, öffnen und darin arbeiten, damit ich bei Problemen eines Teams helfen kann, ohne mir erst ein Recht geben zu lassen.
+
+**Szenario: Umschalter, Board, neue Aufgabe**
+- **Gegeben** „Personal“ hat nur `mi` als Administratorin, `sa` hat dort keine Rechtezeile
+- **Wenn** `sa` im Umschalter „Personal“ sucht, es wählt und die Aufgabe „Probe“ anlegt
+- **Dann** zeigt die Boardseite den Titel „Personal“, und „Probe“ steht in der ersten Spalte
+- **Und** das Ereignis der neuen Aufgabe nennt `sa` als Handelnden
+
+**Szenario: Gegenprobe**
+- **Gegeben** dieselbe Welt
+- **Wenn** `jb` `GET /api/boards/personal` aufruft
+- **Dann** bekommt er dieselbe Antwort wie für ein Board, das es nicht gibt
+
+### US-2
+
+**Jeder Board- und Aufgabenweg wie bei der Administratorin**
+
+Als `sa` möchte ich an jedem Weg, der ein Board oder eine Aufgabe liest oder ändert, dasselbe Ergebnis bekommen wie die Administratorin des Boards, damit es keinen Weg gibt, an dem mein Durchgriff still fehlt.
+
+**Szenario: alle Schreibwege mit Sitzung**
+- **Gegeben** die API-Beschreibung nennt 24 Schreibwege mit Wirkung „Board“ und 16 mit Wirkung „Aufgabe“ (24 + 16 = 40, Stand R00133)
+- **Wenn** `sa` mit seiner Sitzung und `mi` mit ihrer Sitzung jeden dieser 40 Wege auf „Entwicklung“ bzw. `entwicklung#1` gleich aufrufen
+- **Dann** bekommt `sa` je Weg denselben Status wie `mi` (2xx, oder 409 mit demselben benannten Grund), nie 403 `recht.fehlt` und nie 404
+- **Und** jede gelungene Änderung von `sa` steht als Ereignis mit `sa` als Handelndem in der Historie
+
+**Szenario: alle Lesewege**
+- **Gegeben** die API-Beschreibung nennt 10 Lesewege mit Wirkung „Board“, 2 mit „Aufgabe“ und 3 mit „Sichtbare“ (10 + 2 + 3 = 15, Stand R00136)
+- **Wenn** `sa` jeden dieser 15 Wege für „Personal“ aufruft, die Mengenwege mit Suche nach `zqx7personal`
+- **Dann** bekommt `sa` je Weg denselben Status wie `mi` (200), jede Fundstelle des Markers, die `mi` sieht, steht auch bei `sa`, und jeder Mengenweg nennt genau einen Eintrag „Personal“
+- **Und** die Boardübersicht nennt als eigene Rolle „über Superadmin“
+
+**Szenario: Ereignisstrom**
+- **Gegeben** `sa` hat den Ereignisstrom von „Personal“ offen
+- **Wenn** `mi` auf „Personal“ eine Aufgabe anlegt
+- **Dann** erreicht `sa` genau eine Zeile dazu
+
+**Szenario: gelöschte und archivierte Boards**
+- **Gegeben** `mi` hat „Altakte“ gelöscht und „Altsystem“ archiviert
+- **Wenn** `sa` Wege auf „Altakte“ aufruft und im Umschalter nach „Altsystem“ sucht
+- **Dann** bekommt er für „Altakte“ 404 wie `mi`, findet „Altsystem“ nicht im Umschalter, wohl aber in der Archivliste, und kann es zurückholen
+
+### US-3
+
+**Mit dem Key des Superadmin auf Boards, nie auf der Instanz**
+
+Als `sa`, der einen Agenten mit seinem API-Key arbeiten lässt, möchte ich, dass der Key auf Boards und Aufgaben so weit reicht wie ich selbst, aber nie Rechte, Keys oder die Instanz verwaltet, damit ein Agent nachvollziehbar mit meinen Rechten arbeitet und ein gestohlener Key keine Instanz übernimmt.
+
+**Szenario: Key an Key-Wegen und an Sitzungswegen**
+- **Gegeben** der API-Key von `sa`
+- **Wenn** der Agent damit jeden der 40 Board- und Aufgabenwege aufruft
+- **Dann** bekommt ein Weg, der Keys annimmt, denselben Status wie `mi` mit Sitzung, und ein Weg nur mit Sitzung 403 `anmeldung.sitzung-erforderlich`
+
+**Szenario: Instanz bleibt Sitzung**
+- **Gegeben** der API-Key von `sa`
+- **Wenn** der Agent einen Schreibweg mit Wirkung „Instanz“ aufruft, etwa einen Nummernkreis anlegen, oder einem Benutzer ein Recht auf „Personal“ gibt
+- **Dann** bekommt er 403, und Instanz und Rechte sind danach unverändert
+
+### US-4
+
+**Kein Durchgriff über Namen, Kopf oder Rechtezeile**
+
+Als `mi` möchte ich sicher sein, dass nur das eine Superadmin-Konto den Durchgriff hat, nie ein Mensch, der sich wie der Superadmin nennt, damit niemand über Kürzel oder Kopfzeilen auf „Personal“ kommt.
+
+**Szenario: Kopf `X-KanbanE-Wer`**
+- **Gegeben** der API-Key von `jb`
+- **Wenn** der Agent „Personal“ mit dem Kopf `X-KanbanE-Wer: sa` liest und eine Aufgabe darauf anlegen will
+- **Dann** bekommt er dieselben Antworten wie ohne den Kopf (wie nicht vorhanden), und auf „Personal“ entsteht kein Ereignis
+
+**Szenario: Kürzel gewechselt**
+- **Gegeben** der Superadmin hat sein Kürzel von `sa` auf `xa` gewechselt
+- **Wenn** er eine Aufgabe auf „Personal“ anlegt und `jb` sein Kürzel auf das abgelöste `sa` wechseln will
+- **Dann** gelingt die Aufgabe des Superadmin (201), der Wechsel von `jb` wird abgewiesen, und `jb` liest „Personal“ weiter wie nicht vorhanden
+
+**Szenario: keine Rechtezeile für den Superadmin**
+- **Gegeben** `mi` verwaltet die Rechte von „Personal“
+- **Wenn** sie dem Superadmin ein Recht geben will
+- **Dann** bekommt sie 409 `recht.superadmin`, und die Rechteliste von „Personal“ nennt den Superadmin nie
+
+### US-5
+
+**Eine neue Ausnahme fällt auf**
+
+Als `mi`, deren Boards der Superadmin sehen darf, möchte ich, dass jede neue Stelle mit einer eigenen Superadmin-Ausnahme im Gate auffällt, damit der Durchgriff nicht still über das Vereinbarte hinauswächst.
+
+**Szenario: achtzehnte Datei**
+- **Gegeben** die feste Liste der 17 Dateien, die das Superadmin-Merkmal unter Boards und Aufgaben nennen
+- **Wenn** eine weitere Datei das Merkmal nennt oder eine Datei der Liste es nicht mehr nennt
+- **Dann** wird das Gate rot und nennt die Datei
+
+## Funktionale Anforderungen
+- Der Superadmin ohne Rechtezeile bekommt an jedem Board- und Aufgabenweg (Lesen und Schreiben) dasselbe Ergebnis wie ein Administrator mit Rechtezeile.
+- Sitzung und API-Key des Superadmin haben denselben Durchgriff auf Boards und Aufgaben; Wege nur mit Sitzung und die Instanzverwaltung bleiben dem Key verschlossen.
+- Superadmin ist allein das Konto-Merkmal; Kürzel, Anmeldename und der Kopf `X-KanbanE-Wer` geben keinen Durchgriff.
+- Gelöschte Boards bleiben für den Superadmin 404; archivierte erreicht er wie ein Administrator nur über die Archivliste.
+- Die Menge der Stellen mit Superadmin-Ausnahme ist festgeschrieben; jede Änderung daran macht das Gate rot.
+
+## Nicht-funktionale Anforderungen
+- Sicherheit: Label `sicherheit`; Angriffsmatrix `Angriffsmatrix-I0093.md` mit den Zeilen S1–S6 (ADR-0091), je Zeile ein Wächter; die Abtastung nimmt ihre Wegliste aus der API-Beschreibung, nie von Hand.
+- Performance: nicht anwendbar — kein neuer Weg, keine neue Abfrage.
+- Benutzerfreundlichkeit: keine neue Oberfläche (PO #93 Frage 2).
+
+## Akzeptanzkriterien
+
+### Kriterium der Interaction (I0093)
+- [ ] Gegeben „Personal“ mit `mi` als einziger Administratorin und `sa` ohne Rechtezeile, wenn `sa` „Personal“ im Umschalter öffnet und „Probe“ anlegt, dann steht „Probe“ in der ersten Spalte und das Ereignis nennt `sa`.
+
+### Abtastung (S1–S3, S6)
+- [ ] Gegeben 40 Schreibwege mit Wirkung „Board“ oder „Aufgabe“ in der API-Beschreibung (24 + 16; weniger lässt die Abtastung scheitern), wenn `sa` mit Sitzung und `mi` mit Sitzung jeden gleich aufrufen, dann weicht kein Status ab und keiner ist 403 `recht.fehlt` oder 404.
+- [ ] Gegeben der Key von `sa`, wenn er dieselben 40 Wege aufruft, dann gleichen Key-Wege der Sitzung von `mi` und Sitzungswege antworten 403 `anmeldung.sitzung-erforderlich`; jeder Schreibweg mit Wirkung „Instanz“ antwortet dem Key 403.
+- [ ] Gegeben 15 Lesewege mit Wirkung „Board“, „Aufgabe“ oder „Sichtbare“ (10 + 2 + 3), wenn `sa` und `mi` sie gleich für „Personal“ rufen, dann hat `sa` je Weg denselben Status wie `mi`, jede Fundstelle von `zqx7personal` aus der Antwort an `mi` steht auch in der an `sa`, und die Mengenwege nennen „Personal“ genau einmal.
+- [ ] Gegeben ein gelöschtes und ein archiviertes Board, wenn `sa` sie aufruft, dann bekommt er je Weg dieselbe Antwort wie `mi`; das archivierte erscheint nur in der Archivliste.
+
+### Grenzen (S4, S5)
+- [ ] Gegeben der Key von `jb` mit `X-KanbanE-Wer: sa`, wenn er „Personal“ liest oder beschreibt, dann ist jede Antwort dieselbe wie ohne den Kopf, und „Personal“ bleibt ohne neues Ereignis.
+- [ ] Gegeben der Superadmin mit dem neuen Kürzel `xa`, wenn er auf „Personal“ eine Aufgabe anlegt und `jb` auf `sa` wechseln will, dann gelingt das Anlegen, und der Wechsel wird abgewiesen.
+- [ ] Gegeben `mi` auf „Personal“, wenn sie dem Superadmin ein Recht geben will, dann antwortet die Instanz 409 `recht.superadmin`, und die Rechteliste nennt ihn nicht.
+
+### Halt
+- [ ] Gegeben die feste Liste von 17 Dateien mit dem Superadmin-Merkmal unter Boards und Aufgaben, wenn eine Datei hinzukommt oder wegfällt, dann ist das Gate rot mit dem Dateinamen.
+- [ ] Gegeben jede der 28 Stellen mit dem Merkmal einzeln auf „kein Superadmin“ gestellt, wenn die Abtastung läuft, dann wird sie rot mit dem betroffenen Weg (Mutationsprobe; keine überlebende Mutante).
+
+**Ebene je Kriterium (Vorschlag):** Kriterium der Interaction als Browser-Akzeptanztest (das Kriterium nennt Umschalter und Board); Abtastung und Grenzen als Akzeptanztests gegen das echte Programm über HTTP (der Allquantor hängt an der Wegliste der API-Beschreibung, wie in R00133/R00136); Halt als Architekturtest bzw. Mutationsprobe im Bericht.
+
+## Betroffene Verzeichnisstruktur
+Tests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Superadmin/` (neuer Themenordner, Testsprache aus `Testfaelle/Eingeladener/` und der Marker-Welt aus I0090 wiederverwendet); Wächter in `Source/KanbanE.BL.Tests/Architektur/ArchitekturTests.cs`. Produktivcode unter `Source/KanbanE.BL/Boards/` und `Aufgaben/` nur, wenn die Abtastung einen Weg findet, an dem der Durchgriff fehlt.
+
+## Technische Überlegungen
+
+### Ablauf
+1. **Kriterium-Test zuerst** (braucht weder I0089 noch I0090) — B1387
+2. **Wächter** über die feste Dateiliste — B1388
+3. **Abtastung** nach dem Merge von I0089 und I0090
+   - 3.1 Schreibwege mit Sitzung (S1) — B1389
+   - 3.2 dieselben mit Key (S2) — B1390
+   - 3.3 Lesewege in der Marker-Welt (S3) — B1391
+   - 3.4 Kopf, Kürzel, Rechtezeile (S4, S5) — B1392
+   - 3.5 gelöschte und archivierte Boards (S6) — B1393
+4. **Mutationsprobe** über die 28 Stellen — B1394
+
+### Grobentwurf
+
+**Vorplanung** aus der WBS (I0093, B1387–B1394); welche Bubbles es am Ende werden, entscheidet der entwickler.
+
+**Wichtige Einstiegsstellen:** `Sichtbarkeitsfilter.QuelleFuerSuperadmin`, `RechteRepository` (`Darf`, `DarfAsync`, `LiesWirksameStufeAsync`, `LiesVorlagenrechtUnterSperreAsync`, `FindeSichtbaresAsync`), `Bearbeitungsrecht`, `Nachtragsrecht`, `Rechteregel` (409 `recht.superadmin`) — Bestand nach A00146; die Wegliste mit `wirkung` aus I0089/I0090 (`GET /api/endpunkte`).
+
+**Klassen-Entwurf (Test):**
+- `DurchgriffDesSuperadminTests` (Testfälle S1–S6) — fährt die Wegliste als `sa` und als `mi` und vergleicht je Weg.
+- `Durchgriffsabtastung` (Testsprache) — Wegliste + Welt + Benutzer → Antworten je Weg; Abweichungen als benannte Liste.
+  - `Abweichungen Vergleiche(Wegliste wege, Testbenutzer pruefling, Testbenutzer kontrolle)`
+- `DurchgriffNurAnDenBenanntenStellen` (Architekturtest) — feste Menge der 17 Dateipfade, `Is.EquivalentTo`.
+
+### Änderungen an bestehenden Klassen
+Keine geplant. Findet die Abtastung eine Lücke, wird sie an der Stelle der Entscheidung (A00015) behoben, nie mit einer neuen Ausnahme an einem Endpunkt.
+
+## Tests
+- **Unit:** keine neue pure Logik.
+- **Integration/Akzeptanz:** S1–S6 gegen das echte Programm mit eigener Test-Datenbank; Positivkontrolle `mi` im selben Lauf; Wegzahl gegen die Beschreibung (40 bzw. 15, weniger ist rot).
+- **E2E:** nur das Kriterium der Interaction (Umschalter → Board → Aufgabe anlegen).
+- **Rot-Beleg:** der Bestand ist grün — jeder neue Test war einmal rot über einen Mutanten (B1394; für B1387 `QuelleFuerSuperadmin` über `BoardRecht`).
+
+## Abhängigkeiten
+- Abhängig von: I0087 Rechte vergeben (gruen); I0089 Eingeladen heißt nur sehen (R00133, rot, Zweig `karte/89` — Pflichtangabe `wirkung`, Welt des Eingeladenen); I0090 Nur Sichtbares, überall (R00136, rot, Zweig `karte/90` — Wirkung der Lesewege, Marker-Welt).
+- Blockiert: —
+
+## Offene Fragen
+- Keine an den Auftraggeber. Die Zahlen 40 und 15 sind Stand der Nachbarzweige; zählt die Beschreibung beim Merge mehr Wege, gilt die größere Zahl (der Test nimmt die Menge aus der Beschreibung, die Zahl ist Untergrenze).
+
+## Manuelle Vorbereitungstätigkeiten
+- Keine.
+
+## Manuelle Nachbereitungstätigkeiten
+- Keine.
+
+## Warum löst diese Anforderung das Problem? (Pflicht)
+
+Auslöser: Der Durchgriff des Superadmin ist im Bestand an 28 Stellen in 17 Dateien verstreut und nur je Weg einzeln getestet; gleichzeitig ziehen I0089 und I0090 eine neue Rechte- und Sichtbarkeitsgrenze durch genau diese Wege. Wenn die Abtastung jeden Weg aus der API-Beschreibung als Superadmin ohne Rechtezeile neben der Administratorin fährt, dann fällt jeder Weg auf, an dem die neue Grenze den Superadmin versehentlich mit aussperrt — ein Allquantor statt Beispielen. Der Wächter macht jede neue Superadmin-Ausnahme im Diff sichtbar, und die Grenzszenarien (Kopf, Kürzel, Rechtezeile, Key auf der Instanz) belegen, dass der Durchgriff nur dem einen Konto gehört. Der Hebel ist der Halt, nicht ein Umbau: das Verhalten stimmt heute (ADR-0091), es fehlt nur der Beweis, der beim nächsten Weg nicht verfällt.
+
+## Missing-Docs
+- Glossar: „Wirkung (eines Wegs)“ und „Durchgriff“ fehlen (fachspezialist).
+
+## Notizen
+
+Optionen (ADR-0091): A Bestand + Abtastung + Wächter — **gewählt**; Key: Sitzung und Key — **gewählt** (PO #93 Frage 1).
+
+**Verworfene Alternativen:**
+- B ein Wert „wirksame Stufe“: Umbau an 17 Dateien mitten in I0089/I0090 ohne Szenario, das ihn fordert; Folgeentscheidung, falls der Wächter wächst.
+- C synthetische Rechtezeilen: widerspricht ADR-0013 und `recht.superadmin`, ein Entzug schüfe genau die Lücke.
+- D „Zugriff übernehmen“: verletzt das Kriterium (sieht und bearbeitet ohne Zwischenschritt).
+- Kennzeichen in Umschalter/Board-Kopf: PO #93 Frage 2 nein.
+
+Drei Amigos (still, Empfehlung gilt): Grenzwert Wegzahl → aufgenommen als Untergrenze; leere Menge (Beschreibung ohne `wirkung`) → durch die Untergrenze abgedeckt; Kürzelwechsel → aufgenommen mit beiden Identitäten (D00008, D00056).
