@@ -8,8 +8,8 @@ using Serilog;
 namespace KanbanE.Web.Boards;
 
 // Dünner Adapter der Handlungen an den Anwendungen eines Boards (A00135, ADR-0083): Binden und Lösen nur Administrator des Boards und Superadmin, nur mit Sitzung — kein .AuchMitKey(), ein Key
-// bekommt 403 vor Pfad und Board (Angriffsmatrix I0078 A). Reihenfolge der Abweisung: 401 → 403 Sitzung → 400 Kürzel → 404 Board → 403 Recht → 400 Körper → 400 Anwendung unbekannt.
-// Beide Wege lesen keinen Körper; die Anwendungen des Boards liest jeder, der das Board sieht, mit dem Board selbst (GET /api/boards/{slug}). Kürzel und Namen stehen nie im Protokoll.
+// bekommt 403 vor Pfad und Board (Angriffsmatrix I0078 A). Reihenfolge der Abweisung: 401 → 403 Sitzung → 400 Kürzel → 404 Board → 403 Recht → 400 Körper → 400 Anwendung unbekannt → 409 Anwendung ausgetauscht.
+// Beide Wege lesen keinen Körper; der Kopf If-Match nennt optional den Stand der Anwendung, wie das Register ihn nannte — steht unter dem Kürzel eine andere, kommt 409 und nichts wird geschrieben; die Anwendungen des Boards liest jeder, der das Board sieht, mit dem Board selbst (GET /api/boards/{slug}). Kürzel und Namen stehen nie im Protokoll.
 internal static class Anwendungsbindungsendpunkt
 {
     private const string Einzeln = "/api/boards/{slug}/anwendungen/{kuerzel}";
@@ -19,21 +19,23 @@ internal static class Anwendungsbindungsendpunkt
     private const string UngueltigeForm = "anfrage.ungueltig";
     private const string KuerzelUngueltig = "anwendung.kuerzel-ungueltig";
     private const string AnwendungUnbekannt = "bindung.anwendung-unbekannt";
+    private const string AnwendungAusgetauscht = "anwendung.ausgetauscht";
     private const string Verboten = KeinRecht + " | " + SitzungErforderlich;
     private const string Anfragefehler = KuerzelUngueltig + " | " + UngueltigeForm + " | " + AnwendungUnbekannt;
+    private const string Stand = " Der optionale Kopf If-Match nennt den Stand der Anwendung aus dem Register (stand): steht unter dem Kürzel inzwischen eine andere Anwendung, kommt 409 anwendung.ausgetauscht.";
 
     public static void Bilde(IEndpointRouteBuilder app, Anwendungsbindungszugang zugang, AnwendungBinden binden, AnwendungLoesen loesen)
     {
         app.MapPut(Einzeln, (HttpContext kontext, string slug, string kuerzel) => FuehreAusAsync(kontext, slug, kuerzel, zugang, binden.AusfuehrenAsync, bindet: true))
-            .Beschreibe("Bindet das Board an eine Anwendung des Registers, ohne Körper; Administrator mit Sitzung. Ein zweites Binden ändert nichts.")
-            .Produces<Anwendungsbindungsantwort>().Fehler(400, Anfragefehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt);
+            .Beschreibe("Bindet das Board an eine Anwendung des Registers, ohne Körper; Administrator mit Sitzung. Ein zweites Binden ändert nichts." + Stand)
+            .Produces<Anwendungsbindungsantwort>().Fehler(400, Anfragefehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt).Fehler(409, AnwendungAusgetauscht);
         app.MapDelete(Einzeln, (HttpContext kontext, string slug, string kuerzel) => FuehreAusAsync(kontext, slug, kuerzel, zugang, loesen.AusfuehrenAsync, bindet: false))
-            .Beschreibe("Löst die Bindung des Boards an eine Anwendung des Registers, ohne Körper; Administrator mit Sitzung. Ist das Board nicht gebunden, ändert sich nichts.")
-            .Produces(204).Fehler(400, Anfragefehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt);
+            .Beschreibe("Löst die Bindung des Boards an eine Anwendung des Registers, ohne Körper; Administrator mit Sitzung. Ist das Board nicht gebunden, ändert sich nichts." + Stand)
+            .Produces(204).Fehler(400, Anfragefehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt).Fehler(409, AnwendungAusgetauscht);
     }
 
     private static async Task<IResult> FuehreAusAsync(HttpContext kontext, string slug, string kuerzel, Anwendungsbindungszugang zugang,
-        Func<KanbanE.BL.Benutzer.AngemeldeterBenutzer, Einstellungszugriff.Erlaubt, string, CancellationToken, Task<Anwendungsbindungsergebnis>> handlung, bool bindet)
+        Func<KanbanE.BL.Benutzer.AngemeldeterBenutzer, Einstellungszugriff.Erlaubt, string, string?, CancellationToken, Task<Anwendungsbindungsergebnis>> handlung, bool bindet)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
         if (!Anwendungsbindungszugang.HatSitzung(benutzer))
@@ -59,8 +61,15 @@ internal static class Anwendungsbindungsendpunkt
             return WeiseAb(kontext, 400, UngueltigeForm, erlaubt.BoardId);
         }
 
-        var ergebnis = await handlung(benutzer, erlaubt, kuerzel, kontext.RequestAborted);
+        var ergebnis = await handlung(benutzer, erlaubt, kuerzel, LiesStand(kontext), kontext.RequestAborted);
         return Beantworte(kontext, benutzer.Id, ergebnis, bindet);
+    }
+
+    // Der Stand der gesehenen Anwendung; ohne Kopf bezieht der Aufrufer die Handlung nicht auf eine bestimmte Anwendung. Jeder Wert, der nicht der heutige Stand ist, weist gleich ab.
+    private static string? LiesStand(HttpContext kontext)
+    {
+        var nenntStand = kontext.Request.Headers.IfMatch.Count > 0;
+        return nenntStand ? kontext.Request.Headers.IfMatch.ToString() : null;
     }
 
     // Der Weg liest keinen Körper: höchstens ein Byte wird gelesen, jedes Byte ist ein Fehler (ein leerer Körper mit Standardkopf ist keiner).
@@ -94,6 +103,7 @@ internal static class Anwendungsbindungsendpunkt
         Anwendungsbindungsergebnis.KeinRecht verboten => WeiseAb(kontext, 403, KeinRecht, verboten.BoardId),
         Anwendungsbindungsergebnis.KuerzelUngueltig ungueltig => WeiseAb(kontext, 400, ungueltig.Fehlercode),
         Anwendungsbindungsergebnis.AnwendungUnbekannt unbekannt => WeiseAb(kontext, 400, AnwendungUnbekannt, unbekannt.BoardId),
+        Anwendungsbindungsergebnis.AnwendungAusgetauscht ausgetauscht => WeiseAb(kontext, 409, AnwendungAusgetauscht, ausgetauscht.BoardId),
         _ => throw new InvalidOperationException("Der Ausgang der Anwendungsbindung ist unbekannt.")
     };
 

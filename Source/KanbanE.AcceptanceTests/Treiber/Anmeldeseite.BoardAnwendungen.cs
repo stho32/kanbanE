@@ -181,4 +181,32 @@ internal sealed partial class Anmeldeseite
         Assert.That(chips!.Y, Is.GreaterThanOrEqualTo(titel!.Y), "die Chips stehen nicht über der Titelzeile");
         Assert.That(chips.X + chips.Width, Is.LessThanOrEqualTo(320 + 1), "die Chips liegen im Fenster");
     }
+
+    // Hält die Seite auf dem gezeigten Stand: die Lesungen der Seite (Board und Register) scheitern, solange die Änderung hinter ihrem Rücken läuft. Jede Änderung meldet sich als Weckruf und löst
+    // zwei Lesungen aus; erst wenn so viele gescheitert sind, wie die Änderung Weckrufe schickt, gibt die Seite das Lesen wieder frei.
+    public async Task HaeltDenGezeigtenStandWaehrendAsync(string slug, int weckrufe, Func<Task> aendereHinterDemRuecken)
+    {
+        var gescheitert = 0;
+        var lesungen = new System.Text.RegularExpressions.Regex($"/api/(boards/{slug}|anwendungen)(\\?.*)?$");
+        await _seite.RouteAsync(lesungen, async route =>
+        {
+            Interlocked.Increment(ref gescheitert);
+            await route.AbortAsync();
+        });
+        try
+        {
+            await aendereHinterDemRuecken();
+            var frist = DateTime.UtcNow.AddSeconds(15);
+            while (Volatile.Read(ref gescheitert) < 2 * weckrufe && DateTime.UtcNow < frist)
+            {
+                await Task.Delay(100);
+            }
+
+            Assert.That(Volatile.Read(ref gescheitert), Is.GreaterThanOrEqualTo(2 * weckrufe), "die Seite hat auf jeden Weckruf hin zu lesen versucht und den Stand behalten");
+        }
+        finally
+        {
+            await _seite.UnrouteAsync(lesungen);
+        }
+    }
 }

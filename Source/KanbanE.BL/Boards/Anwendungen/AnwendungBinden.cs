@@ -1,4 +1,5 @@
 using KanbanE.BL.Anwendungsregister;
+using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Datenzugriff;
@@ -17,7 +18,12 @@ public sealed class AnwendungBinden(Anwendungsbindungszugang zugang, TimeProvide
     // Der Wettlaufhaken der Proben: läuft nach der Sperre der Anwendung und vor dem Schreiben, mitten in den Sperren.
     internal Func<string, CancellationToken, Task>? Haken { get; init; }
 
-    public async Task<Anwendungsbindungsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Einstellungszugriff.Erlaubt vorpruefung, string kuerzel, CancellationToken ct)
+    public Task<Anwendungsbindungsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Einstellungszugriff.Erlaubt vorpruefung, string kuerzel, CancellationToken ct) =>
+        AusfuehrenAsync(benutzer, vorpruefung, kuerzel, null, ct);
+
+    // erwarteterStand: der Stand der Anwendung, wie das Register ihn nannte (Kopf If-Match); null heißt, der Aufrufer bezieht die Handlung nicht auf eine bestimmte Anwendung.
+    public async Task<Anwendungsbindungsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Einstellungszugriff.Erlaubt vorpruefung, string kuerzel, string? erwarteterStand,
+        CancellationToken ct)
     {
         var fehler = Anwendungskuerzel.Pruefe(kuerzel);
         if (fehler is not null)
@@ -26,7 +32,7 @@ public sealed class AnwendungBinden(Anwendungsbindungszugang zugang, TimeProvide
         }
 
         List<GeschriebenesEreignis> weckrufe = [];
-        var ergebnis = await zugang.UnterSperreAsync(benutzer, vorpruefung.BoardId, tx => BindeAsync(tx, benutzer, vorpruefung.BoardId, kuerzel, weckrufe, ct), null, ct);
+        var ergebnis = await zugang.UnterSperreAsync(benutzer, vorpruefung.BoardId, tx => BindeAsync(tx, benutzer, vorpruefung.BoardId, kuerzel, erwarteterStand, weckrufe, ct), null, ct);
         foreach (var weckruf in weckrufe)
         {
             await verteiler.MeldenAsync(weckruf);
@@ -35,8 +41,8 @@ public sealed class AnwendungBinden(Anwendungsbindungszugang zugang, TimeProvide
         return ergebnis;
     }
 
-    private async Task<Anwendungsbindungsergebnis> BindeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int boardId, string kuerzel, List<GeschriebenesEreignis> weckrufe,
-        CancellationToken ct)
+    private async Task<Anwendungsbindungsergebnis> BindeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, int boardId, string kuerzel, string? erwarteterStand,
+        List<GeschriebenesEreignis> weckrufe, CancellationToken ct)
     {
         var anwendungId = await _bindungen.SperreAnwendungAsync(tx, kuerzel, ct);
         if (anwendungId is not int id)
@@ -47,6 +53,13 @@ public sealed class AnwendungBinden(Anwendungsbindungszugang zugang, TimeProvide
         if (Haken is not null)
         {
             await Haken("nach-sperre-der-anwendung", ct);
+        }
+
+        // Unter der Sperre der Anwendungszeile: steht unter dem Kürzel nicht die Anwendung, die der Mensch gesehen hat, wird nichts geschrieben (kein Ereignis, kein Weckruf).
+        var istAusgetauscht = erwarteterStand is not null && erwarteterStand != AnwendungskuerzelAendern.StandVon(id);
+        if (istAusgetauscht)
+        {
+            return new Anwendungsbindungsergebnis.AnwendungAusgetauscht(boardId);
         }
 
         var istSchonGebunden = await _bindungen.IstGebundenAsync(tx, boardId, id, ct);

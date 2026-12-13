@@ -295,7 +295,7 @@ public sealed class AnwendungRepository
             zuordnung = new Anwendungsabfrage.Zuordnungszeile(leser.GetString(3), leser.GetString(4), leser.GetString(5), leser.GetBoolean(6));
         }
 
-        return new Anwendungsabfrage.Anwendungszeile(leser.GetString(0), leser.GetString(1), repository, zuordnung);
+        return new Anwendungsabfrage.Anwendungszeile(leser.GetString(0), leser.GetString(1), repository, zuordnung, leser.GetInt32(7));
     }
 
     private static Anwendung LiesAnwendung(SqlDataReader leser)

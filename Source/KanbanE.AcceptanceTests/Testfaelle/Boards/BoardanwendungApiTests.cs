@@ -54,4 +54,20 @@ public sealed class BoardanwendungApiTests
 
         await welt.DannNenntDasEreignisNurDieIdUndKeinKuerzelAsync();
     }
+
+    [Test]
+    public async Task Wenn_unter_dem_Kuerzel_der_gesehenen_Anwendung_inzwischen_eine_andere_steht_dann_bindet_und_loest_der_Weg_nichts_und_nennt_anwendung_ausgetauscht()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+
+        await welt.DannBindetUndLoestNurDieAngezeigteAnwendungAsync();
+    }
+
+    [Test]
+    public async Task Wenn_das_Register_gelesen_wird_dann_haelt_der_Stand_die_Anwendung_ueber_den_Wechsel_des_Kuerzels_und_geht_nur_an_die_Sitzung()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+
+        await welt.DannHaeltDerStandDieAnwendungUndGehtNurAnDieSitzungAsync();
+    }
 }

@@ -7,7 +7,7 @@ namespace KanbanE.BL.Anwendungsregister;
 internal static class Anwendungsabfrage
 {
     public const string Auswahl = """
-        SELECT a.Kuerzel, a.Name, a.Repository, r.Kuerzel, ar.Pfad, r.Basis, ar.KlonenVon
+        SELECT a.Kuerzel, a.Name, a.Repository, r.Kuerzel, ar.Pfad, r.Basis, ar.KlonenVon, a.Id
           FROM dbo.Anwendung a
           LEFT JOIN dbo.AnwendungRemote ar ON ar.AnwendungId = a.Id
           LEFT JOIN dbo.GitRemote       r  ON r.Id = ar.RemoteId
@@ -24,10 +24,10 @@ internal static class Anwendungsabfrage
             .Select(zuordnung => new Zuordnung(zuordnung.Remote, zuordnung.Pfad, Klonadresse.Bilde(zuordnung.Basis, zuordnung.Pfad), zuordnung.KlonenVon))
             .ToArray();
         var klonquelle = zuordnungen.FirstOrDefault(zuordnung => zuordnung.KlonenVon);
-        return new Anwendungsansicht(erste.Kuerzel, erste.Name, erste.Repository, klonquelle?.Adresse, zuordnungen);
+        return new Anwendungsansicht(erste.Kuerzel, erste.Name, erste.Repository, klonquelle?.Adresse, zuordnungen, Kuerzelwechsel.AnwendungskuerzelAendern.StandVon(erste.Id));
     }
 
-    public sealed record Anwendungszeile(string Kuerzel, string Name, string? Repository, Zuordnungszeile? Zuordnung);
+    public sealed record Anwendungszeile(string Kuerzel, string Name, string? Repository, Zuordnungszeile? Zuordnung, int Id);
 
     public sealed record Zuordnungszeile(string Remote, string Pfad, string Basis, bool KlonenVon);
 }

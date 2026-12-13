@@ -21,6 +21,7 @@
     boardWeg: "Das Board ist nicht verfügbar.",
     ladefehler: "Die Anwendungen konnten nicht geladen werden.",
     anwendungWeg: "Die Anwendung gibt es unter diesem Kürzel nicht mehr. Die Liste wurde aktualisiert.",
+    ausgetauscht: "Unter diesem Kürzel steht jetzt eine andere Anwendung. Die Liste wurde aktualisiert.",
     unbestaetigt: "Keine Bestätigung erhalten. Die Bindung kann trotzdem gespeichert worden sein.",
     allgemein: "Die Aktion konnte nicht ausgeführt werden. Lade die Seite neu und versuche es erneut."
   };
@@ -194,11 +195,12 @@
     if (meldeLive) setzeStatus(TEXTE.live);
   }
 
+  // Je Zeile merkt sich die Seite den Stand der Anwendung, den das Register nannte; er geht beim Binden und Lösen mit (If-Match), damit der Haken nie eine andere Anwendung meint als die gezeigte.
   // Übernimmt den vom Server bestätigten Stand. Mit unbestätigtem Entwurf bleibt der Haken stehen, den der Mensch gesetzt hat; sonst folgt jede Zeile dem Stand.
   function uebernimm(kontext, register, gebunden, behalteEntwurf) {
     const entwurf = behalteEntwurf ? new Map([...listeDomElement.querySelectorAll("input")].map(eingabe => [eingabe.value, eingabe.checked])) : new Map();
     kontext.uebernommen += 1;
-    kontext.register = register.map(eintrag => ({ kuerzel: eintrag.kuerzel, name: eintrag.name }));
+    kontext.register = register.map(eintrag => ({ kuerzel: eintrag.kuerzel, name: eintrag.name, stand: typeof eintrag.stand === "string" ? eintrag.stand : null }));
     kontext.gebunden = new Set(gebunden.map(eintrag => eintrag.kuerzel));
     zeichneListe(kontext, entwurf);
   }
@@ -296,12 +298,12 @@
     }
 
     if (antwort.status === 400 && code === "bindung.anwendung-unbekannt") {
-      setzeZurueck();
-      await liesNach(kontext);
-      if (!gilt(kontext)) return;
+      await meldeVeralteteZeile(kontext, setzeZurueck, TEXTE.anwendungWeg);
+      return;
+    }
 
-      element("fehler").textContent = TEXTE.anwendungWeg;
-      element("fehler").focus();
+    if (antwort.status === 409 && code === "anwendung.ausgetauscht") {
+      await meldeVeralteteZeile(kontext, setzeZurueck, TEXTE.ausgetauscht);
       return;
     }
 
@@ -315,6 +317,16 @@
 
     setzeZurueck();
     element("fehler").textContent = TEXTE.allgemein;
+    element("fehler").focus();
+  }
+
+  // Die gezeigte Zeile stimmt nicht mehr mit dem Register überein: nichts wurde gespeichert, der Haken kehrt zurück, die Liste folgt dem Register, dann erst steht die Meldung.
+  async function meldeVeralteteZeile(kontext, setzeZurueck, text) {
+    setzeZurueck();
+    await liesNach(kontext);
+    if (!gilt(kontext)) return;
+
+    element("fehler").textContent = text;
     element("fehler").focus();
   }
 
@@ -342,7 +354,10 @@
     kontext.sendet = kuerzel;
     setzeSendesperre(true);
     setzeStatus(TEXTE.sendet);
-    const optionen = { method: bindet ? "PUT" : "DELETE", headers: { Accept: "application/json" } };
+    const headers = { Accept: "application/json" };
+    const stand = kontext.register.find(eintrag => eintrag.kuerzel === kuerzel)?.stand;
+    if (stand) headers["If-Match"] = stand;
+    const optionen = { method: bindet ? "PUT" : "DELETE", headers };
     const antwort = await seite.frage("/api/boards/" + encodeURIComponent(kontext.slug) + "/anwendungen/" + encodeURIComponent(kuerzel), optionen);
     if (!gilt(kontext)) return null;
 

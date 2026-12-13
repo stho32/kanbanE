@@ -199,6 +199,70 @@ internal sealed class Boardanwendungen(Rechtevergabe vergabe) : IAsyncDisposable
         Assert.That(JsonDocument.Parse(gebunden.Inhalt).RootElement.GetProperty("anwendungen").GetArrayLength(), Is.EqualTo(1));
     }
 
+    // Muss 1 der Nacharbeit: Binden und Lösen meinen die Anwendung, die der Mensch gesehen hat (Stand aus dem Register), nie die, die inzwischen unter demselben Kürzel steht.
+    public async Task DannBindetUndLoestNurDieAngezeigteAnwendungAsync()
+    {
+        var superadmin = vergabe.Cookie("sa");
+        Assert.That((await _api.RegistriereAsync("zz", "Zeiterfassung", superadmin)).Status, Is.EqualTo(201));
+        var gesehen = AnwendungsbindungApi.StandVon(await _api.LiesRegisterAsync(Mi), "zz");
+        Assert.That(gesehen, Is.Not.Null.And.Not.Empty, "das Register nennt je Anwendung einen Stand");
+        Assert.That((await _api.EntferneAnwendungAsync("zz", superadmin)).Status, Is.EqualTo(204));
+        Assert.That((await _api.RegistriereAsync("zz", "Zahlungszentrum", superadmin)).Status, Is.EqualTo(201));
+        var jetzt = AnwendungsbindungApi.StandVon(await _api.LiesRegisterAsync(Mi), "zz");
+        Assert.That(jetzt, Is.Not.EqualTo(gesehen), "unter demselben Kürzel steht eine andere Anwendung, also ein anderer Stand");
+
+        var vorher = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
+        var binden = await _api.BindeAsync(Slug, "zz", Mi, stand: gesehen);
+        AnwendungsbindungApi.PruefeFehler(binden, 409, "anwendung.ausgetauscht", "Binden mit dem Stand der gesehenen Anwendung");
+        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(vorher), "die Abweisung schreibt nichts, auch kein Ereignis");
+        Assert.That(AnwendungsbindungApi.LiesAnwendungen(await _api.LiesBoardAsync(Slug, Mi)), Is.Empty, "das Board ist an keine Anwendung gebunden");
+
+        foreach (var falsch in new[] { "\"anwendung-0\"", "x", "*", gesehen + gesehen, jetzt!.ToUpperInvariant() + "x" })
+        {
+            AnwendungsbindungApi.PruefeFehler(await _api.BindeAsync(Slug, "zz", Mi, stand: falsch), 409, "anwendung.ausgetauscht", $"Binden mit fremdem Stand „{falsch}“");
+        }
+
+        var richtig = await _api.BindeAsync(Slug, "zz", Mi, stand: jetzt);
+        Assert.That(AnwendungsbindungApi.LiesAnwendungen(richtig), Is.EqualTo(new[] { "zz=Zahlungszentrum" }), "mit dem heutigen Stand bindet es die heutige Anwendung");
+        var nochmal = await _api.BindeAsync(Slug, "zz", Mi, stand: jetzt);
+        Assert.That((nochmal.Status, nochmal.Inhalt), Is.EqualTo((richtig.Status, richtig.Inhalt)), "ein zweites Binden ist keine Änderung");
+
+        var gebunden = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
+        AnwendungsbindungApi.PruefeFehler(await _api.LoeseAsync(Slug, "zz", Mi, stand: gesehen), 409, "anwendung.ausgetauscht", "Lösen mit dem Stand der gesehenen Anwendung");
+        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(gebunden), "das falsche Lösen schreibt nichts");
+        Assert.That(AnwendungsbindungApi.LiesAnwendungen(await _api.LiesBoardAsync(Slug, Mi)), Is.EqualTo(new[] { "zz=Zahlungszentrum" }), "die Bindung bleibt");
+        Assert.That((await _api.LoeseAsync(Slug, "zz", Mi, stand: jetzt)).Status, Is.EqualTo(204), "mit dem heutigen Stand löst es");
+        Assert.That(AnwendungsbindungApi.LiesAnwendungen(await _api.LiesBoardAsync(Slug, Mi)), Is.Empty);
+
+        Assert.That((await _api.BindeAsync(Slug, "zz", Mi)).Status, Is.EqualTo(200), "ohne Stand bindet der Aufrufer nicht an eine bestimmte Anwendung (Weg und Körper unverändert)");
+    }
+
+    // Der Stand ist an die Anwendung gebunden, nicht an ihr Kürzel oder ihren Namen; er geht nur an die Sitzung, nie an einen Key und nie in die Antwort des Boards.
+    public async Task DannHaeltDerStandDieAnwendungUndGehtNurAnDieSitzungAsync()
+    {
+        var superadmin = vergabe.Cookie("sa");
+        var key = await vergabe.KeyVonAsync("mi");
+        var vorher = AnwendungsbindungApi.StandVon(await _api.LiesRegisterAsync(Mi), "kd");
+        Assert.That(vorher, Is.Not.Null.And.Not.Empty, "die Sitzung liest je Anwendung einen Stand");
+        var wechsel = await vergabe.SendeAsync(new Apianfrage(HttpMethod.Put, "/api/anwendungen/kd/kuerzel", """{"neu":"kb","bestaetigt":true}""", "application/json", superadmin));
+        Assert.That(wechsel.Status, Is.EqualTo(200), wechsel.Inhalt);
+        Assert.That(AnwendungsbindungApi.StandVon(await _api.LiesRegisterAsync(Mi), "kb"), Is.EqualTo(vorher), "dieselbe Anwendung unter neuem Kürzel hat denselben Stand");
+        Assert.That((await _api.BindeAsync(Slug, "kb", Mi, stand: vorher)).Status, Is.EqualTo(200));
+
+        Assert.That(AnwendungsbindungApi.StandVon(await _api.LiesRegisterAsync(null, key), "kb"), Is.Null, "ein Key liest das Register ohne Stand");
+        var board = await _api.LiesBoardAsync(Slug, Mi);
+        Assert.That(board.Inhalt, Does.Not.Contain("stand"), "das Board nennt genau Kürzel und Name");
+    }
+
+    // Eine zweite Administratorin löst die gebundene Anwendung, entfernt sie, trägt unter demselben Kürzel eine andere ein und bindet diese, während ein Reiter noch die frühere zeigt.
+    public async Task TauscheDieGebundeneAnwendungUnterDemselbenKuerzelAsync(string kuerzel, string neuerName)
+    {
+        Assert.That((await LoeseAsync(kuerzel)).Status, Is.EqualTo(204));
+        Assert.That((await EntferneAnwendungAsync(kuerzel)).Status, Is.EqualTo(204));
+        Assert.That((await RegistriereAsync(kuerzel, neuerName)).Status, Is.EqualTo(201));
+        Assert.That((await BindeAsync(kuerzel)).Status, Is.EqualTo(200));
+    }
+
     public Task<Apiantwort> BindeAsync(string kuerzel) => _api.BindeAsync(Slug, kuerzel, Mi);
 
     public Task<Apiantwort> LoeseAsync(string kuerzel) => _api.LoeseAsync(Slug, kuerzel, Mi);

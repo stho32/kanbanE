@@ -154,4 +154,48 @@ public sealed class BoardanwendungImBrowserTests
         await mi.SiehtDenKopfOhneWaagrechtesScrollenAsync();
         await mi.SiehtDieKopfzeileGeordnetAsync();
     }
+
+    [Test]
+    public async Task Wenn_unter_dem_Kuerzel_einer_angezeigten_Anwendung_hinter_dem_Reiter_eine_andere_steht_dann_bindet_der_Haken_nichts_und_die_Liste_zeigt_die_heutige_Anwendung()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+        Assert.That((await welt.RegistriereAsync("zz", "Zeiterfassung")).Status, Is.EqualTo(201));
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneAnwendungenUeberDieAdresseAsync("entwicklung");
+        await mi.SiehtDieAnwendungenAsync(("gw", "gitreviewA", false), ("kd", "kanbanD", false), ("zz", "Zeiterfassung", false));
+        Assert.That((await welt.EntferneAnwendungAsync("zz")).Status, Is.EqualTo(204));
+        Assert.That((await welt.RegistriereAsync("zz", "Zahlungszentrum")).Status, Is.EqualTo(201));
+
+        await mi.SetztDenHakenNurAsync("zz", true);
+
+        await mi.SiehtDieMeldungDerAnwendungenAsync("Unter diesem Kürzel steht jetzt eine andere Anwendung. Die Liste wurde aktualisiert.");
+        await mi.SiehtDieAnwendungenAsync(("gw", "gitreviewA", false), ("kd", "kanbanD", false), ("zz", "Zahlungszentrum", false));
+        Assert.That(AnwendungsbindungApi.LiesAnwendungen(await welt.LiesBoardAsync()), Is.Empty, "der Mensch hat nichts gebunden, was er nicht gesehen hat");
+        await mi.OeffneDieBoardsichtAsync("entwicklung");
+        await mi.SiehtDieAnwendungenImKopfAsync();
+
+        await mi.OeffneAnwendungenUeberDieAdresseAsync("entwicklung");
+        await mi.SiehtDieAnwendungenAsync(("gw", "gitreviewA", false), ("kd", "kanbanD", false), ("zz", "Zahlungszentrum", false));
+        await mi.SetztDenHakenAsync("zz", true);
+        await mi.SiehtDieAnwendungenAsync(("gw", "gitreviewA", false), ("kd", "kanbanD", false), ("zz", "Zahlungszentrum", true));
+        Assert.That(AnwendungsbindungApi.LiesAnwendungen(await welt.LiesBoardAsync()), Is.EqualTo(new[] { "zz=Zahlungszentrum" }), "mit der neuen Zeile bindet der Haken die Anwendung, die er zeigt");
+    }
+
+    [Test]
+    public async Task Wenn_unter_dem_Kuerzel_einer_gebundenen_Anwendung_hinter_dem_Reiter_eine_andere_gebunden_wird_dann_loest_der_Haken_nichts_und_die_Liste_zeigt_die_heutige_Anwendung()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+        Assert.That((await welt.BindeAsync("kd")).Status, Is.EqualTo(200));
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneAnwendungenUeberDieAdresseAsync("entwicklung");
+        await mi.SiehtDieAnwendungenAsync(("gw", "gitreviewA", false), ("kd", "kanbanD", true));
+        await mi.HaeltDenGezeigtenStandWaehrendAsync("entwicklung", 2, () => welt.TauscheDieGebundeneAnwendungUnterDemselbenKuerzelAsync("kd", "Neue Anwendung"));
+        await mi.SiehtDieAnwendungenAsync(("gw", "gitreviewA", false), ("kd", "kanbanD", true));
+
+        await mi.SetztDenHakenNurAsync("kd", false);
+
+        await mi.SiehtDieMeldungDerAnwendungenAsync("Unter diesem Kürzel steht jetzt eine andere Anwendung. Die Liste wurde aktualisiert.");
+        await mi.SiehtDieAnwendungenAsync(("gw", "gitreviewA", false), ("kd", "Neue Anwendung", true));
+        Assert.That(AnwendungsbindungApi.LiesAnwendungen(await welt.LiesBoardAsync()), Is.EqualTo(new[] { "kd=Neue Anwendung" }), "der Haken hat die Bindung der Anwendung, die er nie gesehen hat, nicht gelöst");
+    }
 }
