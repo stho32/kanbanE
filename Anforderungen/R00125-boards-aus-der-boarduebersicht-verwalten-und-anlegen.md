@@ -1,6 +1,6 @@
 ---
 id: R00125
-status: Neu
+status: Erledigt
 datum: 2026-12-12
 ---
 
@@ -104,21 +104,21 @@ Fertig-Kriterium (wörtlich): Gegeben `mi` verwaltet „Altsystem“ und bearbei
 
 ### Angebot gleich Recht
 
-- [ ] **Erster Test** (Browser, echtes Programm; A00132 „Erster Test“): Gegeben `mi` als Administratorin von „Altsystem“ und Bearbeiterin von „Bau“, wenn sie die Übersicht öffnet, dann trägt „Altsystem“ das Menü mit Öffnen, Einrichten, Duplizieren …, Archivieren …, Löschen …, und „Bau“ hat nur den Titellink.
-- [ ] Gegeben je ein Mensch jeder Rolle auf „Altsystem“ (eingeladen, bearbeiten, administrator, Superadmin ohne Recht, Superadmin mit eigenem Recht „eingeladen“), wenn für jede Aktion (Titel ändern, Duplizieren, Archivieren, Löschen) Angebot und Server verglichen werden, dann gilt: angeboten ⇔ der Server nimmt an, nicht angeboten ⇒ der Server lehnt mit fehlendem Recht ab — abgetastet über die ganze Tabelle Rolle × Aktion (5 × 4 = 20 Zellen), nicht an Beispielen. (Akzeptanz über API- und Browser-Treiber bzw. node gegen dieselbe Tabelle)
-- [ ] Gegeben `jb` (eingeladen) und `tk` (bearbeiten), wenn sie „Altsystem“ duplizieren wollen, dann gibt es kein Angebot und der Server antwortet 403; `mi` und der Superadmin bekommen das Angebot und eine Kopie (201). (Akzeptanz, Probe aus PO #268 (9))
+- [x] **Erster Test** (Browser, echtes Programm; A00132 „Erster Test“): Gegeben `mi` als Administratorin von „Altsystem“ und Bearbeiterin von „Bau“, wenn sie die Übersicht öffnet, dann trägt „Altsystem“ das Menü mit Öffnen, Einrichten, Duplizieren …, Archivieren …, Löschen …, und „Bau“ hat nur den Titellink.
+- [x] Gegeben je ein Mensch jeder Rolle auf „Altsystem“ (eingeladen, bearbeiten, administrator, Superadmin ohne Recht, Superadmin mit eigenem Recht „eingeladen“), wenn für jede Aktion (Titel ändern, Duplizieren, Archivieren, Löschen) Angebot und Server verglichen werden, dann gilt: angeboten ⇔ der Server nimmt an, nicht angeboten ⇒ der Server lehnt mit fehlendem Recht ab — abgetastet über die ganze Tabelle Rolle × Aktion (5 × 4 = 20 Zellen), nicht an Beispielen. (Akzeptanz über API- und Browser-Treiber bzw. node gegen dieselbe Tabelle)
+- [x] Gegeben `jb` (eingeladen) und `tk` (bearbeiten), wenn sie „Altsystem“ duplizieren wollen, dann gibt es kein Angebot und der Server antwortet 403; `mi` und der Superadmin bekommen das Angebot und eine Kopie (201). (Akzeptanz, Probe aus PO #268 (9))
 
 ### Aktionen aus der Zeile
 
-- [ ] Gegeben „Altsystem“ in der Übersicht, wenn `mi` das Menü mit der Tastatur öffnet, dann steht der Fokus auf „Öffnen“, Pfeile und Pos1/Ende wandern, Escape schließt zum Menüknopf; „Öffnen“ öffnet das Board, „Einrichten“ öffnet „Einrichten · Allgemein“ von „Altsystem“. (Browser)
-- [ ] Gegeben „Altsystem“ aktiv und „Archiviert (0)“, wenn `mi` es aus der Zeile archiviert, dann bleibt die Übersicht offen, die Zeile ist fort, der Reiter heißt „Archiviert (1)“ und der Hinweis „Board „Altsystem“ archiviert.“ bietet „Rückgängig“; danach steht „Altsystem“ wieder in der Liste und der Reiter heißt „Archiviert (0)“; „Abbrechen“ in der Rückfrage ändert nichts. (Browser, auch mit verzögert antwortendem Fake)
-- [ ] Gegeben „Altsystem“ zwischen „Bau“ und „Planung“, wenn `mi` es aus der Zeile löscht (Adresse eingetippt), dann bleibt die Übersicht offen, die Zeile ist fort und der Fokus steht auf „Planung“; wenn sie es dupliziert, dann zeigt der bestehende Dialog den Verweis auf die Kopie, und beim Schließen steht der Fokus wieder am Menüknopf von „Altsystem“. (Browser)
-- [ ] Gegeben `mi` hat die Übersicht offen und verliert danach ihr Administratorrecht auf „Altsystem“, wenn sie „Archivieren …“ bestätigt, dann wird die Liste neu geladen und „Altsystem“ steht ohne Menü da; ist das Board inzwischen gelöscht, dann ist die Zeile fort und „Das Board ist nicht mehr verfügbar. Die Liste wurde aktualisiert.“ erscheint ohne Titel. (Browser)
+- [x] Gegeben „Altsystem“ in der Übersicht, wenn `mi` das Menü mit der Tastatur öffnet, dann steht der Fokus auf „Öffnen“, Pfeile und Pos1/Ende wandern, Escape schließt zum Menüknopf; „Öffnen“ öffnet das Board, „Einrichten“ öffnet „Einrichten · Allgemein“ von „Altsystem“. (Browser)
+- [x] Gegeben „Altsystem“ aktiv und „Archiviert (0)“, wenn `mi` es aus der Zeile archiviert, dann bleibt die Übersicht offen, die Zeile ist fort, der Reiter heißt „Archiviert (1)“ und der Hinweis „Board „Altsystem“ archiviert.“ bietet „Rückgängig“; danach steht „Altsystem“ wieder in der Liste und der Reiter heißt „Archiviert (0)“; „Abbrechen“ in der Rückfrage ändert nichts. (Browser, auch mit verzögert antwortendem Fake)
+- [x] Gegeben „Altsystem“ zwischen „Bau“ und „Planung“, wenn `mi` es aus der Zeile löscht (Adresse eingetippt), dann bleibt die Übersicht offen, die Zeile ist fort und der Fokus steht auf „Planung“; wenn sie es dupliziert, dann zeigt der bestehende Dialog den Verweis auf die Kopie, und beim Schließen steht der Fokus wieder am Menüknopf von „Altsystem“. (Browser)
+- [x] Gegeben `mi` hat die Übersicht offen und verliert danach ihr Administratorrecht auf „Altsystem“, wenn sie „Archivieren …“ bestätigt, dann wird die Liste neu geladen und „Altsystem“ steht ohne Menü da; ist das Board inzwischen gelöscht, dann ist die Zeile fort und „Das Board ist nicht mehr verfügbar. Die Liste wurde aktualisiert.“ erscheint ohne Titel. (Browser)
 
 ### Neues Board
 
-- [ ] Gegeben `mi` in der Übersicht (auch leer), wenn sie „Neues Board“ wählt, dann steht der Fokus im Titel; „Abbrechen“ schließt mit Fokus auf „Neues Board“; „Planung 2027“ anlegen öffnet das Board unter `planung-2027`; der Titel „Altsystem“ meldet die belegte Adresse wie im Umschalter, und es entsteht kein Board. (Browser)
-- [ ] Gegeben das Anlegen im Umschalter, wenn das Formular herausgelöst ist, dann verhält es sich unverändert: Anlegen öffnet das Board, Feldfehler und belegte Adresse wie vorher, „Abbrechen“ setzt den Fokus zurück — derselbe Regressionstest ist vor und nach dem Herauslösen grün. (Browser)
+- [x] Gegeben `mi` in der Übersicht (auch leer), wenn sie „Neues Board“ wählt, dann steht der Fokus im Titel; „Abbrechen“ schließt mit Fokus auf „Neues Board“; „Planung 2027“ anlegen öffnet das Board unter `planung-2027`; der Titel „Altsystem“ meldet die belegte Adresse wie im Umschalter, und es entsteht kein Board. (Browser)
+- [x] Gegeben das Anlegen im Umschalter, wenn das Formular herausgelöst ist, dann verhält es sich unverändert: Anlegen öffnet das Board, Feldfehler und belegte Adresse wie vorher, „Abbrechen“ setzt den Fokus zurück — derselbe Regressionstest ist vor und nach dem Herauslösen grün. (Browser)
 
 ## Betroffene Verzeichnisstruktur
 
