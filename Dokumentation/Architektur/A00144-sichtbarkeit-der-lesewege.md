@@ -31,9 +31,9 @@ Der Baustein macht die Reichweite jedes Lesewegs der API (Board, Aufgabe, Menge 
 
 ## Schnittstellen
 
-- eingehend (Soll, I0090, [ADR-0089](../ADRs/0089-nur-sichtbares-ueberall-jeder-weg-auch-jeder-lesende-nennt-seine-wirkung-nicht-sichtbar-heisst-404-wie-nicht-vorhanden-ein-sichtbarkeitstest-liest-jede-ausgabe-mit-marker-und-differenz.md)): dieselbe Pflichtangabe `wirkung` wie bei den Schreibwegen (Soll aus I0089, ADR-0088, Baustein A00143 im Zweig `karte/89`), ausgedehnt auf `GET` mit den Werten `board`, `aufgabe`, `sichtbare`, `instanz`, `offen`, `eigen`, `anonym`; `GET /api/endpunkte` nennt sie je Weg
+- eingehend (Soll, I0090, [ADR-0089](../ADRs/0089-nur-sichtbares-ueberall-jeder-weg-auch-jeder-lesende-nennt-seine-wirkung-nicht-sichtbar-heisst-404-wie-nicht-vorhanden-ein-sichtbarkeitstest-liest-jede-ausgabe-mit-marker-und-differenz.md)): dieselbe Pflichtangabe `wirkung` wie bei den Schreibwegen (Soll aus I0089, ADR-0088, Baustein A00143 im Zweig `karte/89`), ausgedehnt auf `GET` mit den Werten `board`, `aufgabe`, `sichtbare`, `instanz`, `offen`, `eigen`, `anonym`; `GET /api/endpunkte` nennt sie je Weg (Kurzform nach [ADR-0090](../ADRs/0090-endpunkte-als-kurzform-ohne-freitext-einzelheiten-eines-wegs-mit-weg-die-bisherige-liste-mit-format-voll-eigene-grenzen-je-form.md): `wirkung` und `mindeststufe` sind statisch je Weg, nur wo belegt, nie `null`; der Wertevorrat kommt in die Positivliste `Kurzformfelder.Vorrat`)
 - ausgehend (Soll): Startprüfung — ein Weg ohne Wirkung verweigert den Start; Fangweg und Dateiausgabe sind ausgenommen
-- Test (Soll): Sichtbarkeitstest S1–S6 (Adresse gleich nicht vorhanden, Mengen und Zähler, Strom, Markerscan über alle `GET`, Differenz mit und ohne verborgenes Board, Entzug) und Browserprobe mit Markerscan der Seite; feste Liste der bewussten Ausnahmen (unten)
+- Test (Soll): Sichtbarkeitstest S1–S6 (Adresse gleich nicht vorhanden, Mengen und Zähler, Strom, Markerscan über alle `GET`, Differenz mit und ohne verborgenes Board, Entzug; Welt-Regeln E8 Reihenfolge, E9 Sentinelwerte für Zahl- und Datumsfelder, E10 Zeile 6 eng; geerbte Klasse) und Browserprobe mit Markerscan der Seite; feste Liste der bewussten Ausnahmen (unten)
 - nicht Sache dieses Bausteins: die Sichtbarkeit selbst (`Sichtbarkeitsfilter`, `RechteRepository.FindeSichtbaresAsync`, `PlatzRepository.LiesSichtbareDerAufgabeAsync`), der Strom ([A00081](A00081-ereignisstrom-endpunkt.md)), die Zugangsgrenze Sitzung/Key ([A00111](A00111-key-zugang-an-den-datenwegen.md))
 
 ## Abhaengigkeiten
@@ -48,18 +48,18 @@ Der Baustein macht die Reichweite jedes Lesewegs der API (Board, Aufgabe, Menge 
 
 ## Offene Fragen
 
-- Das Fertig-Kriterium von I0090 sagt 403 für den direkten Aufruf, der Bestand antwortet 404 (kein Existenzorakel): Frage 1 an den PO in ADR-0089, Empfehlung 404.
-- Ereignisnummer und globale Aufgabennummern als bekannter Seitenkanal: Frage 2 an den PO, Empfehlung akzeptieren.
+- keine. Frage 1 (404 statt 403) und Frage 2 (Seitenkanäle) sind vom PO nach Empfehlung entschieden (`AI-Team/po-entscheidungen.md`, 2026-12-12); E3, E4 und die Termin-Id (2026-12-13) erweiterten die Liste auf sechs Zeilen.
 
 ## Notizen / Quellen
 
-**Inventur der Lesewege (Bestand, `main` 8475fe4e, 35 `MapGet`; Sichtbarkeit belegt durch Lesen, nicht durch Abtastung)**
+**Inventur der Lesewege (Bestand, Stand `main` mit #77, #79, #80, #81 und #287, 38 `MapGet` in `KanbanE.Web`: 10 board, 2 aufgabe, 3 sichtbare, 6 instanz, 9 offen, 2 eigen, 6 anonym; Sichtbarkeit belegt durch Lesen, nicht durch Abtastung)**
 
 | Gruppe | Weg | Sichtbarkeit entschieden in | Nicht sichtbar |
 |---|---|---|---|
 | board | `GET /api/boards/{slug}` | `BoardAnsehen.cs:21` → `RechteRepository.FindeSichtbaresAsync` | 404 `board.nicht-gefunden` |
 | board | `GET /api/boards/{slug}/spalten/{id}/karten` | `KartenSeiteLesen.cs:29` | 404 `board.nicht-gefunden` |
 | board | `GET /api/boards/{slug}/info` | `BoardInfoLesen.cs:13` | 404 |
+| board | `GET /api/boards/{slug}/termine` (#79), `/berichtsbasis` (#80), `/fever` (#81) | je Endpunkt zuerst `RechteRepository.FindeSichtbaresAsync` (nur aktive Boards), Termine immer mit BoardId und Id gesucht | 404 `board.nicht-gefunden` |
 | board | `GET /api/boards/{slug}/transkripte` | `BoardTranskriptLesen.cs:22` | 404 |
 | board (Stufe Administrator) | `GET /api/boards/{slug}/rechte` | `RechteLesen.cs:14`, Stufe `:20` | 404 `board.unbekannt`; sichtbar, aber kein Administrator: 403 |
 | board (Stufe Administrator) | `GET /api/boards/{slug}/loeschfolgen` | `Boardloeschzugang.cs:57-66` unter der Sperre | 404 `board.unbekannt`; sichtbar, kein Administrator: 403 |
@@ -74,15 +74,20 @@ Der Baustein macht die Reichweite jedes Lesewegs der API (Board, Aufgabe, Menge 
 | eigen | `GET /api/wer`, `GET /api/wer/keys` | Aufrufer | — |
 | anonym | `GET /`+Dateien, `/api/endpunkte` (3 Wege), `/api/instanz`, `/api/zertifikat` | — | — |
 
-Wege der noch nicht gemergten Zweige (`karte/77` Klassen des Boards, `/78` Anwendungen je Board, `/79` Termine, `/80` und `/81` Berichte, `/82` Transkripte): jeder trägt beim Merge die Wirkung `board` (oder `sichtbare`) und erscheint in der Welt des Tests.
+Klassen des Boards (#77) sind kein neuer Weg: ihre Bezeichnungen stehen in `GET /api/boards/{slug}` und tragen den Marker; die Klasse einer Aufgabe auf zwei Boards erscheint für einen Benutzer, der nur ein Board sieht, nur als Schlüssel, ohne Bezeichnung und Farbe (R00136, geerbte Klasse). Der Archiv-Reiter (#278) ist reine Oberfläche, `GET /api/archivierte-boards` unverändert. Noch nicht gemergt: `karte/78` (Anwendungen je Board, Feld in `GET /api/boards/{slug}`, kein neuer Weg) und `karte/82` (Transkripte je Board): wer nach I0090 merged, trägt Wirkung und Marker der eigenen Textfelder nach.
 
-**Feste Liste der bewussten Ausnahmen (Soll, Begründung je Zeile; Frage 2 an den PO):**
+**Feste Liste der bewussten Ausnahmen (geschlossen, sechs Zeilen wie R00136; PO #90 Frage 2, E3, E4, Termin-Id; Erweiterung nur mit eigener PO-Zeile; je Zeile nur die Zahl, nie Titel, Text, Slug, Name oder Benutzer):**
 
-| Ausnahme | Grund |
-|---|---|
-| Ereignisnummer `data.id` im Strom | globale Sequenz `dbo.EreignisNr`; Lücken zeigen Schreibaktivität anderswo, keinen Inhalt |
-| Nummer einer Aufgabe in einem **globalen** Nummernkreis (R00100) | der Kreis läuft über mehrere Boards; Lücken zeigen Aufgaben fremder Boards, keinen Titel |
-| Personen, Benutzer-Suche, Klassen, Signale, Anwendungen, Remotes, Transkriptvorgabe | instanzweite Verzeichnisse für jeden Angemeldeten (R00054); heute ohne Bezug zu einem Board (nach `karte/77` und `/78` wird die Klassen- und Anwendungsliste je Board gelesen und fällt unter `board`) |
+| Nr | Ausnahme | Grund |
+|---|---|---|
+| 1 | Ereignisnummer `data.id` im Strom | globale Sequenz `dbo.EreignisNr`; Lücken zeigen Schreibaktivität anderswo, keinen Inhalt |
+| 2 | Nummer einer Aufgabe in einem **globalen** Nummernkreis (R00100) | der Kreis läuft über mehrere Boards; Lücken zeigen Aufgaben fremder Boards, keinen Titel |
+| 3 | Personen, Benutzer-Suche, Klassen-Vorgabe (`GET /api/klassen`), Signale, Anwendungen, Remotes, Transkriptvorgabe | instanzweite Verzeichnisse für jeden Angemeldeten (R00054); ohne Bezug zu einem Board |
+| 4 | `nurHier` von `GET /api/boards/{slug}/loeschfolgen` (Mindeststufe Administrator) | zählt Aufgaben, die nach dem Löschen auf keinem Board liegen, über alle nicht gelöschten Boards, auch unsichtbare; die Löschwarnung muss wahr sein; nur der Zähler, nie Name, Slug, Id oder Zahl weiterer Boards |
+| 5 | Spaltennummer (`spalte`/`vonSpalte`) eines fremden Boards im Strom bei einer gemeinsamen Aufgabe | globale Folge ohne Inhalt; nur die Zahl, nie Spaltenname, Reihenfolge oder Zugehörigkeit; die Oberfläche darf eine unbekannte Spaltennummer nicht als Fehler zeigen |
+| 6 | Termin-Id: nur das Feld `id` der Einträge von `GET /api/boards/{slug}/termine`, an keinem anderen Weg | `IDENTITY`, instanzweite Folge; eine Lücke zeigt nur, dass irgendwo ein Termin angelegt wurde; nie Name, Datum, Farbe, Linie, Stärke oder Board; Zeile 6 eng (Matrix E10): weicht ein anderer Weg oder ein anderes Feld ab, ist der Test rot und die Frage neu an den product-owner |
+
+Jede Zeile ist im Differenztest an Weg **und** Feld gebunden; dieselbe Abweichung an einem anderen Feld oder Weg macht den Test rot (Gegenprobe je Zeile, Matrix F13).
 
 **Erster Test (Acceptance, echtes Programm, eigene Test-Datenbank):** Welt „Entwicklung“ (`jb` eingeladen) und „Personal“ (`jb` ohne Recht) mit einem Marker in jedem Textfeld, eine Aufgabe auf beiden Boards; `GET /api/boards?q=<Marker>` als `jb` ⇒ 200 mit `eintraege` leer und `gesamt` 0, derselbe Aufruf als `mi` ⇒ ein Eintrag; `GET /api/boards/personal` als `jb` ⇒ Antwort byte-gleich der für `/api/boards/gibt-es-nicht` (bis auf Datum und Anfragekennung). Ersetzte Provider: keine, echter Einstieg.
 
