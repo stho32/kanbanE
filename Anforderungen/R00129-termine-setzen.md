@@ -192,16 +192,16 @@ Als Administratorin möchte ich die Termine meines Boards in „Einrichten“ se
 - [x] Gegeben „Review“ (01.12.2026) und „Release“ (15.12.2026) bei heute 12.12.2026, wenn `mi` „Einrichten · Termine“ öffnet, dann sieht sie „Review“, dann „Release“ mit Name, Datum, Farbe mit Namen, Linienprobe und Stärke, „Review“ als vergangen markiert; ein Termin am 12.12.2026 gilt nicht als vergangen.
 - [x] Gegeben keine Termine, wenn `mi` die Seite öffnet, dann sagt sie, dass es noch keine Termine gibt, und bietet das Anlegen an.
 - [x] Gegeben `mi` gibt „Jahresende“ am 31.12.2026 in `blue`, `gepunktet`, `mittel` ein, wenn sie Farbe, Linie oder Stärke wechselt, dann folgt die Vorschau jedem Wechsel vor dem Speichern; nach dem Speichern steht „Jahresende“ mit dem Stand der Antwort in der Liste.
-- [ ] Gegeben jede der 16 × 3 × 3 = 144 Kombinationen aus Farbe, Linie und Stärke, wenn die Vorschau sie zeigt, dann hat jede eine eigene Darstellung, und die Linienarten sind auch ohne Farbe unterscheidbar.
-- [ ] Gegeben `mi` speichert, wenn die Antwort noch aussteht, dann ändert sich die Liste nicht, und ein zweites Speichern sendet nichts.
+- [x] Gegeben jede der 16 × 3 × 3 = 144 Kombinationen aus Farbe, Linie und Stärke, wenn die Vorschau sie zeigt, dann hat jede eine eigene Darstellung, und die Linienarten sind auch ohne Farbe unterscheidbar.
+- [x] Gegeben `mi` speichert, wenn die Antwort noch aussteht, dann ändert sich die Liste nicht, und ein zweites Speichern sendet nichts.
 - [x] Gegeben `ra` hat „Release“ inzwischen geändert, wenn `mi` ihre Änderung speichert, dann sagt die Seite das und bietet den neuen Stand an, und „Release“ behält die Werte von `ra`.
 - [x] Gegeben ein leerer Name, ein schon vergebener Name oder ein Datum außerhalb 2000–2100, wenn `mi` speichert, dann steht die Meldung in Worten am Feld, und ihre Eingabe bleibt.
-- [ ] Gegeben 20 Termine, wenn `mi` die Seite öffnet, dann bietet sie kein Anlegen an und sagt, dass höchstens 20 Termine möglich sind; hat ein anderer Administrator den 20. gerade gesetzt, sagt die Seite es nach dem Speichern und zeigt den neuen Stand.
+- [x] Gegeben 20 Termine, wenn `mi` die Seite öffnet, dann bietet sie kein Anlegen an und sagt, dass höchstens 20 Termine möglich sind; hat ein anderer Administrator den 20. gerade gesetzt, sagt die Seite es nach dem Speichern und zeigt den neuen Stand.
 - [x] Gegeben `mi` entfernt „Review“, wenn sie die Nachfrage abbricht, dann bleibt „Review“; bestätigt sie, verschwindet „Review“ mit der Antwort.
 - [x] Gegeben `ra` hat die Seite offen, wenn `mi` einen Termin anlegt, ändert oder entfernt, dann zeigt die Seite von `ra` den neuen Stand ohne Neuladen.
 - [x] Gegeben `tk` (bearbeiten) und `jb` (eingeladen), wenn sie „Einrichten“ öffnen bzw. die Adresse von „Einrichten · Termine“ direkt aufrufen, dann gibt es keinen Zugang „Termine“ bzw. „kein Recht“ mit Weg zurück zum Board.
 - [x] Gegeben ein Termin mit dem Namen `<b>x</b>`, wenn die Seite ihn zeigt, dann erscheint der Name als Text.
-- [ ] Gegeben 360 px Breite, hell und dunkel, wenn `mi` die Seite per Tastatur bedient, dann ist alles — auch das Datum — ohne waagrechtes Scrollen erreichbar und mit Kontrast 4,5:1 lesbar.
+- [x] Gegeben 360 px Breite, hell und dunkel, wenn `mi` die Seite per Tastatur bedient, dann ist alles — auch das Datum — ohne waagrechtes Scrollen erreichbar und mit Kontrast 4,5:1 lesbar.
 
 ## Betroffene Verzeichnisstruktur
 Logik im Themenordner `Source/KanbanE.BL/Boards/Termine/` (A00137: je Handlung ein Interactor, Repository als einziger Schreiber von `dbo.BoardTermin`, Lesestelle `Boardtermine`, Wertregeln); Migration in `Source/KanbanE.BL/Migrationen/` (nächste freie Nummer über alle Zweige zum Bauzeitpunkt); Kopierschritt über `Source/KanbanE.BL/Boardkopie/Boardteile.cs`; Web-Adapter in `Source/KanbanE.Web/Boards/`; Oberfläche in `Source/KanbanE.Web/wwwroot/` (`board-termine.js`/`.css` neben `board-spalten.js`, geteilte Tabelle `termin-linie.js`); Tests spiegeln die Themenordner in `KanbanE.BL.Tests`, `KanbanE.BL.IntegrationTests`, `KanbanE.AcceptanceTests`.

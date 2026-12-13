@@ -49,3 +49,24 @@ test("ein unbekanntes Wort oder eine freie Farbe setzt nichts und räumt vorhand
     assert.equal(domElement.werte.size, 0, `${farbe} ${wort} ${staerke}`);
   }
 });
+
+test("jede der 144 Kombinationen hat ihre eigene Darstellung, und ohne Farbe unterscheiden sich Linienarten und Stärken", () => {
+  const linie = starte();
+  const darstellungen = new Set();
+  const ohneFarbe = new Map();
+  for (const farbe of FARBEN) {
+    for (const wort of ["durchgezogen", "gestrichelt", "gepunktet"]) {
+      for (const staerke of ["duenn", "mittel", "dick"]) {
+        const domElement = neuesElement();
+        linie.setzeLinie(domElement, farbe, wort, staerke);
+        darstellungen.add([...domElement.werte.values()].join("|"));
+        ohneFarbe.set(`${wort}/${staerke}`, `${domElement.werte.get("--art")}|${domElement.werte.get("--breite")}`);
+      }
+    }
+  }
+
+  assert.equal(darstellungen.size, 144);
+  assert.equal(new Set(ohneFarbe.values()).size, 9);
+  assert.equal(new Set(["durchgezogen", "gestrichelt", "gepunktet"].map(wort => ohneFarbe.get(`${wort}/mittel`).split("|")[0])).size, 3);
+  assert.equal(new Set(["duenn", "mittel", "dick"].map(staerke => ohneFarbe.get(`durchgezogen/${staerke}`).split("|")[1])).size, 3);
+});
