@@ -257,6 +257,8 @@ public sealed class BoardDuplizierenIntegrationTests
                  VALUES ({board.Id}, N'Release', '2026-12-15', 'red', 'gestrichelt', 'dick', 1, SYSDATETIMEOFFSET(), {welt.Jb.Id}, SYSDATETIMEOFFSET(), {welt.Jb.Id});
             INSERT INTO dbo.BoardBerichtsbasis (BoardId, RechnenAb, ErledigtSpalteId, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
                  VALUES ({board.Id}, '2026-11-01', NULL, SYSDATETIMEOFFSET(), {welt.Jb.Id}, SYSDATETIMEOFFSET(), {welt.Jb.Id});
+            INSERT INTO dbo.BoardFever (BoardId, Puffer, Perzentil, Wochentage, GelbVon, GelbBis, RotVon, RotBis, Aufloesung, Zieltermin, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+                 VALUES ({board.Id}, 10, 85, 7, 20, 60, 60, 100, 7, '2026-12-31', SYSDATETIMEOFFSET(), {welt.Jb.Id}, SYSDATETIMEOFFSET(), {welt.Jb.Id});
             """);
 
     private static async Task PruefeKopierteWerteAsync(string verbindung, int vorlageId, int kopieId, int kopiererId)
