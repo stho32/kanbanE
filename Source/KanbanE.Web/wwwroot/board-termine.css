@@ -4,6 +4,11 @@
   min-inline-size: var(--kd-ziel);
 }
 
+/* Der Fokusring dieser Seite hält 4,5:1 auch im dunklen Thema und unterscheidet sich vom Rand der Hauptschaltfläche (R00129, Tastatur bei 360 px). */
+:is(#board-termine, #bt-rueckfrage) :is(a, button, input):focus-visible {
+  outline-color: var(--kd-accent-ink);
+}
+
 #board-termine .inp {
   inline-size: 100%;
 }

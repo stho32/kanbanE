@@ -26,7 +26,7 @@
     keinRecht: "Du hast kein Recht, die Termine dieses Boards einzurichten.",
     boardWeg: "Das Board ist nicht verfügbar.",
     leer: "Noch keine Termine.",
-    grenze: "Das Board hat 20 Termine. Entferne einen, bevor du einen weiteren anlegst.",
+    grenze: "Pro Board sind höchstens 20 Termine möglich.",
     terminWeg: "Der Termin wurde bereits entfernt.",
     zuViele: "Termin nicht angelegt. Das Board hat inzwischen 20 Termine.",
     veraltet: "Der Termin wurde inzwischen geändert. Deine Änderung wurde nicht gespeichert. Beim Laden wird dein Entwurf ersetzt.",
