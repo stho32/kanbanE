@@ -268,7 +268,9 @@ public class ArchitekturTests
             Path.Combine("Boards", "Spalten", "SpalteUmbenennen.cs"),
             Path.Combine("Boards", "Umbenennen", "BoardUmbenennen.cs"),
             Path.Combine("Boardkopie", "BoardDuplizieren.cs"),
-            Path.Combine("Personen", "Kuerzelwechsel", "KuerzelwechselRepository.cs")
+            Path.Combine("Personen", "Kuerzelwechsel", "KuerzelwechselRepository.cs"),
+            Path.Combine("Transkripterfassung", "BoardTranskriptSetzen.cs"),
+            Path.Combine("Transkripterfassung", "BoardTranskriptZuruecksetzen.cs")
         ];
         Assert.That(schreibstellen, Is.EquivalentTo(bekannte));
     }
