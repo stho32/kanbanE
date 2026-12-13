@@ -1,6 +1,5 @@
 using System.Collections.Frozen;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace KanbanE.Web.Api;
 
@@ -79,12 +78,12 @@ internal static class Wegeinzelheiten
         var istVerweis = schema.TryGetProperty("$ref", out var verweis);
         if (!istVerweis)
         {
-            return new Koerperbeschreibung(null, KopiereNachJson(schema));
+            return new Koerperbeschreibung(null, schema.Clone());
         }
 
         var name = (verweis.GetString() ?? "").Split('/').Last();
         var definition = schemas.GetProperty(name);
-        return new Koerperbeschreibung(name, KopiereNachJson(definition));
+        return new Koerperbeschreibung(name, definition.Clone());
     }
 
     private static List<Abfragebeschreibung>? LiesAbfragen(JsonElement operation)
@@ -108,7 +107,6 @@ internal static class Wegeinzelheiten
 
     private static JsonElement LiesSchemas(JsonElement dokument) => dokument.GetProperty("components").GetProperty("schemas");
 
-    private static JsonNode KopiereNachJson(JsonElement element) => JsonNode.Parse(element.GetRawText())!;
 
     private static string LiesText(JsonElement element, string feld) => LiesTextOderNull(element, feld) ?? "";
 

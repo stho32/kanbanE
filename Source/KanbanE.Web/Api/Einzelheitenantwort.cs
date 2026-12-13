@@ -1,4 +1,4 @@
-using System.Text.Json.Nodes;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace KanbanE.Web.Api;
@@ -18,7 +18,7 @@ internal sealed record Operationseinzelheit(
 // Schemaname und die Definition aus components/schemas; tiefere Verweise darin bleiben Verweise auf das Dokument.
 internal sealed record Koerperbeschreibung(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Schema,
-    JsonNode Definition);
+    JsonElement Definition);
 
 internal sealed record Abfragebeschreibung(
     string Name,

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -7,13 +8,13 @@ namespace KanbanE.AcceptanceTests.Testsprache.Api;
 // die Arbeit je Aufruf ist konstant und wächst nicht mit dem Wert (F1, F7).
 internal sealed partial class Beschreibungspruefung
 {
-    private static readonly string[] Abfragen =
+    private static readonly ImmutableArray<string> Abfragen =
     [
         "", Endpunktgrenzen.Kurz, Endpunktgrenzen.Voll, "?weg=/api/boards", "?weg=/api/boards/%7Bslug%7D", "?weg=/api/gibt-es-nicht-1", "?weg=a&weg=b",
         "?format=xml"
     ];
 
-    private static readonly string[] VerbotenerKopf =
+    private static readonly ImmutableArray<string> VerbotenerKopf =
     [
         "access-control-allow-origin:", "vary:", "etag:", "last-modified:", "expires:", "set-cookie:", "location:", "link:", "content-disposition:", "refresh:"
     ];
