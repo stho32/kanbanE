@@ -1767,3 +1767,17 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-13 | #283 | Entwicklertest | entwickler | bestanden | 2 min | claude · sonnet · Lauf 283-entwickler-3 |
 | 2026-12-13 | #80 | Entwicklung | entwickler | befund | 2 h 5 min | claude · sonnet · Lauf 80-entwickler-1 |
 | 2026-12-13 | #80 | Entwicklung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 80-product-owner-3 |
+| 2026-12-13 | #283 | Kennzahlen | — | — | 7 h 45 min | Läufe 6 (befund 1, bestanden 5) · Rollenzeit 3 h 48 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 7 h 45 min |
+| 2026-12-13 | #80 | Entwicklung | entwickler | bestanden | 24 min | claude · sonnet · Lauf 80-entwickler-2 |
+| 2026-12-13 | #80 | Auto-Reviews | architekt | bestanden | 0 min | claude · sonnet · Lauf 80-architekt-2 |
+| 2026-12-13 | #80 | Auto-Reviews | planer | bestanden | 1 min | claude · opus · Lauf 80-planer-2 |
+| 2026-12-13 | #80 | Nacharbeit | code-reviewer | bestanden | 7 min | opencode · openai/gpt-6.3-astra · Lauf 80-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #80 | Nacharbeit | security-reviewer | bestanden | 7 min | claude · sonnet · Lauf 80-security-reviewer-2 |
+| 2026-12-13 | #80 | Nacharbeit | ux-reviewer | bestanden | 14 min | opencode · openai/gpt-6.3-astra · Lauf 80-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #80 | Auto-Reviews | entwickler | bestanden | 27 min | claude · sonnet · Lauf 80-entwickler-3 |
+| 2026-12-13 | #79 | Detailplanung | entwickler | befund | 1 h 59 min | claude · sonnet · Lauf 79-entwickler-1 |
+| 2026-12-13 | #80 | Entwicklertest | entwicklertester | bestanden | 10 min | opencode · openai/gpt-6.3-astra · Lauf 80-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #80 | Entwicklertest | entwickler | bestanden | 5 min | claude · sonnet · Lauf 80-entwickler-4 |
+| 2026-12-13 | #79 | Entwicklung | entwickler | bestanden | 41 min | claude · sonnet · Lauf 79-entwickler-2 |
+| 2026-12-13 | #278 | Entwicklung | entwickler | bestanden | 54 min | opencode · openai/gpt-6.3-astra · Lauf 278-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #278 | Entwicklung | planer | bestanden | 2 min | claude · opus · Lauf 278-planer-2 |
