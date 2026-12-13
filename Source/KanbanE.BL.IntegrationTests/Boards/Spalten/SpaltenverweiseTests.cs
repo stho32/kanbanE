@@ -17,7 +17,8 @@ public sealed class SpaltenverweiseTests
         var befunde = await BefundeAsync(datenbank.Verbindungszeichenfolge);
 
         Assert.That(befunde, Is.Empty, string.Join(Environment.NewLine, befunde));
-        Assert.That(Spaltenverweise.Bestand.Select(eintrag => eintrag.Tabelle), Is.EquivalentTo(new[] { "dbo.Platz" }), "Positivkontrolle: heute zeigt nur dbo.Platz auf die Spalte");
+        Assert.That(Spaltenverweise.Bestand.Select(eintrag => eintrag.Tabelle), Is.EquivalentTo(new[] { "dbo.Platz", "dbo.BoardBerichtsbasis" }),
+            "Positivkontrolle: heute zeigen dbo.Platz (Karten) und dbo.BoardBerichtsbasis (Einstellung „Erledigt heißt“) auf die Spalte");
         Assert.That(Spaltenverweise.Anhaengend.Keys, Is.EquivalentTo(new[] { "dbo.Spaltenwechsel" }));
     }
 

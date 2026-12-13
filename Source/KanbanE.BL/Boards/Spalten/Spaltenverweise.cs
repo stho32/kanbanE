@@ -11,7 +11,12 @@ internal static class Spaltenverweise
             SELECT COUNT(*)
               FROM dbo.Platz WITH (READCOMMITTEDLOCK)
              WHERE SpalteId = @SpalteId;
-            """, Verweisart.Karten)
+            """, Verweisart.Karten),
+        new("dbo.BoardBerichtsbasis", """
+            SELECT COUNT(*)
+              FROM dbo.BoardBerichtsbasis WITH (READCOMMITTEDLOCK)
+             WHERE ErledigtSpalteId = @SpalteId;
+            """, Verweisart.Einstellung)
     ];
 
     // Tabellen, die eine Spalte nennen, ohne beim Entfernen zu wirken: anhängende Historie (INSTEAD-OF-Trigger, kein Fremdschlüssel).

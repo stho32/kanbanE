@@ -427,6 +427,9 @@ internal sealed class EreignisRepository
     internal const string KlasseAngelegt = "klasse.angelegt";
     internal const string KlasseGeaendert = "klasse.geaendert";
     internal const string KlasseEntfernt = "klasse.entfernt";
+    internal const string RechnenAbGesetzt = "board.rechnen-ab-gesetzt";
+    internal const string ErledigtHeisstGesetzt = "board.erledigt-heisst-gesetzt";
+    internal const string BerichtsbasisGeaendert = "board.berichtsbasis-geaendert";
 
     // Je Handlung an den Klassen eines Boards genau eine Zeile (ADR-0082 Entscheidung 8); die Werte nennen die Klasse über ihre Identität (klasseId), Bezeichnung und Farbe
     // stehen nur als Wert im Verlauf. Der Weckruf trägt weder Schlüssel noch Bezeichnung (Strommeldung).
@@ -440,6 +443,20 @@ internal sealed class EreignisRepository
         ];
         var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
         return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
+    }
+
+    // Je wirksame Änderung der Berichtsbasis genau eine Zeile im Verlauf (ADR-0085 Entscheidung 7): `board.rechnen-ab-gesetzt` mit dem Datum, `board.erledigt-heisst-gesetzt` mit der Spalten-Id
+    // als Wert (nie der Name). Der Weckruf trägt eine eigene, inhaltslose Art: beide Handlungen laden dasselbe nach.
+    internal async Task<GeschriebenesEreignis> BerichtsbasisAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
+        string verlaufsart, object? alterWert, object? neuerWert, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.HandelndePersonId)),
+            new("@Art", verlaufsart), new("@AlterWert", JsonOderLeer(alterWert)), new("@NeuerWert", JsonOderLeer(neuerWert))
+        ];
+        var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), boardId, BerichtsbasisGeaendert, jetzt);
     }
 
     private static object JsonOderLeer(object? wert)

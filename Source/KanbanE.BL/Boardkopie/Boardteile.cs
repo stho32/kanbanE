@@ -20,6 +20,9 @@ internal static class Boardteile
             "Die eigenen Klassen bleiben erhalten und sind unwirksam; die Kopie behält die Identität (KlasseId), nie den Schlüssel als Text.",
             ["KlasseId", "Bezeichnung", "Farbe", "Position"],
             ["BoardId", "Quelle", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId"]);
+        yield return new KopierterBoardteil("dbo.BoardBerichtsbasis", "BerichtsbasisKopierenAsync",
+            "Die Einstellung bleibt gespeichert und ist unwirksam; sie hält keine Spalte fest, weil beim Löschen des Boards alle Spalten bleiben.",
+            ["RechnenAb"], ["BoardId", "ErledigtSpalteId", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId"]);
         yield return new NichtKopiert("dbo.BoardRecht", "Die Kopie hat nur den Kopierer als Administrator.",
             "Gespeicherte Rechte verleihen keinen Zugriff auf das gelöschte Board.");
         yield return new NichtKopiert("dbo.BoardNutzung", "Nutzung ist personenbezogen und beginnt beim Öffnen.",
