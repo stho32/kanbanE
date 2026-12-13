@@ -1,6 +1,6 @@
 ---
 id: R00128
-status: Neu
+status: Erledigt
 datum: 2026-12-12
 ---
 
@@ -104,29 +104,29 @@ Fertig-Kriterium (wörtlich): Gegeben `mi` verwaltet die archivierten Boards „
 
 ### Reiter und Liste
 
-- [ ] **Erster Test** (Browser, echtes Programm; A00132 „Erster Test“): Gegeben `mi` mit den archivierten „Altsystem“ (3 Karten) und „Altakte“, wenn sie `#/archiv` öffnet, dann ist der Reiter „Archiviert (2)“ gewählt, beide Zeilen zeigen „Archiviert von Mira Imhof (mi) am …“ und die Kartenzahl („Altsystem“: 3), keine Zeile hat einen Verweis zum Öffnen; über den Reiter „Archiviert (2)“ aus `#/boards` kommt sie zum selben Bild.
-- [ ] Gegeben `mi` mit 27 archivierten Boards, darunter „Altsystem“, wenn sie den Reiter „Archiviert (27)“ öffnet, dann stehen 25 Zeilen da, „Mehr laden“ hängt die übrigen 2 an, die Suche „Altsys“ zeigt nur „Altsystem“, und der Reiter heißt weiter „Archiviert (27)“ (zählt nicht die Suchtreffer). (Browser)
-- [ ] Gegeben `mi` hat kein archiviertes Board, wenn sie `#/archiv` öffnet, dann heißt der Reiter „Archiviert (0)“ und die Seite zeigt „Kein archiviertes Board.“. (Browser)
-- [ ] Gegeben `mi` öffnet den Reiter „Archiviert“ und der Server antwortet beim Laden mit einem Fehler, dann zeigt die Seite „Boards konnten nicht geladen werden.“ mit „Erneut versuchen“; läuft die Sitzung ab, öffnet sich die Anmeldeseite statt der Meldung. (Browser, verzögert antwortender Fake)
-- [ ] Gegeben `mi` wechselt vom Reiter „Archiviert“ zum Reiter „Aktiv“ und zurück, dann lädt jeder Reiter seine Liste ab Seite 1 neu, eine späte Antwort des verlassenen Reiters ändert die angezeigte Liste nicht, und Zurück im Browser führt zum vorigen Reiter. (Browser, verzögert antwortender Fake mit 500 ms)
+- [x] **Erster Test** (Browser, echtes Programm; A00132 „Erster Test“): Gegeben `mi` mit den archivierten „Altsystem“ (3 Karten) und „Altakte“, wenn sie `#/archiv` öffnet, dann ist der Reiter „Archiviert (2)“ gewählt, beide Zeilen zeigen „Archiviert von Mira Imhof (mi) am …“ und die Kartenzahl („Altsystem“: 3), keine Zeile hat einen Verweis zum Öffnen; über den Reiter „Archiviert (2)“ aus `#/boards` kommt sie zum selben Bild.
+- [x] Gegeben `mi` mit 27 archivierten Boards, darunter „Altsystem“, wenn sie den Reiter „Archiviert (27)“ öffnet, dann stehen 25 Zeilen da, „Mehr laden“ hängt die übrigen 2 an, die Suche „Altsys“ zeigt nur „Altsystem“, und der Reiter heißt weiter „Archiviert (27)“ (zählt nicht die Suchtreffer). (Browser)
+- [x] Gegeben `mi` hat kein archiviertes Board, wenn sie `#/archiv` öffnet, dann heißt der Reiter „Archiviert (0)“ und die Seite zeigt „Kein archiviertes Board.“. (Browser)
+- [x] Gegeben `mi` öffnet den Reiter „Archiviert“ und der Server antwortet beim Laden mit einem Fehler, dann zeigt die Seite „Boards konnten nicht geladen werden.“ mit „Erneut versuchen“; läuft die Sitzung ab, öffnet sich die Anmeldeseite statt der Meldung. (Browser, verzögert antwortender Fake)
+- [x] Gegeben `mi` wechselt vom Reiter „Archiviert“ zum Reiter „Aktiv“ und zurück, dann lädt jeder Reiter seine Liste ab Seite 1 neu, eine späte Antwort des verlassenen Reiters ändert die angezeigte Liste nicht, und Zurück im Browser führt zum vorigen Reiter. (Browser, verzögert antwortender Fake mit 500 ms)
 
 ### Angebot gleich Recht
 
-- [ ] Gegeben je ein Mensch jeder Rolle auf einem archivierten Board (eingeladen, bearbeiten, administrator, Superadmin ohne Recht, Superadmin mit eigenem Recht „eingeladen“), wenn für jede Aktion (Zurückholen, Löschen) Angebot und Server verglichen werden, dann gilt: angeboten ⇔ der Server nimmt an, nicht angeboten ⇒ der Server lehnt ab und das Board bleibt archiviert — abgetastet über die ganze Tabelle 5 × 2 = 10 Zellen, nicht an Beispielen. (Akzeptanz über API- und Browser-Treiber bzw. node gegen dieselbe Tabelle)
-- [ ] Gegeben `tk` bearbeitet das archivierte „Altsystem“, wenn er den Reiter „Archiviert“ öffnet, dann heißt er „Archiviert (0)“, es steht keine Zeile da und „Kein archiviertes Board.“ erscheint. (Browser)
+- [x] Gegeben je ein Mensch jeder Rolle auf einem archivierten Board (eingeladen, bearbeiten, administrator, Superadmin ohne Recht, Superadmin mit eigenem Recht „eingeladen“), wenn für jede Aktion (Zurückholen, Löschen) Angebot und Server verglichen werden, dann gilt: angeboten ⇔ der Server nimmt an, nicht angeboten ⇒ der Server lehnt ab und das Board bleibt archiviert — abgetastet über die ganze Tabelle 5 × 2 = 10 Zellen, nicht an Beispielen. (Akzeptanz über API- und Browser-Treiber bzw. node gegen dieselbe Tabelle)
+- [x] Gegeben `tk` bearbeitet das archivierte „Altsystem“, wenn er den Reiter „Archiviert“ öffnet, dann heißt er „Archiviert (0)“, es steht keine Zeile da und „Kein archiviertes Board.“ erscheint. (Browser)
 
 ### Zurückholen und Löschen
 
-- [ ] Gegeben „Archiviert (2)“, wenn `mi` „Zurückholen“ bei „Altsystem“ wählt und vor der Antwort ein zweites Mal auslöst, dann geht genau eine Anfrage an den Server, die Zeile zeigt „Wird zurückgeholt …“; nach Erfolg ist die Zeile fort, der Reiter heißt „Archiviert (1)“, „Board „Altsystem“ ist wieder da.“ erscheint mit „Board öffnen“, das `#/board/altsystem` mit 3 Karten öffnet, und im Reiter „Aktiv“ steht „Altsystem“. (Browser, verzögert antwortender Fake)
-- [ ] Gegeben „Altsystem“ wurde inzwischen von anderer Stelle gelöscht, wenn `mi` „Zurückholen“ wählt, dann ist die Zeile fort und „Das Board ist nicht mehr im Archiv.“ erscheint ohne „Board öffnen“; hat `mi` inzwischen das Administratorrecht verloren, wird die Liste neu geladen und „Altsystem“ steht nicht mehr im Reiter. (Browser)
-- [ ] Gegeben der Server bestätigt das Zurückholen nicht (Fehler oder Netzabbruch), dann bleibt die Zeile, „Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.“ erscheint, und „Erneut versuchen“ sendet die Anfrage noch einmal. (Browser, Fake)
-- [ ] Gegeben „Altakte“ zwischen „Altsystem“ und „Archiv 2019“ im Reiter „Archiviert (3)“, wenn `mi` „Löschen …“ wählt und `altakte` eintippt, dann bleibt die Übersicht offen, die Zeile ist fort, „Board „Altakte“ gelöscht.“ wird angesagt, der Reiter heißt „Archiviert (2)“ und der Fokus steht auf „Archiv 2019“; „Abbrechen“ in der Rückfrage ändert nichts. (Browser)
+- [x] Gegeben „Archiviert (2)“, wenn `mi` „Zurückholen“ bei „Altsystem“ wählt und vor der Antwort ein zweites Mal auslöst, dann geht genau eine Anfrage an den Server, die Zeile zeigt „Wird zurückgeholt …“; nach Erfolg ist die Zeile fort, der Reiter heißt „Archiviert (1)“, „Board „Altsystem“ ist wieder da.“ erscheint mit „Board öffnen“, das `#/board/altsystem` mit 3 Karten öffnet, und im Reiter „Aktiv“ steht „Altsystem“. (Browser, verzögert antwortender Fake)
+- [x] Gegeben „Altsystem“ wurde inzwischen von anderer Stelle gelöscht, wenn `mi` „Zurückholen“ wählt, dann ist die Zeile fort und „Das Board ist nicht mehr im Archiv.“ erscheint ohne „Board öffnen“; hat `mi` inzwischen das Administratorrecht verloren, wird die Liste neu geladen und „Altsystem“ steht nicht mehr im Reiter. (Browser)
+- [x] Gegeben der Server bestätigt das Zurückholen nicht (Fehler oder Netzabbruch), dann bleibt die Zeile, „Das Zurückholen konnte nicht bestätigt werden. Das Board kann trotzdem bereits zurückgeholt worden sein.“ erscheint, und „Erneut versuchen“ sendet die Anfrage noch einmal. (Browser, Fake)
+- [x] Gegeben „Altakte“ zwischen „Altsystem“ und „Archiv 2019“ im Reiter „Archiviert (3)“, wenn `mi` „Löschen …“ wählt und `altakte` eintippt, dann bleibt die Übersicht offen, die Zeile ist fort, „Board „Altakte“ gelöscht.“ wird angesagt, der Reiter heißt „Archiviert (2)“ und der Fokus steht auf „Archiv 2019“; „Abbrechen“ in der Rückfrage ändert nichts. (Browser)
 
 ### Alter Einstieg und Rückbau
 
-- [ ] Gegeben `mi` verwaltet 0, 1 bzw. 3 archivierte Boards, wenn sie den Umschalter öffnet, dann gibt es keine Zeile „Archivierte Boards (n)“, und „Alle Boards“ ist die letzte Zeile. (Browser)
-- [ ] Gegeben `mi` archiviert „Bau“ aus „Einrichten · Allgemein“, dann endet die Rückfrage mit „Du kannst das Board unter „Boardübersicht → Archiviert“ zurückholen.“; nach dem Bestätigen erscheint wie bisher „Board „Bau“ archiviert.“ mit „Rückgängig“, und „Rückgängig“ holt „Bau“ zurück. (Browser; Bestandstest vorher und nachher grün)
-- [ ] Gegeben die Erste-Test-Welt, wenn alle Abläufe dieser Anforderung im Browser laufen, dann ruft die Oberfläche `/api/archivierte-boards` kein einziges Mal auf (Netzprotokoll), und keine Datei der Oberfläche enthält den Pfad noch. (Browser und Quelltextprobe)
+- [x] Gegeben `mi` verwaltet 0, 1 bzw. 3 archivierte Boards, wenn sie den Umschalter öffnet, dann gibt es keine Zeile „Archivierte Boards (n)“, und „Alle Boards“ ist die letzte Zeile. (Browser)
+- [x] Gegeben `mi` archiviert „Bau“ aus „Einrichten · Allgemein“, dann endet die Rückfrage mit „Du kannst das Board unter „Boardübersicht → Archiviert“ zurückholen.“; nach dem Bestätigen erscheint wie bisher „Board „Bau“ archiviert.“ mit „Rückgängig“, und „Rückgängig“ holt „Bau“ zurück. (Browser; Bestandstest vorher und nachher grün)
+- [x] Gegeben die Erste-Test-Welt, wenn alle Abläufe dieser Anforderung im Browser laufen, dann ruft die Oberfläche `/api/archivierte-boards` kein einziges Mal auf (Netzprotokoll), und keine Datei der Oberfläche enthält den Pfad noch. (Browser und Quelltextprobe)
 
 ## Betroffene Verzeichnisstruktur
 
