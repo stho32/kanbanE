@@ -229,9 +229,10 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         PruefeFehlercodes(antworten, "503", "strom.zu-viele");
     }
 
+    // R00134: die Zusammenfassung steht nur in der Vollform; die Prüfungen der bisherigen Liste fragen sie ausdrücklich.
     public async Task PruefeWeglisteAsync()
     {
-        var liste = (await _api.WeglisteAsync()).EnumerateArray().ToArray();
+        var liste = (await _api.VollformWurzelAsync()).GetProperty("endpunkte").EnumerateArray().ToArray();
         var sortiert = liste.Select(WegAus).OrderBy(weg => weg.Pfad, StringComparer.Ordinal).ThenBy(weg => weg.Methode, StringComparer.Ordinal);
         Assert.That(liste.Select(WegAus), Is.EqualTo(sortiert));
         var dokument = OperationenAus(await _api.DokumentAsync());
@@ -252,7 +253,7 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
     // K6, K8: der Kopf „ausweis“ sagt einem Agenten ohne Vorwissen, wie er den Key sendet; Kopfzeile, Form und Weg stammen nur von hier.
     public async Task PruefeAusweisDerWeglisteAsync()
     {
-        var wurzel = await _api.WeglisteWurzelAsync();
+        var wurzel = await _api.VollformWurzelAsync();
         Assert.That(wurzel.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "ausweis", "endpunkte" }));
         var ausweis = wurzel.GetProperty("ausweis");
         Assert.That(ausweis.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "kopf", "form", "beispiel", "woher", "ohne", "nurSitzung", "wer" }));
@@ -392,8 +393,8 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
             if (sicht == 1)
             {
                 listenlaenge = danach.Koerperbytes.Length;
-                // PO #80 (po-entscheidungen.md Zeile 478): Grenze von /api/endpunkte 40 960 Byte.
-                Assert.That(listenlaenge, Is.InRange(1, 40_960));
+                // PO #287 (ADR-0090): die Kurzform ist die Standardantwort, ihre Grenze steht in Endpunktgrenzen.
+                Assert.That(listenlaenge, Is.InRange(1, Endpunktgrenzen.Kurzform));
             }
         }
 

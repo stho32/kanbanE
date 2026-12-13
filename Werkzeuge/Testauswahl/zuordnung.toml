@@ -243,6 +243,7 @@ muster = "Source/KanbanE.Web/Api/*.cs"
 wirkung = "thema"
 thema = "Api"
 direkt = [
+    "EndpunktkurzformTests", "AlsAgentBeschreibungTests",
     "PasswortNeuSetzenBrowserTests", "PersonenImBrowserTests",
     "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests",
 ]
@@ -250,6 +251,7 @@ direkt = [
 muster = "Source/KanbanE.Web/ApiBeschreibung.cs"
 wirkung = "breit"
 direkt = [
+    "EndpunktkurzformTests", "AlsAgentBeschreibungTests",
     "PasswortNeuSetzenBrowserTests", "PersonenImBrowserTests",
     "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests",
 ]

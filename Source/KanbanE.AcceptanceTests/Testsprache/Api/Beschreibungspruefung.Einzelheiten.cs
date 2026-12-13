@@ -114,7 +114,7 @@ internal sealed partial class Beschreibungspruefung
         await GleichAsync(ref404, UnterWeg("%", "%G1", "%1", "%ZZ/api/boards", "%C3%28", "%ED%A0%80", "%F0%9F%98", "%00", "%FF%FE", "%EF%BB%BF/api/boards",
             "%C0%AF", "%20", "+", "%09", "%E2%80%8B"));
         await GleichAsync(ref404, UnterWeg("__proto__", "constructor", "toString", "GetHashCode", "Item", "$ref", "%23/paths", "paths", "/paths", "components",
-            "/components/schemas/Fehlerantwort", "/openapi.json", "$", "*", ".*", "%25", "/api/*", "/api/%25", "/api/", "/api", "/api/endpunkte/"));
+            "/components/schemas/Fehlerantwort", "/openapi.json", "$", "*", ".*", "%25", "/api/*", "/api/%25", "/api/", "/api/endpunkte/"));
         await GleichAsync(ref404, UnterWeg("/api/../api/boards", "../", "/api/boards/.."));
         // B10: echte, aber nicht beschriebene Wege antworten wie jeder erfundene
         await GleichAsync(ref404, UnterWeg("/", "/index.html", "/favicon.ico", "/health", "/api/unbekannt", "/api/{**rest}"));
@@ -238,9 +238,8 @@ internal sealed partial class Beschreibungspruefung
             PruefeOperation(operation, eigene[Text(operation, "methode")], dokument, weg);
         }
 
-        var fremdePfade = Regex.Matches(scheibe.GetRawText(), "/api[A-Za-z0-9/{}._-]*").Select(treffer => treffer.Value).Where(wert => !bekanntePfade.Contains(wert));
-        Assert.That(fremdePfade.Where(wert => wert.Length > 5 && wert.Contains('/', StringComparison.Ordinal) && !pfad.StartsWith(wert, StringComparison.Ordinal)),
-            Is.Empty, $"{pfad}: nennt keinen Pfad außerhalb M");
+        var genannte = Regex.Matches(scheibe.GetRawText(), "/api[A-Za-z0-9/{}._-]*").Select(treffer => treffer.Value.TrimEnd('.', '-', '_', '/'));
+        Assert.That(genannte.Where(wert => !bekanntePfade.Contains(wert)), Is.Empty, $"{pfad}: nennt keinen Pfad außerhalb M");
     }
 
     private static void PruefeOperation(JsonElement operation, JsonElement ausDemDokument, JsonElement dokument, string weg)

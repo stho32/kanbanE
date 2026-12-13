@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Agenten;
+using KanbanE.AcceptanceTests.Testsprache.Api;
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -12,8 +13,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
 public sealed class AlsAgentBeschreibungTests
 {
     private const int GrenzeOpenapiInByte = 327_680;
-    // PO #80 (po-entscheidungen.md Zeile 478): Grenze von /api/endpunkte 40 960 Byte, Schwelle 36 864 Byte (90 %); erreichen heißt Frage an den PO.
-    private const int GrenzeEndpunkteInByte = 40_960;
     private static readonly ImmutableArray<string> Codes = ["wer.ungueltig", "wer.unbekannt", "wer.keine-vertretung", "wer.stillgelegt", "wer.umbenannt"];
 
     [Test]
@@ -22,9 +21,12 @@ public sealed class AlsAgentBeschreibungTests
         await using var fall = await AlsAgent.GegebenAsync();
         var openapi = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/openapi.json", KoerperbytesLesen: true));
         var endpunkte = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/endpunkte", KoerperbytesLesen: true));
-        TestContext.Progress.WriteLine($"Größe openapi.json {openapi.Koerperbytes.Length} Byte (Grenze {GrenzeOpenapiInByte}), endpunkte {endpunkte.Koerperbytes.Length} Byte (Grenze {GrenzeEndpunkteInByte})");
+        var vollform = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/endpunkte?format=voll", KoerperbytesLesen: true));
+        TestContext.Progress.WriteLine($"Größe openapi.json {openapi.Koerperbytes.Length} Byte (Grenze {GrenzeOpenapiInByte}), endpunkte {endpunkte.Koerperbytes.Length} Byte " +
+            $"(Grenze {Endpunktgrenzen.Kurzform}), Vollform {vollform.Koerperbytes.Length} Byte (Grenze {Endpunktgrenzen.Vollform})");
         Assert.That(openapi.Koerperbytes.Length, Is.LessThanOrEqualTo(GrenzeOpenapiInByte));
-        Assert.That(endpunkte.Koerperbytes.Length, Is.LessThanOrEqualTo(GrenzeEndpunkteInByte));
+        Assert.That(endpunkte.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.Kurzform));
+        Assert.That(vollform.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.Vollform));
 
         using var dokument = JsonDocument.Parse(openapi.Inhalt);
         var keyWege = 0;
@@ -77,6 +79,44 @@ public sealed class AlsAgentBeschreibungTests
         foreach (var code in Codes)
         {
             Assert.That(seite.Inhalt, Does.Contain(code), "die Seite nennt " + code);
+        }
+    }
+
+    // T9, R00134: ein Agent ohne Vorwissen liest die Kurzform, holt die Einzelheiten des einen Wegs und baut daraus seinen Aufruf.
+    [Test]
+    public async Task Wenn_ein_Agent_nur_die_Kurzform_und_die_Einzelheiten_eines_Wegs_liest_dann_legt_er_ein_Board_an_und_liest_weniger_als_30_KB()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        var kurzform = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/endpunkte", KoerperbytesLesen: true));
+        using var liste = JsonDocument.Parse(kurzform.Inhalt);
+        var anlegen = liste.RootElement.GetProperty("endpunkte").EnumerateArray()
+            .Single(weg => weg.GetProperty("methode").GetString() == "POST" && weg.GetProperty("pfad").GetString() == "/api/boards");
+        Assert.That(anlegen.GetProperty("zugangsgrenze").GetString(), Is.EqualTo("auch-key"));
+        var weg = anlegen.GetProperty("pfad").GetString();
+
+        var einzelheiten = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/endpunkte?weg={weg}", KoerperbytesLesen: true));
+        using var scheibe = JsonDocument.Parse(einzelheiten.Inhalt);
+        var post = scheibe.RootElement.GetProperty("operationen").EnumerateArray().Single(operation => operation.GetProperty("methode").GetString() == "POST");
+        var pflichtfelder = post.GetProperty("koerper").GetProperty("definition").GetProperty("required").EnumerateArray().Select(feld => feld.GetString()!).ToArray();
+        Assert.That(pflichtfelder, Is.EqualTo(new[] { "titel" }));
+        var koerper = JsonSerializer.Serialize(pflichtfelder.ToDictionary(feld => feld, feld => "Agentenboard aus der Kurzform"));
+
+        var antwort = await fall.RufeAsync("POST", weg!, koerper);
+
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        Assert.That(kurzform.Koerperbytes.Length + einzelheiten.Koerperbytes.Length, Is.LessThan(30_720));
+    }
+
+    // D1, R00134: mit gültigem Key, ohne Anmeldung und mit ungültigem Key kommen dieselben Bytes.
+    [Test]
+    public async Task Wenn_dieselbe_Abfrage_mit_gueltigem_Key_kommt_dann_gleicht_die_Antwort_der_ohne_Anmeldung_byte_fuer_byte()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        foreach (var abfrage in new[] { "", "?format=voll", "?weg=/api/boards", "?weg=/api/gibt-es-nicht-1", "?weg=a&weg=b" })
+        {
+            var ohne = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/endpunkte" + abfrage, KoerperbytesLesen: true));
+            var mitKey = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/endpunkte" + abfrage, Autorisierung: fall.Factory, KoerperbytesLesen: true));
+            Assert.That(BeschreibungApi.Fingerabdruck(mitKey), Is.EqualTo(BeschreibungApi.Fingerabdruck(ohne)), abfrage);
         }
     }
 

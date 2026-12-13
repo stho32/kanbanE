@@ -83,4 +83,39 @@ public class EndpunktkurzformTests
         await using var instanz = await Beschreibungspruefung.StarteAsync();
         await instanz.PruefeDokumentNenntAbfragenUndFehlerAsync();
     }
+
+    [Test]
+    public async Task Wenn_dieselbe_Abfrage_ohne_Anmeldung_mit_Sitzung_ungueltigem_Key_oder_fremdem_Host_kommt_dann_sind_die_Antworten_byte_gleich()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeGleicheBytesJeAufruferAsync();
+    }
+
+    [Test]
+    public async Task Wenn_fremde_Koepfe_mitkommen_dann_tragen_alle_Formen_no_store_nosniff_und_keinen_Zwischenspeicher_oder_Cookie()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeKopfzeilenAllerFormenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_200_Aufrufe_aller_Formen_kommen_dann_wird_einmal_gebaut_und_kein_Weg_kommt_hinzu()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeBauNurEinmalUeberAlleFormenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_200_Aufrufe_gleichzeitig_Einzelheiten_lesen_dann_gleicht_jede_Antwort_dem_Einzelaufruf()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeParallelLesendeEinzelheitenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_20000_verschiedene_unbekannte_Werte_kommen_dann_waechst_der_Dienst_nicht()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeKeinWachstumJeWertAsync();
+    }
 }

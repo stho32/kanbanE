@@ -135,6 +135,9 @@ internal sealed partial class Beschreibungspruefung
                 [new Zahlparameter("limit", "lesen.limit-ungueltig", 1, 200),
                     new Einzelparameter("nach", "lesen.cursor-ungueltig", cursor, cursor)]),
             new(NummernkreiseApi.Pfad, NummernkreiseApi.Pfad, "?seite=1", [new Zahlparameter("seite", "lesen.seite-ungueltig", 1, 100000)]),
+            new(Endpunktgrenzen.Pfad, Endpunktgrenzen.Pfad, Endpunktgrenzen.Kurz,
+                [new Einzelparameter("weg", Endpunktgrenzen.Fehlerwert, "/api/boards", "/api/benutzer"),
+                    new Einzelparameter("format", Endpunktgrenzen.Fehlerwert, "kurz", "voll")]),
             new(KuerzelApi.Folgenroute, "/api/personen/lesen/kuerzel-folgen", "?neu=anders", [neu]),
             new("/api/anwendungen/{kuerzel}/kuerzel-folgen", "/api/anwendungen/lesen/kuerzel-folgen", "?neu=anders", [neu])
         ];
