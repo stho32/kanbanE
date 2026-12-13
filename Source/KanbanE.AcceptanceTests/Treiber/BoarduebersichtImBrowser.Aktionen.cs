@@ -108,6 +108,13 @@ internal sealed partial class BoarduebersichtImBrowser
         await Expect(Link("Altsystem")).ToHaveCountAsync(0);
     }
 
+    public async Task PruefeEntfallAsync(string aktion)
+    {
+        await WaehleAsync(aktion);
+        if (aktion == "Duplizieren …") await ImDialog("Duplizieren").ClickAsync();
+        await PruefeEntfernungAsync();
+    }
+
     public async Task PruefeVerlustAsync(int status)
     {
         if (status == 401) await seite.RouteAsync("**/archivierung", route => route.FulfillAsync(new() { Status = 401, Body = "{}" }));
@@ -118,12 +125,15 @@ internal sealed partial class BoarduebersichtImBrowser
             await Expect(Zeilen.Filter(new() { HasText = "Altsystem" })).ToContainTextAsync("Bearbeiter");
             await PruefeAngebotAsync("Altsystem", false);
         }
-        if (status == 404)
-        {
-            await Expect(Bereich.GetByText("Das Board ist nicht mehr verfügbar. Die Liste wurde aktualisiert.", new() { Exact = true })).ToBeVisibleAsync();
-            await Expect(Link("Entwicklung")).ToBeVisibleAsync();
-            await Expect(Bereich).Not.ToContainTextAsync("Altsystem");
-        }
+        if (status == 404) await PruefeEntfernungAsync();
+    }
+
+    private async Task PruefeEntfernungAsync()
+    {
+        await Expect(Dialog).ToHaveCountAsync(0);
+        await Expect(Bereich.GetByText("Das Board ist nicht mehr verfügbar. Die Liste wurde aktualisiert.", new() { Exact = true })).ToBeVisibleAsync();
+        await Expect(Link("Entwicklung")).ToBeVisibleAsync();
+        await Expect(Bereich).Not.ToContainTextAsync("Altsystem");
     }
 
     public async Task LegePlanungAnAsync(bool mitKonflikt)

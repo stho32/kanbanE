@@ -71,6 +71,19 @@ public sealed class BoarduebersichtImBrowserTests
         await seite.Uebersicht.PruefeAktionAsync(aktion);
     }
 
+    [TestCase("Duplizieren …")]
+    [TestCase("Löschen …")]
+    public async Task Kein_Board_mehr_bei_der_Zeilenaktion(string aktion)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await welt.LegeBoardAnAsync("mi", "Altsystem");
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/boards");
+        await seite.Uebersicht.PruefeAngebotAsync("Altsystem", true);
+        var antwort = await welt.SendeAsync(new Apianfrage(HttpMethod.Delete, "/api/boards/altsystem", Cookie: welt.Cookie("sa")));
+        Assert.That(antwort.Status, Is.EqualTo(200));
+        await seite.Uebersicht.PruefeEntfallAsync(aktion);
+    }
+
     [TestCase(403)]
     [TestCase(404)]
     [TestCase(401)]

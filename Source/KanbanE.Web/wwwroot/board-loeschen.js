@@ -12,9 +12,9 @@
   const zahlformat = new Intl.NumberFormat("de-DE");
   let entwurf = null;
 
-  function oeffne(slug, titel, ausloeserDomElement, beiErfolg, beiFehler, ersatzfokus) {
+  function oeffne(slug, titel, ausloeserDomElement, beiErfolg, beiFehler, ersatzfokus, beiZugriffsverlust) {
     if (entwurf?.phase === "sendet" || dialogDomElement.open) return;
-    entwurf = { slug, titel, ausloeserDomElement, beiErfolg, beiFehler, ersatzfokus, hash: location.hash, phase: "laedt" };
+    entwurf = { slug, titel, ausloeserDomElement, beiErfolg, beiFehler, ersatzfokus, beiZugriffsverlust, hash: location.hash, phase: "laedt" };
     element("boardtitel").textContent = titel;
     element("adresse").textContent = slug;
     kanbanE.maskenbausteine.oeffneDialog(dialogDomElement, abbrechenDomElement);
@@ -121,6 +121,11 @@
     }
 
     const ausgang = fehlerausgang(antwort, wurdeGesendet);
+    if (kontext.beiZugriffsverlust && [403, 404].includes(antwort.status)) {
+      verwirf();
+      kontext.beiZugriffsverlust(antwort.status, ausgang.text);
+      return;
+    }
     if (!dialogDomElement.open) {
       verwirf();
       kontext.beiFehler(ausgang.text);

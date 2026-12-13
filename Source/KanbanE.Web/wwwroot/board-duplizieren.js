@@ -121,6 +121,12 @@
     }
 
     const meldung = beurteileFehler(status, inhalt);
+    if (entwurf.beiFehler && [403, 404].includes(status)) {
+      const beiFehler = entwurf.beiFehler;
+      verwirf();
+      beiFehler(status, meldung.text);
+      return;
+    }
     entwurf.meldung = meldung;
     if (!dialogDomElement.open) {
       const hinweisDomElement = element("geschlossen-fehler");

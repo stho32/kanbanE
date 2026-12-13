@@ -242,20 +242,21 @@
 
   function fuehreAus(text, board, anker) {
     const ziel = "#/board/" + board.slug;
+    const beiFehler = (status, meldung) => zeigeAktionsfehler(anker, status, meldung);
     element("aktionsfehler").hidden = true;
     switch (text) {
       case "Öffnen": location.hash = ziel; break;
       case "Einrichten": location.hash = ziel + "/allgemein"; break;
       case "Duplizieren …":
-        kanbanE.boardDuplizieren.oeffne(board.slug, board.titel, anker.id, folgt => aktualisiere(anker, folgt));
+        kanbanE.boardDuplizieren.oeffne(board.slug, board.titel, anker.id, folgt => aktualisiere(anker, folgt), beiFehler);
         break;
       case "Löschen …":
         kanbanE.boardLoeschen.oeffne(board.slug, board.titel, anker, (titel, folgt) => {
           melde(`Board „${titel}“ gelöscht.`);
           aktualisiere(anker, folgt);
-        }, text => zeigeAktionsfehler(null, text), () => element("titel"));
+        }, meldung => beiFehler(null, meldung), () => element("titel"), beiFehler);
         break;
-      case "Archivieren …": kanbanE.archivDialog.oeffne(board.slug, board.titel, anker, nachArchivierung, zeigeAktionsfehler); break;
+      case "Archivieren …": kanbanE.archivDialog.oeffne(board.slug, board.titel, anker, nachArchivierung, beiFehler); break;
     }
   }
 
@@ -263,7 +264,7 @@
   function aktualisiere(anker, fokusFolgt = true) {
     const zeileDomElement = anker.closest("li");
     const nachbarn = [zeileDomElement?.nextElementSibling, zeileDomElement?.previousElementSibling];
-    const ziele = [anker.id, ...nachbarn.map(zeile => zeile?.querySelector("a")?.id)];
+    const ziele = [anker.id, zeileDomElement?.querySelector("a")?.id, ...nachbarn.map(zeile => zeile?.querySelector("a")?.id)];
     beginne(Math.max(1, ansicht.geladen), 0, fokusFolgt ? ziele : null);
   }
 
@@ -305,10 +306,19 @@
       aktualisiere(board.ausloeserDomElement, fokusFolgt);
       return;
     }
+    if ([403, 404].includes(antwort.status)) {
+      zeigeAktionsfehler(board.ausloeserDomElement, antwort.status, "Du darfst dieses Board nicht zurückholen.");
+      return;
+    }
     melde("Das Zurückholen konnte nicht bestätigt werden. Bitte erneut versuchen.", board);
   }
 
-  function zeigeAktionsfehler(status, text) {
+  function zeigeAktionsfehler(anker, status, text) {
+    if ([403, 404].includes(status)) {
+      melde("");
+      aktualisiere(anker);
+    }
+    if (status === 404) text = "Das Board ist nicht mehr verfügbar. Die Liste wurde aktualisiert.";
     element("aktionsfehler").textContent = text;
     element("aktionsfehler").hidden = false;
   }
