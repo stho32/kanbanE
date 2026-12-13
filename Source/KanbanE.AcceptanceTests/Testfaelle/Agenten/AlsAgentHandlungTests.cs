@@ -39,6 +39,10 @@ public sealed class AlsAgentHandlungTests
         ["dbo.Signaleinrichtung.GeaendertVonBenutzerId"] = "Signale einrichten nur mit Sitzung",
         ["dbo.Transkriptvorgabe.GesetztVonBenutzerId"] = "Transkripte nur mit Sitzung",
         ["dbo.BoardTranskriptwert.GesetztVonBenutzerId"] = "Transkripte nur mit Sitzung",
+        ["dbo.BoardKlasse.AngelegtVonBenutzerId"] = "Klassen des Boards nur mit Sitzung",
+        ["dbo.BoardKlasse.GeaendertVonBenutzerId"] = "Klassen des Boards nur mit Sitzung",
+        ["dbo.BoardKlassenwahl.GesetztVonBenutzerId"] = "Klassen des Boards nur mit Sitzung",
+        ["dbo.Klasse.ErstmalsVonBenutzerId"] = "Klassenvorgabe der Instanz nur mit Sitzung",
         ["dbo.BoardBerichtsbasis.AngelegtVonBenutzerId"] = "Berichtsbasis nur mit Sitzung",
         ["dbo.BoardBerichtsbasis.GeaendertVonBenutzerId"] = "Berichtsbasis nur mit Sitzung",
     };
