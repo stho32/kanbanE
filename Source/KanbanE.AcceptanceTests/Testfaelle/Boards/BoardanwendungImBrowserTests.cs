@@ -198,4 +198,23 @@ public sealed class BoardanwendungImBrowserTests
         await mi.SiehtDieAnwendungenAsync(("gw", "gitreviewA", false), ("kd", "Neue Anwendung", true));
         Assert.That(AnwendungsbindungApi.LiesAnwendungen(await welt.LiesBoardAsync()), Is.EqualTo(new[] { "kd=Neue Anwendung" }), "der Haken hat die Bindung der Anwendung, die er nie gesehen hat, nicht gelöst");
     }
+
+    [TestCase(320, 568)]
+    [TestCase(360, 640)]
+    public async Task Wenn_zwoelf_lange_Namen_gebunden_sind_dann_behaelt_der_Kartenbereich_auf_dem_Telefon_eine_bedienbare_Hoehe_und_eine_Karte_oeffnet_sich(int breite, int hoehe)
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+        await welt.LegeKarteAnAsync("Kontrollkarte");
+        for (var nr = 0; nr < 12; nr++)
+        {
+            var kuerzel = $"a{(char)('a' + nr)}";
+            Assert.That((await welt.RegistriereAsync(kuerzel, $"Anwendungsverwaltung Nummer {nr:D2} mit sehr langem Namen")).Status, Is.EqualTo(201));
+            Assert.That((await welt.BindeAsync(kuerzel)).Status, Is.EqualTo(200));
+        }
+
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi", breite: breite);
+        await mi.StelleDasFensterAufAsync(breite, hoehe);
+
+        await mi.SiehtDenKartenbereichMitMindesthoeheUndOeffnetDieKarteAsync("Kontrollkarte", 160);
+    }
 }

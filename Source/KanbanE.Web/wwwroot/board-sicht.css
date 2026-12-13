@@ -20,7 +20,7 @@
   .board-bereich .titelzeile{flex:none;flex-wrap:nowrap;gap:8px;padding:4px 8px}
   .board-bereich .bordtitel{min-width:0;overflow-wrap:anywhere;line-height:1.2}
   .board-bereich .titelzeile .btn{flex:none;min-block-size:44px}
-  .bahnen{--spaltenlage-ziel:max(44px,var(--kd-ziel));min-height:0;border-inline:0;
+  .bahnen{--spaltenlage-ziel:max(44px,var(--kd-ziel));min-height:10rem;border-inline:0;
     scroll-snap-type:x mandatory;overscroll-behavior-x:contain;overflow-y:hidden;scrollbar-width:none}
   .bahnen>.bahn{flex-basis:100%;scroll-snap-align:start}
   .bahnen.bahnzug-laeuft{scroll-snap-type:none}
@@ -121,7 +121,8 @@ body:has(#board-ansage .board-abschluss-ansage) .board-abschluss-hinweis{
 .signal-zeichen .signal-namen{min-width:0;color:var(--kd-text);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
   -webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 
-/* Die Anwendungen des Boards im Kopf (I0078, Artboard D0007 #kopf-anwendungen): Text, kein Link; ohne Bindung entfällt die ganze Liste. */
+/* Die Anwendungen des Boards im Kopf (I0078, Artboard D0007 #kopf-anwendungen): Text, kein Link; ohne Bindung entfällt die ganze Liste.
+   Auf dem Telefon höchstens gut drei Zeilen hoch, der Rest scrollt im Kopf: zwölf lange Namen verdrängen sonst den Kartenbereich. */
 .kopf-chips{display:flex;flex-wrap:wrap;gap:6px;max-inline-size:100%;margin:0;padding:0;list-style:none}
 .kopf-chips[hidden]{display:none}
 .kopf-chips li{max-inline-size:100%;padding:3px 8px;background:var(--kd-surface);border:1px solid var(--kd-line-strong);color:var(--kd-text)}
@@ -130,5 +131,5 @@ body:has(#board-ansage .board-abschluss-ansage) .board-abschluss-hinweis{
 .kopf-chips .lang:is(:hover,:focus,.voll){white-space:normal;overflow-wrap:anywhere;outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
 @media (max-width: 600px){
   .board-bereich .titelzeile:has(.kopf-chips:not([hidden])){flex-wrap:wrap}
-  .board-bereich .kopf-chips{order:1;flex-basis:100%}
+  .board-bereich .kopf-chips{order:1;flex-basis:100%;max-block-size:5.5rem;overflow-y:auto;overscroll-behavior:contain}
 }

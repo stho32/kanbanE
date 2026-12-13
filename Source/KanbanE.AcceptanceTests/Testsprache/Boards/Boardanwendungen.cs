@@ -254,6 +254,12 @@ internal sealed class Boardanwendungen(Rechtevergabe vergabe) : IAsyncDisposable
         Assert.That(board.Inhalt, Does.Not.Contain("stand"), "das Board nennt genau Kürzel und Name");
     }
 
+    public async Task LegeKarteAnAsync(string titel)
+    {
+        var antwort = await vergabe.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/aufgaben", JsonSerializer.Serialize(new { titel, board = Slug }), "application/json", Mi));
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+    }
+
     // Eine zweite Administratorin löst die gebundene Anwendung, entfernt sie, trägt unter demselben Kürzel eine andere ein und bindet diese, während ein Reiter noch die frühere zeigt.
     public async Task TauscheDieGebundeneAnwendungUnterDemselbenKuerzelAsync(string kuerzel, string neuerName)
     {

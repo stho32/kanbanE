@@ -182,6 +182,22 @@ internal sealed partial class Anmeldeseite
         Assert.That(chips.X + chips.Width, Is.LessThanOrEqualTo(320 + 1), "die Chips liegen im Fenster");
     }
 
+    // Muss 2 der Nacharbeit: das Telefon hat nur eine kleine Höhe; die Chips dürfen den Kartenbereich nicht verdrängen.
+    public async Task StelleDasFensterAufAsync(int breite, int hoehe) => await _seite.SetViewportSizeAsync(breite, hoehe);
+
+    public async Task SiehtDenKartenbereichMitMindesthoeheUndOeffnetDieKarteAsync(string titel, int mindesthoehe)
+    {
+        var bahnen = _seite.Locator("#bahnen");
+        await Assertions.Expect(bahnen).ToBeVisibleAsync();
+        var kasten = await bahnen.BoundingBoxAsync();
+        Assert.That(kasten!.Height, Is.GreaterThanOrEqualTo(mindesthoehe), "der Kartenbereich behält eine bedienbare Höhe");
+        var chips = await _seite.Locator("#board-kopf-chips").BoundingBoxAsync();
+        Assert.That(chips!.Width, Is.LessThanOrEqualTo(_seite.ViewportSize!.Width), "die Chips liegen im Fenster");
+        var link = _seite.Locator("#bahnen a.karte-link").Filter(new() { HasText = titel });
+        await link.ClickAsync(new() { Timeout = 5000 });
+        await Assertions.Expect(_seite.Locator("#aufgabe-fenster")).ToBeVisibleAsync();
+    }
+
     // Hält die Seite auf dem gezeigten Stand: die Lesungen der Seite (Board und Register) scheitern, solange die Änderung hinter ihrem Rücken läuft. Jede Änderung meldet sich als Weckruf und löst
     // zwei Lesungen aus; erst wenn so viele gescheitert sind, wie die Änderung Weckrufe schickt, gibt die Seite das Lesen wieder frei.
     public async Task HaeltDenGezeigtenStandWaehrendAsync(string slug, int weckrufe, Func<Task> aendereHinterDemRuecken)
