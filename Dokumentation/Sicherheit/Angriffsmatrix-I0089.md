@@ -176,7 +176,7 @@ Offene Produktfragen an den product-owner: keine — beide Fragen der ADR sind e
 - Last und langsames Tröpfeln/große Körper: Karte öffnet keinen neuen körperlesenden Weg (ADR-0088: Body-Grenze nicht anwendbar); die bestehende Grenze gilt unverändert.
 - CORS/`Origin`: kein Fremd-Ursprung in dieser Zugriffsgrenze; `Herkunftsprüfung` ist Sache anderer Karten.
 - Sitzungsfixierung, Cookie-Attribute: Ausweis, nicht diese Grenze.
-- Stufenraster „bearbeiten heißt nicht einrichten“: I0252, eigene Interaction.
+- Stufenraster „bearbeiten heißt nicht einrichten“: I0253, eigene Interaction.
 - `GET` mit Schreibwirkung nur als Sollte-Zeile V19.
 
 ## Zur Bauabfolge

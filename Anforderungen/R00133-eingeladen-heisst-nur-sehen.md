@@ -12,7 +12,7 @@ Wer auf einem Board nur eingeladen ist, sieht das Board und seine Aufgaben, kann
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 2 (Benutzer mit Rechten je Board: eingeladen, bearbeiten, Administrator; API-Keys erben die Rechte ihres Benutzers), Leitplanke 3 (ein einziger Weg für Rechte über die REST-API) und Leitplanke 6 (ein Agent darf nie mehr als sein Benutzer).
 
-Nicht Umfang: das Stufenraster „Bearbeiten heißt nicht einrichten“ (I0252, PO #89 Frage 3); Sichtbarkeit fremder Boards (I0090); Rechte an Aufgaben auf mehreren Boards über das hier Festgehaltene hinaus (I0091); ein Wächter „Lesen ändert nichts“ für `GET`-Wege (ADR-0088, Härtung).
+Nicht Umfang: das Stufenraster „Bearbeiten heißt nicht einrichten“ (I0253, PO #89 Frage 3); Sichtbarkeit fremder Boards (I0090); Rechte an Aufgaben auf mehreren Boards über das hier Festgehaltene hinaus (I0091); ein Wächter „Lesen ändert nichts“ für `GET`-Wege (ADR-0088, Härtung).
 
 ### Domänenbezug
 - [Board](../Dokumentation/Domaenenwissen/D00001-board.md)
@@ -194,10 +194,10 @@ Vorplanung aus der WBS (F0101: B1356–B1363, F0102: B1364–B1365); welche Bubb
 
 ## Abhängigkeiten
 - Abhängig von: R00040 (I0087 Rechte vergeben und entziehen, gruen) — Stufen und Herabstufung.
-- Blockiert: I0252 Bearbeiten heißt nicht einrichten (Stufenraster; nutzt die Mindeststufe aus der Beschreibung).
+- Blockiert: I0253 Bearbeiten heißt nicht einrichten (Stufenraster; nutzt die Mindeststufe aus der Beschreibung).
 
 ## Offene Fragen
-- keine offenen; die Fragen der ADR-0088 sind vom product-owner entschieden (PO #89, `AI-Team/po-entscheidungen.md` Zeilen 467–469).
+- keine offenen; die Fragen der ADR-0088 sind vom product-owner entschieden (PO #89, `AI-Team/po-entscheidungen.md` Zeilen 491–493).
 
 ## Manuelle Vorbereitungstätigkeiten
 - Angriffsmatrix I0089 durch den security-reviewer vor dem Bau (ADR-0088, Zeilen A1–A8).
@@ -223,4 +223,4 @@ Auslöser ist, dass die Rechte heute je Interactor geprüft werden und nirgends 
 
 **Drei Amigos (still, Empfehlung übernommen)**: Leerfall „Beschreibung nennt keine Wege“ → als Kriterium aufgenommen; Fehlfall „Gegenprobe mit ungültigem Körper“ → aufgenommen (Gegenprobe muss 2xx/409 sein); Grenzfall „Weg mit Nachtrag“ → aufgenommen (Mindeststufe und Nachtragsstufe in der Beschreibung); „Eingeladener auf archiviertem Board“ → verworfen (archivierte Boards ändert nur der Administrator, die Archiv-Sicht ist Teil der Abtastung); „ohne Recht 404 statt 403“ → nicht aufgenommen, gehört zur Angriffsmatrix (A4) und ist am heutigen Stand nicht für alle 30 Wege belegt.
 
-**Umfang** (`/planung zaehlen I0089`, gezählt aus der WBS): 10 Bubbles — 4 Standard (2 h), 6 unklar (2–4 h); Rest 8 h klar + 12–24 h unklar (Richtwerte, ungemessen). I0252 ist nicht bis Bubble geplant und nicht enthalten.
+**Umfang** (`/planung zaehlen I0089`, gezählt aus der WBS): 10 Bubbles — 4 Standard (2 h), 6 unklar (2–4 h); Rest 8 h klar + 12–24 h unklar (Richtwerte, ungemessen). I0253 ist nicht bis Bubble geplant und nicht enthalten.
