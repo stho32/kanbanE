@@ -38,8 +38,8 @@ Personen und Daten: `mi` „Mira Imhof“ ist Administratorin von „Entwicklung
 Als `mi`, die `jb` auf „Entwicklung“ nur zum Mitlesen eingeladen hat, möchte ich, dass `jb` über die API nichts an „Entwicklung“ und seinen Aufgaben ändern kann, damit eine Einladung nie heimlich zum Bearbeiten wird.
 
 **Szenario: jeder Board- und Aufgabenweg**
-- **Gegeben** die API-Beschreibung nennt 14 Schreibwege mit Wirkung „Board“ und 16 mit Wirkung „Aufgabe“
-- **Wenn** `jb` mit seiner Sitzung jeden dieser 30 Wege auf „Entwicklung“ bzw. `entwicklung#1` aufruft
+- **Gegeben** die API-Beschreibung nennt 24 Schreibwege mit Wirkung „Board“ und 16 mit Wirkung „Aufgabe“
+- **Wenn** `jb` mit seiner Sitzung jeden dieser 40 Wege auf „Entwicklung“ bzw. `entwicklung#1` aufruft
 - **Dann** bekommt jeder Aufruf 403 `recht.fehlt`
 - **Und** Ereignisse von „Entwicklung“ und Stand von `entwicklung#1` sind danach dieselben wie vorher
 
@@ -56,12 +56,12 @@ Als `mi` möchte ich, dass ein Agent mit dem Key von `jb` genauso wenig ändern 
 
 **Szenario: Key an Key-Wegen und an Sitzungswegen**
 - **Gegeben** der API-Key von `jb`
-- **Wenn** der Agent damit jeden der 30 Board- und Aufgabenwege aufruft
+- **Wenn** der Agent damit jeden der 40 Board- und Aufgabenwege aufruft
 - **Dann** bekommt ein Weg, der Keys annimmt, 403 `recht.fehlt`, und ein Weg nur mit Sitzung 403 `anmeldung.sitzung-erforderlich`
 - **Und** „Entwicklung“ ist danach unverändert
 
 **Szenario: Gegenprobe**
-- **Gegeben** dieselben 30 Wege
+- **Gegeben** dieselben 40 Wege
 - **Wenn** `mi` sie aufruft
 - **Dann** gelingt jeder (2xx, oder 409 mit benanntem Grund)
 
@@ -89,12 +89,12 @@ Als `jb`, der auf „Entwicklung“ eingeladen ist und „Betrieb“ bearbeiten 
 Als `jb` möchte ich in der Oberfläche von „Entwicklung“ keine Aktion zum Ändern angeboten bekommen, damit ich nicht auf Knöpfe drücke, die dann abgewiesen werden.
 
 **Szenario: jede Sicht abgetastet**
-- **Gegeben** `jb` öffnet Board „Entwicklung“, das Aufgabenfenster von `entwicklung#1` mit allen Abschnitten, die Boardübersicht, das Archiv und die Einrichten-Adressen Allgemein, Spalten und Rechte
+- **Gegeben** `jb` öffnet Board „Entwicklung“, das Aufgabenfenster von `entwicklung#1` mit allen Abschnitten, die Boardübersicht mit den Reitern Aktiv und Archiviert und die Einrichten-Adressen Allgemein, Spalten, Rechte, Klassen, Termine und Berichte
 - **Wenn** er jedes sichtbare Bedienelement bedient und jedes Tastenkürzel drückt
 - **Dann** geht kein schreibender Aufruf an den Server außer der eigenen Nutzungsmarke, den eigenen Vorlieben, der Sitzung und dem Anlegen eines eigenen Boards
 
 **Szenario: Gegenprobe als Administratorin**
-- **Gegeben** dieselben sieben Sichten
+- **Gegeben** dieselben zehn Sichten
 - **Wenn** `mi` sie auf dieselbe Weise abtastet
 - **Dann** löst sie in jeder Sicht mindestens einen schreibenden Aufruf aus
 
@@ -102,7 +102,7 @@ Als `jb` möchte ich in der Oberfläche von „Entwicklung“ keine Aktion zum �
 
 - Jeder Schreibweg (jede Methode außer `GET`, `HEAD`, `OPTIONS`) trägt genau eine Wirkung: `board` oder `aufgabe` mit Mindeststufe (`bearbeiten`, `administrator`, bei Nachtrag zusätzlich die Nachtragsstufe), `instanz`, `eigen`, `offen` oder `anonym`.
 - Ein Schreibweg ohne Wirkung lässt das Programm nicht starten; die Meldung nennt den Weg. Fangweg und Dateiausgabe sind ausgenommen.
-- Die API-Beschreibung (`GET /api/endpunkte`) nennt je Schreibweg Wirkung und Mindeststufe, die Beschreibungsseite zeigt sie als Spalte.
+- Die API-Beschreibung (`GET /api/endpunkte`) nennt je Schreibweg Wirkung und Mindeststufe, die Beschreibungsseite zeigt sie als Spalte; die Felder stehen nur, wo sie belegt sind (kein leeres Feld an `GET`-Wegen).
 - Die Wege mit Wirkung `eigen`, `offen`, `anonym` bilden eine feste Liste mit Grund je Weg (A00143); `POST /api/personen` und `PUT /api/personen/{kuerzel}/zustand` stehen darin als `offen` mit Grund „Instanz-Person, kein Boardweg“ (PO #89 Frage 1).
 - Ein Eingeladener bekommt auf jedem Board- und Aufgabenweg seines Boards 403; die Rechte entscheidet weiter jeder Interactor unter seiner Sperre (ADR-0046, ADR-0088).
 - Eine Aufgabe auf mehreren Boards darf ändern, wer auf mindestens einem davon bearbeiten darf (ADR-0048 8-A, PO #89 Frage 2) — auch wenn er auf einem anderen nur eingeladen ist.
@@ -112,6 +112,7 @@ Als `jb` möchte ich in der Oberfläche von „Entwicklung“ keine Aktion zum �
 - Sicherheit: kein Board- oder Aufgabenweg ohne Prüfung des Rechts, nachgewiesen für alle Wege der Beschreibung, nicht für Beispiele; jede Abweisung lässt den Zustand unverändert.
 - Wartbarkeit: ein neuer Schreibweg scheitert am Start, bis er seine Wirkung nennt; ein neuer Weg mit Wirkung `eigen`, `offen` oder `anonym` ist ein sichtbarer Diff der festen Liste.
 - Performance: keine Anforderung — keine neue Abfrage im Lese- oder Schreibpfad (Metadatum und Startprüfung laufen einmal beim Start).
+- Größe der Beschreibung: `GET /api/endpunkte` bleibt unter 40 960 Byte (PO #80); der Bericht nennt die Messung vorher → nachher. Misst er 36 864 Byte oder mehr, legt der Director die Karte „Endpunkte-Beschreibung als Kurzform“ an; erreicht er 40 960, ist das eine Frage an den PO, die Grenze wird nicht angehoben.
 
 ## Akzeptanzkriterien
 
@@ -121,26 +122,26 @@ Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige Ebene nennt d
 
 Fertig-Kriterium (wörtlich): Gegeben `jb` ist auf „Entwicklung“ nur eingeladen und hat einen API-Key, wenn er jeden Schreibweg, dessen Wirkung „Board“ oder „Aufgabe“ ist, auf „Entwicklung“ bzw. eine Aufgabe von „Entwicklung“ mit Sitzung und mit seinem Key aufruft, dann bekommt jeder Aufruf 403, Ereignisse und Aufgaben von „Entwicklung“ sind danach unverändert, und dieselben Aufrufe der Administratorin `mi` gelingen; die Menge der Wege kommt aus der API-Beschreibung, und ein Schreibweg ohne Wirkungsangabe lässt das Programm nicht starten.
 
-- [ ] **Erster Test** (API-Treiber): Gegeben `jb` eingeladen auf „Entwicklung“, wenn er jeden Weg der Beschreibung mit Wirkung `board` oder `aufgabe` (heute 30) mit Sitzung aufruft, dann bekommt jeder 403 `recht.fehlt`, und Ereigniszähler von „Entwicklung“ und Version jeder Aufgabe sind vorher und nachher gleich.
-- [ ] Gegeben der Key von `jb`, wenn er dieselben 30 Wege aufruft, dann bekommt ein Key-Weg 403 `recht.fehlt` und ein Sitzungsweg 403 `anmeldung.sitzung-erforderlich`; „Entwicklung“ bleibt unverändert. (API-Treiber)
+- [ ] **Erster Test** (API-Treiber): Gegeben `jb` eingeladen auf „Entwicklung“, wenn er jeden Weg der Beschreibung mit Wirkung `board` oder `aufgabe` (Stand main a615de8f: 40 — 24 `board`, 16 `aufgabe`) mit Sitzung aufruft, dann bekommt jeder 403 `recht.fehlt`, und Ereigniszähler von „Entwicklung“ und Version jeder Aufgabe sind vorher und nachher gleich.
+- [ ] Gegeben der Key von `jb`, wenn er dieselben 40 Wege aufruft, dann bekommt ein Key-Weg 403 `recht.fehlt` und ein Sitzungsweg 403 `anmeldung.sitzung-erforderlich`; „Entwicklung“ bleibt unverändert. (API-Treiber)
 - [ ] Gegeben `jb` ist kein Superadmin, wenn er jeden Weg mit Wirkung `instanz` aufruft, dann bekommt er jedes Mal 403. (API-Treiber)
-- [ ] Gegeben dieselben 30 Wege, wenn `mi` jeden mit gültigem Ziel und Körper aufruft, dann antwortet jeder mit 2xx oder 409 mit benanntem Grund; ein Weg, dessen Gegenprobe 400, 404 oder 403 liefert, lässt den Test scheitern. (API-Treiber)
-- [ ] Gegeben die Beschreibung nennt keinen oder weniger als 30 Board- und Aufgabenwege, dann scheitert der Test, statt leer grün zu sein. (API-Treiber)
+- [ ] Gegeben dieselben 40 Wege, wenn `mi` jeden mit gültigem Ziel und Körper aufruft, dann antwortet jeder mit 2xx oder 409 mit benanntem Grund; ein Weg, dessen Gegenprobe 400, 404 oder 403 liefert, lässt den Test scheitern. (API-Treiber)
+- [ ] Gegeben die Beschreibung nennt keinen oder weniger als 40 Board- und Aufgabenwege, dann scheitert der Test, statt leer grün zu sein. (API-Treiber)
 - [ ] Gegeben die Prüfung des Rechts in einem Interactor eines Board- oder Aufgabenwegs ist abgeschaltet (je Wächter einzeln, Liste in A00143), dann scheitert der Test mit diesem Weg; mit allen Wächtern ist er grün. (Mutationsprobe, Ergebnisliste im Bericht)
 - [ ] Gegeben ein Schreibweg ohne Wirkung, wenn das Programm startet, dann verweigert es den Start und nennt den Weg; mit Wirkung startet es; ein `GET`-Weg ohne Wirkung startet. (Integration)
-- [ ] Gegeben die Beschreibung, dann trägt jeder Schreibweg eine Wirkung und jeder Weg mit `board` oder `aufgabe` eine Mindeststufe, z. B. `PUT /api/boards/{slug}/titel` → `board`/`administrator`, `POST /api/boards/{slug}/bewegen` → `board`/`bearbeiten` mit Nachtragsstufe `administrator`, `PATCH /api/aufgaben/{guid}` → `aufgabe`/`bearbeiten`; die Beschreibungsseite zeigt die Spalte „Wirkung“. (API-Treiber)
+- [ ] Gegeben die Beschreibung, dann trägt jeder Schreibweg eine Wirkung und jeder Weg mit `board` oder `aufgabe` eine Mindeststufe, z. B. `PUT /api/boards/{slug}/titel` → `board`/`administrator`, `POST /api/boards/{slug}/bewegen` → `board`/`bearbeiten` mit Nachtragsstufe `administrator`, `PATCH /api/aufgaben/{guid}` → `aufgabe`/`bearbeiten`; die Beschreibungsseite zeigt die Spalte „Wirkung“; ein `GET`-Weg trägt kein Feld `wirkung`, `mindeststufe` oder `nachtragsstufe`, und `GET /api/endpunkte` misst unter 40 960 Byte. (API-Treiber)
 - [ ] Gegeben die Wege mit Wirkung `eigen`, `offen`, `anonym`, dann sind es genau die 11 der festen Liste, je mit Grund; ein zusätzlicher Weg mit `eigen` lässt den Test mit seinem Namen scheitern; kein Weg mit Board-Adresse oder Aufgaben-Guid im Pfad trägt `eigen`, `offen` oder `anonym` außer der eigenen Nutzungsmarke. (Integration)
 - [ ] Gegeben `jb` ist auf „Entwicklung“ eingeladen und darf „Betrieb“ bearbeiten, und `entwicklung#2` liegt auf beiden, wenn `jb` sie ändert, dann gelingt es (200), und ein Boardweg auf „Entwicklung“ bekommt 403 `recht.fehlt`; liegt die Aufgabe nur auf „Entwicklung“, bekommt die Änderung 403 `recht.fehlt`. (API-Treiber)
 - [ ] Gegeben `tk` darf „Entwicklung“ bearbeiten, wenn `mi` ihn auf „eingeladen“ herabstuft, dann bekommt sein nächster Änderungsaufruf mit Sitzung und mit Key 403 `recht.fehlt`, ohne Neuanmeldung. (API-Treiber)
 
 ### Keine Änderungsaktion in der Oberfläche für Eingeladene (F0102)
 
-Fertig-Kriterium (wörtlich): Gegeben `jb` ist auf „Entwicklung“ nur eingeladen, wenn er in jeder Sicht, die er erreicht — Board, Aufgabenfenster mit allen Abschnitten, Boardübersicht, Archiv und die Einrichten-Adressen Allgemein, Spalten und Rechte per Adresse —, jedes sichtbare Bedienelement bedient und jedes Tastenkürzel drückt, dann geht kein schreibender Aufruf an den Server außer der eigenen Nutzungsmarke, den eigenen Vorlieben, der Sitzung und dem Anlegen eines eigenen Boards, während dieselbe Abtastung als Administratorin `mi` in jeder dieser Sichten mindestens einen schreibenden Aufruf auslöst.
+Fertig-Kriterium (wörtlich): Gegeben `jb` ist auf „Entwicklung“ nur eingeladen, wenn er in jeder Sicht, die er erreicht — Board, Aufgabenfenster mit allen Abschnitten, Boardübersicht mit den Reitern Aktiv und Archiviert und die Einrichten-Adressen Allgemein, Spalten, Rechte, Klassen, Termine und Berichte per Adresse —, jedes sichtbare Bedienelement bedient und jedes Tastenkürzel drückt, dann geht kein schreibender Aufruf an den Server außer der eigenen Nutzungsmarke, den eigenen Vorlieben, der Sitzung und dem Anlegen eines eigenen Boards, während dieselbe Abtastung als Administratorin `mi` in jeder dieser Sichten mindestens einen schreibenden Aufruf auslöst.
 
-- [ ] Gegeben `jb` eingeladen, wenn er die sieben Sichten abtastet (jedes Element, das der Browser als sichtbar meldet, einmal bedient, jedes Tastenkürzel der Sicht einmal gedrückt), dann zählt das Netzprotokoll 0 schreibende Aufrufe außer eigener Nutzungsmarke, eigenen Vorlieben, Sitzung und dem Anlegen eines eigenen Boards (Wirkung `offen`). (Browser)
-- [ ] Gegeben `mi`, wenn sie dieselben sieben Sichten abtastet, dann zählt das Netzprotokoll in jeder Sicht mindestens einen schreibenden Aufruf. (Browser, Positivkontrolle)
+- [ ] Gegeben `jb` eingeladen, wenn er die zehn Sichten abtastet (jedes Element, das der Browser als sichtbar meldet, einmal bedient, jedes Tastenkürzel der Sicht einmal gedrückt), dann zählt das Netzprotokoll 0 schreibende Aufrufe außer eigener Nutzungsmarke, eigenen Vorlieben, Sitzung und dem Anlegen eines eigenen Boards (Wirkung `offen`). (Browser)
+- [ ] Gegeben `mi`, wenn sie dieselben zehn Sichten abtastet, dann zählt das Netzprotokoll in jeder Sicht mindestens einen schreibenden Aufruf. (Browser, Positivkontrolle)
 - [ ] Gegeben eine Probesicht mit einem sichtbaren Knopf, der schreibt, dann zählt die Abtastung 1 Aufruf; ist der Knopf versteckt, 0. (Browser, Probe des Abtasters)
-- [ ] Gegeben die Abtastung, dann nennt ihr Ergebnis die Zahl der abgetasteten Sichten (7) und je Sicht die Zahl der bedienten Elemente größer 0. (Browser)
+- [ ] Gegeben die Abtastung, dann nennt ihr Ergebnis die Zahl der abgetasteten Sichten (10) und je Sicht die Zahl der bedienten Elemente größer 0. (Browser)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -165,7 +166,7 @@ Vorplanung aus der WBS (F0101: B1356–B1363, F0102: B1364–B1365); welche Bubb
 6. **Feste Listen und Pfadregel** (B1361)
 7. **Kontrollfälle** (B1362) — „gemischt“, Herabstufung
 8. **Mutationsprobe** (B1363) — je Wächter einzeln, zurück per `git checkout` + `touch`, erzwungener Neubau
-9. **Abtaster** (B1364) und **Abtastung der sieben Sichten** (B1365) — Sichtbarkeit über `checkVisibility()`, nicht über das Attribut `hidden`; Tastenkürzel aus dem Tastenregister
+9. **Abtaster** (B1364) und **Abtastung der zehn Sichten** (B1365) — Sichtbarkeit über `checkVisibility()`, nicht über das Attribut `hidden`; Tastenkürzel aus dem Tastenregister
 
 ### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
 
@@ -203,11 +204,11 @@ Vorplanung aus der WBS (F0101: B1356–B1363, F0102: B1364–B1365); welche Bubb
 - Angriffsmatrix I0089 durch den security-reviewer vor dem Bau (ADR-0088, Zeilen A1–A8).
 
 ## Manuelle Nachbereitungstätigkeiten
-- Wege aus `karte/77` bis `karte/82` (Klassen, Anwendungen, Termine, Berichte, Fever-Einstellungen, Transkripte je Board) brauchen die Wirkungsangabe: wer nach I0089 merged, trägt sie an seinen neuen Wegen nach, sonst verweigert der Start; merged I0089 nach ihnen, trägt I0089 sie nach.
+- Wege aus `karte/77` bis `karte/82` (Klassen, Anwendungen, Termine, Berichte, Fever-Einstellungen, Transkripte je Board) brauchen die Wirkungsangabe: wer nach I0089 merged, trägt sie an seinen neuen Wegen nach, sonst verweigert der Start; merged I0089 nach ihnen, trägt I0089 sie nach. Stand main a615de8f: Klassen, Termine, Berichtsbasis und Fever sind gemerged und gehören zu I0089 (10 Boardwege, alle `board`/`administrator`); offen sind Anwendungen binden (#78) und Transkripte je Board (#82).
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
 
-Auslöser ist, dass die Rechte heute je Interactor geprüft werden und nirgends bewiesen ist, dass jeder der 30 Board- und Aufgabenwege einen Eingeladenen abweist (X00002 nennt den „Test je Route“, gebaut ist er nicht). Wenn jeder Schreibweg seine Wirkung als Pflichtangabe trägt, dann kennt die API-Beschreibung die vollständige Menge der Board- und Aufgabenwege, und ein vergessener Weg scheitert schon beim Start. Weil der Allquantor-Test seine Menge aus genau dieser Beschreibung zieht, wird jeder neue Boardweg ohne Rechteprüfung automatisch rot — ohne Liste, die jemand pflegen muss. Die Mutationsprobe zeigt, dass der Test jeden einzelnen Wächter wirklich prüft, und die Abtastung der Oberfläche zeigt dasselbe für das, was ein Mensch angeboten bekommt. Der Hebel liegt an der Beschreibung und nicht an den Interactors, weil die Rechte unter der Sperre bleiben müssen (ADR-0046) und ein zentraler Filter sie doppelt läse (ADR-0088, Variante A).
+Auslöser ist, dass die Rechte heute je Interactor geprüft werden und nirgends bewiesen ist, dass jeder der 40 Board- und Aufgabenwege einen Eingeladenen abweist (X00002 nennt den „Test je Route“, gebaut ist er nicht). Wenn jeder Schreibweg seine Wirkung als Pflichtangabe trägt, dann kennt die API-Beschreibung die vollständige Menge der Board- und Aufgabenwege, und ein vergessener Weg scheitert schon beim Start. Weil der Allquantor-Test seine Menge aus genau dieser Beschreibung zieht, wird jeder neue Boardweg ohne Rechteprüfung automatisch rot — ohne Liste, die jemand pflegen muss. Die Mutationsprobe zeigt, dass der Test jeden einzelnen Wächter wirklich prüft, und die Abtastung der Oberfläche zeigt dasselbe für das, was ein Mensch angeboten bekommt. Der Hebel liegt an der Beschreibung und nicht an den Interactors, weil die Rechte unter der Sperre bleiben müssen (ADR-0046) und ein zentraler Filter sie doppelt läse (ADR-0088, Variante A).
 
 ## Missing-Docs
 - Wie die Beschreibung einen gültigen Körper je Weg liefert (Schema aus `Accepts<T>`), ist für die Gegenprobe nötig und in A00062 nicht beschrieben.
@@ -221,6 +222,8 @@ Auslöser ist, dass die Rechte heute je Interactor geprüft werden und nirgends 
 
 **Schnitt**: zwei Features nach Schnittstellen (API, Oberfläche), weil das Fertig-Kriterium zwei getrennt prüfbare Hälften hat; ein dritter Slice „nur Startprüfung“ wäre von außen nicht prüfbar und ist deshalb Bubble von F0101.
 
-**Drei Amigos (still, Empfehlung übernommen)**: Leerfall „Beschreibung nennt keine Wege“ → als Kriterium aufgenommen; Fehlfall „Gegenprobe mit ungültigem Körper“ → aufgenommen (Gegenprobe muss 2xx/409 sein); Grenzfall „Weg mit Nachtrag“ → aufgenommen (Mindeststufe und Nachtragsstufe in der Beschreibung); „Eingeladener auf archiviertem Board“ → verworfen (archivierte Boards ändert nur der Administrator, die Archiv-Sicht ist Teil der Abtastung); „ohne Recht 404 statt 403“ → nicht aufgenommen, gehört zur Angriffsmatrix (A4) und ist am heutigen Stand nicht für alle 30 Wege belegt.
+**Drei Amigos (still, Empfehlung übernommen)**: Leerfall „Beschreibung nennt keine Wege“ → als Kriterium aufgenommen; Fehlfall „Gegenprobe mit ungültigem Körper“ → aufgenommen (Gegenprobe muss 2xx/409 sein); Grenzfall „Weg mit Nachtrag“ → aufgenommen (Mindeststufe und Nachtragsstufe in der Beschreibung); „Eingeladener auf archiviertem Board“ → verworfen (archivierte Boards ändert nur der Administrator, die Archiv-Sicht ist Teil der Abtastung); „ohne Recht 404 statt 403“ → nicht aufgenommen, gehört zur Angriffsmatrix (A4) und ist am heutigen Stand nicht für alle 40 Wege belegt.
 
 **Umfang** (`/planung zaehlen I0089`, gezählt aus der WBS): 10 Bubbles — 4 Standard (2 h), 6 unklar (2–4 h); Rest 8 h klar + 12–24 h unklar (Richtwerte, ungemessen). I0253 ist nicht bis Bubble geplant und nicht enthalten.
+
+- Ergänzung 2026-12-13 (planer, #89, Abgleich mit main a615de8f): das Stufenraster heißt I0253 (I0252 hat #286 vergeben); seit der Planung gemergte Boardwege (Klassen #77, Termine #79, Berichtsbasis #80, Fever #81 — 10 Wege, alle `board`/`administrator`, nur Sitzung) heben die Board- und Aufgabenwege von 30 auf 40; das Archiv ist seit #278 der Reiter „Archiviert“ der Boardübersicht, und die neuen Einrichten-Adressen Klassen, Termine und Berichte gehören zur Abtastung (zehn statt sieben Sichten); Größenregel der Beschreibung nach PO #80 aufgenommen. Inhalt der Regeln sonst unverändert.
