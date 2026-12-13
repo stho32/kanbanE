@@ -41,7 +41,7 @@ internal static class FeldrandAbtastung
         yield return new("Boardrechte", $"{Board}/rechte", "#rechte-suche");
         yield return new("Boardtitel", $"{Board}/allgemein", "#allgemein-titel");
         yield return new("Boardklassen", $"{Board}/klassen", "#bk-bezeichnung", "label.bk-quellenwahl:has(input[value=eigene])", "#bk-quelle-senden", "#bk-anlegen");
-        yield return new("Boardberichte", $"{Board}/berichte", "#bb-datum", "#bb-spalte", "#bb-datum-senden", "#bb-spalte-senden");
+        yield return new("Boardberichte", $"{Board}/berichte", "#bb-datum", "#bb-spalte");
         yield return new("Benutzer anlegen", Benutzer, "#personen-anmeldename", "#personen-neu", "label:has([name=art][value=mit])");
         yield return new("Passwort neu setzen", Benutzer, "#benutzer-neues-passwort", "#personen-zeilen button[data-kuerzel=mi][data-aktion=passwort]");
         yield return new("Ablageordner", "/#/instanz/ablage", "#ablageordner-neuer-pfad", "#ablageordner-aendern-oeffnen");

@@ -781,6 +781,19 @@ thema = "Boards"
 flaeche = "browser"
 direkt = ["BenutzerverwaltungBrowserTests", "WeitererSendefokusBrowserTests"]
 [[regeln]]
+# board-berichte.js steht in der Feldrand-Abtastung („Boardberichte“, #290): Datumsfeld und Spaltenwahl laufen mit.
+muster = "Source/KanbanE.Web/wwwroot/board-berichte.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BerichtsbasisImBrowserTests", "FeldrandKontrastTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testsprache/Oberflaeche/FeldrandAbtastung.cs"
+wirkung = "thema"
+thema = "Oberflaeche"
+flaeche = "browser"
+direkt = ["FeldrandKontrastTests", "FeldansichtenInventarTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-sicht.js"
 wirkung = "thema"
 thema = "Boards"
