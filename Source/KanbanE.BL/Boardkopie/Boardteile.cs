@@ -26,6 +26,9 @@ internal static class Boardteile
         yield return new KopierterBoardteil("dbo.BoardTermin", "TermineKopierenAsync", "Die Termine bleiben gespeichert und sind unwirksam; sie halten nichts fest.",
             ["Name", "Datum", "Farbe", "Linie", "Staerke"],
             ["Id", "BoardId", "Version", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId"]);
+        yield return new KopierterBoardteil("dbo.BoardFever", "FeverKopierenAsync", "Die Einstellung bleibt gespeichert und ist unwirksam; sie hält nichts fest.",
+            ["Puffer", "Perzentil", "Wochentage", "GelbVon", "GelbBis", "RotVon", "RotBis", "Aufloesung", "Zieltermin"],
+            ["BoardId", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId"]);
         yield return new NichtKopiert("dbo.BoardRecht", "Die Kopie hat nur den Kopierer als Administrator.",
             "Gespeicherte Rechte verleihen keinen Zugriff auf das gelöschte Board.");
         yield return new NichtKopiert("dbo.BoardNutzung", "Nutzung ist personenbezogen und beginnt beim Öffnen.",

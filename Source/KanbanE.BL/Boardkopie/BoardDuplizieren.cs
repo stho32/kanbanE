@@ -22,6 +22,7 @@ public sealed class BoardDuplizieren(string verbindung, TimeProvider uhr, IEreig
     private readonly RechteRepository _rechte = new(verbindung);
     private readonly BoardKlassenRepository _klassen = new();
     private readonly Boards.Berichtsbasis.BoardBerichtsbasisRepository _berichtsbasis = new();
+    private readonly Boards.Fever.BoardFeverRepository _fever = new();
     private readonly EreignisRepository _ereignisse = new();
     private readonly Boards.Termine.BoardTerminRepository _termine = new();
 
@@ -108,6 +109,8 @@ public sealed class BoardDuplizieren(string verbindung, TimeProvider uhr, IEreig
         await _berichtsbasis.BerichtsbasisKopierenAsync(tx, vorlageId, boardId, spalten.Abbildung, benutzer.Id, jetzt, ct);
         await HakenAsync("nach-der-berichtsbasis", ct);
         await _termine.TermineKopierenAsync(tx, vorlageId, boardId, benutzer.Id, jetzt, ct);
+        await _fever.FeverKopierenAsync(tx, vorlageId, boardId, benutzer.Id, jetzt, ct);
+        await HakenAsync("nach-dem-fever", ct);
         await _rechte.GewaehrenAsync(tx, boardId, benutzer, Boardstufe.Administrator, jetzt, ct);
         var ereignis = await _ereignisse.BoardDupliziertAnhaengenAsync(tx, boardId, vorlageId, benutzer, titel.Titel, jetzt, ct);
         return (new Kopierergebnis.Dupliziert(new Board(boardId, titel.Slug, titel.Titel, spalten.Spalten, kreis)), ereignis);
