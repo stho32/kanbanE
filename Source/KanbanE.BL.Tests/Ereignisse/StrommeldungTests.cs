@@ -40,6 +40,7 @@ public sealed class StrommeldungTests
         ("board.fever-geaendert", ["id", "art", "board", "zeit"]),
         ("board.anwendung-gebunden", ["id", "art", "board", "zeit"]),
         ("board.anwendung-geloest", ["id", "art", "board", "zeit"]),
+        ("board.transkripte-geaendert", ["id", "art", "board", "zeit"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
         ("recht.entzogen", ["id", "art", "board", "zeit"])
@@ -128,6 +129,19 @@ public sealed class StrommeldungTests
         Assert.That(rahmen, Does.Contain("event: board.fever-geaendert\n").And.Contain("\"board\":\"entwicklung\""), "Positivkontrolle: Art und Board stehen im Rahmen");
         Assert.That(Daten(rahmen).EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "id", "art", "board", "zeit" }));
         Assert.That(rahmen, Does.Not.Contain("aufgabe").And.Not.Contain("puffer").And.Not.Contain("perzentil").And.Not.Contain("zieltermin").And.Not.Contain("gelb"));
+    }
+
+    // B1350 (ADR-0087; Angriffsmatrix I0082 J1): der Weckruf der Transkripteinstellung trägt weder Wert noch Wort.
+    [Test]
+    public void Wenn_die_Transkripteinstellung_gemeldet_wird_dann_traegt_der_Rahmen_weder_Wert_noch_Wort()
+    {
+        var ereignis = new GeschriebenesEreignis(7, 1, "board.transkripte-geaendert", Zeit, Aufgabe, 5, 3);
+
+        var rahmen = Strommeldung.Bilde(ereignis, "entwicklung")!;
+
+        Assert.That(rahmen, Does.Contain("event: board.transkripte-geaendert\n").And.Contain("\"board\":\"entwicklung\""), "Positivkontrolle: Art und Board stehen im Rahmen");
+        Assert.That(Daten(rahmen).EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "id", "art", "board", "zeit" }));
+        Assert.That(rahmen, Does.Not.Contain("aufgabe").And.Not.Contain("erfassen").And.Not.Contain("vorgabe").And.Not.Contain("aus\""));
     }
 
     [Test]

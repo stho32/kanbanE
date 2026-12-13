@@ -432,6 +432,8 @@ internal sealed class EreignisRepository
     internal const string BerichtsbasisGeaendert = "board.berichtsbasis-geaendert";
     internal const string FeverGesetzt = "board.fever-gesetzt";
     internal const string FeverGeaendert = "board.fever-geaendert";
+    internal const string TranskripteGesetzt = "board.transkripte-gesetzt";
+    internal const string TranskripteGeaendert = "board.transkripte-geaendert";
 
     // Je Handlung an den Klassen eines Boards genau eine Zeile (ADR-0082 Entscheidung 8); die Werte nennen die Klasse über ihre Identität (klasseId), Bezeichnung und Farbe
     // stehen nur als Wert im Verlauf. Der Weckruf trägt weder Schlüssel noch Bezeichnung (Strommeldung).
@@ -504,6 +506,20 @@ internal sealed class EreignisRepository
         ];
         var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
         return new GeschriebenesEreignis(nummern.Single(), boardId, FeverGeaendert, jetzt);
+    }
+
+    // Je wirksame Wahl „Transkripte erfassen“ eines Boards genau eine Zeile im Verlauf (ADR-0087 Entscheidung 6): `board.transkripte-gesetzt` mit altem und neuem Wert, jeder nur eines der
+    // drei Wörter an, aus oder vorgabe (nie ein Text aus der Anfrage). Der Weckruf trägt eine eigene, inhaltslose Art.
+    internal async Task<GeschriebenesEreignis> TranskripteAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
+        string alt, string neu, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.HandelndePersonId)),
+            new("@Art", TranskripteGesetzt), new("@AlterWert", JsonOderLeer(alt)), new("@NeuerWert", JsonOderLeer(neu))
+        ];
+        var nummern = await tx.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), boardId, TranskripteGeaendert, jetzt);
     }
 
     private static object JsonOderLeer(object? wert)
