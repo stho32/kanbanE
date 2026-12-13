@@ -103,8 +103,9 @@ Als `mi` möchte ich sicher sein, dass nur das eine Superadmin-Konto den Durchgr
 
 **Szenario: Kopf `X-KanbanE-Wer`**
 - **Gegeben** der API-Key von `jb`
-- **Wenn** der Agent „Personal“ mit dem Kopf `X-KanbanE-Wer: sa` liest und eine Aufgabe darauf anlegen will
-- **Dann** bekommt er dieselben Antworten wie ohne den Kopf (wie nicht vorhanden), und auf „Personal“ entsteht kein Ereignis
+- **Wenn** der Agent „Personal“ und „Entwicklung“ mit dem Kopf `X-KanbanE-Wer: sa` liest und eine Aufgabe auf „Personal“ anlegen will
+- **Dann** wird jeder Aufruf mit 403 `wer.keine-vertretung` abgewiesen (`sa` ist ein Mensch, kein Agent) — auch das Lesen von „Entwicklung“, das `jb` ohne den Kopf darf —, keine Antwort enthält Inhalt von „Personal“, und auf „Personal“ entsteht kein Ereignis
+- **Und** nach dem Kürzelwechsel des Superadmin auf `xa` wird derselbe Aufruf mit `X-KanbanE-Wer: xa` mit 403 `wer.keine-vertretung` und mit dem abgelösten `sa` mit 403 `wer.umbenannt` abgewiesen
 
 **Szenario: Kürzel gewechselt**
 - **Gegeben** der Superadmin hat sein Kürzel von `sa` auf `xa` gewechselt
@@ -151,7 +152,7 @@ Als `mi`, deren Boards der Superadmin sehen darf, möchte ich, dass jede neue St
 - [ ] Gegeben ein gelöschtes und ein archiviertes Board, wenn `sa` sie aufruft, dann bekommt er je Weg dieselbe Antwort wie `mi`; das archivierte erscheint nur in der Archivliste.
 
 ### Grenzen (S4, S5)
-- [ ] Gegeben der Key von `jb` mit `X-KanbanE-Wer: sa`, wenn er „Personal“ liest oder beschreibt, dann ist jede Antwort dieselbe wie ohne den Kopf, und „Personal“ bleibt ohne neues Ereignis.
+- [ ] Gegeben der Key von `jb` mit `X-KanbanE-Wer: sa`, wenn er „Personal“ oder „Entwicklung“ liest oder auf „Personal“ eine Aufgabe anlegen will, dann antwortet jeder Aufruf 403 `wer.keine-vertretung` (auch auf „Entwicklung“, das `jb` ohne den Kopf lesen darf), keine Antwort enthält den Marker `zqx7personal`, und „Personal“ bleibt ohne neues Ereignis und mit derselben Aufgabenzahl; nach dem Kürzelwechsel des Superadmin auf `xa` antwortet derselbe Aufruf mit `X-KanbanE-Wer: xa` 403 `wer.keine-vertretung` und mit dem abgelösten `sa` 403 `wer.umbenannt`.
 - [ ] Gegeben der Superadmin mit dem neuen Kürzel `xa`, wenn er auf „Personal“ eine Aufgabe anlegt und `jb` auf `sa` wechseln will, dann gelingt das Anlegen, und der Wechsel wird abgewiesen.
 - [ ] Gegeben `mi` auf „Personal“, wenn sie dem Superadmin ein Recht geben will, dann antwortet die Instanz 409 `recht.superadmin`, und die Rechteliste nennt ihn nicht.
 
@@ -229,3 +230,6 @@ Optionen (ADR-0091): A Bestand + Abtastung + Wächter — **gewählt**; Key: Sit
 - Kennzeichen in Umschalter/Board-Kopf: PO #93 Frage 2 nein.
 
 Drei Amigos (still, Empfehlung gilt): Grenzwert Wegzahl → aufgenommen als Untergrenze; leere Menge (Beschreibung ohne `wirkung`) → durch die Untergrenze abgedeckt; Kürzelwechsel → aufgenommen mit beiden Identitäten (D00008, D00056).
+
+**Berichtigungen** (über `/anforderung review`, still nach Empfehlung):
+- **Kopf `X-KanbanE-Wer: sa` wird abgewiesen, nicht übergangen** (berichtigt 2026-12-13, Lauf 93-planer-2, Anlass Angriffsmatrix-I0093 S4.1/S4.3 und Bericht 93-security-reviewer-1): US-4 „Kopf“ und das Kriterium S4 verlangten „dieselben Antworten wie ohne den Kopf“. Nach A00120 und `Handelndenaufloesung` (die Anmeldepflicht löst den Kopf vor jedem Weg auf) bekommt ein Key mit dem Kürzel eines Menschen an jedem Weg 403 `wer.keine-vertretung`, ein abgelöstes Kürzel 403 `wer.umbenannt` — auch dort, wo `jb` ohne Kopf 200 oder 404 bekäme. Das Schutzziel bleibt (kein Durchgriff, kein Ereignis, kein Inhalt von „Personal“); berichtigt sind Szenario, Kriterium und das Fertig-Kriterium von B1392.
