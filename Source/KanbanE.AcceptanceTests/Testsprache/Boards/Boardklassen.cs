@@ -192,6 +192,45 @@ internal sealed class Boardklassen(Rechtevergabe vergabe) : IAsyncDisposable
     }
 
     // Matrix I0077: je Weg dieselben Abweisungen in derselben Reihenfolge; Pfadschlüssel vor Board; nach jeder keine geschriebene Zeile.
+    // Ein archiviertes Board lässt die vier Schreibwege der Klassen wie ein unbekanntes Board ab (404, byte-gleich), für Administratorin und Superadmin; kein Bestand ändert sich,
+    // und nach dem Zurückholen sind Quelle und Liste wie vorher.
+    public async Task DannWeistEinArchiviertesBoardAlleVierSchreibwegeAbAsync()
+    {
+        Assert.That((await WaehleAsync("eigene")).Status, Is.EqualTo(200));
+        var vorher = await LiesAsync();
+        Assert.That(vorher.Klassen, Is.Not.Empty);
+        var archiv = new BoardarchivApi(vergabe.Instanz, Mi);
+        await archiv.ArchiviereAsync(Slug, "Entwicklung");
+        var archiviert = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
+        const string rumpf = """{"bezeichnung":"Neu","farbe":"red"}""";
+        const string anlage = """{"schluessel":"neu","bezeichnung":"Neu","farbe":"red"}""";
+        const string quelle = """{"quelle":"keine"}""";
+        var wege = new (string Name, Func<string, string, Task<Apiantwort>> Sende)[]
+        {
+            ("POST /klassen", (slug, cookie) => _api.LegeAnAsync(slug, cookie, anlage)),
+            ("PUT /klassen/{schluessel}", (slug, cookie) => _api.AendereAsync(slug, "bug", cookie, rumpf)),
+            ("DELETE /klassen/{schluessel}", (slug, cookie) => _api.EntferneAsync(slug, "bug", cookie)),
+            ("PUT /klassenquelle", (slug, cookie) => _api.SetzeQuelleAsync(slug, cookie, quelle))
+        };
+
+        foreach (var (name, sende) in wege)
+        {
+            foreach (var wer in new[] { "mi", "sa" })
+            {
+                var unbekannt = await sende("gibt-es-nicht", vergabe.Cookie(wer));
+                BoardklassenApi.PruefeFehler(unbekannt, 404, "board.nicht-gefunden");
+                var antwort = await sende(Slug, vergabe.Cookie(wer));
+                Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((unbekannt.Status, unbekannt.Inhalt)), $"{name} als {wer}: wie ein unbekanntes Board");
+            }
+        }
+
+        Assert.That(await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung), Is.EqualTo(archiviert), "kein Schreibweg ändert auf dem archivierten Board eine Zeile");
+        await archiv.HoleZurueckAsync(Slug, "Entwicklung");
+        var nachher = await LiesAsync();
+        Assert.That(nachher.Quelle, Is.EqualTo(vorher.Quelle), "Quelle nach dem Zurückholen unverändert");
+        Assert.That(nachher.Klassen, Is.EqualTo(vorher.Klassen), "Klassen nach dem Zurückholen unverändert");
+    }
+
     public async Task DannWerdenAlleDreiWegeNachAusweisPfadRechtUndFormAbgewiesenAsync()
     {
         Assert.That((await WaehleAsync("eigene")).Status, Is.EqualTo(200));

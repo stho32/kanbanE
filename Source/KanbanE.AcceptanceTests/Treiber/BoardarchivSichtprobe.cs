@@ -26,7 +26,11 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
             new("PUT", boardpfad + "/rechte/{kuerzel}", """{"stufe":"eingeladen"}"""),
             new("DELETE", boardpfad + "/rechte/{kuerzel}"),
             new("GET", boardpfad + "/transkripte"),
-            new("PUT", boardpfad + "/nummernkreis", """{"kreis":"eigen"}""", NurSuperadmin: true)
+            new("PUT", boardpfad + "/nummernkreis", """{"kreis":"eigen"}""", NurSuperadmin: true),
+            new("POST", BeschreibungApi.Klassenweg, """{"schluessel":"neu","bezeichnung":"Neu","farbe":"red"}"""),
+            new("PUT", BeschreibungApi.Klasseneinzelweg, """{"bezeichnung":"Neu","farbe":"red"}"""),
+            new("DELETE", BeschreibungApi.Klasseneinzelweg),
+            new("PUT", BeschreibungApi.Klassenquelleweg, """{"quelle":"keine"}""")
         };
         var wege = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.endpunkt" &&
             zeile.Text("pfad")?.StartsWith(boardpfad, StringComparison.Ordinal) == true && !IstVerwaltungsweg(zeile)).ToArray();
@@ -86,7 +90,7 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
     private Task<Apiantwort> FrageBoardwegAsync(Archivroute weg, string slug, string? cookie, string? key)
     {
         var pfad = weg.Route.Replace("{slug}", slug, StringComparison.Ordinal).Replace("/spalten/{id}", "/spalten/1", StringComparison.Ordinal)
-            .Replace("{kuerzel}", "jb", StringComparison.Ordinal);
+            .Replace("{kuerzel}", "jb", StringComparison.Ordinal).Replace("{schluessel}", "bug", StringComparison.Ordinal);
         return instanz.SendeAsync(new Apianfrage(new HttpMethod(weg.Methode), pfad, weg.Rumpf, "application/json",
             Cookie: cookie, Autorisierung: key, KoerperbytesLesen: true));
     }

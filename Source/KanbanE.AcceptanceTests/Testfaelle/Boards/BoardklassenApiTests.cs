@@ -32,6 +32,14 @@ public sealed class BoardklassenApiTests
     }
 
     [Test]
+    public async Task Wenn_das_Board_archiviert_ist_dann_weisen_alle_vier_Schreibwege_der_Klassen_ab_wie_bei_einem_unbekannten_Board_und_nichts_aendert_sich()
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+
+        await welt.DannWeistEinArchiviertesBoardAlleVierSchreibwegeAbAsync();
+    }
+
+    [Test]
     public async Task Wenn_Key_Fremde_oder_falsche_Angaben_die_Klassen_pflegen_wollen_dann_gilt_je_Weg_dieselbe_Reihenfolge_und_nichts_wird_geschrieben()
     {
         await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
