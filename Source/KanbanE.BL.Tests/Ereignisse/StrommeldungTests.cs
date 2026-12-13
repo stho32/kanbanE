@@ -37,6 +37,7 @@ public sealed class StrommeldungTests
         ("board.termin-gesetzt", ["id", "art", "board", "zeit"]),
         ("board.termin-geaendert", ["id", "art", "board", "zeit"]),
         ("board.termin-entfernt", ["id", "art", "board", "zeit"]),
+        ("board.fever-geaendert", ["id", "art", "board", "zeit"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
         ("recht.entzogen", ["id", "art", "board", "zeit"])
@@ -112,6 +113,19 @@ public sealed class StrommeldungTests
         Assert.That(rahmen, Does.Contain("event: board.berichtsbasis-geaendert\n").And.Contain("\"board\":\"entwicklung\""), "Positivkontrolle: Art und Board stehen im Rahmen");
         Assert.That(Daten(rahmen).EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "id", "art", "board", "zeit" }));
         Assert.That(rahmen, Does.Not.Contain("aufgabe").And.Not.Contain("spalte").And.Not.Contain("von").And.Not.Contain("nach").And.Not.Contain("2026-11-01"));
+    }
+
+    // B1339 (ADR-0086 Entscheidung 7; Angriffsmatrix I0081 J2): der Weckruf der Fever-Einstellungen trägt keinen Wert und keinen Feldnamen.
+    [Test]
+    public void Wenn_die_Fever_Einstellung_gemeldet_wird_dann_traegt_der_Rahmen_weder_Wert_noch_Feldnamen()
+    {
+        var ereignis = new GeschriebenesEreignis(7, 1, "board.fever-geaendert", Zeit, Aufgabe, 5, 3);
+
+        var rahmen = Strommeldung.Bilde(ereignis, "entwicklung")!;
+
+        Assert.That(rahmen, Does.Contain("event: board.fever-geaendert\n").And.Contain("\"board\":\"entwicklung\""), "Positivkontrolle: Art und Board stehen im Rahmen");
+        Assert.That(Daten(rahmen).EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "id", "art", "board", "zeit" }));
+        Assert.That(rahmen, Does.Not.Contain("aufgabe").And.Not.Contain("puffer").And.Not.Contain("perzentil").And.Not.Contain("zieltermin").And.Not.Contain("gelb"));
     }
 
     [Test]
