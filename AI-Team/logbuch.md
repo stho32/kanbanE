@@ -1820,3 +1820,10 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-13 | #292 | Backlog | entwickler | bestanden | 25 min | claude · sonnet · Lauf 292-entwickler-1 |
 | 2026-12-13 | #89 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 89-planer-2 |
 | 2026-12-13 | #287 | Backlog | architekt | bestanden | 7 min | claude · sonnet · Lauf 287-architekt-1 |
+| 2026-12-13 | #81 | Kennzahlen | — | — | 17 h 53 min | Läufe 14 (befund 1, bestanden 13) · Rollenzeit 5 h 17 min · Wartezeit 7 min · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 17 h 53 min |
+| 2026-12-13 | #287 | Architektur | product-owner | bestanden | 1 min | claude · sonnet · Lauf 287-product-owner-1 |
+| 2026-12-13 | #287 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 287-planer-1 |
+| 2026-12-13 | #287 | Detailplanung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 287-security-reviewer-1 |
+| 2026-12-13 | #89 | Detailplanung | security-reviewer | bestanden | 1 min | claude · sonnet · Lauf 89-security-reviewer-2 |
+| 2026-12-13 | #82 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 82-planer-2 |
+| 2026-12-13 | #82 | Detailplanung | architekt | bestanden | 1 min | claude · sonnet · Lauf 82-architekt-2 |
