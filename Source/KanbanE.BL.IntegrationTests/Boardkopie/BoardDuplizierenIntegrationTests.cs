@@ -246,6 +246,15 @@ public sealed class BoardDuplizierenIntegrationTests
                  VALUES ({board.Id}, N'Regeln', 5, SYSDATETIMEOFFSET(), {welt.Jb.Id});
             INSERT INTO dbo.BoardTranskriptwert (BoardId, Erfassen, GesetztAm, GesetztVonBenutzerId)
                  VALUES ({board.Id}, 0, SYSDATETIMEOFFSET(), {welt.Jb.Id});
+            INSERT INTO dbo.BoardKlassenwahl (BoardId, Quelle, GesetztAm, GesetztVonBenutzerId)
+                 VALUES ({board.Id}, 'eigene', SYSDATETIMEOFFSET(), {welt.Jb.Id});
+            INSERT INTO dbo.Klasse (Schluessel)
+                 VALUES ('kopie-{board.Id}');
+            INSERT INTO dbo.BoardKlasse (BoardId, KlasseId, Bezeichnung, Farbe, Position, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+                 SELECT {board.Id}, Id, N'Kopierklasse', 'red', 1, SYSDATETIMEOFFSET(), {welt.Jb.Id}, SYSDATETIMEOFFSET(), {welt.Jb.Id}
+                   FROM dbo.Klasse WHERE Schluessel = 'kopie-{board.Id}';
+            INSERT INTO dbo.BoardTermin (BoardId, Name, Datum, Farbe, Linie, Staerke, Version, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+                 VALUES ({board.Id}, N'Release', '2026-12-15', 'red', 'gestrichelt', 'dick', 1, SYSDATETIMEOFFSET(), {welt.Jb.Id}, SYSDATETIMEOFFSET(), {welt.Jb.Id});
             """);
 
     private static async Task PruefeKopierteWerteAsync(string verbindung, int vorlageId, int kopieId, int kopiererId)

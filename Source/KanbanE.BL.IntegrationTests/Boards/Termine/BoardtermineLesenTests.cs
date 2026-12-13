@@ -5,7 +5,9 @@ using KanbanE.BL.IntegrationTests.Testhilfen;
 namespace KanbanE.BL.IntegrationTests.Boards.Termine;
 
 // B1308 (ADR-0084 Entscheidung 4; Angriffsmatrix I0079 E1–E7, J6): die eine Lesestelle der Termine eines Boards — Folge, Form, Sicht, eine Anweisung.
+// Setzt die Kultur des Prozesses (Probe „Kultur ändert nichts“): darum ohne Parallellauf.
 [TestFixture]
+[NonParallelizable]
 public sealed class BoardtermineLesenTests
 {
     [Test]

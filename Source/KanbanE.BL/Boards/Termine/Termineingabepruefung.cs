@@ -71,14 +71,15 @@ public static class Termineingabepruefung
     private static string? PruefeName(string roh, out string? speicherform)
     {
         speicherform = null;
-        var hatNichtsSichtbares = roh.EnumerateRunes().All(IstUnsichtbar);
+        var hatNichtsSichtbares = roh.EnumerateRunes().All(Zeichenklasse.IstLeerraumOderFormat);
         if (hatNichtsSichtbares)
         {
             return "termin.name-leer";
         }
 
         speicherform = Einzeiler.Pruefe(roh);
-        if (speicherform is null)
+        var hatNichtzeichen = roh.EnumerateRunes().Any(IstNichtzeichen);
+        if (speicherform is null || hatNichtzeichen)
         {
             return "termin.name-ungueltig";
         }
@@ -87,8 +88,8 @@ public static class Termineingabepruefung
         return istZuLang ? "termin.name-zu-lang" : null;
     }
 
-    private static bool IstUnsichtbar(Rune zeichen) =>
-        Rune.GetUnicodeCategory(zeichen) == UnicodeCategory.SpaceSeparator || Zeichenklasse.IstFormatzeichen(zeichen);
+    // Unicode-Nichtzeichen (U+FDD0–U+FDEF und U+xFFFE/U+xFFFF) gehören in keinen Namen (Angriffsmatrix I0079 D4), auch wenn der Einzeiler sie durchlässt.
+    private static bool IstNichtzeichen(Rune zeichen) => zeichen.Value is >= 0xFDD0 and <= 0xFDEF || (zeichen.Value & 0xFFFE) == 0xFFFE;
 
     private static bool IstGueltigesDatum(string datum)
     {

@@ -14,6 +14,9 @@ internal static class Zeichenklasse
     // Für die Leerprüfung mehrzeiliger Texte (Kommentar): ein Formatzeichen trägt nichts Sichtbares.
     public static bool IstFormatzeichen(Rune zeichen) => Rune.GetUnicodeCategory(zeichen) == UnicodeCategory.Format;
 
+    // Für die Leerprüfung eines Namens: Leerzeichen (Zs) und Formatzeichen tragen nichts Sichtbares; Füll- und Steuerzeichen gelten als ungültig, nicht als leer.
+    public static bool IstLeerraumOderFormat(Rune zeichen) => Rune.GetUnicodeCategory(zeichen) is UnicodeCategory.SpaceSeparator or UnicodeCategory.Format;
+
     // Für Felder mit eigener Form (Verweis, Pfad): gültiges Unicode ohne verbotenes Zeichen, ohne Ausnahme und ohne NFC oder Trim.
     public static bool HatNurErlaubteZeichen(ReadOnlySpan<char> text)
     {

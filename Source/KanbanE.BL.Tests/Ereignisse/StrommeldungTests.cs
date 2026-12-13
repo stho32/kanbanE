@@ -34,6 +34,9 @@ public sealed class StrommeldungTests
         ("klasse.geaendert", ["id", "art", "board", "zeit"]),
         ("klasse.entfernt", ["id", "art", "board", "zeit"]),
         ("board.berichtsbasis-geaendert", ["id", "art", "board", "zeit"]),
+        ("board.termin-gesetzt", ["id", "art", "board", "zeit"]),
+        ("board.termin-geaendert", ["id", "art", "board", "zeit"]),
+        ("board.termin-entfernt", ["id", "art", "board", "zeit"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
         ("recht.entzogen", ["id", "art", "board", "zeit"])

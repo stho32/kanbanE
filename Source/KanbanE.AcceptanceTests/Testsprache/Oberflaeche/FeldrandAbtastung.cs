@@ -26,6 +26,7 @@ internal static class FeldrandAbtastung
         ["aufgabe-teilaufgaben.js"] = ["Aufgabenfenster: Teilaufgaben", "Aufgabenfenster: Teilaufgabe bearbeiten"],
         ["board-klassen.js"] = ["Boardklassen"], // Farbwahl als Radio-Gruppe im Formular; die Ansicht öffnet das Formular der eigenen Liste.
         ["board-berichte.js"] = ["Boardberichte"], // Datumsfeld und Spaltenwahl der Berichtsbasis.
+        ["board-termine.js"] = ["Boardtermine"], // Name und Datum im Formular; Farbe, Linie und Stärke sind Radio-Gruppen; die Ansicht öffnet das Formular zum Anlegen.
         ["board-rechte.js"] = ["Boardrechte"], // Radio-Gruppe; die Ansicht misst zusätzlich Suche und Rechteauswahl.
         ["signale.js"] = ["Signal anlegen"] // Radio-Gruppe; der Dialog enthält außerdem die Textfelder aus index.html.
     };
@@ -42,6 +43,7 @@ internal static class FeldrandAbtastung
         yield return new("Boardtitel", $"{Board}/allgemein", "#allgemein-titel");
         yield return new("Boardklassen", $"{Board}/klassen", "#bk-bezeichnung", "label.bk-quellenwahl:has(input[value=eigene])", "#bk-quelle-senden", "#bk-anlegen");
         yield return new("Boardberichte", $"{Board}/berichte", "#bb-datum", "#bb-spalte");
+        yield return new("Boardtermine", $"{Board}/termine", "#bt-name", "#bt-anlegen");
         yield return new("Benutzer anlegen", Benutzer, "#personen-anmeldename", "#personen-neu", "label:has([name=art][value=mit])");
         yield return new("Passwort neu setzen", Benutzer, "#benutzer-neues-passwort", "#personen-zeilen button[data-kuerzel=mi][data-aktion=passwort]");
         yield return new("Ablageordner", "/#/instanz/ablage", "#ablageordner-neuer-pfad", "#ablageordner-aendern-oeffnen");
