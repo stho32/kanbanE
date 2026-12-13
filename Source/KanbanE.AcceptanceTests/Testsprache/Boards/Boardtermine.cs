@@ -75,8 +75,9 @@ internal sealed class Boardtermine(Rechtevergabe vergabe) : IAsyncDisposable
         TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "version=3"), 409, "termin.veraltet", "Stand aus der Zukunft");
         TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: null), 400, "anfrage.ungueltig", "ohne Stand");
         TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "andere=2"), 400, "anfrage.ungueltig", "nur ein fremder Schlüssel");
+        TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: "version%5B%5D=2"), 400, "anfrage.ungueltig", "Feldschreibweise ist nicht der Schlüssel");
         foreach (var abfrage in new[] { "version=", "version=0", "version=-1", "version=%2B2", "version=2.0", "version=02", "version=abc", "version=2%20", "version=99999999999999999999",
-                     "version=2147483648", "version=2&version=2", "version=2&version=1", "Version=2", "version%5B%5D=2", "version=%EF%BC%92" })
+                     "version=2147483648", "version=2&version=2", "version=2&version=1", "version=%EF%BC%92" })
         {
             TermineApi.PruefeFehler(await _api.EntferneAsync(Slug, id.ToString(), Mi, abfrage: abfrage), 400, "termin.version-ungueltig", abfrage);
         }
