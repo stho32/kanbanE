@@ -11,7 +11,7 @@
   let entwurf = null;
   let sendung = null;
 
-  function oeffne(slug, titel, ausloeserId) {
+  function oeffne(slug, titel, ausloeserId, beiKopie, beiFehler) {
     if (sendung || dialogDomElement.open) return;
 
     if (entwurf?.slug !== slug || !entwurf.meldung) {
@@ -19,6 +19,10 @@
     }
     entwurf.hash = window.location.hash;
     entwurf.ausloeserId = ausloeserId;
+    entwurf.beiKopie = beiKopie;
+    entwurf.beiFehler = beiFehler;
+    formularDomElement.hidden = false;
+    element("ergebnis").hidden = true;
     element("geschlossen-fehler").textContent = "";
     element("vorlage").textContent = titel;
     titelDomElement.value = entwurf.wert;
@@ -37,11 +41,12 @@
     const ausloeserDomElement = document.getElementById(entwurf.ausloeserId);
     const fallbackDomElement = document.getElementById("board-umschalter");
     dialogDomElement.close();
-    if (ausloeserDomElement.getClientRects().length > 0) {
+    if (ausloeserDomElement?.getClientRects().length > 0) {
       ausloeserDomElement.focus();
     } else {
       fallbackDomElement.focus();
     }
+    if (entwurf.kopiert) entwurf.beiKopie(true);
     if (!sendung) entwurf = null;
   }
 
@@ -102,6 +107,10 @@
 
   function zeigeAusgang({ status, inhalt }) {
     if (status === 201 && kanbanE.boardAnlegen.istGueltigesBoard(inhalt)) {
+      if (entwurf.beiKopie) {
+        zeigeVerweis(inhalt);
+        return;
+      }
       verwirf();
       kanbanE.boardAnlegen.oeffneKopie(inhalt);
       return;
@@ -121,6 +130,20 @@
 
     zeichneMeldung(meldung);
     fokussiereFehler(meldung);
+  }
+
+  function zeigeVerweis(board) {
+    if (!dialogDomElement.open) {
+      entwurf.beiKopie(false);
+      verwirf();
+      return;
+    }
+    entwurf.kopiert = true;
+    formularDomElement.hidden = true;
+    element("ergebnis").hidden = false;
+    element("link").href = "#/board/" + board.slug;
+    element("link").textContent = board.titel;
+    element("link").focus();
   }
 
   function beurteileFehler(status, inhalt) {
@@ -220,6 +243,7 @@
     ereignis.preventDefault();
     schliesse();
   });
+  element("schliessen").addEventListener("click", schliesse);
   element("abbrechen").addEventListener("click", schliesse);
   formularDomElement.addEventListener("submit", sende);
   titelDomElement.addEventListener("input", beimTippen);

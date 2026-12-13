@@ -246,6 +246,15 @@
     switch (text) {
       case "Öffnen": location.hash = ziel; break;
       case "Einrichten": location.hash = ziel + "/allgemein"; break;
+      case "Duplizieren …":
+        kanbanE.boardDuplizieren.oeffne(board.slug, board.titel, anker.id, folgt => aktualisiere(anker, folgt));
+        break;
+      case "Löschen …":
+        kanbanE.boardLoeschen.oeffne(board.slug, board.titel, anker, (titel, folgt) => {
+          melde(`Board „${titel}“ gelöscht.`);
+          aktualisiere(anker, folgt);
+        }, text => zeigeAktionsfehler(null, text), () => element("titel"));
+        break;
       case "Archivieren …": kanbanE.archivDialog.oeffne(board.slug, board.titel, anker, nachArchivierung, zeigeAktionsfehler); break;
     }
   }
