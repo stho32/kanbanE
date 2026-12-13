@@ -34,4 +34,25 @@ public class EingeladenerSiehtNurTests
         await using var welt = await Eingeladenenwelt.GegebenAsync();
         await new Kontrollfaelle(welt).PruefeHerabstufungWirktSofortAsync();
     }
+
+    [Test]
+    public async Task Wenn_jb_nur_eingeladen_ist_dann_bietet_keine_der_zehn_Sichten_eine_Aktion_zum_Aendern_und_der_Server_sieht_keinen_schreibenden_Aufruf()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        await new Sichtabtastung(welt).PruefeEingeladenenAufAllenSichtenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_mi_Administratorin_ist_dann_loest_dieselbe_Abtastung_auf_jeder_der_zehn_Sichten_einen_schreibenden_Aufruf_aus()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        await new Sichtabtastung(welt).PruefePositivkontrolleAlsAdministratorinAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_Probesicht_einen_sichtbaren_schreibenden_Knopf_hat_dann_zaehlt_die_Abtastung_einen_Aufruf_und_beim_versteckten_Knopf_keinen()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        await new Sichtabtastung(welt).PruefeAbtasterAnDerProbesichtAsync();
+    }
 }
