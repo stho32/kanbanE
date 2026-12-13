@@ -15,6 +15,7 @@ verwandt:
   - A00116
   - A00143
   - A00144
+  - A00146
 domaene: []
 ---
 
@@ -41,6 +42,8 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 
 - eingehend (I0085, [ADR-0069](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md)): die Sichtbarkeit schließt archivierte Boards aus — `Sichtbarkeitsfilter.QuelleFuerSuperadmin`, `QuelleMitBoardrecht` und `BoardBIstSichtbar` tragen `Boardzustand.Aktiv` statt `GeloeschtAm IS NULL`; neu daneben `QuelleArchivierteVerwaltbar` und `ArchiviertBIstVerwaltbar` (Superadmin: alle archivierten, sonst Stufe `Administrator`) für die Archivliste und das Zurückholen ([A00116](A00116-board-archivieren.md)); Rechte, Stufen und `StufeSeit` eines archivierten Boards bleiben unverändert und lassen sich nicht ändern (404, solange es archiviert ist)
 
+- Durchgriff des Superadmin (I0093, [ADR-0091](../ADRs/0091-durchgriff-des-superadmin-ein-konto-merkmal-ohne-rechtezeilen-gilt-fuer-sitzung-und-key-auf-boards-nie-auf-der-instanzverwaltung-der-bestand-erfuellt-das-kriterium-eine-geschlossene-abtastung-und-ein-waechter-halten-es.md), [A00146](A00146-durchgriff-des-superadmin.md)): das Konto-Merkmal ohne Rechtezeilen bleibt die eine Ausnahme der Prüfung, geschlossen abgetastet und mit einem Wächter über die Menge der Dateien gehalten
+
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
@@ -59,6 +62,8 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 - [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Info-Text: Lesen ab `eingeladen`, Setzen ab `bearbeiten`, keine Board-Einstellung, auch für Agenten)
 - [ADR-0046: Rechte vergeben und entziehen — ein Weg je Berechtigtem, nur mit Sitzung, letzter Administrator unter der Boardsperre, Ereignisse `recht.*`, Strom endet sofort, eigenes Artboard D0009](../ADRs/0046-rechte-vergeben-und-entziehen-ein-weg-je-berechtigtem-nur-mit-sitzung-letzter-administrator-unter-der-boardsperre-ereignisse-recht-und-strom-endet-sofort-eigenes-artboard-d0009.md) — Akzeptiert, 2026-12-02
 - [ADR-0088: Eingeladen heißt nur sehen](../ADRs/0088-eingeladen-heisst-nur-sehen-jeder-schreibweg-nennt-seine-wirkung-als-pflichtangabe-der-start-verweigert-wege-ohne-sie-ein-allquantor-test-faehrt-jeden-board-und-aufgabenweg-als-eingeladener-mit-sitzung-und-key.md) — Akzeptiert, 2026-12-12 (Rechte bleiben je Interactor unter der Sperre; Durchsetzung über [A00143](A00143-wirkung-der-schreibwege.md))
+
+- [ADR-0091: Durchgriff des Superadmin](../ADRs/0091-durchgriff-des-superadmin-ein-konto-merkmal-ohne-rechtezeilen-gilt-fuer-sitzung-und-key-auf-boards-nie-auf-der-instanzverwaltung-der-bestand-erfuellt-das-kriterium-eine-geschlossene-abtastung-und-ein-waechter-halten-es.md) — Akzeptiert, 2026-12-13 (Konto-Merkmal ohne Zeilen, Sitzung und Key, Abtastung und Wächter)
 
 ## Offene Fragen
 
