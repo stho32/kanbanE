@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="/board-spalten.css">
 <link rel="stylesheet" href="/board-klassen.css">
 <link rel="stylesheet" href="/board-berichte.css">
+<link rel="stylesheet" href="/board-termine.css">
 <link rel="stylesheet" href="/archiv.css">
 <link rel="stylesheet" href="/boards.css">
 <link rel="stylesheet" href="/board-loeschen.css">
@@ -439,7 +440,7 @@
 </table>
 </section>
 <template id="board-einrichten-navigation">
-<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><a data-einrichten="allgemein">Allgemein</a><a data-einrichten="spalten">Spalten</a><a data-einrichten="klassen">Klassen</a><span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span><a data-einrichten="berichte">Berichte</a><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><a data-einrichten="rechte">Rechte</a></nav>
+<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><a data-einrichten="allgemein">Allgemein</a><a data-einrichten="spalten">Spalten</a><a data-einrichten="klassen">Klassen</a><span aria-disabled="true">Anwendungen</span><a data-einrichten="termine">Termine</a><a data-einrichten="berichte">Berichte</a><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><a data-einrichten="rechte">Rechte</a></nav>
 </template>
 <section id="allgemein" class="rechte-seite" aria-labelledby="allgemein-ueberschrift" hidden>
 <div id="allgemein-navigation" hidden></div>
@@ -749,6 +750,66 @@
 </div>
 </div>
 </section>
+<section id="board-termine" class="rechte-seite" aria-labelledby="bt-ueberschrift" hidden>
+<div id="bt-navigation" hidden></div>
+<div class="rechte-inhalt">
+<h1 id="bt-ueberschrift" tabindex="-1">Termine</h1>
+<p id="bt-status" class="bt-meldung hin" role="status"></p>
+<p id="bt-fehler" class="bt-meldung meldung" role="alert" tabindex="-1"></p>
+<div id="bt-laedt" class="lade" role="status" aria-busy="true" hidden>Termine werden geladen …</div>
+<div id="bt-ladefehler" class="lade" hidden>
+<div class="meldung" role="alert"><b>Die Termine konnten nicht geladen werden.</b></div>
+<button id="bt-ladefehler-erneut" class="btn" type="button">Erneut laden</button>
+</div>
+<div id="bt-sperre" class="bk-sperre" hidden>
+<p id="bt-sperrtext" class="meldung"></p>
+<a id="bt-zur-startseite" class="textlink" href="#/" hidden>Zur Startseite</a>
+</div>
+<a id="bt-zum-board" class="textlink" href="#/" hidden>Zurück zum Board</a>
+<div id="bt-inhalt" hidden>
+<section id="bt-liste-bereich" class="bt-karte" aria-labelledby="bt-listentitel">
+<div class="bt-kopf"><h2 id="bt-listentitel">Termine <span id="bt-anzahl" class="hin"></span></h2>
+<button id="bt-anlegen" class="btn btn-haupt" type="button">Termin anlegen</button></div>
+<p id="bt-grenze" class="hin" hidden></p>
+<p id="bt-leer" hidden></p>
+<p id="bt-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<form id="bt-formular" class="bt-formular" novalidate hidden aria-labelledby="bt-formulartitel" aria-busy="false">
+<h3 id="bt-formulartitel"></h3>
+<div class="feld">
+<label for="bt-name">Name</label>
+<input id="bt-name" class="inp" type="text" autocomplete="off" aria-describedby="bt-name-hilfe bt-name-fehler">
+<p id="bt-name-hilfe" class="hin">1 bis 100 Zeichen. Jeder Name nur einmal pro Board.</p>
+<p id="bt-name-fehler" class="meldung" role="alert"></p>
+</div>
+<div class="feld">
+<label for="bt-datum">Datum</label>
+<input id="bt-datum" class="inp" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="TT.MM.JJJJ" aria-describedby="bt-datum-hilfe bt-datum-fehler">
+<p id="bt-datum-hilfe" class="hin">TT.MM.JJJJ · 01.01.2000 bis 31.12.2100</p>
+<p id="bt-datum-fehler" class="meldung" role="alert"></p>
+</div>
+<fieldset class="feld"><legend>Farbe</legend><div id="bt-farben" class="bt-gruppe"></div></fieldset>
+<fieldset class="feld"><legend>Linie</legend><div id="bt-linien" class="bt-gruppe"></div></fieldset>
+<fieldset class="feld"><legend>Stärke</legend><div id="bt-staerken" class="bt-gruppe"></div></fieldset>
+<div class="feld"><span class="hin" id="bt-vorschau-name">Vorschau der Linie</span><i id="bt-vorschau" class="bt-vorschau" role="img" aria-labelledby="bt-vorschau-name"></i></div>
+<p id="bt-formularfehler" class="meldung" role="alert" tabindex="-1"></p>
+<div class="bt-aktionen">
+<button id="bt-neuer-stand-laden" class="btn" type="button" hidden>Neuen Stand laden</button>
+<button id="bt-abbrechen" class="btn" type="button" data-senden-frei>Abbrechen</button>
+<button id="bt-senden" class="btn btn-haupt" type="submit">Speichern</button>
+</div>
+</form>
+<ul id="bt-liste" class="bt-liste" aria-labelledby="bt-listentitel"></ul>
+</section>
+</div>
+</div>
+</section>
+<dialog id="bt-rueckfrage" class="dlg bt-dialog" aria-labelledby="bt-rueckfrage-titel">
+<h2 id="bt-rueckfrage-titel">Termin „<bdi id="bt-rueckfrage-name"></bdi>“ vom <time id="bt-rueckfrage-datum"></time> entfernen?</h2>
+<div class="bt-aktionen">
+<button id="bt-rueckfrage-abbrechen" class="btn" type="button" data-senden-frei>Abbrechen</button>
+<button id="bt-rueckfrage-senden" class="btn loesch-destruktiv" type="button">Entfernen</button>
+</div>
+</dialog>
 <section id="rechte" class="rechte-seite" aria-labelledby="rechte-titel" hidden>
 <div id="rechte-navigation" hidden></div>
 <div class="rechte-inhalt">
@@ -1630,6 +1691,8 @@
 <script src="/board-spalten.js"></script>
 <script src="/board-klassen.js"></script>
 <script src="/board-berichte.js"></script>
+<script src="/termin-linie.js"></script>
+<script src="/board-termine.js"></script>
 <script src="/archiv.js"></script>
 <script src="/boards.js"></script>
 <script src="/archiv-dialog.js"></script>

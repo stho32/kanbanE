@@ -208,6 +208,8 @@ leit = ["AufgabeFortschrittMigrationTests", "BoardArchivierungMigrationTests"]
 [themen.Klassenvorgabe]
 [themen.Boardklassen]
 zieht = ["Boards", "Klassenvorgabe"]
+[themen.Boardtermine]
+zieht = ["Boards"]
 [themen.Vorlieben]
 leit = ["ThemaApiTests", "ThemaAusweisApiTests", "ThemaStartBrowserTests"]
 zieht = ["Benutzer"]
@@ -613,6 +615,36 @@ muster = "Source/KanbanE.BL/Boardklassen/*.cs"
 wirkung = "thema"
 thema = "Boardklassen"
 direkt = ["BoardklassenSchreibenTests", "KlassenquelleSetzenTests", "KlassenBeimDuplizierenTests", "BoardklassenApiTests", "BoardklassenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.BL/Boards/Termine/*.cs"
+wirkung = "thema"
+thema = "Boardtermine"
+direkt = ["TermineSchreibenTests", "TermineWettlaufTests", "BoardtermineLesenTests", "TermineBeimDuplizierenTests", "BoardterminApiTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/Boards/Termineendpunkt.cs"
+wirkung = "thema"
+thema = "Boardtermine"
+direkt = ["BoardterminApiTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-termine.*"
+wirkung = "thema"
+thema = "Boardtermine"
+zusatz = ["node --test Werkzeuge/Tests/termin-linie.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/termin-linie.js"
+wirkung = "thema"
+thema = "Boardtermine"
+zusatz = ["node --test Werkzeuge/Tests/termin-linie.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/strom-termine.test.cjs"
+wirkung = "thema"
+thema = "Boardtermine"
+zusatz = ["node --test Werkzeuge/Tests/strom-termine.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/termin-linie.test.cjs"
+wirkung = "thema"
+thema = "Boardtermine"
+zusatz = ["node --test Werkzeuge/Tests/termin-linie.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Boards/Umbenennen/*.cs"
 wirkung = "thema"

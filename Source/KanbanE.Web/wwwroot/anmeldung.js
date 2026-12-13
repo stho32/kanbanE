@@ -30,6 +30,7 @@
     kanbanE.boardSpalten.verwirf();
     kanbanE.boardKlassen.verwirf();
     kanbanE.boardBerichte.verwirf();
+    kanbanE.boardTermine.verwirf();
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
@@ -102,6 +103,10 @@
       return "board-berichte";
     }
 
+    if (kanbanE.boardTermine.istRoute()) {
+      return "board-termine";
+    }
+
     if (kanbanE.signale.istRoute()) {
       return "signale";
     }
@@ -161,6 +166,7 @@
     kanbanE.boardSpalten.verwirf();
     kanbanE.boardKlassen.verwirf();
     kanbanE.boardBerichte.verwirf();
+    kanbanE.boardTermine.verwirf();
     kanbanE.boards.verwirf();
     if (ziel === "boards") {
       kanbanE.boardRechte.verwirf();
@@ -172,7 +178,7 @@
       kanbanE.boards.zeige();
       return;
     }
-    if (ziel === "rechte" || ziel === "allgemein" || ziel === "spalten" || ziel === "board-klassen" || ziel === "board-berichte") {
+    if (ziel === "rechte" || ziel === "allgemein" || ziel === "spalten" || ziel === "board-klassen" || ziel === "board-berichte" || ziel === "board-termine") {
       kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
@@ -194,6 +200,10 @@
         letzteAllgemeinAdresse = window.location.hash;
         kanbanE.boardRechte.verwirf();
         kanbanE.boardBerichte.zeige();
+      } else if (ziel === "board-termine") {
+        letzteAllgemeinAdresse = window.location.hash;
+        kanbanE.boardRechte.verwirf();
+        kanbanE.boardTermine.zeige();
       } else {
         kanbanE.boardRechte.zeige();
       }
@@ -763,7 +773,7 @@
     const istAngemeldet = !document.getElementById("konto").hidden;
     const ziel = aktuelleKontoroute();
     const wechseltDieKontoroute = ziel !== letzteKontoroute || ziel === "boards";
-    const wechseltDasBoardInAllgemein = (kanbanE.boardAllgemein.istRoute() || kanbanE.boardSpalten.istRoute() || kanbanE.boardKlassen.istRoute() || kanbanE.boardBerichte.istRoute()) && letzteAllgemeinAdresse !== window.location.hash;
+    const wechseltDasBoardInAllgemein = (kanbanE.boardAllgemein.istRoute() || kanbanE.boardSpalten.istRoute() || kanbanE.boardKlassen.istRoute() || kanbanE.boardBerichte.istRoute() || kanbanE.boardTermine.istRoute()) && letzteAllgemeinAdresse !== window.location.hash;
     const verlaesstDieEinrichtung = document.body.dataset.zustand === "ablage-erledigt";
     if (istAngemeldet && (wechseltDieKontoroute || wechseltDasBoardInAllgemein || verlaesstDieEinrichtung)) {
       schliesseKontomenue();

@@ -5,6 +5,7 @@
   const SPALTENEREIGNISSE = ["spalte.angelegt", "spalte.umbenannt", "spalte.geordnet", "spalte.entfernt"];
   const KLASSENEREIGNISSE = ["klassen.quelle-gesetzt", "klasse.angelegt", "klasse.geaendert", "klasse.entfernt"];
   const BERICHTSEREIGNIS = "board.berichtsbasis-geaendert";
+  const TERMINEREIGNISSE = ["board.termin-gesetzt", "board.termin-geaendert", "board.termin-entfernt"];
   const KENNUNGSFORM = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   const GROESSTE_SPALTENID = 2147483647;
 
@@ -87,6 +88,12 @@
     strom.addEventListener(BERICHTSEREIGNIS, function () {
       if (weitere.beiBerichte) weitere.beiBerichte();
     });
+    // Die drei Arten der Termine des Boards: ein Weckruf ohne Inhalt, der Reiter liest den Stand nach. Der Rahmen trägt nie Name oder Datum.
+    for (const art of TERMINEREIGNISSE) {
+      strom.addEventListener(art, function () {
+        if (weitere.beiTermine) weitere.beiTermine();
+      });
+    }
     strom.addEventListener("aufgabe.fortschritt", function (ereignis) {
       const kennung = pruefeKennung(leseRahmen(ereignis)?.aufgabe);
       if (kennung !== "" && weitere.beiFortschritt) {

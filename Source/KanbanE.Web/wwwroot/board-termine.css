@@ -1,0 +1,141 @@
+/* Einrichten · Termine (I0079, Artboard D0008 #termine): Liste, Formular, Rückfrage. Alle Ziele mindestens var(--kd-ziel). */
+#board-termine :is(.inp, .btn) {
+  min-block-size: var(--kd-ziel);
+  min-inline-size: var(--kd-ziel);
+}
+
+#board-termine .inp {
+  inline-size: 100%;
+}
+
+.bt-meldung {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bt-meldung:empty,
+#board-termine .meldung:empty {
+  display: none;
+}
+
+.bt-karte {
+  display: grid;
+  gap: var(--kd-s3);
+  max-inline-size: 44rem;
+  margin-block: var(--kd-s4);
+  padding: var(--kd-s4);
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+  min-inline-size: 0;
+}
+
+.bt-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kd-s3);
+}
+
+.bt-kopf h2,
+.bt-formular h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bt-liste {
+  display: grid;
+  gap: var(--kd-s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--kd-s2) var(--kd-s3);
+  align-items: center;
+  padding: var(--kd-s3);
+  border: 1px solid var(--kd-line);
+  min-inline-size: 0;
+}
+
+.bt-zeile bdi {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bt-daten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kd-s2) var(--kd-s3);
+  min-inline-size: 0;
+}
+
+.bt-vergangen {
+  color: var(--kd-ink-muted, inherit);
+}
+
+.bt-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2);
+}
+
+/* Die Linie: nur über Strichart, Breite und Ton, die termin-linie.js setzt. */
+.bt-strich {
+  display: inline-block;
+  inline-size: 3rem;
+  block-size: 0;
+  border-block-start: var(--breite, 0) var(--art, solid) var(--ton, currentColor);
+  vertical-align: middle;
+}
+
+.bt-farbpunkt {
+  display: inline-block;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  border-radius: 50%;
+  background: var(--ton, transparent);
+  vertical-align: middle;
+}
+
+.bt-formular {
+  display: grid;
+  gap: var(--kd-s3);
+  min-inline-size: 0;
+}
+
+.bt-formular fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2) var(--kd-s3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bt-wahl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kd-s2);
+  min-block-size: var(--kd-ziel);
+}
+
+.bt-vorschau {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 16rem;
+  block-size: 1.5rem;
+  border-block-start: var(--breite, 0) var(--art, solid) var(--ton, currentColor);
+}
+
+.bt-dialog {
+  max-inline-size: min(28rem, 92vw);
+}
+
+.bt-dialog bdi {
+  overflow-wrap: anywhere;
+}
