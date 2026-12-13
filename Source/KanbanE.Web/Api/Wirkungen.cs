@@ -3,7 +3,7 @@ using KanbanE.BL.Wege;
 
 namespace KanbanE.Web.Api;
 
-// Die Wirkungen, die ein Schreibweg nennen kann (ADR-0088); gesetzt wird sie neben .AuchMitKey() am Weg.
+// Die Wirkungen, die ein Schreibweg nennen kann (ADR-0088); gesetzt wird sie am Weg, gleich nach seiner Zuordnung.
 internal static class Wirkungen
 {
     public static readonly Wegwirkung BoardAdministrator = Wegwirkung.Board(Boardstufe.Administrator);

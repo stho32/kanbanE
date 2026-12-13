@@ -68,9 +68,16 @@ internal sealed class Eingeladenenwelt : IAsyncDisposable
     public Task<Apiantwort> RufeAlsJbMitKeyAsync(string methode, string pfad, string? koerper) =>
         RufeAsync(methode, pfad, koerper, null, JbBearer);
 
-    public Task<Apiantwort> RufeAsync(string methode, string pfad, string? koerper, string? cookie, string? bearer) =>
-        Instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, koerper, koerper is null ? null : Json, cookie, Autorisierung: bearer,
-            KoerperbytesLesen: true));
+    public Task<Apiantwort> RufeAsync(string methode, string pfad, string? koerper, string? cookie, string? bearer)
+    {
+        string? inhaltstyp = null;
+        if (koerper is not null)
+        {
+            inhaltstyp = Json;
+        }
+
+        return Instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, koerper, inhaltstyp, cookie, Autorisierung: bearer, KoerperbytesLesen: true));
+    }
 
     public ValueTask DisposeAsync() => _welt.DisposeAsync();
 

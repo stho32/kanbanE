@@ -186,6 +186,12 @@ internal sealed class EingeladenerSchreibtNie(Eingeladenenwelt welt)
             return "";
         }
 
-        return fehler.GetString() ?? "";
+        var code = fehler.GetString();
+        if (code is null)
+        {
+            return "";
+        }
+
+        return code;
     }
 }

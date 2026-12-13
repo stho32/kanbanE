@@ -125,8 +125,16 @@ internal static class Wegfaelle
         }
     };
 
-    private static Task<Aufruf> Fertig(string pfad, object? koerper = null) =>
-        Task.FromResult(new Aufruf(pfad, koerper is null ? null : Koerper(koerper)));
+    private static Task<Aufruf> Fertig(string pfad, object? koerper = null)
+    {
+        string? text = null;
+        if (koerper is not null)
+        {
+            text = Koerper(koerper);
+        }
+
+        return Task.FromResult(new Aufruf(pfad, text));
+    }
 
     private static object Termin() => new { name = "Release", datum = "2026-12-15", farbe = "red", linie = "gestrichelt", staerke = "dick" };
 

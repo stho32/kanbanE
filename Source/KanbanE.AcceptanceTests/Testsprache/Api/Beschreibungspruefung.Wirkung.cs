@@ -56,7 +56,22 @@ internal sealed partial class Beschreibungspruefung
         }
     }
 
-    private static string Feld(JsonElement eintrag, string feld) => eintrag.TryGetProperty(feld, out var wert) ? wert.GetString() ?? "" : "";
+    private static string Feld(JsonElement eintrag, string feld)
+    {
+        var istDa = eintrag.TryGetProperty(feld, out var wert);
+        if (!istDa)
+        {
+            return "";
+        }
+
+        var text = wert.GetString();
+        if (text is null)
+        {
+            return "";
+        }
+
+        return text;
+    }
 
     public async Task PruefeWirkungInAllenFormenAsync()
     {
