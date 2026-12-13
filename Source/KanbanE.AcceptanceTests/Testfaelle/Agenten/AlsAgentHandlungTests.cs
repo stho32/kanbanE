@@ -45,6 +45,8 @@ public sealed class AlsAgentHandlungTests
         ["dbo.Klasse.ErstmalsVonBenutzerId"] = "Klassenvorgabe der Instanz nur mit Sitzung",
         ["dbo.BoardBerichtsbasis.AngelegtVonBenutzerId"] = "Berichtsbasis nur mit Sitzung",
         ["dbo.BoardBerichtsbasis.GeaendertVonBenutzerId"] = "Berichtsbasis nur mit Sitzung",
+        ["dbo.BoardTermin.AngelegtVonBenutzerId"] = "Termine des Boards nur mit Sitzung",
+        ["dbo.BoardTermin.GeaendertVonBenutzerId"] = "Termine des Boards nur mit Sitzung",
     };
 
     [Test]
