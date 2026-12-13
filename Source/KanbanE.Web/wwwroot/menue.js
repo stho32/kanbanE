@@ -4,7 +4,7 @@
   const kanbanE = window.kanbanE = window.kanbanE || {};
   let offenesMenue = null;
 
-  function oeffne({ anker, name, eintraege, letzter = false, beiSchliessen }) {
+  function oeffne({ anker, name, eintraege, letzter = false, beiSchliessen, ort = document.body }) {
     schliesse(false);
     if (eintraege.length === 0) return;
 
@@ -16,11 +16,12 @@
     const knoepfe = eintraege.map(eintrag => baueEintrag(flaecheDomElement, eintrag));
     const hoerer = new AbortController();
     offenesMenue = { anker, flaecheDomElement, beiSchliessen, hoerer };
-    document.body.append(flaecheDomElement);
+    ort.append(flaecheDomElement);
     anker.setAttribute("aria-controls", flaecheDomElement.id);
     anker.setAttribute("aria-expanded", "true");
     bindeBedienung(offenesMenue, knoepfe);
-    bindeLage(offenesMenue);
+    if (ort === document.body) bindeLage(offenesMenue);
+    else flaecheDomElement.scrollIntoView({ block: "nearest" });
     ersterMenuefokus(knoepfe, letzter).focus({ preventScroll: true });
   }
 

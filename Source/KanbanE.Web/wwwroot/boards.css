@@ -51,9 +51,15 @@
 #boards-seite :is(h1, a):focus { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (min-width: 44rem) {
   .boards-werkzeuge { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  #boards-liste li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  #boards-liste li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; }
 }
 @media (min-width: 60rem) {
   #boards-liste dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); }
 }
 #boards-fehler:empty { display: none; }
+#boards-liste .btn { justify-self: start; }
+#boards-liste .aktionsmenue {
+  position: static;
+  grid-column: 1 / -1;
+  scroll-margin-block: var(--kd-s3);
+}

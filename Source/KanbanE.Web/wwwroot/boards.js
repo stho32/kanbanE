@@ -104,6 +104,7 @@
   }
 
   function leereListe() {
+    kanbanE.menue.schliesse(false, element("liste"));
     element("liste").replaceChildren();
     element("status").textContent = "";
     element("fehler").textContent = "";
@@ -193,7 +194,7 @@
   }
 
   function baueZeile(board) {
-    const { titel, ziel, adresse, daten } = zeile(board);
+    const { titel, ziel, adresse, daten, aktionen } = zeile(board);
     const zeileDomElement = document.createElement("li");
     const identitaetDomElement = document.createElement("div");
     const kopfDomElement = document.createElement("h2");
@@ -208,7 +209,36 @@
       datenDomElement.append(feldDomElement);
     }
     zeileDomElement.append(identitaetDomElement, datenDomElement);
+    if (aktionen.length) zeileDomElement.append(aktionsknopf(board, aktionen));
     return zeileDomElement;
+  }
+
+  function aktionsknopf(board, aktionen) {
+    const anker = mitText("button", "Aktionen");
+    anker.id = "boards-aktion-" + board.slug;
+    anker.type = "button";
+    anker.className = "btn";
+    anker.setAttribute("aria-label", "Aktionen für " + board.titel);
+    anker.setAttribute("aria-haspopup", "menu");
+    anker.setAttribute("aria-expanded", "false");
+    anker.onclick = () => {
+      if (anker.getAttribute("aria-expanded") === "true") {
+        kanbanE.menue.schliesse(true);
+        return;
+      }
+      const eintraege = aktionen.map(text => ({ text, aktion: () => fuehreAus(text, board, anker) }));
+      const ort = window.matchMedia("(width < 44rem)").matches ? anker.parentElement : document.body;
+      kanbanE.menue.oeffne({ anker, eintraege, ort });
+    };
+    return anker;
+  }
+
+  function fuehreAus(text, board, anker) {
+    const ziel = "#/board/" + board.slug;
+    switch (text) {
+      case "Öffnen": location.hash = ziel; break;
+      case "Einrichten": location.hash = ziel + "/allgemein"; break;
+    }
   }
 
   function mitText(tag, text) {
