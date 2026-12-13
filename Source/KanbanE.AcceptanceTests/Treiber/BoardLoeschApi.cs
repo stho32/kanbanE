@@ -307,7 +307,9 @@ internal sealed class BoardLoeschApi(Testinstanz instanz, string slug, string ti
     private Task<Apiantwort> RufeBoardwegAsync(HttpMethod methode, string pfad, string adresse, string? rumpf, string? cookie, string? key)
     {
         var beispiel = pfad.Replace("{slug}", adresse, StringComparison.Ordinal).Replace("{id:int}", "1", StringComparison.Ordinal)
-            .Replace("{id}", "1", StringComparison.Ordinal).Replace("{kuerzel}", "jb", StringComparison.Ordinal);
+            .Replace("{id}", "1", StringComparison.Ordinal).Replace("{kuerzel}", "jb", StringComparison.Ordinal)
+            .Replace("{schluessel}", "bug", StringComparison.Ordinal);
+        Assert.That(beispiel, Does.Not.Contain("{"), $"{methode} {pfad}: ein Platzhalter ohne formgültigen Beispielwert");
         return instanz.SendeAsync(new Apianfrage(methode, beispiel, rumpf, "application/json",
             Cookie: cookie, Autorisierung: key, KoerperbytesLesen: true));
     }
