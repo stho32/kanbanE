@@ -1838,3 +1838,12 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-13 | #287 | Detailplanung | entwickler | bestanden | 1 h 57 min | claude · sonnet · Lauf 287-entwickler-1 |
 | 2026-12-13 | #287 | Auto-Reviews | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 287-security-reviewer-2 |
 | 2026-12-13 | #287 | Auto-Reviews | code-reviewer | bestanden | 11 min | opencode · openai/gpt-6.3-astra · Lauf 287-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #287 | Kennzahlen | — | — | 2 h 30 min | Läufe 7 (bestanden 7) · Rollenzeit 2 h 32 min · Wartezeit 2 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 2 h 30 min |
+| 2026-12-13 | #89 | Detailplanung | planer | bestanden | 2 min | claude · opus · Lauf 89-planer-3 |
+| 2026-12-13 | #90 | Detailplanung | planer | bestanden | 3 min | claude · opus · Lauf 90-planer-4 |
+| 2026-12-13 | #90 | Detailplanung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 90-security-reviewer-2 |
+| 2026-12-13 | #90 | Detailplanung | architekt | bestanden | 1 min | claude · sonnet · Lauf 90-architekt-2 |
+| 2026-12-13 | #291 | Architektur | architekt | bestanden | 4 min | claude · sonnet · Lauf 291-architekt-1 |
+| 2026-12-13 | #291 | Architektur | product-owner | bestanden | 1 min | claude · sonnet · Lauf 291-product-owner-1 |
+| 2026-12-13 | #291 | Architektur | architekt | bestanden | 0 min | claude · sonnet · Lauf 291-architekt-2 |
+| 2026-12-13 | #82 | Detailplanung | entwickler | bestanden | 2 h 12 min | claude · sonnet · Lauf 82-entwickler-1 |
