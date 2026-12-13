@@ -26,6 +26,9 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string Klassenquelleweg = "/api/boards/{slug}/klassenquelle";
     public const string Klassenweg = "/api/boards/{slug}/klassen";
     public const string Klasseneinzelweg = Klassenweg + "/{schluessel}";
+    public const string Berichtsbasisweg = "/api/boards/{slug}/berichtsbasis";
+    public const string Rechnenabweg = "/api/boards/{slug}/rechnen-ab";
+    public const string Erledigtheisstweg = "/api/boards/{slug}/erledigt-heisst";
     public const string Boardloeschweg = "/api/boards/{slug}";
     public const string Loeschfolgenweg = Boardloeschweg + "/loeschfolgen";
     public const string Sitzungsweg = "/api/sitzung";

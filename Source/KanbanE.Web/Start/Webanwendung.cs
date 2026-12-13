@@ -40,6 +40,7 @@ using KanbanE.BL.Benutzer.Keys;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Klassenvorgabe;
 using KanbanE.BL.Boardklassen;
+using KanbanE.BL.Boards.Berichtsbasis;
 using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using KanbanE.BL.Anwendungsregister;
 using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
@@ -235,6 +236,9 @@ internal static class Webanwendung
         Boardklassenendpunkt.Bilde(app, boardklassenzugang, new KlassenquelleSetzen(boardklassenzugang, TimeProvider.System, verteiler),
             new BoardklasseAnlegen(boardklassenzugang, klassen, TimeProvider.System, verteiler), new BoardklasseAendern(boardklassenzugang, TimeProvider.System, verteiler),
             new BoardklasseEntfernen(boardklassenzugang, TimeProvider.System, verteiler));
+        var berichtsbasiszugang = new Berichtsbasiszugang(konfiguration.Datenbank);
+        Berichtsbasisendpunkt.Bilde(app, berichtsbasiszugang, new Boardberichtsbasis(konfiguration.Datenbank), new RechnenAbSetzen(berichtsbasiszugang, TimeProvider.System, verteiler),
+            new ErledigtHeisstSetzen(berichtsbasiszugang, TimeProvider.System, verteiler));
         new Klassenendpunkt(klassenauskunft, new KlassenvorgabePflegen(klassen, TimeProvider.System, Log.Logger)).Bilde(app);
         var anwendungen = new AnwendungRepository(konfiguration.Datenbank);
         var registerpflege = new AnwendungsregisterPflegen(anwendungen, TimeProvider.System, Log.Logger);

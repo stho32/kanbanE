@@ -1,3 +1,5 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 
 namespace KanbanE.BL.Boards.Berichtsbasis;
@@ -21,12 +23,26 @@ public sealed class Boardberichtsbasis(string verbindung)
         """;
 
     private readonly SqlZugriff _sql = new();
+    private readonly RechteRepository _rechte = new(verbindung);
 
     // null: das Board gibt es nicht (oder es hat keine aktive Spalte). Das Recht, das Board zu sehen, prüft der Aufrufer.
     public async Task<Berichtsbasisstand?> LiesAsync(int boardId, CancellationToken ct = default)
     {
         var staende = await _sql.MitVerbindungAsync(verbindung, sql => sql.LiesAsync(LiesStand, [new("@BoardId", boardId)], Lies, ct), ct);
         return staende.SingleOrDefault();
+    }
+
+    // Der Lese-Weg (ADR-0085 Entscheidung 4): sichtbar und aktiv genügt (eingeladen); ein archiviertes, gelöschtes oder nicht sichtbares Board ist dasselbe „unbekannt“.
+    public async Task<Berichtsbasisstand?> LiesFuerAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct = default)
+    {
+        var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);
+        var darfLesen = board is not null && RechteRepository.Darf(benutzer, board, Boardstufe.Eingeladen);
+        if (!darfLesen || board is null)
+        {
+            return null;
+        }
+
+        return await LiesAsync(board.Id, ct);
     }
 
     internal static async Task<Berichtsbasisstand?> LiesAsync(SqlTransaktion tx, int boardId, CancellationToken ct)
