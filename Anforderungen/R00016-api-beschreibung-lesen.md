@@ -209,3 +209,11 @@ Anlass: Mit dem Weg „Anmeldung einrichten“ (#199) misst `openapi.json` 265 7
 - **Grenze**: `openapi.json` höchstens **320 KiB** statt 256 KiB; `endpunkte` bleibt bei 32 KiB. Begründung: Die Beschreibung wächst mit jedem Weg (rund 5 KB je Weg mit Körper und Fehlerklassen); 256 KiB trugen nur bis zum heutigen Stand. 320 KiB lassen etwa 54 KB Abstand (rund ein Fünftel, etwa zehn weitere Wege) und bleiben eine Schranke, die ein Wachstum außer der Reihe sichtbar macht. Kein Nutzerschaden: das Dokument wird einmal gebaut und danach aus dem Speicher geliefert.
 - **Verworfen**: Kürzen unter 256 KiB (kein Nutzen für Leser, nähme Agenten die Beschreibung je Weg, vgl. „Verworfene Alternativen“); 512 KiB lassen (die Schranke prüfte nichts mehr, 100 % Luft).
 - **Folgen**: Der Test der Beschreibungsprüfung prüft 320 KiB statt 512 KiB (entwickler); ADR-0024 bekommt eine datierte Ergänzung zum Budget (architekt). Wird 320 KiB erreicht, ist das eine Frage an den PO, kein stilles Anheben.
+
+## Ergänzung 2026-12-13 (PO #80)
+
+Anlass: Mit den drei Wegen der Berichtsbasis (I0080) misst `endpunkte` 33 422 Byte; die Grenze von 32 KiB (32 768 Byte) war überschritten. Der Text oben und die Ergänzung vom 2026-12-07 bleiben stehen; ab diesem Datum gilt (Protokoll: `AI-Team/po-entscheidungen.md`, Zeile 478; ADR-0024, Ergänzung 2026-12-13):
+
+- **Grenze**: `endpunkte` höchstens 40 960 Byte (40 KiB) statt 32 KiB — in „Nicht-funktionale Anforderungen“ (Performance) und im Akzeptanzkriterium „… `endpunkte` höchstens 32 768 Byte“ gilt dieser Wert. `openapi.json` bleibt bei 320 KiB (Ergänzung 2026-12-07).
+- **Schwelle**: misst ein Bericht des entwicklers 36 864 Byte (90 %) oder mehr, kommt die Karte „Endpunkte-Beschreibung als Kurzform“ vor die nächste Karte, die einen Weg bringt. Wird 40 960 Byte erreicht, ist das eine Frage an den PO; die Grenze wird nicht still angehoben.
+- **Verworfen**: Kürzen unter 32 KiB (nähme Agenten die Zusammenfassung je Weg; selbst Mindestzusammenfassungen ergaben 33 131 Byte); Anheben ohne Schwelle (verschiebt dieselbe Frage nur).

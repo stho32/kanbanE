@@ -252,3 +252,10 @@ Umfang (gezählt aus der WBS, Richtwerte ungemessen):
 - F0065: 3 Bubbles, 3 klar
 - F0066: 5 Bubbles, 3 klar, 2 unklar
 - zusammen 22 Bubbles, 14 klar (je 2 h), 8 unklar (je 2–4 h)
+
+## Ergänzung 2026-12-13 (PO #80)
+
+Anlass: Mit den drei Wegen der Berichtsbasis (I0080) misst `endpunkte` 33 422 Byte; die Grenze von 32 768 Byte war überschritten. Der Text oben bleibt stehen; ab diesem Datum gilt (Protokoll: `AI-Team/po-entscheidungen.md`, Zeile 478; ADR-0024, Ergänzung 2026-12-13):
+
+- **Grenze**: `endpunkte` höchstens 40 960 Byte — in „Nicht-funktionale Anforderungen“ (Größe) gilt dieser Wert statt 32 768 Byte; gemessen wird weiter vor und nach dem Bau. `openapi.json` bleibt bei 327 680 Byte.
+- **Schwelle**: ab 36 864 Byte (90 %) im Bericht des entwicklers kommt die Karte „Endpunkte-Beschreibung als Kurzform“ vor die nächste Karte, die einen Weg bringt. Wird 40 960 Byte erreicht, geht eine Frage an den PO; die Grenze wird nicht still angehoben.
