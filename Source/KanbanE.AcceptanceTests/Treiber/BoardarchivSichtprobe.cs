@@ -30,7 +30,10 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
             new("POST", BeschreibungApi.Klassenweg, """{"schluessel":"neu","bezeichnung":"Neu","farbe":"red"}"""),
             new("PUT", BeschreibungApi.Klasseneinzelweg, """{"bezeichnung":"Neu","farbe":"red"}"""),
             new("DELETE", BeschreibungApi.Klasseneinzelweg),
-            new("PUT", BeschreibungApi.Klassenquelleweg, """{"quelle":"keine"}""")
+            new("PUT", BeschreibungApi.Klassenquelleweg, """{"quelle":"keine"}"""),
+            new("GET", BeschreibungApi.Berichtsbasisweg),
+            new("PUT", BeschreibungApi.Rechnenabweg, """{"datum":"2026-11-01"}"""),
+            new("PUT", BeschreibungApi.Erledigtheisstweg, """{"spalteId":null}""")
         };
         var wege = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.endpunkt" &&
             zeile.Text("pfad")?.StartsWith(boardpfad, StringComparison.Ordinal) == true && !IstVerwaltungsweg(zeile)).ToArray();

@@ -593,6 +593,17 @@ thema = "Boards"
 direkt = ["SpaltenAnlegenUmbenennenTests", "SpaltenOrdnenEntfernenTests", "SpaltenOrdnenProbeTests", "SpalteEntfernenWettlaufTests",
     "SpalteEntfernenAusgliedernWettlaufTests", "SpaltenverweiseTests", "SpaltenImBoardlesenTests", "SpaltenEinrichtenApiTests"]
 [[regeln]]
+muster = "Source/KanbanE.BL/Boards/Berichtsbasis/*.cs"
+wirkung = "thema"
+thema = "Boards"
+direkt = ["BerichtsbasisschemaTests", "BerichtsbasisSetzenTests", "BerichtsbasisVerweisUndWettlaufTests", "BerichtsbasisdatumTests", "BerichtsbasiseingabeTests",
+    "BerichtsbasisleserSqlTests", "BerichtsbasisApiTests", "SpaltenverweiseTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/Boards/Berichtsbasisendpunkt.cs"
+wirkung = "thema"
+thema = "Boards"
+direkt = ["BerichtsbasisApiTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/Boards/Spaltenendpunkt.cs"
 wirkung = "thema"
 thema = "Boards"

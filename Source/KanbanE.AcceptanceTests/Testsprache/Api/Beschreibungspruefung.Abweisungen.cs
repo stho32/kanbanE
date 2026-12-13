@@ -106,6 +106,10 @@ internal sealed partial class Beschreibungspruefung
         yield return new("DELETE", BeschreibungApi.Spaltenentfernenweg, $"{boards}/unbekannt/spalten/abc", null, _sitzung);
         yield return new("PUT", BeschreibungApi.Klassenquelleweg, $"{boards}/unbekannt/klassenquelle", """{"quelle":"eigene"}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Klassenquelleweg, $"{boards}/unbekannt/klassenquelle", """{"quelle":"x"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Rechnenabweg, $"{boards}/unbekannt/rechnen-ab", """{"datum":"2026-11-01"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Rechnenabweg, $"{boards}/unbekannt/rechnen-ab", """{"datum":"morgen"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Erledigtheisstweg, $"{boards}/unbekannt/erledigt-heisst", """{"spalteId":1}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Erledigtheisstweg, $"{boards}/unbekannt/erledigt-heisst", """{"spalteId":"x"}""", _sitzung);
         yield return new("POST", BeschreibungApi.Klassenweg, $"{boards}/unbekannt/klassen", """{"schluessel":"neu","bezeichnung":"Neu","farbe":"red"}""", _sitzung);
         yield return new("POST", BeschreibungApi.Klassenweg, $"{boards}/unbekannt/klassen", """{"schluessel":"neu"}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/bug", """{"bezeichnung":"Neu","farbe":"red"}""", _sitzung);

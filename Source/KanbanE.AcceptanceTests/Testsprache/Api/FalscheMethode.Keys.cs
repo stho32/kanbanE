@@ -29,7 +29,7 @@ internal sealed partial class FalscheMethode
         Assert.That(keyWege, Is.EquivalentTo(new[]
         {
             "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche", "GET /api/git-remotes", "GET /api/anwendungen", "GET /api/anwendungen/{kuerzel}",
-            "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte",
+            "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte", "GET /api/boards/{slug}/berichtsbasis",
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben.
             "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id}/karten", "GET /api/boards/{slug}/info",
             "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",
@@ -54,7 +54,7 @@ internal sealed partial class FalscheMethode
     public async Task DannNimmtJederKeyWegDenKeyAnAsync()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
-        Assert.That(keyWege, Has.Count.EqualTo(37), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239) und der Ereignisstrom (I0238)");
+        Assert.That(keyWege, Has.Count.EqualTo(38), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080)");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

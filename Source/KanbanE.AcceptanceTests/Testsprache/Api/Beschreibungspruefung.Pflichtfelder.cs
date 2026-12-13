@@ -623,6 +623,11 @@ internal sealed partial class Beschreibungspruefung
                 () => (proben.Spaltenweg(BeschreibungApi.Spaltenstelleweg), """{"index":0}"""), []);
             yield return new(("PUT", BeschreibungApi.Klassenquelleweg),
                 () => (BeschreibungApi.Klassenquelleweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"quelle":"eigene"}"""), [("quelle", Form), ("erwartet", Form)]);
+            // I0080: beide Wege nehmen null an (zurücksetzen); damit ist das Beispiel in jedem Zustand gültig.
+            yield return new(("PUT", BeschreibungApi.Rechnenabweg),
+                () => (BeschreibungApi.Rechnenabweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"datum":"2026-11-01"}"""), [("datum", Form)]);
+            yield return new(("PUT", BeschreibungApi.Erledigtheisstweg),
+                () => (BeschreibungApi.Erledigtheisstweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"spalteId":null}"""), []);
             // I0077: die Klasse des Anlegens heißt „Vertragsklasse“; Ändern arbeitet an ihr. Die Quelle „eigene“ steht durch das Beispiel davor.
             yield return new(("POST", BeschreibungApi.Klassenweg),
                 () => (BeschreibungApi.Klassenweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"schluessel":"vertrag","bezeichnung":"Vertragsklasse","farbe":"red"}"""),

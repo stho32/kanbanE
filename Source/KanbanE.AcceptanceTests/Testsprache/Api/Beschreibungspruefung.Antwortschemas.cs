@@ -62,6 +62,14 @@ internal sealed partial class Beschreibungspruefung
         var quelle = await _api.SendeJsonAsync("PUT", quellenweg, """{"quelle":"eigene"}""", _sitzung);
         Assert.That(quelle.Status, Is.EqualTo(200), quelle.Inhalt);
         antworten.Add(("PUT", BeschreibungApi.Klassenquelleweg), quelle);
+        antworten.Add(("PUT", BeschreibungApi.Rechnenabweg),
+            await _api.SendeJsonAsync("PUT", BeschreibungApi.Rechnenabweg.Replace("{slug}", slug, StringComparison.Ordinal), """{"datum":"2026-11-01"}""", _sitzung));
+        antworten.Add(("PUT", BeschreibungApi.Erledigtheisstweg),
+            await _api.SendeJsonAsync("PUT", BeschreibungApi.Erledigtheisstweg.Replace("{slug}", slug, StringComparison.Ordinal), $$"""{"spalteId":{{spaltenkennung}}}""", _sitzung));
+        antworten.Add(("GET", BeschreibungApi.Berichtsbasisweg),
+            await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, BeschreibungApi.Berichtsbasisweg.Replace("{slug}", slug, StringComparison.Ordinal), Cookie: _sitzung)));
+        // Die Spalte hält „Erledigt heißt“ fest: erst zurücksetzen, dann kann die Probe sie unten wieder entfernen.
+        Assert.That((await _api.SendeJsonAsync("PUT", BeschreibungApi.Erledigtheisstweg.Replace("{slug}", slug, StringComparison.Ordinal), """{"spalteId":null}""", _sitzung)).Status, Is.EqualTo(200));
         var klassenweg = BeschreibungApi.Klassenweg.Replace("{slug}", slug, StringComparison.Ordinal);
         var angelegteKlasse = await _api.SendeJsonAsync("POST", klassenweg, """{"schluessel":"schema","bezeichnung":"Schemaklasse","farbe":"red"}""", _sitzung);
         Assert.That(angelegteKlasse.Status, Is.EqualTo(201), angelegteKlasse.Inhalt);
