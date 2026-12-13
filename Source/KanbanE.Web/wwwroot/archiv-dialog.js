@@ -9,9 +9,9 @@
   const sendenDomElement = element("senden");
   let entwurf = null;
 
-  function oeffne(slug, titel, ausloeserDomElement) {
+  function oeffne(slug, titel, ausloeserDomElement, beiErfolg = kanbanE.archiv.zeigeArchiviert, beiFehler) {
     if (entwurf?.sendet || dialogDomElement.open) return;
-    entwurf = { slug, titel, ausloeserDomElement, hash: location.hash, sendet: false };
+    entwurf = { slug, titel, beiErfolg, beiFehler, ausloeserDomElement, hash: location.hash, sendet: false };
     element("titel").textContent = `Board „${titel}“ archivieren?`;
     element("fehler").textContent = "";
     zeichneSendung(false);
@@ -69,7 +69,7 @@
   function zeigeAusgang(sendung, antwort) {
     if (antwort.status === 200) {
       verwirf();
-      kanbanE.archiv.zeigeArchiviert(sendung);
+      sendung.beiErfolg(sendung, document.activeElement === sendung.ausloeserDomElement);
       return;
     }
     if (antwort.status === 401) {
@@ -78,6 +78,11 @@
       return;
     }
     const meldung = meldeFehler(antwort.status);
+    if (sendung.beiFehler && (!dialogDomElement.open || !meldung.erneut)) {
+      verwirf();
+      sendung.beiFehler(antwort.status, meldung.text);
+      return;
+    }
     if (!dialogDomElement.open) {
       document.getElementById("allgemein-archivfehler").textContent = meldung.text;
       entwurf = null;

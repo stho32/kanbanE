@@ -46,6 +46,7 @@
 
   const element = id => document.getElementById("boards-" + id);
   let ansicht = null;
+  let archiviert = null;
 
   function istRoute() {
     return location.hash.split("?")[0] === "#/boards";
@@ -65,6 +66,9 @@
   }
 
   function verwirf() {
+    melde("");
+    element("aktionsfehler").hidden = true;
+    element("aktionsfehler").textContent = "";
     window.clearTimeout(ansicht?.timer);
     ansicht = null;
     element("seite").hidden = true;
@@ -111,14 +115,14 @@
     for (const id of ["mehr", "erneut", "leer", "leeren"]) element(id).hidden = true;
   }
 
-  function beginne(bis = 1, pause = 0) {
+  function beginne(bis = 1, pause = 0, fokusziele = null) {
     window.clearTimeout(ansicht?.timer);
     leereListe();
     const text = maske.kuerzeSuchtextrand(element("suche").value);
     element("liste").setAttribute("aria-busy", "true");
     element("sortierfeld").hidden = text !== "";
     element("folge").hidden = text === "";
-    const sicht = { text, sortierung: element("sortierung").value, geladen: 0, bis, adresse: location.hash };
+    const sicht = { fokusziele, text, sortierung: element("sortierung").value, geladen: 0, bis, adresse: location.hash };
     ansicht = sicht;
     if (bis === 1) merkeAdresse(sicht);
     if (pause) {
@@ -153,6 +157,8 @@
       await lade(sicht);
     } else {
       merkeAdresse(sicht);
+      stelleFokusHer(sicht.fokusziele);
+      sicht.fokusziele = null;
     }
   }
 
@@ -200,6 +206,7 @@
     const kopfDomElement = document.createElement("h2");
     const titelDomElement = mitText(ziel ? "a" : "bdi", titel);
     if (ziel) titelDomElement.href = ziel;
+    if (ziel) titelDomElement.id = "boards-link-" + board.slug;
     kopfDomElement.append(titelDomElement);
     identitaetDomElement.append(kopfDomElement, mitText("p", adresse));
     const datenDomElement = document.createElement("dl");
@@ -235,10 +242,66 @@
 
   function fuehreAus(text, board, anker) {
     const ziel = "#/board/" + board.slug;
+    element("aktionsfehler").hidden = true;
     switch (text) {
       case "Öffnen": location.hash = ziel; break;
       case "Einrichten": location.hash = ziel + "/allgemein"; break;
+      case "Archivieren …": kanbanE.archivDialog.oeffne(board.slug, board.titel, anker, nachArchivierung, zeigeAktionsfehler); break;
     }
+  }
+
+  // Nach dem Schreiben alle bisher geladenen Seiten neu lesen, auch bei aktiver Suche.
+  function aktualisiere(anker, fokusFolgt = true) {
+    const zeileDomElement = anker.closest("li");
+    const nachbarn = [zeileDomElement?.nextElementSibling, zeileDomElement?.previousElementSibling];
+    const ziele = [anker.id, ...nachbarn.map(zeile => zeile?.querySelector("a")?.id)];
+    beginne(Math.max(1, ansicht.geladen), 0, fokusFolgt ? ziele : null);
+  }
+
+  function stelleFokusHer(ziele) {
+    if (!ziele || document.activeElement !== document.body) return;
+    const zielDomElement = ziele.map(id => document.getElementById(id)).find(Boolean);
+    (zielDomElement || element("titel")).focus();
+  }
+
+  function melde(text, board = null) {
+    element("hinweis").hidden = !text;
+    element("hinweistext").textContent = text;
+    const knopfDomElement = element("rueckgaengig");
+    knopfDomElement.hidden = !board;
+    knopfDomElement.removeAttribute("aria-disabled");
+    knopfDomElement.onclick = board ? () => holeZurueck(board) : null;
+    archiviert = board;
+  }
+
+  function nachArchivierung(board, fokusFolgt) {
+    melde(`Board „${board.titel}“ archiviert.`, board);
+    aktualisiere(board.ausloeserDomElement, fokusFolgt);
+  }
+
+  async function holeZurueck(board) {
+    const knopfDomElement = element("rueckgaengig");
+    if (knopfDomElement.getAttribute("aria-disabled") === "true") return;
+    knopfDomElement.setAttribute("aria-disabled", "true");
+    element("hinweistext").textContent = "Wird zurückgeholt …";
+    const antwort = await kanbanE.archiv.holeBoardZurueck(board.slug);
+    if (archiviert !== board || !aktuell(ansicht)) return;
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
+      return;
+    }
+    const fokusFolgt = document.activeElement === knopfDomElement;
+    if (antwort.status === 200) {
+      melde(`Board „${board.titel}“ ist wieder da.`);
+      aktualisiere(board.ausloeserDomElement, fokusFolgt);
+      return;
+    }
+    melde("Das Zurückholen konnte nicht bestätigt werden. Bitte erneut versuchen.", board);
+  }
+
+  function zeigeAktionsfehler(status, text) {
+    element("aktionsfehler").textContent = text;
+    element("aktionsfehler").hidden = false;
   }
 
   function mitText(tag, text) {
