@@ -161,7 +161,6 @@
     kanbanE.boardSpalten.verwirf();
     kanbanE.boardKlassen.verwirf();
     kanbanE.boardBerichte.verwirf();
-    kanbanE.archiv.verwirf();
     kanbanE.boards.verwirf();
     if (ziel === "boards") {
       kanbanE.boardRechte.verwirf();
