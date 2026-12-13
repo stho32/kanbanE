@@ -28,9 +28,9 @@ Der Reiter „Anwendungen“ unter „Einrichten“ (D0008) lässt einen Adminis
 
 ## Schnittstellen
 
-- eingehend: Adresse des Reiters neben „Allgemein“ und „Spalten“ (bisher deaktiviert), erreichbar für Administrator und Superadmin; Kopf der Board-Sicht für jeden, der das Board sieht
+- eingehend: Adresse des Reiters „Anwendungen“ in der Reiterleiste „Einrichten“ (`board-einrichten-navigation` in `index.html`, gemeinsam mit Allgemein, Spalten, Klassen, Termine u. a.), erreichbar für Administrator und Superadmin; Kopf der Board-Sicht für jeden, der das Board sieht
 - ausgehend: `GET /api/anwendungen` (Register), `anwendungen` aus dem Boardlesen ([A00028](A00028-board-ansehen.md)), `PUT|DELETE …/anwendungen/{kuerzel}` ([A00135](A00135-board-anwendungen.md)); Weckruf `board.anwendung-*` aus dem Strom ([A00084](A00084-strom-anschluss-der-oberflaeche.md)) lädt Sicht und Reiter nach
-- Bedienung: Ankreuzfeld je Register-Eintrag (Kürzel in Festschrift, Name), ein Klick ein Aufruf, Zustand aus der Antwort, kein optimistisches Umschalten; Anzeige als `textContent`, nie als Link ([X00013](Aspekte/X00013-darstellung-fremden-textes.md)); Chips im Kopf umbrechen auf 320 px, lange Namen gekürzt mit vollem `title`, die Hülle reserviert die Zielfläche des Umschalters
+- Bedienung: Ankreuzfeld je Register-Eintrag (Kürzel in Festschrift, Name), ein Klick ein Aufruf mit `If-Match` auf dem `stand` (`anwendung-<id>`) aus dem Register, bei `409 anwendung.ausgetauscht` Register neu laden (ADR-0083, Nachtrag), Zustand aus der Antwort, kein optimistisches Umschalten; Anzeige als `textContent`, nie als Link ([X00013](Aspekte/X00013-darstellung-fremden-textes.md)); Chips im Kopf umbrechen auf 320 px, lange Namen gekürzt mit vollem `title`, die Hülle reserviert die Zielfläche des Umschalters
 
 ## Abhaengigkeiten
 

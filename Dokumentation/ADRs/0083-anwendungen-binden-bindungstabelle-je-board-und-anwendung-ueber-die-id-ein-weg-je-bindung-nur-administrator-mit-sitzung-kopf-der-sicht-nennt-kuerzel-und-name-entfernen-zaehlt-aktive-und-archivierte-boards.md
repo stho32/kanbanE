@@ -19,7 +19,7 @@ Kriterium (WBS I0078): Gegeben das Register mit `kd` und `gw`, wenn ein Administ
 | Bindung | gibt es nicht; ADR-0040 hat den Vertrag festgelegt: Fremdschlüssel ohne Kaskade, 409 `anwendung.gebunden` mit Zahl der Boards, der Superadmin soll Bindungen lösen können | ADR-0040 Frage 2 |
 | Vorlage | `Board.html` zeigt im Kopf neben dem Titel die Chips `kd: kanbanD`, `gw: gitreviewA`; `BoardEinrichten.html` hat den Abschnitt „Anwendungen“ mit **einer Ankreuzliste** der Register-Einträge („Register pflegt der Superadmin“) — also mehrere Anwendungen je Board, nicht eine | `Dokumentation/Auftrag/Wireframes/` |
 | Artboard | D0008 führt den Reiter „Anwendungen“ nur als deaktivierten Reiter; kein Inhalt. D0007 kennt den Kopf ohne Chips | `D0008.dc.html`, `D0007.dc.html` |
-| Zugang | `Spaltenzugang` (Sitzung → sichtbar 404 → Stufe 403 → Sperre der Boardzeile → Recht unter der Sperre); ADR-0082 verallgemeinert ihn zum `Boardeinstellungszugang` | ADR-0078 Entscheidung 8, ADR-0082 Entscheidung 5 |
+| Zugang | `Boardeinstellungszugang` (Sitzung → sichtbar 404 → Stufe 403 → Sperre der Boardzeile → Recht unter der Sperre; aus dem `Spaltenzugang` von #75 verallgemeinert, ADR-0082) | ADR-0078 Entscheidung 8, ADR-0082 Entscheidung 5 |
 | Kopie | `Boardteile` (Wächter): jede Boardtabelle ist `KopierterBoardteil` oder `NichtKopiert` mit `BleibtBeimLoeschenWeil` | `Boardteile.cs` |
 | Boardlesen | `Boardsichtantwort.Aus(sicht, klassen, signale)`: der Host fügt die Teile zusammen | `Boardsichtantwort.cs` |
 
@@ -123,3 +123,8 @@ Reiter **„Anwendungen“ unter „Einrichten“** (im Artboard D0008 als deakt
 ## Quellen / Bezüge
 
 ADR-0040, ADR-0049, ADR-0064, ADR-0066, ADR-0071, ADR-0073, ADR-0078, ADR-0082 (Karte #77); A00089, A00113, A00127, A00130; `Dokumentation/Auftrag/Wireframes/Board.html`, `BoardEinrichten.html`; Lehre #275 (Kopfzeile).
+
+## Nachtrag 2026-12-13 (Nachzug nach Merge von #78, R00132)
+
+- Zeile „Zugang“ der Bestandstabelle nennt den heutigen `Boardeinstellungszugang` (ADR-0082 Entscheidung 5); der `Spaltenzugang` war der Stand vor #77.
+- Gebaut ist zusätzlich ein **Stand der Anwendung** (Nacharbeit #78): das Register (nur Sitzung, nie Key) nennt je Anwendung `stand` = `"anwendung-<id>"` (gleiche Form wie beim Kürzelwechsel); `PUT|DELETE /api/boards/{slug}/anwendungen/{kuerzel}` nehmen optional `If-Match`. Weicht der Stand unter der Sperre der Anwendungszeile ab (Kürzel getauscht oder Anwendung ersetzt), folgt `409 anwendung.ausgetauscht`, nichts geschrieben, kein Ereignis. Ohne Kopf bleibt der Weg unverändert (Agenten-Aufrufe). Abweichung zum Kürzelwechsel, der bei `If-Match` `412` nutzt, ist bewusst offen: einheitlich `412` wäre eine Zeile im Endpunkt.
