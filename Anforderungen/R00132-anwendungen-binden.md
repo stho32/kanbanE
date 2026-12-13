@@ -242,14 +242,14 @@ Als Superadmin möchte ich beim Entfernen einer gebundenen Anwendung im Register
 - [ ] Gegeben `kd` an genau 1 aktiven Board, wenn der Superadmin `kd` entfernt, dann sagt die Meldung „kanbanD ist an 1 aktives Board gebunden. Löse zuerst diese Bindung.“ (Einzahl).
 
 ## Betroffene Verzeichnisstruktur
-Logik im Themenordner `Source/KanbanE.BL/Boards/Anwendungen/` (A00135: je Handlung ein Interactor, Repository, Lesestelle `Anwendungsbindungen`); Zählen beim Entfernen in `Source/KanbanE.BL/Anwendungsregister/AnwendungRepository.cs`; Kopierschritt in `Boardkopie/Boardteile.cs`; Web-Adapter und Zusammenbau in `Source/KanbanE.Web/Boards/` (`Boardsichtantwort`); Oberfläche in `Source/KanbanE.Web/wwwroot/` (Reiter neben dem Spalten-Reiter, Kopf der Board-Sicht, `anwendungen.js` für das Register); Migration nach der Konvention `Migrationen/NNNN_name.sql`; Tests spiegeln die Themenordner (Integration, Akzeptanz über API- und Browser-Treiber).
+Logik im Themenordner `Source/KanbanE.BL/Boards/Anwendungen/` (A00135: je Handlung ein Interactor, Repository, Lesestelle `Anwendungsbindungen`); Zählen beim Entfernen in `Source/KanbanE.BL/Anwendungsregister/AnwendungRepository.cs`; Kopierschritt in `Boardkopie/Boardteile.cs`; Web-Adapter und Zusammenbau in `Source/KanbanE.Web/Boards/` (`Boardsichtantwort`); Oberfläche in `Source/KanbanE.Web/wwwroot/` (Reiter „Anwendungen“ in der Vorlage `board-einrichten-navigation` von `index.html` — heute deaktiviert zwischen „Klassen“ und „Termine“, Leiste Allgemein · Spalten · Klassen · Anwendungen · Termine · Berichte · Fever · Transkripte · Rechte —, Kopf der Board-Sicht, `anwendungen.js` für das Register); Migration `Source/KanbanE.BL/Migrationen/0044_board_anwendung.sql` (0044 ist am 2026-12-13 über alle Zweige frei: 0040 und 0041 auf `main`, 0042 #81, 0043 #288; ist sie beim Bau vergeben, die nächste freie); Tests spiegeln die Themenordner (Integration, Akzeptanz über API- und Browser-Treiber).
 
 ## Technische Überlegungen
 
 ### Ablauf
 1. **Binden / Lösen** (ADR-0083 Entscheidungen 2, 3, 5)
    - 1.1 Sitzung (Key → 403 in der Middleware, vor Pfad und Board) → Kürzel nach `Anwendungskuerzel` (400 vor jeder Abfrage; keine Normalisierung, `KD` → 400 `anwendung.kuerzel-ungueltig`)
-   - 1.2 Sicht und Recht **ohne Sperre** lesen über `Boardeinstellungszugang` (B1250, karte/77; solange nicht auf `main`: `Spaltenzugang`) → 404 (nicht sichtbar, archiviert, gelöscht — auch für den Superadmin) / 403
+   - 1.2 Sicht und Recht **ohne Sperre** lesen über einen `Anwendungsbindungszugang`, der wie `Terminzugang` und `Berichtsbasiszugang` nur den gemeinsamen `Boardeinstellungszugang` (`Boards/Einstellungen/`, auf `main`, ADR-0082) ruft und dessen Abweisungen abbildet — keine eigene Sperre der Boardzeile, keine Kopie → 404 (nicht sichtbar, archiviert, gelöscht — auch für den Superadmin) / 403
    - 1.3 Körper **vor jeder Sperre** prüfen: höchstens 1 Byte lesen, mit Mindestrate; nicht leer → 400 `anfrage.ungueltig`, Mindestrate unterschritten → Abbruch ohne Wirkung
    - 1.4 Transaktion: Boardzeile `UPDLOCK, ROWLOCK`, Recht und Boardzustand **unter der Sperre erneut** lesen → 404 / 403
    - 1.5 Kürzel → Id unter `UPDLOCK, HOLDLOCK, FORCESEEK` auf dem Primärschlüssel der Anwendung (unbekannt → 400 `bindung.anwendung-unbekannt`, beim Binden und beim Lösen)
@@ -282,7 +282,7 @@ Artboards (Quelle der Darstellung, keine Kriterien): `Dokumentation/Wireframes/D
 Nach Skill `test-pyramide`: Integration gegen SQL Server für Migration, Lesestelle (Abfragezähler), Interactors, Zählen beim Entfernen, Duplizieren mit Wächter und Wettlauf mit Haken (beide Reihenfolgen, Mutanten ohne Sperre); Akzeptanz über den API-Treiber für Wege, Abweisungsfolge, Zugangsgrenze und Fehlerform (alle Kriterien von F0089); Modultests mit verzögert antwortendem Fake für Ankreuzen und Registermeldung; Browser-E2E nur für Darstellung, Recht, Umbruch und Live-Nachladen (F0090, F0091) — Begründung: Browser-Eigenes, kein Hot Path.
 
 ## Abhängigkeiten
-- Abhängig von: I0024 Register der Anwendungen (grün), I0050 Board ansehen (grün), I0084 Board duplizieren (grün), I0201 Kürzel einer Anwendung ändern (grün, für das Kriterium „Kopf zeigt das neue Kürzel“), I0075 Spalten einrichten (`Spaltenzugang` auf `main`); `Boardeinstellungszugang` aus I0077 (karte/77, noch nicht auf `main`); innerhalb: F0090, F0091, F0092 brauchen F0089 und sind untereinander unabhängig.
+- Abhängig von: I0024 Register der Anwendungen (grün), I0050 Board ansehen (grün), I0084 Board duplizieren (grün), I0201 Kürzel einer Anwendung ändern (grün, für das Kriterium „Kopf zeigt das neue Kürzel“), I0077 Klassen des Boards (`Boardeinstellungszugang` auf `main`, ADR-0082); innerhalb: F0090, F0091, F0092 brauchen F0089 und sind untereinander unabhängig.
 - Vor dem Bau von F0089: Angriffsmatrix (security-reviewer) — liegt vor: `Dokumentation/Sicherheit/Angriffsmatrix-I0078.md` (Commit 0ae57774); ihre Entscheidungen E1–E8 sind hier eingearbeitet.
 - Vor dem Bau von F0090, F0091, F0092: Artboards D0008 „Einrichten · Anwendungen“, D0007 Kopf mit Anwendungen, D0004 `#anwendungen-in-gebrauch` Variante gebunden (gestalter, Freigabe product-owner).
 - Blockiert: nichts unmittelbar; Agenten, die das Repository eines Boards suchen, lesen künftig `anwendungen` im Boardlesen.
@@ -317,3 +317,5 @@ Heute weiß ein Board nicht, zu welcher Anwendung seine Karten gehören: wer „
 **Reihenfolge der Abweisungen beim Entfernen** (planer #78, nach Empfehlung): Herkunft (`anwendung.verwendet`) vor Bindung (`anwendung.gebunden`) — der bestehende Vertrag bleibt unverändert, der neue Ausgang kommt dahinter.
 
 Umfang (Zählung aus der WBS, Untergrenze je Bubble 2): F0089 9 Bubbles, F0090 3, F0091 2, F0092 1 — 15 Bubbles, davon 8 mit Aufwand `2`, 7 mit `2-4` (gezählt; Bandbreite 30–44 Einheiten, Hypothese über die Bubble-Größe, kein Urteil).
+
+**Abgleich mit main** (planer #78-3, 2026-12-13, nach Rebase auf main): Kennung R00127 → R00132 (R00127 trägt auf `main` #286); Zugang über den `Boardeinstellungszugang` auf `main` statt `Spaltenzugang`; Reiter „Anwendungen“ steht in der Leiste von `main` zwischen „Klassen“ und „Termine“; Migrationsnummer 0044.
