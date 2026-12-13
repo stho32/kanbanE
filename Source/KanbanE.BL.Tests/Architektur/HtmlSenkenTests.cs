@@ -35,6 +35,11 @@ public sealed partial class HtmlSenkenTests
             ("board-anlegen.js", "window.location.hash = ziel;"),
             ("board-sicht.js", "window.location.hash = gewuenscht;"),
             ("boards.js", "if (ziel) titelDomElement.href = ziel;"),
+            // Nur Zeilen mit geprüftem Slug haben ein Menü. 201-Antworten prüft istGueltigesBoard vor der Übergabe.
+            ("boards.js", """case "Öffnen": location.hash = ziel; break;"""),
+            ("boards.js", """case "Einrichten": location.hash = ziel + "/allgemein"; break;"""),
+            ("boards.js", """location.hash = "#/board/" + board.slug;"""),
+            ("board-duplizieren.js", """element("link").href = "#/board/" + board.slug;"""),
             ("archiv.js", """linkDomElement.href = "#/board/" + encodeURIComponent(board.slug);"""),
             ("archiv.js", """location.hash = "#/";"""),
             ("archiv.js", """location.hash = "#/";"""),
