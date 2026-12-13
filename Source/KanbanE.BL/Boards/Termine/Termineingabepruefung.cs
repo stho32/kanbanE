@@ -66,7 +66,8 @@ public static class Termineingabepruefung
 
     private static string Vergleichsform(string name) => name.Normalize(NormalizationForm.FormC).Trim();
 
-    // „leer“ und „ungültig“ sind verschiedene Wörter: ohne sichtbares Zeichen (nur Leerzeichen, Füll- und Formatzeichen) ist der Name leer, mit Steuer- oder Richtungszeichen ungültig.
+    // „leer“ und „ungültig“ sind verschiedene Wörter: ohne sichtbares Zeichen (nur Leerzeichen und Formatzeichen) ist der Name leer; Steuer-, Richtungs- und Füllzeichen
+    // (U+3164, U+2800 …) sind in jedem einzeiligen Feld ungültig (R00081 K3, Pflichtfeldprobe der Beschreibung).
     private static string? PruefeName(string roh, out string? speicherform)
     {
         speicherform = null;
@@ -87,7 +88,7 @@ public static class Termineingabepruefung
     }
 
     private static bool IstUnsichtbar(Rune zeichen) =>
-        Rune.GetUnicodeCategory(zeichen) == UnicodeCategory.SpaceSeparator || Zeichenklasse.IstFuellzeichen(zeichen) || Zeichenklasse.IstFormatzeichen(zeichen);
+        Rune.GetUnicodeCategory(zeichen) == UnicodeCategory.SpaceSeparator || Zeichenklasse.IstFormatzeichen(zeichen);
 
     private static bool IstGueltigesDatum(string datum)
     {
