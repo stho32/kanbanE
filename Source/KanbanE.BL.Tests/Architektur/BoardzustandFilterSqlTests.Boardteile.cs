@@ -24,6 +24,7 @@ public sealed partial class BoardzustandFilterSqlTests
         ["BoardInfoRepository.cs/SperreStand/BoardInfo"] = "Die Version wird nur als interne Schreibvoraussetzung unter der Infozeilensperre gelesen.",
         ["BoardInfoRepository.cs/KopiereVorlageninfo/BoardInfo"] = "Die Kopie liest unter der Sperre der geprüften aktiven Vorlage.",
         ["BoardRepository.cs/KopiereAktiveSpalten/Spalte"] = "Vorlagenspalten und ihre Rückzuordnung werden unter derselben Vorlagensperre gelesen.",
+        ["TranskripterfassungRepository.cs/SperreBoardwert/BoardTranskriptwert"] = "Das Lesen liegt unter der UPDLOCK-Sperre der aktiven Boardzeile (Boardeinstellungszugang), gefiltert nur über BoardId.",
         ["TranskripterfassungRepository.cs/KopiereVorlagenwert/BoardTranskriptwert"] = "Die Kopie liest unter der Sperre der geprüften aktiven Vorlage.",
         ["SpaltenRepository.cs/LiesAktive/Spalte"] = "Die Spalten werden unter der UPDLOCK-Sperre der aktiven Boardzeile gelesen (Spaltenzugang).",
         ["SpaltenRepository.cs/FuegeAmEndeEin/Spalte"] = "Die Position des Endes wird unter der UPDLOCK-Sperre der aktiven Boardzeile gelesen.",

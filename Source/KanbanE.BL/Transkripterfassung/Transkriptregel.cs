@@ -7,9 +7,9 @@ public static class Transkriptregel
     {
         if (boardwert is { } eigener)
         {
-            return new WirksamerTranskriptwert(eigener, Transkriptquelle.Board);
+            return new WirksamerTranskriptwert(eigener, Transkriptquelle.Board, vorgabe);
         }
 
-        return new WirksamerTranskriptwert(vorgabe, Transkriptquelle.Vorgabe);
+        return new WirksamerTranskriptwert(vorgabe, Transkriptquelle.Vorgabe, vorgabe);
     }
 }

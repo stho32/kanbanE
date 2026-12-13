@@ -15,6 +15,6 @@ public sealed class TranskriptregelTests
     {
         var wirksam = Transkriptregel.Wirksam(vorgabe, boardwert);
 
-        Assert.That(wirksam, Is.EqualTo(new WirksamerTranskriptwert(erfasst, quelle)));
+        Assert.That(wirksam, Is.EqualTo(new WirksamerTranskriptwert(erfasst, quelle, vorgabe)), "die Vorgabe der Instanz steht in jeder Auflösung mit, auch wenn das Board einen eigenen Wert hat");
     }
 }

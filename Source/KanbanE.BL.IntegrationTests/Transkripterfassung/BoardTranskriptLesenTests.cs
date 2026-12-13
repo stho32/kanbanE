@@ -30,10 +30,10 @@ public sealed class BoardTranskriptLesenTests
         var miAnUnbekanntem = await lesen.LiesAsync(welt.Mi, "gibt-es-nicht");
         var saAnPersonal = await lesen.LiesAsync(welt.Sa, "personal");
 
-        Assert.That(vonMi, Is.EqualTo(new WirksamerTranskriptwert(false, Transkriptquelle.Vorgabe)));
+        Assert.That(vonMi, Is.EqualTo(new WirksamerTranskriptwert(false, Transkriptquelle.Vorgabe, false)));
         Assert.That(vonEingeladenem, Is.EqualTo(vonMi), "Leserecht genügt");
         Assert.That((miAnPersonal, miAnUnbekanntem), Is.EqualTo(((WirksamerTranskriptwert?)null, (WirksamerTranskriptwert?)null)), "ohne Leserecht wie unbekannt");
-        Assert.That(saAnPersonal, Is.EqualTo(new WirksamerTranskriptwert(true, Transkriptquelle.Board)), "Positivkontrolle: der Superadmin sieht „Personal“ mit dem Wert des Boards");
+        Assert.That(saAnPersonal, Is.EqualTo(new WirksamerTranskriptwert(true, Transkriptquelle.Board, false)), "Positivkontrolle: der Superadmin sieht „Personal“ mit dem Wert des Boards");
     }
 
     [Test]
