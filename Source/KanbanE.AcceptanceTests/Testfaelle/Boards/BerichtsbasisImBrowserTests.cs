@@ -102,4 +102,66 @@ public sealed class BerichtsbasisImBrowserTests
         await mi.SiehtDieSpaltenauswahlAsync("Abschlussspalte folgen (derzeit: <b>x</b>)", "Zu erledigen", "Prüfung", "In Arbeit", "Erledigt", "<b>x</b>");
         await mi.DieBerichteHabenKeinWaagrechtesScrollenAsync();
     }
+
+    [Test]
+    public async Task Wenn_die_Antwort_aussteht_dann_bleibt_die_Anzeige_und_ein_zweites_Speichern_sendet_nichts_und_der_Zukunftshinweis_folgt_dem_heutigen_Tag()
+    {
+        await using var welt = await Berichtsbasis.GegebenEntwicklungMitPruefungAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await mi.SiehtDenBerichtsstandAsync("", "Abschlussspalte folgen (derzeit: Erledigt)");
+
+        var morgen = DateTime.Now.AddDays(1);
+        var heute = DateTime.Now;
+        await mi.GibtDasBerichtsdatumEinAsync(morgen.ToString("dd.MM.yyyy"));
+        await mi.SiehtDenZukunftshinweisAsync($"Vor dem {morgen:dd.MM.yyyy} zeigen die Berichte keine Tage.");
+        await mi.GibtDasBerichtsdatumEinAsync(heute.ToString("dd.MM.yyyy"));
+        await mi.SiehtDenZukunftshinweisAsync("");
+
+        var steuerung = await mi.HaeltDieSpeicherungDesDatumsAnAsync();
+        steuerung.Eingabe = "01.11.2026";
+        await mi.GibtDasBerichtsdatumEinAsync(steuerung.Eingabe);
+        await mi.SpeichertDasBerichtsdatumAsync();
+        await mi.DieSeiteSendetNochNichtsMehrAlsEinmalAsync(steuerung);
+        await welt.DannLiestDieApiAsync(null, null);
+        steuerung.Gib();
+
+        await welt.DannLiestDieApiAsync("2026-11-01", null);
+        await mi.SiehtDenBerichtsstandAsync("01.11.2026", "Abschlussspalte folgen (derzeit: Erledigt)");
+        await mi.SpeichernIstOhneAenderungGesperrtAsync();
+    }
+
+    [Test]
+    public async Task Wenn_das_Board_fuenfzig_Spalten_hat_dann_bietet_die_Seite_alle_in_Reihenfolge_an_und_jede_Wahl_setzt_genau_ihre_Spalte()
+    {
+        await using var welt = await Berichtsbasis.GegebenEntwicklungMitPruefungAsync();
+        await welt.GegebenEinBoardMitFuenfzigSpaltenAsync();
+        var namen = await welt.SpaltennamenInReihenfolgeAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+
+        Assert.That(namen, Has.Count.EqualTo(50));
+        await mi.SiehtDieSpaltenauswahlAsync(["Abschlussspalte folgen (derzeit: Erledigt)", .. namen]);
+        await mi.WaehltDieErledigtspalteAsync("Spalte 23");
+        await mi.SpeichertDieErledigtspalteAsync();
+        await welt.DannLiestDieApiAsync(null, "Spalte 23");
+    }
+
+    [Test]
+    public async Task Wenn_die_gewaehlte_Spalte_entfernt_wurde_dann_sagt_die_Seite_dass_es_sie_nicht_mehr_gibt_und_bietet_sie_nicht_mehr_an()
+    {
+        await using var welt = await Berichtsbasis.GegebenEntwicklungMitPruefungAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await mi.SiehtDenBerichtsstandAsync("", "Abschlussspalte folgen (derzeit: Erledigt)");
+        await welt.WarteAufOffeneStroemeAsync(1);
+        await mi.WaehltDieErledigtspalteAsync("Prüfung");
+
+        await welt.AndereSitzungEntferntDieSpalteAsync("Prüfung");
+
+        await mi.SiehtDenSpaltenfehlerAsync("Die Spalte gibt es nicht mehr.");
+        await mi.SiehtDieSpaltenauswahlAsync("Abschlussspalte folgen (derzeit: Erledigt)", "Zu erledigen", "In Arbeit", "Erledigt");
+        await welt.DannLiestDieApiAsync(null, null);
+    }
 }

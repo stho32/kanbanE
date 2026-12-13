@@ -344,6 +344,25 @@ internal sealed class Berichtsbasis(Rechtevergabe vergabe) : IAsyncDisposable
         Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
     }
 
+    // Füllt das Board bis zur Höchstzahl aktiver Spalten (50); die Namen „Spalte 05“ … stehen in der Reihenfolge des Boards.
+    public async Task GegebenEinBoardMitFuenfzigSpaltenAsync()
+    {
+        var vorhanden = (await _spalten.LiesAsync(Slug, Mi)).Count;
+        for (var nummer = 1; vorhanden < 50; nummer++, vorhanden++)
+        {
+            var antwort = await _spalten.LegeAnAsync(Slug, Mi, JsonSerializer.Serialize(new { name = $"Spalte {nummer:00}", index = vorhanden - 1 }));
+            Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        }
+    }
+
+    public async Task<IReadOnlyList<string>> SpaltennamenInReihenfolgeAsync() => (await _spalten.LiesAsync(Slug, Mi)).Select(spalte => spalte.Name).ToList();
+
+    public async Task AndereSitzungEntferntDieSpalteAsync(string name)
+    {
+        var antwort = await _spalten.EntferneAsync(Slug, (await SpalteAsync(name)).ToString(), Mi);
+        Assert.That(antwort.Status, Is.EqualTo(204));
+    }
+
     public async Task GegebenEineSpalteMitDemNamenAsync(string name)
     {
         var antwort = await _spalten.LegeAnAsync(Slug, Mi, JsonSerializer.Serialize(new { name }));

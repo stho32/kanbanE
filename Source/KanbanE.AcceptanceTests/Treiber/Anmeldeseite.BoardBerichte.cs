@@ -84,4 +84,44 @@ internal sealed partial class Anmeldeseite
         var breiter = await _seite.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > document.documentElement.clientWidth");
         Assert.That(breiter, Is.False, "kein waagrechtes Scrollen auf der Seite „Berichte“");
     }
+
+    // Hält die nächste Speicherung von „Rechnen ab“ an, bis der Test sie freigibt; zählt die Anfragen, die den Server erreichen.
+    public async Task<Anhaltesteuerung> HaeltDieSpeicherungDesDatumsAnAsync()
+    {
+        var steuerung = new Anhaltesteuerung();
+        await _seite.RouteAsync("**/api/boards/*/rechnen-ab", async route =>
+        {
+            steuerung.Zaehle();
+            await steuerung.WarteAsync();
+            await route.ContinueAsync();
+        });
+        return steuerung;
+    }
+
+    public async Task DieSeiteSendetNochNichtsMehrAlsEinmalAsync(Anhaltesteuerung steuerung)
+    {
+        await Assertions.Expect(_seite.Locator("#bb-rechnen-formular")).ToHaveAttributeAsync("aria-busy", "true");
+        await Assertions.Expect(_seite.Locator("#bb-erledigt-formular")).ToHaveAttributeAsync("aria-busy", "true");
+        await _seite.Locator("#bb-datum-senden").ClickAsync(new() { Force = true });
+        await Berichtedatum.PressAsync("Enter");
+        await _seite.WaitForTimeoutAsync(300);
+        Assert.That(steuerung.Anfragen, Is.EqualTo(1), "ein zweites Speichern sendet nichts");
+        await Assertions.Expect(Berichtedatum).ToHaveValueAsync(steuerung.Eingabe);
+    }
+
+    internal sealed class Anhaltesteuerung
+    {
+        private readonly TaskCompletionSource _frei = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int _anfragen;
+
+        public int Anfragen => Volatile.Read(ref _anfragen);
+
+        public string Eingabe { get; set; } = "";
+
+        public void Zaehle() => Interlocked.Increment(ref _anfragen);
+
+        public Task WarteAsync() => _frei.Task;
+
+        public void Gib() => _frei.TrySetResult();
+    }
 }
