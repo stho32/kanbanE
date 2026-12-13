@@ -150,6 +150,7 @@ Als `mi`, deren Boards der Superadmin sehen darf, möchte ich, dass jede neue St
 - [ ] Gegeben der Key von `sa`, wenn er dieselben 40 Wege aufruft, dann gleichen Key-Wege der Sitzung von `mi` und Sitzungswege antworten 403 `anmeldung.sitzung-erforderlich`; jeder Schreibweg mit Wirkung „Instanz“ antwortet dem Key 403.
 - [ ] Gegeben 15 Lesewege mit Wirkung „Board“, „Aufgabe“ oder „Sichtbare“ (10 + 2 + 3), wenn `sa` und `mi` sie gleich für „Personal“ rufen, dann hat `sa` je Weg denselben Status wie `mi`, jede Fundstelle von `zqx7personal` aus der Antwort an `mi` steht auch in der an `sa`, und die Mengenwege nennen „Personal“ genau einmal.
 - [ ] Gegeben ein gelöschtes und ein archiviertes Board, wenn `sa` sie aufruft, dann bekommt er je Weg dieselbe Antwort wie `mi`; das archivierte erscheint nur in der Archivliste.
+- [ ] Gegeben je eine Aufgabe, die nur auf dem gelöschten „Altakte“ bzw. nur auf dem archivierten „Altsystem“ liegt, wenn `sa` und `mi` sie lesen oder einen ihrer Schreibwege rufen (Fortschritt, Zuständige, Signale, Herkunft, Ausgliedern, Ändern, Nachtrag), dann bekommt `sa` je Weg dieselbe Antwort wie `mi` (404, beim Archiv 404 oder 409 wie `mi`) und die Aufgabe bleibt unverändert; eine verwaiste Aufgabe, die auf gar keinem Board liegt (auch keinem gelöschten oder archivierten), ändert `sa` weiter (Fortschritt ändern gelingt), `mi` bekommt 404 (PO #93, `AI-Team/po-entscheidungen.md` Zeile 517).
 
 ### Grenzen (S4, S5)
 - [ ] Gegeben der Key von `jb` mit `X-KanbanE-Wer: sa`, wenn er „Personal“ oder „Entwicklung“ liest oder auf „Personal“ eine Aufgabe anlegen will, dann antwortet jeder Aufruf 403 `wer.keine-vertretung` (auch auf „Entwicklung“, das `jb` ohne den Kopf lesen darf), keine Antwort enthält den Marker `zqx7personal`, und „Personal“ bleibt ohne neues Ereignis und mit derselben Aufgabenzahl; nach dem Kürzelwechsel des Superadmin auf `xa` antwortet derselbe Aufruf mit `X-KanbanE-Wer: xa` 403 `wer.keine-vertretung` und mit dem abgelösten `sa` 403 `wer.umbenannt`.
@@ -163,7 +164,7 @@ Als `mi`, deren Boards der Superadmin sehen darf, möchte ich, dass jede neue St
 **Ebene je Kriterium (Vorschlag):** Kriterium der Interaction als Browser-Akzeptanztest (das Kriterium nennt Umschalter und Board); Abtastung und Grenzen als Akzeptanztests gegen das echte Programm über HTTP (der Allquantor hängt an der Wegliste der API-Beschreibung, wie in R00133/R00136); Halt als Architekturtest bzw. Mutationsprobe im Bericht.
 
 ## Betroffene Verzeichnisstruktur
-Tests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Superadmin/` (neuer Themenordner, Testsprache aus `Testfaelle/Eingeladener/` und der Marker-Welt aus I0090 wiederverwendet); Wächter in `Source/KanbanE.BL.Tests/Architektur/ArchitekturTests.cs`. Produktivcode unter `Source/KanbanE.BL/Boards/` und `Aufgaben/` nur, wenn die Abtastung einen Weg findet, an dem der Durchgriff fehlt.
+Tests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Superadmin/` (neuer Themenordner, Testsprache aus `Testfaelle/Eingeladener/` und der Marker-Welt aus I0090 wiederverwendet); Wächter in `Source/KanbanE.BL.Tests/Architektur/ArchitekturTests.cs`. Produktivcode unter `Source/KanbanE.BL/Aufgaben/` für die Angleichung (B1396); unter `Boards/` und `Aufgaben/` darüber hinaus nur, wenn die Abtastung einen Weg findet, an dem der Durchgriff fehlt oder zu weit reicht.
 
 ## Technische Überlegungen
 
@@ -176,11 +177,12 @@ Tests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Superadmin/` (neuer Theme
    - 3.3 Lesewege in der Marker-Welt (S3) — B1391
    - 3.4 Kopf, Kürzel, Rechtezeile (S4, S5) — B1392
    - 3.5 gelöschte und archivierte Boards (S6) — B1393
-4. **Mutationsprobe** über die 28 Stellen — B1394
+   - 3.6 Aufgabe ohne aktives Board: eine Frage für Lesen und Schreiben (PO Zeile 517) — B1396
+4. **Mutationsprobe** über die Stellen der Gruppe „Durchgriff“ (heute 28 in 17 Dateien, nach B1396 neu gezählt) — B1394
 
 ### Grobentwurf
 
-**Vorplanung** aus der WBS (I0093, B1387–B1394); welche Bubbles es am Ende werden, entscheidet der entwickler.
+**Vorplanung** aus der WBS (I0093, B1387–B1396); welche Bubbles es am Ende werden, entscheidet der entwickler.
 
 **Wichtige Einstiegsstellen:** `Sichtbarkeitsfilter.QuelleFuerSuperadmin`, `RechteRepository` (`Darf`, `DarfAsync`, `LiesWirksameStufeAsync`, `LiesVorlagenrechtUnterSperreAsync`, `FindeSichtbaresAsync`), `Bearbeitungsrecht`, `Nachtragsrecht`, `Rechteregel` (409 `recht.superadmin`) — Bestand nach A00146; die Wegliste mit `wirkung` aus I0089/I0090 (`GET /api/endpunkte`).
 
@@ -191,13 +193,13 @@ Tests unter `Source/KanbanE.AcceptanceTests/Testfaelle/Superadmin/` (neuer Theme
 - `DurchgriffNurAnDenBenanntenStellen` (Architekturtest) — feste Mengen über den ganzen Quelltext der Geschäftslogik: 44 Dateipfade mit dem Merkmal (Gruppen „Durchgriff“ 17, „Konto und Instanz“ 27) und 21 mit Aufruf des Instanzrechts, `Is.EquivalentTo`.
 
 ### Änderungen an bestehenden Klassen
-Keine geplant. Findet die Abtastung eine Lücke, wird sie an der Stelle der Entscheidung (A00015) behoben, nie mit einer neuen Ausnahme an einem Endpunkt.
+Eine geplant (B1396, PO #93 Zeile 517): `AufgabenherkunftTransaktion`, `AufgabensignalTransaktion`, `ZustaendigeTransaktion`, `Aenderungsentscheidung` (`Platzanzahl == 0 && !IstSuperadmin`) und `AufgabeFortschrittAendern` (`AufgabeExistiertAsync` ohne Boardzustand) fragen wie `AufgabeLesen`, ob die Aufgabe auf einem aktiven Board liegt; die Superadmin-Ausnahme bleibt nur für die verwaiste Aufgabe (auf gar keinem Board). `AufgabeLesen` selbst gehört dazu, falls die erste Fahrt von B1393 bestätigt, dass `sa` eine Aufgabe liest, die nur auf einem gelöschten Board liegt (Lesung: `Platzanzahl` zählt für ihn nur aktive Boards, die Ausnahme fragt nur „archiviert“). Findet die Abtastung eine weitere Lücke, wird sie ebenso an der Stelle der Entscheidung (A00015) behoben, nie mit einer neuen Ausnahme an einem Endpunkt.
 
 ## Tests
 - **Unit:** keine neue pure Logik.
 - **Integration/Akzeptanz:** S1–S6 gegen das echte Programm mit eigener Test-Datenbank; Positivkontrolle `mi` im selben Lauf; Wegzahl gegen die Beschreibung (40 bzw. 15, weniger ist rot).
 - **E2E:** nur das Kriterium der Interaction (Umschalter → Board → Aufgabe anlegen).
-- **Rot-Beleg:** der Bestand ist grün — jeder neue Test war einmal rot über einen Mutanten (B1394; für B1387 `QuelleFuerSuperadmin` über `BoardRecht`).
+- **Rot-Beleg:** der Bestand ist grün — jeder neue Test war einmal rot über einen Mutanten (B1394; für B1387 `QuelleFuerSuperadmin` über `BoardRecht`); ausgenommen die Aufgabe ohne aktives Board (B1393), die am Stand vor B1396 rot ist.
 
 ## Abhängigkeiten
 - Abhängig von: I0087 Rechte vergeben (gruen); I0089 Eingeladen heißt nur sehen (R00133, rot, Zweig `karte/89` — Pflichtangabe `wirkung`, Welt des Eingeladenen); I0090 Nur Sichtbares, überall (R00136, rot, Zweig `karte/90` — Wirkung der Lesewege, Marker-Welt).
@@ -234,3 +236,4 @@ Drei Amigos (still, Empfehlung gilt): Grenzwert Wegzahl → aufgenommen als Unte
 **Berichtigungen** (über `/anforderung review`, still nach Empfehlung):
 - **Kopf `X-KanbanE-Wer: sa` wird abgewiesen, nicht übergangen** (berichtigt 2026-12-13, Lauf 93-planer-2, Anlass Angriffsmatrix-I0093 S4.1/S4.3 und Bericht 93-security-reviewer-1): US-4 „Kopf“ und das Kriterium S4 verlangten „dieselben Antworten wie ohne den Kopf“. Nach A00120 und `Handelndenaufloesung` (die Anmeldepflicht löst den Kopf vor jedem Weg auf) bekommt ein Key mit dem Kürzel eines Menschen an jedem Weg 403 `wer.keine-vertretung`, ein abgelöstes Kürzel 403 `wer.umbenannt` — auch dort, wo `jb` ohne Kopf 200 oder 404 bekäme. Das Schutzziel bleibt (kein Durchgriff, kein Ereignis, kein Inhalt von „Personal“); berichtigt sind Szenario, Kriterium und das Fertig-Kriterium von B1392.
 - **Wächter über die ganze Geschäftslogik** (berichtigt 2026-12-13, Lauf 93-planer-2, Anlass Angriffsmatrix-I0093 Abschnitt „Wächter“ und Bericht 93-security-reviewer-1 Punkt 4): Der Wächter zählte nur `Boards/` und `Aufgaben/`; ein Boardweg in einem anderen Ordner (etwa `Boardkopie/`), der den Superadmin unterscheidet, wäre nicht aufgefallen. Jetzt gilt die feste Menge für jeden Ordner der Geschäftslogik (Stand `karte/93` ce63c26b: 44 Dateien, Textsuche `IstSuperadmin` ohne Groß-/Kleinschreibung — 17 Durchgriff, 27 Konto und Instanz unter `Benutzer/` 19, `Benutzerverwaltung/` 6, `Personen/` 1, `Start/` 1), dazu die Menge der 21 Dateien, die `Instanzrecht` fragen, weil eine Instanzprüfung den Superadmin ohne das Wort im Text unterscheidet. Berichtigt: US-5, Kriterium „Halt“, Klassen-Entwurf, B1388.
+- **Aufgabe ohne aktives Board angleichen** (ergänzt 2026-12-13, Lauf 93-planer-2, Anlass PO #93 Zeile 517 zu Angriffsmatrix-I0093 S6.2/S6.6): Der Bestand ließ den Superadmin an fünf Stellen auf eine Aufgabe schreiben, die nur auf einem gelöschten oder archivierten Board liegt, wo `mi` 404 bekommt. Die Beschreibung („gelöschte Boards bleiben 404“) und das Kriterium „dieselbe Antwort wie `mi`“ verlangten das schon; neu sind das ausdrückliche Kriterium zur Aufgabe nur auf solchen Boards mit der Ausnahme der verwaisten Aufgabe, die geplante Änderung an fünf Klassen (B1396), Ablauf 3.6 und der Rot-Beleg.
