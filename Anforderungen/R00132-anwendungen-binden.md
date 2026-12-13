@@ -201,45 +201,45 @@ Als Superadmin möchte ich beim Entfernen einer gebundenen Anwendung im Register
 ## Akzeptanzkriterien
 
 ### Anwendungen eines Boards über die API binden und lösen (F0089)
-- [ ] Gegeben „Entwicklung“ ungebunden, wenn `mi` mit Sitzung an `kd` bindet, dann antwortet die API 200 mit `kd` „kanbanD“, und das Lesen von „Entwicklung“ nennt für `mi`, `tk`, `jb` und mit API-Key genau `kd` „kanbanD“ ohne Repository-Text.
-- [ ] Gegeben „Entwicklung“ an `kd`, wenn `mi` noch einmal an `kd` bindet, dann ist die Antwort gleich, und es entsteht kein Ereignis und kein Weckruf; ebenso beim Lösen einer nicht gebundenen Anwendung.
-- [ ] Gegeben „Entwicklung“ an `kd`, wenn `mi` `gw` bindet, dann nennt das Board `gw`, `kd` in dieser Reihenfolge.
-- [ ] Gegeben im Register nur `kd` und „Betrieb“ nie gebunden, wenn „Betrieb“ gelesen wird, dann nennt es keine Anwendung.
-- [ ] Gegeben `xx` nicht registriert, wenn `mi` an `xx` bindet bzw. die Bindung an `xx` löst, dann jeweils 400 `bindung.anwendung-unbekannt` (beim Lösen kein stilles 204), und nichts ändert sich.
-- [ ] Gegeben `kd` registriert, wenn `mi` an `KD` bzw. `Kd` bindet, dann 400 `anwendung.kuerzel-ungueltig` ohne Umschreiben auf `kd`, gleich für „Entwicklung“, „Geheim“ und ein Board, das es nicht gibt, und nichts ändert sich.
-- [ ] Gegeben „Entwicklung“ ungebunden, wenn `mi` an `kd` mit Körper `{}` bzw. mit 1 Byte `x` bindet, dann 400 `anfrage.ungueltig`, und keine Bindung entsteht.
-- [ ] Gegeben `mi` bindet „Entwicklung“ an `kd` und sendet den angekündigten Körper (1 000 000 Byte) mit 1 Byte je Sekunde, nie vollständig, wenn währenddessen ein zweiter Administrator den Titel von „Entwicklung“ ändert und der Superadmin `tr` aus dem Register entfernt, dann antworten beide, ohne auf das Binden zu warten, und das Binden endet als Abweisung ohne Bindung.
-- [ ] Gegeben „Entwicklung“ ungebunden, wenn `tk` bindet, `mi` es mit API-Key versucht bzw. `tk` „Geheim“ bindet, dann 403 `recht.fehlt`, 403 `anmeldung.sitzung-erforderlich` bzw. 404 `board.nicht-gefunden`, und keine Bindung entsteht; ein archiviertes oder gelöschtes Board antwortet beim Binden und Lösen 404 für jeden, auch für `mi` und den Superadmin, und seine Bindungen bleiben.
-- [ ] Gegeben „Entwicklung“ an `gw` und `kd`, wenn der Superadmin ohne Boardrecht `gw` löst, dann 204, und das Board nennt nur `kd`.
-- [ ] Gegeben „Entwicklung“ an `kd`, wenn der Superadmin `kd` in `kx` ändert, dann nennt das Board beim nächsten Lesen `kx` „kanbanD“, und der Verlauf von „Entwicklung“ ist unverändert.
-- [ ] Gegeben „Entwicklung“ an `gw` und `kd` und „Betrieb“ ungebunden, wenn `mi` beide dupliziert, dann ist die eine Kopie an `gw` und `kd`, die andere an keine Anwendung gebunden (Kopie trägt die Einstellung).
-- [ ] Gegeben `kd` an „Entwicklung“ (aktiv), „Altprojekt“ (archiviert) und „Weg“ (gelöscht), wenn der Superadmin `kd` entfernt, dann 409 `anwendung.gebunden` mit `boards: 1`, `archiviert: 1` (3 − 1 gelöschtes = 2 haltende, getrennt 1 + 1) und keinem weiteren Zusatzfeld (kein Titel, kein Slug, keine Liste), und `kd` bleibt im Register samt allen drei Bindungen, auch der von „Weg“.
-- [ ] Gegeben `kd` nur an „Weg“ (gelöscht), wenn der Superadmin `kd` entfernt, dann gelingt es, und keine Bindung zeigt mehr auf `kd`.
-- [ ] Gegeben `kd` ist zugleich Herkunft einer Aufgabe und an „Entwicklung“ gebunden, wenn der Superadmin `kd` entfernt, dann antwortet die API wie bisher 409 `anwendung.verwendet`; erst ohne Herkunft folgt `anwendung.gebunden`.
-- [ ] Gegeben `mi` bindet „Entwicklung“ an `kd` bzw. dupliziert ein an `kd` gebundenes Board, während der Superadmin `kd` entfernt, wenn beide in beliebiger Reihenfolge abschließen, dann gilt genau eines: die Bindung bzw. Kopie trägt `kd`, oder `kd` ist entfernt und nichts verweist darauf; keine Handlung bricht mit einem Fehler 500 ab.
+- [x] Gegeben „Entwicklung“ ungebunden, wenn `mi` mit Sitzung an `kd` bindet, dann antwortet die API 200 mit `kd` „kanbanD“, und das Lesen von „Entwicklung“ nennt für `mi`, `tk`, `jb` und mit API-Key genau `kd` „kanbanD“ ohne Repository-Text.
+- [x] Gegeben „Entwicklung“ an `kd`, wenn `mi` noch einmal an `kd` bindet, dann ist die Antwort gleich, und es entsteht kein Ereignis und kein Weckruf; ebenso beim Lösen einer nicht gebundenen Anwendung.
+- [x] Gegeben „Entwicklung“ an `kd`, wenn `mi` `gw` bindet, dann nennt das Board `gw`, `kd` in dieser Reihenfolge.
+- [x] Gegeben im Register nur `kd` und „Betrieb“ nie gebunden, wenn „Betrieb“ gelesen wird, dann nennt es keine Anwendung.
+- [x] Gegeben `xx` nicht registriert, wenn `mi` an `xx` bindet bzw. die Bindung an `xx` löst, dann jeweils 400 `bindung.anwendung-unbekannt` (beim Lösen kein stilles 204), und nichts ändert sich.
+- [x] Gegeben `kd` registriert, wenn `mi` an `KD` bzw. `Kd` bindet, dann 400 `anwendung.kuerzel-ungueltig` ohne Umschreiben auf `kd`, gleich für „Entwicklung“, „Geheim“ und ein Board, das es nicht gibt, und nichts ändert sich.
+- [x] Gegeben „Entwicklung“ ungebunden, wenn `mi` an `kd` mit Körper `{}` bzw. mit 1 Byte `x` bindet, dann 400 `anfrage.ungueltig`, und keine Bindung entsteht.
+- [x] Gegeben `mi` bindet „Entwicklung“ an `kd` und sendet den angekündigten Körper (1 000 000 Byte) mit 1 Byte je Sekunde, nie vollständig, wenn währenddessen ein zweiter Administrator den Titel von „Entwicklung“ ändert und der Superadmin `tr` aus dem Register entfernt, dann antworten beide, ohne auf das Binden zu warten, und das Binden endet als Abweisung ohne Bindung.
+- [x] Gegeben „Entwicklung“ ungebunden, wenn `tk` bindet, `mi` es mit API-Key versucht bzw. `tk` „Geheim“ bindet, dann 403 `recht.fehlt`, 403 `anmeldung.sitzung-erforderlich` bzw. 404 `board.nicht-gefunden`, und keine Bindung entsteht; ein archiviertes oder gelöschtes Board antwortet beim Binden und Lösen 404 für jeden, auch für `mi` und den Superadmin, und seine Bindungen bleiben.
+- [x] Gegeben „Entwicklung“ an `gw` und `kd`, wenn der Superadmin ohne Boardrecht `gw` löst, dann 204, und das Board nennt nur `kd`.
+- [x] Gegeben „Entwicklung“ an `kd`, wenn der Superadmin `kd` in `kx` ändert, dann nennt das Board beim nächsten Lesen `kx` „kanbanD“, und der Verlauf von „Entwicklung“ ist unverändert.
+- [x] Gegeben „Entwicklung“ an `gw` und `kd` und „Betrieb“ ungebunden, wenn `mi` beide dupliziert, dann ist die eine Kopie an `gw` und `kd`, die andere an keine Anwendung gebunden (Kopie trägt die Einstellung).
+- [x] Gegeben `kd` an „Entwicklung“ (aktiv), „Altprojekt“ (archiviert) und „Weg“ (gelöscht), wenn der Superadmin `kd` entfernt, dann 409 `anwendung.gebunden` mit `boards: 1`, `archiviert: 1` (3 − 1 gelöschtes = 2 haltende, getrennt 1 + 1) und keinem weiteren Zusatzfeld (kein Titel, kein Slug, keine Liste), und `kd` bleibt im Register samt allen drei Bindungen, auch der von „Weg“.
+- [x] Gegeben `kd` nur an „Weg“ (gelöscht), wenn der Superadmin `kd` entfernt, dann gelingt es, und keine Bindung zeigt mehr auf `kd`.
+- [x] Gegeben `kd` ist zugleich Herkunft einer Aufgabe und an „Entwicklung“ gebunden, wenn der Superadmin `kd` entfernt, dann antwortet die API wie bisher 409 `anwendung.verwendet`; erst ohne Herkunft folgt `anwendung.gebunden`.
+- [x] Gegeben `mi` bindet „Entwicklung“ an `kd` bzw. dupliziert ein an `kd` gebundenes Board, während der Superadmin `kd` entfernt, wenn beide in beliebiger Reihenfolge abschließen, dann gilt genau eines: die Bindung bzw. Kopie trägt `kd`, oder `kd` ist entfernt und nichts verweist darauf; keine Handlung bricht mit einem Fehler 500 ab.
 
 ### Reiter „Anwendungen“ in „Einrichten“ (F0090)
-- [ ] Gegeben das Register `gw`, `kd`, `tr` und „Entwicklung“ an `kd`, wenn `mi` „Einrichten · Anwendungen“ öffnet, dann sieht sie die drei Anwendungen mit Kürzel und Name in Kürzelfolge und `kd` als gebunden.
-- [ ] Gegeben dieselbe Lage, wenn `mi` `gw` ankreuzt und `kd` abhakt, dann zeigt die Seite nach jeder Antwort den Stand des Servers, und ein zweites Fenster mit derselben Seite zeigt ihn ohne Neuladen.
-- [ ] Gegeben ein leeres Register, wenn `mi` die Seite öffnet, dann sagt sie, dass der Superadmin das Register pflegt.
-- [ ] Gegeben `gw` inzwischen entfernt, ihr Recht entzogen bzw. „Entwicklung“ archiviert, wenn `mi` ankreuzt, dann erscheint eine Meldung in Worten, und die Seite lädt den Stand neu.
-- [ ] Gegeben `tk` (bearbeiten) und `jb` (eingeladen), wenn sie „Einrichten“ öffnen bzw. die Adresse direkt aufrufen, dann gibt es keinen Zugang „Anwendungen“ bzw. „kein Recht“ mit Weg zurück zum Board.
-- [ ] Gegeben eine Anwendung mit dem Namen `<b>x</b>`, wenn die Seite sie zeigt, dann erscheint der Name als Text.
-- [ ] Gegeben 360 px Breite, hell und dunkel, wenn `mi` die Seite per Tastatur bedient, dann ist alles ohne waagrechtes Scrollen erreichbar und mit Kontrast 4,5:1 lesbar.
+- [x] Gegeben das Register `gw`, `kd`, `tr` und „Entwicklung“ an `kd`, wenn `mi` „Einrichten · Anwendungen“ öffnet, dann sieht sie die drei Anwendungen mit Kürzel und Name in Kürzelfolge und `kd` als gebunden.
+- [x] Gegeben dieselbe Lage, wenn `mi` `gw` ankreuzt und `kd` abhakt, dann zeigt die Seite nach jeder Antwort den Stand des Servers, und ein zweites Fenster mit derselben Seite zeigt ihn ohne Neuladen.
+- [x] Gegeben ein leeres Register, wenn `mi` die Seite öffnet, dann sagt sie, dass der Superadmin das Register pflegt.
+- [x] Gegeben `gw` inzwischen entfernt, ihr Recht entzogen bzw. „Entwicklung“ archiviert, wenn `mi` ankreuzt, dann erscheint eine Meldung in Worten, und die Seite lädt den Stand neu.
+- [x] Gegeben `tk` (bearbeiten) und `jb` (eingeladen), wenn sie „Einrichten“ öffnen bzw. die Adresse direkt aufrufen, dann gibt es keinen Zugang „Anwendungen“ bzw. „kein Recht“ mit Weg zurück zum Board.
+- [x] Gegeben eine Anwendung mit dem Namen `<b>x</b>`, wenn die Seite sie zeigt, dann erscheint der Name als Text.
+- [x] Gegeben 360 px Breite, hell und dunkel, wenn `mi` die Seite per Tastatur bedient, dann ist alles ohne waagrechtes Scrollen erreichbar und mit Kontrast 4,5:1 lesbar.
 
 ### Gebundene Anwendungen im Kopf der Board-Sicht (F0091)
-- [ ] Gegeben „Entwicklung“ an `kd` und `gw`, wenn `jb` die Board-Sicht öffnet, dann stehen neben dem Titel „gw: gitreviewA“ und „kd: kanbanD“ in dieser Reihenfolge als Text, nicht als Link.
-- [ ] Gegeben „Betrieb“ ungebunden, wenn die Board-Sicht geöffnet wird, dann nennt der Kopf keine Anwendung.
-- [ ] Gegeben `jb` hat „Entwicklung“ offen, wenn `mi` `tr` bindet bzw. `kd` löst, dann zeigt seine Sicht „tr: transcriptreviewA“ bzw. `kd` nicht mehr, ohne Neuladen.
-- [ ] Gegeben `kd` in `kx` geändert, wenn die Board-Sicht neu geladen wird, dann zeigt der Kopf „kx: kanbanD“.
-- [ ] Gegeben eine Anwendung mit dem Namen `<b>x</b>`, wenn der Kopf sie zeigt, dann erscheint der Name als Text.
-- [ ] Gegeben 12 gebundene Anwendungen, eine mit einem Namen aus 60 Zeichen, wenn die Board-Sicht bei 320 px geöffnet wird, dann stehen die Anwendungen in einer eigenen Zeile, der Umschalter bleibt sichtbar und per Tastatur bedienbar, und der lange Name ist gekürzt, aber als Ganzes zugänglich.
+- [x] Gegeben „Entwicklung“ an `kd` und `gw`, wenn `jb` die Board-Sicht öffnet, dann stehen neben dem Titel „gw: gitreviewA“ und „kd: kanbanD“ in dieser Reihenfolge als Text, nicht als Link.
+- [x] Gegeben „Betrieb“ ungebunden, wenn die Board-Sicht geöffnet wird, dann nennt der Kopf keine Anwendung.
+- [x] Gegeben `jb` hat „Entwicklung“ offen, wenn `mi` `tr` bindet bzw. `kd` löst, dann zeigt seine Sicht „tr: transcriptreviewA“ bzw. `kd` nicht mehr, ohne Neuladen.
+- [x] Gegeben `kd` in `kx` geändert, wenn die Board-Sicht neu geladen wird, dann zeigt der Kopf „kx: kanbanD“.
+- [x] Gegeben eine Anwendung mit dem Namen `<b>x</b>`, wenn der Kopf sie zeigt, dann erscheint der Name als Text.
+- [x] Gegeben 12 gebundene Anwendungen, eine mit einem Namen aus 60 Zeichen, wenn die Board-Sicht bei 320 px geöffnet wird, dann stehen die Anwendungen in einer eigenen Zeile, der Umschalter bleibt sichtbar und per Tastatur bedienbar, und der lange Name ist gekürzt, aber als Ganzes zugänglich.
 
 ### Register meldet eine gebundene Anwendung (F0092)
-- [ ] Gegeben `kd` an einem aktiven und einem archivierten Board, wenn der Superadmin `kd` im Register entfernt und bestätigt, dann bleibt der Eintrag, und seine Zeile sagt „kanbanD ist an 1 aktives Board und 1 archiviertes Board gebunden. Löse zuerst diese Bindungen.“ und dass ein archiviertes Board dafür zurückzuholen oder zu löschen ist.
-- [ ] Gegeben `kd` nur an 2 archivierten Boards, wenn der Superadmin `kd` entfernt, dann nennt die Meldung nur die 2 archivierten Boards („kanbanD ist an 2 archivierte Boards gebunden.“) und dass sie zurückzuholen oder zu löschen sind.
-- [ ] Gegeben `kd` an 3 aktiven Boards, wenn der Superadmin `kd` entfernt, dann nennt die Meldung nur die 3 aktiven Boards („kanbanD ist an 3 aktive Boards gebunden. Löse zuerst diese Bindungen.“) und kein Zurückholen oder Löschen.
-- [ ] Gegeben `kd` an genau 1 aktiven Board, wenn der Superadmin `kd` entfernt, dann sagt die Meldung „kanbanD ist an 1 aktives Board gebunden. Löse zuerst diese Bindung.“ (Einzahl).
+- [x] Gegeben `kd` an einem aktiven und einem archivierten Board, wenn der Superadmin `kd` im Register entfernt und bestätigt, dann bleibt der Eintrag, und seine Zeile sagt „kanbanD ist an 1 aktives Board und 1 archiviertes Board gebunden. Löse zuerst diese Bindungen.“ und dass ein archiviertes Board dafür zurückzuholen oder zu löschen ist.
+- [x] Gegeben `kd` nur an 2 archivierten Boards, wenn der Superadmin `kd` entfernt, dann nennt die Meldung nur die 2 archivierten Boards („kanbanD ist an 2 archivierte Boards gebunden.“) und dass sie zurückzuholen oder zu löschen sind.
+- [x] Gegeben `kd` an 3 aktiven Boards, wenn der Superadmin `kd` entfernt, dann nennt die Meldung nur die 3 aktiven Boards („kanbanD ist an 3 aktive Boards gebunden. Löse zuerst diese Bindungen.“) und kein Zurückholen oder Löschen.
+- [x] Gegeben `kd` an genau 1 aktiven Board, wenn der Superadmin `kd` entfernt, dann sagt die Meldung „kanbanD ist an 1 aktives Board gebunden. Löse zuerst diese Bindung.“ (Einzahl).
 
 ## Betroffene Verzeichnisstruktur
 Logik im Themenordner `Source/KanbanE.BL/Boards/Anwendungen/` (A00135: je Handlung ein Interactor, Repository, Lesestelle `Anwendungsbindungen`); Zählen beim Entfernen in `Source/KanbanE.BL/Anwendungsregister/AnwendungRepository.cs`; Kopierschritt in `Boardkopie/Boardteile.cs`; Web-Adapter und Zusammenbau in `Source/KanbanE.Web/Boards/` (`Boardsichtantwort`); Oberfläche in `Source/KanbanE.Web/wwwroot/` (Reiter „Anwendungen“ in der Vorlage `board-einrichten-navigation` von `index.html` — heute deaktiviert zwischen „Klassen“ und „Termine“, Leiste Allgemein · Spalten · Klassen · Anwendungen · Termine · Berichte · Fever · Transkripte · Rechte —, Kopf der Board-Sicht, `anwendungen.js` für das Register); Migration `Source/KanbanE.BL/Migrationen/0044_board_anwendung.sql` (0044 ist am 2026-12-13 über alle Zweige frei: 0040 und 0041 auf `main`, 0042 #81, 0043 #288; ist sie beim Bau vergeben, die nächste freie); Tests spiegeln die Themenordner (Integration, Akzeptanz über API- und Browser-Treiber).

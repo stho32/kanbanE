@@ -32,6 +32,14 @@ public sealed class BoardanwendungApiTests
     }
 
     [Test]
+    public async Task Wenn_das_Binden_nur_getroepfelt_ankommt_dann_antworten_Titel_und_Register_ohne_zu_warten_und_das_Binden_endet_ohne_Bindung()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+
+        await welt.DannHaeltEinGetroepfeltesBindenKeineSperreUndEndetOhneBindungAsync();
+    }
+
+    [Test]
     public async Task Wenn_das_Kuerzel_der_Anwendung_wechselt_dann_bleibt_die_Bindung_an_der_Anwendung_und_das_alte_Kuerzel_ist_unbekannt()
     {
         await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();

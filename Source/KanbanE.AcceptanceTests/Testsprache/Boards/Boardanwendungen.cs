@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Testsprache.Api;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
 using KanbanE.AcceptanceTests.Testumgebung;
@@ -149,6 +150,29 @@ internal sealed class Boardanwendungen(Rechtevergabe vergabe) : IAsyncDisposable
         Assert.That(frei.Status, Is.EqualTo(204), "ohne Bindung lässt sich die Anwendung entfernen");
     }
 
+    // Matrix B (Körper vor der Boardsperre): ein angekündigter, nie vollständiger Körper hält weder die Boardzeile noch die Anwendungszeile; andere Schreiber antworten sofort,
+    // und das Binden endet als Abweisung ohne Bindung.
+    public async Task DannHaeltEinGetroepfeltesBindenKeineSperreUndEndetOhneBindungAsync()
+    {
+        var superadmin = vergabe.Cookie("sa");
+        Assert.That((await _api.RegistriereAsync("tr", "transcriptreviewA", superadmin)).Status, Is.EqualTo(201));
+        var lieferung = Koerpertransport.MitInhaltslaenge($"/api/boards/{Slug}/anwendungen/kd", Mi, "{", 1_000_000, 1, "PUT");
+        var langsam = vergabe.Instanz.LiefereKoerperAsync(lieferung);
+        await Task.Delay(500);
+
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        var titel = await new BoardApi(vergabe.Instanz).SetzeTitelAsync(Slug, superadmin, """{"titel":"Entwicklung zwei"}""");
+        var entfernt = await _api.EntferneAnwendungAsync("tr", superadmin);
+        uhr.Stop();
+
+        Assert.That(titel.Status, Is.EqualTo(200), titel.Inhalt);
+        Assert.That(entfernt.Status, Is.EqualTo(204), entfernt.Inhalt);
+        Assert.That(uhr.Elapsed, Is.LessThan(TimeSpan.FromSeconds(4)), "beide antworten, ohne auf das Binden zu warten");
+        var ergebnis = await langsam;
+        Assert.That(ergebnis.RohAntwort, Does.Match(@"^HTTP/1\.1 40[08] ").And.Contain("\"fehler\":\"anfrage."), "das getröpfelte Binden endet als Abweisung");
+        Assert.That(AnwendungsbindungApi.LiesAnwendungen(await _api.LiesBoardAsync(Slug, Mi)), Is.Empty, "es entstand keine Bindung");
+    }
+
     // Matrix G: das Kürzel wechselt, die Bindung bleibt an der Anwendung; das alte Kürzel ist nicht registriert, das neue bindet dieselbe.
     public async Task DannFolgtDieBindungDemWechselDesKuerzelsAsync()
     {
@@ -199,6 +223,31 @@ internal sealed class Boardanwendungen(Rechtevergabe vergabe) : IAsyncDisposable
             throw;
         }
     }
+
+    // Weitere Boards (Titel „Aktiv0“ … , „Alt0“ …), alle an dieselbe Anwendung gebunden; die „Alt“-Boards sind archiviert.
+    public async Task GegebenBoardsGebundenAsync(string kuerzel, int aktive, int archivierte)
+    {
+        for (var nr = 0; nr < aktive + archivierte; nr++)
+        {
+            var titel = nr < aktive ? $"Aktiv{nr}" : $"Alt{nr - aktive}";
+            await vergabe.LegeBoardAnAsync("mi", titel);
+            var slug = titel.ToLowerInvariant();
+            Assert.That((await _api.BindeAsync(slug, kuerzel, Mi)).Status, Is.EqualTo(200), titel);
+            if (nr >= aktive)
+            {
+                await new BoardarchivApi(vergabe.Instanz, Mi).ArchiviereAsync(slug, titel);
+            }
+        }
+    }
+
+    // Mi bleibt nicht die letzte Administratorin: erst wird jb Administrator, dann sinkt mi auf „bearbeiten“.
+    public async Task<Apiantwort> EntziehtMiDasRechtAsync()
+    {
+        Assert.That((await vergabe.WennGibtAsync("sa", "jb", "administrator")).Status, Is.EqualTo(200));
+        return await vergabe.WennGibtAsync("sa", "mi", "bearbeiten");
+    }
+
+    public async Task ArchiviertEntwicklungAsync() => await new BoardarchivApi(vergabe.Instanz, Mi).ArchiviereAsync(Slug, "Entwicklung");
 
     public Task<Anmeldeseite> ImBrowserAsync(string kuerzel) => vergabe.MeldeImBrowserAnAsync(kuerzel);
 

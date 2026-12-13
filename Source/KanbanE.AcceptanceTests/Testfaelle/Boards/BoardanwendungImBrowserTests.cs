@@ -98,4 +98,60 @@ public sealed class BoardanwendungImBrowserTests
 
         await sa.Anwendungen.EntferneInGebrauchAsync(new Anwendungszeile("kd", "kanbanD", null), "kanbanD ist an 1 aktives Board gebunden. Löse zuerst diese Bindung.");
     }
+
+    [TestCase(1, 1, "kanbanD ist an 1 aktives Board und 1 archiviertes Board gebunden. Löse zuerst diese Bindungen. Dafür musst du das archivierte Board zuerst zurückholen oder löschen.")]
+    [TestCase(0, 2, "kanbanD ist an 2 archivierte Boards gebunden. Löse zuerst diese Bindungen. Dafür musst du die archivierten Boards zuerst zurückholen oder löschen.")]
+    [TestCase(3, 0, "kanbanD ist an 3 aktive Boards gebunden. Löse zuerst diese Bindungen.")]
+    [TestCase(1, 0, "kanbanD ist an 1 aktives Board gebunden. Löse zuerst diese Bindung.")]
+    public async Task Wenn_der_Superadmin_die_Anwendung_entfernen_will_dann_nennt_die_Meldung_je_Lage_die_Gruppen_im_Wortlaut_von_D0004(int aktive, int archivierte, string satz)
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+        await welt.GegebenBoardsGebundenAsync("kd", aktive, archivierte);
+        await using var sa = await welt.ImBrowserAsync("superadmin");
+        await sa.Anwendungen.OeffneUeberAdresseAsync();
+
+        await sa.Anwendungen.EntferneInGebrauchAsync(new Anwendungszeile("kd", "kanbanD", null), satz);
+    }
+
+    [Test]
+    public async Task Wenn_die_Seite_offen_ist_und_das_Recht_entzogen_oder_das_Board_archiviert_wird_dann_meldet_sie_es_in_Worten_und_zeigt_keine_Haken_mehr()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneAnwendungenUeberDieAdresseAsync("entwicklung");
+        await welt.ArchiviertEntwicklungAsync();
+
+        // Der Weckruf bringt die Seite in Worten in den Zustand, noch ehe ein Haken gesetzt wird.
+        await mi.SiehtDieSperreAsync("Board nicht gefunden", "Das Board ist nicht verfügbar.");
+
+        await using var welt2 = await Boardanwendungen.GegebenEntwicklungAsync();
+        await using var mi2 = await welt2.ImBrowserAufEntwicklungAsync("mi");
+        await mi2.OeffneAnwendungenUeberDieAdresseAsync("entwicklung");
+        Assert.That((await welt2.EntziehtMiDasRechtAsync()).Status, Is.EqualTo(200));
+
+        await mi2.SiehtDieSperreAsync("Kein Recht", "Du darfst die Anwendungen dieses Boards nicht ändern.");
+    }
+
+    [Test]
+    public async Task Wenn_zwoelf_Anwendungen_gebunden_sind_und_eine_60_Zeichen_traegt_dann_steht_der_Kopf_bei_320_Pixel_in_einer_eigenen_Zeile_und_der_Umschalter_bleibt_bedienbar()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+        var lang = new string('N', 60);
+        var erwartet = new List<string>();
+        for (var nr = 0; nr < 12; nr++)
+        {
+            var kuerzel = $"a{(char)('a' + nr)}";
+            var name = nr == 11 ? lang : $"Anwendung {nr}";
+            Assert.That((await welt.RegistriereAsync(kuerzel, name)).Status, Is.EqualTo(201));
+            Assert.That((await welt.BindeAsync(kuerzel)).Status, Is.EqualTo(200));
+            erwartet.Add($"{kuerzel}: {name}");
+        }
+
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi", breite: 320);
+
+        await mi.SiehtDieAnwendungenImKopfAsync([.. erwartet]);
+        await mi.SiehtDenLangenNamenGekuerztMitVollemTitelAsync("al", lang);
+        await mi.SiehtDenKopfOhneWaagrechtesScrollenAsync();
+        await mi.SiehtDieKopfzeileGeordnetAsync();
+    }
 }

@@ -161,4 +161,24 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(meldung).ToHaveTextAsync("Anwendung in Gebrauch " + satz);
         await Assertions.Expect(meldung).ToHaveAttributeAsync("role", "alert");
     }
+
+    public async Task SiehtDieSperreAsync(string titel, string text)
+    {
+        await Assertions.Expect(_seite.Locator("#ba-ueberschrift")).ToHaveTextAsync(titel);
+        await Assertions.Expect(_seite.Locator("#ba-sperrtext")).ToHaveTextAsync(text);
+        await Assertions.Expect(_seite.Locator("#ba-inhalt")).ToBeHiddenAsync();
+    }
+
+    // Die Anwendungen stehen in einer eigenen Zeile unter dem Titel; der Umschalter ist sichtbar und fokussierbar.
+    public async Task SiehtDieKopfzeileGeordnetAsync()
+    {
+        var umschalter = _seite.Locator("#board-umschalter");
+        await Assertions.Expect(umschalter).ToBeVisibleAsync();
+        await umschalter.FocusAsync();
+        await Assertions.Expect(umschalter).ToBeFocusedAsync();
+        var chips = await _seite.Locator("#board-kopf-chips").BoundingBoxAsync();
+        var titel = await _seite.Locator("#board-titelzeile").BoundingBoxAsync();
+        Assert.That(chips!.Y, Is.GreaterThanOrEqualTo(titel!.Y), "die Chips stehen nicht über der Titelzeile");
+        Assert.That(chips.X + chips.Width, Is.LessThanOrEqualTo(320 + 1), "die Chips liegen im Fenster");
+    }
 }
