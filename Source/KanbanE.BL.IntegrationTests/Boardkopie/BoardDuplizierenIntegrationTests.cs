@@ -255,6 +255,11 @@ public sealed class BoardDuplizierenIntegrationTests
                    FROM dbo.Klasse WHERE Schluessel = 'kopie-{board.Id}';
             INSERT INTO dbo.BoardTermin (BoardId, Name, Datum, Farbe, Linie, Staerke, Version, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
                  VALUES ({board.Id}, N'Release', '2026-12-15', 'red', 'gestrichelt', 'dick', 1, SYSDATETIMEOFFSET(), {welt.Jb.Id}, SYSDATETIMEOFFSET(), {welt.Jb.Id});
+            INSERT INTO dbo.Anwendung (Kuerzel, Name, GeaendertAm, GeaendertVonBenutzerId)
+                 VALUES ('k{board.Id}', N'Kopieranwendung {board.Id}', SYSDATETIMEOFFSET(), {welt.Jb.Id});
+            INSERT INTO dbo.BoardAnwendung (BoardId, AnwendungId, GebundenAm, GebundenVonBenutzerId)
+                 SELECT {board.Id}, Id, SYSDATETIMEOFFSET(), {welt.Jb.Id}
+                   FROM dbo.Anwendung WHERE Kuerzel = 'k{board.Id}';
             INSERT INTO dbo.BoardBerichtsbasis (BoardId, RechnenAb, ErledigtSpalteId, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
                  VALUES ({board.Id}, '2026-11-01', NULL, SYSDATETIMEOFFSET(), {welt.Jb.Id}, SYSDATETIMEOFFSET(), {welt.Jb.Id});
             INSERT INTO dbo.BoardFever (BoardId, Puffer, Perzentil, Wochentage, GelbVon, GelbBis, RotVon, RotBis, Aufloesung, Zieltermin, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)

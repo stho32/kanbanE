@@ -25,6 +25,7 @@ public sealed class BoardDuplizieren(string verbindung, TimeProvider uhr, IEreig
     private readonly Boards.Fever.BoardFeverRepository _fever = new();
     private readonly EreignisRepository _ereignisse = new();
     private readonly Boards.Termine.BoardTerminRepository _termine = new();
+    private readonly Boards.Anwendungen.BoardAnwendungRepository _bindungen = new();
 
     // Haken der Wettlaufproben: läuft mit dem Namen des Schritts nach jedem Kopierschritt der Klassen.
     internal Func<string, CancellationToken, Task>? Haken { get; init; }
@@ -111,6 +112,7 @@ public sealed class BoardDuplizieren(string verbindung, TimeProvider uhr, IEreig
         await _termine.TermineKopierenAsync(tx, vorlageId, boardId, benutzer.Id, jetzt, ct);
         await _fever.FeverKopierenAsync(tx, vorlageId, boardId, benutzer.Id, jetzt, ct);
         await HakenAsync("nach-dem-fever", ct);
+        await _bindungen.BindungenKopierenAsync(tx, vorlageId, boardId, benutzer.Id, jetzt, ct);
         await _rechte.GewaehrenAsync(tx, boardId, benutzer, Boardstufe.Administrator, jetzt, ct);
         var ereignis = await _ereignisse.BoardDupliziertAnhaengenAsync(tx, boardId, vorlageId, benutzer, titel.Titel, jetzt, ct);
         return (new Kopierergebnis.Dupliziert(new Board(boardId, titel.Slug, titel.Titel, spalten.Spalten, kreis)), ereignis);
