@@ -59,6 +59,8 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
             """, Felder);
     }
 
+    public Task<Ringmessung> MissFokusringAsync() => LiesMesswerteAsync<Ringmessung>("() => missRing(document.activeElement)", "");
+
     public async Task<Ringmessung> MissRingNachTabAsync(string davor, string ziel)
     {
         await seite.Locator(davor).FocusAsync();

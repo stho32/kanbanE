@@ -85,6 +85,56 @@ internal sealed partial class Anmeldeseite
         Assert.That(breiter, Is.False, "kein waagrechtes Scrollen auf der Seite „Berichte“");
     }
 
+    // R00130 Kriterium 187, Tastatur: von „Rechnen ab“ bis „Zurücksetzen“ der zweiten Karte führt Tab in dieser Reihenfolge durch alle Bedienelemente,
+    // jede Station trägt einen sichtbaren Fokusring (mindestens 4,5:1, 2 px, 2 px Abstand wie auf den übrigen Seiten).
+    public async Task DieTastaturFuehrtInReihenfolgeDurchDieBedienelementeMitSichtbaremFokusAsync()
+    {
+        string[] soll = ["bb-datum", "bb-datum-senden", "bb-datum-zurueck", "bb-spalte", "bb-spalte-senden", "bb-spalte-zurueck"];
+        await Berichtedatum.FocusAsync();
+        var ringe = new List<Ringmessung>();
+        for (var station = 0; station < soll.Length; station++)
+        {
+            if (station > 0)
+            {
+                await _seite.Keyboard.PressAsync("Tab");
+            }
+
+            await Assertions.Expect(_seite.Locator("#" + soll[station])).ToBeFocusedAsync();
+            ringe.Add(await Feldkontrast.MissFokusringAsync());
+        }
+
+        var zuSchwach = ringe.Select((ring, nr) => (ring, nr)).Where(x => !(x.ring.Kontrast >= 4.5 && x.ring.Breite == 2 && Math.Abs(x.ring.Abstand) == 2 && x.ring.IstSichtbar && x.ring.Unterscheidbar)).ToArray();
+        Assert.That(zuSchwach, Is.Empty, string.Join("; ", zuSchwach.Select(x => $"{soll[x.nr]}: {x.ring.Kontrast:0.00}:1, {x.ring.Breite} px, Abstand {x.ring.Abstand}")));
+        await Berichtedatum.FocusAsync();
+        await _seite.Keyboard.PressAsync("Shift+Tab");
+        Assert.That(await _seite.EvaluateAsync<string>("() => document.activeElement.id"), Is.Not.EqualTo("bb-datum"), "Umschalt+Tab verlässt das Feld nach hinten");
+    }
+
+    // Speichern mit der Eingabetaste im Feld, ohne Maus.
+    public async Task SpeichertDasBerichtsdatumPerEingabetasteAsync() => await Berichtedatum.PressAsync("Enter");
+
+    // R00130 Kriterium 187, Kontrast: jeder sichtbare Text der Seite (samt Fehler- und Zukunftshinweis, sofern gezeigt) hält 4,5:1 in allen drei Themen bei 360 px.
+    public async Task JederTextDerBerichteHaelt45ZuEinInAllenThemenBei360PixelAsync()
+    {
+        var befunde = new List<string>();
+        var gefunden = new HashSet<string>();
+        foreach (var thema in Enum.GetValues<Feldthema>())
+        {
+            await Feldkontrast.StelleDarstellungEinAsync(thema, 360);
+            var knoten = await Feldkontrast.MissAlleTextknotenAsync();
+            gefunden.UnionWith(knoten.Select(k => k.Text));
+            befunde.AddRange(knoten.Where(k => k.Kontrast < 4.5).Select(k => $"{thema}: „{k.Text}“ ({k.Ort}) {k.Kontrast:0.00}:1"));
+        }
+
+        // Die Abtastung kürzt Texte auf 40 Zeichen, deshalb Anfänge.
+        foreach (var anfang in new[] { "Eine Karte in dieser Spalte zählt a", "TT.MM.JJJJ · Der erste Tag zählt mi", "Gib ein gültiges Datum im Format TT", "Gilt für Burndown, Durchsatz und Fe" })
+        {
+            Assert.That(gefunden.Any(text => text.StartsWith(anfang, StringComparison.Ordinal)), Is.True, $"Positivkontrolle: die Abtastung hat „{anfang}“ der Berichte gefunden");
+        }
+
+        Assert.That(befunde, Is.Empty, string.Join(Environment.NewLine, befunde));
+    }
+
     // Hält die nächste Speicherung von „Rechnen ab“ an, bis der Test sie freigibt; zählt die Anfragen, die den Server erreichen.
     public async Task<Anhaltesteuerung> HaeltDieSpeicherungDesDatumsAnAsync()
     {

@@ -164,4 +164,34 @@ public sealed class BerichtsbasisImBrowserTests
         await mi.SiehtDieSpaltenauswahlAsync("Abschlussspalte folgen (derzeit: Erledigt)", "Zu erledigen", "In Arbeit", "Erledigt");
         await welt.DannLiestDieApiAsync(null, null);
     }
+
+    // R00130 Kriterium 187: Tastaturlauf und Kontrast 4,5:1 bei 360 px, hell und dunkel.
+    [Test]
+    public async Task Wenn_Mi_die_Berichte_nur_mit_der_Tastatur_bedient_dann_fuehrt_Tab_durch_alle_Elemente_mit_sichtbarem_Fokus_und_Eingabe_speichert()
+    {
+        await using var welt = await Berichtsbasis.GegebenEntwicklungMitPruefungAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi", breite: 360);
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await mi.SiehtDenBerichtsstandAsync("", "Abschlussspalte folgen (derzeit: Erledigt)");
+
+        await mi.DieBerichteHabenKeinWaagrechtesScrollenAsync();
+        await mi.DieTastaturFuehrtInReihenfolgeDurchDieBedienelementeMitSichtbaremFokusAsync();
+        await mi.GibtDasBerichtsdatumEinAsync("01.11.2026");
+        await mi.SpeichertDasBerichtsdatumPerEingabetasteAsync();
+        await welt.DannLiestDieApiAsync("2026-11-01", null);
+    }
+
+    [Test]
+    public async Task Wenn_Mi_die_Berichte_bei_360_Pixel_ansieht_dann_haelt_jeder_Text_samt_Fehler_und_Hinweis_4_5_zu_1_in_hell_und_beiden_dunkeln()
+    {
+        await using var welt = await Berichtsbasis.GegebenEntwicklungMitPruefungAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi", breite: 360);
+        await mi.OeffneBerichtePerAdresseAsync("entwicklung");
+        await mi.SiehtDenBerichtsstandAsync("", "Abschlussspalte folgen (derzeit: Erledigt)");
+        await mi.GibtDasBerichtsdatumEinAsync("morgen");
+        await mi.SpeichertDasBerichtsdatumAsync();
+        await mi.SiehtDenDatumsfehlerAsync("Gib ein gültiges Datum im Format TT.MM.JJJJ ein.");
+
+        await mi.JederTextDerBerichteHaelt45ZuEinInAllenThemenBei360PixelAsync();
+    }
 }

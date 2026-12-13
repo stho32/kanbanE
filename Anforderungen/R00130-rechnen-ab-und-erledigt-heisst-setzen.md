@@ -184,7 +184,7 @@ Als Administratorin möchte ich „Rechnen ab“ und „Erledigt heißt“ in �
 - [x] Gegeben `ra` hat die Seite offen, wenn `mi` einen Wert setzt oder eine Spalte umbenennt, dann zeigt die Seite von `ra` den neuen Stand ohne Neuladen.
 - [x] Gegeben `tk` (bearbeiten) und `jb` (eingeladen), wenn sie „Einrichten“ öffnen bzw. die Adresse von „Einrichten · Berichte“ direkt aufrufen, dann gibt es keinen Zugang „Berichte“ bzw. „kein Recht“ mit Weg zurück zum Board.
 - [x] Gegeben eine Spalte mit dem Namen `<b>x</b>`, wenn die Seite sie anbietet, dann erscheint der Name als Text.
-- [ ] Gegeben 360 px Breite, hell und dunkel, wenn `mi` die Seite per Tastatur bedient, dann ist alles — auch das Datum — ohne waagrechtes Scrollen erreichbar und mit Kontrast 4,5:1 lesbar.
+- [x] Gegeben 360 px Breite, hell und dunkel, wenn `mi` die Seite per Tastatur bedient, dann ist alles — auch das Datum — ohne waagrechtes Scrollen erreichbar und mit Kontrast 4,5:1 lesbar.
 
 ## Betroffene Verzeichnisstruktur
 Logik im Themenordner `Source/KanbanE.BL/Boards/Berichtsbasis/` (A00139: je Handlung ein Interactor, Repository als einziger Schreiber von `dbo.BoardBerichtsbasis`, Lesestelle `Boardberichtsbasis`, Wertregeln); Migration in `Source/KanbanE.BL/Migrationen/` (nächste freie Nummer über alle Zweige zum Bauzeitpunkt); Register-Eintrag in `Boards/Spalten/Spaltenverweise` (am Host); Kopierschritt über `Source/KanbanE.BL/Boardkopie/Boardteile.cs`; Web-Adapter in `Source/KanbanE.Web/Boards/`; Oberfläche in `Source/KanbanE.Web/wwwroot/` (`board-berichte.js`/`.css` neben `board-spalten.js`); Tests spiegeln die Themenordner in `KanbanE.BL.Tests`, `KanbanE.BL.IntegrationTests`, `KanbanE.AcceptanceTests`.
