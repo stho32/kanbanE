@@ -1757,3 +1757,5 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-13 | #77 | Nacharbeit | entwickler | bestanden | 27 min | claude · sonnet · Lauf 77-entwickler-5 |
 | 2026-12-13 | #286 | Entwicklung | entwickler | bestanden | 1 h 34 min | opencode · openai/gpt-6.3-astra · Lauf 286-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-13 | #286 | Auto-Reviews | code-reviewer | bestanden | 2 min | claude · sonnet · Lauf 286-code-reviewer-1 |
+| 2026-12-13 | #286 | Kennzahlen | — | — | 1 h 37 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 37 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 37 min |
+| 2026-12-13 | #77 | Nacharbeit | entwickler | bestanden | 44 min | claude · sonnet · Lauf 77-entwickler-6 |
