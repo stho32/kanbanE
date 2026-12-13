@@ -153,37 +153,37 @@ Als Administratorin möchte ich „Rechnen ab“ und „Erledigt heißt“ in �
 ## Akzeptanzkriterien
 
 ### Berichtsbasis über die API setzen und lesen (F0095)
-- [ ] Gegeben „Entwicklung“ ohne Wahl, wenn `jb` die Berichtsbasis liest, dann ist „Rechnen ab“ leer und „Erledigt heißt“ „Erledigt“, nicht gesetzt.
-- [ ] Gegeben „Entwicklung“ ohne Wahl, wenn `mi` mit Sitzung „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ „Prüfung“ setzt, dann antwortet die API jeweils 200 mit dem ganzen Stand, und `mi`, `tk`, `jb` und der API-Key von `mi` lesen „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ „Prüfung“, gesetzt.
-- [ ] Gegeben „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ „Prüfung“, wenn `mi` beide zurücksetzt, dann liest jeder „Rechnen ab“ leer und „Erledigt heißt“ „Erledigt“, nicht gesetzt.
-- [ ] Gegeben „Rechnen ab“ 2026-11-01, wenn `mi` erneut 2026-11-01 setzt, dann antwortet die API 200, und es entsteht kein Ereignis und kein Weckruf.
-- [ ] Gegeben heute der 12.12.2026, wenn `mi` „Rechnen ab“ 2027-01-01 setzt, dann 200; 2000-01-01 und 2100-12-31 gelten ebenso, 1999-12-31, 2101-01-01, 2026-02-30, `2026-11-01T00:00` und `01.11.2026` werden mit 400 `berichtsbasis.datum-ungueltig` abgewiesen.
-- [ ] Gegeben „Entwicklung“ ohne Wahl, wenn `mi` als Spalte `0`, `1.0`, `"7"` oder `true` sendet, dann 400 `berichtsbasis.spalte-ungueltig`; mit einem leeren Körper oder einem zweiten Feld 400 `anfrage.ungueltig`; mit einem Körper über 1 KiB 413 `anfrage.zu-gross`; in keinem Fall ändert sich die Berichtsbasis.
-- [ ] Gegeben „Erledigt heißt“ auf der leeren Spalte „Prüfung“, wenn `mi` „Prüfung“ entfernt, dann 409 `spalte.in-verwendung`, und „Prüfung“ bleibt; nach dem Zurücksetzen von „Erledigt heißt“ gelingt das Entfernen.
-- [ ] Gegeben „Erledigt heißt“ auf „Prüfung“, wenn `mi` „Prüfung“ in „Review“ umbenennt und am Ende „Archiv“ anlegt, dann liest jeder „Erledigt heißt“ „Review“, gesetzt; ohne Wahl läse er „Archiv“.
-- [ ] Gegeben „Erledigt heißt“ setzen und „Prüfung“ entfernen kommen gleichzeitig an, wenn beide fertig sind, dann gilt genau eins von beiden: entweder „Erledigt heißt“ „Prüfung“ und das Entfernen wurde mit 409 abgewiesen, oder „Prüfung“ ist entfernt und das Setzen wurde mit 404 `spalte.nicht-gefunden` abgewiesen — in beiden Reihenfolgen, nie ein Verweis auf eine entfernte Spalte.
-- [ ] Gegeben „Fertig“ von „Betrieb“, eine entfernte Spalte von „Entwicklung“ und eine erfundene Id, wenn `mi` „Erledigt heißt“ von „Entwicklung“ auf jede davon setzt, dann antwortet die API dreimal byte-gleich 404 `spalte.nicht-gefunden`, und die Berichtsbasis bleibt unverändert.
-- [ ] Gegeben „Entwicklung“ ohne Wahl, wenn `tk` oder `jb` einen der beiden Werte setzt, dann 403 `recht.fehlt`; mit dem API-Key von `mi` 403 `anmeldung.sitzung-erforderlich`, auch bei einem unbekannten Board; in keinem Fall ändert sich etwas.
-- [ ] Gegeben „Geheim“, wenn `tk` dessen Berichtsbasis liest oder setzt, dann 404 `board.nicht-gefunden` — dieselbe Antwort wie für ein Board, das es nicht gibt; ebenso für „Altprojekt“ beim Setzen durch `mi` oder den Superadmin.
-- [ ] Gegeben der Superadmin ohne Recht auf „Entwicklung“, wenn er „Rechnen ab“ 2026-11-01 setzt, dann 200, und `jb` liest 2026-11-01.
-- [ ] Gegeben eine offene Sicht von „Entwicklung“ am Strom, wenn `mi` einen der Werte ändert, dann kommt genau ein Weckruf, der weder das Datum noch die Spalte nennt, und der Verlauf hat genau einen Eintrag mit altem und neuem Wert.
+- [x] Gegeben „Entwicklung“ ohne Wahl, wenn `jb` die Berichtsbasis liest, dann ist „Rechnen ab“ leer und „Erledigt heißt“ „Erledigt“, nicht gesetzt.
+- [x] Gegeben „Entwicklung“ ohne Wahl, wenn `mi` mit Sitzung „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ „Prüfung“ setzt, dann antwortet die API jeweils 200 mit dem ganzen Stand, und `mi`, `tk`, `jb` und der API-Key von `mi` lesen „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ „Prüfung“, gesetzt.
+- [x] Gegeben „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ „Prüfung“, wenn `mi` beide zurücksetzt, dann liest jeder „Rechnen ab“ leer und „Erledigt heißt“ „Erledigt“, nicht gesetzt.
+- [x] Gegeben „Rechnen ab“ 2026-11-01, wenn `mi` erneut 2026-11-01 setzt, dann antwortet die API 200, und es entsteht kein Ereignis und kein Weckruf.
+- [x] Gegeben heute der 12.12.2026, wenn `mi` „Rechnen ab“ 2027-01-01 setzt, dann 200; 2000-01-01 und 2100-12-31 gelten ebenso, 1999-12-31, 2101-01-01, 2026-02-30, `2026-11-01T00:00` und `01.11.2026` werden mit 400 `berichtsbasis.datum-ungueltig` abgewiesen.
+- [x] Gegeben „Entwicklung“ ohne Wahl, wenn `mi` als Spalte `0`, `1.0`, `"7"` oder `true` sendet, dann 400 `berichtsbasis.spalte-ungueltig`; mit einem leeren Körper oder einem zweiten Feld 400 `anfrage.ungueltig`; mit einem Körper über 1 KiB 413 `anfrage.zu-gross`; in keinem Fall ändert sich die Berichtsbasis.
+- [x] Gegeben „Erledigt heißt“ auf der leeren Spalte „Prüfung“, wenn `mi` „Prüfung“ entfernt, dann 409 `spalte.in-verwendung`, und „Prüfung“ bleibt; nach dem Zurücksetzen von „Erledigt heißt“ gelingt das Entfernen.
+- [x] Gegeben „Erledigt heißt“ auf „Prüfung“, wenn `mi` „Prüfung“ in „Review“ umbenennt und am Ende „Archiv“ anlegt, dann liest jeder „Erledigt heißt“ „Review“, gesetzt; ohne Wahl läse er „Archiv“.
+- [x] Gegeben „Erledigt heißt“ setzen und „Prüfung“ entfernen kommen gleichzeitig an, wenn beide fertig sind, dann gilt genau eins von beiden: entweder „Erledigt heißt“ „Prüfung“ und das Entfernen wurde mit 409 abgewiesen, oder „Prüfung“ ist entfernt und das Setzen wurde mit 404 `spalte.nicht-gefunden` abgewiesen — in beiden Reihenfolgen, nie ein Verweis auf eine entfernte Spalte.
+- [x] Gegeben „Fertig“ von „Betrieb“, eine entfernte Spalte von „Entwicklung“ und eine erfundene Id, wenn `mi` „Erledigt heißt“ von „Entwicklung“ auf jede davon setzt, dann antwortet die API dreimal byte-gleich 404 `spalte.nicht-gefunden`, und die Berichtsbasis bleibt unverändert.
+- [x] Gegeben „Entwicklung“ ohne Wahl, wenn `tk` oder `jb` einen der beiden Werte setzt, dann 403 `recht.fehlt`; mit dem API-Key von `mi` 403 `anmeldung.sitzung-erforderlich`, auch bei einem unbekannten Board; in keinem Fall ändert sich etwas.
+- [x] Gegeben „Geheim“, wenn `tk` dessen Berichtsbasis liest oder setzt, dann 404 `board.nicht-gefunden` — dieselbe Antwort wie für ein Board, das es nicht gibt; ebenso für „Altprojekt“ beim Setzen durch `mi` oder den Superadmin.
+- [x] Gegeben der Superadmin ohne Recht auf „Entwicklung“, wenn er „Rechnen ab“ 2026-11-01 setzt, dann 200, und `jb` liest 2026-11-01.
+- [x] Gegeben eine offene Sicht von „Entwicklung“ am Strom, wenn `mi` einen der Werte ändert, dann kommt genau ein Weckruf, der weder das Datum noch die Spalte nennt, und der Verlauf hat genau einen Eintrag mit altem und neuem Wert.
 
 ### Kopie trägt die Berichtsbasis (F0095)
-- [ ] Gegeben „Entwicklung“ mit „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ „Prüfung“, wenn `mi` es dupliziert, dann liest die Kopie „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ auf ihrer eigenen Spalte „Prüfung“, gesetzt — nicht auf der Spalte der Vorlage und nicht auf ihrer letzten Spalte (Kopie trägt die Einstellung).
-- [ ] Gegeben die Kopie von „Entwicklung“, wenn `mi` dort „Erledigt heißt“ zurücksetzt, dann bleibt „Erledigt heißt“ von „Entwicklung“ auf „Prüfung“.
-- [ ] Gegeben „Betrieb“ ohne Wahl und ein Board nur mit „Rechnen ab“ 2026-11-01, wenn `mi` beide dupliziert, dann ist die erste Kopie ohne Wahl und die zweite hat nur „Rechnen ab“ 2026-11-01; beide folgen ihrer Abschlussspalte.
+- [x] Gegeben „Entwicklung“ mit „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ „Prüfung“, wenn `mi` es dupliziert, dann liest die Kopie „Rechnen ab“ 2026-11-01 und „Erledigt heißt“ auf ihrer eigenen Spalte „Prüfung“, gesetzt — nicht auf der Spalte der Vorlage und nicht auf ihrer letzten Spalte (Kopie trägt die Einstellung).
+- [x] Gegeben die Kopie von „Entwicklung“, wenn `mi` dort „Erledigt heißt“ zurücksetzt, dann bleibt „Erledigt heißt“ von „Entwicklung“ auf „Prüfung“.
+- [x] Gegeben „Betrieb“ ohne Wahl und ein Board nur mit „Rechnen ab“ 2026-11-01, wenn `mi` beide dupliziert, dann ist die erste Kopie ohne Wahl und die zweite hat nur „Rechnen ab“ 2026-11-01; beide folgen ihrer Abschlussspalte.
 
 ### Reiter „Berichte“ in „Einrichten“ (F0096)
-- [ ] Gegeben „Entwicklung“ ohne Wahl, wenn `mi` „Einrichten · Berichte“ öffnet, dann sieht sie „Rechnen ab“ leer (von Anfang an), „Erledigt heißt“ der Abschlussspalte „Erledigt“ folgend und den Satz, für welche Berichte die Wahl gilt.
-- [ ] Gegeben dieselbe Lage, wenn `mi` „Rechnen ab“ 01.11.2026 und „Erledigt heißt: Prüfung“ speichert, dann zeigt die Seite nach jeder Antwort den Stand des Servers; während eine Antwort aussteht, ändert sich die Anzeige nicht, und ein zweites Speichern sendet nichts.
-- [ ] Gegeben heute der 12.12.2026, wenn `mi` 13.12.2026 eingibt, dann sagt die Seite, dass die Berichte vor diesem Tag keine Tage zeigen; bei 12.12.2026 sagt sie es nicht.
-- [ ] Gegeben `mi` gibt 31.12.1999, 01.01.2101 oder 30.02.2026 ein, wenn sie speichert, dann steht eine Meldung in Worten beim Datum, und ihre Eingabe bleibt; 01.01.2000 und 31.12.2100 werden gespeichert.
-- [ ] Gegeben „Rechnen ab“ und „Erledigt heißt“ sind gesetzt, wenn `mi` je Wert „Zurücksetzen“ wählt, dann zeigt die Seite wieder „von Anfang an“ bzw. „folgt der Abschlussspalte“.
-- [ ] Gegeben ein Board mit 50 Spalten, wenn `mi` „Erledigt heißt“ wählt, dann bietet die Seite alle 50 in Board-Reihenfolge und zuerst „Abschlussspalte folgen“ an, und jede Wahl setzt genau ihre Spalte.
-- [ ] Gegeben `ra` hat „Prüfung“ entfernt, nachdem `mi` sie gewählt hat, wenn `mi` speichert, dann sagt die Seite, dass es die Spalte nicht mehr gibt, und bietet „Prüfung“ nicht mehr an.
-- [ ] Gegeben `ra` hat die Seite offen, wenn `mi` einen Wert setzt oder eine Spalte umbenennt, dann zeigt die Seite von `ra` den neuen Stand ohne Neuladen.
-- [ ] Gegeben `tk` (bearbeiten) und `jb` (eingeladen), wenn sie „Einrichten“ öffnen bzw. die Adresse von „Einrichten · Berichte“ direkt aufrufen, dann gibt es keinen Zugang „Berichte“ bzw. „kein Recht“ mit Weg zurück zum Board.
-- [ ] Gegeben eine Spalte mit dem Namen `<b>x</b>`, wenn die Seite sie anbietet, dann erscheint der Name als Text.
+- [x] Gegeben „Entwicklung“ ohne Wahl, wenn `mi` „Einrichten · Berichte“ öffnet, dann sieht sie „Rechnen ab“ leer (von Anfang an), „Erledigt heißt“ der Abschlussspalte „Erledigt“ folgend und den Satz, für welche Berichte die Wahl gilt.
+- [x] Gegeben dieselbe Lage, wenn `mi` „Rechnen ab“ 01.11.2026 und „Erledigt heißt: Prüfung“ speichert, dann zeigt die Seite nach jeder Antwort den Stand des Servers; während eine Antwort aussteht, ändert sich die Anzeige nicht, und ein zweites Speichern sendet nichts.
+- [x] Gegeben heute der 12.12.2026, wenn `mi` 13.12.2026 eingibt, dann sagt die Seite, dass die Berichte vor diesem Tag keine Tage zeigen; bei 12.12.2026 sagt sie es nicht.
+- [x] Gegeben `mi` gibt 31.12.1999, 01.01.2101 oder 30.02.2026 ein, wenn sie speichert, dann steht eine Meldung in Worten beim Datum, und ihre Eingabe bleibt; 01.01.2000 und 31.12.2100 werden gespeichert.
+- [x] Gegeben „Rechnen ab“ und „Erledigt heißt“ sind gesetzt, wenn `mi` je Wert „Zurücksetzen“ wählt, dann zeigt die Seite wieder „von Anfang an“ bzw. „folgt der Abschlussspalte“.
+- [x] Gegeben ein Board mit 50 Spalten, wenn `mi` „Erledigt heißt“ wählt, dann bietet die Seite alle 50 in Board-Reihenfolge und zuerst „Abschlussspalte folgen“ an, und jede Wahl setzt genau ihre Spalte.
+- [x] Gegeben `ra` hat „Prüfung“ entfernt, nachdem `mi` sie gewählt hat, wenn `mi` speichert, dann sagt die Seite, dass es die Spalte nicht mehr gibt, und bietet „Prüfung“ nicht mehr an.
+- [x] Gegeben `ra` hat die Seite offen, wenn `mi` einen Wert setzt oder eine Spalte umbenennt, dann zeigt die Seite von `ra` den neuen Stand ohne Neuladen.
+- [x] Gegeben `tk` (bearbeiten) und `jb` (eingeladen), wenn sie „Einrichten“ öffnen bzw. die Adresse von „Einrichten · Berichte“ direkt aufrufen, dann gibt es keinen Zugang „Berichte“ bzw. „kein Recht“ mit Weg zurück zum Board.
+- [x] Gegeben eine Spalte mit dem Namen `<b>x</b>`, wenn die Seite sie anbietet, dann erscheint der Name als Text.
 - [ ] Gegeben 360 px Breite, hell und dunkel, wenn `mi` die Seite per Tastatur bedient, dann ist alles — auch das Datum — ohne waagrechtes Scrollen erreichbar und mit Kontrast 4,5:1 lesbar.
 
 ## Betroffene Verzeichnisstruktur
