@@ -34,7 +34,7 @@ Als Agent der Software Factory, dem noch niemand einen Key gegeben hat, möchte 
 
 **Szenario: Liste und Dokument ohne Anmeldung**
 - **Gegeben** eine Instanz, deren Einrichtung noch offen ist, und ein Aufruf ohne Cookie und ohne Key
-- **Wenn** der Agent `GET /api/endpunkte` und `GET /api/openapi.json` ruft
+- **Wenn** der Agent `GET /api/endpunkte` und `GET /api/openapi.json` ruft, oder `GET /api/endpunkte?weg=<Pfad>` für einen Weg
 - **Dann** antworten beide mit 200 und JSON; die Liste nennt unter anderem `POST /api/einrichtung/superadmin` mit `anonym` `einrichtung` und `GET /api/boards` mit `anonym` `nein`
 - **Und** das Dokument hat `openapi` `3.1.x`, und `GET /api/boards` antwortet in diesem Zustand 409 `{fehler: "einrichtung.offen"}`
 
@@ -66,7 +66,7 @@ Als Superadmin, der einem Kollegen die Agenten-API zeigen will, möchte ich die 
 
 - `GET /api/openapi.json`, `GET /api/endpunkte` und `GET /api` antworten immer ohne Anmeldung, auch während die Einrichtung offen ist.
 - Die drei Sichten entstehen aus einem Dokument. Das Dokument wird aus der Routentabelle des Programms erzeugt; was diese nicht kennt (Zusammenfassung, Abfrageparameter, Fehlercodes, Körper), trägt jeder Weg selbst an seiner Registrierung.
-- `GET /api/endpunkte` antwortet mit `{endpunkte: [{methode, pfad, anonym, zusammenfassung}]}`, geordnet nach Pfad und dann Methode (ordinal), nicht seitenweise. `anonym` ist `immer`, `einrichtung` oder `nein`. Pfade stehen ohne Einschränkung (`{id}`, nicht `{id:int}`).
+- `GET /api/endpunkte` antwortet in zwei Formen, beide geordnet nach Pfad und dann Methode (ordinal), nicht seitenweise: ohne Parameter mit der **Kurzform** `{ausweis, mehr, endpunkte: [{methode, pfad, anonym, zugangsgrenze}]}` ohne Freitext, mit `?format=voll` mit der **Vollform** `{ausweis, endpunkte: [{methode, pfad, anonym, zugangsgrenze, zusammenfassung}]}`; `?weg=<Pfad>` liefert die Einzelheiten eines Pfads (R00134). `anonym` ist `immer`, `einrichtung` oder `nein`. Pfade stehen ohne Einschränkung (`{id}`, nicht `{id:int}`).
 - Jede Operation nennt `security` und `x-anonym`. Nicht anonyme Wege nennen 401, und Wege, die während der Einrichtung gesperrt sind, nennen 409. Die Fehlerform ist `{fehler}` bzw. `{fehler, wartezeitSekunden}`, als gemeinsames Schema.
 - `GET /api` liefert immer die Seite, auch mit `Accept: application/json`; es gibt keine Aushandlung des Inhalts.
 - Das Dokument nennt keinen Host (`servers` fehlt). Es nennt die Sitzung als Weg der Anmeldung; der API-Key kommt mit I0031 Mit API-Key aufrufen dazu.
@@ -217,3 +217,13 @@ Anlass: Mit den drei Wegen der Berichtsbasis (I0080) misst `endpunkte` 33 422 By
 - **Grenze**: `endpunkte` höchstens 40 960 Byte (40 KiB) statt 32 KiB — in „Nicht-funktionale Anforderungen“ (Performance) und im Akzeptanzkriterium „… `endpunkte` höchstens 32 768 Byte“ gilt dieser Wert. `openapi.json` bleibt bei 320 KiB (Ergänzung 2026-12-07).
 - **Schwelle**: misst ein Bericht des entwicklers 36 864 Byte (90 %) oder mehr, kommt die Karte „Endpunkte-Beschreibung als Kurzform“ vor die nächste Karte, die einen Weg bringt. Wird 40 960 Byte erreicht, ist das eine Frage an den PO; die Grenze wird nicht still angehoben.
 - **Verworfen**: Kürzen unter 32 KiB (nähme Agenten die Zusammenfassung je Weg; selbst Mindestzusammenfassungen ergaben 33 131 Byte); Anheben ohne Schwelle (verschiebt dieselbe Frage nur).
+
+## Ergänzung 2026-12-13 (PO #287)
+
+Anlass: Karte #287 „Endpunkte-Beschreibung als Kurzform“ (ADR-0090; Protokoll: `AI-Team/po-entscheidungen.md`, Zeilen #287 (1)–(4)). Ausbaustufe 2 dieser Anforderung ist [R00134](R00134-endpunkte-als-kurzform-und-einzelheiten-je-weg.md) (WBS F0106; Ausbaustufe 1 ist F0105). Geändert sind zwei Sätze oben; der Rest bleibt stehen:
+
+- **US-1, Szenario „Liste und Dokument ohne Anmeldung“, Wenn**: bisher „Wenn der Agent `GET /api/endpunkte` und `GET /api/openapi.json` ruft“; ergänzt um „oder `GET /api/endpunkte?weg=<Pfad>` für einen Weg“ (PO #287 (1)).
+- **Funktionale Anforderungen, Endpunktliste**: bisher „`GET /api/endpunkte` antwortet mit `{endpunkte: [{methode, pfad, anonym, zusammenfassung}]}` …“ (seit I0031 schon um `ausweis` und `zugangsgrenze` überholt); jetzt Kurzform als Standard und Vollform mit `?format=voll` (PO #287 (4)).
+- **Akzeptanzkriterium „Endpunktliste“**: gilt für die Vollform (`?format=voll`); die Kurzform prüft R00134.
+- **Grenzen**: für `endpunkte` gelten ab dem Bau die Grenzen aus R00134 (Kurzform 24 576 Byte mit Schwelle 22 118, Vollform 49 152 Byte ohne Schwelle, Einzelheiten je Pfad 16 384 Byte); sie lösen Grenze 40 960 und Schwelle 36 864 aus der Ergänzung 2026-12-13 (PO #80) ab (PO #287 (2)). `openapi.json` bleibt bei 320 KiB.
+- „Fehlercodes stehen dort“ (Beschreibung, erster Absatz) gilt für die Beschreibung als Ganzes (`openapi.json`, dazu `?weg=`), nicht für die Liste (PO #287 (1)).
