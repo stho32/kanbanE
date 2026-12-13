@@ -7,6 +7,92 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Akzeptanz")]
 public sealed class BoarduebersichtImBrowserTests
 {
+    [TestCase("jb", "eingeladen", false)]
+    [TestCase("tk", "bearbeiten", false)]
+    [TestCase("mi", "administrator", true)]
+    [TestCase("sa", "ohne", true)]
+    [TestCase("sa", "eingeladen", true)]
+    public async Task Angebot_und_Server_stimmen_fuer_alle_vier_Aktionen_ueberein(string wer, string rolle, bool erlaubt)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        string[] titel = ["Altsystem", "Vorlage", "Archivprobe", "Loeschprobe"];
+        foreach (var name in titel)
+        {
+            await welt.LegeBoardAnAsync("mi", name);
+            if (wer is "jb" or "tk")
+            {
+                var antwort = await welt.WennGibtAsync("mi", wer, rolle, name.ToLowerInvariant());
+                Assert.That(antwort.Status, Is.EqualTo(200));
+            }
+        }
+        var api = new BoarduebersichtApi(welt);
+        if (wer == "sa" && rolle == "eingeladen") await api.GegebenSuperadminMitEinladungAsync();
+        var anmeldung = wer == "sa" ? "superadmin" : wer;
+        await using var seite = await welt.MeldeImBrowserAnAsync(anmeldung, pfad: "/#/boards");
+        foreach (var name in titel) await seite.Uebersicht.PruefeAngebotAsync(name, erlaubt);
+        await api.PruefeVierAktionenAsync(wer, erlaubt);
+    }
+
+    [Test]
+    public async Task Mira_verwaltet_Altsystem_nicht_Bau_und_legt_Planung_an()
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await welt.LegeBoardAnAsync("mi", "Altsystem");
+        await welt.LegeBoardAnAsync("tk", "Bau");
+        Assert.That((await welt.WennGibtAsync("tk", "mi", "bearbeiten", "bau")).Status, Is.EqualTo(200));
+        Assert.That((await welt.WennGibtAsync("mi", "tk", "bearbeiten", "altsystem")).Status, Is.EqualTo(200));
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/boards");
+        await seite.Uebersicht.PruefeAngebotAsync("Bau", false);
+        await seite.Uebersicht.PruefeAngebotAsync("Altsystem", true);
+        await seite.Uebersicht.PruefeArchivierungAsync();
+        await seite.Uebersicht.LegePlanungAnAsync(true);
+        await seite.Boardsicht.ZeigtTitelAsync("Planung 2027");
+    }
+
+    [Test]
+    public async Task Neues_Board_auch_ohne_Zeilen()
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await using var seite = await welt.MeldeImBrowserAnAsync("ab", pfad: "/#/boards");
+        await seite.Uebersicht.PruefeLeerAsync();
+        await seite.Uebersicht.LegePlanungAnAsync(false);
+        await seite.Boardsicht.ZeigtTitelAsync("Planung 2027");
+    }
+
+    [TestCase("Öffnen")]
+    [TestCase("Einrichten")]
+    [TestCase("Duplizieren …")]
+    [TestCase("Löschen …")]
+    public async Task Zeilenaktion_am_Telefon(string aktion)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await welt.LegeBoardAnAsync("mi", "Altsystem");
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", breite: 360, pfad: "/#/boards?sortierung=titel");
+        await seite.Uebersicht.PruefeAktionAsync(aktion);
+    }
+
+    [TestCase(403)]
+    [TestCase(404)]
+    [TestCase(401)]
+    public async Task Verlorener_Zugriff_beim_Archivieren(int status)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await welt.LegeBoardAnAsync("mi", "Altsystem");
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", pfad: "/#/boards");
+        await seite.Uebersicht.BeginneArchivierungAsync();
+        if (status == 403)
+        {
+            Assert.That((await welt.WennGibtAsync("mi", "tk", "administrator", "altsystem")).Status, Is.EqualTo(200));
+            Assert.That((await welt.WennGibtAsync("sa", "mi", "bearbeiten", "altsystem")).Status, Is.EqualTo(200));
+        }
+        if (status == 404)
+        {
+            var antwort = await welt.SendeAsync(new Apianfrage(HttpMethod.Delete, "/api/boards/altsystem", Cookie: welt.Cookie("sa")));
+            Assert.That(antwort.Status, Is.EqualTo(200));
+        }
+        await seite.Uebersicht.PruefeVerlustAsync(status);
+    }
+
     [Test]
     public async Task Mira_blaettert_durch_ihre_27_Boards_sucht_und_oeffnet_das_Archiv()
     {

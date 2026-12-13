@@ -6,6 +6,47 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class BoarduebersichtApi(Rechtevergabe welt)
 {
+    // Die Rechtevergabe lässt heute kein schwächeres Recht für den Superadmin mehr zu.
+    public async Task GegebenSuperadminMitEinladungAsync()
+    {
+        await using var verbindung = new Microsoft.Data.SqlClient.SqlConnection(welt.Verbindung);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe, StufeSeit)
+            SELECT b.Id, u.Id, 1, SYSDATETIMEOFFSET()
+              FROM dbo.Board b
+              JOIN dbo.Benutzer u ON u.IstSuperadmin = 1
+             WHERE b.Slug IN ('altsystem', 'vorlage', 'archivprobe', 'loeschprobe');
+            """;
+        Assert.That(await befehl.ExecuteNonQueryAsync(), Is.EqualTo(4));
+    }
+
+    public async Task PruefeVierAktionenAsync(string wer, bool erlaubt)
+    {
+        var cookie = welt.Cookie(wer);
+        var api = new BoardApi(welt.Instanz);
+        const string titel = """{"titel":"Neuer Name"}""";
+        const string kopie = """{"titel":"Zweitboard"}""";
+        Pruefe(await api.SetzeTitelAsync("altsystem", cookie, titel), 200);
+        Pruefe(await api.SendeKopieAsync("vorlage", kopie, cookie), 201);
+        Pruefe(await welt.SendeAsync(new Apianfrage(HttpMethod.Put, "/api/boards/archivprobe/archivierung", Cookie: cookie)), 200);
+        Pruefe(await welt.SendeAsync(new Apianfrage(HttpMethod.Delete, "/api/boards/loeschprobe", Cookie: cookie)), 200);
+        var stand = Seite(await LiesAsync("", wer)).GetProperty("boards");
+        var namen = stand.EnumerateArray().Select(board => board.GetProperty("titel").GetString()).ToArray();
+        Assert.That(namen, Does.Contain("Vorlage"));
+        Assert.That(namen.Contains("Zweitboard"), Is.EqualTo(erlaubt));
+        Assert.That(namen.Contains("Neuer Name"), Is.EqualTo(erlaubt));
+        Assert.That(namen.Contains("Archivprobe"), Is.Not.EqualTo(erlaubt));
+        Assert.That(namen.Contains("Loeschprobe"), Is.Not.EqualTo(erlaubt));
+
+        void Pruefe(Apiantwort antwort, int erfolg)
+        {
+            if (erlaubt) Assert.That(antwort.Status, Is.EqualTo(erfolg), antwort.Inhalt);
+            else Rechtevergabe.DannAbgewiesen(antwort, 403, "recht.fehlt");
+        }
+    }
+
     private const string Weg = BeschreibungApi.Boarduebersicht;
 
     public async Task PruefeEinstiegAsync()

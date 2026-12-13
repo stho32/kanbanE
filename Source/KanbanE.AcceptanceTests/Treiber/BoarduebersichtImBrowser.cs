@@ -8,7 +8,7 @@ internal sealed partial class Anmeldeseite
     public BoarduebersichtImBrowser Uebersicht => new(_seite);
 }
 
-internal sealed class BoarduebersichtImBrowser(IPage seite)
+internal sealed partial class BoarduebersichtImBrowser(IPage seite)
 {
     private ILocator Bereich => seite.Locator("#boards-seite");
     private ILocator Zeilen => Bereich.GetByRole(AriaRole.Listitem);
