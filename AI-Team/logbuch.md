@@ -1759,3 +1759,11 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-13 | #286 | Auto-Reviews | code-reviewer | bestanden | 2 min | claude · sonnet · Lauf 286-code-reviewer-1 |
 | 2026-12-13 | #286 | Kennzahlen | — | — | 1 h 37 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 37 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 37 min |
 | 2026-12-13 | #77 | Nacharbeit | entwickler | bestanden | 44 min | claude · sonnet · Lauf 77-entwickler-6 |
+| 2026-12-13 | #77 | Kennzahlen | — | — | 29 h 2 min | Läufe 22 (befund 5, bestanden 17) · Rollenzeit 13 h 5 min · Wartezeit 23 min · Nacharbeiten 3 · Kosten 1,06 $ · Durchlauf 29 h 2 min |
+| 2026-12-13 | #283 | Entwicklung | entwickler | bestanden | 2 h 52 min | opencode · openai/gpt-6.3-astra · Lauf 283-entwickler-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #283 | Auto-Reviews | code-reviewer | bestanden | 1 min | claude · sonnet · Lauf 283-code-reviewer-1 |
+| 2026-12-13 | #283 | Auto-Reviews | ux-reviewer | bestanden | 6 min | opencode · openai/gpt-6.3-astra · Lauf 283-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #283 | Entwicklertest | entwicklertester | bestanden | 11 min | opencode · openai/gpt-6.3-astra · Lauf 283-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #283 | Entwicklertest | entwickler | bestanden | 2 min | claude · sonnet · Lauf 283-entwickler-3 |
+| 2026-12-13 | #80 | Entwicklung | entwickler | befund | 2 h 5 min | claude · sonnet · Lauf 80-entwickler-1 |
+| 2026-12-13 | #80 | Entwicklung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 80-product-owner-3 |
