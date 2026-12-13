@@ -1,0 +1,65 @@
+/* Einrichten · Berichte (I0080, Artboard D0008 #berichte): „Rechnen ab“ und „Erledigt heißt“. Alle Ziele mindestens var(--kd-ziel). */
+#board-berichte :is(.inp, .btn) {
+  min-block-size: var(--kd-ziel);
+  min-inline-size: var(--kd-ziel);
+}
+
+#board-berichte .inp {
+  inline-size: 100%;
+}
+
+.bb-meldung {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bb-meldung:empty,
+#board-berichte .meldung:empty {
+  display: none;
+}
+
+.bb-karte {
+  display: grid;
+  gap: var(--kd-s3);
+  max-inline-size: 38rem;
+  margin-block: var(--kd-s4);
+  padding: var(--kd-s4);
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+  min-inline-size: 0;
+}
+
+.bb-karte h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bb-karte .feld {
+  min-inline-size: 0;
+}
+
+.bb-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2);
+}
+
+.bb-aktionen [aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.bb-geltung {
+  max-inline-size: 38rem;
+  overflow-wrap: anywhere;
+}
+
+#bb-spalte {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .bb-karte {
+    max-inline-size: 100%;
+  }
+}

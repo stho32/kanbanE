@@ -312,6 +312,58 @@ internal sealed class Berichtsbasis(Rechtevergabe vergabe) : IAsyncDisposable
         Assert.That((await LiesAsync()).RechnenAb, Is.EqualTo("2026-11-01"), "nach dem Zurückholen wie vorher");
     }
 
+    public async Task<Anmeldeseite> ImBrowserAufEntwicklungAsync(string kuerzel, bool dunkel = false, int breite = 1120)
+    {
+        var seite = await vergabe.MeldeImBrowserAnAsync(kuerzel, dunkel, breite, false, "/#/board/" + Slug);
+        try
+        {
+            await seite.Boardsicht.IstImZustandAsync("board");
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
+    public Task WarteAufOffeneStroemeAsync(int anzahl) => vergabe.WarteAufOffeneStroemeAsync(anzahl);
+
+    // Das zweite Fenster des Tests: ein anderer Mensch ändert die Einstellung über die API.
+    public async Task AndereSitzungSetztAsync(string? datum, string? spalte)
+    {
+        var rumpfDatum = datum is null ? """{"datum":null}""" : $$"""{"datum":"{{datum}}"}""";
+        Assert.That((await _api.SetzeRechnenAbAsync(Slug, Mi, rumpfDatum)).Status, Is.EqualTo(200));
+        var rumpfSpalte = spalte is null ? """{"spalteId":null}""" : $$"""{"spalteId":{{await SpalteAsync(spalte)}}}""";
+        Assert.That((await _api.SetzeErledigtHeisstAsync(Slug, Mi, rumpfSpalte)).Status, Is.EqualTo(200));
+    }
+
+    public async Task AndereSitzungBenenntDieSpalteUmAsync(string name, string neu)
+    {
+        var antwort = await _spalten.BenenneUmAsync(Slug, (await SpalteAsync(name)).ToString(), Mi, JsonSerializer.Serialize(new { name = neu }));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
+
+    public async Task GegebenEineSpalteMitDemNamenAsync(string name)
+    {
+        var antwort = await _spalten.LegeAnAsync(Slug, Mi, JsonSerializer.Serialize(new { name }));
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+    }
+
+    public async Task DannLiestDieApiAsync(string? datum, string? spalte)
+    {
+        // Der Klick und die Antwort der Anwendung sind nebenläufig: der Lese-Weg wird bis zu fünf Sekunden nachgefragt, bevor er als falsch gilt.
+        var stand = await LiesAsync();
+        for (var versuch = 0; versuch < 50 && (stand.RechnenAb != datum || stand.Gesetzt != (spalte is not null) || (spalte is not null && stand.Name != spalte)); versuch++)
+        {
+            await Task.Delay(100);
+            stand = await LiesAsync();
+        }
+
+        Assert.That(stand.RechnenAb, Is.EqualTo(datum));
+        Assert.That((stand.Gesetzt, stand.Gesetzt ? stand.Name : null), Is.EqualTo((spalte is not null, spalte)));
+    }
+
     private static async Task<int> Datenbank(string verbindung, string sql) => await ZaehleAsync(verbindung, sql);
 
     private static async Task<int> ZaehleAsync(string verbindung, string sql)

@@ -4,6 +4,7 @@
   const RECHTEEREIGNISSE = ["recht.gewaehrt", "recht.geaendert", "recht.entzogen"];
   const SPALTENEREIGNISSE = ["spalte.angelegt", "spalte.umbenannt", "spalte.geordnet", "spalte.entfernt"];
   const KLASSENEREIGNISSE = ["klassen.quelle-gesetzt", "klasse.angelegt", "klasse.geaendert", "klasse.entfernt"];
+  const BERICHTSEREIGNIS = "board.berichtsbasis-geaendert";
   const KENNUNGSFORM = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   const GROESSTE_SPALTENID = 2147483647;
 
@@ -82,6 +83,10 @@
         if (weitere.beiKlassen) weitere.beiKlassen();
       });
     }
+    // Der Weckruf der Berichtsbasis („Rechnen ab“, „Erledigt heißt“): ohne Inhalt, der Reiter liest Stand und Spalten nach.
+    strom.addEventListener(BERICHTSEREIGNIS, function () {
+      if (weitere.beiBerichte) weitere.beiBerichte();
+    });
     strom.addEventListener("aufgabe.fortschritt", function (ereignis) {
       const kennung = pruefeKennung(leseRahmen(ereignis)?.aufgabe);
       if (kennung !== "" && weitere.beiFortschritt) {
