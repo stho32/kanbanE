@@ -6453,7 +6453,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <section class="bst" id="anwendungen-entfernen">
   <div class="bst-kopf">
     <h2>Zustand „Entfernen“ <span class="id">#anwendungen-entfernen</span></h2>
-    <p>„Entfernen“ öffnet die Bestätigung (M3 Basic Dialog, <code>alertdialog</code>): Titel als Frage, ein Satz zur Wirkung und die Knöpfe „Abbrechen“ (Fokus) und „Entfernen“. Bis I0078 entfernt der Aufruf ohne Bindungsprüfung; ab I0078 weist 409 <code>anwendung.gebunden</code> ab, solange ein Board bindet (Notiz).</p>
+    <p>„Entfernen“ öffnet die Bestätigung (M3 Basic Dialog, <code>alertdialog</code>): Titel als Frage, ein Satz zur Wirkung und die Knöpfe „Abbrechen“ (Fokus) und „Entfernen“. Bis I0078 entfernt der Aufruf ohne Bindungsprüfung; ab I0078 weist 409 <code>anwendung.gebunden</code> ab, solange ein Board bindet (Notiz). Wortlaut der Bestätigung: Vorschlag zur PO-Freigabe (#122).</p>
   </div>
 <div class="buehne">
 <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -6504,7 +6504,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-kopf"><h3 id="anwendungen-entfernen-hell-t">Anwendung „kanbanD“ entfernen?</h3></div>
 <form class="dlg-form">
 <div class="dlg-inhalt">
-<p id="anwendungen-entfernen-hell-text" style="margin:0">Sie wird keinem Board und keiner Aufgabe mehr zum Binden angeboten. Herkunfts- und Commit-Verweise tragen das Kürzel <span class="mono">kd</span> als Text und bleiben stehen.</p>
+<p id="anwendungen-entfernen-hell-text" style="margin:0">Sie wird keinem Board und keiner Aufgabe mehr zum Binden angeboten.</p>
 </div>
 <div class="dlg-fuss"><button class="btn zeigt-fokus" type="button">Abbrechen</button><button class="btn btn-gefahr" type="button">Entfernen</button></div>
 </form>
@@ -6561,7 +6561,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-kopf"><h3 id="anwendungen-entfernen-dunkel-t">Anwendung „kanbanD“ entfernen?</h3></div>
 <form class="dlg-form">
 <div class="dlg-inhalt">
-<p id="anwendungen-entfernen-dunkel-text" style="margin:0">Sie wird keinem Board und keiner Aufgabe mehr zum Binden angeboten. Herkunfts- und Commit-Verweise tragen das Kürzel <span class="mono">kd</span> als Text und bleiben stehen.</p>
+<p id="anwendungen-entfernen-dunkel-text" style="margin:0">Sie wird keinem Board und keiner Aufgabe mehr zum Binden angeboten.</p>
 </div>
 <div class="dlg-fuss"><button class="btn zeigt-fokus" type="button">Abbrechen</button><button class="btn btn-gefahr" type="button">Entfernen</button></div>
 </form>
@@ -6608,7 +6608,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-kopf"><h3 id="anwendungen-entfernen-hell-360-t">Anwendung „kanbanD“ entfernen?</h3></div>
 <form class="dlg-form">
 <div class="dlg-inhalt">
-<p id="anwendungen-entfernen-hell-360-text" style="margin:0">Sie wird keinem Board und keiner Aufgabe mehr zum Binden angeboten. Herkunfts- und Commit-Verweise tragen das Kürzel <span class="mono">kd</span> als Text und bleiben stehen.</p>
+<p id="anwendungen-entfernen-hell-360-text" style="margin:0">Sie wird keinem Board und keiner Aufgabe mehr zum Binden angeboten.</p>
 </div>
 <div class="dlg-fuss"><button class="btn zeigt-fokus" type="button">Abbrechen</button><button class="btn btn-gefahr" type="button">Entfernen</button></div>
 </form>
@@ -8340,7 +8340,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
     <h2>Anwendungen · in Gebrauch <span class="id">#anwendungen-in-gebrauch</span></h2>
     <p>I0108 · R00047 · Nach <code>409 anwendung.verwendet</code> schließt die Bestätigung. Der Eintrag bleibt,
       der Fokus kehrt zu seinem „Entfernen“-Knopf zurück. Die Meldung in der Zeile wird angesagt; Zahl aus
-      <code>aufgaben</code>. Plural zum Beispiel: „3 Aufgaben verwenden kanbanD als Herkunft.“
+      <code>aufgaben</code>. Plural zum Beispiel: „3 Aufgaben verwenden kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.“
       Vorschlag zur PO-Freigabe; kein Löschen von Herkunftsverweisen durch die Einstellungen.</p>
   </div>
   <div class="buehne">
@@ -8379,7 +8379,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-in-gebrauch-hell-meldung">Entfernen</button></div>
 <div class="meldung" id="anwendungen-in-gebrauch-hell-meldung" role="alert" style="grid-column:1 / -1">
   <b>Anwendung in Gebrauch</b>
-  <span>1 Aufgabe verwendet kanbanD als Herkunft. Entferne zuerst diese Herkunftsverweise.</span>
+  <span>1 Aufgabe verwendet kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.</span>
 </div>
 </div>
 <div class="anw" role="listitem">
@@ -8429,7 +8429,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-in-gebrauch-dunkel-meldung">Entfernen</button></div>
 <div class="meldung" id="anwendungen-in-gebrauch-dunkel-meldung" role="alert" style="grid-column:1 / -1">
   <b>Anwendung in Gebrauch</b>
-  <span>1 Aufgabe verwendet kanbanD als Herkunft. Entferne zuerst diese Herkunftsverweise.</span>
+  <span>1 Aufgabe verwendet kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.</span>
 </div>
 </div>
 <div class="anw" role="listitem">
@@ -8469,7 +8469,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-in-gebrauch-hell-360-meldung">Entfernen</button></div>
 <div class="meldung" id="anwendungen-in-gebrauch-hell-360-meldung" role="alert" style="grid-column:1 / -1">
   <b>Anwendung in Gebrauch</b>
-  <span>1 Aufgabe verwendet kanbanD als Herkunft. Entferne zuerst diese Herkunftsverweise.</span>
+  <span>1 Aufgabe verwendet kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.</span>
 </div>
 </div>
 <div class="anw" role="listitem">
@@ -8509,7 +8509,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="anw-knoepfe"><button type="button" class="btn">Kürzel ändern<span class="nur-screen"> · kanbanD</span></button><button class="btn" type="button" aria-label="Anwendung „kanbanD“ ändern">Ändern</button><button class="btn zeigt-fokus" type="button" aria-label="Anwendung „kanbanD“ entfernen" aria-describedby="anwendungen-in-gebrauch-dunkel-360-meldung">Entfernen</button></div>
 <div class="meldung" id="anwendungen-in-gebrauch-dunkel-360-meldung" role="alert" style="grid-column:1 / -1">
   <b>Anwendung in Gebrauch</b>
-  <span>1 Aufgabe verwendet kanbanD als Herkunft. Entferne zuerst diese Herkunftsverweise.</span>
+  <span>1 Aufgabe verwendet kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.</span>
 </div>
 </div>
 <div class="anw" role="listitem">
