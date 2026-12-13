@@ -11,6 +11,8 @@ internal static class Zusatzfelder
         ["slug"] = code => code == "board.adresse-vergeben",
         ["anwendungen"] = code => code == "remote.verwendet",
         ["aufgaben"] = code => code == "anwendung.verwendet",
+        ["boards"] = code => code == "anwendung.gebunden",
+        ["archiviert"] = code => code == "anwendung.gebunden",
         ["kuerzel"] = code => code == "zustaendige.stillgelegt",
         ["meldung"] = code => code == "remote.basis-zugangsdaten",
         ["karten"] = code => code == "spalte.nicht-leer"

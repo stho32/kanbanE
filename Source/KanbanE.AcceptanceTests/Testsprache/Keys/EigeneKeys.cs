@@ -233,6 +233,7 @@ internal sealed partial class EigeneKeys(
             "GET /api/boards/{slug}/termine",
             // I0081 R00131: die Fever-Einstellung eines Boards lesen auch Agenten mit Key; Setzen (PATCH) bleibt Sitzungsweg.
             "GET /api/boards/{slug}/fever",
+            // R00132 (I0078) fügt keinen Key-Weg hinzu: Binden und Lösen sind Sitzungswege, die Anwendungen des Boards liest der Key mit dem Board selbst (GET /api/boards/{slug}).
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben (R00103 K3).
             "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id}/karten", "GET /api/boards/{slug}/info",
             "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",

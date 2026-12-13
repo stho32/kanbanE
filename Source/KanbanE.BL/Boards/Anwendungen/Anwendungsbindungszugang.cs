@@ -1,3 +1,4 @@
+using KanbanE.BL.Anwendungsregister;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Datenzugriff;
@@ -11,6 +12,9 @@ public sealed class Anwendungsbindungszugang(string verbindung)
     private readonly Boardeinstellungszugang _zugang = new(verbindung);
 
     public static bool HatSitzung(AngemeldeterBenutzer benutzer) => Boardeinstellungszugang.HatSitzung(benutzer);
+
+    // Die Form des Kürzels aus dem Pfad vor jeder Abfrage: der Fehlercode oder null.
+    public static string? PruefeKuerzel(string kuerzel) => Anwendungskuerzel.Pruefe(kuerzel);
 
     public Task<Einstellungszugriff> PruefeAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct) => _zugang.PruefeAsync(benutzer, slug, ct);
 

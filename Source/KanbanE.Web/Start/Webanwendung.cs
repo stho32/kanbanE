@@ -24,6 +24,7 @@ using KanbanE.BL.Benutzer.Handelnde;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Archivierung;
 using KanbanE.BL.Boards.Ansicht;
+using KanbanE.BL.Boards.Anwendungen;
 using KanbanE.BL.Boards.Uebersicht;
 using KanbanE.BL.Boards.Bewegen;
 using KanbanE.BL.Boards.Info;
@@ -246,6 +247,9 @@ internal static class Webanwendung
             new TerminAendern(terminzugang, TimeProvider.System, verteiler), new TerminEntfernen(terminzugang, TimeProvider.System, verteiler));
         var feverzugang = new Feverzugang(konfiguration.Datenbank);
         Feverendpunkt.Bilde(app, feverzugang, new Boardfever(konfiguration.Datenbank), new FeverSetzen(feverzugang, TimeProvider.System, verteiler));
+        var bindungszugang = new Anwendungsbindungszugang(konfiguration.Datenbank);
+        var bindungslesen = new Anwendungsbindungen(konfiguration.Datenbank);
+        Anwendungsbindungsendpunkt.Bilde(app, bindungszugang, new AnwendungBinden(bindungszugang, TimeProvider.System, verteiler), new AnwendungLoesen(bindungszugang, TimeProvider.System, verteiler));
         new Klassenendpunkt(klassenauskunft, new KlassenvorgabePflegen(klassen, TimeProvider.System, Log.Logger)).Bilde(app);
         var anwendungen = new AnwendungRepository(konfiguration.Datenbank);
         var registerpflege = new AnwendungsregisterPflegen(anwendungen, TimeProvider.System, Log.Logger);
@@ -262,7 +266,7 @@ internal static class Webanwendung
         new Uebersichtsendpunkt(new BoardUebersichtLesen(konfiguration.Datenbank)).Bilde(app);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
-            klassenauskunft, signalauskunft);
+            klassenauskunft, signalauskunft, bindungslesen);
         Fangwegendpunkt.Bilde(app);
         startseite.Bilde(app);
 

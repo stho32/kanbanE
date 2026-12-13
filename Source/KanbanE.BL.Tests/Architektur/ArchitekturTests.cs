@@ -237,6 +237,8 @@ public class ArchitekturTests
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Entfernen.cs"),
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Wiederherstellen.cs"),
             Path.Combine("Aufgaben", "Zustaendige", "ZustaendigeTransaktion.cs"),
+            Path.Combine("Boards", "Anwendungen", "AnwendungBinden.cs"),
+            Path.Combine("Boards", "Anwendungen", "AnwendungLoesen.cs"),
             Path.Combine("Boards", "Termine", "TerminAendern.cs"),
             Path.Combine("Boards", "Termine", "TerminAnlegen.cs"),
             Path.Combine("Boards", "Termine", "TerminEntfernen.cs"),

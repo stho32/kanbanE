@@ -1,0 +1,49 @@
+using KanbanE.AcceptanceTests.Testsprache.Boards;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
+
+// R00132 (I0078): die Anwendungen eines Boards über die API — binden, lösen, lesen und die Abweisungen der Angriffsmatrix. Die Wettläufe stehen in den Integrationstests.
+[TestFixture]
+[Category("Akzeptanz")]
+public sealed class BoardanwendungApiTests
+{
+    [Test]
+    public async Task Wenn_Mi_kanbanD_bindet_dann_nennt_das_Board_sie_nach_Kuerzel_fuer_jeden_der_es_sieht_und_ein_zweites_Binden_aendert_nichts()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+
+        await welt.DannBindetUndLoestDieAdministratorinUndDasBoardNenntDieAnwendungenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_Key_Fremde_oder_falsche_Angaben_die_Anwendungen_pflegen_wollen_dann_gilt_je_Weg_dieselbe_Reihenfolge_und_nichts_wird_geschrieben()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+
+        await welt.DannWerdenBeideWegeNachAusweisKuerzelBoardRechtUndKoerperAbgewiesenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_aktives_oder_archiviertes_Board_gebunden_ist_dann_bleibt_die_Anwendung_mit_Zahlen_und_das_Zurueckholen_bringt_die_Bindung_wieder()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+
+        await welt.DannHaeltDieBindungAktiverUndArchivierterBoardsDieAnwendungFestAsync();
+    }
+
+    [Test]
+    public async Task Wenn_das_Kuerzel_der_Anwendung_wechselt_dann_bleibt_die_Bindung_an_der_Anwendung_und_das_alte_Kuerzel_ist_unbekannt()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+
+        await welt.DannFolgtDieBindungDemWechselDesKuerzelsAsync();
+    }
+
+    [Test]
+    public async Task Wenn_gebunden_und_geloest_wird_dann_nennen_Ereignis_und_Verlauf_nur_die_Id_der_Anwendung()
+    {
+        await using var welt = await Boardanwendungen.GegebenEntwicklungAsync();
+
+        await welt.DannNenntDasEreignisNurDieIdUndKeinKuerzelAsync();
+    }
+}

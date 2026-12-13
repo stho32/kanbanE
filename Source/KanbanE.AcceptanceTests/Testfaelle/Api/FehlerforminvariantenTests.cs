@@ -159,6 +159,8 @@ public class FehlerforminvariantenTests
     [TestCase("board.adresse-vergeben", "slug")]
     [TestCase("remote.verwendet", "anwendungen")]
     [TestCase("anwendung.verwendet", "aufgaben")]
+    [TestCase("anwendung.gebunden", "boards")]
+    [TestCase("anwendung.gebunden", "archiviert")]
     [TestCase("zustaendige.stillgelegt", "kuerzel")]
     [TestCase("remote.basis-zugangsdaten", "meldung")]
     [TestCase("anmeldung.warten", "wartezeitSekunden")]
@@ -174,6 +176,8 @@ public class FehlerforminvariantenTests
     [TestCase("board.titel-leer", "slug")]
     [TestCase("anmeldung.ungueltig", "wartezeitSekunden")]
     [TestCase("remote.verwendet", "aufgaben")]
+    [TestCase("anwendung.verwendet", "boards")]
+    [TestCase("anwendung.gebunden", "aufgaben")]
     [TestCase("spalte.letzte", "karten")]
     public void Wenn_ein_zusatzfeld_ausserhalb_der_liste_oder_an_einem_anderen_code_steht_dann_ist_es_ein_verstoss(string code, string feld)
     {

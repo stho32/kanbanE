@@ -18,6 +18,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
     private const string KeinRecht = "recht.fehlt";
     private const string Kuerzelfehler = "anwendung.kuerzel-ungueltig";
     private const string Verwendet = "anwendung.verwendet";
+    private const string Gebunden = "anwendung.gebunden";
     private const string Zuordnungsfehler = "anfrage.ungueltig | " + Kuerzelfehler + " | anwendung.pfad-ungueltig | anwendung.remote-doppelt | " +
         "anwendung.klonquelle-ungueltig | anwendung.remote-unbekannt | anwendung.zuordnungen-zu-viele";
     private const string Zweck = " Die Klon-Adresse ist die Basis des Remotes plus der Pfad der Zuordnung; aufgerufen wird sie als git clone -- <klonAdresse> mit " +
@@ -57,7 +58,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
             .Fehler(404, Unbekannt).Fehler(409, "anwendung.name-vergeben");
         app.MapDelete(Einzelpfad, EntferneAsync)
             .Beschreibe("Entfernt als Superadmin eine Anwendung aus dem Register.")
-            .Produces(204).Fehler(400, Kuerzelfehler).Fehler(403, KeinRecht).Fehler(404, Unbekannt).Fehler(409, Verwendet);
+            .Produces(204).Fehler(400, Kuerzelfehler).Fehler(403, KeinRecht).Fehler(404, Unbekannt).Fehler(409, Verwendet + " | " + Gebunden);
     }
 
     private static RouteHandlerBuilder BeschreibeSchreibkoerper(RouteHandlerBuilder route) =>
@@ -265,7 +266,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
         var ergebnis = await pflege.EntfernenAsync(benutzer, kuerzel, kontext.RequestAborted);
         if (ergebnis.Fehlercode is { } fehler)
         {
-            return Abweisen(kontext, fehler, StatusFuer(fehler), ergebnis.Aufgaben);
+            return Abweisen(kontext, fehler, StatusFuer(fehler), ergebnis.Aufgaben, ergebnis.Boards, ergebnis.Archiviert);
         }
 
         return Results.NoContent();
@@ -317,17 +318,22 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
     {
         KeinRecht => StatusCodes.Status403Forbidden,
         Unbekannt => StatusCodes.Status404NotFound,
-        "anwendung.kuerzel-vergeben" or "anwendung.name-vergeben" or "anwendung.zu-viele" or Verwendet or "anwendung.remote-geaendert" => StatusCodes.Status409Conflict,
+        "anwendung.kuerzel-vergeben" or "anwendung.name-vergeben" or "anwendung.zu-viele" or Verwendet or Gebunden or "anwendung.remote-geaendert" => StatusCodes.Status409Conflict,
         Kuerzelfehler or "anwendung.name-ungueltig" or "anwendung.repository-ungueltig" or "anwendung.pfad-ungueltig" or "anwendung.remote-doppelt" or
             "anwendung.klonquelle-ungueltig" or "anwendung.remote-unbekannt" or "anwendung.zuordnungen-zu-viele" => StatusCodes.Status400BadRequest,
         _ => throw new ArgumentOutOfRangeException(nameof(fehler), fehler, "Kein HTTP-Status für diese Abweisung.")
     };
 
     // Bei anwendung.verwendet nennt der Rumpf die Zahl der Aufgaben, die die Anwendung als Herkunft haben (PO #108).
-    private static IResult Abweisen(HttpContext kontext, string fehler, int status, int? aufgaben = null)
+    private static IResult Abweisen(HttpContext kontext, string fehler, int status, int? aufgaben = null, int? boards = null, int? archiviert = null)
     {
         Log.Information("anwendung.abgewiesen grund={Grund}", fehler);
         var antwort = Abweisung.Merke(kontext, fehler);
+        if (boards is int aktive && archiviert is int archivierte)
+        {
+            return Results.Json(new Bindungsantwort(antwort.Fehler, aktive, archivierte), statusCode: status);
+        }
+
         if (aufgaben is int zahl)
         {
             return Results.Json(new Verwendungsantwort(antwort.Fehler, zahl), statusCode: status);
@@ -337,6 +343,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
     }
 
     private sealed record Verwendungsantwort(string Fehler, int Aufgaben);
+    private sealed record Bindungsantwort(string Fehler, int Boards, int Archiviert);
     private sealed record AnwendungslisteAntwort(IReadOnlyList<Anwendungsansicht> Anwendungen);
     private sealed record SchluesselListeAntwort(IReadOnlyList<SchluesselAnwendung> Anwendungen);
     private sealed record SchluesselAnwendung(string Kuerzel, string Name, string? KlonAdresse, IReadOnlyList<Zuordnung> Remotes);

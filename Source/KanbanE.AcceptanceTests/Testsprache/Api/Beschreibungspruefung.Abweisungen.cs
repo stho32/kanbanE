@@ -130,6 +130,10 @@ internal sealed partial class Beschreibungspruefung
         yield return new("DELETE", BeschreibungApi.Termineinzelweg, $"{boards}/unbekannt/termine/1", null, _sitzung);
         yield return new("DELETE", BeschreibungApi.Termineinzelweg, $"{boards}/unbekannt/termine/abc", null, _sitzung);
         yield return new("GET", BeschreibungApi.Termineweg, $"{boards}/unbekannt/termine", null, _sitzung);
+        yield return new("PUT", BeschreibungApi.Anwendungsbindungsweg, $"{boards}/unbekannt/anwendungen/kd", null, _sitzung);
+        yield return new("PUT", BeschreibungApi.Anwendungsbindungsweg, $"{boards}/unbekannt/anwendungen/KD", null, _sitzung);
+        yield return new("DELETE", BeschreibungApi.Anwendungsbindungsweg, $"{boards}/unbekannt/anwendungen/kd", null, _sitzung);
+        yield return new("DELETE", BeschreibungApi.Anwendungsbindungsweg, $"{boards}/unbekannt/anwendungen/KD", null, _sitzung);
         const string aufgabe = "/api/aufgaben/{guid}";
         var unbekannteAufgabe = "/api/aufgaben/" + Guid.Empty.ToString("D");
         yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"beschreibung":"x"}""", _sitzung);

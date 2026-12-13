@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using KanbanE.BL.Boards.Anwendungen;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Klassenvorgabe;
@@ -9,7 +10,7 @@ namespace KanbanE.Web.Boards;
 
 internal sealed class Boardsichtantwort
 {
-    private Boardsichtantwort(Boardsicht sicht, List<Spaltenantwort> spalten, Klassenliste klassenliste, List<Signalangabe> signale)
+    private Boardsichtantwort(Boardsicht sicht, List<Spaltenantwort> spalten, Klassenliste klassenliste, List<Signalangabe> signale, Anwendungsbindungsliste anwendungen)
     {
         Slug = sicht.Slug;
         Titel = sicht.Titel;
@@ -19,6 +20,7 @@ internal sealed class Boardsichtantwort
         Klassen = Array.AsReadOnly([.. klassenliste]);
         Klassenquelle = Klassenquellen.Wort(klassenliste.Quelle);
         Signale = signale.AsReadOnly();
+        Anwendungen = Array.AsReadOnly([.. anwendungen]);
     }
 
     public string Slug { get; }
@@ -29,8 +31,9 @@ internal sealed class Boardsichtantwort
     public ReadOnlyCollection<Klasse> Klassen { get; }
     public string Klassenquelle { get; }
     public ReadOnlyCollection<Signalangabe> Signale { get; }
+    public ReadOnlyCollection<GebundeneAnwendung> Anwendungen { get; }
 
-    public static Boardsichtantwort Aus(Boardsicht sicht, Klassenliste klassen, Signalliste signale)
+    public static Boardsichtantwort Aus(Boardsicht sicht, Klassenliste klassen, Signalliste signale, Anwendungsbindungsliste anwendungen)
     {
         var spalten = new List<Spaltenantwort>(sicht.Spalten.Spaltenanzahl);
         foreach (var spalte in sicht.Spalten)
@@ -39,7 +42,7 @@ internal sealed class Boardsichtantwort
             spalten.Add(new Spaltenantwort(spalte.Id, spalte.Name, spalte.IstAbschluss, seite.Anzahl, seite.Karten, seite.Weiter));
         }
 
-        return new Boardsichtantwort(sicht, spalten, klassen, EingerichteteAus(signale));
+        return new Boardsichtantwort(sicht, spalten, klassen, EingerichteteAus(signale), anwendungen);
     }
 
     // Einmal je Antwort die eingerichteten Signale mit Bezeichnung und Farbe; „Fällig“ trägt keine Karte als Signal (I0069 rechnet es).

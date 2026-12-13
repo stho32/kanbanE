@@ -55,6 +55,7 @@ internal static class Pfadwertregeln
         new("/api/boards/{slug}/rechte/{kuerzel}", "Personenkürzel"),
         new("/api/boards/{slug}/klassen/{schluessel}", "Klassenschlüssel"),
         new("/api/boards/{slug}/termine/{id}", "Termin-Id"),
+        new("/api/boards/{slug}/anwendungen/{kuerzel}", "Anwendungskürzel"),
         new("/api/aufgaben/{guid}", "Guid-Id"),
         new("/api/aufgaben/{guid}/herkunft/{element}", "Herkunftselement"),
         new("/api/aufgaben/{guid}/signale/{schluessel}", "Signalschlüssel"),
