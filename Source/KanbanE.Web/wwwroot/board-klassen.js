@@ -80,7 +80,7 @@
     if (!treffer) return;
 
     verwirf();
-    ansicht = { slug: liesSlug(treffer[1]), hash: window.location.hash, quelle: null, auswahl: null, klassen: null, sendet: null, lesung: 0,
+    ansicht = { slug: liesSlug(treffer[1]), hash: window.location.hash, quelle: null, auswahl: null, klassen: null, sendet: null, lesung: 0, offeneLesungen: new Set(),
       formular: null, fokuswunsch: null, schliesseStrom: null };
     seite.zeigeNur(["board-klassen"]);
     seite.setzeZustand("angemeldet");
@@ -193,8 +193,17 @@
     });
   }
 
-  // Die jüngste Lesung gewinnt; eine ältere Antwort, die später eintrifft, wird verworfen.
+  // Die jüngste Lesung gewinnt; eine ältere Antwort, die später eintrifft, wird verworfen. Das Ergebnis ist erst fertig, wenn keine Lesung mehr offen ist: wer danach den Stand
+  // auswertet, sieht den der jüngsten und nie einen älteren (eine Lesung, die eine jüngere verdrängt hat, übernimmt nichts).
   async function liesNach(kontext, optionen = {}) {
+    const lauf = liesEinmal(kontext, optionen);
+    kontext.offeneLesungen.add(lauf);
+    await lauf;
+    kontext.offeneLesungen.delete(lauf);
+    while (kontext.offeneLesungen.size > 0) await Promise.all([...kontext.offeneLesungen]);
+  }
+
+  async function liesEinmal(kontext, optionen) {
     if (!gilt(kontext)) return;
 
     kontext.lesung += 1;

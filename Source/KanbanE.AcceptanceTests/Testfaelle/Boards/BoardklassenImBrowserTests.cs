@@ -196,6 +196,41 @@ public sealed class BoardklassenImBrowserTests
         Assert.That((danach.Quelle, danach.Klassen.Select(klasse => klasse.Schluessel)), Is.EqualTo(("eigene", new[] { "neu" })), "die Klasse der zweiten Sitzung bleibt");
     }
 
+    // Befund Gate (Rennen in board-klassen.js): kommt die Lesung nach dem 409 früher zurück als eine jüngere (Weckruf der zweiten Sitzung), wertet die Seite den alten Stand aus und
+    // fragt nie. Die Antworten treffen hier in der ungünstigen Reihenfolge ein: erst die Lesung nach dem 409, später die jüngere mit beiden Klassen.
+    [TestCase("keine")]
+    [TestCase("vorgabe")]
+    public async Task Wenn_die_Lesung_nach_dem_Konflikt_vor_einer_juengeren_Lesung_zurueckkommt_dann_fragt_die_Seite_mit_dem_Stand_der_juengeren(string ziel)
+    {
+        await using var welt = await Boardklassen.GegebenEntwicklungMitVorgabeAsync();
+        await welt.WennDieLeereEigeneListeEntstehtAsync();
+        await using var mi = await welt.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneKlassenUeberEinrichtenAsync();
+        await mi.SiehtDenLeerzustandAsync("Noch keine eigenen Klassen vorhanden.");
+        var weg = await mi.HaeltDieNaechsteQuellenanfrageAsync();
+        var lesungen = await mi.HaeltDieBoardlesungenAsync();
+        await mi.WaehltDieQuelleAsync(ziel);
+        await mi.UebernimmtDieQuelleAsync();
+        await weg.Angekommen.WaitAsync(TimeSpan.FromSeconds(20));
+        await welt.GegebenEigeneKlasseAsync("neu", "Neu", "blue");
+        await lesungen.WartetBisAsync(1);
+
+        weg.GibFrei();
+        await lesungen.WartetBisAsync(2);
+        await welt.GegebenEigeneKlasseAsync("zwei", "Zwei", "green");
+        await lesungen.WartetBisAsync(3);
+        var juengste = lesungen.Anzahl;
+        lesungen.GibFreiBis(juengste - 1);
+        await mi.LaesstDieFreigegebenenAntwortenEintreffenAsync();
+        lesungen.GibFreiBis(juengste);
+
+        var titel = ziel == "keine" ? "Keine Klassen mehr führen?" : "Zur Vorgabe wechseln?";
+        await mi.SiehtDieRueckfrageAsync(titel, "Die Liste hat sich geändert. Die 2 eigenen Klassen samt Bezeichnungen und Farben gehen verloren. Karten behalten ihre Klasse. "
+            + (ziel == "keine" ? "Sie erscheint auf diesem Board als Text ohne Farbe." : "Fehlt der Schlüssel in der Vorgabe, erscheint er auf diesem Board als Text ohne Farbe."));
+        var danach = await welt.LiesAsync();
+        Assert.That((danach.Quelle, danach.Klassen.Select(klasse => klasse.Schluessel)), Is.EqualTo(("eigene", new[] { "neu", "zwei" })), "beide Klassen bleiben");
+    }
+
     // Befund UX Muss 2: „Entfernen“ gilt der Klasse, wie die Rückfrage sie genannt hat; hat eine zweite Sitzung sie inzwischen umbenannt, bleibt sie.
     [Test]
     public async Task Wenn_eine_zweite_Sitzung_die_Klasse_waehrend_der_Rueckfrage_umbenennt_dann_bleibt_sie_und_die_Seite_nennt_es()

@@ -278,6 +278,32 @@ internal sealed partial class Anmeldeseite
         return new HaltenderWeg(angekommen.Task, () => freigabe.TrySetResult());
     }
 
+    // Jede Lesung des Boards geht erst zum Server, wenn der Test sie freigibt: er bestimmt, in welcher Reihenfolge die Antworten bei der Seite eintreffen.
+    public async Task<GehalteneLesungen> HaeltDieBoardlesungenAsync()
+    {
+        var gehalten = new GehalteneLesungen();
+        await _seite.RouteAsync(new Regex(@"/api/boards/[^/?]+(\?.*)?$"), async route =>
+        {
+            if (route.Request.Method != "GET")
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            var freigabe = gehalten.Halte();
+            await freigabe.Task.WaitAsync(TimeSpan.FromSeconds(60));
+            await route.ContinueAsync();
+        });
+        return gehalten;
+    }
+
+    // Die freigegebenen Antworten sind bei der Seite angekommen und verarbeitet (ein Rundlauf durch die Seite, danach eine kurze feste Frist): nur die Reihenfolge der Antworten, kein Urteil.
+    public async Task LaesstDieFreigegebenenAntwortenEintreffenAsync()
+    {
+        await _seite.EvaluateAsync("() => new Promise(fertig => setTimeout(fertig, 0))");
+        await Task.Delay(500);
+    }
+
     public async Task VerlaesstDieKlassenseiteZumBoardAsync(string slug)
     {
         await _seite.EvaluateAsync($"() => {{ window.location.hash = '#/board/{slug}'; }}");
@@ -293,6 +319,55 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(_seite.Locator("#bk-quelle-senden")).Not.ToHaveAttributeAsync("aria-disabled", "true");
         await Assertions.Expect(_seite.Locator("#bk-status")).ToHaveTextAsync("");
         Assert.That(await _seite.EvaluateAsync<int>("() => document.querySelectorAll('#bk-inhalt [aria-disabled=\"true\"]').length"), Is.Zero, "kein Bedienelement bleibt gesperrt");
+    }
+
+    internal sealed class GehalteneLesungen
+    {
+        private readonly List<TaskCompletionSource> _freigaben = [];
+
+        public int Anzahl
+        {
+            get
+            {
+                lock (_freigaben)
+                {
+                    return _freigaben.Count;
+                }
+            }
+        }
+
+        public TaskCompletionSource Halte()
+        {
+            var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            lock (_freigaben)
+            {
+                _freigaben.Add(freigabe);
+            }
+
+            return freigabe;
+        }
+
+        public async Task WartetBisAsync(int anzahl)
+        {
+            var frist = DateTime.UtcNow.AddSeconds(20);
+            while (Anzahl < anzahl)
+            {
+                Assert.That(DateTime.UtcNow, Is.LessThan(frist), $"erwartet {anzahl} gehaltene Lesungen, gehalten: {Anzahl}");
+                await Task.Delay(50);
+            }
+        }
+
+        // Gibt die Lesungen in der Reihenfolge ihres Beginns frei, bis die ersten n frei sind.
+        public void GibFreiBis(int n)
+        {
+            lock (_freigaben)
+            {
+                foreach (var freigabe in _freigaben.Take(n))
+                {
+                    freigabe.TrySetResult();
+                }
+            }
+        }
     }
 
     internal sealed record HaltenderWeg(Task Angekommen, Func<bool> Gibt)
