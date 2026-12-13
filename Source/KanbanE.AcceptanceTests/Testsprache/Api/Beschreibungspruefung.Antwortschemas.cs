@@ -77,6 +77,15 @@ internal sealed partial class Beschreibungspruefung
         antworten.Add(("PUT", BeschreibungApi.Klasseneinzelweg),
             await _api.SendeJsonAsync("PUT", $"{klassenweg}/schema", """{"bezeichnung":"Schemaklasse 2","farbe":"blue"}""", _sitzung));
         Assert.That((await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{klassenweg}/schema", Cookie: _sitzung))).Status, Is.EqualTo(204));
+        var termineweg = BeschreibungApi.Termineweg.Replace("{slug}", slug, StringComparison.Ordinal);
+        var gesetzterTermin = await _api.SendeJsonAsync("POST", termineweg, """{"name":"Schematermin","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick"}""", _sitzung);
+        Assert.That(gesetzterTermin.Status, Is.EqualTo(201), gesetzterTermin.Inhalt);
+        antworten.Add(("POST", BeschreibungApi.Termineweg), gesetzterTermin);
+        var terminkennung = BeschreibungApi.LiesJson(gesetzterTermin).GetProperty("id").GetInt32();
+        antworten.Add(("PUT", BeschreibungApi.Termineinzelweg), await _api.SendeJsonAsync("PUT", $"{termineweg}/{terminkennung}",
+            """{"name":"Schematermin","datum":"2026-12-19","farbe":"blue","linie":"gepunktet","staerke":"duenn","version":1}""", _sitzung));
+        antworten.Add(("GET", BeschreibungApi.Termineweg), await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, termineweg, Cookie: _sitzung)));
+        Assert.That((await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{termineweg}/{terminkennung}", Cookie: _sitzung))).Status, Is.EqualTo(204));
         // DELETE antwortet 204 ohne Körper: es gibt kein Schema zu halten; die Probe räumt die Spalte weg, bevor das Board archiviert wird.
         Assert.That((await instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{spaltenweg}/{spaltenkennung}", Cookie: _sitzung))).Status, Is.EqualTo(204));
         var benutzer = await _api.SendeJsonAsync("POST", BeschreibungApi.Benutzerweg,

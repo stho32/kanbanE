@@ -636,6 +636,15 @@ internal sealed partial class Beschreibungspruefung
                 () => (BeschreibungApi.Klasseneinzelweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal).Replace("{schluessel}", "vertrag", StringComparison.Ordinal),
                     """{"bezeichnung":"Vertragsklasse 2","farbe":"blue"}"""),
                 [("bezeichnung", Einzeilig), ("farbe", Form)]);
+            // I0079: der Termin „Vertragstermin“ des Anlegens; Ändern arbeitet an ihm (Id 1 ist der erste des frischen Boards).
+            yield return new(("POST", BeschreibungApi.Termineweg),
+                () => (BeschreibungApi.Termineweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal),
+                    """{"name":"Vertragstermin","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick"}"""),
+                [("name", Einzeilig), ("datum", Form), ("farbe", Form), ("linie", Form), ("staerke", Form)]);
+            yield return new(("PUT", BeschreibungApi.Termineinzelweg),
+                () => (BeschreibungApi.Termineinzelweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal).Replace("{id}", "1", StringComparison.Ordinal),
+                    """{"name":"Vertragstermin 2","datum":"2026-12-19","farbe":"blue","linie":"gepunktet","staerke":"duenn","version":1}"""),
+                [("name", Einzeilig), ("datum", Form), ("farbe", Form), ("linie", Form), ("staerke", Form)]);
             yield return new(("POST", BeschreibungApi.Benutzerweg),
                 () => (BeschreibungApi.Benutzerweg, """{"anmeldename":"beispiel","kuerzel":"bs","name":"Beispiel","passwort":"probe-passwort-42"}"""),
                 [("anmeldename", Form), ("kuerzel", Form), ("name", Einzeilig), ("passwort", Geheim)]);

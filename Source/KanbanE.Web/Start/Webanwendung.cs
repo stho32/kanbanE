@@ -31,6 +31,7 @@ using KanbanE.BL.Boards.Loeschung;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Boards.Spalten;
 using KanbanE.BL.Boards.Strom;
+using KanbanE.BL.Boards.Termine;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Boards.Umbenennen;
 using KanbanE.BL.Ereignisse;
@@ -239,6 +240,9 @@ internal static class Webanwendung
         var berichtsbasiszugang = new Berichtsbasiszugang(konfiguration.Datenbank);
         Berichtsbasisendpunkt.Bilde(app, berichtsbasiszugang, new Boardberichtsbasis(konfiguration.Datenbank), new RechnenAbSetzen(berichtsbasiszugang, TimeProvider.System, verteiler),
             new ErledigtHeisstSetzen(berichtsbasiszugang, TimeProvider.System, verteiler));
+        var terminzugang = new Terminzugang(konfiguration.Datenbank);
+        Termineendpunkt.Bilde(app, terminzugang, new Boardtermine(konfiguration.Datenbank), new TerminAnlegen(terminzugang, TimeProvider.System, verteiler),
+            new TerminAendern(terminzugang, TimeProvider.System, verteiler), new TerminEntfernen(terminzugang, TimeProvider.System, verteiler));
         new Klassenendpunkt(klassenauskunft, new KlassenvorgabePflegen(klassen, TimeProvider.System, Log.Logger)).Bilde(app);
         var anwendungen = new AnwendungRepository(konfiguration.Datenbank);
         var registerpflege = new AnwendungsregisterPflegen(anwendungen, TimeProvider.System, Log.Logger);

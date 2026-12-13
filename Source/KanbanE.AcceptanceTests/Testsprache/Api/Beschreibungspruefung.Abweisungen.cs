@@ -118,6 +118,15 @@ internal sealed partial class Beschreibungspruefung
         yield return new("DELETE", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/bug", null, _sitzung);
         yield return new("DELETE", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/BUG", null, _sitzung);
         yield return new("DELETE", BeschreibungApi.Klasseneinzelweg, $"{boards}/unbekannt/klassen/none", null, _sitzung);
+        yield return new("POST", BeschreibungApi.Termineweg, $"{boards}/unbekannt/termine", """{"name":"Release","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick"}""", _sitzung);
+        yield return new("POST", BeschreibungApi.Termineweg, $"{boards}/unbekannt/termine", """{"name":"Release"}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Termineinzelweg, $"{boards}/unbekannt/termine/1",
+            """{"name":"Release","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick","version":1}""", _sitzung);
+        yield return new("PUT", BeschreibungApi.Termineinzelweg, $"{boards}/unbekannt/termine/abc",
+            """{"name":"Release","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick","version":1}""", _sitzung);
+        yield return new("DELETE", BeschreibungApi.Termineinzelweg, $"{boards}/unbekannt/termine/1", null, _sitzung);
+        yield return new("DELETE", BeschreibungApi.Termineinzelweg, $"{boards}/unbekannt/termine/abc", null, _sitzung);
+        yield return new("GET", BeschreibungApi.Termineweg, $"{boards}/unbekannt/termine", null, _sitzung);
         const string aufgabe = "/api/aufgaben/{guid}";
         var unbekannteAufgabe = "/api/aufgaben/" + Guid.Empty.ToString("D");
         yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"beschreibung":"x"}""", _sitzung);

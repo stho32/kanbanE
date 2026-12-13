@@ -1,3 +1,4 @@
+using KanbanE.BL.Boards.Termine;
 using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Aufgaben.Teilaufgaben;
@@ -43,7 +44,8 @@ internal static class Pfadwertregeln
         new("Herkunftselement", wert => Aufgabenherkunftspruefung.Pruefe(wert) is not null, "kd:4711"),
         // Eine Kennungsregel für alle Guid-Wege: jede Lesart im Projekt (Aufgabe, Teilaufgabe, API-Key) muss gleich urteilen.
         new("Guid-Id", NimmtEineGuidAn, GueltigeGuid),
-        new("Zahl-Id", wert => Spaltennummer.Lies(wert) is not null, "1")
+        new("Zahl-Id", wert => Spaltennummer.Lies(wert) is not null, "1"),
+        new("Termin-Id", wert => Terminnummer.Lies(wert) is not null, "1")
     ];
 
     public static readonly IReadOnlyList<Pfadparameterzeile> Zeilen =
@@ -52,6 +54,7 @@ internal static class Pfadwertregeln
         new("/api/boards/{slug}/spalten/{id}", "Zahl-Id"),
         new("/api/boards/{slug}/rechte/{kuerzel}", "Personenkürzel"),
         new("/api/boards/{slug}/klassen/{schluessel}", "Klassenschlüssel"),
+        new("/api/boards/{slug}/termine/{id}", "Termin-Id"),
         new("/api/aufgaben/{guid}", "Guid-Id"),
         new("/api/aufgaben/{guid}/herkunft/{element}", "Herkunftselement"),
         new("/api/aufgaben/{guid}/signale/{schluessel}", "Signalschlüssel"),
