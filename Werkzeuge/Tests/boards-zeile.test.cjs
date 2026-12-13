@@ -52,3 +52,14 @@ test("Trefferfolge statt Sortierung, einzeilig, maximal 100 Codepunkte", () => {
   assert.equal(werte.get("seite"), "2");
   assert.equal(werte.has("sortierung"), false);
 });
+
+for (const rolle of ["administrator", "bearbeiten", "eingeladen", "unbekannt"]) {
+  for (const ueberSuperadmin of [true, false]) {
+    test(`Zeilenaktionen für ${rolle}, über Superadmin: ${ueberSuperadmin}`, () => {
+      const alle = ["Öffnen", "Einrichten", "Duplizieren …", "Archivieren …", "Löschen …"];
+      const erwartet = ueberSuperadmin || rolle === "administrator" ? alle : [];
+      const zeile = boards.zeile({ rolle, ueberSuperadmin, slug: "bau", titel: "Bau" });
+      assert.deepEqual(Array.from(zeile.aktionen), erwartet);
+    });
+  }
+}

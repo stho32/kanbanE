@@ -4,11 +4,17 @@
   const kanbanE = window.kanbanE;
   const maske = kanbanE.maskenbausteine;
 
+  function zeilenaktionen({ rolle, ueberSuperadmin }) {
+    if (rolle !== "administrator" && ueberSuperadmin !== true) return [];
+    return ["Öffnen", "Einrichten", "Duplizieren …", "Archivieren …", "Löschen …"];
+  }
+
   function zeile(board) {
     const gueltig = kanbanE.boardEintrag.istGueltigerSlug(board.slug);
     const rollen = { administrator: "Administrator", bearbeiten: "Bearbeiter", eingeladen: "Eingeladen" };
     return {
       titel: board.titel,
+      aktionen: gueltig ? zeilenaktionen(board) : [],
       ziel: gueltig ? "#/board/" + board.slug : null,
       adresse: gueltig ? "Adresse: " + board.slug : "",
       daten: {
