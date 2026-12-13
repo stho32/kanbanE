@@ -52,6 +52,8 @@
   let zugriffVerlorenFuerDieStartseite = false;
   const rechteLinkDomElement = document.getElementById("rechte-link");
   const einrichtenLinkDomElement = document.getElementById("board-einrichten-link");
+  const chipsDomElement = document.getElementById("board-kopf-chips");
+  const LANGER_NAME = 32;
   const fenster = kanbanE.aufgabenfenster;
   let slugDesGezeigtenBoards = "";
   let offeneAufgabe = "";
@@ -419,7 +421,8 @@
     folgenderFokus = null;
     kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, (istSchlussrahmen, ohneGrund) => beiZugriffsende(board.slug, istSchlussrahmen, ohneGrund),
       { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach,
-        beiSpalten: () => liesSpaltenstrukturNach(sicht), beiKlassen: () => liesKlassenNach(sicht) });
+        beiSpalten: () => liesSpaltenstrukturNach(sicht), beiKlassen: () => liesKlassenNach(sicht), beiAnwendungen: () => liesAnwendungenNach(sicht) });
+    zeichneAnwendungen(board.anwendungen);
     zeigeRechteeintrag(board);
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
@@ -899,6 +902,57 @@
     for (const karteDomElement of bahnenDomElement.querySelectorAll(".ka[data-klasse]")) {
       ersetzeKlassenzeile(karteDomElement);
     }
+  }
+
+  // Die Anwendungen des Boards im Kopf: ein Weckruf liest nach, der Fokus bleibt, wo er war (ein langer Name ist erreichbar und trägt ihn).
+  async function liesAnwendungenNach(sicht) {
+    if (!sichtGilt(sicht)) return;
+
+    sicht.anwendungslesung = (sicht.anwendungslesung || 0) + 1;
+    const kennung = sicht.anwendungslesung;
+    const antwort = await seite.frage("/api/boards/" + encodeURIComponent(sicht.slug) + "?kartenProSpalte=0", undefined, FRIST_IN_MILLISEKUNDEN);
+    if (!sichtGilt(sicht) || kennung !== sicht.anwendungslesung) return;
+
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    if (antwort.status === 404) {
+      zeigeZugriffVerloren();
+      return;
+    }
+
+    if (antwort.status !== 200) return;
+
+    zeichneAnwendungen(antwort.inhalt?.anwendungen);
+  }
+
+  function zeichneAnwendungen(anwendungen) {
+    const gueltig = Array.isArray(anwendungen) ? anwendungen.filter(eintrag => typeof eintrag?.kuerzel === "string" && typeof eintrag?.name === "string") : [];
+    const fokussiert = chipsDomElement.contains(document.activeElement) ? document.activeElement.dataset.kuerzel : null;
+    chipsDomElement.replaceChildren(...gueltig.map(baueAnwendungschip));
+    chipsDomElement.hidden = gueltig.length === 0;
+    if (fokussiert) {
+      [...chipsDomElement.children].find(chip => chip.dataset.kuerzel === fokussiert)?.focus({ preventScroll: true });
+    }
+  }
+
+  function baueAnwendungschip(eintrag) {
+    const chip = document.createElement("li");
+    chip.dataset.kuerzel = eintrag.kuerzel;
+    const kuerzel = document.createElement("code");
+    kuerzel.textContent = eintrag.kuerzel + ":";
+    const name = document.createElement("bdi");
+    name.textContent = eintrag.name;
+    chip.append(kuerzel, " ", name);
+    if ([...eintrag.name].length > LANGER_NAME) {
+      chip.className = "lang";
+      chip.tabIndex = 0;
+      chip.title = eintrag.name;
+    }
+
+    return chip;
   }
 
   function ersetzeKlassenzeile(karteDomElement) {

@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="/board-klassen.css">
 <link rel="stylesheet" href="/board-berichte.css">
 <link rel="stylesheet" href="/board-termine.css">
+<link rel="stylesheet" href="/board-anwendungen.css">
 <link rel="stylesheet" href="/archiv.css">
 <link rel="stylesheet" href="/boards.css">
 <link rel="stylesheet" href="/board-loeschen.css">
@@ -251,6 +252,7 @@
 <section class="board-bereich" id="board-bereich" aria-labelledby="boardsicht-titel" tabindex="-1" data-zustand="" hidden>
 <div class="titelzeile" id="board-titelzeile" hidden>
 <h1 class="bordtitel" id="boardsicht-titel" tabindex="-1"></h1>
+<ul class="kopf-chips" id="board-kopf-chips" aria-label="Anwendungen" hidden></ul>
 <button class="btn btn-haupt" id="aufgabe-neu-knopf" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd aria-hidden="true">n</kbd></button>
 </div>
 <div class="meldung" id="board-spalte-fehler" role="alert" hidden>
@@ -440,7 +442,7 @@
 </table>
 </section>
 <template id="board-einrichten-navigation">
-<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><a data-einrichten="allgemein">Allgemein</a><a data-einrichten="spalten">Spalten</a><a data-einrichten="klassen">Klassen</a><span aria-disabled="true">Anwendungen</span><a data-einrichten="termine">Termine</a><a data-einrichten="berichte">Berichte</a><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><a data-einrichten="rechte">Rechte</a></nav>
+<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><a data-einrichten="allgemein">Allgemein</a><a data-einrichten="spalten">Spalten</a><a data-einrichten="klassen">Klassen</a><a data-einrichten="anwendungen">Anwendungen</a><a data-einrichten="termine">Termine</a><a data-einrichten="berichte">Berichte</a><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><a data-einrichten="rechte">Rechte</a></nav>
 </template>
 <section id="allgemein" class="rechte-seite" aria-labelledby="allgemein-ueberschrift" hidden>
 <div id="allgemein-navigation" hidden></div>
@@ -805,6 +807,27 @@
 <div class="bb-aktionen"><button id="bf-senden" class="btn btn-haupt" type="submit">Speichern</button></div>
 </div>
 </form>
+</div>
+</div>
+</section>
+<section id="board-anwendungen" class="rechte-seite" aria-labelledby="ba-ueberschrift" hidden>
+<div id="ba-navigation" hidden></div>
+<div class="rechte-inhalt">
+<h1 id="ba-ueberschrift" tabindex="-1">Anwendungen</h1>
+<p id="ba-status" class="ba-meldung hin" role="status"></p>
+<p id="ba-fehler" class="ba-meldung meldung" role="alert" tabindex="-1"></p>
+<p id="ba-unbestaetigt" class="ba-meldung meldung" role="alert" tabindex="-1" hidden><span id="ba-unbestaetigt-text"></span> <button id="ba-neuer-stand" class="btn" type="button">Neuen Stand laden</button></p>
+<div id="ba-sperre" class="ba-sperre" hidden>
+<p id="ba-sperrtext" class="meldung"></p>
+<a id="ba-zum-board" class="textlink" href="#/" hidden>Zurück zum Board</a>
+<a id="ba-zur-startseite" class="textlink" href="#/" hidden>Zur Startseite</a>
+<button id="ba-neuladen" class="btn" type="button" hidden>Erneut laden</button>
+</div>
+<div id="ba-inhalt" hidden>
+<p id="ba-einleitung" class="hin">Kreuze die Anwendungen an, die du an dieses Board binden möchtest. Entferne den Haken, um eine Bindung zu lösen.</p>
+<p id="ba-leer" class="hin" hidden>Es sind keine Anwendungen eingetragen. Das Register pflegt der Superadmin.</p>
+<div id="ba-liste" class="ba-liste" role="group" aria-label="Anwendungen" aria-describedby="ba-registerhinweis" aria-busy="false"></div>
+<p id="ba-registerhinweis" class="hin">Das Register pflegt der Superadmin.</p>
 </div>
 </div>
 </section>
@@ -1752,6 +1775,7 @@
 <script src="/board-berichte.js"></script>
 <script src="/termin-linie.js"></script>
 <script src="/board-termine.js"></script>
+<script src="/board-anwendungen.js"></script>
 <script src="/archiv.js"></script>
 <script src="/boards.js"></script>
 <script src="/archiv-dialog.js"></script>

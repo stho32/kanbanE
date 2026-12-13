@@ -439,6 +439,12 @@
       return;
     }
 
+    if (antwort.status === 409 && antwort.inhalt.fehler === "anwendung.gebunden") {
+      schliesseAktion(false);
+      zeigeGebunden(aktion.anwendung, antwort.inhalt.boards, antwort.inhalt.archiviert);
+      return;
+    }
+
     if (antwort.status === 404 && antwort.inhalt.fehler === "anwendung.unbekannt") {
       schliesseAktion(false);
       zeigeMeldung("anwendungen-meldung", "Die Anwendung gibt es nicht mehr.").focus();
@@ -464,6 +470,42 @@
   // 409 anwendung.verwendet (PO #108, D0004 #anwendungen-in-gebrauch): der Eintrag bleibt, in seiner Zeile steht die Meldung mit der Zahl
   // aus der Antwort und dem Namen als Text; der Fokus kehrt auf sein „Entfernen“ zurück.
   function zeigeInGebrauch(anwendung, aufgaben) {
+    let satz = `${aufgaben} Aufgaben verwenden ${anwendung.name} als Herkunft. Entferne zuerst diese Herkunftsverweise.`;
+    if (aufgaben === 1) {
+      satz = `1 Aufgabe verwendet ${anwendung.name} als Herkunft. Entferne zuerst diese Herkunftsverweise.`;
+    }
+
+    zeigeMeldungInZeile(anwendung, "Anwendung in Gebrauch", satz);
+  }
+
+  // 409 anwendung.gebunden (PO #78, D0004 #anwendungen-gebunden): aktive und archivierte Boards halten die Anwendung; die Meldung nennt beide Zahlen aus der Antwort, lässt eine Gruppe
+  // ohne Board weg und rät beim archivierten Board zum Zurückholen oder Löschen. Fehlt ein Zahlfeld oder ist es keine Zahl, bleibt die allgemeine Meldung.
+  function zeigeGebunden(anwendung, boards, archiviert) {
+    const istZahl = wert => Number.isInteger(wert) && wert >= 0;
+    if (!istZahl(boards) || !istZahl(archiviert) || boards + archiviert === 0) {
+      zeigeMeldungInZeile(anwendung, "Anwendung in Gebrauch", `${anwendung.name} ist noch an Boards gebunden. Löse zuerst diese Bindungen.`);
+      return;
+    }
+
+    const gruppen = [];
+    if (boards > 0) {
+      gruppen.push(boards === 1 ? "1 aktives Board" : `${boards} aktive Boards`);
+    }
+
+    if (archiviert > 0) {
+      gruppen.push(archiviert === 1 ? "1 archiviertes Board" : `${archiviert} archivierte Boards`);
+    }
+
+    let satz = `${anwendung.name} ist an ${gruppen.join(" und ")} gebunden. Löse zuerst ${boards + archiviert === 1 ? "diese Bindung" : "diese Bindungen"}.`;
+    if (archiviert > 0) {
+      satz += archiviert === 1 ? " Dafür musst du das archivierte Board zuerst zurückholen oder löschen." : " Dafür musst du die archivierten Boards zuerst zurückholen oder löschen.";
+    }
+
+    zeigeMeldungInZeile(anwendung, "Anwendung in Gebrauch", satz);
+  }
+
+  // Die Meldung steht in der Zeile der Anwendung, der Fokus kehrt auf ihr „Entfernen“ zurück; alles ist Text.
+  function zeigeMeldungInZeile(anwendung, titel, satz) {
     const zeile = Array.from(element("anwendung-zeilen").children).find(kandidat => kandidat.dataset.kuerzel === anwendung.kuerzel);
     if (!zeile) {
       return;
@@ -474,15 +516,10 @@
       alte.remove();
     }
 
-    let satz = `${aufgaben} Aufgaben verwenden ${anwendung.name} als Herkunft. Entferne zuerst diese Herkunftsverweise.`;
-    if (aufgaben === 1) {
-      satz = `1 Aufgabe verwendet ${anwendung.name} als Herkunft. Entferne zuerst diese Herkunftsverweise.`;
-    }
-
     const meldung = neuesElement("div", "meldung anwendung-in-gebrauch");
     meldung.id = `anwendung-in-gebrauch-${anwendung.kuerzel}`;
     meldung.setAttribute("role", "alert");
-    meldung.append(neuesElement("b", "", "Anwendung in Gebrauch"), " ", neuesElement("span", "", satz));
+    meldung.append(neuesElement("b", "", titel), " ", neuesElement("span", "", satz));
     zeile.append(meldung);
     const entfernen = zeile.querySelector(".signal-zeile-aktionen button:last-child");
     entfernen.setAttribute("aria-describedby", meldung.id);

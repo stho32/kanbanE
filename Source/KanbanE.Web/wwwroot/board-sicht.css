@@ -120,3 +120,15 @@ body:has(#board-ansage .board-abschluss-ansage) .board-abschluss-hinweis{
 .signal-zeichen svg{flex:none}
 .signal-zeichen .signal-namen{min-width:0;color:var(--kd-text);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
   -webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+
+/* Die Anwendungen des Boards im Kopf (I0078, Artboard D0007 #kopf-anwendungen): Text, kein Link; ohne Bindung entfällt die ganze Liste. */
+.kopf-chips{display:flex;flex-wrap:wrap;gap:6px;max-inline-size:100%;margin:0;padding:0;list-style:none}
+.kopf-chips[hidden]{display:none}
+.kopf-chips li{max-inline-size:100%;padding:3px 8px;background:var(--kd-surface);border:1px solid var(--kd-line-strong);color:var(--kd-text)}
+.kopf-chips code{color:var(--kd-accent-ink);font-weight:500}
+.kopf-chips .lang{max-inline-size:min(100%,32ch);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kopf-chips .lang:is(:hover,:focus,.voll){white-space:normal;overflow-wrap:anywhere;outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+@media (max-width: 600px){
+  .board-bereich .titelzeile:has(.kopf-chips:not([hidden])){flex-wrap:wrap}
+  .board-bereich .kopf-chips{order:1;flex-basis:100%}
+}

@@ -7,6 +7,7 @@
   const BERICHTSEREIGNIS = "board.berichtsbasis-geaendert";
   const TERMINEREIGNISSE = ["board.termin-gesetzt", "board.termin-geaendert", "board.termin-entfernt"];
   const FEVEREREIGNIS = "board.fever-geaendert";
+  const ANWENDUNGSEREIGNISSE = ["board.anwendung-gebunden", "board.anwendung-geloest"];
   const KENNUNGSFORM = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   const GROESSTE_SPALTENID = 2147483647;
 
@@ -99,6 +100,12 @@
     strom.addEventListener(FEVEREREIGNIS, function () {
       if (weitere.beiFever) weitere.beiFever();
     });
+    // Die zwei Arten der Anwendungen des Boards: ein Weckruf ohne Inhalt, der Reiter und der Kopf lesen den Stand nach. Der Rahmen trägt nie ein Kürzel oder einen Namen.
+    for (const art of ANWENDUNGSEREIGNISSE) {
+      strom.addEventListener(art, function () {
+        if (weitere.beiAnwendungen) weitere.beiAnwendungen();
+      });
+    }
     strom.addEventListener("aufgabe.fortschritt", function (ereignis) {
       const kennung = pruefeKennung(leseRahmen(ereignis)?.aufgabe);
       if (kennung !== "" && weitere.beiFortschritt) {

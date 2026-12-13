@@ -1,0 +1,64 @@
+/* Einrichten · Anwendungen (I0078, Artboard D0008 #anwendungen): eine Liste von Kreuzkästchen. Alle Ziele mindestens var(--kd-ziel). */
+#board-anwendungen :is(.btn, a, input):focus-visible {
+  outline-color: var(--kd-accent-ink);
+}
+
+#board-anwendungen .btn {
+  min-block-size: var(--kd-ziel);
+  min-inline-size: var(--kd-ziel);
+}
+
+.ba-meldung {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ba-meldung:empty,
+#board-anwendungen .meldung:empty {
+  display: none;
+}
+
+.ba-liste {
+  display: grid;
+  gap: var(--kd-s2);
+  max-inline-size: 38rem;
+  margin-block: var(--kd-s4);
+  padding: var(--kd-s4);
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+  min-inline-size: 0;
+}
+
+.ba-liste:empty {
+  display: none;
+}
+
+.ba-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--kd-s2);
+  min-block-size: var(--kd-ziel);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.ba-zeile input {
+  inline-size: var(--kd-ziel);
+  block-size: var(--kd-ziel);
+  flex: none;
+}
+
+.ba-zeile code {
+  font-family: var(--kd-mono, monospace);
+}
+
+.ba-zeile input[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .ba-liste {
+    max-inline-size: 100%;
+  }
+}
