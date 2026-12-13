@@ -50,6 +50,8 @@ ausgang = 10
 
 [[fall]]
 name = "Board-Sicht"
+# #286: Vor dem Ausblenden der Verwaltungslinks muss der Fokus im offenen Kontomenü bleiben.
+muss = ["BoardAnlegenImBrowserTests"]
 pfade = ["Source/KanbanE.Web/wwwroot/board-sicht.js"]
 erwartet = ["BoardsucheTests", "AufgabeAnlegenProtokollTests"]
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
@@ -113,7 +115,8 @@ muss = ["AblageordnerImBrowserTests", "AufgabeAnlegenImBrowserTests", "BoardAnse
 ausgang = 11
 # #281: index.html zieht zusätzlich die Ablageprobe (90. Perzentil der Vorlage: 254,731766 s).
 # #282: drei weitere Browserwächter und die Archivprobe (+803,03 s einschließlich Zuschlägen).
-soll = 3250.80
+# #286: Anlegen (380,28 s) und schmale Kopfzeile (P90: 254,73 s); Ansehen und Wechseln schon im Diff.
+soll = 3885.81
 
 [[fall]]
 name = "#11"

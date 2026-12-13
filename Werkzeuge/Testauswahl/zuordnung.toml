@@ -36,6 +36,34 @@ Strom = "Ereignisse"
 akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 
 [waechter]
+# #286: Der schmale Kopf verschiebt Verwaltungslinks ins Kontomenü. Die Popover prüfen den Fokus auch bei später Antwort.
+BoardAnlegenImBrowserTests = [
+    "Source/KanbanE.Web/wwwroot/board-sicht.js",
+    "Source/KanbanE.Web/wwwroot/index.html",
+    "Source/KanbanE.Web/wwwroot/anmeldung.js",
+    "Source/KanbanE.Web/wwwroot/anmeldung.css",
+    "Source/KanbanE.Web/wwwroot/board-anlegen.css",
+    "Source/KanbanE.AcceptanceTests/Treiber/Boardumschalter.cs",
+]
+BoardAnsehenImBrowserTests = [
+    "Source/KanbanE.Web/wwwroot/index.html",
+    "Source/KanbanE.Web/wwwroot/anmeldung.js",
+    "Source/KanbanE.Web/wwwroot/anmeldung.css",
+    "Source/KanbanE.Web/wwwroot/board-anlegen.css",
+]
+BoardWechselnImBrowserTests = [
+    "Source/KanbanE.Web/wwwroot/index.html",
+    "Source/KanbanE.Web/wwwroot/anmeldung.js",
+    "Source/KanbanE.Web/wwwroot/anmeldung.css",
+    "Source/KanbanE.Web/wwwroot/board-anlegen.css",
+]
+KopfzeileSchmalImBrowserTests = [
+    "Source/KanbanE.Web/wwwroot/index.html",
+    "Source/KanbanE.Web/wwwroot/anmeldung.js",
+    "Source/KanbanE.Web/wwwroot/anmeldung.css",
+    "Source/KanbanE.Web/wwwroot/board-anlegen.css",
+    "Source/KanbanE.AcceptanceTests/Treiber/Boardumschalter.cs",
+]
 # Auch vor abgeschlossener Einrichtung muss der erste bedienbare Kontoeintrag stimmen.
 AblageordnerImBrowserTests = [
     "Source/KanbanE.Web/wwwroot/index.html",

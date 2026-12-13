@@ -42,6 +42,19 @@ FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", 
 
 
 class FallbuchTests(unittest.TestCase):
+    def test_kopfzeile_zieht_die_popoverproben_auch_bei_knappem_budget(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        erwartet = {"BoardAnlegenImBrowserTests", "BoardAnsehenImBrowserTests",
+                    "BoardWechselnImBrowserTests", "KopfzeileSchmalImBrowserTests"}
+        for datei in ["index.html", "anmeldung.js", "anmeldung.css", "board-anlegen.css"]:
+            with self.subTest(datei=datei):
+                pfad = f"Source/KanbanE.Web/wwwroot/{datei}"
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertEqual(erwartet - pflicht, set())
+
     def test_boardteilewaechter_wird_bei_jeder_schemaaenderung_und_am_inventar_unkappbar_gewaehlt(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
