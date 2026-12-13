@@ -1,6 +1,7 @@
 /* Einrichten · Anwendungen (I0078, Artboard D0008 #anwendungen): eine Liste von Kreuzkästchen. Alle Ziele mindestens var(--kd-ziel). */
 #board-anwendungen :is(.btn, a, input):focus-visible {
-  outline-color: var(--kd-accent-ink);
+  outline: 2px solid var(--kd-accent-ink);
+  outline-offset: 2px;
 }
 
 #board-anwendungen .btn {

@@ -47,6 +47,7 @@
       beiTitel: boardMeldungen.beiTitel,
       beiSpalten: boardMeldungen.beiSpalten,
       beiKlassen: boardMeldungen.beiKlassen,
+      beiAnwendungen: boardMeldungen.beiAnwendungen,
       beiRechten: boardMeldungen.beiTitel,
       beiPlatzentfernung: () => liesAufgabenfensterNach(kontext),
       beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, boardMeldungen.beiAufgabe),

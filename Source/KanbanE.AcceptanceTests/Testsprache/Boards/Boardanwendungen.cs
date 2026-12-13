@@ -175,5 +175,32 @@ internal sealed class Boardanwendungen(Rechtevergabe vergabe) : IAsyncDisposable
         Assert.That(JsonDocument.Parse(gebunden.Inhalt).RootElement.GetProperty("anwendungen").GetArrayLength(), Is.EqualTo(1));
     }
 
+    public Task<Apiantwort> BindeAsync(string kuerzel) => _api.BindeAsync(Slug, kuerzel, Mi);
+
+    public Task<Apiantwort> LoeseAsync(string kuerzel) => _api.LoeseAsync(Slug, kuerzel, Mi);
+
+    public Task<Apiantwort> LiesBoardAsync() => _api.LiesBoardAsync(Slug, Mi);
+
+    public Task<Apiantwort> EntferneAnwendungAsync(string kuerzel) => _api.EntferneAnwendungAsync(kuerzel, vergabe.Cookie("sa"));
+
+    public Task<Apiantwort> RegistriereAsync(string kuerzel, string name) => _api.RegistriereAsync(kuerzel, name, vergabe.Cookie("sa"));
+
+    public async Task<Anmeldeseite> ImBrowserAufEntwicklungAsync(string kuerzel, bool dunkel = false, int breite = 1120)
+    {
+        var seite = await vergabe.MeldeImBrowserAnAsync(kuerzel, dunkel, breite, false, "/#/board/" + Slug);
+        try
+        {
+            await seite.Boardsicht.IstImZustandAsync("board");
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
+    public Task<Anmeldeseite> ImBrowserAsync(string kuerzel) => vergabe.MeldeImBrowserAnAsync(kuerzel);
+
     public ValueTask DisposeAsync() => vergabe.DisposeAsync();
 }
