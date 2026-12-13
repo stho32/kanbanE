@@ -256,12 +256,12 @@ direkt = [
 muster = "Source/KanbanE.BL/Fremdtext/Zeichenklasse.cs"
 wirkung = "thema"
 thema = "Fremdtext"
-direkt = ["FremdtextImBrowserTests", "FuellzeichenFelderTests"]
+direkt = ["FremdtextImBrowserTests", "FuellzeichenFelderTests", "KlassenpflegeBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Fremdtext/Einzeiler*.cs"
 wirkung = "thema"
 thema = "Fremdtext"
-direkt = ["FuellzeichenFelderTests", "FuellzeichenEindeutigkeitTests", "FuellzeichenAltwerteTests"]
+direkt = ["FuellzeichenFelderTests", "FuellzeichenEindeutigkeitTests", "FuellzeichenAltwerteTests", "KlassenpflegeBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/anwendungen.*"
 wirkung = "thema"
@@ -415,11 +415,26 @@ muster = "Source/KanbanE.Web/wwwroot/klassen.*"
 wirkung = "thema"
 thema = "Klassenvorgabe"
 flaeche = "browser"
-direkt = ["FelderImBrowserTests"]
+direkt = ["FelderImBrowserTests", "KlassenpflegeBrowserTests"]
+# #285: KlassenpflegeBrowserTests blieb rot (zwei Alerts), weil die Klassenwege und die Einzeiler-Prüfung sie nicht zogen.
+[[regeln]]
+muster = "Source/KanbanE.BL/Klassenvorgabe/*.cs"
+wirkung = "thema"
+thema = "Klassenvorgabe"
+flaeche = "browser"
+direkt = ["KlassenpflegeBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/Klassenvorgabe/*.cs"
+wirkung = "thema"
+thema = "Klassenvorgabe"
+flaeche = "browser"
+direkt = ["KlassenpflegeBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Klassen*"
 wirkung = "thema"
 thema = "Klassenvorgabe"
+flaeche = "browser"
+direkt = ["KlassenpflegeBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Benutzer/Keys/**"
 wirkung = "thema"

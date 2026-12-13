@@ -212,9 +212,11 @@ internal sealed class Klassenansicht(IPage seite)
     {
         var feld = Formulardialog.GetByLabel("Bezeichnung", new() { Exact = true });
         await Expect(seite.Locator("#klasse-bezeichnung-fehler")).ToHaveTextAsync(text);
-        await Expect(seite.GetByRole(AriaRole.Alert), "genau ein sichtbarer Alert, dem Feld zugeordnet (WCAG 4.1.3)").ToHaveCountAsync(1);
-        await Expect(seite.GetByRole(AriaRole.Alert)).ToHaveTextAsync(text);
-        await Expect(seite.GetByRole(AriaRole.Alert)).ToHaveIdAsync("klasse-bezeichnung-fehler");
+        // Leere Ansagebereiche der Seite (Board-Kopie, R00105) sagen nichts an; gezählt wird, was eine Meldung trägt.
+        var ansage = seite.GetByRole(AriaRole.Alert).Filter(new() { HasTextRegex = new System.Text.RegularExpressions.Regex(@"\S") });
+        await Expect(ansage, "genau ein sichtbarer Alert mit Meldung, dem Feld zugeordnet (WCAG 4.1.3)").ToHaveCountAsync(1);
+        await Expect(ansage).ToHaveTextAsync(text);
+        await Expect(ansage).ToHaveIdAsync("klasse-bezeichnung-fehler");
         await Expect(feld).ToHaveAttributeAsync("aria-describedby", new System.Text.RegularExpressions.Regex("klasse-bezeichnung-fehler"));
         await Expect(feld).ToHaveAttributeAsync("aria-invalid", "true");
         await Expect(feld).ToBeFocusedAsync();
