@@ -146,10 +146,10 @@ Seite `Source/KanbanE.Web/wwwroot/boards.js` (Reiter, Abfrage und Zeile je Zusta
 6. **Ausgang**: Zeile entfernen, Zähler −1, Ansage, Fokus.
 7. **Rückbau**: Umschalter-Zeile, Archivseite, Ziel „archiv“; `archiv.js` behält Hinweis und `holeZurueck`.
 
-### Grobentwurf (Vorplanung, Bubbles B1298–B1305 der WBS; welche es am Ende werden, entscheidet der entwickler)
+### Grobentwurf (Vorplanung, Bubbles B1378, B1379 und B1300–B1305 der WBS; welche es am Ende werden, entscheidet der entwickler)
 
-- B1298 Testfall: Welt über die API → Browser-Testfälle je Kriterium
-- B1299 Abfrage und Zeile je Reiter: Reiter + Seitenzustand → Abfrage; Zeile (Zustand archiviert) → DOM-Zeile
+- B1378 Testfall: Welt über die API → Browser-Testfälle je Kriterium
+- B1379 Abfrage und Zeile je Reiter: Reiter + Seitenzustand → Abfrage; Zeile (Zustand archiviert) → DOM-Zeile
 - B1300 Route `#/archiv` öffnet den Reiter „Archiviert“: Adresse → Reiter + erster Abruf → Listenzustand
 - B1301 Tabelle Rolle → Aktion um den Zustand erweitern, Allquantor gegen den Server
 - B1302 Zurückholen aus dem Zeilenmenü
@@ -201,3 +201,5 @@ Schnitt nach dem architekt (#278, Variante B: ein Zeilenbau und Lesepfad in `boa
 - Verworfen — Rückbau der Archivseite als eigene Karte: ohne Rückbau gäbe es zwei Wege zur selben Liste und zwei Zeilenbauer; der Server-Weg geht trotzdem erst mit I0249.
 
 Umfang (`/planung zaehlen I0248`): Archivierte Boards im Reiter der Boardübersicht (I0248) = 8 Bubbles: 3 Standard (~6h), 5 unklar (10–20h). Rest: 6h klar + 10–20h unklar · Richtwerte (ungemessen). Nicht enthalten: I0249 — nur bis Interaction geplant.
+
+- Ergänzung 2026-12-13 (planer, #278): die ersten beiden Bubbles von I0248 heißen jetzt B1378 und B1379 — ihre vorherigen Kennungen hat auf main #286 unter I0252 vergeben; nur Umbenennung, Inhalt unverändert.
