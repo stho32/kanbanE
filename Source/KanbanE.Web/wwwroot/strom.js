@@ -8,6 +8,7 @@
   const TERMINEREIGNISSE = ["board.termin-gesetzt", "board.termin-geaendert", "board.termin-entfernt"];
   const FEVEREREIGNIS = "board.fever-geaendert";
   const ANWENDUNGSEREIGNISSE = ["board.anwendung-gebunden", "board.anwendung-geloest"];
+  const TRANSKRIPTEREIGNIS = "board.transkripte-geaendert";
   const KENNUNGSFORM = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   const GROESSTE_SPALTENID = 2147483647;
 
@@ -106,6 +107,10 @@
         if (weitere.beiAnwendungen) weitere.beiAnwendungen();
       });
     }
+    // Der Weckruf der Transkripterfassung des Boards: ohne Inhalt, der Reiter liest den Stand nach.
+    strom.addEventListener(TRANSKRIPTEREIGNIS, function () {
+      if (weitere.beiTranskripten) weitere.beiTranskripten();
+    });
     strom.addEventListener("aufgabe.fortschritt", function (ereignis) {
       const kennung = pruefeKennung(leseRahmen(ereignis)?.aufgabe);
       if (kennung !== "" && weitere.beiFortschritt) {

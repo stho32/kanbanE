@@ -29,6 +29,7 @@ public sealed partial class HtmlSenkenTests
             ("board-berichte.js", """element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);"""),
             ("board-termine.js", """element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);"""),
             ("board-anwendungen.js", """element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);"""),
+            ("board-transkripte.js", """element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);"""),
             ("board-sicht.js", """window.location.replace("#/board/" + encodeURIComponent(slugDesGezeigtenBoards));"""),
             ("board-sicht.js", """linkDomElement.href = "#/board/" + encodeURIComponent(slug) + "/aufgabe/" + aufgabe;"""),
             ("aufgabe-fenster.js", """quelleLinkDomElement.href = "#/board/" + encodeURIComponent(slug) + "/aufgabe/" + kennung;"""),

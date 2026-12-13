@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="/board-berichte.css">
 <link rel="stylesheet" href="/board-termine.css">
 <link rel="stylesheet" href="/board-anwendungen.css">
+<link rel="stylesheet" href="/board-transkripte.css">
 <link rel="stylesheet" href="/archiv.css">
 <link rel="stylesheet" href="/boards.css">
 <link rel="stylesheet" href="/board-loeschen.css">
@@ -442,7 +443,7 @@
 </table>
 </section>
 <template id="board-einrichten-navigation">
-<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><a data-einrichten="allgemein">Allgemein</a><a data-einrichten="spalten">Spalten</a><a data-einrichten="klassen">Klassen</a><a data-einrichten="anwendungen">Anwendungen</a><a data-einrichten="termine">Termine</a><a data-einrichten="berichte">Berichte</a><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><a data-einrichten="rechte">Rechte</a></nav>
+<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><a data-einrichten="allgemein">Allgemein</a><a data-einrichten="spalten">Spalten</a><a data-einrichten="klassen">Klassen</a><a data-einrichten="anwendungen">Anwendungen</a><a data-einrichten="termine">Termine</a><a data-einrichten="berichte">Berichte</a><span aria-disabled="true">Fever</span><a data-einrichten="transkripte">Transkripte</a><a data-einrichten="rechte">Rechte</a></nav>
 </template>
 <section id="allgemein" class="rechte-seite" aria-labelledby="allgemein-ueberschrift" hidden>
 <div id="allgemein-navigation" hidden></div>
@@ -828,6 +829,41 @@
 <p id="ba-leer" class="hin" hidden>Es sind keine Anwendungen eingetragen. Das Register pflegt der Superadmin.</p>
 <div id="ba-liste" class="ba-liste" role="group" aria-label="Anwendungen" aria-describedby="ba-registerhinweis" aria-busy="false"></div>
 <p id="ba-registerhinweis" class="hin">Das Register pflegt der Superadmin.</p>
+</div>
+</div>
+</section>
+<section id="board-transkripte" class="rechte-seite" aria-labelledby="btr-ueberschrift" hidden>
+<div id="btr-navigation" hidden></div>
+<div class="rechte-inhalt">
+<h1 id="btr-ueberschrift" tabindex="-1">Transkripte</h1>
+<p id="btr-laedt" class="btr-meldung hin" role="status" hidden>Einstellung wird geladen …</p>
+<div id="btr-ladefehler" class="lade" hidden>
+<p class="meldung" role="alert">Die Einstellung konnte nicht geladen werden.</p>
+<button id="btr-neu-laden" class="btn" type="button">Erneut laden</button>
+</div>
+<div id="btr-sperre" class="bk-sperre" hidden>
+<p id="btr-sperrtext" class="meldung" role="alert"></p>
+<a id="btr-zum-board" class="textlink" href="#/" hidden>Zurück zum Board</a>
+<a id="btr-zur-auswahl" class="textlink" href="#/" hidden>Zur Boardauswahl</a>
+</div>
+<div id="btr-inhalt" hidden>
+<form id="btr-formular" class="btr-karte" novalidate aria-busy="false">
+<fieldset class="btr-wahl" aria-describedby="btr-hilfe">
+<legend>Transkripte erfassen</legend>
+<p id="btr-hilfe">Gilt für Transkripte, die danach abgelegt werden. Bereits abgelegte Transkripte bleiben und werden nicht entfernt.</p>
+<div class="btr-segment">
+<label><input type="radio" name="btr-wahl" value="an"><span>an</span></label>
+<label><input type="radio" name="btr-wahl" value="aus"><span>aus</span></label>
+<label><input type="radio" name="btr-wahl" value="vorgabe"><span id="btr-vorgabe-text">Vorgabe</span></label>
+</div>
+<p id="btr-folgt" class="btr-quelle" hidden>Dieses Board folgt der Vorgabe der Instanz.</p>
+<p id="btr-eigen" class="btr-quelle" hidden>Dieses Board hat einen eigenen Wert.</p>
+</fieldset>
+<p id="btr-status" class="btr-meldung hin" role="status"></p>
+<p id="btr-fehler" class="btr-meldung meldung" role="alert" tabindex="-1"></p>
+<p id="btr-unbestaetigt" class="btr-meldung meldung" role="alert" tabindex="-1" hidden><span id="btr-unbestaetigt-text"></span> <button id="btr-neuer-stand" class="btn" type="button" data-senden-frei>Neuen Stand laden</button></p>
+<p class="hin">Die Wahl gilt nur für dieses Board. Ein Transkript wird nur abgelegt, wenn die Erfassung auf allen Boards der Karte an ist.</p>
+</form>
 </div>
 </div>
 </section>
@@ -1776,6 +1812,7 @@
 <script src="/termin-linie.js"></script>
 <script src="/board-termine.js"></script>
 <script src="/board-anwendungen.js"></script>
+<script src="/board-transkripte.js"></script>
 <script src="/archiv.js"></script>
 <script src="/boards.js"></script>
 <script src="/archiv-dialog.js"></script>
