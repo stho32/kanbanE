@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Collections.Immutable;
 using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
@@ -6,7 +7,7 @@ namespace KanbanE.AcceptanceTests.Treiber;
 // Einrichten · Berichte · Fever-Chart (R00131 F0098, Artboard D0008 #fever): Treiber des Abschnitts — Selektoren stehen nur hier.
 internal sealed partial class Anmeldeseite
 {
-    private static readonly string[] FeverFelder = ["puffer", "perzentil", "wochentage", "gelb-von", "gelb-bis", "rot-von", "rot-bis", "aufloesung", "zieltermin"];
+    private static readonly ImmutableArray<string> FeverFelder = ["puffer", "perzentil", "wochentage", "gelb-von", "gelb-bis", "rot-von", "rot-bis", "aufloesung", "zieltermin"];
 
     private ILocator Feverfeld(string name) => _seite.Locator("#bf-" + name);
 
