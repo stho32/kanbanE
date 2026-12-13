@@ -9,6 +9,25 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Browser")]
 public sealed class BoardAnlegenImBrowserTests
 {
+    [Test]
+    public async Task Planung_aus_dem_Umschalter_meldet_Fehler_und_oeffnet_das_Board()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync();
+        var boards = seite.Boardumschalter;
+        await fall.WennMiImUmschalterAnlegtAsync(boards, "!!!");
+        await boards.ZeigtFehlerAsync(OhneAdresse, "!!!", true);
+        await boards.BrichAbAsync(false);
+        await fall.WennMiImUmschalterAnlegtAsync(boards, "Planung 2027");
+        await boards.ZeigtAngelegtAsync("Planung 2027");
+        await boards.AdresseIstAsync("planung-2027");
+        await seite.Boardsicht.IstMitFertigerKopfzeileGeladenAsync();
+        await fall.WennMiImUmschalterAnlegtAsync(boards, "Planung 2027");
+        await boards.ZeigtFehlerAsync("Es gibt schon ein Board unter der Adresse planung-2027.", "Planung 2027", true);
+        await boards.BrichAbAsync(false);
+        await fall.DannSindBoardsGespeichertAsync(1);
+    }
+
     private const string OhneAdresse = "Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.";
     private const string TitelUngueltig = "Gib einen Titel mit 1 bis 100 Zeichen ohne Steuerzeichen ein.";
     private const string Unbestaetigt = "Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem angelegt worden sein.";
