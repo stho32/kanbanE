@@ -103,6 +103,10 @@ BoardzustandFilterSqlTests = [
     "Source/KanbanE.BL/**/*.cs",
     "Source/KanbanE.Web/**/*.cs",
 ]
+# #288: die Schemaregel prüft das Ergebnis aller Migrationen; ein Bruch fiel nur in der Gesamtlaufzeit auf (FK_BoardKlasse_Wahl aus 0039).
+SchemaregelTests = [
+    "Source/KanbanE.BL/Migrationen/**",
+]
 BoardteileTests = [
     "Source/KanbanE.BL/Migrationen/**",
     "Source/KanbanE.BL/Boardkopie/Boardteile.cs",
