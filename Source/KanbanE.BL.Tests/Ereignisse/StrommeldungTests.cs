@@ -38,6 +38,8 @@ public sealed class StrommeldungTests
         ("board.termin-geaendert", ["id", "art", "board", "zeit"]),
         ("board.termin-entfernt", ["id", "art", "board", "zeit"]),
         ("board.fever-geaendert", ["id", "art", "board", "zeit"]),
+        ("board.anwendung-gebunden", ["id", "art", "board", "zeit"]),
+        ("board.anwendung-geloest", ["id", "art", "board", "zeit"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
         ("recht.entzogen", ["id", "art", "board", "zeit"])

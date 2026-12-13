@@ -452,6 +452,18 @@ internal sealed class EreignisRepository
         return EinstellungAnhaengenAsync(tx, boardId, benutzer, art, istEntfernt ? wert : null, istEntfernt ? null : wert, jetzt, ct);
     }
 
+    internal const string AnwendungGebunden = "board.anwendung-gebunden";
+    internal const string AnwendungGeloest = "board.anwendung-geloest";
+
+    // Je wirksame Bindung oder Lösung genau eine Zeile (ADR-0083 Entscheidung 7); der Wert nennt die Anwendung nur über ihre Id (anwendungId), nie Kürzel oder Name.
+    internal Task<GeschriebenesEreignis> AnwendungAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
+        string art, int anwendungId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        var wert = new { anwendungId };
+        var istGeloest = art == AnwendungGeloest;
+        return EinstellungAnhaengenAsync(tx, boardId, benutzer, art, istGeloest ? wert : null, istGeloest ? null : wert, jetzt, ct);
+    }
+
     private async Task<GeschriebenesEreignis> EinstellungAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer,
         string art, object? alterWert, object? neuerWert, DateTimeOffset jetzt, CancellationToken ct)
     {
