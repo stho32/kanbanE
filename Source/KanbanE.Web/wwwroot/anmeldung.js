@@ -475,6 +475,7 @@
     seite.setzeSichtbar("passwort-aendern-link", !nurEinrichtung);
     seite.setzeSichtbar("keys-link", !nurEinrichtung);
     seite.setzeSichtbar("anzeige-oeffnen", !nurEinrichtung);
+    seite.setzeSichtbar("kuerzelhilfe-oeffnen", !nurEinrichtung);
     kanbanE.signale.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
@@ -716,6 +717,11 @@
   }
 
   document.getElementById("anmeldung").addEventListener("submit", beimAnmelden);
+  document.getElementById("kuerzelhilfe-oeffnen").addEventListener("click", function () {
+    schliesseKontomenue();
+    document.getElementById("kontoknopf").focus();
+    kanbanE.kuerzelhilfe.oeffne();
+  });
   document.getElementById("kontoknopf").addEventListener("click", beimKontoknopf);
   document.getElementById("kontomenue").addEventListener("keydown", beiTasteImKontomenue);
   document.getElementById("kontomenue").addEventListener("focusout", beimFokusVerlassenDesKontomenues);
