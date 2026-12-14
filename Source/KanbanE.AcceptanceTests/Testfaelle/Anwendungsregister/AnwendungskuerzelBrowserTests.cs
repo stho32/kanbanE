@@ -18,7 +18,7 @@ public sealed class AnwendungskuerzelBrowserTests
         await browser.Anwendungen.OeffneUeberKontoAsync();
 
         await browser.Kuerzel.PruefeWechselwegDerAnwendungAsync(anwendung.Name, "kx", "ka");
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
         await browser.Kuerzel.PruefeWechselwegDerPersonAsync("Person zum Kürzel", "kx", "kb");
         await browser.Benutzer.OeffneUeberKontoUndNavigationAsync();
         await browser.Kuerzel.PruefeWechselwegDesBenutzersAsync("kb", "kc");

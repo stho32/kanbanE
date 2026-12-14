@@ -68,14 +68,14 @@ internal sealed class Boardumschalter(IPage seite)
 
     public async Task SendeErfolgreichUndVerlasseMitTabAsync()
     {
-        await BeobachteKopfwechselAsync(Kopfselektor(Kopfziel.Einrichten));
+        await BeobachteKopfwechselAsync(Kopfselektor(Kopfziel.Board));
         var antwort = await seite.RunAndWaitForResponseAsync(
-            () => SendeUndVerlasseDasPopoverAsync(Verlassen.Tab, Anlegeausgang.Angelegt, PruefeTastaturfokusAufEinrichtenAsync),
+            () => SendeUndVerlasseDasPopoverAsync(Verlassen.Tab, Anlegeausgang.Angelegt, PruefeTastaturfokusAufBoardAsync),
             antwort => antwort.Request.Method == "POST" && new Uri(antwort.Url).AbsolutePath == "/api/boards");
         Assert.That(antwort.Status, Is.EqualTo((int)System.Net.HttpStatusCode.Created));
     }
 
-    private Task PruefeTastaturfokusAufEinrichtenAsync() => PruefeSichtbarenKopffokusAsync(Kopfselektor(Kopfziel.Einrichten));
+    private Task PruefeTastaturfokusAufBoardAsync() => PruefeSichtbarenKopffokusAsync(Kopfselektor(Kopfziel.Board));
 
     public async Task PruefeFokusNachAnlegenAsync(bool prueftLadephase)
     {
@@ -103,10 +103,11 @@ internal sealed class Boardumschalter(IPage seite)
         await Assertions.Expect(Umschalter).ToBeFocusedAsync();
         var tabSchritte = kopfziel switch
         {
-            Kopfziel.Einrichten => 1,
-            Kopfziel.Rechte => 2,
-            Kopfziel.Konto => 3,
-            Kopfziel.Info => 4,
+            Kopfziel.Board => 1,
+            Kopfziel.Mehr => 2,
+            Kopfziel.Rechte => 3,
+            Kopfziel.Konto => 4,
+            Kopfziel.Info => 5,
             _ => throw new ArgumentOutOfRangeException(nameof(kopfziel))
         };
         for (var schritt = 0; schritt < tabSchritte; schritt++)
@@ -132,7 +133,7 @@ internal sealed class Boardumschalter(IPage seite)
     public async Task PruefeFokusNachVerlaufswechselAsync(Kopfziel kopfziel)
     {
         var ziel = "#board-umschalter";
-        if (kopfziel == Kopfziel.Konto)
+        if (kopfziel is Kopfziel.Konto or Kopfziel.Mehr)
         {
             ziel = Kopfselektor(kopfziel);
         }
@@ -140,7 +141,7 @@ internal sealed class Boardumschalter(IPage seite)
         var sofort = await seite.EvaluateAsync<string>("() => window.kopfwechsel.sofort");
         Assert.That(sofort, Is.EqualTo($"{ziel[1..]}:sichtbar"), "Sofort beim Verlaufswechsel");
         await PruefeSichtbarenKopffokusAsync(ziel);
-        if (kopfziel != Kopfziel.Konto)
+        if (kopfziel is not (Kopfziel.Konto or Kopfziel.Mehr))
         {
             var uebergabe = await seite.EvaluateAsync<string>("() => window.kopfwechsel.uebergabe");
             Assert.That(uebergabe, Is.EqualTo(ziel[1..]), "Direkte Übergabe vor dem Ausblenden");
@@ -149,7 +150,8 @@ internal sealed class Boardumschalter(IPage seite)
 
     private static string Kopfselektor(Kopfziel ziel) => ziel switch
     {
-        Kopfziel.Einrichten => "#board-einrichten-link",
+        Kopfziel.Board => "#zum-board",
+        Kopfziel.Mehr => "#mehr",
         Kopfziel.Rechte => "#rechte-link",
         Kopfziel.Konto => "#kontoknopf",
         Kopfziel.Info => "#info-knopf",
@@ -566,7 +568,7 @@ internal sealed class Boardumschalter(IPage seite)
         if (weg == Verlassen.Kontoknopf)
         {
             await seite.Locator("#kontoknopf").ClickAsync();
-            await PruefeKontofokusAsync("Einrichten");
+            await PruefeKontofokusAsync("Passwort ändern");
         }
         else if (weg == Verlassen.Tab)
         {
@@ -612,7 +614,7 @@ internal sealed class Boardumschalter(IPage seite)
 
     public async Task ZeigtAusgangUndOffenesKontomenueAsync()
     {
-        await PruefeOffenesKontomenueAsync("Einrichten");
+        await PruefeOffenesKontomenueAsync("Passwort ändern");
         Assert.That(await TrifftMittelpunktAsync("#board-fehler"), Is.True, "Der Ausgang ist verdeckt");
     }
 
@@ -655,5 +657,5 @@ internal sealed class Boardumschalter(IPage seite)
 
     public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.Wait });
 
-    private ILocator NaechstesKopfelement() => seite.Locator("#board-einrichten-link:visible, #kontoknopf").First;
+    private ILocator NaechstesKopfelement() => seite.Locator("#hauptnavigation :is(a,button):visible").First;
 }

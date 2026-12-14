@@ -14,7 +14,7 @@ public class PersonenImBrowserTests
 
     [TestCase(false, 1120)]
     [TestCase(true, 360)]
-    public async Task Wenn_mi_die_personen_ueber_das_kontomenue_oeffnet_blaettert_filtert_sucht_und_neu_laedt_dann_folgt_die_liste_der_adresse(
+    public async Task Wenn_mi_die_personen_ueber_das_hauptmenue_oeffnet_blaettert_filtert_sucht_und_neu_laedt_dann_folgt_die_liste_der_adresse(
         bool dunkel, int breite)
     {
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
@@ -22,10 +22,8 @@ public class PersonenImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(false, dunkel, breite);
         var maske = browser.Personen;
 
-        await maske.OeffneKontomenueAsync();
-        await Expect(maske.Kontoeintraege.Filter(new() { HasText = "Benutzer" })).ToHaveCountAsync(1);
-        await maske.OeffneKontomenueAsync();
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.PruefeEinzigenBenutzereintragAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
         await Expect(maske.Namen.First).ToHaveTextAsync("Architekt");
         await Expect(maske.ZeileMitName("Mira Imhof").Locator(".personen-chip")).ToHaveTextAsync("Mensch");
@@ -155,7 +153,7 @@ public class PersonenImBrowserTests
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(2);
 
         (string Abfrage, int Seite, bool Gueltig)[] seiten =
@@ -213,7 +211,7 @@ public class PersonenImBrowserTests
         await verzeichnis.Gegeben45PersonenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
 
         foreach (var seite in new[] { 2147483647, 1001 })

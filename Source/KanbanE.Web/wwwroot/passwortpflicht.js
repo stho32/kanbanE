@@ -35,7 +35,6 @@
     kanbanE.anmeldung.verbirgKontoFuerPflicht();
     verbirgInstanzadresse();
     seite.setzeSichtbar("board-wahl", false);
-    seite.setzeSichtbar("signale-hauptnavigation", false);
     seite.setzeSichtbar("info-knopf", false);
     document.getElementById("pflichtname").textContent = anmeldename;
     seite.setzeSichtbar("pflichtkopf", true);

@@ -43,7 +43,7 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(_seite.Locator("#pflicht-abmelden")).ToBeVisibleAsync();
         await Assertions.Expect(_seite.Locator("#konto")).ToBeHiddenAsync();
         await Assertions.Expect(_seite.Locator("#board-wahl")).ToBeHiddenAsync();
-        await Assertions.Expect(_seite.Locator("#signale-hauptnavigation")).ToBeHiddenAsync();
+        await Assertions.Expect(_seite.Locator("#hauptnavigation")).ToBeHiddenAsync();
         await Assertions.Expect(_seite.GetByRole(AriaRole.Menuitem, new() { Name = "Passwort ändern" })).ToHaveCountAsync(0);
         await Assertions.Expect(_seite.Locator("#anmelden")).ToBeHiddenAsync();
         await Assertions.Expect(_seite.Locator("#board-bereich")).ToBeHiddenAsync();

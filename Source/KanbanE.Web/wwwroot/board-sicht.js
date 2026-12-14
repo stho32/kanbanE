@@ -51,7 +51,6 @@
   let gewollteBewegungsmeldung = null;
   let zugriffVerlorenFuerDieStartseite = false;
   const rechteLinkDomElement = document.getElementById("rechte-link");
-  const einrichtenLinkDomElement = document.getElementById("board-einrichten-link");
   const chipsDomElement = document.getElementById("board-kopf-chips");
   const LANGER_NAME = 32;
   const fenster = kanbanE.aufgabenfenster;
@@ -114,13 +113,11 @@
     kanbanE.menue.schliesse(true, bahnenDomElement);
     const aktivesDomElement = document.activeElement;
     const infoKnopfDomElement = document.getElementById("info-knopf");
-    const fokusLiegtAufVerschwindendemKopfelement = aktivesDomElement === rechteLinkDomElement
-      || aktivesDomElement === einrichtenLinkDomElement || aktivesDomElement === infoKnopfDomElement;
-    if (fokusLiegtAufVerschwindendemKopfelement) {
-      // Im schmalen Kopf bleiben wir im Menü: Der erste boardunabhängige Eintrag übersteht den Wechsel.
-      const imKontomenue = document.getElementById("kontomenue").contains(aktivesDomElement);
-      const fokuszielDomElement = document.getElementById(imKontomenue ? "passwort-aendern-link" : "board-umschalter");
-      fokuszielDomElement.focus({ preventScroll: true });
+    const fokusFolgtDemBoard = aktivesDomElement === rechteLinkDomElement
+      || aktivesDomElement === document.getElementById("zum-board")
+      || aktivesDomElement === infoKnopfDomElement;
+    if (fokusFolgtDemBoard) {
+      document.getElementById("board-umschalter").focus({ preventScroll: true });
     }
 
     vergissDasFenster();
@@ -1715,8 +1712,6 @@
     const verwaltetDasBoard = board.recht === "administrator";
     rechteLinkDomElement.href = "#/board/" + encodeURIComponent(board.slug) + "/rechte";
     rechteLinkDomElement.hidden = !verwaltetDasBoard;
-    einrichtenLinkDomElement.href = "#/board/" + encodeURIComponent(board.slug) + "/allgemein";
-    einrichtenLinkDomElement.hidden = !verwaltetDasBoard;
   }
 
   // Schlussrahmen „zugriff.beendet“ sofort; ein sonst endgültig geschlossener Strom erst nach bestätigter 404 des Boards.
@@ -1803,7 +1798,6 @@
       slugDesGezeigtenBoards = "";
       gezeigtesBoard = null;
       rechteLinkDomElement.hidden = true;
-      einrichtenLinkDomElement.hidden = true;
       kanbanE.tasten.setzeOrt("");
     }
 

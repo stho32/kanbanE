@@ -414,7 +414,7 @@ internal sealed partial class BoardwechselImBrowser(IPage seite)
         await WarteAufBrowserNachNetzantwortAsync();
     }
 
-    private ILocator NaechstesKopfelement() => seite.Locator("#board-einrichten-link:visible, #kontoknopf").First;
+    private ILocator NaechstesKopfelement() => seite.Locator("#hauptnavigation :is(a,button):visible").First;
 }
 
 public sealed record Ansicht(int Breite, int Hoehe, bool IstTouch)

@@ -2,6 +2,7 @@
   "use strict";
 
   const kanbanE = window.kanbanE;
+  const kopfDomElement = document.getElementById("hauptnavigation");
   const ziele = [];
   let aktiv = false;
   let board = {};
@@ -47,12 +48,35 @@
 
   function aktiviere() {
     aktiv = true;
+    if (kopfDomElement) kopfDomElement.hidden = false;
   }
 
   function sperre() {
     kanbanE.tasten.verwirfFolge();
+    if (kopfDomElement) {
+      kanbanE.menue.schliesse(false, kopfDomElement);
+      kopfDomElement.hidden = true;
+    }
     aktiv = false;
     board = {};
+  }
+
+  function zeigeMenue(anker) {
+    if (!aktiv) return;
+    if (anker.getAttribute("aria-expanded") === "true") {
+      kanbanE.menue.schliesse(true, kopfDomElement);
+      return;
+    }
+    const eintraege = angebotene().filter(ziel => ziel.hash).map(ziel => ({
+      text: ziel.text, kuerzel: ziel.kuerzel, href: adresse(ziel)
+    }));
+    kanbanE.menue.oeffne({ anker, eintraege });
+  }
+
+  if (kopfDomElement) {
+    const mehrDomElement = document.getElementById("mehr");
+    mehrDomElement.addEventListener("click", () => zeigeMenue(mehrDomElement));
+    window.addEventListener("hashchange", () => kanbanE.menue.schliesse(true, kopfDomElement));
   }
 
   kanbanE.navigation = { registriereZiel, angebotene, setzeBoard, aktiviere, sperre };

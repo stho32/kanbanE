@@ -16,29 +16,11 @@ internal sealed partial class Anmeldeseite
 
     private async Task<ILocator> ZeigeEinrichtenAsync(bool mitTastatur)
     {
-        ILocator einrichten;
-        var imKontomenue = await _seite.EvaluateAsync<bool>("() => innerWidth < 600");
-        if (imKontomenue)
-        {
-            if (mitTastatur)
-            {
-                await _seite.Locator("#kontoknopf").PressAsync("Enter");
-            }
-            else
-            {
-                await OeffneKontomenueAsync();
-            }
-            einrichten = _seite.Locator("#kontomenue").GetByRole(AriaRole.Menuitem, new() { Name = "Einrichten", Exact = true });
-        }
-        else
-        {
-            einrichten = _seite.GetByRole(AriaRole.Link, new() { Name = "Einrichten", Exact = true });
-            if (mitTastatur)
-            {
-                await einrichten.FocusAsync();
-            }
-        }
-
+        var knopf = _seite.Locator("#hauptnavigation button:visible");
+        if (mitTastatur) await knopf.PressAsync("Enter");
+        else await knopf.ClickAsync();
+        var einrichten = _seite.GetByRole(AriaRole.Menuitem, new() { Name = "Einrichten, Kürzel g dann e", Exact = true });
+        if (mitTastatur) await _seite.Keyboard.PressAsync("End");
         await Assertions.Expect(einrichten).ToBeVisibleAsync(new() { Timeout = 3000 });
         return einrichten;
     }

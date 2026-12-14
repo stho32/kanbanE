@@ -68,7 +68,7 @@ public sealed class KuerzelFokusNachListenwechselBrowserTests
     {
         if (maske == Maske.Personen)
         {
-            await browser.Personen.OeffneUeberKontomenueAsync();
+            await browser.Personen.OeffneUeberHauptmenueAsync();
             return (browser.Personen.Suchfeld, browser.Personen.Zeilen, browser.Personen.Laedt, browser.Personen.Status);
         }
 

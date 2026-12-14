@@ -36,7 +36,7 @@ internal sealed class Avatarwelt(Fuellzeichenwelt welt) : IAsyncDisposable
         var browser = await welt.Welt.GegebenMiImBrowserAufEntwicklungAsync();
         try
         {
-            await browser.Personen.OeffneUeberKontomenueAsync();
+            await browser.Personen.OeffneUeberHauptmenueAsync();
             return browser;
         }
         catch

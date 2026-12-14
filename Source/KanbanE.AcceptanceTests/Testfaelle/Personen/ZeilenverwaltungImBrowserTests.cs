@@ -24,7 +24,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true, false, breite);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         var erwartet = new Dictionary<string, string[]>
@@ -56,7 +56,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(false, false, breite);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.VerwaltungsknoepfeImDokument).ToHaveCountAsync(0);
@@ -81,7 +81,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         var angebote = await maske.Seite.Page.EvaluateAsync<string[][]>("""
             () => [
@@ -114,7 +114,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         Assert.That((await maske.AktionenDerZeileAsync("xx")).Where(aktion => aktion is "passwort" or "verlauf" or "loeschen"), Is.EqualTo(new[] { "verlauf" }));
@@ -132,7 +132,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true, dunkel, breite);
         var maske = browser.Personen;
         var dialoge = browser.Benutzer;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.AnmeldezellenDerZeile("jb").Nth(1)).ToHaveTextAsync(new Regex(@"Zustand\s*aktiv"));
 
         await maske.Aktionsknopf("jb", "passwort").ClickAsync();
@@ -176,7 +176,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
         var dialoge = browser.Benutzer;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await maske.Aktionsknopf("mi", "loeschen").ClickAsync();
         await Expect(dialoge.Loeschtitel).ToHaveTextAsync("Mira Imhof (mi) löschen?");
@@ -226,7 +226,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
         var dialoge = browser.Benutzer;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await maske.Aktionsknopf("jb", "passwort").ClickAsync();
         await Expect(dialoge.Neusetztitel).ToHaveTextAsync("Passwort neu setzen · Jonas Bauer (jb)");
         await dialoge.NeuesPasswortfeld.FillAsync(NeuesPasswort);
@@ -256,7 +256,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
         var dialoge = browser.Benutzer;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.ZeileMitKuerzel("x1")).ToContainTextAsync(name);
 
         await maske.Aktionsknopf("x1", "passwort").ClickAsync();
@@ -289,7 +289,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
         var dialoge = browser.Benutzer;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await maske.Aktionsknopf("jb", aktion).ClickAsync();
         if (aktion == "passwort")
         {
@@ -331,7 +331,7 @@ public class ZeilenverwaltungImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true, mitRueckwaertsCache: true);
         var maske = browser.Personen;
         var dialoge = browser.Benutzer;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await maske.Aktionsknopf("jb", "passwort").ClickAsync();
         await dialoge.ErzeugeNeusetzVorschlagAsync();
         var vorschlag = await dialoge.NeuesPasswortfeld.InputValueAsync();

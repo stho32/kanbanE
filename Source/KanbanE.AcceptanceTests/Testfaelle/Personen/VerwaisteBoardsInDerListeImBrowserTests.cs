@@ -21,7 +21,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenMitVerwaistenBoardsAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await maske.LadeNeuAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
@@ -48,7 +48,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.BoardfolgenDerZeile("al").Nth(1)).ToHaveTextAsync(Satz("Archiv <b>2019</b>"));
         await Expect(maske.BoardfolgenDerZeile("al").Nth(1).Locator("bdi")).ToHaveTextAsync("Archiv <b>2019</b>");
@@ -62,7 +62,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenMitVerwaistenBoardsAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.BoardfolgenDerZeile("al")).ToHaveCountAsync(2);
 
         await verzeichnis.GegebenJbAlsAdministratorAsync(Personenverzeichnis.Altsystem);
@@ -82,7 +82,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Boardfolgen).ToHaveCountAsync(0);
@@ -98,7 +98,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(false, false, breite);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Boardfolgen).ToHaveCountAsync(0);
@@ -113,13 +113,13 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenMitVerwaistenBoardsAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.BoardfolgenDerZeile("al")).ToHaveCountAsync(2);
         Assert.That(await maske.BehaltenesAsync(), Does.Contain(ArchivjahrImTesttitel));
 
         await browser.MeldeAbAsync();
         await browser.MeldeAnAsync(Personenverzeichnis.Mi, Personenverzeichnis.PasswortVonMi);
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Boardfolgen).ToHaveCountAsync(0);
@@ -133,7 +133,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenMitVerwaistenBoardsAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.BoardfolgenDerZeile("al")).ToHaveCountAsync(2);
         Assert.That(await maske.BehaltenesAsync(), Does.Contain(ArchivjahrImTesttitel));
         await maske.Seite.Page.RouteAsync(new System.Text.RegularExpressions.Regex("/api/personen\\?"), route =>
@@ -169,7 +169,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenMitVerwaistenBoardsMitTitelnAsync(titel);
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await maske.Filter("Stillgelegte").ClickAsync();
 
         await Expect(maske.KuerzelDerZeilen).ToHaveTextAsync(["al"]);
@@ -208,7 +208,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
 
         await browser.MeldeAbAsync();
         await browser.MeldeAnAsync(Personenverzeichnis.Mi, Personenverzeichnis.PasswortVonMi);
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(navigation.Erfolg).ToHaveTextAsync("");
         await Expect(maske.Boardfolgen).ToHaveCountAsync(0);
     }
@@ -242,7 +242,7 @@ public class VerwaisteBoardsInDerListeImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true, dunkel, breite);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.BoardfolgenDerZeile("al")).ToHaveCountAsync(3);
         foreach (var satz in await maske.BoardfolgenDerZeile("al").AllAsync())

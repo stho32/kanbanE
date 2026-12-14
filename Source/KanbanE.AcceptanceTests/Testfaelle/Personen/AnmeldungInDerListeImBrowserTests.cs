@@ -18,7 +18,7 @@ public class AnmeldungInDerListeImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Spaltenkoepfe).ToHaveTextAsync(["Name", "Kürzel", "Art", "Anmeldung", "Anmeldename", "Zustand", "Anlegedatum", "Aktionen"]);
@@ -55,7 +55,7 @@ public class AnmeldungInDerListeImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(false, false, breite);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Anmeldespaltenkoepfe).ToHaveCountAsync(0);
@@ -78,7 +78,7 @@ public class AnmeldungInDerListeImBrowserTests
         await using (var alsSuperadmin = await verzeichnis.MeldeImBrowserAnAsync(true))
         {
             var maske = alsSuperadmin.Personen;
-            await maske.OeffneUeberKontomenueAsync();
+            await maske.OeffneUeberHauptmenueAsync();
             await Expect(maske.Zeilen).ToHaveCountAsync(6);
             Assert.That(await maske.Suchfeld.GetAttributeAsync("placeholder"), Is.EqualTo("Name, Kürzel oder Anmeldename"));
 
@@ -91,7 +91,7 @@ public class AnmeldungInDerListeImBrowserTests
         await using (var alsMi = await verzeichnis.MeldeImBrowserAnAsync())
         {
             var maske = alsMi.Personen;
-            await maske.OeffneUeberKontomenueAsync();
+            await maske.OeffneUeberHauptmenueAsync();
             await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
             await maske.SucheAsync("jbauer");
@@ -109,12 +109,12 @@ public class AnmeldungInDerListeImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.AnmeldezellenDerZeile("jb")).ToHaveCountAsync(3);
 
         await browser.MeldeAbAsync();
         await browser.MeldeAnAsync(Personenverzeichnis.Mi, Personenverzeichnis.PasswortVonMi);
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Anmeldespaltenkoepfe).ToHaveCountAsync(0);
@@ -131,7 +131,7 @@ public class AnmeldungInDerListeImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await maske.SucheAsync(marker);
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.AnmeldezellenDerZeile("jb").Nth(0)).ToContainTextAsync(marker);
@@ -148,7 +148,7 @@ public class AnmeldungInDerListeImBrowserTests
         Assert.That(maske.Adresse, Does.Not.Contain(marker), "Adresse nach dem Abmelden");
 
         await browser.MeldeAnAsync(Personenverzeichnis.Mi, Personenverzeichnis.PasswortVonMi);
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Suchfeld).ToHaveValueAsync("");
         var spuren = await maske.VerlaufsspurenAsync(5);
@@ -165,7 +165,7 @@ public class AnmeldungInDerListeImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await maske.SucheAsync(marker);
         await Expect(maske.KuerzelDerZeilen).ToHaveTextAsync(["jb"]);
         await Expect(maske.AnmeldezellenDerZeile("jb").Nth(0)).ToContainTextAsync(marker);
@@ -189,7 +189,7 @@ public class AnmeldungInDerListeImBrowserTests
         await browser.MeldeAbAsync();
         await Expect(maske.Anmeldeseite).ToBeVisibleAsync();
         await browser.MeldeAnAsync(Personenverzeichnis.Mi, Personenverzeichnis.PasswortVonMi);
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
         await Expect(maske.Suchfeld).ToHaveValueAsync("");
@@ -205,7 +205,7 @@ public class AnmeldungInDerListeImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await maske.Filter("Mit Anmeldung").ClickAsync();
         await maske.SucheAsync("Mira");
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
@@ -231,7 +231,7 @@ public class AnmeldungInDerListeImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(7);
         await Expect(maske.ZeileMitKuerzel("x1")).ToContainTextAsync(name);

@@ -200,7 +200,7 @@ internal sealed partial class Anmeldeseite
         await OeffneKontomenueAsync();
         var eintraege = _seite.Locator("#kontomenue [role=menuitem]:visible:not(:disabled)");
         var kennungen = await eintraege.EvaluateAllAsync<string[]>("eintraege => eintraege.map(eintrag => eintrag.id)");
-        var pflichtfolge = new[] { "passwort-aendern-link", "personen-link", "keys-link", "anzeige-oeffnen", "abmelden" };
+        var pflichtfolge = new[] { "passwort-aendern-link", "keys-link", "anzeige-oeffnen", "abmelden" };
         Assert.That(kennungen.Where(pflichtfolge.Contains), Is.EqualTo(pflichtfolge));
         Assert.That(kennungen[0], Is.EqualTo("passwort-aendern-link"));
         Assert.That(kennungen[^1], Is.EqualTo("abmelden"));

@@ -12,17 +12,15 @@ public class EineSeiteBenutzerImBrowserTests
 {
     [TestCase(false, 1120)]
     [TestCase(true, 360)]
-    public async Task Wenn_mi_im_kontomenue_benutzer_waehlt_dann_zeigt_die_seite_alle_sechs_mit_art_und_anmeldung_und_die_filter_zerlegen_sie(bool dunkel, int breite)
+    public async Task Wenn_mi_im_hauptmenue_benutzer_waehlt_dann_zeigt_die_seite_alle_sechs_mit_art_und_anmeldung_und_die_filter_zerlegen_sie(bool dunkel, int breite)
     {
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(false, dunkel, breite);
         var maske = browser.Personen;
 
-        await maske.OeffneKontomenueAsync();
-        await Expect(maske.Kontoeintraege.Filter(new() { HasText = "Benutzer" })).ToHaveCountAsync(1);
+        await maske.PruefeEinzigenBenutzereintragAsync();
         await Expect(maske.Kontoeintraege.Filter(new() { HasText = "Personen" })).ToHaveCountAsync(0);
-        await maske.OeffneKontomenueAsync();
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Ueberschrift).ToHaveTextAsync("Benutzer");
         await maske.ErwarteFenstertitelAsync("kanbanE – Benutzer");
@@ -79,7 +77,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
         await maske.Filter("Agenten").ClickAsync();
@@ -112,7 +110,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
         var verlauf = await maske.VerlaufslaengeAsync();
@@ -150,12 +148,12 @@ public class EineSeiteBenutzerImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
 
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
 
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.AnmeldungDerZeile("al")).ToContainTextAsync("gelöscht");
         await Expect(maske.AnmeldungDerZeile("pk")).ToContainTextAsync("ohne");
-        await Expect(maske.Kontoeintraege.Filter(new() { HasText = "Benutzer" })).ToHaveCountAsync(1);
+        await maske.PruefeEinzigenBenutzereintragAsync();
     }
 
     [Test]
@@ -164,7 +162,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
         await maske.VerzoegereListeAsync(1500);
@@ -201,7 +199,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
         foreach (var (link, suchtext, kuerzel) in new[]
@@ -237,7 +235,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         var ueberlang = new string('q', 65);
 
@@ -274,7 +272,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         var ueberlang = new string('q', 65);
 
@@ -334,7 +332,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
         await maske.OeffneAdresseAsync("#/personen?art=agent&q=Mira%20Imhof&proSeite=100000&next=//boese.example");
@@ -352,7 +350,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
         await maske.Suchfeld.PressSequentiallyAsync("pk");
@@ -382,7 +380,7 @@ public class EineSeiteBenutzerImBrowserTests
             await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
             await using var browser = await verzeichnis.MeldeImBrowserAnAsync(alsSuperadmin, false, 360);
             var maske = browser.Personen;
-            await maske.OeffneUeberKontomenueAsync();
+            await maske.OeffneUeberHauptmenueAsync();
             await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
             // Der Superadmin mit Sitzung hat seit I0233 drei Spalten der Anmeldung mehr (Matrix D1: für mi gibt es sie nicht).
@@ -408,7 +406,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Ansage).ToHaveAttributeAsync("role", "status");
         await Expect(maske.Ansage).ToHaveTextAsync("6 Personen gefunden.");
@@ -437,7 +435,7 @@ public class EineSeiteBenutzerImBrowserTests
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneUeberKontomenueAsync();
+        await maske.OeffneUeberHauptmenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await maske.BeantworteListeAsync(500, "{}");
         await maske.Filter("Agenten").ClickAsync();

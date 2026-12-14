@@ -43,7 +43,8 @@ internal sealed partial class Anmeldeseite
 
     public async Task HatKeinenZugangZuSpaltenAsync()
     {
-        await _seite.GetByRole(AriaRole.Link, new() { Name = "Einrichten", Exact = true }).ClickAsync();
+        var einrichten = await ZeigeEinrichtenAsync(false);
+        await einrichten.ClickAsync();
         await Assertions.Expect(_seite.Locator("#allgemein-navigation").GetByRole(AriaRole.Link, new() { Name = "Spalten", Exact = true })).ToHaveCountAsync(0);
     }
 

@@ -22,7 +22,7 @@ public sealed class KuerzelBindungImBrowserTests
         var standEntw = await welt.StandDerFolgenAsync("entw", "entw2");
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
         await dialog.SchreibeStandDerWarnungUmAsync(standEntw);
 
         await dialog.Zeilenaktion(Fremdtext).ClickAsync();
@@ -54,7 +54,7 @@ public sealed class KuerzelBindungImBrowserTests
         var standPk = await welt.StandDerFolgenAsync("pk", "pko");
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
 
         await dialog.Zeilenaktion("Prüfagent").ClickAsync();
         await dialog.PruefeFolgenAsync("pko");
@@ -103,7 +103,7 @@ public sealed class KuerzelBindungImBrowserTests
         var standEntw = await welt.StandDerFolgenAsync("entw", "entw2");
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
 
         await dialog.Zeilenaktion("Prüfagent").ClickAsync();
         await dialog.PruefeFolgenAsync("pko");
@@ -131,7 +131,7 @@ public sealed class KuerzelBindungImBrowserTests
         await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
         await dialog.MeldeAusgetauschtesZielAsync("anwendung.ausgetauscht");
 
         await dialog.Zeilenaktion("Prüfagent").ClickAsync();

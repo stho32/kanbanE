@@ -109,7 +109,6 @@
     seite.zeigeNur(["instanz-signale"]);
     seite.setzeTitel("Einstellungen der Instanz");
     seite.setzeZustand("angemeldet");
-    element("signale-hauptnavigation").hidden = false;
     element("signale-superadmin").hidden = !darfPflegen;
     for (const abschnitt of ["signale", "klassen", "anwendungen", "git-remotes", "transkripte", "nummernkreise", "ablageordner"]) {
       element(`${abschnitt}-inhalt`).hidden = abschnitt !== bereich;
@@ -128,7 +127,6 @@
   function verwirf() {
     leseKennung += 1;
     schliesseAktion(false);
-    element("signale-hauptnavigation").hidden = true;
     element("signale-superadmin").hidden = true;
   }
 

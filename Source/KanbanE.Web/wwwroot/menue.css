@@ -33,3 +33,4 @@
 }
 .spaltenmenue-knopf svg{width:16px;height:16px;fill:currentColor}
 .aktionsmenue kbd{float:right;margin-inline-start:var(--kd-s3);padding:0 var(--kd-s2);border:1px solid currentColor;border-radius:4px}
+.aktionsmenue a[role=menuitem]{display:flex;align-items:center;justify-content:space-between;text-decoration:none}

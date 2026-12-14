@@ -40,8 +40,14 @@
   }
 
   function baueEintrag(flaecheDomElement, eintrag) {
-    const knopfDomElement = document.createElement("button");
-    knopfDomElement.type = "button";
+    let knopfDomElement;
+    if (eintrag.href) {
+      knopfDomElement = document.createElement("a");
+      knopfDomElement.href = eintrag.href;
+    } else {
+      knopfDomElement = document.createElement("button");
+      knopfDomElement.type = "button";
+    }
     knopfDomElement.tabIndex = -1;
     knopfDomElement.setAttribute("role", "menuitem");
     knopfDomElement.textContent = eintrag.text;
@@ -60,7 +66,7 @@
       flaecheDomElement.append(knopfDomElement);
       knopfDomElement.addEventListener("click", function () {
         schliesse(true);
-        eintrag.aktion();
+        if (!eintrag.href) eintrag.aktion();
       });
     }
 

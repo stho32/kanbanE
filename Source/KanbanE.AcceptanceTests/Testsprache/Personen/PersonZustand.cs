@@ -213,7 +213,7 @@ internal sealed class PersonZustand : IAsyncDisposable
                 await seite.MeldeAnAsync("mi", PersonenApi.EigenesPasswort);
             }
 
-            await seite.Personen.OeffneUeberKontomenueAsync();
+            await seite.Personen.OeffneUeberHauptmenueAsync();
             return seite;
         }
         catch

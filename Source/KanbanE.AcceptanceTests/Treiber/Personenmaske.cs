@@ -183,10 +183,18 @@ internal sealed class Personenmaske(IPage seite)
 
     public ILocator Feld(string feld) => seite.Locator($"#personen-{feld}");
 
-    public async Task OeffneUeberKontomenueAsync()
+    public async Task PruefeEinzigenBenutzereintragAsync()
     {
-        await seite.Locator("#kontoknopf").ClickAsync();
-        var eintrag = seite.GetByRole(AriaRole.Menuitem, new() { Name = "Benutzer", Exact = true });
+        await Expect(Kontoeintraege.Filter(new() { HasText = "Benutzer" })).ToHaveCountAsync(0);
+        await seite.Locator("#hauptnavigation button:visible").ClickAsync();
+        await Expect(seite.Locator("#aktionsmenue [href='#/benutzer']")).ToHaveCountAsync(1);
+        await seite.Keyboard.PressAsync("Escape");
+    }
+
+    public async Task OeffneUeberHauptmenueAsync()
+    {
+        await seite.Locator("#hauptnavigation button:visible").ClickAsync();
+        var eintrag = seite.GetByRole(AriaRole.Menuitem, new() { Name = "Benutzer, Kürzel g dann p", Exact = true });
         await Expect(eintrag).ToHaveAttributeAsync("href", Route);
         await eintrag.ClickAsync();
         await Expect(Liste).ToBeVisibleAsync();
@@ -208,7 +216,6 @@ internal sealed class Personenmaske(IPage seite)
 
     public async Task<float> BreiteDerKopfzeileAsync() => (await Kopfzeile.BoundingBoxAsync())?.Width ?? 0;
 
-    public Task OeffneKontomenueAsync() => seite.Locator("#kontoknopf").ClickAsync();
 
     public Task OeffneAdresseAsync(string hash) => seite.EvaluateAsync("hash => location.hash = hash", hash);
 

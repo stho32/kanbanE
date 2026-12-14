@@ -473,7 +473,6 @@
     beschrifteKonto();
     seite.setzeSichtbar("konto", true);
     seite.setzeSichtbar("passwort-aendern-link", !nurEinrichtung);
-    seite.setzeSichtbar("personen-link", !nurEinrichtung);
     seite.setzeSichtbar("keys-link", !nurEinrichtung);
     seite.setzeSichtbar("anzeige-oeffnen", !nurEinrichtung);
     kanbanE.signale.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
@@ -586,44 +585,6 @@
   function schliesseKontomenue() {
     document.getElementById("kontoknopf").setAttribute("aria-expanded", "false");
     seite.setzeSichtbar("kontomenue", false);
-  }
-
-  function bindeVerwaltungslinksAnDieKopfbreite() {
-    const kopfIstSchmal = window.matchMedia("(width < 600px)");
-    const kontoDomElement = document.getElementById("kontoknopf");
-    const menueDomElement = document.getElementById("kontomenue");
-    const passwortDomElement = document.getElementById("passwort-aendern-link");
-    const verwaltungslinks = ["board-einrichten-link", "rechte-link"].map(id => document.getElementById(id));
-
-    function ordneVerwaltungslinksEin() {
-      const fokusDomElement = document.activeElement;
-      const fokusWirdVersetzt = verwaltungslinks.includes(fokusDomElement);
-      for (const linkDomElement of verwaltungslinks) {
-        if (kopfIstSchmal.matches) {
-          passwortDomElement.before(linkDomElement);
-          linkDomElement.setAttribute("role", "menuitem");
-        } else {
-          kontoDomElement.before(linkDomElement);
-          linkDomElement.removeAttribute("role");
-        }
-        linkDomElement.classList.toggle("konto-eintrag", kopfIstSchmal.matches);
-        linkDomElement.classList.toggle("rechte-eintrag", !kopfIstSchmal.matches);
-      }
-      if (fokusWirdVersetzt) {
-        kontoDomElement.focus({ preventScroll: true });
-        schliesseKontomenue();
-      }
-    }
-
-    for (const linkDomElement of verwaltungslinks) {
-      linkDomElement.addEventListener("click", () => {
-        if (!menueDomElement.contains(linkDomElement)) return;
-        kontoDomElement.focus({ preventScroll: true });
-        schliesseKontomenue();
-      });
-    }
-    kopfIstSchmal.addEventListener("change", ordneVerwaltungslinksEin);
-    ordneVerwaltungslinksEin();
   }
 
   function beiTasteImKontomenue(ereignis) {
@@ -755,7 +716,6 @@
   }
 
   document.getElementById("anmeldung").addEventListener("submit", beimAnmelden);
-  bindeVerwaltungslinksAnDieKopfbreite();
   document.getElementById("kontoknopf").addEventListener("click", beimKontoknopf);
   document.getElementById("kontomenue").addEventListener("keydown", beiTasteImKontomenue);
   document.getElementById("kontomenue").addEventListener("focusout", beimFokusVerlassenDesKontomenues);
@@ -767,13 +727,6 @@
     if (kanbanE.passwortAendern.istRoute()) {
       ereignis.preventDefault();
       kanbanE.passwortAendern.fokussiereTitel();
-    }
-  });
-  document.getElementById("personen-link").addEventListener("click", function (ereignis) {
-    schliesseKontomenue();
-    if (kanbanE.personen.istRoute()) {
-      ereignis.preventDefault();
-      kanbanE.personen.fokussiereTitel();
     }
   });
   document.getElementById("keys-link").addEventListener("click", function (ereignis) {

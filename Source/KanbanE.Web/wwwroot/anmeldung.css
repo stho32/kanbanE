@@ -56,3 +56,6 @@
   .kz :is(.info-knopf,.kontoknopf){min-inline-size:max(44px,var(--kd-ziel))}
   .kz .kontomenue{max-block-size:calc(100dvh - max(44px,var(--kd-head-h)) - var(--kd-s3));overflow:auto}
 }
+#hauptnavigation{display:flex;align-items:stretch;flex:none;position:relative}
+#hauptnavigation > :is(a,button){display:flex;align-items:center;justify-content:center;min-inline-size:var(--kd-ziel);padding:0 var(--kd-s3);background:none;border:0;color:var(--kd-head-link);font:inherit;text-decoration:none;cursor:pointer}
+#hauptnavigation > :is(a,button):is(:hover,[aria-expanded=true]){background:var(--kd-head-line)}

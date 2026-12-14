@@ -1,10 +1,6 @@
 .haupt:has(.signale-rahmen:not([hidden])){padding:0;align-items:stretch}
 body:has(.signale-rahmen:not([hidden])) #board-wahl{display:none}
 .signale-rahmen{display:grid;grid-template-columns:208px minmax(0,1fr);flex:1}
-.signale-hauptnavigation{display:flex;align-items:stretch;color:var(--kd-head-muted)}
-.signale-hauptnavigation > *{display:flex;align-items:center;padding-inline:var(--kd-s4)}
-.signale-hauptnavigation a,.signale-hauptnavigation [aria-current]{color:var(--kd-head-link)}
-.signale-hauptnavigation a:focus-visible{outline-offset:-2px}
 .signale-rollenhinweis{align-self:center;padding:0 var(--kd-s3);margin-inline-end:var(--kd-s3);font-size:11px;
   color:var(--kd-modus-text);background:var(--kd-modus);border:1px solid var(--kd-modus-linie)}
 .signale-navigation{background:var(--kd-surface);border-inline-end:1px solid var(--kd-line);padding:var(--kd-s5) var(--kd-s4)}
@@ -55,12 +51,11 @@ body:has(.signale-rahmen:not([hidden])) #board-wahl{display:none}
 form[aria-busy="true"] .signal-farbwahl{cursor:default}
 
 @media (width < 720px){
-  .signale-hauptnavigation > *{padding-inline:var(--kd-s2)}
 }
 
 @media (width < 600px){
   .signale-rahmen{grid-template-columns:minmax(0,1fr);align-content:start}
-  .signale-hauptnavigation,.signale-navigation{display:none}
+  .signale-navigation{display:none}
   .signale-bereichsauswahl{display:flex;align-items:center;justify-content:space-between;gap:var(--kd-s3);
     padding:var(--kd-s3) var(--kd-s4);border-block-end:1px solid var(--kd-line);background:var(--kd-surface)}
   .signale-inhalt{padding:var(--kd-s4)}

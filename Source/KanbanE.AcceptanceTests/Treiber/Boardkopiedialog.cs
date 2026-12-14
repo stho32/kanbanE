@@ -73,7 +73,8 @@ internal sealed class Boardkopiedialog(IPage seite)
 
     public async Task OeffneInAllgemeinAsync()
     {
-        await seite.Locator("#board-einrichten-link").ClickAsync();
+        await seite.Locator("#hauptnavigation button:visible").ClickAsync();
+        await seite.GetByRole(AriaRole.Menuitem, new() { Name = "Einrichten, Kürzel g dann e" }).ClickAsync();
         await OeffneVonAllgemeinAusAsync();
     }
 

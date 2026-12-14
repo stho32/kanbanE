@@ -21,7 +21,7 @@ public sealed class KuerzelAendernImBrowserTests
         var stand = await welt.StandDerFolgenAsync("pk", "pko");
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
         await dialog.MeldeAusgetauschtesZielAsync(code);
 
         await dialog.Zeilenaktion("Prüfagent").ClickAsync();
@@ -51,7 +51,7 @@ public sealed class KuerzelAendernImBrowserTests
         await using var browser = await welt.ImBrowserAsync(true, dunkel, breite);
         var personen = browser.Personen;
         var dialog = browser.Kuerzel;
-        await personen.OeffneUeberKontomenueAsync();
+        await personen.OeffneUeberHauptmenueAsync();
 
         await dialog.Zeilenaktion("Prüfagent").ClickAsync();
         await Expect(dialog.Dialog).ToBeVisibleAsync();
@@ -87,7 +87,7 @@ public sealed class KuerzelAendernImBrowserTests
         await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
         var zeilenaktion = dialog.Zeilenaktion("Prüfagent");
 
         await zeilenaktion.ClickAsync();
@@ -122,7 +122,7 @@ public sealed class KuerzelAendernImBrowserTests
         await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
 
         await dialog.Zeilenaktion("Prüfagent").ClickAsync();
         await dialog.PruefeFolgenAsync(neu);
@@ -142,7 +142,7 @@ public sealed class KuerzelAendernImBrowserTests
         await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
         await dialog.VerzoegereWechselAsync(1500);
 
         await dialog.Zeilenaktion("Prüfagent").ClickAsync();
@@ -162,7 +162,7 @@ public sealed class KuerzelAendernImBrowserTests
         await welt.GegebenEinAgentAsync(welt.Superadmin, "bild", Fremdtext);
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
 
         await dialog.Zeilenaktion(Fremdtext).ClickAsync();
         await Expect(dialog.Personenzeile).ToHaveTextAsync($"{Fremdtext} · Bisheriges Kürzel: bild");
@@ -181,7 +181,7 @@ public sealed class KuerzelAendernImBrowserTests
         await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
 
         await dialog.ZeilenaktionDerPerson("jb").ClickAsync();
         await dialog.PruefeFolgenAsync("jbx");
@@ -201,7 +201,7 @@ public sealed class KuerzelAendernImBrowserTests
         await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
         await welt.GegebenEinAgentAsync(welt.Mi, "entw", "Entwickler");
         await using var mi = await welt.ImBrowserAsync(false);
-        await mi.Personen.OeffneUeberKontomenueAsync();
+        await mi.Personen.OeffneUeberHauptmenueAsync();
         await Expect(mi.Personen.Zeilen).ToHaveCountAsync(4);
 
         await Expect(mi.Personen.Seite.GetByText("Kürzel ändern")).ToHaveCountAsync(0);
@@ -211,7 +211,7 @@ public sealed class KuerzelAendernImBrowserTests
         Assert.That(mi.Kuerzel.Pruefanfragen, Is.Zero);
 
         await using var superadmin = await welt.ImBrowserAsync(true);
-        await superadmin.Personen.OeffneUeberKontomenueAsync();
+        await superadmin.Personen.OeffneUeberHauptmenueAsync();
         await Expect(superadmin.Personen.Zeilen).ToHaveCountAsync(4);
         await Expect(superadmin.Kuerzel.AlleZeilenaktionen).ToHaveCountAsync(4);
         await Expect(superadmin.Kuerzel.Aktionsspaltenkopf).ToBeVisibleAsync();
@@ -224,7 +224,7 @@ public sealed class KuerzelAendernImBrowserTests
         await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
         await using var browser = await welt.ImBrowserAsync(true);
         var dialog = browser.Kuerzel;
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
         await dialog.BrichWechselAbAsync();
 
         await dialog.Zeilenaktion("Prüfagent").ClickAsync();
@@ -246,7 +246,7 @@ public sealed class KuerzelAendernImBrowserTests
     {
         await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
         await using var browser = await welt.ImBrowserAsync(true);
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
 
         await browser.Personen.OeffneAnlegenAsync();
 

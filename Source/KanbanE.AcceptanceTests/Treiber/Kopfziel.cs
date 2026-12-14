@@ -2,7 +2,8 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 public enum Kopfziel
 {
-    Einrichten,
+    Board,
+    Mehr,
     Rechte,
     Info,
     Konto

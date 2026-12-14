@@ -19,7 +19,7 @@ public sealed class SpaltenlistenBrowserTests
     {
         await using var welt = await DieSechsPersonen.GegebenAsync();
         await using var browser = await welt.MeldeImBrowserAnAsync(alsSuperadmin, breite: 1280);
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
         await Expect(browser.Personen.Zeilen).ToHaveCountAsync(6);
 
         await SpaltenlistenAbtastung.PruefeAufJederBreiteAsync(browser, Spaltenlistenart.Benutzer, Benutzerspalten(alsSuperadmin), "mi");
@@ -80,7 +80,7 @@ public sealed class SpaltenlistenBrowserTests
         await using var welt = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
         await welt.Gegeben45PersonenAsync();
         await using var browser = await welt.MeldeImBrowserAnAsync(true, breite: 360);
-        await browser.Personen.OeffneUeberKontomenueAsync();
+        await browser.Personen.OeffneUeberHauptmenueAsync();
         await Expect(browser.Personen.Zeilen).ToHaveCountAsync(40);
 
         await browser.Personen.BlaettereWeiterAsync();

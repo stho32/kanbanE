@@ -27,7 +27,7 @@ internal sealed class Rueckwegleiste(IPage seite)
 
     public ILocator Startseitenlinks => seite.GetByRole(AriaRole.Link, new() { Name = "Zur Startseite", Exact = true });
 
-    public ILocator LinksZumBoard => seite.Locator("a[href='#/']:visible");
+    public ILocator LinksZumBoard => seite.Locator("a[href='#/']:visible:not(#zum-board)");
 
     public ILocator Seitentitel => seite.Locator("h1:visible");
 
@@ -37,8 +37,12 @@ internal sealed class Rueckwegleiste(IPage seite)
 
     public async Task OeffneUeberKontomenueAsync(string eintrag)
     {
-        await seite.Locator("#kontoknopf").ClickAsync();
-        await seite.GetByRole(AriaRole.Menuitem, new() { Name = eintrag, Exact = true }).ClickAsync();
+        if (eintrag == "Benutzer") await new Personenmaske(seite).OeffneUeberHauptmenueAsync();
+        else
+        {
+            await seite.Locator("#kontoknopf").ClickAsync();
+            await seite.GetByRole(AriaRole.Menuitem, new() { Name = eintrag, Exact = true }).ClickAsync();
+        }
         await WarteBisEineSeiteOhneBoardStehtAsync();
     }
 
@@ -51,9 +55,10 @@ internal sealed class Rueckwegleiste(IPage seite)
     // Die Seitenmenge kommt aus den bedienbaren Links des Kontomenüs und der Navigation „Instanz“, nicht aus einer festen Liste.
     public async Task<IReadOnlyList<string>> AdressenAusKontomenueUndInstanznavigationAsync()
     {
-        return await seite.EvaluateAsync<string[]>("""
+        await seite.Locator("#hauptnavigation button:visible").ClickAsync();
+        var adressen = await seite.EvaluateAsync<string[]>("""
             () => {
-              const ausDemKontomenue = Array.from(document.querySelectorAll("#kontomenue a[role=menuitem][href]"))
+              const ausDemKontomenue = Array.from(document.querySelectorAll("#kontomenue a[role=menuitem][href], #aktionsmenue a:not([href='#/'],[href='#/boards'])"))
                 .filter(eintrag => !eintrag.hidden)
                 .map(eintrag => eintrag.getAttribute("href"));
               const ausDerInstanznavigation = Array.from(document.querySelectorAll("nav[aria-label=Instanz] a[href]"))
@@ -61,6 +66,8 @@ internal sealed class Rueckwegleiste(IPage seite)
               return Array.from(new Set(ausDemKontomenue.concat(ausDerInstanznavigation)));
             }
             """);
+        await seite.Keyboard.PressAsync("Escape");
+        return adressen;
     }
 
     public async Task WaehleZumBoardAsync(Rueckwegwahl wahl)
