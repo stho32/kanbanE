@@ -9,7 +9,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Sitzungsende;
 // `route`, `istRoute()`), nicht aus einer Auswahl der Probe —, mit Positivkontrolle je Seite. Ein Verwerfer, der nur versteckt, fällt dort auf, wohin der Test gewandert ist.
 public sealed partial class SitzungsendeImBrowserTests
 {
-    private static readonly string[] BekannteRouten =
+    private static IReadOnlyList<string> BekannteRouten() =>
     [
         "#/boards", "#/archiv", "#/konto/keys", "#/konto/passwort", "#/benutzer",
         "#/instanz/anwendungen", "#/instanz/ablage", "#/instanz/signale", "#/instanz/git-remotes", "#/instanz/transkripte", "#/instanz/klassen", "#/instanz/nummernkreise",
@@ -22,7 +22,7 @@ public sealed partial class SitzungsendeImBrowserTests
     {
         var routen = Routenquelle.AlleRouten();
 
-        Assert.That(routen, Is.SupersetOf(BekannteRouten));
+        Assert.That(routen, Is.SupersetOf(BekannteRouten()));
         Assert.That(Routenquelle.RoutenAus("const route = \"#/instanz/neu\";\nconst routenmuster = /^#\\/board\\/([^/]+)\\/neu$/;"),
             Is.EquivalentTo(new[] { "#/instanz/neu", "#/board/{slug}/neu" }));
     }
@@ -51,7 +51,7 @@ public sealed partial class SitzungsendeImBrowserTests
 
         await probe.WandereUeberAlleRoutenAsync(Routenquelle.AlleRouten());
 
-        Assert.That(probe.BesuchteSeiten.Count, Is.GreaterThanOrEqualTo(BekannteRouten.Length), "Positivkontrolle: jede Route der Pflichtliste wurde besucht");
+        Assert.That(probe.BesuchteSeiten.Count, Is.GreaterThanOrEqualTo(BekannteRouten().Count), "Positivkontrolle: jede Route der Pflichtliste wurde besucht");
         Assert.That(probe.GefuellteFelder, Is.GreaterThan(10), "Positivkontrolle: die Wanderung hat Felder gefüllt");
         var befunde = await probe.FinalerAblaufAsync(ausloeser);
         Assert.That(string.Join(Environment.NewLine, befunde), Is.Empty);

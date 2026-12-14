@@ -8,9 +8,8 @@
   const WURZEL = "kanbanE.";
   // Was beim Sitzungsende im Browserspeicher bleibt, mit Grund: das Thema ist eine Gerätewahl ohne Inhalt (R00099), kein Boardinhalt.
   const AUSNAHMEN = new Map([["kanbanE.anzeige", "Thema der Anzeige: Gerätewahl ohne Inhalt (R00099, ADR-0060)"]]);
-  // Was ein Knoten im ausgelieferten Markup (nach dem Aufbau durch die Module, vor der ersten Sitzung) trug und was beim Sitzungsende dorthin zurückkehrt: Text,
-  // inhaltstragende Attribute, Eingabewerte. Der Rest bleibt, wie ihn das Modul verwirft (Sichtbarkeit, Listenzeilen).
-  const INHALTSATTRIBUTE = ["aria-label", "aria-description", "aria-valuetext", "title", "href", "src", "placeholder", "alt", "value"];
+  // Was ein Knoten im ausgelieferten Markup (nach dem Aufbau durch die Module, vor der ersten Sitzung) trug und was beim Sitzungsende dorthin zurückkehrt: seine Kinder
+  // und die Eingabewerte. Der Rest bleibt, wie ihn das Modul verwirft (Sichtbarkeit, Attribute, Listenzeilen).
   const ruhezustand = new WeakMap();
   const verwerfer = [];
   const praefixe = [];
@@ -34,10 +33,6 @@
     praefixe.push(praefix);
   }
 
-  function istInhaltsattribut(name) {
-    return INHALTSATTRIBUTE.includes(name) || name.startsWith("data-");
-  }
-
   // Die Ansichtsbereiche, die Inhalt einer Sitzung tragen können: alles in `main` außer dem Anmeldeformular (es gehört dem Nachfolger), die Info und jeder Dialog.
   function inhaltswurzeln() {
     const kandidaten = document.querySelectorAll("main > *, #info-bereich, dialog");
@@ -47,11 +42,7 @@
   function nimmAuf(knoten) {
     const aufnahme = { kinder: Array.from(knoten.childNodes) };
     if (knoten.nodeType === Node.ELEMENT_NODE) {
-      aufnahme.attribute = new Map(Array.from(knoten.attributes).filter(attribut => istInhaltsattribut(attribut.name)).map(attribut => [attribut.name, attribut.value]));
       aufnahme.wert = knoten.defaultValue;
-      aufnahme.angehakt = knoten.defaultChecked;
-    } else {
-      aufnahme.daten = knoten.data;
     }
 
     ruhezustand.set(knoten, aufnahme);
@@ -89,52 +80,16 @@
 
   function stelleWiederHer(knoten, entferneFremde) {
     const aufnahme = ruhezustand.get(knoten);
-    if (aufnahme === undefined) {
+    if (aufnahme === undefined || knoten.nodeType !== Node.ELEMENT_NODE) {
       return;
     }
 
-    if (knoten.nodeType !== Node.ELEMENT_NODE) {
-      if (knoten.data !== aufnahme.daten) {
-        knoten.data = aufnahme.daten;
-      }
-
-      return;
+    if (knoten.tagName === "INPUT" || knoten.tagName === "TEXTAREA") {
+      knoten.value = aufnahme.wert;
     }
 
-    if (knoten.tagName === "DIALOG" && knoten.open) {
-      knoten.close();
-    }
-
-    stelleAttributeWiederHer(knoten, aufnahme.attribute);
-    stelleEingabeWiederHer(knoten, aufnahme);
     stelleKinderWiederHer(knoten, aufnahme, entferneFremde);
     Array.from(knoten.childNodes).forEach(kind => stelleWiederHer(kind, entferneFremde));
-  }
-
-  function stelleAttributeWiederHer(element, attribute) {
-    Array.from(element.attributes).map(attribut => attribut.name)
-      .filter(name => istInhaltsattribut(name) && !attribute.has(name))
-      .forEach(name => element.removeAttribute(name));
-    attribute.forEach((wert, name) => {
-      if (element.getAttribute(name) !== wert) {
-        element.setAttribute(name, wert);
-      }
-    });
-  }
-
-  function stelleEingabeWiederHer(element, aufnahme) {
-    const art = element.tagName;
-    if (art === "INPUT" || art === "TEXTAREA") {
-      element.value = aufnahme.wert;
-    }
-
-    if (art === "INPUT" && (element.type === "checkbox" || element.type === "radio")) {
-      element.checked = aufnahme.angehakt;
-    }
-
-    if (art === "OPTION") {
-      element.selected = element.defaultSelected;
-    }
   }
 
   function stelleRuhezustandWiederHer() {
