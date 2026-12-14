@@ -352,6 +352,13 @@
     return null;
   }
 
+  function wechsleEigeneZustaendigkeit() {
+    const kuerzel = kanbanE.anmeldung.kuerzel();
+    const eigene = zustand.zustaendige.find(person => person.kuerzel === kuerzel);
+    if (eigene) sende("entfernen", eigene, true);
+    else sende("setzen", { kuerzel, name: kuerzel }, true);
+  }
+
   function setze(person) {
     if (zustand === null || zustand.sendet !== null) {
       return;
@@ -370,7 +377,7 @@
 
   // Genau eine Änderung der Zuständigen gleichzeitig; die Antwort zählt nur für denselben Abschnitt und Lauf (Kennungs-Wache). Das Fenster kann
   // währenddessen schließen: eine späte Antwort zeigt dann nichts und berührt kein anderes Fenster.
-  async function sende(art, person) {
+  async function sende(art, person, perTaste = false) {
     const auftrag = zustand;
     const lauf = auftrag.lauf;
     const vorher = auftrag.zustaendige.map(eintrag => eintrag.kuerzel);
@@ -392,7 +399,7 @@
     auftrag.sendet = null;
     auftrag.status = "";
     if (antwort.status === 200 && Array.isArray(antwort.inhalt.zustaendige)) {
-      uebernimmAntwort(art, person, antwort.inhalt, vorher);
+      uebernimmAntwort(art, person, antwort.inhalt, vorher, perTaste);
       return;
     }
 
@@ -402,25 +409,27 @@
       return;
     }
 
-    zeigeFehler(art, person, antwort);
+    zeigeFehler(art, person, antwort, perTaste);
   }
 
-  function uebernimmAntwort(art, person, aufgabe, vorher) {
+  function uebernimmAntwort(art, person, aufgabe, vorher, perTaste) {
     uebernimmStand(aufgabe);
     kanbanE.aufgabenfenster.uebernimmStand(aufgabe);
     kanbanE.boardsicht.liesKarteNach(aufgabe);
-    zeigeErfolg(art, person, vorher);
+    zeigeErfolg(art, person, vorher, perTaste);
   }
 
-  function zeigeErfolg(art, person, vorher) {
+  function zeigeErfolg(art, person, vorher, perTaste) {
     if (art === "setzen") {
       zustand.status = { vor: "„", name: nameAusStand(person), nach: "“ " + WORTLAUT.istZustaendig };
-      zeichne("feld");
+      if (perTaste) zeichne(null);
+      else zeichne("feld");
       return;
     }
 
     zustand.status = { vor: "„", name: person.name, nach: "“ " + WORTLAUT.istNichtMehrZustaendig };
-    zeichne(naechstesZiel(vorher, person.kuerzel));
+    if (perTaste) zeichne(null);
+    else zeichne(naechstesZiel(vorher, person.kuerzel));
   }
 
   // Der Name aus dem bestätigten Stand; fehlt die Person dort (unwahrscheinlich), der Name des Treffers.
@@ -448,7 +457,7 @@
 
   // Der Fokus folgt seinem Inhaltsschlüssel durch Meldung und Nachlesen; fällt die Aktion weg, nimmt ihn ein Ersatzziel.
   // 404 klärt das Fenster: es liest nach und zeigt seinen Rahmenzustand, wenn die Aufgabe nicht mehr da ist.
-  function zeigeFehler(art, person, antwort) {
+  function zeigeFehler(art, person, antwort, perTaste) {
     const code = antwort.inhalt && antwort.inhalt.fehler;
     const fokusziel = merkeFokus();
     if (antwort.status === 403) {
@@ -473,7 +482,7 @@
     } else if (istAbweisung && code === "zustaendige.zu-viele") {
       zustand.meldung = { text: WORTLAUT.zuViele, amFeld: true };
     } else {
-      zeigeUnbestaetigt(art, person, fokusziel);
+      zeigeUnbestaetigt(art, person, fokusziel, perTaste);
       return;
     }
 
@@ -484,7 +493,7 @@
 
   // 5xx, Abbruch, Frist oder eine unerwartete Antwort: Das Nachlesen entscheidet. Stimmt der gelesene Stand mit der Wahl, gilt sie als gespeichert;
   // sonst steht „nicht bestätigt“, und ließ sich nichts lesen, zusätzlich „kann trotzdem gespeichert worden sein“.
-  async function zeigeUnbestaetigt(art, person, fokusziel) {
+  async function zeigeUnbestaetigt(art, person, fokusziel, perTaste) {
     const vorher = zustand.zustaendige.map(eintrag => eintrag.kuerzel);
     zeichne(fokusziel);
     const auftrag = zustand;
@@ -499,7 +508,7 @@
       const traegt = zustand.zustaendige.some(eintrag => eintrag.kuerzel === person.kuerzel);
       const istDieWahlGespeichert = traegt === (art === "setzen");
       if (istDieWahlGespeichert) {
-        zeigeErfolg(art, person, vorher);
+        zeigeErfolg(art, person, vorher, perTaste);
         return;
       }
     }
@@ -600,7 +609,10 @@
     return false;
   }
 
-  kanbanE.aufgabenfenster.abschnitt({ name: "zustaendige", ort: "daten", reihenfolge: 30, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc,
+  kanbanE.aufgabenfenster.abschnitt({ name: "zustaendige",
+    kuerzel: { taste: "m", text: "Mich zuweisen oder entfernen", aktion: wechsleEigeneZustaendigkeit,
+      angeboten: () => zustand !== null && zustand.darfBearbeiten && !zustand.sendet && Boolean(kanbanE.anmeldung.kuerzel()) },
+    ort: "daten", reihenfolge: 30, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc,
     beiNeuemStand: beiNeuemStand });
   kanbanE.aufgabeZustaendige = { zustaendigenweg: zustaendigenweg };
 }());

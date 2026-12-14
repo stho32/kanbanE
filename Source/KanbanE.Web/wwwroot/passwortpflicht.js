@@ -169,7 +169,7 @@
     loeseDenFokusAusDerPflicht();
     verwirf();
     seite.sage(ERFOLGSANSAGE);
-    await kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename, wer.inhalt.darfSignalePflegen === true, null, wer.inhalt.darfKuerzelAendern === true);
+    await kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename, wer.inhalt.darfSignalePflegen === true, wer.inhalt.kuerzel, wer.inhalt.darfKuerzelAendern === true);
     if (kanbanE.passwortAendern.istRoute()) {
       kanbanE.passwortAendern.zeigeErfolg();
     }

@@ -766,5 +766,5 @@
   });
   document.addEventListener("click", beimKlickAusserhalbDesKontos);
   kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeSitzungAbgelaufen: zeigeSitzungAbgelaufen, zeigeKonto: zeigeKonto, liesKuerzelNeu: liesKuerzelNeu,
-    verbirgKontoFuerPflicht: verbirgKontoFuerPflicht, meldeAb: meldeAb, schliesseKontomenue: schliesseKontomenue, anmeldename: function () { return kontoname; } };
+    verbirgKontoFuerPflicht: verbirgKontoFuerPflicht, meldeAb: meldeAb, schliesseKontomenue: schliesseKontomenue, kuerzel: () => kontokuerzel, anmeldename: function () { return kontoname; } };
 }());
