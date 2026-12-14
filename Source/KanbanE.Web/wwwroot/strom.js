@@ -85,6 +85,8 @@
     hoere("info.geaendert", beiInfo);
     if (weitere.beiTitel) hoere("board.umbenannt", weitere.beiTitel);
     if (weitere.beiPlatzentfernung) hoere("board.platz-entfernt", weitere.beiPlatzentfernung);
+    // Der Weckruf eines Sammelaufrufs (I0036): Board und Zahl, nie eine Kennung. Die Zahl wird nicht gebraucht; der Weckruf heißt „lies das Board einmal neu“, auch bei kaputten Daten.
+    if (weitere.beiAufgabenmenge) hoere("aufgaben.geaendert", () => weitere.beiAufgabenmenge());
     // Nur die vier Arten der Spalten laden die Spaltenstruktur nach; „spalte.archiviert“ (I0058) ist ein anderer Vorgang. Der Rahmen trägt nie einen Namen.
     for (const art of SPALTENEREIGNISSE) {
       hoere(art, function () {

@@ -446,7 +446,7 @@
     kanbanE.tasten.setzeOrt("board", "Board");
     folgenderFokus = null;
     kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, (istSchlussrahmen, ohneGrund) => beiZugriffsende(board.slug, istSchlussrahmen, ohneGrund),
-      { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach,
+      { beiAufgabe: beiAufgabenaenderung, beiAufgabenmenge: liesAlleSpaltenNach, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach,
         beiSpalten: () => liesSpaltenstrukturNach(sicht), beiKlassen: () => liesKlassenNach(sicht), beiAnwendungen: () => liesAnwendungenNach(sicht) });
     zeichneAnwendungen(board.anwendungen);
     zeigeRechteeintrag(board);
@@ -1356,6 +1356,13 @@
       board.anlagelesungen.delete(spalteId);
       gruppe.meldeEnde();
     }
+  }
+
+  // Der Weckruf eines Sammelaufrufs: jede gezeigte Spalte wird einmal neu gelesen, ein Entwurf im Aufgabenfenster bleibt (das Fenster liest nur seinen Stand nach).
+  function liesAlleSpaltenNach() {
+    const board = aktuellesBoard();
+    if (board === null) return;
+    board.spalten.forEach(spalte => liesSpalte(board, spalte.id, { zeichnen: true }));
   }
 
   function beiAufgabenaenderung(kennung) {

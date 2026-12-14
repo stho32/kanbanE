@@ -50,6 +50,11 @@
       beiAnwendungen: boardMeldungen.beiAnwendungen,
       beiRechten: boardMeldungen.beiTitel,
       beiPlatzentfernung: () => liesAufgabenfensterNach(kontext),
+      beiAufgabenmenge: () => {
+        if (sicht !== kontext) return;
+        boardMeldungen.beiAufgabenmenge();
+        liesAufgabenfensterNach(kontext);
+      },
       beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, boardMeldungen.beiAufgabe),
       beiZug: zug => verteileZug(kontext, zug, boardMeldungen.beiZug),
       beiAnlage: anlage => verteileAnlage(kontext, anlage, boardMeldungen.beiAnlage),

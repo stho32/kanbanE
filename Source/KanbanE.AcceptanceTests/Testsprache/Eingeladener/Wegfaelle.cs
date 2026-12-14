@@ -79,6 +79,8 @@ internal static class Wegfaelle
             return new Aufruf($"/api/boards/{ziel.Slug}/anwendungen/{Anwendung}", null);
         },
         ["PATCH /api/aufgaben/{guid}"] = ziel => Fertig(ziel.Aufgabenpfad, new { beschreibung = "## Neu" }),
+        // I0036 B3: der Sammelweg trägt keine Aufgabe im Pfad; sein Körper ist ein gültiger Eintrag mit einem Feld, damit der Eingeladene das Recht prüft und nicht an der Tür scheitert.
+        ["PATCH /api/aufgaben"] = ziel => Fertig("/api/aufgaben", new { aenderungen = new[] { new { aufgabe = ziel.Aufgabe, titel = "Neu per Sammelaufruf" } } }),
         ["POST /api/aufgaben/{guid}/kommentare"] = ziel => Fertig(ziel.Aufgabenpfad + "/kommentare", new { text = "Läuft" }),
         ["PUT /api/aufgaben/{guid}/herkunft/{element}"] = ziel => Fertig(ziel.Aufgabenpfad + $"/herkunft/{Anwendung}:probe"),
         ["DELETE /api/aufgaben/{guid}/herkunft/{element}"] = async ziel =>

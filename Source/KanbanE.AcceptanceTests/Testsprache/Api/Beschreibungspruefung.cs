@@ -105,7 +105,8 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
             if (operation.TryGetProperty("requestBody", out var koerper))
             {
                 // Ein PATCH ändert nur, was er nennt: er hat keine Pflichtfelder (R00043, „fehlend heißt bleibt“).
-                var hatKeineEinzelpflichtfelder = methode == "PATCH" || pfad == Koerperproben.FortschrittswegVorlage;
+                // Der Sammelweg nennt die Liste der Änderungen als einziges Pflichtfeld (R00144); jede Änderung darin ist eine Teiländerung.
+                var hatKeineEinzelpflichtfelder = (methode == "PATCH" && pfad != "/api/aufgaben") || pfad == Koerperproben.FortschrittswegVorlage;
                 if (hatKeineEinzelpflichtfelder)
                 {
                     Assert.That(Pflichtfelder(dokument, koerper), Is.Empty, weg);

@@ -211,6 +211,7 @@ internal static class Webanwendung
         Aufgabenlisteendpunkt.Bilde(app, new AufgabenSeiteLesen(konfiguration.Datenbank));
         Aufgabennummerendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank, TimeProvider.System));
         Aufgabenaenderungsendpunkt.Bilde(app, new AufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        Aufgabensammelendpunkt.Bilde(app, new KanbanE.BL.Aufgaben.Sammeln.AufgabenGesammeltAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabenherkunftsendpunkt.Bilde(app, new AufgabenherkunftAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabencommitsendpunkt.Bilde(app, new CommitsHinterlegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabensignalendpunkt.Bilde(app, new AufgabensignalAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));

@@ -12,6 +12,7 @@ internal static class Jsonanfrage
     private const string Utf8 = "utf-8";
     private const int HoechstgroesseInByte = 16 * 1024;
     private const int TransportrahmenInByte = 112 * 1024;
+    private const int WachstumsblockInByte = 64 * 1024;
 
     public static bool IstJson(string? inhaltstyp)
     {
@@ -36,28 +37,80 @@ internal static class Jsonanfrage
             return null;
         }
 
-        try
+        return await MitUebersetzungAsync(anfrage, () => LiesInEinenPufferAsync(anfrage, hoechstgroesseInByte, ct));
+    }
+
+    // Für große Höchstgrößen (Sammelwege, Angriffsmatrix I0036 F5): der Puffer wächst mit den gelesenen Bytes, nie mit der Angabe des Clients — ein Aufruf, der 8 MiB verspricht
+    // und nichts sendet, hält nur den ersten Block. Die Mindestrate der Anfrage setzt der Weg vorher (Sammelkoerper.VerlangeMindestrate).
+    public static async Task<byte[]?> LiesWachsendAsync(HttpRequest anfrage, CancellationToken ct, int hoechstgroesseInByte)
+    {
+        var istZuGross = BegrenzeInhalt(anfrage, hoechstgroesseInByte);
+        if (istZuGross)
         {
-            var puffergroesse = hoechstgroesseInByte + 1;
-            if (anfrage.ContentLength is long inhaltslaenge)
+            return null;
+        }
+
+        return await MitUebersetzungAsync(anfrage, () => LiesWachsendInnenAsync(anfrage, hoechstgroesseInByte, ct));
+    }
+
+    private static async Task<byte[]?> LiesInEinenPufferAsync(HttpRequest anfrage, int hoechstgroesseInByte, CancellationToken ct)
+    {
+        var puffergroesse = hoechstgroesseInByte + 1;
+        if (anfrage.ContentLength is long inhaltslaenge)
+        {
+            puffergroesse = (int)inhaltslaenge;
+        }
+
+        var puffer = new byte[puffergroesse];
+        var gelesen = await anfrage.Body.ReadAtLeastAsync(puffer, puffer.Length, throwOnEndOfStream: false, ct);
+        var enthaeltZuVieleNutzbytes = gelesen > hoechstgroesseInByte;
+        if (enthaeltZuVieleNutzbytes)
+        {
+            return null;
+        }
+
+        if (gelesen == puffer.Length)
+        {
+            return puffer;
+        }
+
+        return puffer[..gelesen];
+    }
+
+    private static async Task<byte[]?> LiesWachsendInnenAsync(HttpRequest anfrage, int hoechstgroesseInByte, CancellationToken ct)
+    {
+        var puffer = new byte[Math.Min(WachstumsblockInByte, hoechstgroesseInByte + 1)];
+        var gelesen = 0;
+        while (true)
+        {
+            var istVoll = gelesen == puffer.Length;
+            if (istVoll)
             {
-                puffergroesse = (int)inhaltslaenge;
+                Array.Resize(ref puffer, (int)Math.Min((long)puffer.Length * 2, hoechstgroesseInByte + 1L));
             }
 
-            var puffer = new byte[puffergroesse];
-            var gelesen = await anfrage.Body.ReadAtLeastAsync(puffer, puffer.Length, throwOnEndOfStream: false, ct);
+            var neu = await anfrage.Body.ReadAsync(puffer.AsMemory(gelesen), ct);
+            if (neu == 0)
+            {
+                break;
+            }
+
+            gelesen += neu;
             var enthaeltZuVieleNutzbytes = gelesen > hoechstgroesseInByte;
             if (enthaeltZuVieleNutzbytes)
             {
                 return null;
             }
+        }
 
-            if (gelesen == puffer.Length)
-            {
-                return puffer;
-            }
+        return puffer[..gelesen];
+    }
 
-            return puffer[..gelesen];
+    private static async Task<byte[]?> MitUebersetzungAsync(HttpRequest anfrage, Func<Task<byte[]?>> lies)
+    {
+        try
+        {
+            return await lies();
         }
         catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status413PayloadTooLarge)
         {

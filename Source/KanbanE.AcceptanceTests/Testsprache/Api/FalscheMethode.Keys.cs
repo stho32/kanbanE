@@ -48,6 +48,8 @@ internal sealed partial class FalscheMethode
             "POST /api/aufgaben/{guid}/teilaufgaben/entfernen", "POST /api/aufgaben/{guid}/teilaufgaben/wiederherstellen",
             "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen",
             "PUT /api/aufgaben/{guid}/fortschritt", "DELETE /api/aufgaben/{guid}/fortschritt",
+            // I0036 (R00144): viele Aufgaben in einem Aufruf ändern, auch mit Key.
+            "PATCH /api/aufgaben",
             // I0122: Commit-Verweise hinterlegen (R00138) liest und schreibt mit Sitzung und mit Key.
             "POST /api/aufgaben/{guid}/commits",
             // I0238 F0056: der Ereignisstrom (R00107 K2).
@@ -69,7 +71,7 @@ internal sealed partial class FalscheMethode
     public async Task DannNimmtJederKeyWegDenKeyAnAsync()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
-        Assert.That(keyWege, Has.Count.EqualTo(58), "Positivkontrolle: 13 Einstellungswege (I0046), 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) das Hinterlegen von Commit-Verweisen (I0122) sowie die Liste der Aufgaben und der Direktweg über Kreis und Nummer (I0035) sowie Reservieren und Freigeben (I0037)");
+        Assert.That(keyWege, Has.Count.EqualTo(59), "Positivkontrolle: 13 Einstellungswege (I0046), 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) das Hinterlegen von Commit-Verweisen (I0122) sowie die Liste der Aufgaben und der Direktweg über Kreis und Nummer (I0035) sowie Reservieren und Freigeben (I0037) sowie die Sammeländerung (I0036)");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

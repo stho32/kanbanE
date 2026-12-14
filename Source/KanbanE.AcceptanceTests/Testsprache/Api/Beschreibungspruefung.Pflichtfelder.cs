@@ -194,7 +194,7 @@ internal sealed partial class Beschreibungspruefung
                 return;
             }
 
-            if (methode == "PATCH")
+            if (methode == "PATCH" && beispiel.Weg.Pfad != "/api/aufgaben")
             {
                 Assert.That(pflichtfelder, Is.Empty, $"{methode} {pfad}: eine Teiländerung hat keine Pflichtfelder");
                 var leer = await SendeAsync(methode, pfad, "{}", beispiel.Anonym);
@@ -675,6 +675,9 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("PATCH", "/api/aufgaben/{guid}"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""),
                 [("beschreibung", Mehrzeilig), ("titel", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form)]);
+            yield return new(("PATCH", "/api/aufgaben"),
+                () => ("/api/aufgaben", "{\"aenderungen\":[{\"aufgabe\":\"" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "\",\"titel\":\"Probe\"}]}"),
+                []);
             yield return new(("PUT", FortschrittswegVorlage),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/fortschritt",
                     """{"kurzstatus":"Probe"}"""), [("kurzstatus", Einzeilig)]);
