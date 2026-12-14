@@ -1983,3 +1983,17 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-14 | #35 | Entwicklung | entwickler | bestanden | 4 h 0 min | claude · sonnet · Lauf 35-entwickler-1 |
 | 2026-12-14 | #35 | Auto-Reviews | code-reviewer | bestanden | 8 min | opencode · openai/gpt-6.3-astra · Lauf 35-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
 - 2026-12-14 19:50 Gate #301 auf main ff4df181 grün (Auswahl 11): BL 4305, Int 325, Akz 382, Testauswahl-Unittests OK, Build 35 s, Tests 79 min.
+| 2026-12-14 | #35 | Auto-Reviews | security-reviewer | bestanden | 20 min | claude · sonnet · Lauf 35-security-reviewer-2 |
+| 2026-12-14 | #301 | Kennzahlen | — | — | 8 h 22 min | Läufe 16 (befund 3, bestanden 13) · Rollenzeit 8 h 25 min · Wartezeit 13 min · Nacharbeiten 2 · Kosten 0,00 $ · Durchlauf 8 h 22 min |
+| 2026-12-14 | #37 | Entwicklung | entwickler | bestanden | 2 h 35 min | claude · sonnet · Lauf 37-entwickler-1 |
+| 2026-12-14 | #39 | Architektur | architekt | bestanden | 8 min | claude · sonnet · Lauf 39-architekt-1 |
+| 2026-12-14 | #39 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 39-product-owner-1 |
+| 2026-12-14 | #37 | Auto-Reviews | security-reviewer | bestanden | 14 min | claude · sonnet · Lauf 37-security-reviewer-2 |
+| 2026-12-14 | #39 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 39-planer-1 |
+| 2026-12-14 | #37 | Auto-Reviews | code-reviewer | befund | 24 min | opencode · openai/gpt-6.3-astra · Lauf 37-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #39 | Detailplanung | security-reviewer | bestanden | 9 min | claude · sonnet · Lauf 39-security-reviewer-1 |
+| 2026-12-14 | #37 | Nacharbeit | entwickler | bestanden | 1 h 0 min | claude · sonnet · Lauf 37-entwickler-2 |
+| 2026-12-14 | #37 | Auto-Reviews | code-reviewer | bestanden | 30 min | opencode · openai/gpt-6.3-astra · Lauf 37-code-reviewer-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #36 | Detailplanung | entwickler | befund | 2 h 19 min | claude · sonnet · Lauf 36-entwickler-1 |
+| 2026-12-14 | #35 | Nacharbeit | entwickler | bestanden | 2 h 6 min | claude · sonnet · Lauf 35-entwickler-2 |
+- 2026-12-15 Gate #35 auf main a4372a9c grün (BL 4527, Int 460, Akz 187)
