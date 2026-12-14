@@ -1979,3 +1979,7 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-14 | #301 | Auto-Reviews | code-reviewer | bestanden | 3 min | opencode · openai/gpt-6.3-astra · Lauf 301-code-reviewer-3 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-14 | #301 | Entwicklertest | entwicklertester | bestanden | 47 min | opencode · openai/gpt-6.3-astra · Lauf 301-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
 - 2026-12-14 18:27 Gate #298 auf main 67d04827 grün (Auswahl 325 Klassen, 187 zurückgestellt): BL 4291, Int 483, Akz 446, Testauswahl-Unittests OK, Build 53 s, Tests 76 min.
+| 2026-12-14 | #298 | Kennzahlen | — | — | 4 h 10 min | Läufe 12 (bestanden 12) · Rollenzeit 5 h 5 min · Wartezeit 4 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 4 h 10 min |
+| 2026-12-14 | #35 | Entwicklung | entwickler | bestanden | 4 h 0 min | claude · sonnet · Lauf 35-entwickler-1 |
+| 2026-12-14 | #35 | Auto-Reviews | code-reviewer | bestanden | 8 min | opencode · openai/gpt-6.3-astra · Lauf 35-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+- 2026-12-14 19:50 Gate #301 auf main ff4df181 grün (Auswahl 11): BL 4305, Int 325, Akz 382, Testauswahl-Unittests OK, Build 35 s, Tests 79 min.
