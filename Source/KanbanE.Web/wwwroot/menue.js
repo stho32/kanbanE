@@ -45,6 +45,14 @@
     knopfDomElement.tabIndex = -1;
     knopfDomElement.setAttribute("role", "menuitem");
     knopfDomElement.textContent = eintrag.text;
+    if (eintrag.kuerzel) {
+      const kappeDomElement = document.createElement("kbd");
+      kappeDomElement.textContent = eintrag.kuerzel;
+      kappeDomElement.setAttribute("aria-hidden", "true");
+      knopfDomElement.append(kappeDomElement);
+      const folge = eintrag.kuerzel.split(" ").join(" dann ");
+      knopfDomElement.setAttribute("aria-label", eintrag.text + ", Kürzel " + folge);
+    }
     if (eintrag.aktuell) knopfDomElement.setAttribute("aria-current", "true");
     if (eintrag.grund) {
       fuegeGesperrtenEintragAn(flaecheDomElement, knopfDomElement, eintrag);
