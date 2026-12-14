@@ -11,6 +11,10 @@ internal sealed partial class Beschreibungspruefung
     private static readonly ImmutableArray<string> Wirkungsfeldnamen = ["wirkung", "mindeststufe", "nachtragsstufe"];
     private static readonly ImmutableArray<string> Lesemethoden = ["GET", "HEAD", "OPTIONS"];
 
+    // Die lesenden Wege, die mehr als „eingeladen“ verlangen (A00144, I0090): nur die Rechteliste und die Löschfolgen eines Boards, beide für Administratoren.
+    // Jeder andere lesende Weg trägt genau „eingeladen“ oder keine Stufe (Wirkung ohne Board).
+    public static readonly IReadOnlyList<string> LesewegeFuerAdministratoren = ["/api/boards/{slug}/rechte", "/api/boards/{slug}/loeschfolgen"];
+
     // Die feste Liste der Wege ohne Boardbezug (A00143): jede Änderung ist ein sichtbarer Diff dieser Zeilen, jeder Eintrag trägt seinen Grund.
     public static readonly IReadOnlyDictionary<string, (string Wirkung, string Grund)> FesteListe = new Dictionary<string, (string, string)>
     {
@@ -70,7 +74,13 @@ internal sealed partial class Beschreibungspruefung
         {
             Assert.That(eintrag.TryGetProperty("nachtragsstufe", out _), Is.False, $"{weg}: ein lesender Weg trägt keine Nachtragsstufe");
             var lesestufe = eintrag.TryGetProperty("mindeststufe", out var stufe) ? stufe.GetString() : "eingeladen";
-            Assert.That(lesestufe, Is.AnyOf("eingeladen", "administrator"), $"{weg}: ein lesender Weg verlangt eingeladen oder administrator");
+            var erwartet = "eingeladen";
+            if (eintrag.TryGetProperty("pfad", out var lesepfad) && LesewegeFuerAdministratoren.Contains(BeschreibungApi.OhneRoutenbedingung(lesepfad.GetString()!)))
+            {
+                erwartet = "administrator";
+            }
+
+            Assert.That(lesestufe, Is.EqualTo(erwartet), $"{weg}: die Lesestufe des Wegs (nur Rechte und Löschfolgen verlangen administrator, jeder andere lesende Weg eingeladen)");
         }
 
         var kenntDenPfad = eintrag.TryGetProperty("pfad", out _);
