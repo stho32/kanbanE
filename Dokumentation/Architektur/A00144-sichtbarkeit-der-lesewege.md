@@ -48,7 +48,7 @@ Der Baustein macht die Reichweite jedes Lesewegs der API (Board, Aufgabe, Menge 
 
 ## Offene Fragen
 
-- keine. Frage 1 (404 statt 403) und Frage 2 (Seitenkanäle) sind vom PO nach Empfehlung entschieden (`AI-Team/po-entscheidungen.md`, 2026-12-12); E3, E4 und die Termin-Id (2026-12-13) erweiterten die Liste auf sechs Zeilen, Kommentar-Id und Spalten-Id (2026-12-14) auf sieben.
+- keine. Frage 1 (404 statt 403) und Frage 2 (Seitenkanäle) sind vom PO nach Empfehlung entschieden (`AI-Team/po-entscheidungen.md`, 2026-12-12); E3, E4 und die Termin-Id (2026-12-13) erweiterten die Liste auf sechs Zeilen, Kommentar-Id und Spalten-Id (2026-12-14) auf sieben, der Cursor `Eingang` von `GET /api/aufgaben` (#35, 2026-12-14) auf acht.
 
 ## Notizen / Quellen
 
@@ -78,7 +78,7 @@ Der Baustein macht die Reichweite jedes Lesewegs der API (Board, Aufgabe, Menge 
 
 Klassen des Boards (#77) sind kein neuer Weg: ihre Bezeichnungen stehen in `GET /api/boards/{slug}` und tragen den Marker; die Klasse einer Aufgabe auf zwei Boards erscheint für einen Benutzer, der nur ein Board sieht, nur als Schlüssel, ohne Bezeichnung und Farbe (R00136, geerbte Klasse). Der Archiv-Reiter (#278) ist reine Oberfläche, `GET /api/archivierte-boards` unverändert. Noch nicht gemergt: `karte/78` (Anwendungen je Board, Feld in `GET /api/boards/{slug}`, kein neuer Weg) und `karte/82` (Transkripte je Board): wer nach I0090 merged, trägt Wirkung und Marker der eigenen Textfelder nach.
 
-**Feste Liste der bewussten Ausnahmen (geschlossen, sieben Zeilen wie R00136; PO #90 Frage 2, E3, E4, Termin-Id, Kommentar-Id und Spalten-Id; Erweiterung nur mit eigener PO-Zeile; je Zeile nur die Zahl, nie Titel, Text, Slug, Name oder Benutzer):**
+**Feste Liste der bewussten Ausnahmen (geschlossen, acht Zeilen, die Zahl „sieben“ in R00136 und R00143 zieht der Anforderungsweg nach; PO #90 Frage 2, E3, E4, Termin-Id, Kommentar-Id, Spalten-Id und Cursor `Eingang` (#35); Erweiterung nur mit eigener PO-Zeile; je Zeile nur die Zahl, nie Titel, Text, Slug, Name oder Benutzer):**
 
 | Nr | Ausnahme | Grund |
 |---|---|---|
@@ -89,6 +89,7 @@ Klassen des Boards (#77) sind kein neuer Weg: ihre Bezeichnungen stehen in `GET 
 | 5 | Spaltennummer (`spalte`/`vonSpalte`) eines fremden Boards im Strom bei einer gemeinsamen Aufgabe | globale Folge ohne Inhalt; nur die Zahl, nie Spaltenname, Reihenfolge oder Zugehörigkeit; die Oberfläche darf eine unbekannte Spaltennummer nicht als Fehler zeigen |
 | 6 | Termin-Id: nur das Feld `id` der Einträge von `GET /api/boards/{slug}/termine`, an keinem anderen Weg | `IDENTITY`, instanzweite Folge; eine Lücke zeigt nur, dass irgendwo ein Termin angelegt wurde; nie Name, Datum, Farbe, Linie, Stärke oder Board; Zeile 6 eng (Matrix E10): weicht ein anderer Weg oder ein anderes Feld ab, ist der Test rot und die Frage neu an den product-owner |
 | 7 | Kommentar-Id und Spalten-Id: nur diese beiden Felder in den Antworten der lesenden Wege | die laufende Nummer eines Kommentars oder einer Spalte stammt aus einer instanzweiten Folge; eine Lücke zeigt nur, dass irgendwo ein Kommentar oder eine Spalte angelegt wurde; nur die Zahl, nie Text, Autor, Zeitpunkt, Name, Reihenfolge oder Board; der Differenztest nimmt genau diese beiden Felder aus, sonst keines; Zeile 5 (Spaltennummer im Strom) bleibt unberührt |
+| 8 | `Eingang` als Zahl: nur in den Feldern `weiter` und `nach` von `GET /api/aufgaben` (Cursor der Seite) | `Eingang` ist eine globale Anlagefolge; Lücken zwischen Cursorwerten zeigen nur, dass irgendwo eine Aufgabe angelegt wurde; nur die Zahl, nie Titel, Text, Board oder Person; **Muss:** `Eingang` steht in keinem anderen Feld (nicht im Element, nicht in `boards`, nicht im Direktweg); der Differenztest nimmt genau `weiter` und `nach` aus, sonst nichts (PO #35, Matrix F5) |
 
 Jede Zeile ist im Differenztest an Weg **und** Feld gebunden; dieselbe Abweichung an einem anderen Feld oder Weg macht den Test rot (Gegenprobe je Zeile, Matrix F13).
 
