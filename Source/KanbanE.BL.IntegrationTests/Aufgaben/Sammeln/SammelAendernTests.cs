@@ -277,6 +277,8 @@ public sealed class SammelAendernTests
         Assert.That(Geaendert(gemischt).Zeilen.Select(zeile => (zeile.Version, zeile.Geaendert)), Is.EqualTo(new[] { (2, true), (1, false), (1, false) }));
         Assert.That(await welt.VerlaufszeilenAsync(), Is.EqualTo(1));
         Assert.That(welt.Verteiler.Meldungen, Has.Count.EqualTo(1), "nur der zweite Aufruf meldet");
+        Assert.That(new[] { await welt.VersionAsync(a[0]), await welt.VersionAsync(a[1]), await welt.VersionAsync(a[2]) }, Is.EqualTo(new[] { 2, 1, 1 }),
+            "die gespeicherte Version, nicht nur die gemeldete: nur die Änderung steigt, und um eins (M15)");
     }
 
     [Test]
