@@ -8,8 +8,10 @@
   const WURZEL = "kanbanE.";
   // Was beim Sitzungsende im Browserspeicher bleibt, mit Grund: das Thema ist eine Gerätewahl ohne Inhalt (R00099), kein Boardinhalt.
   const AUSNAHMEN = new Map([["kanbanE.anzeige", "Thema der Anzeige: Gerätewahl ohne Inhalt (R00099, ADR-0060)"]]);
-  // Was ein Knoten im ausgelieferten Markup (nach dem Aufbau durch die Module, vor der ersten Sitzung) trug und was beim Sitzungsende dorthin zurückkehrt: seine Kinder
-  // und die Eingabewerte. Der Rest bleibt, wie ihn das Modul verwirft (Sichtbarkeit, Attribute, Listenzeilen).
+  // Was ein Knoten im ausgelieferten Markup (nach dem Aufbau durch die Module, vor der ersten Sitzung) trug und was beim Sitzungsende dorthin zurückkehrt: seine Kinder,
+  // die inhaltstragenden Attribute (ein Verweis oder Titel trägt Adresse und Name ohne einen Textknoten) und die Eingabewerte. Der Rest bleibt, wie ihn das Modul
+  // verwirft (Sichtbarkeit, Listenzeilen).
+  const INHALTSATTRIBUTE = ["aria-label", "aria-description", "aria-valuetext", "title", "href", "src", "placeholder", "alt", "value"];
   const ruhezustand = new WeakMap();
   const verwerfer = [];
   const praefixe = [];
@@ -33,6 +35,10 @@
     praefixe.push(praefix);
   }
 
+  function istInhaltsattribut(name) {
+    return INHALTSATTRIBUTE.includes(name) || name.startsWith("data-");
+  }
+
   // Die Ansichtsbereiche, die Inhalt einer Sitzung tragen können: alles in `main` außer dem Anmeldeformular (es gehört dem Nachfolger), die Info und jeder Dialog.
   function inhaltswurzeln() {
     const kandidaten = document.querySelectorAll("main > *, #info-bereich, dialog");
@@ -42,6 +48,7 @@
   function nimmAuf(knoten) {
     const aufnahme = { kinder: Array.from(knoten.childNodes) };
     if (knoten.nodeType === Node.ELEMENT_NODE) {
+      aufnahme.attribute = new Map(Array.from(knoten.attributes).filter(attribut => istInhaltsattribut(attribut.name)).map(attribut => [attribut.name, attribut.value]));
       aufnahme.wert = knoten.defaultValue;
     }
 
@@ -78,12 +85,25 @@
     }
   }
 
+  // Ein Attribut, das das Dokument nicht trug, verschwindet; eines, das es trug, kehrt mit seinem Wert zurück.
+  function stelleAttributeWiederHer(element, attribute) {
+    Array.from(element.attributes).map(attribut => attribut.name)
+      .filter(name => istInhaltsattribut(name) && !attribute.has(name))
+      .forEach(name => element.removeAttribute(name));
+    attribute.forEach((wert, name) => {
+      if (element.getAttribute(name) !== wert) {
+        element.setAttribute(name, wert);
+      }
+    });
+  }
+
   function stelleWiederHer(knoten, entferneFremde) {
     const aufnahme = ruhezustand.get(knoten);
     if (aufnahme === undefined || knoten.nodeType !== Node.ELEMENT_NODE) {
       return;
     }
 
+    stelleAttributeWiederHer(knoten, aufnahme.attribute);
     if (knoten.tagName === "INPUT" || knoten.tagName === "TEXTAREA") {
       knoten.value = aufnahme.wert;
     }

@@ -79,12 +79,17 @@
     fokusGehoertDerSicht = false;
     laufendeKennung += 1;
     juengsteMerknummer += 1;
-    // Anfragen der alten Sitzung kehren nie zurück (seite.js); die Ketten, die auf sie warten, gehören ihr und halten die Aufträge der nächsten nicht fest.
-    merkkette = Promise.resolve();
-    zugketten.clear();
     leereLadeansage();
     zeigeZustand("", []);
     leereDieSicht();
+  }
+
+  // Das Sitzungsende (und nur es): Anfragen der alten Sitzung kehren nie zurück (seite.js); die Ketten, die auf sie warten, gehören ihr und halten die Aufträge der nächsten
+  // nicht fest. Beim gewöhnlichen Seitenwechsel (`verberge`) bleiben sie: der Server datiert die Verarbeitung, ein späterer Auftrag darf den früheren nicht überholen.
+  function beendeDieSitzung() {
+    verberge();
+    merkkette = Promise.resolve();
+    zugketten.clear();
   }
 
   function leereDieSicht() {
@@ -2107,5 +2112,5 @@
     merkeZugriffVerloren: merkeZugriffVerloren,
     merkeStartNachLoeschung: merkeStartNachLoeschung
   };
-  window.kanbanE.sitzungsende.registriere("boardsicht", verberge);
+  window.kanbanE.sitzungsende.registriere("boardsicht", beendeDieSitzung);
 }());
