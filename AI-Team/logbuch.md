@@ -1932,3 +1932,24 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 - 2026-12-14 11:10 · Merge-Gate #90 Nur Sichtbares, überall: BL 4277, Integration 491, Akzeptanz 113 — grün.
 | 2026-12-14 | #93 | Entwicklung | entwickler | bestanden | 2 h 6 min | claude · sonnet · Lauf 93-entwickler-1 |
 - 2026-12-14 12:54 · Merge-Gate #162 Kürzelhilfe und #303 PersonZustandApiTests: BL 4277, Integration 309, Akzeptanz 382 — grün.
+| 2026-12-14 | #90 | Kennzahlen | — | — | 34 h 45 min | Läufe 19 (befund 1, bestanden 18) · Rollenzeit 4 h 33 min · Wartezeit 12 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 34 h 45 min |
+| 2026-12-14 | #162 | Kennzahlen | — | — | 2 h 44 min | Läufe 11 (bestanden 11) · Rollenzeit 3 h 1 min · Wartezeit 3 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 2 h 44 min |
+| 2026-12-14 | #303 | Kennzahlen | — | — | 27 min | Läufe 1 (bestanden 1) · Rollenzeit 27 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 27 min |
+| 2026-12-14 | #93 | Auto-Reviews | security-reviewer | bestanden | 8 min | claude · sonnet · Lauf 93-security-reviewer-2 |
+| 2026-12-14 | #93 | Auto-Reviews | code-reviewer | bestanden | 9 min | opencode · openai/gpt-6.3-astra · Lauf 93-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #298 | Architektur | architekt | bestanden | 5 min | claude · sonnet · Lauf 298-architekt-1 |
+| 2026-12-14 | #301 | Entwicklung | entwickler | bestanden | 2 h 27 min | claude · sonnet · Lauf 301-entwickler-1 |
+| 2026-12-14 | #298 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 298-product-owner-1 |
+| 2026-12-14 | #93 | Auto-Reviews | ux-reviewer | bestanden | 8 min | opencode · openai/gpt-6.3-astra · Lauf 93-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #298 | Detailplanung | gestalter | bestanden | 4 min | opencode · openai/gpt-6.3-astra · Lauf 298-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #301 | Auto-Reviews | code-reviewer | befund | 7 min | opencode · openai/gpt-6.3-astra · Lauf 301-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #298 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 298-product-owner-2 |
+| 2026-12-14 | #298 | Detailplanung | architekt | bestanden | 0 min | claude · sonnet · Lauf 298-architekt-2 |
+| 2026-12-14 | #298 | Detailplanung | planer | bestanden | 5 min | claude · opus · Lauf 298-planer-1 |
+| 2026-12-14 | #93 | Entwicklertest | entwicklertester | bestanden | 13 min | opencode · openai/gpt-6.3-astra · Lauf 93-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #301 | Auto-Reviews | security-reviewer | befund | 19 min | claude · sonnet · Lauf 301-security-reviewer-2 |
+| 2026-12-14 | #298 | Detailplanung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 298-security-reviewer-1 |
+| 2026-12-14 | #35 | Architektur | architekt | bestanden | 11 min | claude · sonnet · Lauf 35-architekt-1 |
+| 2026-12-14 | #35 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 35-product-owner-1 |
+| 2026-12-14 | #35 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 35-planer-1 |
+- 2026-12-14 13:54 · Merge-Gate #93 Superadmin sieht alle Boards: BL 4289, Integration 299, Akzeptanz 78 — grün.
