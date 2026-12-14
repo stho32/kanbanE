@@ -64,3 +64,4 @@
   #hauptnavigation :is(#zum-board,#mehr),#konto :is(#rechte-link,#info-knopf){display:none}
   #hauptnavigation #mobilmenue{min-inline-size:max(44px,var(--kd-ziel));font-size:22px}
 }
+#folgemarke{position:absolute;inset-inline-start:100%;top:50%;transform:translateY(-50%);white-space:nowrap;z-index:1;background:var(--kd-head);color:var(--kd-head-text);border:1px solid currentColor;border-radius:4px;padding:2px 6px}

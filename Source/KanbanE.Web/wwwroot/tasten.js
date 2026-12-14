@@ -77,13 +77,22 @@
   function verwirfFolge() {
     if (!folge) return;
     clearTimeout(folge.zeitgeber);
+    zeigeFolgemarke("");
     folge = null;
   }
 
   function beginneFolge(praefix) {
     const fristInMillisekunden = 1500;
+    zeigeFolgemarke(praefix + " …");
     folge = { praefix, bis: Date.now() + fristInMillisekunden,
       zeitgeber: setTimeout(verwirfFolge, fristInMillisekunden) };
+  }
+
+  function zeigeFolgemarke(text) {
+    const markeDomElement = document.getElementById("folgemarke");
+    if (!markeDomElement) return;
+    markeDomElement.hidden = !text;
+    markeDomElement.textContent = text;
   }
 
   function verarbeiteTaste(ereignis) {
