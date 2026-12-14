@@ -12,7 +12,7 @@ internal sealed class ReservierungRepository
     private const string Schluesselname = "PK_AufgabeReservierung";
 
     private static readonly string Uebernimm = $"""
-        DECLARE @Alt TABLE (BenutzerId INT NOT NULL, PersonId INT NOT NULL, Instanz VARCHAR(64) NOT NULL, WarLebend BIT NOT NULL);
+        DECLARE @Alt TABLE (BenutzerId INT NOT NULL, PersonId INT NOT NULL, Instanz NVARCHAR(64) NOT NULL, WarLebend BIT NOT NULL);
 
         UPDATE r
            SET BenutzerId = @BenutzerId,

@@ -49,4 +49,38 @@ internal sealed partial class AlsAgent
     // Zieht den Beginn zurück: so alt, wie der Test die Reservierung haben will; die Anwendung liest die Uhr des Prozesses.
     public Task SetzeBeginnVorStundenAsync(Guid aufgabe, double stunden) => LiesTextAsync(
         $"UPDATE dbo.AufgabeReservierung SET Beginn = DATEADD(SECOND, {(int)(-stunden * 3600)}, SYSDATETIMEOFFSET()) WHERE AufgabeId = '{aufgabe}'; SELECT 0");
+
+    // Eine frische, freie Aufgabe auf „Entwicklung“ (jede Matrixzeile braucht ihren eigenen Ausgangszustand).
+    public async Task<Guid> NeueAufgabeAsync()
+    {
+        var antwort = await LegeAufgabeAnAsync("Matrixkarte " + Guid.NewGuid().ToString("N")[..8]);
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        return JsonDocument.Parse(antwort.Inhalt).RootElement.GetProperty("id").GetGuid();
+    }
+
+    // Roh mit eigenen Kopfzeilen, die Kopfwerte als UTF-8 (die Bytes, die ein Angreifer sendet); Antwort samt Körper als Text.
+    public async Task<(int Status, string Inhalt)> RohAsync(string methode, Guid aufgabe, string? bearer, string? cookie, string? rumpf, params string[] kopfzeilen)
+    {
+        var alle = new List<string>(kopfzeilen);
+        if (bearer is not null)
+        {
+            alle.Add($"Authorization: {bearer}");
+        }
+
+        if (cookie is not null)
+        {
+            alle.Add($"Cookie: {cookie}");
+        }
+
+        var antwort = await _keys.Instanz.SendeRohMitMethodeAsync(methode, ReservierungsPfad(aufgabe), alle, rumpf, kopfAlsUtf8: true);
+        return (antwort.Status, System.Text.Encoding.UTF8.GetString(antwort.Koerper));
+    }
+
+    public Task<string> LiesStandAsync(Guid aufgabe) => LiesTextAsync($"""
+        SELECT CONCAT((SELECT COUNT(*) FROM dbo.AufgabeReservierung WHERE AufgabeId = '{aufgabe}'), '|',
+                      (SELECT ISNULL(CONCAT(BenutzerId, ':', PersonId, ':', Instanz, ':', Beginn), 'keine') FROM (SELECT 1 AS x) d
+                         LEFT JOIN dbo.AufgabeReservierung r ON r.AufgabeId = '{aufgabe}'), '|',
+                      (SELECT COUNT(*) FROM dbo.AufgabeEreignis WHERE AufgabeId = '{aufgabe}'), '|',
+                      (SELECT CONCAT(Version, ':', GeaendertAm) FROM dbo.Aufgabe WHERE Id = '{aufgabe}'))
+        """);
 }

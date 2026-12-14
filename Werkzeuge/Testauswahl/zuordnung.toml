@@ -189,6 +189,10 @@ zieht = ["Benutzer", "Instanz"]
 [themen.Dateisystem]
 zieht = ["Ablage", "Zertifikate"]
 
+[themen.Reservierung]
+leit = ["ReservierenUndFreigebenUeberDieApiTests"]
+zieht = ["Aufgaben", "Agenten"]
+
 [themen.Aufgaben]
 leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests", "FortschrittUeberDieApiTests", "FortschrittImBrowserTests",
     "FortschrittSchreibenTests", "FortschrittspruefungTests", "EigeneAufgabenadresseTests", "AufgabenlisteUeberDieApiTests"]

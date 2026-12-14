@@ -107,6 +107,16 @@ internal sealed class Reservierungswelt : IAsyncDisposable
               LEFT JOIN dbo.AufgabeReservierung r ON 1 = 1;
             """))!;
 
+    // Legt die Zeile unmittelbar an, mit dem Beginn auf die Zehntelmikrosekunde (datetimeoffset(7)) und dem Offset des Aufrufers.
+    public Task LegeZeileAnAsync(Guid aufgabe, AngemeldeterBenutzer halter, string instanz, DateTimeOffset beginn) =>
+        Datenbank.FuehreAusAsync(Verbindung, $"""
+            INSERT INTO dbo.AufgabeReservierung (AufgabeId, BenutzerId, PersonId, Instanz, Beginn)
+                 VALUES ('{aufgabe}', {halter.Id}, {halter.HandelndePersonId}, N'{instanz}',
+                         CAST('{beginn.ToString("yyyy-MM-dd HH:mm:ss.fffffff zzz", System.Globalization.CultureInfo.InvariantCulture)}' AS DATETIMEOFFSET(7)));
+            """);
+
+    public Task LoescheZeilenAsync() => Datenbank.FuehreAusAsync(Verbindung, "DELETE FROM dbo.AufgabeReservierung;");
+
     public Task SetzeBeginnAsync(Guid aufgabe, DateTimeOffset beginn) =>
         Datenbank.FuehreAusAsync(Verbindung, $"UPDATE dbo.AufgabeReservierung SET Beginn = '{beginn:yyyy-MM-dd HH:mm:ss.fffffff zzz}' WHERE AufgabeId = '{aufgabe}';");
 
