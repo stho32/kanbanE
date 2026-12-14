@@ -1077,6 +1077,17 @@ flaeche = "browser"
 direkt = ["HauptnavigationTests", "KopfzeileSchmalImBrowserTests", "MenueBausteinImBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/navigation.test.cjs"]
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/kuerzelhilfe.*"
+wirkung = "thema"
+thema = "Oberflaeche"
+flaeche = "browser"
+direkt = ["HauptnavigationTests", "TastenregisterTests", "EingeladenerSiehtNurTests"]
+zusatz = ["node --test Werkzeuge/Tests/navigation.test.cjs", "node --test Werkzeuge/Tests/fensterkuerzel.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/fensterkuerzel.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/fensterkuerzel.test.cjs"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/tasten.js"
 wirkung = "thema"
 thema = "Oberflaeche"
