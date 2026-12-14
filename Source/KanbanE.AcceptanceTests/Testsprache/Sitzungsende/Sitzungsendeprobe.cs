@@ -66,7 +66,7 @@ internal sealed class Sitzungsendeprobe : IAsyncDisposable
     private const string Entwurf = "zqx7personal Entwurf";
     private const string NeuesPasswort = """{"neues":"Neues-Passwort-2026"}""";
     private const string AnwendungsKuerzel = "zp7";
-    private static readonly string[] ErlaubteAnsagen = ["Abgemeldet. Deine Sitzung ist beendet.", "Deine Sitzung ist abgelaufen.", "Bitte melde dich erneut an."];
+    private static readonly IReadOnlyList<string> ErlaubteAnsagen = ["Abgemeldet. Deine Sitzung ist beendet.", "Deine Sitzung ist abgelaufen.", "Bitte melde dich erneut an."];
 
     // Marker M1–M14, je mit dem Text, an dem der Scan sie erkennt (alle tragen zqx7personal; die Positivkontrolle sucht je Marker seinen eigenen Text).
     private static readonly IReadOnlyDictionary<string, string> Markersatz = new Dictionary<string, string>

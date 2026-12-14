@@ -73,8 +73,8 @@
   }
 
   function verwirf() {
-    // Der Verweis „Zum Board“ trägt den Slug; beim Sitzungsende kehrt er zu seinem Anfangswert zurück.
-    element("zum-board").setAttribute("href", "#/");
+    // Der Verweis „Zum Board“ trägt den Slug; beim Sitzungsende verliert er ihn (jede Anzeige setzt ihn neu).
+    element("zum-board").removeAttribute("href");
     ansicht?.schliesseStrom?.();
     kanbanE.boardFever.verwirf();
     // Wer die Seite während des Sendens verlässt, nimmt die Sperre nicht mit: die späte Antwort gehört der alten Ansicht und hebt sie nie auf (sende gibt dann null zurück).

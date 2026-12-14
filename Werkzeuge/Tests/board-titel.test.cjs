@@ -15,7 +15,7 @@ function ladeMitGehaltenenAntworten() {
       if (lesungen.length === 2) meldeFolge();
     });
   }
-  const window = { kanbanE: { seite: { frage } } };
+  const window = { kanbanE: { seite: { frage }, sitzungsende: { registriere() {} } } };
   const quelle = readFileSync(new URL("../../Source/KanbanE.Web/wwwroot/board-titel.js", `file://${__filename}`), "utf8");
   runInNewContext(quelle, { window });
   return { titel: window.kanbanE.boardTitel, lesungen, folgelesung };
