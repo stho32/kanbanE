@@ -346,6 +346,7 @@
   function schliesse() {
     personenAuswahl.setzeZurueck();
     if (fensterDomElement.open) {
+      tasten.schliesseFenster(ORT);
       fensterDomElement.close();
     }
   }
@@ -354,6 +355,8 @@
     fensterDomElement.addEventListener("cancel", function (ereignis) {
       if (laeuft || personenAuswahl.istOffen()) {
         ereignis.preventDefault();
+      } else {
+        tasten.schliesseFenster(ORT);
       }
       personenAuswahl.setzeZurueck();
     });

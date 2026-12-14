@@ -17,9 +17,11 @@ public sealed class HauptnavigationTests
         await seite.OeffneAsync("/");
         await seite.WarteAufAnmeldeseiteAsync();
         await seite.PruefeGesperrteNavigationAsync();
+        await seite.PruefeGesperrteHilfeAsync();
         await VergebenesPasswort.JbMeldetSichImBrowserAnAsync(seite, "#/board/entwicklung");
         await seite.PruefePflichtseiteAsync(VergebenesPasswort.Jb);
         await seite.PruefeGesperrteNavigationAsync();
+        await seite.PruefeGesperrteHilfeAsync();
     }
 
     [Test]

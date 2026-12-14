@@ -8,6 +8,13 @@ internal sealed partial class Anmeldeseite
     private ILocator Hilfe => _seite.GetByRole(AriaRole.Dialog, new() { Name = "Tastenkürzel", Exact = true });
     private ILocator Konto => _seite.Locator("#kontoknopf");
 
+    public async Task PruefeGesperrteHilfeAsync()
+    {
+        await _seite.Keyboard.PressAsync("?");
+        await Expect(Hilfe).ToHaveCountAsync(0);
+        await Expect(_seite.Locator("#kuerzelhilfe-oeffnen")).ToBeHiddenAsync();
+    }
+
     public async Task PruefeBoardhilfeAsync(string person)
     {
         var ueberall = new List<string> { "b", "g dann b", "g dann p" };
@@ -18,6 +25,20 @@ internal sealed partial class Anmeldeseite
         await Konto.FocusAsync();
         await PruefeHilfeAsync("Board", hier, ueberall.ToArray());
         await Expect(Konto).ToBeFocusedAsync();
+        await PruefeSchmaleHilfeAsync();
+        if (person != "jb")
+        {
+            await _seite.Keyboard.PressAsync("n");
+            await Expect(_seite.Locator("#aufgabe-neu[open]")).ToHaveCountAsync(1);
+            await _seite.Keyboard.PressAsync("Escape");
+            await Expect(_seite.Locator("#aufgabe-neu")).ToBeHiddenAsync();
+        }
+        await PruefeUmschalterAsync();
+        await PruefeBoardfolgenAsync(ueberall);
+    }
+
+    private async Task PruefeSchmaleHilfeAsync()
+    {
         foreach (var breite in new[] { 360, 320, 180, 160 })
         {
             await _seite.SetViewportSizeAsync(breite, 540);
@@ -28,14 +49,10 @@ internal sealed partial class Anmeldeseite
             await Expect(Konto).ToBeFocusedAsync();
         }
         await _seite.SetViewportSizeAsync(1120, 800);
-        if (person != "jb")
-        {
-            await _seite.Keyboard.PressAsync("n");
-            await Expect(_seite.Locator("#aufgabe-neu[open]")).ToHaveCountAsync(1);
-            await _seite.Keyboard.PressAsync("Escape");
-            await Expect(_seite.Locator("#aufgabe-neu")).ToBeHiddenAsync();
-        }
-        await PruefeUmschalterAsync();
+    }
+
+    private async Task PruefeBoardfolgenAsync(List<string> ueberall)
+    {
         foreach (var taste in ueberall.Where(k => k.StartsWith("g dann ")))
         {
             await HilfefolgeAsync(taste[^1].ToString());
@@ -168,24 +185,10 @@ internal sealed partial class Anmeldeseite
         Assert.That(await _seite.EvaluateAsync<string[]>("kanbanE.tasten.liste('aufgabe-fenster').map(e => e.kombination)"), Is.EquivalentTo(hier));
         if (person != "jb")
         {
-            await _seite.Keyboard.PressAsync("e");
-            var titel = _seite.Locator("#aufgabe-felder-titelfeld");
-            await Expect(titel).ToBeFocusedAsync();
-            await _seite.Keyboard.PressAsync("e");
-            await Expect(titel).ToHaveValueAsync("e");
-            await _seite.Keyboard.PressAsync("Escape");
-            await Expect(titel).ToHaveCountAsync(0);
-            foreach (var (taste, feld) in new[] { ("b", "beschreibung-feld"), ("s", "teilaufgaben-eingabe"), ("k", "kommentare-feld") })
-            {
-                await _seite.GetByRole(AriaRole.Tab, new() { Name = "Verlauf" }).ClickAsync();
-                await _seite.Keyboard.PressAsync(taste);
-                await Expect(_seite.Locator("#aufgabe-" + feld)).ToBeFocusedAsync();
-                if (taste == "b") await _seite.Keyboard.PressAsync("Escape");
-            }
-            await PruefeFragezeichenImFeldAsync("#aufgabe-kommentare-feld");
+            await PruefeEingabekuerzelAsync();
             await schliessen.FocusAsync();
             Assert.That(schreibaufrufe, Is.Zero);
-            await PruefeSelbstzuweisungAsync();
+            await PruefeSelbstzuweisungAsync(person);
             Assert.That(schreibaufrufe, Is.EqualTo(3));
         }
         else Assert.That(schreibaufrufe, Is.Zero);
@@ -194,7 +197,26 @@ internal sealed partial class Anmeldeseite
         await Expect(_seite.Locator("#aufgabe-fenster")).ToBeHiddenAsync();
     }
 
-    private async Task PruefeSelbstzuweisungAsync()
+    private async Task PruefeEingabekuerzelAsync()
+    {
+        await _seite.Keyboard.PressAsync("e");
+        var titel = _seite.Locator("#aufgabe-felder-titelfeld");
+        await Expect(titel).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("e");
+        await Expect(titel).ToHaveValueAsync("e");
+        await _seite.Keyboard.PressAsync("Escape");
+        await Expect(titel).ToHaveCountAsync(0);
+        foreach (var (taste, feld) in new[] { ("b", "beschreibung-feld"), ("s", "teilaufgaben-eingabe"), ("k", "kommentare-feld") })
+        {
+            await _seite.GetByRole(AriaRole.Tab, new() { Name = "Verlauf" }).ClickAsync();
+            await _seite.Keyboard.PressAsync(taste);
+            await Expect(_seite.Locator("#aufgabe-" + feld)).ToBeFocusedAsync();
+            if (taste == "b") await _seite.Keyboard.PressAsync("Escape");
+        }
+        await PruefeFragezeichenImFeldAsync("#aufgabe-kommentare-feld");
+    }
+
+    private async Task PruefeSelbstzuweisungAsync(string person)
     {
         var chip = _seite.Locator(".zst-chip .person-kuerzel");
         var karte = _seite.Locator("#board-bereich .zust");
@@ -218,7 +240,8 @@ internal sealed partial class Anmeldeseite
         }
         finally { freigabe.TrySetResult(); }
         await Expect(chip).ToHaveCountAsync(1);
-        await Expect(karte).ToHaveTextAsync(await chip.InnerTextAsync());
+        await Expect(chip).ToHaveTextAsync(person);
+        await Expect(karte).ToHaveTextAsync(person);
         await _seite.Keyboard.PressAsync("m");
         await Expect(chip).ToHaveCountAsync(0);
         await Expect(karte).ToHaveCountAsync(0);
@@ -230,6 +253,12 @@ internal sealed partial class Anmeldeseite
 
     public async Task PruefeHilfetexteAsync()
     {
+        await _seite.EvaluateAsync("() => document.body.appendChild(document.createElement('button')).focus()");
+        await _seite.Keyboard.PressAsync("?");
+        await Expect(Hilfe).ToHaveCountAsync(1);
+        await _seite.EvaluateAsync("() => document.body.lastElementChild.remove()");
+        await _seite.Keyboard.PressAsync("Escape");
+        await Expect(_seite.Locator("main")).ToBeFocusedAsync();
         await _seite.EvaluateAsync("""
             () => {
               kanbanE.tasten.geltende = () => ({titel:'Board', eintraege:[{quelle:'ueberall', text:'<b>x</b>', kombination:'g p'}]});
@@ -261,6 +290,11 @@ internal sealed partial class Anmeldeseite
         Assert.ThrowsAsync<PlaywrightException>(() => _seite.EvaluateAsync("kanbanE.aufgabenfenster.abschnitt(probe)"));
         await _seite.Keyboard.PressAsync("y");
         Assert.That(await _seite.EvaluateAsync<int>("anzahl"), Is.EqualTo(1));
+        await _seite.Locator("#aufgabe-kommentare-feld").PressAsync("y");
+        await Expect(_seite.Locator("#aufgabe-kommentare-feld")).ToHaveValueAsync("y");
+        await _seite.Locator("#aufgabe-kommentare-feld").FillAsync("");
+        await _seite.Locator("#aufgabe-fenster-schliessen").FocusAsync();
+        await _seite.Locator("#aufgabe-fenster-schliessen").DispatchEventAsync("keydown", new { key = "y", repeat = true });
         await _seite.EvaluateAsync("erlaubt = false");
         Assert.That(await _seite.EvaluateAsync<bool>(angeboten), Is.False);
         await _seite.Keyboard.PressAsync("y");

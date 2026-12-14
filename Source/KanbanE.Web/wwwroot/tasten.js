@@ -143,10 +143,11 @@
     const taste = kombinationAus(ereignis);
     const ort = geltenderOrt();
     if (ort === null) return null;
+    const setztFort = ausstehend && Date.now() < ausstehend.bis;
     let anfang = taste;
-    if (ausstehend && Date.now() < ausstehend.bis) anfang = ausstehend.praefix;
+    if (setztFort) anfang = ausstehend.praefix;
     const passende = amOrt(ort).filter(e => e.kombination.split(" ")[0] === anfang).filter(angeboten);
-    if (ausstehend && Date.now() < ausstehend.bis) {
+    if (setztFort) {
       if (ereignis.key === "Escape" || istEingabefeld(ereignis.target)) return null;
       return findeEintrag(passende, ausstehend.praefix + " " + taste, ereignis);
     }

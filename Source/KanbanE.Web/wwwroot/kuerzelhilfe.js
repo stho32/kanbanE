@@ -61,7 +61,7 @@
   function schliesse() {
     kanbanE.tasten.schliesseFenster(dialogDomElement.id);
     dialogDomElement.close();
-    if (document.activeElement !== document.body) return;
+    if (document.activeElement !== document.body && !dialogDomElement.contains(document.activeElement)) return;
     const zielDomElement = document.querySelector("dialog[open]") || document.getElementById("main");
     zielDomElement.focus();
   }
