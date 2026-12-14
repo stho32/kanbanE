@@ -29,6 +29,7 @@ internal static class Wegtransformer
         ErgaenzeWirkung(operation, metadaten.OfType<Wegwirkung>().LastOrDefault());
         ErgaenzeAbfragen(operation, metadaten.OfType<Abfrageangabe>());
         ErgaenzeWerkopf(operation, zugangsgrenze);
+        ErgaenzeKoepfe(operation, metadaten.OfType<Kopfangabe>());
         var koerper = metadaten.OfType<Koerperangabe>().LastOrDefault();
         if (koerper is not null)
         {
@@ -114,6 +115,22 @@ internal static class Wegtransformer
             Description = Werangabe.Standard.ParameterText(),
             Schema = new OpenApiSchema { Type = JsonSchemaType.String, Pattern = "^[a-z0-9]{1,8}$" }
         });
+    }
+
+    private static void ErgaenzeKoepfe(OpenApiOperation operation, IEnumerable<Kopfangabe> koepfe)
+    {
+        foreach (var kopf in koepfe)
+        {
+            operation.Parameters ??= [];
+            operation.Parameters.Add(new OpenApiParameter
+            {
+                Name = kopf.Name,
+                In = ParameterLocation.Header,
+                Required = kopf.Erforderlich,
+                Description = kopf.Text,
+                Schema = new OpenApiSchema { Type = JsonSchemaType.String }
+            });
+        }
     }
 
     private static void ErgaenzeAbfragen(OpenApiOperation operation, IEnumerable<Abfrageangabe> abfragen)

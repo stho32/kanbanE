@@ -7,7 +7,7 @@ namespace KanbanE.BL.Aufgaben.Reservierung;
 
 // Einziger Schreiber von dbo.AufgabeReservierung (A00154, ADR-0099): der Wettlauf zweier Instanzen steht in der Anweisung, nie im Lesen-dann-Schreiben.
 // „Jetzt“ ist immer der Parameter @Jetzt aus dem TimeProvider. Vertrag für „Ziehen“ (VersucheAsync je Kandidat) und die Archivierung (LoeseAsync).
-internal sealed class Reservierungsablage
+internal sealed class ReservierungRepository
 {
     private const string Schluesselname = "PK_AufgabeReservierung";
 
@@ -71,13 +71,13 @@ internal sealed class Reservierungsablage
     private readonly Reservierungshaken _haken;
     private readonly string _einfuegung;
 
-    public Reservierungsablage()
+    public ReservierungRepository()
         : this(Reservierungshaken.Keine, FuegeEinWennFrei) { }
 
-    internal Reservierungsablage(Reservierungshaken haken)
+    internal ReservierungRepository(Reservierungshaken haken)
         : this(haken, FuegeEinWennFrei) { }
 
-    internal Reservierungsablage(Reservierungshaken haken, string einfuegung)
+    internal ReservierungRepository(Reservierungshaken haken, string einfuegung)
     {
         _haken = haken;
         _einfuegung = einfuegung;
@@ -176,7 +176,7 @@ internal sealed class Reservierungsablage
     private static Reservierungsbild LiesBild(SqlDataReader leser)
     {
         var beginn = leser.GetFieldValue<DateTimeOffset>(3);
-        return new Reservierungsbild(new Reservierungsbild.Person(leser.GetString(0), leser.GetString(1)), leser.GetString(2), beginn, Reservierungsfrist.LaeuftAb(beginn));
+        return new Reservierungsbild(new Reservierungsperson(leser.GetString(0), leser.GetString(1)), leser.GetString(2), beginn, Reservierungsfrist.LaeuftAb(beginn));
     }
 
     private sealed record AlteZeile(Reservierungshalter Halter, int PersonId, bool WarLebend);

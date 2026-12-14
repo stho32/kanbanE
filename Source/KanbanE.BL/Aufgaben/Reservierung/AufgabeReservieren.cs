@@ -20,12 +20,12 @@ public sealed class AufgabeReservieren
     private readonly SqlZugriff _sql = new();
     private readonly PlatzRepository _plaetze = new();
     private readonly EreignisRepository _ereignisse = new();
-    private readonly Reservierungsablage _ablage;
+    private readonly ReservierungRepository _ablage;
 
     public AufgabeReservieren(string verbindung, TimeProvider uhr, IEreignisverteiler verteiler)
-        : this(verbindung, uhr, verteiler, Reservierungshaken.Keine, new Reservierungsablage()) { }
+        : this(verbindung, uhr, verteiler, Reservierungshaken.Keine, new ReservierungRepository()) { }
 
-    internal AufgabeReservieren(string verbindung, TimeProvider uhr, IEreignisverteiler verteiler, Reservierungshaken haken, Reservierungsablage ablage)
+    internal AufgabeReservieren(string verbindung, TimeProvider uhr, IEreignisverteiler verteiler, Reservierungshaken haken, ReservierungRepository ablage)
     {
         _verbindung = verbindung;
         _uhr = uhr;

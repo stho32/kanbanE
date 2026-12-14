@@ -89,6 +89,7 @@ public class ArchitekturTests
     [TestCase("Klasse", "Klassenvorgabe/KlassenRepository.cs")]
     [TestCase("AufgabeHerkunft", "Aufgaben/AufgabenRepository.cs")]
     [TestCase("AufgabeFortschritt", "Aufgaben/Fortschritt/FortschrittRepository.cs")]
+    [TestCase("AufgabeReservierung", "Aufgaben/Reservierung/ReservierungRepository.cs")]
     [TestCase("AufgabeEreignis", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Spaltenwechsel", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Transkriptvorgabe", "Transkripterfassung/TranskripterfassungRepository.cs")]
@@ -234,6 +235,8 @@ public class ArchitekturTests
             Path.Combine("Aufgaben", "Ausgliedern", "AusgliederungRepository.cs"),
             Path.Combine("Aufgaben", "Aufgabenherkunft", "AufgabenherkunftTransaktion.cs"),
             Path.Combine("Aufgaben", "Commits", "CommitsTransaktion.cs"),
+            Path.Combine("Aufgaben", "Reservierung", "AufgabeFreigeben.cs"),
+            Path.Combine("Aufgaben", "Reservierung", "AufgabeReservieren.cs"),
             Path.Combine("Aufgaben", "Aufgabensignale", "AufgabensignalTransaktion.cs"),
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.cs"),
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Entfernen.cs"),

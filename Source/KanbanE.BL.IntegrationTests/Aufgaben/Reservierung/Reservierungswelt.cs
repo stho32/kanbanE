@@ -79,15 +79,15 @@ internal sealed class Reservierungswelt : IAsyncDisposable
 
     public Reservierungshalter Halter(AngemeldeterBenutzer benutzer, string instanz) => new(benutzer.Id, instanz);
 
-    public AufgabeReservieren Reservieren(Reservierungshaken? haken = null, Reservierungsablage? ablage = null) =>
-        new(Verbindung, Uhr, Verteiler, haken ?? Reservierungshaken.Keine, ablage ?? new Reservierungsablage());
+    public AufgabeReservieren Reservieren(Reservierungshaken? haken = null, ReservierungRepository? ablage = null) =>
+        new(Verbindung, Uhr, Verteiler, haken ?? Reservierungshaken.Keine, ablage ?? new ReservierungRepository());
 
     public AufgabeFreigeben Freigeben(Reservierungshaken? haken = null) =>
-        new(Verbindung, Uhr, Verteiler, haken ?? Reservierungshaken.Keine, new Reservierungsablage());
+        new(Verbindung, Uhr, Verteiler, haken ?? Reservierungshaken.Keine, new ReservierungRepository());
 
     public Task<Reservierungsergebnis> ReserviertAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, string? instanz, Reservierungshaken? haken = null,
-        Reservierungsablage? ablage = null) =>
-        Reservieren(haken, ablage ?? new Reservierungsablage(haken ?? Reservierungshaken.Keine)).AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), Kennung(instanz));
+        ReservierungRepository? ablage = null) =>
+        Reservieren(haken, ablage ?? new ReservierungRepository(haken ?? Reservierungshaken.Keine)).AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), Kennung(instanz));
 
     public Task<Freigabeergebnis> GibtFreiAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, string? instanz, Reservierungshaken? haken = null) =>
         Freigeben(haken).AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), Kennung(instanz));

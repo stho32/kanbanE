@@ -1,7 +1,6 @@
 namespace KanbanE.BL.Aufgaben.Lesen;
 
-// Person mit heutigem Kürzel und Namen (ADR-0049), Beginn und Ablauf in UTC-Zeitpunkten.
-public sealed record Reservierungsbild(Reservierungsbild.Person Von, string Instanz, DateTimeOffset Beginn, DateTimeOffset LaeuftAb)
-{
-    public sealed record Person(string Kuerzel, string Name);
-}
+// Person mit heutigem Kürzel und Namen (ADR-0049), Beginn und Ablauf in UTC-Zeitpunkten; nie eine interne Kennung.
+public sealed record Reservierungsbild(Reservierungsperson Person, string Instanz, DateTimeOffset Beginn, DateTimeOffset LaeuftAb);
+
+public sealed record Reservierungsperson(string Kuerzel, string Name);

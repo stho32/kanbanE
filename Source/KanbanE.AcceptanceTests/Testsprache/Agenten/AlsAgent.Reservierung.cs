@@ -1,0 +1,52 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Agenten;
+
+// R00145 (I0037): die Sprache der Reservierung über die API. Besitzer ist das Paar aus Benutzer des Keys und Kennung der Instanz; der Agent
+// (X-KanbanE-Wer) ist nur die handelnde Person. Der Key „factory“ gehört mi, der Key „admin“ dem Superadmin — zwei verschiedene Benutzer.
+internal sealed partial class AlsAgent
+{
+    public const string Instanzkopf = "X-KanbanE-Instanz";
+
+    public static IReadOnlyList<KeyValuePair<string, string>> Koepfe(string? wer, params string[] instanzen)
+    {
+        var koepfe = new List<KeyValuePair<string, string>>();
+        if (wer is not null)
+        {
+            koepfe.Add(new KeyValuePair<string, string>(Kopf, wer));
+        }
+
+        koepfe.AddRange(instanzen.Select(wert => new KeyValuePair<string, string>(Instanzkopf, wert)));
+        return koepfe;
+    }
+
+    public string ReservierungsPfad(Guid aufgabe) => $"/api/aufgaben/{aufgabe}/reservierung";
+
+    public Task<Apiantwort> ReserviereAsync(Guid aufgabe, string? bearer, string? wer, params string[] instanzen) =>
+        _keys.RufeAsync("POST", ReservierungsPfad(aufgabe), bearer, zusatzkoepfe: Koepfe(wer, instanzen));
+
+    public Task<Apiantwort> GibFreiAsync(Guid aufgabe, string? bearer, string? wer, params string[] instanzen) =>
+        _keys.RufeAsync("DELETE", ReservierungsPfad(aufgabe), bearer, zusatzkoepfe: Koepfe(wer, instanzen));
+
+    public Task<Apiantwort> GibFreiAlsMenschAsync(Guid aufgabe, string cookie) =>
+        _keys.RufeAsync("DELETE", ReservierungsPfad(aufgabe), cookie: cookie);
+
+    public async Task<JsonElement> LiesAufgabeAsync(Guid aufgabe, string bearer)
+    {
+        var antwort = await _keys.RufeAsync("GET", $"/api/aufgaben/{aufgabe}", bearer);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        return JsonDocument.Parse(antwort.Inhalt).RootElement.Clone();
+    }
+
+    public Task<int> ZeilenAsync(Guid aufgabe) =>
+        Datenbankleser.LiesIntAsync(_keys.Testdatenbank, $"SELECT COUNT(*) FROM dbo.AufgabeReservierung WHERE AufgabeId = '{aufgabe}'");
+
+    public Task<int> HistorieAsync(Guid aufgabe, string art) =>
+        Datenbankleser.LiesIntAsync(_keys.Testdatenbank, $"SELECT COUNT(*) FROM dbo.AufgabeEreignis WHERE AufgabeId = '{aufgabe}' AND Art = N'{art}'");
+
+    // Zieht den Beginn zurück: so alt, wie der Test die Reservierung haben will; die Anwendung liest die Uhr des Prozesses.
+    public Task SetzeBeginnVorStundenAsync(Guid aufgabe, double stunden) => LiesTextAsync(
+        $"UPDATE dbo.AufgabeReservierung SET Beginn = DATEADD(SECOND, {(int)(-stunden * 3600)}, SYSDATETIMEOFFSET()) WHERE AufgabeId = '{aufgabe}'; SELECT 0");
+}

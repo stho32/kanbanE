@@ -331,7 +331,7 @@ internal sealed class AufgabenleseRepository
         }
 
         var beginn = leser.GetFieldValue<DateTimeOffset>(start);
-        var person = new Reservierungsbild.Person(leser.GetString(start + 2), leser.GetString(start + 3));
+        var person = new Reservierungsperson(leser.GetString(start + 2), leser.GetString(start + 3));
         return new Reservierungsbild(person, leser.GetString(start + 1), beginn, Reservierungsfrist.LaeuftAb(beginn));
     }
 }

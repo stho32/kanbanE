@@ -18,7 +18,7 @@ public sealed class AufgabeReservierenTests
 
         var reserviert = (Reservierungsergebnis.Reserviert)ergebnis;
         Assert.That(reserviert.Art, Is.EqualTo(Reservierungsart.Neu));
-        Assert.That(reserviert.Bild, Is.EqualTo(new Reservierungsbild(new Reservierungsbild.Person("entw", "Entwickler"), "lauf-7", Reservierungswelt.Jetzt,
+        Assert.That(reserviert.Bild, Is.EqualTo(new Reservierungsbild(new Reservierungsperson("entw", "Entwickler"), "lauf-7", Reservierungswelt.Jetzt,
             Reservierungswelt.Jetzt.AddHours(24))));
         Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
         Assert.That(await welt.HistorieAsync("aufgabe.reserviert"), Is.EqualTo(1));
@@ -60,7 +60,7 @@ public sealed class AufgabeReservierenTests
         var ergebnis = (Reservierungsergebnis.Reserviert)await welt.ReserviertAsync(welt.Reviewer, welt.Login, "lauf-7");
 
         Assert.That(ergebnis.Art, Is.EqualTo(Reservierungsart.Verlaengert));
-        Assert.That(ergebnis.Bild.Von.Kuerzel, Is.EqualTo("reviewer"));
+        Assert.That(ergebnis.Bild.Person.Kuerzel, Is.EqualTo("reviewer"));
         Assert.That(ergebnis.Bild.Beginn, Is.EqualTo(Reservierungswelt.Jetzt.AddHours(23)));
         Assert.That(ergebnis.Bild.LaeuftAb, Is.EqualTo(Reservierungswelt.Jetzt.AddHours(47)));
         Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
@@ -182,7 +182,7 @@ public sealed class AufgabeReservierenTests
     {
         await using var welt = await Reservierungswelt.AnlegenAsync();
         var haken = new Reservierungshaken(NachDemUpdate: async _ => await welt.ReserviertAsync(welt.Rev, welt.Login, "lauf-8"));
-        var ohneBedingung = new Reservierungsablage(haken, Reservierungsablage.EinfuegungOhneBedingung);
+        var ohneBedingung = new ReservierungRepository(haken, ReservierungRepository.EinfuegungOhneBedingung);
 
         var ergebnis = await welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7", haken, ohneBedingung);
 

@@ -54,6 +54,10 @@ internal static class Wegmetadaten
     public static TBuilder Abfragezahl<TBuilder>(this TBuilder weg, string name, string text) where TBuilder : IEndpointConventionBuilder =>
         weg.WithMetadata(new Abfrageangabe(name, text, JsonSchemaType.Integer));
 
+    // Ein Kopf, den genau dieser Weg liest (zusätzlich zum Wer-Kopf der Key-Wege): erscheint als Kopfparameter im OpenAPI-Dokument.
+    public static TBuilder Kopf<TBuilder>(this TBuilder weg, string name, string text, bool erforderlich) where TBuilder : IEndpointConventionBuilder =>
+        weg.WithMetadata(new Kopfangabe(name, text, erforderlich));
+
     public static TBuilder Fehler<TBuilder>(this TBuilder weg, int status, string codes) where TBuilder : IEndpointConventionBuilder =>
         weg.WithMetadata(new Fehlerangabe(status, codes));
 
@@ -125,6 +129,8 @@ internal static class Wegmetadaten
 internal sealed record Wegmetadatum(string Zusammenfassung);
 
 internal sealed record Abfrageangabe(string Name, string Text, JsonSchemaType Typ);
+
+internal sealed record Kopfangabe(string Name, string Text, bool Erforderlich);
 
 internal sealed record Fehlerangabe(int Status, string Codes);
 

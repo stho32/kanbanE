@@ -35,6 +35,11 @@ internal static class Pfadfeld
             return Aufgaben.Aufgabenfortschrittsendpunkt.Pfad;
         }
 
+        if (LiegtUnterDerAufgabe(pfad, "reservierung"))
+        {
+            return Aufgaben.Aufgabenreservierungsendpunkt.Pfad;
+        }
+
         if (LiegtUnterDerAufgabe(pfad, "zustaendige"))
         {
             return Zustaendigenweg;
