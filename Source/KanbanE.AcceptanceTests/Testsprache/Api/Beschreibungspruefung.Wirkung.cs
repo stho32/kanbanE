@@ -75,7 +75,7 @@ internal sealed partial class Beschreibungspruefung
             Assert.That(eintrag.TryGetProperty("nachtragsstufe", out _), Is.False, $"{weg}: ein lesender Weg trägt keine Nachtragsstufe");
             var lesestufe = eintrag.TryGetProperty("mindeststufe", out var stufe) ? stufe.GetString() : "eingeladen";
             var erwartet = "eingeladen";
-            if (eintrag.TryGetProperty("pfad", out var lesepfad) && LesewegeFuerAdministratoren.Contains(BeschreibungApi.OhneRoutenbedingung(lesepfad.GetString()!)))
+            if (LesewegeFuerAdministratoren.Any(pfad => BeschreibungApi.OhneRoutenbedingung(weg).Contains(pfad, StringComparison.Ordinal)))
             {
                 erwartet = "administrator";
             }
