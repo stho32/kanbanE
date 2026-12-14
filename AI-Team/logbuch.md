@@ -1857,3 +1857,31 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-13 | #82 | Auto-Reviews | code-reviewer | bestanden | 26 min | opencode · openai/gpt-6.3-astra · Lauf 82-code-reviewer-2 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-13 | #82 | Auto-Reviews | ux-reviewer | bestanden | 16 min | opencode · openai/gpt-6.3-astra · Lauf 82-ux-reviewer-2 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-13 | #82 | Entwicklertest | entwicklertester | bestanden | 14 min | opencode · openai/gpt-6.3-astra · Lauf 82-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-13 | #82 | Kennzahlen | — | — | 23 h 43 min | Läufe 16 (befund 2, bestanden 14) · Rollenzeit 5 h 15 min · Wartezeit 38 min · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 23 h 43 min |
+| 2026-12-13 | #93 | Architektur | architekt | bestanden | 5 min | claude · sonnet · Lauf 93-architekt-1 |
+| 2026-12-13 | #93 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 93-product-owner-1 |
+| 2026-12-13 | #93 | Detailplanung | planer | bestanden | 5 min | claude · opus · Lauf 93-planer-1 |
+| 2026-12-13 | #93 | Detailplanung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 93-security-reviewer-1 |
+| 2026-12-13 | #93 | Detailplanung | product-owner | bestanden | 2 min | claude · sonnet · Lauf 93-product-owner-2 |
+| 2026-12-13 | #93 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 93-planer-2 |
+| 2026-12-13 | #122 | Architektur | architekt | bestanden | 8 min | claude · sonnet · Lauf 122-architekt-1 |
+| 2026-12-13 | #122 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 122-product-owner-1 |
+| 2026-12-14 | #122 | Detailplanung | gestalter | bestanden | 5 min | opencode · openai/gpt-6.3-astra · Lauf 122-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #122 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 122-product-owner-2 |
+| 2026-12-14 | #122 | Detailplanung | planer | bestanden | 7 min | claude · opus · Lauf 122-planer-1 |
+| 2026-12-14 | #122 | Detailplanung | security-reviewer | bestanden | 11 min | claude · sonnet · Lauf 122-security-reviewer-1 |
+| 2026-12-14 | #161 | Architektur | architekt | bestanden | 6 min | claude · sonnet · Lauf 161-architekt-1 |
+| 2026-12-14 | #161 | Architektur | product-owner | bestanden | 1 min | claude · sonnet · Lauf 161-product-owner-1 |
+| 2026-12-14 | #161 | Detailplanung | gestalter | bestanden | 3 min | opencode · openai/gpt-6.3-astra · Lauf 161-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #161 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 161-product-owner-2 |
+| 2026-12-14 | #161 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 161-planer-1 |
+| 2026-12-14 | #89 | Detailplanung | entwickler | bestanden | 3 h 20 min | claude · sonnet · Lauf 89-entwickler-1 |
+| 2026-12-14 | #89 | Auto-Reviews | code-reviewer | bestanden | 17 min | opencode · openai/gpt-6.3-astra · Lauf 89-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #89 | Auto-Reviews | security-reviewer | bestanden | 27 min | claude · sonnet · Lauf 89-security-reviewer-3 |
+| 2026-12-14 | #89 | Auto-Reviews | ux-reviewer | bestanden | 17 min | opencode · openai/gpt-6.3-astra · Lauf 89-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #122 | Entwicklung | entwickler | bestanden | 2 h 9 min | claude · sonnet · Lauf 122-entwickler-1 |
+| 2026-12-14 | #122 | Auto-Reviews | security-reviewer | bestanden | 18 min | claude · sonnet · Lauf 122-security-reviewer-2 |
+| 2026-12-14 | #122 | Auto-Reviews | code-reviewer | bestanden | 20 min | opencode · openai/gpt-6.3-astra · Lauf 122-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #122 | Auto-Reviews | ux-reviewer | bestanden | 8 min | opencode · openai/gpt-6.3-astra · Lauf 122-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #122 | Entwicklertest | entwicklertester | bestanden | 10 min | opencode · openai/gpt-6.3-astra · Lauf 122-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #89 | Nacharbeit | entwickler | bestanden | 43 min | claude · sonnet · Lauf 89-entwickler-2 |
