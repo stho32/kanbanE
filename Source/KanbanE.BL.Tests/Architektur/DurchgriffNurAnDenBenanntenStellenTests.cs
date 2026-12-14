@@ -17,6 +17,7 @@ public sealed class DurchgriffNurAnDenBenanntenStellenTests
         "Aufgaben/Bearbeitungsrecht.cs",
         "Aufgaben/Lesen/AufgabeLesen.cs",
         "Aufgaben/Nachtragsrecht.cs",
+        "Boards/Platzierung/Aufgabensichtbarkeit.cs",
         "Boards/Platzierung/PlatzRepository.cs",
         "Boards/Rechte/RechteRepository.cs",
         "Boards/Rechte/Sichtbarkeitsfilter.cs",

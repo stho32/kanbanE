@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Text.Json;
+using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 
 namespace KanbanE.BL.Klassenvorgabe.Boardklassen;
@@ -46,6 +47,28 @@ internal static class WirksameKlassen
         SELECT Ordnung, BoardId, Quelle, KlasseId, Schluessel, Bezeichnung, Farbe, Position
           FROM Wirksam
          ORDER BY Ordnung, Position;
+        """;
+
+    // Die Frage „kennt der Aufrufer diese Klasse“ für den Filter der Aufgabenliste (ADR-0097 Entscheidung 6, Angriffsmatrix I0035 D6): bekannt ist ein Schlüssel nur, wenn die
+    // Vorgabe der Instanz ihn führt oder ein aktives Board, das der Aufrufer sieht (Parameter von Sichtbarkeitsfilter.Parameter). Ein Schlüssel in dbo.Klasse, den nur ein
+    // verborgenes Board eingeführt hat, antwortet wie einer, den es nirgends gibt. Der Wert steht im Parameter; der Text kennt nur dessen Namen.
+    public static string Bekannt(string schluesselParameter) => $$"""
+        EXISTS
+            (
+                SELECT 1
+                  FROM dbo.Klasse k
+                 WHERE k.Schluessel = {{schluesselParameter}}
+                   AND (EXISTS (SELECT 1 FROM dbo.Klassenvorgabe kv WHERE kv.KlasseId = k.Id)
+                        OR EXISTS
+                           (
+                               SELECT 1
+                                 FROM dbo.BoardKlasse bk
+                                 JOIN dbo.Board       b ON b.Id = bk.BoardId
+                                WHERE bk.KlasseId = k.Id
+                                  AND {{Boardzustand.Aktiv("b")}}
+                                  AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}
+                           ))
+            )
         """;
 
     // Ohne Board (der Superadmin an einer Aufgabe ohne Platz) gilt wie bisher die Vorgabe: Board 0 gibt es nicht und hat keine Wahlzeile.

@@ -183,6 +183,41 @@ internal sealed class PlatzRepository
          ORDER BY b.Titel, b.Slug;
         """;
 
+    // Die Mengenvariante für die Liste: dieselben Plätze wie LiesSichtbarePlaetzeDerAufgabe, für viele Aufgaben in einer Abfrage (die Zahl der Abfragen hängt nicht vom limit ab).
+    private static readonly string LiesSichtbarePlaetzeDerAufgaben = $$"""
+        SELECT p.AufgabeId, b.Slug, b.Titel, s.Id, s.Name
+          FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j
+          JOIN dbo.Platz  p ON p.AufgabeId = j.Id
+          JOIN dbo.Board  b ON b.Id = p.BoardId
+          JOIN dbo.Spalte s ON s.BoardId = b.Id
+                           AND s.Id = p.SpalteId
+         WHERE {{Boardzustand.Aktiv("b")}}
+           AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}
+         ORDER BY p.AufgabeId, b.Titel, b.Slug;
+        """;
+
+    internal async Task<Dictionary<Guid, List<Aufgabenboard>>> LiesSichtbareDerAufgabenAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer,
+        IReadOnlyCollection<Guid> aufgaben, CancellationToken ct)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(aufgaben.Select(aufgabe => aufgabe.ToString("D")));
+        Abfrageparameter[] parameter = [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@Aufgaben", json)];
+        var zeilen = await sql.LiesAsync(LiesSichtbarePlaetzeDerAufgaben, parameter,
+            leser => (Aufgabe: leser.GetGuid(0), Board: new Aufgabenboard(leser.GetString(1), leser.GetString(2), leser.GetInt32(3), leser.GetString(4))), ct);
+        var jeAufgabe = new Dictionary<Guid, List<Aufgabenboard>>();
+        foreach (var (aufgabe, board) in zeilen)
+        {
+            if (!jeAufgabe.TryGetValue(aufgabe, out var boards))
+            {
+                boards = [];
+                jeAufgabe[aufgabe] = boards;
+            }
+
+            boards.Add(board);
+        }
+
+        return jeAufgabe;
+    }
+
     // Die Spalte bleibt bis zum Ende der Transaktion unter Lesesperre (S): das Entfernen sperrt sie mit XLOCK und wartet deshalb auf diese Transaktion;
     // mit UPDLOCK würde es nicht warten (U verträgt S) und könnte eine Karte in einer entfernten Spalte zurücklassen (ADR-0078 Entscheidung 5).
     public async Task<Anlageort?> LiesAnlageortAsync(SqlTransaktion transaktion, int boardId, int? spalteId, CancellationToken ct)

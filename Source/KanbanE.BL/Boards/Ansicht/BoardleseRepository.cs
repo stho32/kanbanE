@@ -13,44 +13,9 @@ internal sealed class BoardleseRepository(string verbindung)
 
     private const string Fortschrittszuordnung = "LEFT JOIN dbo.AufgabeFortschritt f WITH (FORCESEEK) ON f.AufgabeId = k.AufgabeId";
 
-    private const string Kartenprojektion = """
+    private static readonly string Kartenprojektion = $$"""
                    SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
-                          (
-                              SELECT STRING_AGG(zp.Kuerzel, ',') WITHIN GROUP (ORDER BY zp.Kuerzel)
-                                FROM dbo.AufgabeZustaendige z
-                                JOIN dbo.Person             zp ON zp.Id = z.PersonId
-                               WHERE z.AufgabeId = p.AufgabeId
-                          ) AS Zustaendige,
-                          (
-                              SELECT STRING_AGG(sg.Schluessel, ',')
-                                     WITHIN GROUP (ORDER BY CASE
-                                                                WHEN se.SignalId IS NULL
-                                                                THEN 1
-                                                                ELSE 0
-                                                            END,
-                                                            se.Position, sg.Schluessel)
-                                FROM dbo.AufgabeSignal          asg
-                                JOIN dbo.Signal                 sg ON sg.Id = asg.SignalId
-                                LEFT JOIN dbo.Signaleinrichtung se ON se.SignalId = sg.Id
-                               WHERE asg.AufgabeId = p.AufgabeId
-                          ) AS Signale,
-                          kl.Schluessel AS Klasse,
-                          (
-                              SELECT l.Label AS label
-                                FROM dbo.AufgabeLabel l
-                               WHERE l.AufgabeId = p.AufgabeId
-                               ORDER BY l.Position
-                                 FOR JSON PATH
-                          ) AS Labels,
-                          a.Faellig,
-                          (
-                              SELECT an.Kuerzel AS anwendung, h.Verweis AS verweis
-                                FROM dbo.AufgabeHerkunft h
-                                JOIN dbo.Anwendung       an ON an.Id = h.AnwendungId
-                               WHERE h.AufgabeId = p.AufgabeId
-                               ORDER BY an.Kuerzel, h.Verweis
-                                 FOR JSON PATH
-                          ) AS Herkunft,
+        {{Kartenfelder.Teilabfragen("p.AufgabeId")}}
                           n.Art AS KreisArt
                      FROM dbo.Platz           p
                      JOIN dbo.Aufgabe         a ON a.Id = p.AufgabeId
@@ -198,7 +163,7 @@ internal sealed class BoardleseRepository(string verbindung)
 
     private static Seitenzeile LiesSeitenzeile(SqlDataReader leser) => new(leser.GetInt32(0), LiesPlatz(leser, 1));
 
-    private static Platzzeile? LiesPlatz(SqlDataReader leser, int erstesFeld)
+    internal static Platzzeile? LiesPlatz(SqlDataReader leser, int erstesFeld)
     {
         var hatKeineKarte = leser.IsDBNull(erstesFeld);
         if (hatKeineKarte)

@@ -43,7 +43,7 @@ internal static class Spaltenbildung
         return new Kartenseite(anzahl, karten, weiter);
     }
 
-    private static Karte BildeKarte(Platzzeile platz)
+    internal static Karte BildeKarte(Platzzeile platz)
     {
         var kuerzel = Array.Empty<string>();
         if (platz.Zustaendige is not null)
