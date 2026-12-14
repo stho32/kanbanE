@@ -17,6 +17,7 @@ verwandt:
   - A00054
   - A00123
   - A00132
+  - A00149
 domaene: []
 ---
 
@@ -28,7 +29,7 @@ Der Baustein hält die Liste der Ziele, die die Oberfläche anbietet, und baut d
 
 ## Schnittstellen
 
-- eingehend: `registriereZiel({ id, text, kuerzel, hash | oeffne, rang, sichtbar(kontext) })` von den Modulen der Seiten (jede Seite meldet ihr Ziel selbst an; ein Ziel ohne gebaute Seite wird nie angemeldet); `setzeBoard({ slug, recht })` von der Board-Sicht ([A00030](A00030-board-sicht-der-oberflaeche.md)); `aktiviere()` und `sperre()` von der Anmeldung (Sitzung, Passwortpflicht, Abmeldung); `angebotene(kontext)` rein, für Menü, Hilfe (I0162) und Tests
+- eingehend: `registriereZiel({ id, text, kuerzel, hash | oeffne, rang, sichtbar(kontext) })` von den Modulen der Seiten (jede Seite meldet ihr Ziel selbst an; ein Ziel ohne gebaute Seite wird nie angemeldet); `setzeBoard({ slug, recht })` von der Board-Sicht ([A00030](A00030-board-sicht-der-oberflaeche.md)); `aktiviere()` und `sperre()` von der Anmeldung (Sitzung, Passwortpflicht, Abmeldung); `angebotene(kontext)` rein, für Menü und Tests (die Kürzelhilfe [A00149](A00149-kuerzelhilfe-der-oberflaeche.md) liest die Liste des Registers, nicht diese)
 - ausgehend: Einträge im Tastenregister ([A00034](A00034-tastenregister.md), Ort `*`, Folgen wie `g p`); Menü über [A00123](A00123-menue-baustein.md); Kopfzeile in `index.html` (Board, Mehr ▾; unter 600 px ein Knopf „≡“)
 - Anzeigeregel, kein Schutz: der Server antwortet 403/404 ([X00002](Aspekte/X00002-benutzerrechte.md)); die Navigation liest das Recht aus `board.recht` und `GET /api/wer`
 

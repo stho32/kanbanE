@@ -32,6 +32,7 @@ Die Oberfläche ist die aus kanbanD übernommene JavaScript-Anwendung, die im Br
 - intern: Sendesperre der Masken [A00105](A00105-sendesperre-der-masken.md) (`maskenbausteine.sperreBeimSenden`), genutzt von jeder Anlege-, Ändern- und Sendemaske
 - ausgehend: nichts anderes — keine direkte Datenbank, keine Server-Renderteile (Leitplanke 3)
 - ausgehend (geplant, ADR-0093): Hauptnavigation [A00148](A00148-hauptnavigation-der-oberflaeche.md) — Kopfnavigation, Menü „Mehr“, g-Folgen
+- ausgehend (geplant, ADR-0094): Kürzelhilfe [A00149](A00149-kuerzelhilfe-der-oberflaeche.md) — Dialog mit den Kürzeln des geltenden Orts
 - ausgehend (geplant, ADR-0048): Aufgabenfenster [A00100](A00100-aufgabenfenster-der-oberflaeche.md) unter `#/board/<slug>/aufgabe/<guid>`
 
 ## Abhaengigkeiten
