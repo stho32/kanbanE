@@ -858,7 +858,11 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "ZugUndAnlageImStromTests", "SpaltenEinrichtenImBrowserTests"]
-zusatz = ["node --test Werkzeuge/Tests/strom-spalten.test.cjs"]
+zusatz = ["node --test Werkzeuge/Tests/strom-spalten.test.cjs", "node --test Werkzeuge/Tests/strom-aufgabenmenge.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/strom-aufgabenmenge.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/strom-aufgabenmenge.test.cjs"]
 [[regeln]]
 muster = "Werkzeuge/Tests/strom-spalten.test.cjs"
 wirkung = "kern"
