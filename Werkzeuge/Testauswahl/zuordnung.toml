@@ -153,6 +153,21 @@ BoardLoeschenApiTests = [
     "Source/KanbanE.Web/Start/Webanwendung.cs",
     "Source/KanbanE.Web/ApiWege.cs",
     "Source/KanbanE.AcceptanceTests/Treiber/BoardLoeschApi.cs",
+    # #35: die Sichtbarkeit der Aufgaben nach der Löschung des Boards (Platzzeilen bleiben, PO #93) hängt am Leseweg der Aufgabe und an der Platzierung.
+    "Source/KanbanE.Web/Aufgaben/*ndpunkt.cs",
+    "Source/KanbanE.BL/Aufgaben/Lesen/**/*.cs",
+    "Source/KanbanE.BL/Boards/Platzierung/**/*.cs",
+]
+# #35: die Abtastungen der Superadmin-Wege (Lese- und Schreibwege, Wirkungsbeschreibung) kennen jeden neuen Aufgabenweg; Rang 0 statt Themenrang.
+LesewegeDesSuperadminTests = [
+    "Source/KanbanE.Web/Aufgaben/*ndpunkt.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+]
+SchreibwegeDesSuperadminTests = [
+    "Source/KanbanE.Web/Aufgaben/*ndpunkt.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
 ]
 # #303: PersonZustandApiTests liest die Karte (Zuständige samt Zustand) und das Board; I0106 (R00096) ergänzte `stillgelegt` im Leseweg
 # der Zuständigen, ohne dass die Klasse mitlief. Jede Änderung am Leseweg der Karte oder an den Zuständigen wählt sie, unkappbar.

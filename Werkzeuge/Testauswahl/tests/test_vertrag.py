@@ -99,6 +99,17 @@ class FallbuchTests(unittest.TestCase):
                 pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
                 self.assertLessEqual({"ApiKeyAnlegenTests", "VergebenesPasswortApiTests"}, pflicht)
 
+    def test_neue_aufgabenwege_waehlen_die_wegabtastungen_und_die_boardloeschung(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        for pfad in ["Source/KanbanE.Web/Aufgaben/Aufgabenlisteendpunkt.cs", "Source/KanbanE.Web/Aufgaben/Aufgabennummerendpunkt.cs"]:
+            with self.subTest(pfad=pfad):
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertLessEqual({"ApiKeyAnlegenTests", "BoardLoeschenApiTests", "LesewegeDesSuperadminTests",
+                                      "SchreibwegeDesSuperadminTests"}, pflicht)
+
     def test_zustaendigenauswahl_wird_auch_ohne_geaenderte_testklasse_gewaehlt(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
