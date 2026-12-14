@@ -1,6 +1,6 @@
 ---
 id: R00139
-status: Neu
+status: Erledigt
 datum: 2026-12-14
 ---
 
@@ -77,20 +77,20 @@ Als Administrator `sa` am Handy möchte ich alle Ziele über einen Knopf erreich
 ## Akzeptanzkriterien
 
 ### Tastenkürzel
-- [ ] Gegeben `mi` mit Sitzung auf dem Board „Entwicklung“, wenn sie `g` und innerhalb von 1,5 s `p` drückt, dann zeigt kanbanE die Seite „Benutzer“; mit `g`, `b` die Boardübersicht, mit `b` den geöffneten Board-Umschalter — auch auf der Seite „Benutzer“.
-- [ ] Gegeben dieselbe Lage, wenn zwischen `g` und `p` mehr als 1,5 s vergehen oder eine andere Taste dazwischenliegt, dann bleibt die Seite stehen.
-- [ ] Gegeben der Fokus in einem Eingabefeld, ein offenes Aufgabenfenster oder ein offenes Menü, wenn `g`, `p` oder `b` gedrückt wird, dann geschieht nichts außer der Eingabe ins Feld.
-- [ ] Gegeben keine Sitzung (Anmeldeseite) oder die Passwortpflicht, wenn `g`, `p` gedrückt wird, dann geschieht nichts.
-- [ ] Gegeben `mi` hat `g` gedrückt, wenn sie hinschaut, dann steht im Kopf „g …“, bis die zweite Taste kommt oder 1,5 s vergangen sind.
+- [x] Gegeben `mi` mit Sitzung auf dem Board „Entwicklung“, wenn sie `g` und innerhalb von 1,5 s `p` drückt, dann zeigt kanbanE die Seite „Benutzer“; mit `g`, `b` die Boardübersicht, mit `b` den geöffneten Board-Umschalter — auch auf der Seite „Benutzer“.
+- [x] Gegeben dieselbe Lage, wenn zwischen `g` und `p` mehr als 1,5 s vergehen oder eine andere Taste dazwischenliegt, dann bleibt die Seite stehen.
+- [x] Gegeben der Fokus in einem Eingabefeld, ein offenes Aufgabenfenster oder ein offenes Menü, wenn `g`, `p` oder `b` gedrückt wird, dann geschieht nichts außer der Eingabe ins Feld.
+- [x] Gegeben keine Sitzung (Anmeldeseite) oder die Passwortpflicht, wenn `g`, `p` gedrückt wird, dann geschieht nichts.
+- [x] Gegeben `mi` hat `g` gedrückt, wenn sie hinschaut, dann steht im Kopf „g …“, bis die zweite Taste kommt oder 1,5 s vergangen sind.
 
 ### Angebot nach Bestand und Recht
-- [ ] Gegeben Superadmin, Administrator, Bearbeiterin und Eingeladener eines Boards sowie eine Person ohne bekanntes Board, wenn jede das Menü „Mehr“ öffnet und jedes der 13 Tastenkürzel aus ADR-0093 drückt, dann bieten Menü und Kürzel genau die gebauten und erlaubten Ziele an (Superadmin und Administrator `b`, `g b`, `g p`, `g e`; die übrigen ohne `g e`) und jedes angebotene Ziel öffnet seine Seite.
-- [ ] Gegeben `sa` verliert das Administratorrecht, während „Einrichten“ noch im Menü steht, wenn er „Einrichten“ wählt, dann zeigt kanbanE die bestehende Sperrseite und nichts wird geändert.
+- [x] Gegeben Superadmin, Administrator, Bearbeiterin und Eingeladener eines Boards sowie eine Person ohne bekanntes Board, wenn jede das Menü „Mehr“ öffnet und jedes der 13 Tastenkürzel aus ADR-0093 drückt, dann bieten Menü und Kürzel genau die gebauten und erlaubten Ziele an (Superadmin und Administrator `b`, `g b`, `g p`, `g e`; die übrigen ohne `g e`) und jedes angebotene Ziel öffnet seine Seite.
+- [x] Gegeben `sa` verliert das Administratorrecht, während „Einrichten“ noch im Menü steht, wenn er „Einrichten“ wählt, dann zeigt kanbanE die bestehende Sperrseite und nichts wird geändert.
 
 ### Kopf und Menü
-- [ ] Gegeben Administrator `sa` auf dem Board in 1120 px Breite, wenn er „Mehr ▾“ öffnet, dann stehen dort „Alle Boards g b“, „Benutzer g p“, „Einrichten g e“, das Kontomenü enthält kein „Benutzer“, der Kopf keinen Link „Einrichten“, und „Rechte“ und „Info“ stehen im Kopf.
-- [ ] Gegeben `sa` in 360 px Breite, wenn er „≡“ wählt, dann zeigt das Menü Board, Rechte, Info, Alle Boards, Benutzer und Einrichten; Bearbeiterin `mi` sieht dort weder Rechte noch Einrichten; bei 320 px scrollt nichts quer.
-- [ ] Gegeben das Menü „Mehr“, wenn ein Screenreader den Eintrag „Benutzer“ liest, dann nennt er „Kürzel g dann p“, und das sichtbare Kürzel wird nicht doppelt vorgelesen.
+- [x] Gegeben Administrator `sa` auf dem Board in 1120 px Breite, wenn er „Mehr ▾“ öffnet, dann stehen dort „Alle Boards g b“, „Benutzer g p“, „Einrichten g e“, das Kontomenü enthält kein „Benutzer“, der Kopf keinen Link „Einrichten“, und „Rechte“ und „Info“ stehen im Kopf.
+- [x] Gegeben `sa` in 360 px Breite, wenn er „≡“ wählt, dann zeigt das Menü Board, Rechte, Info, Alle Boards, Benutzer und Einrichten; Bearbeiterin `mi` sieht dort weder Rechte noch Einrichten; bei 320 px scrollt nichts quer.
+- [x] Gegeben das Menü „Mehr“, wenn ein Screenreader den Eintrag „Benutzer“ liest, dann nennt er „Kürzel g dann p“, und das sichtbare Kürzel wird nicht doppelt vorgelesen.
 
 ## Betroffene Verzeichnisstruktur
 Oberfläche in `Source/KanbanE.Web/wwwroot/` (neues Modul `navigation.js`, Änderungen in `tasten.js`, `menue.js`, `index.html`, `anmeldung.js`, `board-sicht.js` und den Seitenmodulen, die ihr Ziel anmelden); Tests in `Source/KanbanE.AcceptanceTests/Testfaelle/Oberflaeche/` über `Treiber/Tastenprobe.cs` und die Browser-Treiber.
