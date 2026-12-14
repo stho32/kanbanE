@@ -33,8 +33,8 @@ internal static class Kurzformfelder
     public static readonly ImmutableArray<string> Methoden = ["GET", "POST", "PUT", "PATCH", "DELETE"];
     public static readonly ImmutableArray<string> Anonymitaet = ["immer", "einrichtung", "nein"];
     public static readonly ImmutableArray<string> Zugangsgrenzen = ["anonym", "sitzung", "auch-key"];
-    public static readonly ImmutableArray<string> Wirkungen = ["board", "aufgabe", "instanz", "eigen", "offen", "anonym"];
-    public static readonly ImmutableArray<string> Mindeststufen = ["bearbeiten", "administrator"];
+    public static readonly ImmutableArray<string> Wirkungen = ["board", "aufgabe", "sichtbare", "instanz", "eigen", "offen", "anonym"];
+    public static readonly ImmutableArray<string> Mindeststufen = ["eingeladen", "bearbeiten", "administrator"];
     public static readonly ImmutableArray<string> Nachtragsstufen = ["administrator"];
     public const int LaengeEinesWerts = 32;
 
