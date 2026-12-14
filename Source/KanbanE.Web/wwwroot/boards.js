@@ -451,5 +451,8 @@
     return textDomElement;
   }
 
+  kanbanE.navigation.registriereZiel({ id: "boards", text: "Alle Boards", kuerzel: "g b", rang: 10,
+    hash: "#/boards", sichtbar: () => true });
+
   kanbanE.boards = { zeile, abfrage, istRoute, zeige, verwirf };
 }());

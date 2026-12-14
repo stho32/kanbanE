@@ -7,6 +7,9 @@
   const verwaltung = kanbanE.personenVerwaltung;
   const route = "#/benutzer";
   // Die alte Adresse der Seite „Personen“ führt weiter hierher (R00093): `art=agent` wird der Filter „Agenten“, `art=human` „Alle“, die Seitenzahl entfällt.
+  kanbanE.navigation.registriereZiel({ id: "benutzer", text: "Benutzer", kuerzel: "g p", rang: 20,
+    hash: route, sichtbar: () => true });
+
   const alteRoute = "#/personen";
   const alteVerwaltungsroute = "#/instanz/benutzer";
   const pfad = "/api/personen";

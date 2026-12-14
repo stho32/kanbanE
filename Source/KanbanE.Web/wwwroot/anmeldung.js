@@ -486,9 +486,11 @@
     kanbanE.personen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
     kanbanE.ablageordner.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     if (nurEinrichtung) {
+      kanbanE.navigation.sperre();
       kanbanE.boardAnlegen.verberge();
     } else {
       kanbanE.boardAnlegen.zeige();
+      kanbanE.navigation.aktiviere();
     }
   }
 
@@ -547,6 +549,7 @@
   }
 
   function verbirgKonto() {
+    kanbanE.navigation.sperre();
     kanbanE.boardAnlegen.verberge();
     kanbanE.signale.setzePflegerecht(false);
     kanbanE.klassen.setzePflegerecht(false);

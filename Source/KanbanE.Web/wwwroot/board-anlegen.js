@@ -27,6 +27,9 @@
   let oeffnenderKlick = null;
   const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard, schliessePopover);
 
+  kanbanE.navigation.registriereZiel({ id: "umschalter", text: "Board-Umschalter", kuerzel: "b", rang: 0,
+    oeffne: beimUmschalten, sichtbar: () => !wahlDomElement.hidden });
+
   function zeige() {
     wahlDomElement.hidden = false;
   }

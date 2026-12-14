@@ -4,6 +4,10 @@
   const kanbanE = window.kanbanE;
   const seite = kanbanE.seite;
   const boardTitel = kanbanE.boardTitel;
+  kanbanE.navigation.registriereZiel({ id: "einrichten", text: "Einrichten", kuerzel: "g e", rang: 30,
+    hash: ({ slug }) => "#/board/" + encodeURIComponent(slug) + "/allgemein",
+    sichtbar: ({ slug, recht }) => Boolean(slug) && recht === "administrator" });
+
   const routenmuster = /^#\/board\/([^/]+)\/allgemein$/;
   const element = id => document.getElementById("allgemein-" + id);
   const feldDomElement = element("titel");
@@ -300,6 +304,7 @@
   }
 
   function sperre(kontext, text, istSichtbar, entwurf) {
+    kanbanE.navigation.setzeBoard({});
     kontext.schliesseStrom?.();
     formularDomElement.hidden = true;
     element("duplizierzeile").hidden = true;

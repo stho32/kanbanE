@@ -1711,6 +1711,7 @@
 
   // Der Eintrag „Rechte“ steht nur für Administratoren des Boards; der Superadmin liest „administrator“ ohne eigene Zeile.
   function zeigeRechteeintrag(board) {
+    kanbanE.navigation.setzeBoard(board);
     const verwaltetDasBoard = board.recht === "administrator";
     rechteLinkDomElement.href = "#/board/" + encodeURIComponent(board.slug) + "/rechte";
     rechteLinkDomElement.hidden = !verwaltetDasBoard;
@@ -1753,12 +1754,14 @@
   }
 
   function zeigeBoardNichtGefunden(fokusErzwingen = false) {
+    kanbanE.navigation.setzeBoard({});
     zeigeHinweis("board-nicht-gefunden", "Board nicht gefunden", "Unter dieser Adresse gibt es kein Board, das du sehen kannst.", true,
       "Board nicht gefunden", fokusErzwingen);
   }
 
   // `nachEigenemEntzug`: der Mensch hat sich das Recht selbst entzogen, sein Fokus (Dialog, Entziehknopf) gehört der alten Ansicht nicht mehr.
   function zeigeZugriffVerloren(nachEigenemEntzug = false) {
+    kanbanE.navigation.setzeBoard({});
     kanbanE.infoBereich.schliesse();
     ziehen.brichAb();
     setzeBewegungsfehler(null);
