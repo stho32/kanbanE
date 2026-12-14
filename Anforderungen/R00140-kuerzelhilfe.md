@@ -8,7 +8,7 @@ datum: 2026-12-14
 
 ## Beschreibung
 
-Eine angemeldete Person öffnet mit `?` oder über den Eintrag „Tastenkürzel“ im Kontomenü eine Hilfe, die genau die Tastenkürzel nennt, die an ihrem Ort jetzt gelten und die sie bedienen darf: am Board, im Aufgabenfenster und auf Seiten ohne eigenen Ort. Im Aufgabenfenster gelten dazu die Fensterkürzel `e b s k d m` (Titel, Beschreibung, Teilaufgabe, Kommentar, Ansicht, mich zuständig). Die Hilfe nennt nie ein Kürzel ohne Wirkung; jedes genannte löst gedrückt seine Aktion aus.
+Eine angemeldete Person öffnet mit `?` oder über den Eintrag „Tastenkürzel“ im Kontomenü eine Hilfe, die genau die Tastenkürzel nennt, die an ihrem Ort jetzt gelten und die sie bedienen darf: am Board, im Aufgabenfenster und auf Seiten ohne eigenen Ort. Im Aufgabenfenster gelten dazu die Fensterkürzel `e b s k m` (Titel, Beschreibung, Teilaufgabe, Kommentar, mich zuständig). Die Hilfe nennt nie ein Kürzel ohne Wirkung; jedes genannte löst gedrückt seine Aktion aus.
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 7 „vollständig per Tastatur, barrierefrei, auf dem Handy bedienbar“.
 
@@ -45,7 +45,7 @@ Als Administrator `sa` im Aufgabenfenster von `entwicklung#1` möchte ich die K�
 **Szenario: Hilfe über dem Aufgabenfenster**
 - **Gegeben** `sa` hat das Aufgabenfenster von `entwicklung#1` offen
 - **Wenn** er `?` drückt
-- **Dann** nennt die Hilfe mit dem Ort „Aufgabenfenster“ unter „Hier“ `e`, `b`, `s`, `k`, `d`, `m` und unter „Überall“ nur `?`
+- **Dann** nennt die Hilfe mit dem Ort „Aufgabenfenster“ unter „Hier“ `e`, `b`, `s`, `k`, `m` und unter „Überall“ nur `?`
 - **Und** nach Esc ist die Hilfe zu, das Aufgabenfenster offen, und `e` setzt den Titel in Bearbeitung
 
 ### US-3
@@ -62,7 +62,7 @@ Als Bearbeiterin `mi`, die mit Maus oder Sprachsteuerung arbeitet, möchte ich d
 ### US-4
 **Fensterkürzel nach Recht**
 
-Als Bearbeiterin `mi` im Aufgabenfenster möchte ich mit einer Taste Titel, Beschreibung, Teilaufgabe, Kommentar, Ansicht und meine Zuständigkeit bedienen, damit ich eine Aufgabe ohne Maus pflege.
+Als Bearbeiterin `mi` im Aufgabenfenster möchte ich mit einer Taste Titel, Beschreibung, Teilaufgabe, Kommentar und meine Zuständigkeit bedienen, damit ich eine Aufgabe ohne Maus pflege.
 
 **Szenario: `m` setzt und nimmt die Zuständigkeit**
 - **Gegeben** `mi` ist für `entwicklung#1` nicht zuständig und hat ihr Aufgabenfenster offen
@@ -72,7 +72,7 @@ Als Bearbeiterin `mi` im Aufgabenfenster möchte ich mit einer Taste Titel, Besc
 
 **Szenario: Eingeladener**
 - **Gegeben** `jb` ist auf „Entwicklung“ nur eingeladen und hat das Aufgabenfenster von `entwicklung#1` offen
-- **Wenn** er `?` drückt und danach `e`, `b`, `s`, `k`, `d`, `m`
+- **Wenn** er `?` drückt und danach `e`, `b`, `s`, `k`, `m`
 - **Dann** nennt die Hilfe unter „Hier“ nichts und unter „Überall“ nur `?`
 - **Und** keine der Tasten ändert etwas oder öffnet ein Feld zur Bearbeitung
 
@@ -91,7 +91,7 @@ Als Bearbeiterin `mi` im Aufgabenfenster möchte ich mit einer Taste Titel, Besc
 
 ### Hilfe
 - [ ] Gegeben `sa` (Administrator), `mi` (Bearbeiterin) und `jb` (Eingeladener) je am Board „Entwicklung“, im Aufgabenfenster von `entwicklung#1` und auf der Seite „Benutzer“, wenn jede Person an jedem dieser neun Orte `?` drückt, dann nennt die Hilfe genau die Soll-Liste des Orts und der Person (für `sa` am Board „Hier“ `n`, „Überall“ `b`, „g dann b“, „g dann p“, „g dann e“, `?`; im Aufgabenfenster „Überall“ nur `?`; auf der Seite „Benutzer“ keine Gruppe „Hier“), und jede genannte Zeile löst nach dem Schließen gedrückt ihre Aktion aus.
-- [ ] Gegeben dieselben neun Orte, wenn ein Kürzel aus `t m a e b s k d n` dort nicht genannt ist und gedrückt wird, dann geschieht nichts.
+- [ ] Gegeben dieselben neun Orte, wenn ein Kürzel aus `t m a e b s k n` dort nicht genannt ist und gedrückt wird, dann geschieht nichts.
 - [ ] Gegeben der Fokus in einem Eingabefeld, wenn `?` getippt wird, dann steht das Zeichen im Feld und keine Hilfe öffnet sich.
 - [ ] Gegeben `mi` am Board, wenn sie `?` drückt, dann bekommt die Überschrift „Tastenkürzel“ den Fokus; Esc, ein zweites `?` und „Schließen“ beenden die Hilfe je, und der Fokus steht danach wieder dort, wo er vorher stand.
 - [ ] Gegeben `sa` mit offenem Aufgabenfenster, wenn er `?` und danach Esc drückt, dann ist das Aufgabenfenster weiter offen und `e` setzt dessen Titel in Bearbeitung.
@@ -100,8 +100,7 @@ Als Bearbeiterin `mi` im Aufgabenfenster möchte ich mit einer Taste Titel, Besc
 ### Fensterkürzel
 - [ ] Gegeben `mi` im Aufgabenfenster von `entwicklung#1`, wenn sie `e`, `b`, `s` bzw. `k` drückt, dann ist der Titel bzw. die Beschreibung in Bearbeitung bzw. liegt der Fokus im Feld für eine neue Teilaufgabe bzw. einen neuen Kommentar, und nichts ist gesendet.
 - [ ] Gegeben `mi` ist für `entwicklung#1` nicht zuständig, wenn sie im Aufgabenfenster `m` drückt, dann ist sie Zuständige (im Fenster und auf der Karte), und ein zweites `m` entfernt sie wieder.
-- [ ] Gegeben `jb` ist auf „Entwicklung“ nur eingeladen, wenn er im Aufgabenfenster `e`, `b`, `s`, `k`, `d` oder `m` drückt, dann wird nichts geändert und kein Feld zur Bearbeitung geöffnet.
-- [ ] Gegeben `mi` im Aufgabenfenster, wenn sie `d` drückt, dann wechselt die Ansicht wie vom product-owner entschieden (siehe Offene Fragen; bis zur Antwort ohne Kriterium).
+- [ ] Gegeben `jb` ist auf „Entwicklung“ nur eingeladen, wenn er im Aufgabenfenster `e`, `b`, `s`, `k` oder `m` drückt, dann wird nichts geändert und kein Feld zur Bearbeitung geöffnet.
 
 ## Betroffene Verzeichnisstruktur
 Oberfläche in `Source/KanbanE.Web/wwwroot/`: neues Modul `kuerzelhilfe.js`, Änderungen in `tasten.js` (Fensterstapel, `auchImFenster`, `geltende()`), `aufgabe-fenster.js` (`abschnitt`-Vertrag mit `kuerzel`), in den Abschnittsmodulen `aufgabe-felder.js`, `aufgabe-beschreibung.js`, `aufgabe-teilaufgaben.js`, `aufgabe-kommentare.js`, `aufgabe-zustaendige.js`, dazu `index.html` (Dialog, Kontomenü) und `anmeldung.js`; Tests in `Source/KanbanE.AcceptanceTests/Testfaelle/Oberflaeche/` über `Treiber/Tastenprobe.cs` und die Browser-Treiber, die Erweiterung der Eingeladenen-Abtastung in `Testfaelle/Eingeladener/`.
@@ -134,7 +133,6 @@ F0108 Fensterkürzel im Aufgabenfenster:
 - B1428 `e` und `b`: Titel und Beschreibung bearbeiten
 - B1429 `s` und `k`: Teilaufgabe und Kommentar beginnen
 - B1430 `m`: mich als Zuständige setzen oder nehmen
-- B1431 `d`: Ansicht wechseln (offen, siehe Offene Fragen)
 - B1432 Fensterkürzel für Eingeladene und im Wächter
 
 - `kuerzelhilfe` (Baustein, Integration) — öffnet und schließt die Hilfe, zeichnet aus `geltende()`
@@ -159,7 +157,7 @@ Kein Interactor: die Interaction hat keinen Server-Weg. Alle Kriterien laufen al
 - Blockiert: I0254 Tastenkürzel ein- und ausschalten; die Zusatzkriterien von I0114 (`t`), I0111 (`a`) und I0128 (Kürzel der Aufgabenliste)
 
 ## Offene Fragen
-- `d` (Frage an den product-owner): In kanbanD wechselt `d` zwischen den Ansichten „Inhalt“ und „Datei“; die Ansicht „Datei“ entfällt in kanbanE laut Auftrag (`Dokumentation/Vorgaenger/kanband/herkunft.md` H220), das Aufgabenfenster bietet Inhalt, Zeiten, Details, Verlauf. Empfehlung: `d` entfällt, die Hilfe nennt im Aufgabenfenster `e b s k m`; Alternative: `d` wechselt zur nächsten Ansicht. Bis zur Antwort hat das `d`-Kriterium keine Probe.
+- keine. `d` (in kanbanD „Inhalt ↔ Datei“) entfällt: Die Ansicht „Datei“ gibt es in kanbanE nicht (`Dokumentation/Vorgaenger/kanband/herkunft.md` H220); entschieden vom product-owner 2026-12-14 (`AI-Team/po-entscheidungen.md`), kein Kürzel ohne Wirkung.
 
 ## Manuelle Vorbereitungstätigkeiten
 - keine
