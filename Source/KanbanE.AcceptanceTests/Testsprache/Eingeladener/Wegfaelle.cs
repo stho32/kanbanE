@@ -93,6 +93,13 @@ internal static class Wegfaelle
             await ziel.ReicheAsync("PUT", ziel.Aufgabenpfad + $"/signale/{Signal}", null);
             return new Aufruf(ziel.Aufgabenpfad + $"/signale/{Signal}", null);
         },
+        // Der Weg verlangt den Kopf X-KanbanE-Instanz; Eingeladenenwelt.RufeAsync setzt ihn an jeden Aufruf dieser Pfade (auch den der Vorbereitung und der Gegenproben).
+        ["POST /api/aufgaben/{guid}/reservierung"] = ziel => Fertig(ziel.Aufgabenpfad + "/reservierung"),
+        ["DELETE /api/aufgaben/{guid}/reservierung"] = async ziel =>
+        {
+            await ziel.ReicheAsync("POST", ziel.Aufgabenpfad + "/reservierung", null);
+            return new Aufruf(ziel.Aufgabenpfad + "/reservierung", null);
+        },
         ["PUT /api/aufgaben/{guid}/zustaendige/{kuerzel}"] = ziel => Fertig(ziel.Aufgabenpfad + "/zustaendige/mi"),
         ["DELETE /api/aufgaben/{guid}/zustaendige/{kuerzel}"] = async ziel =>
         {

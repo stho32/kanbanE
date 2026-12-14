@@ -76,7 +76,20 @@ internal sealed class Eingeladenenwelt : IAsyncDisposable
             inhaltstyp = Json;
         }
 
-        return Instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, koerper, inhaltstyp, cookie, Autorisierung: bearer, KoerperbytesLesen: true));
+        return Instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, koerper, inhaltstyp, cookie, Autorisierung: bearer, KoerperbytesLesen: true,
+            Zusatzkoepfe: Instanzkopf(pfad)));
+    }
+
+    // Die Reservierungswege verlangen die Instanz im Kopf (R00145); jeder Aufruf dieser Pfade trägt sie, damit die Abtastungen den Weg wirklich erreichen.
+    private static List<KeyValuePair<string, string>>? Instanzkopf(string pfad)
+    {
+        var istReservierung = pfad.EndsWith("/reservierung", StringComparison.Ordinal);
+        if (!istReservierung)
+        {
+            return null;
+        }
+
+        return [new("X-KanbanE-Instanz", "wegfall-abtastung")];
     }
 
     public ValueTask DisposeAsync() => _welt.DisposeAsync();
