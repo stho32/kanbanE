@@ -406,6 +406,37 @@ public sealed class ReservierungAngriffsmatrixApiTests
     }
 
     [Test]
+    public async Task H3_Pfade_die_auf_eine_unsichtbare_Aufgabe_zielen_wirken_nie_und_antworten_nie_mit_2xx()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        var sichtbar = await fall.NeueAufgabeAsync();
+        var unsichtbar = fall.Keys.FremdesBoard.Aufgabe;
+        var standUnsichtbar = await fall.LiesStandAsync(unsichtbar);
+        var standSichtbar = await fall.LiesStandAsync(sichtbar);
+        foreach (var methode in new[] { "POST", "DELETE" })
+        {
+            foreach (var pfad in new[]
+            {
+                $"/api/aufgaben/{sichtbar}/../{unsichtbar}/reservierung",
+                $"/api/aufgaben/{sichtbar}%2f..%2f{unsichtbar}/reservierung",
+                $"/api/aufgaben/{sichtbar}%252f..%252f{unsichtbar}/reservierung",
+                $"/api/aufgaben/{sichtbar}/%2e%2e/{unsichtbar}/reservierung",
+                $"/api/aufgaben/{unsichtbar}/reservierung/",
+                $"/api/aufgaben//{unsichtbar}/reservierung",
+                $"/api/aufgaben/{unsichtbar}%00/reservierung",
+                $"/api/aufgaben/{sichtbar},{unsichtbar}/reservierung"
+            })
+            {
+                var (status, _) = await fall.RohPfadAsync(methode, pfad, fall.Factory, "X-KanbanE-Instanz: lauf-7", "X-KanbanE-Wer: entw");
+                Assert.That(status, Is.Not.InRange(200, 299).And.Not.EqualTo(500), $"{methode} {pfad}");
+            }
+        }
+
+        Assert.That(await fall.LiesStandAsync(unsichtbar), Is.EqualTo(standUnsichtbar), "die unsichtbare Aufgabe bleibt unberührt");
+        Assert.That(await fall.LiesStandAsync(sichtbar), Is.EqualTo(standSichtbar));
+    }
+
+    [Test]
     public async Task H8_Wegliste_nennt_beide_Wege_mit_Wirkung_Zugang_und_Kopfparameter_und_die_Groessen_halten_die_Grenzen()
     {
         await using var fall = await AlsAgent.GegebenAsync();

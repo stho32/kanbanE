@@ -241,6 +241,39 @@ public sealed class AufgabeReservierenTests
     }
 
     [Test]
+    public async Task D4_Wenn_der_Halter_verlaengert_waehrend_ein_anderer_die_ablaufende_Zeile_uebernimmt_dann_gewinnt_genau_einer_und_jeder_Wechsel_steht_einmal_in_der_Historie()
+    {
+        await using var welt = await Reservierungswelt.AnlegenAsync();
+        var kurzVorAblauf = Reservierungswelt.Jetzt.AddHours(-24).AddTicks(1);
+
+        for (var runde = 0; runde < 8; runde++)
+        {
+            await welt.LoescheZeilenAsync();
+            await welt.LegeZeileAnAsync(welt.Login, welt.Entw, "lauf-7", kurzVorAblauf);
+            var historieVorher = await welt.HistorieAsync("aufgabe.reserviert");
+
+            welt.Uhr.Jetzt = Reservierungswelt.Jetzt;
+            var halter = welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7");
+            welt.Uhr.Jetzt = Reservierungswelt.Jetzt.AddTicks(2);
+            var uebernehmer = welt.ReserviertAsync(welt.Rev, welt.Login, "lauf-8");
+            var ergebnisse = await Task.WhenAll(halter, uebernehmer);
+
+            var haelterErfolg = ergebnisse[0] is Reservierungsergebnis.Reserviert;
+            var uebernehmerErfolg = ergebnisse[1] is Reservierungsergebnis.Reserviert;
+            Assert.That(haelterErfolg ^ uebernehmerErfolg, Is.True, $"Runde {runde}: nie beide 200, nie beide 409");
+            Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
+            var neueHistorie = await welt.HistorieAsync("aufgabe.reserviert") - historieVorher;
+            var erwarteteHistorie = 0;
+            if (uebernehmerErfolg)
+            {
+                erwarteteHistorie = 1;
+            }
+
+            Assert.That(neueHistorie, Is.EqualTo(erwarteteHistorie), $"Runde {runde}: nur die Übernahme schreibt Historie");
+        }
+    }
+
+    [Test]
     public async Task Wenn_der_Commit_scheitert_dann_bleiben_Zeile_Historie_und_Meldung_aus()
     {
         await using var welt = await Reservierungswelt.AnlegenAsync();

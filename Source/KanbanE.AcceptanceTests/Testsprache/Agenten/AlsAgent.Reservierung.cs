@@ -76,6 +76,19 @@ internal sealed partial class AlsAgent
         return (antwort.Status, System.Text.Encoding.UTF8.GetString(antwort.Koerper));
     }
 
+    // Wie RohAsync, aber mit dem Pfad genau so, wie ein Angreifer ihn sendet (keine Normalisierung durch einen Client).
+    public async Task<(int Status, string Inhalt)> RohPfadAsync(string methode, string pfad, string? bearer, params string[] kopfzeilen)
+    {
+        var alle = new List<string>(kopfzeilen);
+        if (bearer is not null)
+        {
+            alle.Add($"Authorization: {bearer}");
+        }
+
+        var antwort = await _keys.Instanz.SendeRohMitMethodeAsync(methode, pfad, alle, null, kopfAlsUtf8: true);
+        return (antwort.Status, System.Text.Encoding.UTF8.GetString(antwort.Koerper));
+    }
+
     public Task<string> LiesStandAsync(Guid aufgabe) => LiesTextAsync($"""
         SELECT CONCAT((SELECT COUNT(*) FROM dbo.AufgabeReservierung WHERE AufgabeId = '{aufgabe}'), '|',
                       (SELECT ISNULL(CONCAT(BenutzerId, ':', PersonId, ':', Instanz, ':', Beginn), 'keine') FROM (SELECT 1 AS x) d

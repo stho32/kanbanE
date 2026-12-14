@@ -160,6 +160,75 @@ public sealed class AufgabeFreigebenTests
     }
 
     [Test]
+    public async Task D5_Wenn_der_Halter_freigibt_waehrend_dieselbe_Instanz_reserviert_dann_entsteht_nach_dem_Loesen_eine_neue_Zeile_und_beide_Wechsel_stehen_in_der_Historie()
+    {
+        await using var welt = await Reservierungswelt.AnlegenAsync();
+        await welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7");
+        var vorCommit = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var weiter = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var haken = new Reservierungshaken(VorDemCommit: async ct =>
+        {
+            vorCommit.SetResult();
+            await weiter.Task.WaitAsync(ct);
+        });
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+
+        var freigeben = welt.GibtFreiAsync(welt.Entw, welt.Login, "lauf-7", haken);
+        Task<Reservierungsergebnis>? reservieren = null;
+        try
+        {
+            await vorCommit.Task.WaitAsync(frist.Token);
+            reservieren = welt.ReserviertAsync(welt.Reviewer, welt.Login, "lauf-7");
+            Assert.That(await Warteschlange.WarteBisBlockiertAsync(welt.Verbindung, reservieren), Is.True, "das Reservieren wartet auf die gelöschte Zeile");
+        }
+        finally
+        {
+            weiter.TrySetResult();
+            await freigeben;
+        }
+
+        Assert.That(await freigeben, Is.TypeOf<Freigabeergebnis.Freigegeben>());
+        Assert.That(((Reservierungsergebnis.Reserviert)await reservieren!).Art, Is.EqualTo(Reservierungsart.Neu), "nach dem Lösen ist die Aufgabe frei: neu, nie verlängert");
+        Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
+        Assert.That(await welt.HistorieAsync("aufgabe.freigegeben"), Is.EqualTo(1));
+        Assert.That(await welt.HistorieAsync("aufgabe.reserviert"), Is.EqualTo(2), "die erste und die neue Reservierung");
+    }
+
+    [Test]
+    public async Task D6_Wenn_ein_Mensch_loest_waehrend_ein_fremder_Agent_reserviert_dann_bekommt_der_Agent_nach_dem_Loesen_das_Schloss_und_nichts_von_lauf_7_bleibt()
+    {
+        await using var welt = await Reservierungswelt.AnlegenAsync();
+        await welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7");
+        var vorCommit = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var weiter = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var haken = new Reservierungshaken(VorDemCommit: async ct =>
+        {
+            vorCommit.SetResult();
+            await weiter.Task.WaitAsync(ct);
+        });
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+
+        var loesen = welt.GibtFreiAsync(welt.Hu, welt.Login, null, haken);
+        Task<Reservierungsergebnis>? reservieren = null;
+        try
+        {
+            await vorCommit.Task.WaitAsync(frist.Token);
+            reservieren = welt.ReserviertAsync(welt.Rev, welt.Login, "lauf-8");
+            Assert.That(await Warteschlange.WarteBisBlockiertAsync(welt.Verbindung, reservieren), Is.True);
+        }
+        finally
+        {
+            weiter.TrySetResult();
+            await loesen;
+        }
+
+        Assert.That(await loesen, Is.TypeOf<Freigabeergebnis.Freigegeben>());
+        Assert.That(await reservieren!, Is.TypeOf<Reservierungsergebnis.Reserviert>());
+        Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
+        Assert.That((await welt.ZeileAsync()).Split('|')[2], Is.EqualTo("lauf-8"), "keine Zeile von lauf-7 danach");
+    }
+
+    [Test]
     public async Task Wenn_der_Commit_beim_Freigeben_scheitert_dann_bleibt_die_Zeile_und_es_gibt_weder_Historie_noch_Meldung()
     {
         await using var welt = await Reservierungswelt.AnlegenAsync();
