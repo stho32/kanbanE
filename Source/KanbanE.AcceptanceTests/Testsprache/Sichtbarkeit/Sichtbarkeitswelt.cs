@@ -26,8 +26,10 @@ internal sealed record Weltaufgabe(string Adresse, Guid Id);
 
 // Zwei Welten aus demselben Bauer (Angriffsmatrix I0090, Teil „Akteure“): Welt 1 mit „Entwicklung“ und „Personal“, Welt 2 mit denselben Inhalten ohne „Personal“.
 // mi ist Administratorin von beiden Boards, jb auf „Entwicklung“ nur eingeladen und auf „Personal“ ohne Recht (mit Sitzung und eigenem Key), ae Administrator
-// von „Entwicklung“ ohne Recht auf „Personal“, fr ohne Recht auf beide. Welt-Regel E8: alle Zeilen von „Entwicklung“ entstehen in derselben Reihenfolge vor denen
-// von „Personal“, bis auf den einen Termin von „Personal“, der vor dem ersten Termin von „Entwicklung“ steht (die Termin-Id ist Zeile 6 der festen Liste).
+// von „Entwicklung“ ohne Recht auf „Personal“, fr ohne Recht auf beide. Welt-Regel E8: „Personal“ schreibt vor „Entwicklung“, damit jede Id aus einer globalen Folge
+// in „Entwicklung“ abweicht und die feste Ausnahmeliste greifen muss — der Kommentar und die Spalte samt Aufgabe von „Personal“ stehen vor allem Neuen von „Entwicklung“
+// (Kommentar-Id und Spalten-Id sind Zeile 7), der eine Termin von „Personal“ vor dem ersten Termin von „Entwicklung“ (Termin-Id ist Zeile 6). Die übrigen Zeilen von
+// „Personal“ entstehen danach.
 internal sealed class Sichtbarkeitswelt : IAsyncDisposable
 {
     public const string Json = "application/json";
@@ -72,12 +74,13 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
     public static string Koerper(object inhalt) => JsonSerializer.Serialize(inhalt);
 
     // personalTerminZuerst: false legt den Termin von „Personal“ nach denen von „Entwicklung“ an (Positivkontrolle der Ausnahme, Matrix F14).
-    public static async Task<Sichtbarkeitswelt> GegebenAsync(bool mitPersonal, bool personalTerminZuerst = true)
+    // personalSchreibtZuerst: false legt Spalte, Aufgabe und Kommentar von „Personal“ nach allem Neuen von „Entwicklung“ an (Positivkontrolle, Matrix E8).
+    public static async Task<Sichtbarkeitswelt> GegebenAsync(bool mitPersonal, bool personalTerminZuerst = true, bool personalSchreibtZuerst = true)
     {
         var welt = new Sichtbarkeitswelt(await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(), mitPersonal);
         try
         {
-            await welt.BaueAsync(personalTerminZuerst);
+            await welt.BaueAsync(personalTerminZuerst, personalSchreibtZuerst);
             return welt;
         }
         catch
@@ -125,7 +128,7 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
 
     public ValueTask DisposeAsync() => _basis.DisposeAsync();
 
-    private async Task BaueAsync(bool personalTerminZuerst)
+    private async Task BaueAsync(bool personalTerminZuerst, bool personalSchreibtZuerst)
     {
         Mi = await _basis.MiAsync();
         await _basis.GegebenJbHatAufEntwicklungDieStufeAsync(1);
@@ -137,10 +140,21 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
         Spalte = await _basis.SpalteAsync(Marker.Entwicklung, "Zu erledigen");
         await ReicheAsync("POST", "/api/anwendungen", new { kuerzel = "kd", name = "Probewerkzeug" }, Superadmin);
 
+        var personalVorab = MitPersonal && personalSchreibtZuerst;
+        if (personalVorab)
+        {
+            await LegePersonalAnAsync();
+            await BauePersonalAufgabeAsync();
+        }
+
         await BaueEntwicklungAsync();
         if (MitPersonal)
         {
-            await LegePersonalAnAsync();
+            if (!personalVorab)
+            {
+                await LegePersonalAnAsync();
+            }
+
             if (personalTerminZuerst)
             {
                 await ReicheAsync("POST", $"/api/boards/{Marker.Slug}/termine", PersonalTermin());
@@ -155,7 +169,7 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
                 await ReicheAsync("POST", $"/api/boards/{Marker.Slug}/termine", PersonalTermin());
             }
 
-            await BauePersonalInhalteAsync();
+            await BauePersonalInhalteAsync(personalVorab);
         }
 
         await GibDerGemeinsamenAufgabeDieKlasseAsync();
@@ -198,6 +212,7 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
         await ReicheAsync("POST", $"/api/aufgaben/{gemeinsam}/kommentare", new { text = "Ein Kommentar der Aufgabe" });
         await ReicheAsync("POST", $"/api/aufgaben/{gemeinsam}/teilaufgaben", new { id = Guid.NewGuid(), text = "Eine Teilaufgabe der Aufgabe" });
         _aufgaben[$"{Marker.Entwicklung}#3"] = gemeinsam;
+        await ReicheAsync("POST", $"/api/boards/{Marker.Entwicklung}/spalten", new { name = "Zu prüfen" });
     }
 
     private async Task LegePersonalAnAsync()
@@ -206,19 +221,30 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
         Assert.That(angelegt.GetProperty("slug").GetString(), Is.EqualTo(Marker.Slug), "der Titel ergibt den Slug des Markers");
     }
 
-    // Alles, was „Personal“ gehört, trägt den Marker; die Aufgabe nur auf „Personal“ trägt ihn in jedem ihrer Felder (Welt-Regel E1).
-    private async Task BauePersonalInhalteAsync()
+    // Die Spalte und die Aufgabe von „Personal“ mit Kommentar (Welt-Regel E8: die Kommentar-Id und die Spalten-Id sind Zeile 7 der festen Liste). Alles, was
+    // „Personal“ gehört, trägt den Marker; die Aufgabe nur auf „Personal“ trägt ihn in jedem ihrer Felder (Welt-Regel E1).
+    private async Task BauePersonalAufgabeAsync()
     {
         var board = $"/api/boards/{Marker.Slug}";
         await ReicheAsync("POST", $"{board}/spalten", new { name = $"{Marker.Text} Spalte" });
         PersonalSpalte = await Datenbankleser.LiesIntAsync(Verbindung, $"SELECT TOP 1 s.Id FROM dbo.Spalte s JOIN dbo.Board b ON b.Id = s.BoardId WHERE b.Slug = N'{Marker.Slug}' ORDER BY s.Id;");
-        await ReicheAsync("PUT", $"{board}/info", new { text = $"{Marker.Text} Info" });
         var aufgabe = await LegeAufgabeAnAsync(Marker.Slug, $"{Marker.Text} Aufgabe");
         await ReicheAsync("PATCH", $"/api/aufgaben/{aufgabe}", new { beschreibung = $"## {Marker.Text} Beschreibung", labels = new[] { Marker.Text } });
         await ReicheAsync("POST", $"/api/aufgaben/{aufgabe}/kommentare", new { text = $"{Marker.Text} Kommentar" });
         await ReicheAsync("POST", $"/api/aufgaben/{aufgabe}/teilaufgaben", new { id = Guid.NewGuid(), text = $"{Marker.Text} Teilaufgabe" });
         await ReicheAsync("PUT", $"/api/aufgaben/{aufgabe}/herkunft/kd:{Marker.Text}", null);
         _aufgaben[$"{Marker.Slug}#1"] = aufgabe;
+    }
+
+    private async Task BauePersonalInhalteAsync(bool aufgabeSchonDa)
+    {
+        var board = $"/api/boards/{Marker.Slug}";
+        if (!aufgabeSchonDa)
+        {
+            await BauePersonalAufgabeAsync();
+        }
+
+        await ReicheAsync("PUT", $"{board}/info", new { text = $"{Marker.Text} Info" });
         await ReicheAsync("PUT", $"{board}/klassenquelle", new { quelle = "eigene" });
         await ReicheAsync("POST", $"{board}/klassen", new { schluessel = Marker.Klasse, bezeichnung = $"{Marker.Text} vertraulich", farbe = "red" });
         await ReicheAsync("PUT", $"{board}/transkripte", new { erfassen = false });

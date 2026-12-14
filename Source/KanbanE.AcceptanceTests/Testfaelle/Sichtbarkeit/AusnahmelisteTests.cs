@@ -4,7 +4,7 @@ using KanbanE.AcceptanceTests.Treiber;
 namespace KanbanE.AcceptanceTests.Testfaelle.Sichtbarkeit;
 
 // I0090 F0103 (R00136, Angriffsmatrix I0090 F4, F13, F14, X12, X15, X16): die Messwerkzeuge des Sichtbarkeitstests werden selbst geprüft. Die Ausnahmen der festen Liste
-// gelten nur an ihrem Weg und Feld, der Scan sieht auch Köpfe und Schreibweisen, und die Termin-Id weicht in der Welt mit „Personal“ wirklich ab.
+// gelten nur an ihrem Weg und Feld, der Scan sieht auch Köpfe und Schreibweisen, und die Termin-, Kommentar- und Spalten-Id weichen in der Welt mit „Personal“ wirklich ab.
 [TestFixture]
 [Category("Akzeptanz")]
 public class AusnahmelisteTests
@@ -14,10 +14,10 @@ public class AusnahmelisteTests
     private static Apiantwort Antwort(string inhalt, params string[] koepfe) => new(200, inhalt, [], koepfe, default);
 
     [Test]
-    public void Wenn_die_Ausnahmeliste_gilt_dann_hat_sie_genau_sechs_Zeilen_je_mit_Weg_Feld_und_Grund()
+    public void Wenn_die_Ausnahmeliste_gilt_dann_hat_sie_genau_sieben_Zeilen_je_mit_Weg_Feld_und_Grund()
     {
-        Assert.That(Ausnahmeliste.Alle, Has.Count.EqualTo(6));
-        Assert.That(Ausnahmeliste.Alle.Select(zeile => zeile.Nummer), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6 }));
+        Assert.That(Ausnahmeliste.Alle, Has.Count.EqualTo(7));
+        Assert.That(Ausnahmeliste.Alle.Select(zeile => zeile.Nummer), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 7 }));
         Assert.That(Ausnahmeliste.Alle.Where(zeile => zeile.Weg.Length == 0 || zeile.Feld.Length == 0 || zeile.Grund.Length == 0), Is.Empty);
     }
 
@@ -32,6 +32,79 @@ public class AusnahmelisteTests
         Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Termine, Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Empty, "Zeile 6: nur die Id");
         Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Termine, Antwort(links), Antwort(anderer), KeineNamen, KeineNamen), Is.Not.Empty, "F13: der Name zählt");
         Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Termine, Antwort(links), Antwort(mehr), KeineNamen, KeineNamen), Is.Not.Empty, "F13: die Anzahl zählt");
+    }
+
+    [Test]
+    public void Wenn_nur_die_Kommentar_Id_abweicht_dann_gilt_die_Ausnahme_aber_nicht_bei_Text_Person_oder_Anzahl_und_nicht_an_anderen_Wegen()
+    {
+        const string links = """{"anzahl":1,"kommentare":[{"id":2,"text":"Läuft","person":{"kuerzel":"mi"}}]}""";
+        const string rechts = """{"anzahl":1,"kommentare":[{"id":3,"text":"Läuft","person":{"kuerzel":"mi"}}]}""";
+        const string anderer = """{"anzahl":1,"kommentare":[{"id":3,"text":"Anders","person":{"kuerzel":"mi"}}]}""";
+        const string mehr = """{"anzahl":2,"kommentare":[{"id":3,"text":"Läuft","person":{"kuerzel":"mi"}},{"id":4,"text":"x","person":{"kuerzel":"mi"}}]}""";
+
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Kommentare, Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Empty, "Zeile 7: nur die Id");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Kommentare, Antwort(links), Antwort(anderer), KeineNamen, KeineNamen), Is.Not.Empty, "der Text zählt");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Kommentare, Antwort(links), Antwort(mehr), KeineNamen, KeineNamen), Is.Not.Empty, "die Anzahl zählt");
+        Assert.That(Antwortvergleich.Unterschiede("GET /api/boards/{slug}/info", Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Not.Empty, "die Kommentar-Id gilt nur am Weg der Kommentare");
+    }
+
+    [Test]
+    public void Wenn_nur_die_Spalten_Id_abweicht_dann_gilt_die_Ausnahme_aber_nicht_bei_Name_Anzahl_oder_Aufgaben_und_nicht_an_anderen_Wegen()
+    {
+        const string links = """{"slug":"entwicklung","spalten":[{"id":4,"name":"Zu prüfen","anzahl":0,"karten":[]}]}""";
+        const string rechts = """{"slug":"entwicklung","spalten":[{"id":8,"name":"Zu prüfen","anzahl":0,"karten":[]}]}""";
+        const string anderer = """{"slug":"entwicklung","spalten":[{"id":8,"name":"Anders","anzahl":0,"karten":[]}]}""";
+        const string karte = """{"slug":"entwicklung","spalten":[{"id":8,"name":"Zu prüfen","anzahl":0,"karten":[{"id":"x"}]}]}""";
+        const string basisLinks = """{"rechnenAb":null,"erledigtHeisst":{"spalteId":4,"name":"Zu prüfen","gesetzt":false}}""";
+        const string basisRechts = """{"rechnenAb":null,"erledigtHeisst":{"spalteId":8,"name":"Zu prüfen","gesetzt":false}}""";
+        const string basisName = """{"rechnenAb":null,"erledigtHeisst":{"spalteId":8,"name":"Anders","gesetzt":false}}""";
+
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Board, Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Empty, "Zeile 7: nur die Id der Spalte");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Board, Antwort(links), Antwort(anderer), KeineNamen, KeineNamen), Is.Not.Empty, "der Name zählt");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Board, Antwort(links), Antwort(karte), KeineNamen, KeineNamen), Is.Not.Empty, "die Karten zählen");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Berichtsbasis, Antwort(basisLinks), Antwort(basisRechts), KeineNamen, KeineNamen), Is.Empty, "Zeile 7: die Spalte des Erledigt-heißt");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Berichtsbasis, Antwort(basisLinks), Antwort(basisName), KeineNamen, KeineNamen), Is.Not.Empty, "der Name zählt");
+        Assert.That(Antwortvergleich.Unterschiede("GET /api/boards/{slug}/info", Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Not.Empty, "die Spalten-Id gilt nur an ihren Wegen");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Board, Antwort(basisLinks), Antwort(basisRechts), KeineNamen, KeineNamen), Is.Not.Empty, "spalteId gilt nur am Weg der Berichtsbasis");
+    }
+
+    [Test]
+    public async Task Wenn_Personal_vor_Entwicklung_schreibt_dann_weichen_nur_Kommentar_Id_und_Spalten_Id_ab_und_alles_andere_ist_gleich()
+    {
+        await using var mit = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: true);
+        await using var ohne = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: false);
+        var kommentare = $"/api/aufgaben/{mit.Aufgaben[$"{Marker.Entwicklung}#3"]}/kommentare";
+        var kommentareOhne = $"/api/aufgaben/{ohne.Aufgaben[$"{Marker.Entwicklung}#3"]}/kommentare";
+        var board = $"/api/boards/{Marker.Entwicklung}";
+        var basis = $"/api/boards/{Marker.Entwicklung}/berichtsbasis";
+
+        foreach (var (muster, pfadMit, pfadOhne) in new[] { (Ausnahmeliste.Kommentare, kommentare, kommentareOhne), (Ausnahmeliste.Board, board, board), (Ausnahmeliste.Berichtsbasis, basis, basis) })
+        {
+            var alsJbMit = await mit.LiesAsync(pfadMit, mit.JbSitzung);
+            var alsJbOhne = await ohne.LiesAsync(pfadOhne, ohne.JbSitzung);
+            Assert.That(alsJbMit.Status, Is.EqualTo(200), alsJbMit.Inhalt);
+            Assert.That(alsJbMit.Inhalt, Is.Not.EqualTo(alsJbOhne.Inhalt), $"{muster}: die Id hat eine Lücke, die Ausnahme ist also gebraucht");
+            Assert.That(Antwortvergleich.Unterschiede(muster, alsJbMit, alsJbOhne, mit.Guidnamen(), ohne.Guidnamen()), Is.Empty, $"{muster}: alles außer der Id ist gleich");
+        }
+    }
+
+    [Test]
+    public async Task Wenn_Personal_erst_nach_Entwicklung_schreibt_dann_sind_Kommentar_und_Spalte_von_Entwicklung_ohne_Ausnahme_gleich()
+    {
+        await using var mit = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: true, personalSchreibtZuerst: false);
+        await using var ohne = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: false);
+        var kommentare = $"/api/aufgaben/{mit.Aufgaben[$"{Marker.Entwicklung}#3"]}/kommentare";
+        var kommentareOhne = $"/api/aufgaben/{ohne.Aufgaben[$"{Marker.Entwicklung}#3"]}/kommentare";
+
+        var kommentarMit = await mit.LiesAsync(kommentare, mit.JbSitzung);
+        var kommentarOhne = await ohne.LiesAsync(kommentareOhne, ohne.JbSitzung);
+        const string keinWeg = "(ohne Ausnahme)";
+        Assert.That(Antwortvergleich.Angleichen(keinWeg, kommentarMit.Inhalt, mit.Guidnamen()), Is.EqualTo(Antwortvergleich.Angleichen(keinWeg, kommentarOhne.Inhalt, ohne.Guidnamen())),
+            "Positivkontrolle: ohne den Vorsprung von „Personal“ gibt es keine Lücke");
+        var boardMit = await mit.LiesAsync($"/api/boards/{Marker.Entwicklung}", mit.JbSitzung);
+        var boardOhne = await ohne.LiesAsync($"/api/boards/{Marker.Entwicklung}", ohne.JbSitzung);
+        Assert.That(Antwortvergleich.Angleichen(keinWeg, boardMit.Inhalt, mit.Guidnamen()), Is.EqualTo(Antwortvergleich.Angleichen(keinWeg, boardOhne.Inhalt, ohne.Guidnamen())),
+            "Positivkontrolle: dieselben Spalten-Ids");
     }
 
     [Test]

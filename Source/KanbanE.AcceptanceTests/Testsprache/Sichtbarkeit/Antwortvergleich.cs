@@ -6,16 +6,19 @@ using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Sichtbarkeit;
 
-// Eine Zeile der festen Liste der bewussten Ausnahmen (A00144, R00136, PO #90 Frage 2, E3, E4, Termin-Id). Jede Zeile ist an Weg und Feld gebunden.
+// Eine Zeile der festen Liste der bewussten Ausnahmen (A00144, R00136, PO #90 Frage 2, E3, E4, Termin-Id, Kommentar-Id und Spalten-Id). Jede Zeile ist an Weg und Feld gebunden.
 internal sealed record Ausnahme(int Nummer, string Weg, string Feld, string Grund);
 
-// Genau sechs Zeilen; eine Erweiterung braucht eine eigene Entscheidung des product-owners. Die Zeilen 2 und 3 verändern in der Welt kein Feld
-// (kein globaler Nummernkreis, keine Verzeichniseinträge nur von „Personal“) und sind hier nur festgehalten; angewendet werden 1, 4, 5 und 6.
+// Genau sieben Zeilen; eine Erweiterung braucht eine eigene Entscheidung des product-owners. Die Zeilen 2 und 3 verändern in der Welt kein Feld
+// (kein globaler Nummernkreis, keine Verzeichniseinträge nur von „Personal“) und sind hier nur festgehalten; angewendet werden 1, 4, 5, 6 und 7.
 internal static class Ausnahmeliste
 {
     public const string Strom = "GET /api/ereignisse";
     public const string Loeschfolgen = "GET /api/boards/{slug}/loeschfolgen";
     public const string Termine = "GET /api/boards/{slug}/termine";
+    public const string Kommentare = "GET /api/aufgaben/{guid}/kommentare";
+    public const string Board = "GET /api/boards/{slug}";
+    public const string Berichtsbasis = "GET /api/boards/{slug}/berichtsbasis";
 
     public static readonly IReadOnlyList<Ausnahme> Alle =
     [
@@ -24,7 +27,9 @@ internal static class Ausnahmeliste
         new(3, "Verzeichnisse der Instanz", "(keines)", "Personen, Benutzer-Suche, Klassen-Vorgabe, Signale, Anwendungen, Remotes, Transkriptvorgabe gelten für jeden Angemeldeten"),
         new(4, Loeschfolgen, "nurHier", "zählt Aufgaben, die nach dem Löschen auf keinem Board liegen, auch auf unsichtbaren; die Warnung muss wahr sein"),
         new(5, Strom, "data.spalte, data.vonSpalte", "globale Folge ohne Inhalt: die Spaltennummer eines fremden Boards bei einer gemeinsamen Aufgabe"),
-        new(6, Termine, "termine[].id", "IDENTITY, instanzweite Folge: eine Lücke zeigt nur, dass irgendwo ein Termin angelegt wurde")
+        new(6, Termine, "termine[].id", "IDENTITY, instanzweite Folge: eine Lücke zeigt nur, dass irgendwo ein Termin angelegt wurde"),
+        new(7, $"{Kommentare}, {Board}, {Berichtsbasis}", "kommentare[].id, spalten[].id, erledigtHeisst.spalteId",
+            "instanzweite Folgen: eine Lücke zeigt nur, dass irgendwo ein Kommentar oder eine Spalte angelegt wurde")
     ];
 
     // Entfernt aus dem Rumpf eines Wegs genau die Felder, die die Liste für diesen Weg nennt.
@@ -46,6 +51,27 @@ internal static class Ausnahmeliste
             {
                 termin.Remove("id");
             }
+        }
+
+        if (wegmuster == Kommentare && objekt["kommentare"] is JsonArray kommentare)
+        {
+            foreach (var kommentar in kommentare.OfType<JsonObject>())
+            {
+                kommentar.Remove("id");
+            }
+        }
+
+        if (wegmuster == Board && objekt["spalten"] is JsonArray spalten)
+        {
+            foreach (var spalte in spalten.OfType<JsonObject>())
+            {
+                spalte.Remove("id");
+            }
+        }
+
+        if (wegmuster == Berichtsbasis && objekt["erledigtHeisst"] is JsonObject erledigtHeisst)
+        {
+            erledigtHeisst.Remove("spalteId");
         }
 
         return objekt;
