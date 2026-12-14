@@ -4,7 +4,8 @@ namespace KanbanE.BL.Aufgaben.Reservierung;
 internal sealed record Reservierungshaken(
     Func<CancellationToken, Task>? NachDemUpdate = null,
     Func<CancellationToken, Task>? NachDemGesperrtenLesen = null,
-    Func<CancellationToken, Task>? VorDemCommit = null)
+    Func<CancellationToken, Task>? VorDemCommit = null,
+    Func<CancellationToken, Task>? VorDemVersuch = null)
 {
     public static readonly Reservierungshaken Keine = new();
 }

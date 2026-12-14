@@ -291,6 +291,45 @@ public sealed class AufgabeReservierenTests
         }
     }
 
+    // Befund B1 des Code-Reviews: zwei Verlängerungen derselben Instanz, die ältere schreibt zuletzt. Der gespeicherte Beginn darf nie zurücklaufen,
+    // sonst übernimmt eine fremde Instanz vor dem zugesagten Ablauf. Der Haken hält die ältere Anfrage vor ihrem Versuch an, bis die jüngere bestätigt ist.
+    [Test]
+    public async Task B1_Wenn_die_aeltere_Verlaengerung_nach_der_juengeren_schreibt_dann_laeuft_der_Beginn_nie_zurueck_und_eine_fremde_Instanz_bekommt_bis_zum_bestaetigten_Ablauf_vergeben()
+    {
+        await using var welt = await Reservierungswelt.AnlegenAsync();
+        await welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7");
+        var aelter = Reservierungswelt.Jetzt.AddHours(1);
+        var juenger = Reservierungswelt.Jetzt.AddHours(1).AddSeconds(1);
+        var aeltereVorVersuch = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var juengereBestaetigt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var haken = new Reservierungshaken(VorDemVersuch: async ct =>
+        {
+            aeltereVorVersuch.SetResult();
+            await juengereBestaetigt.Task.WaitAsync(ct);
+        });
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+
+        welt.Uhr.Jetzt = aelter;
+        var aeltere = welt.Reservieren(haken, new ReservierungRepository(haken)).AusfuehrenAsync(welt.Entw, new Aufgabenkennung(welt.Login), Reservierungswelt.Kennung("lauf-7"), frist.Token);
+        await aeltereVorVersuch.Task.WaitAsync(frist.Token);
+        welt.Uhr.Jetzt = juenger;
+        var juengere = await welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7");
+        juengereBestaetigt.SetResult();
+        var aeltereErgebnis = await aeltere;
+
+        Assert.That(juengere, Is.TypeOf<Reservierungsergebnis.Reserviert>());
+        Assert.That(aeltereErgebnis, Is.TypeOf<Reservierungsergebnis.Reserviert>(), "beide Verlängerungen bekommen 200");
+        var bestaetigterAblauf = juenger + Reservierungsfrist.Dauer;
+        Assert.That((await welt.ZeileAsync()).Split('|')[3], Does.StartWith(juenger.ToString("yyyy-MM-ddTHH:mm:ss.fffffff")), "der Beginn ist der der jüngeren Verlängerung");
+        Assert.That(((Reservierungsergebnis.Reserviert)aeltereErgebnis).Bild.LaeuftAb, Is.EqualTo(bestaetigterAblauf), "auch die ältere Antwort nennt den bestätigten Ablauf");
+
+        welt.Uhr.Jetzt = bestaetigterAblauf.AddTicks(-1);
+        Assert.That(await welt.ReserviertAsync(welt.Rev, welt.Login, "lauf-8"), Is.TypeOf<Reservierungsergebnis.Vergeben>(), "einen Tick vor dem bestätigten Ablauf ist es vergeben");
+        welt.Uhr.Jetzt = bestaetigterAblauf;
+        var uebernahme = await welt.ReserviertAsync(welt.Rev, welt.Login, "lauf-8");
+        Assert.That(((Reservierungsergebnis.Reserviert)uebernahme).Art, Is.EqualTo(Reservierungsart.Uebernommen), "zum bestätigten Ablauf ist sie frei");
+    }
+
     [Test]
     public async Task Wenn_der_Commit_scheitert_dann_bleiben_Zeile_Historie_und_Meldung_aus()
     {

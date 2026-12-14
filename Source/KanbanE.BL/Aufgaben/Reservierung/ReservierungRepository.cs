@@ -6,7 +6,8 @@ using Microsoft.Data.SqlClient;
 namespace KanbanE.BL.Aufgaben.Reservierung;
 
 // Einziger Schreiber von dbo.AufgabeReservierung (A00154, ADR-0099): der Wettlauf zweier Instanzen steht in der Anweisung, nie im Lesen-dann-Schreiben.
-// „Jetzt“ ist immer der Parameter @Jetzt aus dem TimeProvider. Vertrag für „Ziehen“ (VersucheAsync je Kandidat) und die Archivierung (LoeseAsync).
+// „Jetzt“ ist immer der Parameter @Jetzt aus dem TimeProvider. Der Beginn läuft nur vorwärts: eine Verlängerung mit älterem „Jetzt“ (zwei Anfragen derselben Instanz, Zeitpunkt vor der Transaktion genommen) lässt den später bestätigten Ablauf stehen.
+// Vertrag für „Ziehen“ (VersucheAsync je Kandidat) und die Archivierung (LoeseAsync).
 internal sealed class ReservierungRepository
 {
     private const string Schluesselname = "PK_AufgabeReservierung";
@@ -18,7 +19,11 @@ internal sealed class ReservierungRepository
            SET BenutzerId = @BenutzerId,
                PersonId = @PersonId,
                Instanz = @Instanz,
-               Beginn = @Jetzt
+               Beginn = CASE
+                            WHEN r.Beginn > @Jetzt
+                            THEN r.Beginn
+                            ELSE @Jetzt
+                        END
         OUTPUT deleted.BenutzerId, deleted.PersonId, deleted.Instanz,
                CASE
                    WHEN {Reservierungssicht.GeloeschteLebend}
@@ -95,6 +100,11 @@ internal sealed class ReservierungRepository
         [
             new("@AufgabeId", aufgabeId), new("@BenutzerId", halter.BenutzerId), new("@PersonId", personId), new("@Instanz", halter.Instanz), new("@Jetzt", jetzt)
         ];
+        if (_haken.VorDemVersuch is not null)
+        {
+            await _haken.VorDemVersuch(ct);
+        }
+
         var uebernommen = await tx.LiesAsync(Uebernimm, parameter, LiesAlteZeile, ct);
         var hatEigeneOderAbgelaufeneZeileGetroffen = uebernommen.Count == 1;
         if (hatEigeneOderAbgelaufeneZeileGetroffen)
