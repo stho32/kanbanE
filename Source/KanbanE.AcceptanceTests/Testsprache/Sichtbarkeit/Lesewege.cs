@@ -18,6 +18,7 @@ internal static class Lesewege
     {
         var liste = await welt.LiesAsync("/api/endpunkte", null);
         Assert.That(liste.Status, Is.EqualTo(200), liste.Inhalt);
+        TestContext.Out.WriteLine($"Kurzform GET /api/endpunkte: {System.Text.Encoding.UTF8.GetByteCount(liste.Inhalt)} B");
         using var dokument = JsonDocument.Parse(liste.Inhalt);
         var wege = new List<Leseweg>();
         foreach (var eintrag in dokument.RootElement.GetProperty("endpunkte").EnumerateArray())
