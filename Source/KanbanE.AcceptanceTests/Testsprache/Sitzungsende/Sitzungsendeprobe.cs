@@ -148,6 +148,7 @@ internal sealed class Sitzungsendeprobe : IAsyncDisposable
         await LegeSchluesselAnAsync();
         await TasteAsync();
         await ZeigeBoardAsync();
+        await KlappeDieMarkerspalteZuUndWiederAufAsync();
         await OeffneUmschalterMitSlugAlsSuchbegriffAsync();
         await TasteAsync();
         await Seite.Keyboard.PressAsync("Escape");
@@ -162,7 +163,34 @@ internal sealed class Sitzungsendeprobe : IAsyncDisposable
 
         await OeffneAufgabeMitEntwurfAsync();
         await TasteAsync();
+        await PruefeDassDieLageImSpeicherSteht();
         PruefePositivkontrolle();
+    }
+
+    // Die Lage je Gerät (Spalte, Info, ausgeblendete Teilaufgaben) steht unter Schlüsseln mit dem Slug im Browserspeicher; ohne diese Positivkontrolle sagte „0 Schlüssel“ nichts.
+    private async Task KlappeDieMarkerspalteZuUndWiederAufAsync()
+    {
+        var auf = Seite.Locator(".spaltenlage-knopf[aria-expanded='true']").First;
+        await auf.ClickAsync();
+        var zu = Seite.Locator(".spaltenlage-knopf[aria-expanded='false']").First;
+        await Expect(zu).ToBeVisibleAsync();
+        await zu.ClickAsync();
+        await Expect(Seite.Locator(".spaltenlage-knopf[aria-expanded='false']")).ToHaveCountAsync(0);
+    }
+
+    private async Task PruefeDassDieLageImSpeicherSteht()
+    {
+        var schluessel = await Seite.EvaluateAsync<string[]>("() => Object.keys(window.localStorage)");
+        Assert.That(schluessel, Does.Contain("kanbanE.spalten." + Sichtbarkeit.Marker.Slug).And.Contain("kanbanE.info." + Sichtbarkeit.Marker.Slug)
+            .And.Contain("kanbanE.teilaufgaben.ausgeblendet"), "Positivkontrolle: die Lage steht im Browserspeicher");
+    }
+
+    public async Task OeffneDasHauptmenuAlsJbAsync()
+    {
+        await Seite.Keyboard.PressAsync("Escape");
+        var mehr = Seite.GetByRole(AriaRole.Button, new() { Name = "Mehr", Exact = true });
+        await mehr.ClickAsync();
+        await Expect(mehr).ToHaveAttributeAsync("aria-expanded", "true");
     }
 
     public async Task ZeigeBoardAsync() => await WechsleZu("#/board/" + Sichtbarkeit.Marker.Slug, "zqx7personal Aufgabe");
@@ -200,6 +228,9 @@ internal sealed class Sitzungsendeprobe : IAsyncDisposable
         await Seite.Locator("#bahnen a.karte-link").Filter(new() { HasText = "zqx7personal Aufgabe" }).ClickAsync();
         await Expect(Seite.GetByText("zqx7personal Kommentar").Locator("visible=true").First).ToBeVisibleAsync();
         await Expect(Seite.GetByText("zqx7personal Teilaufgabe").Locator("visible=true").First).ToBeVisibleAsync();
+        var ausblenden = Seite.GetByRole(AriaRole.Switch, new() { Name = "Erledigte ausblenden", Exact = true });
+        await ausblenden.ClickAsync();
+        await Expect(ausblenden).ToHaveAttributeAsync("aria-checked", "true");
         await Seite.Locator("#aufgabe-kommentare-feld").FillAsync(Entwurf);
     }
 

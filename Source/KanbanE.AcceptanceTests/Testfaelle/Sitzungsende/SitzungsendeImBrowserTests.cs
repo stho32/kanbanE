@@ -50,6 +50,8 @@ public sealed class SitzungsendeImBrowserTests
         befunde.AddRange(await probe.BefundeAmGeladenenStandAsync("jb angemeldet"));
         await probe.OeffneUmschalterAlsJbAsync();
         befunde.AddRange(await probe.BefundeAmGeladenenStandAsync("Umschalter von jb geöffnet"));
+        await probe.OeffneDasHauptmenuAlsJbAsync();
+        befunde.AddRange(await probe.BefundeAmGeladenenStandAsync("Hauptmenü von jb geöffnet"));
 
         Assert.That(string.Join(Environment.NewLine, befunde), Is.Empty);
         Assert.That(probe.Mi.Konsolenfehler, Is.Empty);
@@ -134,6 +136,8 @@ public sealed class SitzungsendeImBrowserTests
         befunde.AddRange(await probe.BefundeAmGeladenenStandAsync("nach der Spätantwort"));
         await probe.OeffneUmschalterAlsJbAsync();
         befunde.AddRange(await probe.BefundeAmGeladenenStandAsync("Umschalter von jb geöffnet"));
+        await probe.OeffneDasHauptmenuAlsJbAsync();
+        befunde.AddRange(await probe.BefundeAmGeladenenStandAsync("Hauptmenü von jb geöffnet"));
         Assert.That(string.Join(Environment.NewLine, befunde), Is.Empty);
         Assert.That(spaetantwort.GehalteneAnfragen, Is.GreaterThan(0));
         Assert.That(await probe.SichtbarerTextAsync(), Does.Not.Contain("nicht geklappt").And.Not.Contain("konnte nicht geladen werden"), "keine Fehlermeldung durch die Spätantwort");
