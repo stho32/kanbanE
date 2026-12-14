@@ -685,7 +685,10 @@
   }
 
   window.addEventListener("beforeunload", warnVorDemVerlassen);
-  kanbanE.aufgabenfenster.abschnitt({ name: "kommentare", reihenfolge: 40, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc, haeltAuf: haeltAuf,
+  kanbanE.aufgabenfenster.abschnitt({ name: "kommentare",
+    kuerzel: { taste: "k", text: "Kommentar schreiben", aktion: () => feld().focus(),
+      angeboten: () => zustand !== null && zustand.darfBearbeiten && !zustand.entwurf.sendet },
+    reihenfolge: 40, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc, haeltAuf: haeltAuf,
     beiKommentar: beiKommentar });
   kanbanE.aufgabeKommentare = { istLeer: istLeer, zaehleCodepunkte: zaehleCodepunkte };
 }());

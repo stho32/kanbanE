@@ -2855,7 +2855,10 @@
     weiter();
   }
 
-  kanbanE.aufgabenfenster.abschnitt({ name: "teilaufgaben", reihenfolge: 20, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc, haeltAuf: haeltAuf,
+  kanbanE.aufgabenfenster.abschnitt({ name: "teilaufgaben",
+    kuerzel: { taste: "s", text: "Teilaufgabe anlegen", aktion: () => teil("aufgabe-teilaufgaben-eingabe").focus(),
+      angeboten: () => zustand !== null && zustand.darfBearbeiten && zustand.zeilen.length < HOECHSTENS },
+    reihenfolge: 20, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc, haeltAuf: haeltAuf,
     beiNeuemStand: beiNeuemStand });
   kanbanE.aufgabeTeilaufgaben = { pruefeText: pruefeText };
 }());
