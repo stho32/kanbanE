@@ -44,7 +44,7 @@ Der Baustein zeigt in einem Dialog genau die Tastenkürzel, die am geltenden Ort
 
 ## Offene Fragen
 
-- Zuschnitt des Fertig-Kriteriums von I0162: Aufgabenfenster-Kürzel `t m a e b s k d` sind nirgends geplant, die Aufgabenliste (I0128) und die Aktionen `t` (I0114), `a` (I0111) fehlen; Empfehlung: Hilfe, Zugang und die sechs gebauten Fensterkürzel `e b s k d m` jetzt, der Rest mit seinen Interactions (Frage an product-owner und planer).
+- Zuschnitt des Fertig-Kriteriums von I0162: Aufgabenfenster-Kürzel `t m a e b s k` sind nirgends geplant, die Aufgabenliste (I0128) und die Aktionen `t` (I0114), `a` (I0111) fehlen; Empfehlung: Hilfe, Zugang und die sechs gebauten Fensterkürzel `e b s k m` jetzt (`d` entfällt: PO #162 (3), Freigabe #298), der Rest mit seinen Interactions (Frage an product-owner und planer).
 - Gestalt: Artboard D0018 „Kürzelhilfe“ fehlt; Wortlaute („Tastenkürzel“, „Hier“, „Überall“) sind bis zur Freigabe Vorschläge.
 
 ## Notizen / Quellen
