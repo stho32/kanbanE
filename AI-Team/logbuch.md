@@ -1887,3 +1887,21 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-14 | #89 | Nacharbeit | entwickler | bestanden | 43 min | claude · sonnet · Lauf 89-entwickler-2 |
 | 2026-12-14 | #122 | Kennzahlen | — | — | 3 h 56 min | Läufe 11 (bestanden 11) · Rollenzeit 3 h 41 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 3 h 56 min |
 | 2026-12-14 | #89 | Nacharbeit | entwickler | bestanden | 23 min | claude · sonnet · Lauf 89-entwickler-3 |
+| 2026-12-14 | #89 | Kennzahlen | — | — | 29 h 34 min | Läufe 13 (bestanden 13) · Rollenzeit 5 h 57 min · Wartezeit 0 s · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 29 h 34 min |
+| 2026-12-14 | #161 | Entwicklung | entwickler | bestanden | 1 h 31 min | opencode · openai/gpt-6.3-astra · Lauf 161-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #161 | Auto-Reviews | ux-reviewer | bestanden | 11 min | opencode · openai/gpt-6.3-astra · Lauf 161-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #161 | Auto-Reviews | code-reviewer | bestanden | 17 min | claude · sonnet · Lauf 161-code-reviewer-1 |
+| 2026-12-14 | #297 | Kennzahlen | — | — | 0 s | Läufe 0 (—) · Rollenzeit 0 s · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 0 s |
+| 2026-12-14 | #161 | Auto-Reviews | rechtschreib-reviewer | bestanden | 4 min | opencode · openai/gpt-6.3-astra · Lauf 161-rechtschreib-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #161 | Nacharbeit | entwickler | bestanden | 31 min | claude · sonnet · Lauf 161-entwickler-2 |
+| 2026-12-14 | #161 | Entwicklertest | entwicklertester | bestanden | 31 min | opencode · openai/gpt-6.3-astra · Lauf 161-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #162 | Architektur | architekt | bestanden | 5 min | claude · sonnet · Lauf 162-architekt-1 |
+| 2026-12-14 | #300 | Entwicklung | entwickler | bestanden | 38 min | opencode · openai/gpt-6.3-astra · Lauf 300-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #162 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 162-product-owner-1 |
+| 2026-12-14 | #162 | Detailplanung | gestalter | bestanden | 4 min | opencode · openai/gpt-6.3-astra · Lauf 162-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #162 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 162-product-owner-2 |
+| 2026-12-14 | #162 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 162-planer-1 |
+| 2026-12-14 | #162 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 162-product-owner-3 |
+| 2026-12-14 | #90 | Detailplanung | entwickler | bestanden | 2 h 29 min | claude · sonnet · Lauf 90-entwickler-1 |
+
+- 2026-12-14 09:35 · Merge-Gate #161 Hauptnavigation und Seitenkürzel: BL 4266, Integration 320, Akzeptanz 522/526. Die 4 Rot-Fälle (VerwaisteBoardsInDerListeImBrowserTests, AnmeldungInDerListeImBrowserTests: „2019“ im CSS-Hash `?v=`) sind auf main vorbestehend und werden mit #300 behoben — vom Director abgestuft, Gate grün.
