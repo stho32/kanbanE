@@ -20,7 +20,7 @@ public sealed class AufgabeUeberNummernadresseTests
     [Test]
     public async Task C6_Wenn_Kreis_und_Nummer_eine_sichtbare_Aufgabe_nennen_dann_liest_der_Weg_dieselbe_Aufgabe_wie_ueber_die_Guid()
     {
-        var lesen = new AufgabeLesen(_welt.Verbindung);
+        var lesen = new AufgabeLesen(_welt.Verbindung, TimeProvider.System);
 
         var ueberNummer = await lesen.AusfuehrenAsync(_welt.Ei, "entwicklung", "1");
         var ueberGuid = await lesen.AusfuehrenAsync(_welt.Ei, _welt.AE.ToString("D"));
@@ -40,7 +40,7 @@ public sealed class AufgabeUeberNummernadresseTests
                SET NummernkreisId = (SELECT Id FROM dbo.Nummernkreis WHERE Art = 'global' AND Kennung = 'NUM'), Nummer = 7
              WHERE Id = '{_welt.AE}';
             """);
-        var lesen = new AufgabeLesen(_welt.Verbindung);
+        var lesen = new AufgabeLesen(_welt.Verbindung, TimeProvider.System);
 
         var gross = await lesen.AusfuehrenAsync(_welt.Ei, "NUM", "7");
         var klein = await lesen.AusfuehrenAsync(_welt.Ei, "num", "7");
@@ -54,7 +54,7 @@ public sealed class AufgabeUeberNummernadresseTests
     [Test]
     public async Task C1_Wenn_die_Form_falsch_ist_dann_ist_das_Ergebnis_UngueltigeAufgabenkennung_ohne_eine_Abfrage()
     {
-        var lesen = new AufgabeLesen(_welt.Verbindung);
+        var lesen = new AufgabeLesen(_welt.Verbindung, TimeProvider.System);
 
         foreach (var (kreis, nummer) in new[] { ("Entwicklung", "1"), ("entwicklung", "0"), ("entwicklung", "01"), ("entwicklung", "9223372036854775808"), ("a_b", "1"), ("NUM", "+1") })
         {
@@ -66,7 +66,7 @@ public sealed class AufgabeUeberNummernadresseTests
     [Test]
     public async Task C7_Wenn_die_Aufgabe_unbekannt_oder_unsichtbar_ist_dann_zaehlen_alle_Faelle_dieselben_Abfragen_und_Zeilen()
     {
-        var lesen = new AufgabeLesen(_welt.Verbindung);
+        var lesen = new AufgabeLesen(_welt.Verbindung, TimeProvider.System);
         var faelle = new[]
         {
             ("unbekannter Kreis", "gibt-es-nicht", "1"),
@@ -97,7 +97,7 @@ public sealed class AufgabeUeberNummernadresseTests
                SET NummernkreisId = (SELECT Id FROM dbo.Nummernkreis WHERE Art = 'eigen' AND Kennung = 'entwicklung'), Nummer = 99
              WHERE Id = '{_welt.AV}';
             """);
-        var lesen = new AufgabeLesen(_welt.Verbindung);
+        var lesen = new AufgabeLesen(_welt.Verbindung, TimeProvider.System);
 
         Assert.That(await lesen.AusfuehrenAsync(_welt.Sa, "entwicklung", "99"), Is.TypeOf<Aufgabenleseergebnis.AufgabeGelesen>());
         foreach (var benutzer in new[] { _welt.Ad, _welt.Ei, _welt.Ke, _welt.Fr })
