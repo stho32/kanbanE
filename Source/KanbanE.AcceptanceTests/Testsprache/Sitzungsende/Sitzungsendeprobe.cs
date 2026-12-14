@@ -412,6 +412,8 @@ internal sealed class Sitzungsendeprobe : IAsyncDisposable
             default:
                 await Seite.Locator("#bahnen a.karte-link").Filter(new() { HasText = "zqx7personal Aufgabe" }).ClickAsync();
                 await Expect(Seite.Locator("#aufgabe-fenster")).ToHaveAttributeAsync("open", "");
+                // Erst wenn die Kommentarlesung unterwegs ist, schließt der Test das Fenster: sonst fiele der Fall bei Last aus der Reihenfolge (die Lesung käme nie).
+                await gehalten.WarteBisEineAnfrageGehaltenWirdAsync();
                 await SchliesseDasAufgabenfensterMitDemEntwurfAsync();
                 break;
         }
