@@ -125,6 +125,30 @@ internal sealed partial class Anmeldeseite
         Assert.That(_seite.Url, Is.EqualTo(vorher));
     }
 
+    // Nacharbeit #301 (Code-Review B2): die Rechte-Seite räumt beim Verwerfen nur ihre eigenen Verweise; „Board“ im Kopf behält Ziel und Wirkung — im breiten Kopf als Verweis,
+    // im schmalen Menü als Eintrag mit Adresse (ein Eintrag ohne Adresse wäre ein Knopf ohne Aktion und löste eine Ausnahme der Seite aus).
+    public async Task PruefeDassBoardImKopfNachDerRechteseiteWirktAsync(int breite)
+    {
+        await Rechte.StellBreiteEinAsync(breite);
+        await Boardsicht.WechsleZurAdresseAsync("#/board/entwicklung/rechte");
+        await Expect(Rechte.Titel).ToBeVisibleAsync();
+        var vorher = _seite.Url;
+        if (breite >= 600)
+        {
+            await Expect(_seite.Locator("#zum-board")).ToHaveAttributeAsync("href", "#/");
+            await _seite.Locator("#zum-board").ClickAsync();
+        }
+        else
+        {
+            await _seite.GetByRole(AriaRole.Button, new() { Name = "Menü", Exact = true }).ClickAsync();
+            await _seite.GetByRole(AriaRole.Menuitem, new() { Name = "Board", Exact = true }).ClickAsync();
+        }
+
+        await Expect(_seite).Not.ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/rechte$"));
+        Assert.That(_seite.Url, Is.Not.EqualTo(vorher));
+        Assert.That(Konsolenfehler, Is.Empty);
+    }
+
     private Task<int> WechselzahlAsync() => _seite.EvaluateAsync<int>("() => window.wechsel");
 
     private async Task FolgeAsync(string taste)

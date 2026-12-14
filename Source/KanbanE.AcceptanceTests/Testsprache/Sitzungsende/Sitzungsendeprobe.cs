@@ -59,7 +59,7 @@ internal sealed class Zurueckgehalten
     }
 }
 
-internal sealed class Sitzungsendeprobe : IAsyncDisposable
+internal sealed partial class Sitzungsendeprobe : IAsyncDisposable
 {
     private const string Gast = "zqx7personalgast";
     private const string Wertname = "zqx7personal Schluessel";

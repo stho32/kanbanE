@@ -147,6 +147,16 @@ public sealed class HauptnavigationTests
         await seite.PruefeEinrichtenNachNeuladenAsync(einrichtungsseite);
     }
 
+    [TestCase(1120)]
+    [TestCase(390)]
+    public async Task Wenn_die_Rechteseite_besucht_wurde_dann_fuehrt_Board_im_Kopf_weiter_zur_Boardansicht(int breite)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi", breite: breite);
+        await seite.ZeigeEntwicklungFuerNavigationAsync();
+        await seite.PruefeDassBoardImKopfNachDerRechteseiteWirktAsync(breite);
+    }
+
     [Test]
     public async Task Wenn_ein_Nichtverwalter_die_Rechteseite_neu_laedt_dann_wird_Einrichten_nicht_angeboten()
     {

@@ -9,7 +9,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Sitzungsende;
 // Abtaster stehen in Testsprache/Sitzungsende und Treiber/Sitzungsscan.cs; die Fälle nennen nur Fachwörter.
 [TestFixture]
 [Category("Akzeptanz")]
-public sealed class SitzungsendeImBrowserTests
+public sealed partial class SitzungsendeImBrowserTests
 {
     // 4 Auslöser × 2 Infostände = 8 Fälle (R00141, Abtastung).
     public static IEnumerable<TestCaseData> AchtFaelle()

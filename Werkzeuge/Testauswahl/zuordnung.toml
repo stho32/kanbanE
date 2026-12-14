@@ -1144,6 +1144,18 @@ thema = "Sitzungsende"
 flaeche = "browser"
 direkt = ["SitzungsendeImBrowserTests"]
 [[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Routenquelle.cs"
+wirkung = "thema"
+thema = "Sitzungsende"
+flaeche = "browser"
+direkt = ["SitzungsendeImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testsprache/Sitzungsende/*"
+wirkung = "thema"
+thema = "Sitzungsende"
+flaeche = "browser"
+direkt = ["SitzungsendeImBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.BL.Tests/Architektur/BrowserspeicherTests.cs"
 wirkung = "kern"
 [[regeln]]
