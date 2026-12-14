@@ -1920,3 +1920,13 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-14 | #301 | Detailplanung | architekt | bestanden | 1 min | claude · sonnet · Lauf 301-architekt-2 |
 
 - 2026-12-14 · Merge-Gate #300 Browsertests ohne Ressourcenhash: BL 4266, Integration 305, Akzeptanz 200/201. Rot: PersonZustandApiTests L1_L3 (Karte meldet `stillgelegt` beim Zuständigen) — auf main einzeln stabil rot, unabhängig von #300 (nur Testtreiber geändert) → vom Director abgestuft, Befundkarte #303.
+| 2026-12-14 | #300 | Kennzahlen | — | — | 38 min | Läufe 1 (bestanden 1) · Rollenzeit 38 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 38 min |
+| 2026-12-14 | #162 | Auto-Reviews | code-reviewer | bestanden | 8 min | claude · sonnet · Lauf 162-code-reviewer-1 |
+| 2026-12-14 | #301 | Detailplanung | planer | bestanden | 5 min | claude · opus · Lauf 301-planer-2 |
+| 2026-12-14 | #162 | Auto-Reviews | rechtschreib-reviewer | bestanden | 20 min | opencode · openai/gpt-6.3-astra · Lauf 162-rechtschreib-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #162 | Auto-Reviews | ux-reviewer | bestanden | 14 min | opencode · openai/gpt-6.3-astra · Lauf 162-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #90 | Auto-Reviews | entwickler | bestanden | 45 min | claude · sonnet · Lauf 90-entwickler-2 |
+| 2026-12-14 | #303 | Entwicklung | entwickler | bestanden | 27 min | claude · sonnet · Lauf 303-entwickler-1 |
+| 2026-12-14 | #162 | Entwicklertest | entwicklertester | bestanden | 27 min | opencode · openai/gpt-6.3-astra · Lauf 162-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+
+- 2026-12-14 11:10 · Merge-Gate #90 Nur Sichtbares, überall: BL 4277, Integration 491, Akzeptanz 113 — grün.
