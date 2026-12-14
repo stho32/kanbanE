@@ -210,6 +210,22 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 @media (max-width:384px){
   #kuerzelhilfe .buehne{margin-inline:-12px}
 }
+/* I0254 · dieselbe Vorliebe in Anzeige und Hilfe; Fokus wie bei der Themenwahl statisch gezeichnet. */
+.zeichenwahl{min-inline-size:0;margin:var(--kd-s4) 0 0;padding:0;border:0}
+.zeichenwahl legend{font-weight:600;padding:0}
+.zeichentasten{display:flex;align-items:center;gap:var(--kd-s3);width:100%;min-height:max(44px,var(--kd-ziel));
+  background:transparent;border:0;padding:var(--kd-s2);text-align:left}
+.zeichentasten span{margin-left:auto;font-weight:600}
+.zeichentasten::after{content:"";flex:none;width:40px;height:24px;box-sizing:border-box;border:2px solid currentColor;border-radius:12px;
+  background:radial-gradient(circle at 10px 50%,currentColor 6px,transparent 7px)}
+.zeichentasten[aria-checked=true]::after{color:var(--kd-accent-ink);
+  background:radial-gradient(circle at 26px 50%,var(--kd-surface) 8px,transparent 9px),currentColor}
+.zeichentasten:is(.fokus,:focus-visible){outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+.zeichenwahl .hilfe,.zeichenwahl .meldung{margin-top:var(--kd-s3)}
+#kuerzelhilfe .zeichenwahl{margin:0 var(--kd-s5);border-top:1px solid var(--kd-line-strong);padding-top:var(--kd-s2)}
+#kuerzelhilfe dialog:has(.zeichentasten.fokus) h4[tabindex]:not(:focus-visible){outline:none}
+#kuerzelhilfe .zusatz{display:inline-block;margin-left:var(--kd-s3);color:var(--kd-text);font-weight:600}
+@media (max-width:384px){#anzeige-tasten .buehne{margin-inline:-12px}}
 </style>
 </helmet>
 </head>
@@ -231,6 +247,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
     <a href="#anzeige-nicht-gespeichert">Nicht gespeichert</a>
     <a href="#anzeige-ladefehler">Laden fehlgeschlagen</a>
     <a href="#anzeige-anmeldung">Anmeldung nach dem Abmelden</a>
+    <a href="#anzeige-tasten">Tastenkürzel</a>
     <a href="#anzeige-notiz">Notiz für den Bau</a>
   </nav>
 <section class="bst" id="anzeige-konto" aria-labelledby="titel-konto">
@@ -885,6 +902,431 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
     </figure>
   </div>
 </section>
+<section class="bst" id="anzeige-tasten">
+  <div class="bst-kopf">
+    <h3>Tastenkürzel · I0254</h3>
+    <p>Wortlaute als Vorschlag zur PO-Freigabe. Die zweite Gruppe ergänzt „Thema“. Mit Tab von der Themenwahl zum Schalter, mit der Leertaste umschalten. Die Wahl gilt sofort für das Konto.</p>
+    <p>Bei einem Speicherfehler kehren beide Schalter und die Kürzel zum letzten bestätigten Stand zurück. Der Fokus bleibt am Schalter. Die Meldung steht im geöffneten Dialog.</p>
+  </div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption>Hell · 1120 px · an · Vorgabe</figcaption>
+      <div class="bild" data-theme="light" id="anzeige-tasten-an-1120-light">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-an-1120-light-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-an-1120-light-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-an-1120-light-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-an-1120-light-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-an-1120-light-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption>Dunkel · 1120 px · an · Vorgabe</figcaption>
+      <div class="bild" data-theme="dark" id="anzeige-tasten-an-1120-dark">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-an-1120-dark-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-an-1120-dark-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-an-1120-dark-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-an-1120-dark-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-an-1120-dark-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall schmal">
+      <figcaption>Hell · 360 px · an · Vorgabe</figcaption>
+      <div class="bild" data-theme="light" id="anzeige-tasten-an-360-light">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-an-360-light-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-an-360-light-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-an-360-light-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-an-360-light-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-an-360-light-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall schmal">
+      <figcaption>Dunkel · 360 px · an · Vorgabe</figcaption>
+      <div class="bild" data-theme="dark" id="anzeige-tasten-an-360-dark">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-an-360-dark-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-an-360-dark-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-an-360-dark-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-an-360-dark-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-an-360-dark-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption>Hell · 1120 px · aus</figcaption>
+      <div class="bild" data-theme="light" id="anzeige-tasten-aus-1120-light">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-aus-1120-light-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-aus-1120-light-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-aus-1120-light-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-aus-1120-light-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-aus-1120-light-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption>Dunkel · 1120 px · aus</figcaption>
+      <div class="bild" data-theme="dark" id="anzeige-tasten-aus-1120-dark">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-aus-1120-dark-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-aus-1120-dark-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-aus-1120-dark-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-aus-1120-dark-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-aus-1120-dark-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall schmal">
+      <figcaption>Hell · 360 px · aus</figcaption>
+      <div class="bild" data-theme="light" id="anzeige-tasten-aus-360-light">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-aus-360-light-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-aus-360-light-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-aus-360-light-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-aus-360-light-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-aus-360-light-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall schmal">
+      <figcaption>Dunkel · 360 px · aus</figcaption>
+      <div class="bild" data-theme="dark" id="anzeige-tasten-aus-360-dark">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-aus-360-dark-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-aus-360-dark-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-aus-360-dark-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-aus-360-dark-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-aus-360-dark-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption>Hell · 1120 px · Nicht gespeichert · zurück auf an</figcaption>
+      <div class="bild" data-theme="light" id="anzeige-tasten-fehler-1120-light">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-fehler-1120-light-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-fehler-1120-light-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-fehler-1120-light-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-fehler-1120-light-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-fehler-1120-light-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+              <p class="meldung" role="alert"><strong>Nicht gespeichert</strong>Tastenkürzel bleiben an.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption>Dunkel · 1120 px · Nicht gespeichert · zurück auf an</figcaption>
+      <div class="bild" data-theme="dark" id="anzeige-tasten-fehler-1120-dark">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-fehler-1120-dark-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-fehler-1120-dark-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-fehler-1120-dark-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-fehler-1120-dark-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-fehler-1120-dark-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+              <p class="meldung" role="alert"><strong>Nicht gespeichert</strong>Tastenkürzel bleiben an.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall schmal">
+      <figcaption>Hell · 360 px · Nicht gespeichert · zurück auf an</figcaption>
+      <div class="bild" data-theme="light" id="anzeige-tasten-fehler-360-light">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-fehler-360-light-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-fehler-360-light-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-fehler-360-light-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-fehler-360-light-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-fehler-360-light-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+              <p class="meldung" role="alert"><strong>Nicht gespeichert</strong>Tastenkürzel bleiben an.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall schmal">
+      <figcaption>Dunkel · 360 px · Nicht gespeichert · zurück auf an</figcaption>
+      <div class="bild" data-theme="dark" id="anzeige-tasten-fehler-360-dark">
+        <header class="kz"><b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung">Entwicklung</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="kulisse">
+          <h4>Entwicklung</h4>
+          <div class="spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        </div>
+        <div class="konto-flaeche panel" role="dialog" aria-labelledby="anzeige-tasten-fehler-360-dark-titel">
+          <div class="panel-kopf">
+            <h4 id="anzeige-tasten-fehler-360-dark-titel">Anzeige</h4>
+            <button type="button" class="btn" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+          </div>
+          <div class="panel-inhalt">
+            <fieldset class="thema">
+              <legend>Thema</legend>
+              <label><input type="radio" name="anzeige-tasten-fehler-360-dark-thema" value="system" checked><span>System</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-fehler-360-dark-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+              <label><input type="radio" name="anzeige-tasten-fehler-360-dark-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+            </fieldset>
+            <fieldset class="zeichenwahl">
+              <legend>Tastenkürzel</legend>
+              <button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+              <p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+              <p class="meldung" role="alert"><strong>Nicht gespeichert</strong>Tastenkürzel bleiben an.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
 <section class="bst notiz" id="anzeige-notiz">
   <h3>Notiz für den Bau</h3>
   <ul>
@@ -1256,11 +1698,11 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
 <section class="bst" id="kuerzelhilfe" aria-labelledby="kuerzelhilfe-titel">
   <div class="bst-kopf">
     <h2 id="kuerzelhilfe-titel">Kürzelhilfe · I0162</h2>
-    <p>Wortlaute als Vorschlag zur PO-Freigabe. Die gestrichelte Fläche im Fuß markiert nur den Platz für I0254. Sie erscheint nicht in der Anwendung.</p>
-    <p>„?“ außerhalb von Eingabefeldern oder „Tastenkürzel“ im Kontomenü öffnet die Hilfe. Fokus auf der Überschrift. Esc, „?“ oder „Schließen“ schließt nur die Hilfe und gibt den Fokus zurück.</p>
-    <p>Beispiele mit allen Rechten. Nur wirksame Kürzel anzeigen, leere Gruppen weglassen. Im Aufgabenfenster gilt nach ADR-0094 §3 aus „Überall“ nur „?“.</p>
+    <p>I0254 · Wortlaute als Vorschlag zur PO-Freigabe. Der Schalter im Fuß wirkt wie in <a href="#anzeige-tasten">Anzeige</a>. „aus“ steht auch im zugänglichen Namen jedes ausgeschalteten Kürzels.</p>
+    <p>Bei <kbd>?</kbd> außerhalb von Eingabefeldern liegt der Fokus auf der Überschrift, im Kontomenü über „Tastenkürzel“ auf dem Schalter. <kbd>Esc</kbd> oder „Schließen“ schließt die Hilfe und gibt den Fokus zurück. <kbd>?</kbd> öffnet und schließt sie nur bei „an“.</p>
+    <p>Beispiele mit allen Rechten. Alle am Ort angebotenen Kürzel bleiben sichtbar, leere Gruppen entfallen. Im Aufgabenfenster gilt aus „Überall“ nur <kbd>?</kbd>.</p>
   </div>
-  <nav class="verz" aria-label="Kürzelhilfe"><a href="#kh-board">Board</a><a href="#kh-aufgabe">Aufgabenfenster</a><a href="#kh-seite">Seite ohne Ort</a><a href="#kh-konto">Kontomenü</a><a href="#kh-fehler">Fehler beim Anzeigen</a><a href="#kh-vergleich">Nur zum Vergleich</a></nav>
+  <nav class="verz" aria-label="Kürzelhilfe"><a href="#kh-board">Board</a><a href="#kh-aufgabe">Aufgabenfenster</a><a href="#kh-seite">Seite ohne Ort</a><a href="#kh-konto">Kontomenü</a><a href="#kh-tasten">Schalter im Fuß</a><a href="#kh-fehler">Fehler beim Anzeigen</a><a href="#kh-vergleich">Nur zum Vergleich</a></nav>
   <section class="bst" id="kh-board">
     <h3>Board</h3>
     <div class="buehne">
@@ -1290,7 +1732,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1323,7 +1765,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1356,7 +1798,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1389,7 +1831,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1427,7 +1869,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1460,7 +1902,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1493,7 +1935,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1526,7 +1968,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1560,7 +2002,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1589,7 +2031,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1618,7 +2060,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1647,7 +2089,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
               </ul>
             </div>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1757,6 +2199,550 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       </figure>
     </div>
   </section>
+  <section class="bst" id="kh-tasten">
+    <div class="bst-kopf">
+      <h3>Kontomenü → Tastenkürzel · I0254</h3>
+      <p>Fokus auf dem Schalter. Bei „aus“ ist das Kontomenü der einzige Zugang zur Hilfe. Die Bilder oben zeigen den Einstieg mit <kbd>?</kbd>.</p>
+      <p>Ohne Zusatz bleiben etwa <kbd>Strg</kbd>+<kbd>Enter</kbd>, Kombinationen mit <kbd>Alt</kbd> sowie <kbd>Tab</kbd>, <kbd>Esc</kbd> und <kbd>Enter</kbd>. Sie wirken weiterhin.</p>
+      <p>Nur als Kennzeichnungsbeispiel aus ADR-0096: <kbd>d</kbd><span class="zusatz">aus</span>. Nicht in die Liste aufnehmen: Für <kbd>d</kbd> gibt es nach PO #162 (3) keine Aktion.</p>
+    </div>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption>Hell · 1120 px · Board · an · Vorgabe</figcaption>
+        <div class="bild" data-theme="light" id="kh-board-an-1120-light">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-an-1120-light-titel" aria-describedby="kh-board-an-1120-light-ort">
+            <header>
+              <h4 id="kh-board-an-1120-light-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-an-1120-light-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption>Dunkel · 1120 px · Board · an · Vorgabe</figcaption>
+        <div class="bild" data-theme="dark" id="kh-board-an-1120-dark">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-an-1120-dark-titel" aria-describedby="kh-board-an-1120-dark-ort">
+            <header>
+              <h4 id="kh-board-an-1120-dark-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-an-1120-dark-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall schmal">
+        <figcaption>Hell · 360 px · Board · an · Vorgabe</figcaption>
+        <div class="bild" data-theme="light" id="kh-board-an-360-light">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-an-360-light-titel" aria-describedby="kh-board-an-360-light-ort">
+            <header>
+              <h4 id="kh-board-an-360-light-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-an-360-light-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall schmal">
+        <figcaption>Dunkel · 360 px · Board · an · Vorgabe</figcaption>
+        <div class="bild" data-theme="dark" id="kh-board-an-360-dark">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-an-360-dark-titel" aria-describedby="kh-board-an-360-dark-ort">
+            <header>
+              <h4 id="kh-board-an-360-dark-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-an-360-dark-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+    </div>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption>Hell · 1120 px · Board · aus</figcaption>
+        <div class="bild" data-theme="light" id="kh-board-aus-1120-light">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-aus-1120-light-titel" aria-describedby="kh-board-aus-1120-light-ort">
+            <header>
+              <h4 id="kh-board-aus-1120-light-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-aus-1120-light-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n, aus">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b, aus">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b, aus">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p, aus">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e, aus">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption>Dunkel · 1120 px · Board · aus</figcaption>
+        <div class="bild" data-theme="dark" id="kh-board-aus-1120-dark">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-aus-1120-dark-titel" aria-describedby="kh-board-aus-1120-dark-ort">
+            <header>
+              <h4 id="kh-board-aus-1120-dark-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-aus-1120-dark-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n, aus">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b, aus">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b, aus">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p, aus">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e, aus">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall schmal">
+        <figcaption>Hell · 360 px · Board · aus</figcaption>
+        <div class="bild" data-theme="light" id="kh-board-aus-360-light">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-aus-360-light-titel" aria-describedby="kh-board-aus-360-light-ort">
+            <header>
+              <h4 id="kh-board-aus-360-light-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-aus-360-light-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n, aus">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b, aus">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b, aus">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p, aus">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e, aus">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall schmal">
+        <figcaption>Dunkel · 360 px · Board · aus</figcaption>
+        <div class="bild" data-theme="dark" id="kh-board-aus-360-dark">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-aus-360-dark-titel" aria-describedby="kh-board-aus-360-dark-ort">
+            <header>
+              <h4 id="kh-board-aus-360-dark-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-aus-360-dark-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n, aus">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b, aus">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b, aus">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p, aus">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e, aus">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+    </div>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption>Hell · 1120 px · Aufgabenfenster · mit Bearbeitungsrecht · aus</figcaption>
+        <div class="bild" data-theme="light" id="kh-aufgabe-aus-1120-light">
+        <div class="kz" inert><b class="marke">kanbanE</b>#1 Login reparieren</div>
+        <div class="kulisse" inert><h4>Aufgabenfenster</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-aufgabe-aus-1120-light-titel" aria-describedby="kh-aufgabe-aus-1120-light-ort">
+            <header>
+              <h4 id="kh-aufgabe-aus-1120-light-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-aufgabe-aus-1120-light-ort">Aufgabenfenster</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Titel bearbeiten, Kürzel e, aus">Titel bearbeiten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Beschreibung bearbeiten, Kürzel b, aus">Beschreibung bearbeiten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Teilaufgabe anlegen, Kürzel s, aus">Teilaufgabe anlegen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">s</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Kommentar schreiben, Kürzel k, aus">Kommentar schreiben<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">k</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Mich zuweisen oder entfernen, Kürzel m, aus">Mich zuweisen oder entfernen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">m</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption>Dunkel · 1120 px · Aufgabenfenster · mit Bearbeitungsrecht · aus</figcaption>
+        <div class="bild" data-theme="dark" id="kh-aufgabe-aus-1120-dark">
+        <div class="kz" inert><b class="marke">kanbanE</b>#1 Login reparieren</div>
+        <div class="kulisse" inert><h4>Aufgabenfenster</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-aufgabe-aus-1120-dark-titel" aria-describedby="kh-aufgabe-aus-1120-dark-ort">
+            <header>
+              <h4 id="kh-aufgabe-aus-1120-dark-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-aufgabe-aus-1120-dark-ort">Aufgabenfenster</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Titel bearbeiten, Kürzel e, aus">Titel bearbeiten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Beschreibung bearbeiten, Kürzel b, aus">Beschreibung bearbeiten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Teilaufgabe anlegen, Kürzel s, aus">Teilaufgabe anlegen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">s</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Kommentar schreiben, Kürzel k, aus">Kommentar schreiben<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">k</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Mich zuweisen oder entfernen, Kürzel m, aus">Mich zuweisen oder entfernen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">m</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall schmal">
+        <figcaption>Hell · 360 px · Aufgabenfenster · mit Bearbeitungsrecht · aus</figcaption>
+        <div class="bild" data-theme="light" id="kh-aufgabe-aus-360-light">
+        <div class="kz" inert><b class="marke">kanbanE</b>#1 Login reparieren</div>
+        <div class="kulisse" inert><h4>Aufgabenfenster</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-aufgabe-aus-360-light-titel" aria-describedby="kh-aufgabe-aus-360-light-ort">
+            <header>
+              <h4 id="kh-aufgabe-aus-360-light-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-aufgabe-aus-360-light-ort">Aufgabenfenster</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Titel bearbeiten, Kürzel e, aus">Titel bearbeiten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Beschreibung bearbeiten, Kürzel b, aus">Beschreibung bearbeiten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Teilaufgabe anlegen, Kürzel s, aus">Teilaufgabe anlegen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">s</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Kommentar schreiben, Kürzel k, aus">Kommentar schreiben<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">k</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Mich zuweisen oder entfernen, Kürzel m, aus">Mich zuweisen oder entfernen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">m</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall schmal">
+        <figcaption>Dunkel · 360 px · Aufgabenfenster · mit Bearbeitungsrecht · aus</figcaption>
+        <div class="bild" data-theme="dark" id="kh-aufgabe-aus-360-dark">
+        <div class="kz" inert><b class="marke">kanbanE</b>#1 Login reparieren</div>
+        <div class="kulisse" inert><h4>Aufgabenfenster</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-aufgabe-aus-360-dark-titel" aria-describedby="kh-aufgabe-aus-360-dark-ort">
+            <header>
+              <h4 id="kh-aufgabe-aus-360-dark-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-aufgabe-aus-360-dark-ort">Aufgabenfenster</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Titel bearbeiten, Kürzel e, aus">Titel bearbeiten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Beschreibung bearbeiten, Kürzel b, aus">Beschreibung bearbeiten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Teilaufgabe anlegen, Kürzel s, aus">Teilaufgabe anlegen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">s</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Kommentar schreiben, Kürzel k, aus">Kommentar schreiben<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">k</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Mich zuweisen oder entfernen, Kürzel m, aus">Mich zuweisen oder entfernen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">m</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+    </div>
+    <div class="buehne">
+      <figure class="fall">
+        <figcaption>Hell · 1120 px · Board · Nicht gespeichert · zurück auf aus</figcaption>
+        <div class="bild" data-theme="light" id="kh-board-fehler-1120-light">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-fehler-1120-light-titel" aria-describedby="kh-board-fehler-1120-light-ort">
+            <header>
+              <h4 id="kh-board-fehler-1120-light-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-fehler-1120-light-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n, aus">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b, aus">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b, aus">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p, aus">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e, aus">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button><p class="meldung" role="alert"><strong>Nicht gespeichert</strong>Tastenkürzel bleiben aus.</p></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption>Dunkel · 1120 px · Board · Nicht gespeichert · zurück auf aus</figcaption>
+        <div class="bild" data-theme="dark" id="kh-board-fehler-1120-dark">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-fehler-1120-dark-titel" aria-describedby="kh-board-fehler-1120-dark-ort">
+            <header>
+              <h4 id="kh-board-fehler-1120-dark-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-fehler-1120-dark-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n, aus">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b, aus">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b, aus">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p, aus">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e, aus">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button><p class="meldung" role="alert"><strong>Nicht gespeichert</strong>Tastenkürzel bleiben aus.</p></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall schmal">
+        <figcaption>Hell · 360 px · Board · Nicht gespeichert · zurück auf aus</figcaption>
+        <div class="bild" data-theme="light" id="kh-board-fehler-360-light">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-fehler-360-light-titel" aria-describedby="kh-board-fehler-360-light-ort">
+            <header>
+              <h4 id="kh-board-fehler-360-light-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-fehler-360-light-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n, aus">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b, aus">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b, aus">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p, aus">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e, aus">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button><p class="meldung" role="alert"><strong>Nicht gespeichert</strong>Tastenkürzel bleiben aus.</p></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+      <figure class="fall schmal">
+        <figcaption>Dunkel · 360 px · Board · Nicht gespeichert · zurück auf aus</figcaption>
+        <div class="bild" data-theme="dark" id="kh-board-fehler-360-dark">
+        <div class="kz" inert><b class="marke">kanbanE</b>Entwicklung</div>
+        <div class="kulisse" inert><h4>Board</h4></div>
+        <div class="ebene">
+          <dialog open aria-modal="true" aria-labelledby="kh-board-fehler-360-dark-titel" aria-describedby="kh-board-fehler-360-dark-ort">
+            <header>
+              <h4 id="kh-board-fehler-360-dark-titel" tabindex="-1">Tastenkürzel</h4>
+              <p id="kh-board-fehler-360-dark-ort">Board</p>
+            </header>
+            <div class="gruppen">
+              <h5>Hier</h5>
+              <ul>
+                <li aria-label="Neue Aufgabe, Kürzel n, aus">Neue Aufgabe<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">n</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+              <h5>Überall</h5>
+              <ul>
+                <li aria-label="Board-Umschalter, Kürzel b, aus">Board-Umschalter<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Alle Boards, Kürzel g dann b, aus">Alle Boards<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">b</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Benutzer, Kürzel g dann p, aus">Benutzer<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">p</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Einrichten, Kürzel g dann e, aus">Einrichten<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">g</kbd> dann <kbd aria-hidden="true">e</kbd><span class="zusatz">aus</span></span></li>
+                <li aria-label="Tastenkürzel zeigen, Kürzel ?, aus">Tastenkürzel zeigen<span class="tasten" aria-hidden="true"><kbd aria-hidden="true">?</kbd><span class="zusatz">aus</span></span></li>
+              </ul>
+            </div>
+            <footer>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten fokus" role="switch" aria-checked="false">Einzelne Zeichen und Folgen<span aria-hidden="true">aus</span></button><p class="meldung" role="alert"><strong>Nicht gespeichert</strong>Tastenkürzel bleiben aus.</p></div>
+              <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
+            </footer>
+          </dialog>
+        </div>
+        </div>
+      </figure>
+    </div>
+  </section>
   <section class="bst" id="kh-fehler">
     <h3>Fehler beim Anzeigen</h3>
     <div class="buehne">
@@ -1773,7 +2759,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
             </header>
             <p class="meldung">Die Kürzel konnten nicht angezeigt werden.</p>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
@@ -1793,7 +2779,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
             </header>
             <p class="meldung">Die Kürzel konnten nicht angezeigt werden.</p>
             <footer>
-              <div class="vorbehalt" aria-hidden="true"></div>
+              <div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button></div>
               <div class="aktionen"><button type="button" class="btn">Schließen</button></div>
             </footer>
           </dialog>
