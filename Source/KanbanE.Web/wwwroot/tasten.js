@@ -4,6 +4,7 @@
   // Tastenregister: ein Hörer am Dokument, die Schutzregeln an einer Stelle. Kein Modul hängt selbst keydown an.
   const kanbanE = window.kanbanE = window.kanbanE || {};
   const eintraege = [];
+  let folge = null;
   let aktuellerOrt = "";
   let offenesFenster = "";
 
@@ -19,10 +20,12 @@
   }
 
   function setzeOrt(ort) {
+    verwirfFolge();
     aktuellerOrt = ort;
   }
 
   function oeffneFenster(ort) {
+    verwirfFolge();
     offenesFenster = ort;
   }
 
@@ -61,16 +64,40 @@
     return kombination + ereignis.key;
   }
 
-  function findeEintrag(ereignis) {
-    if (ereignis.repeat || ereignis.isComposing) {
+  function verwirfFolge() {
+    if (!folge) return;
+    clearTimeout(folge.zeitgeber);
+    folge = null;
+  }
+
+  function beginneFolge(praefix) {
+    const fristInMillisekunden = 1500;
+    folge = { praefix, bis: Date.now() + fristInMillisekunden,
+      zeitgeber: setTimeout(verwirfFolge, fristInMillisekunden) };
+  }
+
+  function verarbeiteTaste(ereignis) {
+    if (["Shift", "Control", "Alt", "Meta"].includes(ereignis.key)) return null;
+    const ausstehend = folge;
+    verwirfFolge();
+    if (ereignis.repeat || ereignis.isComposing || ereignis.defaultPrevented) return null;
+
+    const taste = kombinationAus(ereignis);
+    const ort = geltenderOrt();
+    const passende = eintraege.filter(e => e.ort === ort);
+    if (ausstehend && Date.now() < ausstehend.bis) {
+      if (ereignis.key === "Escape" || istEingabefeld(ereignis.target)) return null;
+      return findeEintrag(passende, ausstehend.praefix + " " + taste, ereignis);
+    }
+    if (!istEingabefeld(ereignis.target) && passende.some(e => e.kombination.startsWith(taste + " "))) {
+      beginneFolge(taste);
       return null;
     }
+    return findeEintrag(passende, taste, ereignis);
+  }
 
-    const kombination = kombinationAus(ereignis);
-    const ort = geltenderOrt();
-    const eintrag = eintraege.find(function (kandidat) {
-      return kandidat.ort === ort && kandidat.kombination === kombination;
-    });
+  function findeEintrag(passende, kombination, ereignis) {
+    const eintrag = passende.find(kandidat => kandidat.kombination === kombination);
     if (eintrag === undefined) {
       return null;
     }
@@ -110,7 +137,7 @@
   }
 
   function beiTaste(ereignis) {
-    const eintrag = findeEintrag(ereignis);
+    const eintrag = verarbeiteTaste(ereignis);
     if (eintrag === null) {
       return;
     }
