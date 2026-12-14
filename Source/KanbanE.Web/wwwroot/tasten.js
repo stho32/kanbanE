@@ -43,7 +43,8 @@
 
   function eintraegeAmOrt(ort) {
     const istSeite = ort === aktuellerOrt && !offenesFenster && geltenderOrt() !== null;
-    return eintraege.filter(e => e.ort === ort || (istSeite && e.ort === "*"));
+    return eintraege.filter(e => e.ort === ort || (istSeite && e.ort === "*"))
+      .filter(e => !e.angeboten || e.angeboten());
   }
 
   function liste(ort) {
@@ -161,6 +162,7 @@
 
   document.addEventListener("keydown", beiTaste);
   kanbanE.tasten = {
+    verwirfFolge,
     registriere: registriere,
     setzeOrt: setzeOrt,
     oeffneFenster: oeffneFenster,

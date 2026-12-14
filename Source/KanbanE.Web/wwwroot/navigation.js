@@ -10,7 +10,21 @@
     if (ziele.some(e => e.id === ziel.id || (ziel.kuerzel && e.kuerzel === ziel.kuerzel))) {
       throw new Error("Navigationsziel oder Kürzel schon vergeben: " + ziel.id);
     }
+    if (ziel.kuerzel) {
+      kanbanE.tasten.registriere({ ort: "*", kombination: ziel.kuerzel, text: ziel.text,
+        angeboten: () => istAngeboten(ziel, board), aktion: () => oeffneZiel(ziel) });
+    }
     ziele.push(ziel);
+  }
+
+  function adresse(ziel) {
+    if (typeof ziel.hash === "function") return ziel.hash(board);
+    return ziel.hash;
+  }
+
+  function oeffneZiel(ziel) {
+    if (ziel.oeffne) ziel.oeffne();
+    else window.location.hash = adresse(ziel);
   }
 
   function angebotene(kontext = board) {
@@ -36,6 +50,7 @@
   }
 
   function sperre() {
+    kanbanE.tasten.verwirfFolge();
     aktiv = false;
     board = {};
   }
