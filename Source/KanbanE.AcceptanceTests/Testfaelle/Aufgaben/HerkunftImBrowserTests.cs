@@ -420,9 +420,9 @@ public sealed class HerkunftImBrowserTests
         await using var seite = await fall.GegebenDerSuperadminInDenAnwendungenAsync();
 
         await seite.Anwendungen.EntferneInGebrauchAsync(new Anwendungszeile("kd", "kanbanD", null),
-            "1 Aufgabe verwendet kanbanD als Herkunft. Entferne zuerst diese Herkunftsverweise.");
+            "1 Aufgabe verwendet kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.");
         await seite.Anwendungen.EntferneInGebrauchAsync(new Anwendungszeile("xs", feindlicherName, null),
-            $"2 Aufgaben verwenden {feindlicherName} als Herkunft. Entferne zuerst diese Herkunftsverweise.");
+            $"2 Aufgaben verwenden {feindlicherName} in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.");
 
         Assert.That(await seite.Anwendungen.SkriptLiefAsync(), Is.False);
     }

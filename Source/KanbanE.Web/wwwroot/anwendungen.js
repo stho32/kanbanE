@@ -321,7 +321,6 @@
     }
 
     element("anwendung-entfernentitel").textContent = `Anwendung „${anwendung.name}“ entfernen?`;
-    element("anwendung-entfernen-kuerzel").textContent = anwendung.kuerzel;
     oeffneAktion({ art: "entfernen", anwendung, ausloeser, dialog: entfernenDialog },
       entfernenDialog.querySelector("[data-anwendung-abbrechen]"));
   }
@@ -470,9 +469,9 @@
   // 409 anwendung.verwendet (PO #108, D0004 #anwendungen-in-gebrauch): der Eintrag bleibt, in seiner Zeile steht die Meldung mit der Zahl
   // aus der Antwort und dem Namen als Text; der Fokus kehrt auf sein „Entfernen“ zurück.
   function zeigeInGebrauch(anwendung, aufgaben) {
-    let satz = `${aufgaben} Aufgaben verwenden ${anwendung.name} als Herkunft. Entferne zuerst diese Herkunftsverweise.`;
+    let satz = `${aufgaben} Aufgaben verwenden ${anwendung.name} in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.`;
     if (aufgaben === 1) {
-      satz = `1 Aufgabe verwendet ${anwendung.name} als Herkunft. Entferne zuerst diese Herkunftsverweise.`;
+      satz = `1 Aufgabe verwendet ${anwendung.name} in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.`;
     }
 
     zeigeMeldungInZeile(anwendung, "Anwendung in Gebrauch", satz);
