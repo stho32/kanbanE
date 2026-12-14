@@ -89,6 +89,7 @@ Ein Richtungsvergleich entfällt.
 | 2026-12-11 | D0020 – Boardübersicht (#268) | [Boardübersicht](D0020.dc.html#aktiv) mit aktiven und archivierten Boards, Zeilenmenüs, Suche, Sortierwahl, Nachladen und Meldungszuständen je hell/dunkel bei 1120 und 360 px; D0007: [„Alle Boards“ im Umschalter](D0007.dc.html#archiv-board-umschalter) | ADR-0081, A00131, A00132 und PO #268. Bestandstokens und statische Zustandsansichten; „Mehr“ und `g b` erst mit I0161. Duplizieren im Entwurf gemäß geltendem Bestandsrecht (ADR-0066 E5). |
 | 2026-12-12 | I0078 · Anwendungen binden (#78) | [Ankreuzliste](D0008.dc.html#anwendungen), [Board-Kopf](D0007.dc.html#kopf-anwendungen), [Registermeldung](D0004.dc.html#anwendungen-gebunden-gemischt) · Wortlaute als Vorschlag zur PO-Freigabe | R00132, A00136, ADR-0083, PO #78: Mehrfachwahl; aktive und archivierte Boards halten getrennt nach Zahl fest. |
 | 2026-12-14 | D0018 – I0161 Hauptnavigation und Seitenkürzel (#161) | [Kopf, Mehr, kompaktes Menü und Folgemarke](D0018.dc.html#hauptnavigation), je hell und dunkel | ADR-0093 und PO #161: nur gebaute, erlaubte Ziele; unter 600 px bündelt „≡“ auch die Kopf-Einträge. Wortlaute zur PO-Freigabe. |
+| 2026-12-14 | D0018 – I0162 Kürzelhilfe (#162) | [Dialog und Kontomenü](D0018.dc.html#kuerzelhilfe), hell und dunkel, 1120 und 360 px | ADR-0094, A00149, PO #162: Im Aufgabenfenster gilt aus „Überall“ nur `?`. Wortlaute zur PO-Freigabe. |
 
 ## Offene Fragen
 
