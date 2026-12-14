@@ -71,7 +71,10 @@ public sealed class PersonZustandApiTests
         Assert.That(listeZurueck, Is.EqualTo(listeVorher));
         Assert.That(karteVorher, Does.Contain("\"entw\""), "Positivkontrolle: die Karte nennt entw");
         Assert.That(boardVorher, Does.Contain("\"entw\""), "Positivkontrolle: das Board nennt entw");
-        Assert.That(karteStill, Is.EqualTo(karteVorher), "solange entw stillgelegt ist, filtert kein Leseweg: die Karte nennt entw weiter");
+        const string entwAktiv = "\"kuerzel\":\"entw\",\"name\":\"Entwickler\",\"stillgelegt\":false";
+        Assert.That(karteVorher, Does.Contain(entwAktiv), "Positivkontrolle: die Karte nennt entw vor dem Stilllegen als nicht stillgelegt (R00096)");
+        Assert.That(karteStill, Is.EqualTo(karteVorher.Replace(entwAktiv, entwAktiv.Replace("false", "true"))),
+            "solange entw stillgelegt ist, filtert kein Leseweg: die Karte nennt entw weiter, nur sein Feld stillgelegt folgt dem Zustand (R00096), sonst ist nichts anders");
         Assert.That(boardStill, Is.EqualTo(boardVorher), "solange entw stillgelegt ist, nennt das Board entw weiter");
         Assert.That(zustaendigeStill, Is.EquivalentTo(new[] { "entw", "hk" }));
         Assert.That(await welt.KarteGelesenAsync(PersonZustand.Karte), Is.EqualTo(karteVorher), "auch nach dem Zurückholen unverändert");
