@@ -30,7 +30,7 @@ function umgebung(inhalt, optionen = {}) {
     }
   };
   globalThis.window = {
-    kanbanE: {},
+    kanbanE: { sitzungsende: { registriere() {}, registriereSpeicher() {} } },
     localStorage: optionen.ohneSpeicher ? null : speicher,
     addEventListener: (art, behandler) => ereignisse.set(art, behandler)
   };

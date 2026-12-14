@@ -285,7 +285,22 @@
     sucheDomElement.addEventListener("input", aendereSuchtext);
     weitereDomElement.addEventListener("click", () => ladeMitAktion(weitereDomElement, seite + 1));
     erneutDomElement.addEventListener("click", () => ladeMitAktion(erneutDomElement, Number(erneutDomElement.dataset.seite)));
-    return { oeffne, schliesse };
+    // Das Sitzungsende (I0255): Liste, Suchfeld, Statustext und Vormerkung des Umschalters sind leer wie nach dem ersten Laden, eine ausstehende Suche läuft nicht mehr an.
+    function verwirf() {
+      schliesse();
+      boards = [];
+      seite = 1;
+      aktiveOption = 0;
+      sucheDomElement.value = "";
+      optionenDomElement.replaceChildren();
+      listentitelDomElement.textContent = "";
+      listentitelDomElement.hidden = true;
+      suchstatusDomElement.textContent = "";
+      zeigeAktion(weitereDomElement, false);
+      zeigeAktion(erneutDomElement, false);
+    }
+
+    return { oeffne, schliesse, verwirf };
   }
 
   kanbanE.bindeBoardwechsel = bindeBoardwechsel;

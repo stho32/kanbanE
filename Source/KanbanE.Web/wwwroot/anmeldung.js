@@ -17,30 +17,13 @@
 
   function zeigeAnmeldeseite(titelentwurf = null) {
     titelentwurfZurWiederanmeldung = titelentwurf;
-    kanbanE.vorlieben.beendeSitzung();
-    kanbanE.passwortpflicht.verwirf();
-    kanbanE.ablage.verwirf();
-    kanbanE.boards.verwirf();
-    kanbanE.boardsicht.verberge();
-    kanbanE.passwortAendern.verwirf();
-    kanbanE.personen.verwirf();
-    kanbanE.keys.verwirf();
-    kanbanE.boardRechte.verwirf();
-    kanbanE.boardAllgemein.verwirf();
-    kanbanE.boardSpalten.verwirf();
-    kanbanE.boardKlassen.verwirf();
-    kanbanE.boardBerichte.verwirf();
-    kanbanE.boardTermine.verwirf();
-    kanbanE.boardAnwendungen.verwirf();
-    kanbanE.boardTranskripte.verwirf();
-    kanbanE.signale.verwirf();
-    kanbanE.klassen.verwirf();
-    kanbanE.anwendungen.verwirf();
-    kanbanE.gitRemotes.verwirf();
-    kanbanE.transkripte.verwirf();
-    kanbanE.nummernkreise.verwirf();
-    kanbanE.ablageordner.verwirf();
+    // Das Tor (I0255, A00150): jedes Modul mit sitzungsgebundenem Zustand hat sich dort angemeldet und verwirft Inhalt, nicht nur die Sicht.
+    kanbanE.sitzungsende.beende();
     seite.zeigeNur(["anmelden"]);
+    // Der Kopf nennt Anmeldename oder Kürzel in Knopf, Menü und zugänglichen Namen; nach dem Sitzungsende steht dort nichts mehr.
+    document.getElementById("kontomenue-name").textContent = "";
+    document.getElementById("kontoknopf").removeAttribute("aria-label");
+    document.getElementById("kontomenue").removeAttribute("aria-label");
     verbirgKonto();
     seite.setzeSichtbar("abgemeldet", false);
     verbirgAnmeldemeldung();
@@ -362,6 +345,9 @@
         return;
       }
 
+      // Der Gürtel: vor dem ersten Zeichnen des neuen Kontos ist alles, was ein früheres Konto im Browser hinterließ, noch einmal weg.
+      // Der Titelentwurf der Wiederanmeldung steht schon in `titelentwurf`, nicht in einem Verwerfer.
+      kanbanE.sitzungsende.beende();
       zeigeAnmeldungLaeuft(false);
       if (wer.status === 200) {
         kanbanE.vorlieben.anwenden(wer.inhalt.vorlieben);
@@ -663,6 +649,13 @@
     zeigeAbmeldenLaeuft(false);
     if (antwort.status === 204) {
       zeigeAbgemeldet();
+      return;
+    }
+
+    // 401: die Sitzung ist auf dem Server schon beendet — ein Sitzungsende wie jeder Ablauf, kein Fehlschlag. 5xx, Netzfehler und Fristablauf (status 0) lassen die Seite stehen:
+    // die Sitzung besteht möglicherweise weiter, und Abmelden bleibt wiederholbar.
+    if (antwort.status === 401) {
+      zeigeSitzungAbgelaufen();
       return;
     }
 

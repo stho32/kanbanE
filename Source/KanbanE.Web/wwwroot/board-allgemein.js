@@ -59,6 +59,8 @@
   }
 
   function verwirf() {
+    // Der Verweis „Zum Board“ trägt den Slug; beim Sitzungsende kehrt er zu seinem Anfangswert zurück.
+    element("zum-board").setAttribute("href", "#/");
     ansicht?.schliesseStrom?.();
     ansicht = null;
     document.getElementById("allgemein").hidden = true;
@@ -363,4 +365,5 @@
   element("neuladen").addEventListener("click", () => lade(ansicht));
   element("boardauswahl").addEventListener("click", ereignis => kanbanE.boardAnlegen.oeffneAuswahl(ereignis));
   kanbanE.boardAllgemein = { istRoute, zeige, verwirf };
+  window.kanbanE.sitzungsende.registriere("boardAllgemein", verwirf);
 }());

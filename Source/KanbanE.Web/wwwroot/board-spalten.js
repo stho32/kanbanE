@@ -81,6 +81,8 @@
   }
 
   function verwirf() {
+    // Der Verweis „Zum Board“ trägt den Slug; beim Sitzungsende kehrt er zu seinem Anfangswert zurück.
+    element("zum-board").setAttribute("href", "#/");
     ansicht?.schliesseStrom?.();
     ansicht = null;
     document.getElementById("spalten").hidden = true;
@@ -750,4 +752,5 @@
   });
 
   kanbanE.boardSpalten = { istRoute, zeige, verwirf };
+  window.kanbanE.sitzungsende.registriere("boardSpalten", verwirf);
 }());

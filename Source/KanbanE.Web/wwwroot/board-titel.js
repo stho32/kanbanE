@@ -33,7 +33,10 @@
   }
 
   // Die Einrichtungsseiten zeigen ihre Navigation erst nach bestätigtem Verwaltungsrecht: nach dem Neuladen kennt nur diese Stelle es.
+  const befuellteBehaelter = new Set();
+
   function zeigeEinrichtenNavigation(behaelterDomElement, slug, aktiveSeite) {
+    befuellteBehaelter.add(behaelterDomElement);
     kanbanE.navigation.setzeBoard({ slug, recht: "administrator" });
     const vorlageDomElement = document.getElementById("board-einrichten-navigation");
     const navigationDomElement = vorlageDomElement.content.cloneNode(true);
@@ -53,5 +56,14 @@
     behaelterDomElement.hidden = false;
   }
 
+  // Das Sitzungsende (I0255): die Navigation trägt den Slug in jedem Verweis; jeder Behälter, den sie je gefüllt hat, wird geleert, nicht nur versteckt.
+  function verwirf() {
+    for (const behaelterDomElement of befuellteBehaelter) {
+      behaelterDomElement.replaceChildren();
+      behaelterDomElement.hidden = true;
+    }
+  }
+
   kanbanE.boardTitel = { lies, nachlesen, istBoardstand, zeigeEinrichtenNavigation };
+  kanbanE.sitzungsende.registriere("boardTitel", verwirf);
 }());

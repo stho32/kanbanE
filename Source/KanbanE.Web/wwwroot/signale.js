@@ -477,4 +477,5 @@
 
   kanbanE.signale = { istRoute, setzePflegerecht, darfOeffnen: () => darfPflegen, zeige, zeigeRahmen, fokussiereTitel, verwirf };
   init();
+  window.kanbanE.sitzungsende.registriere("signale", verwirf);
 }());

@@ -61,6 +61,8 @@
   }
 
   function verwirf() {
+    // Der Verweis „Zum Board“ trägt den Slug; beim Sitzungsende kehrt er zu seinem Anfangswert zurück.
+    element("zum-board").setAttribute("href", "#/");
     ansicht?.schliesseStrom?.();
     // Wer die Seite während des Sendens verlässt, nimmt die Sperre nicht mit: die späte Antwort gehört der alten Ansicht und hebt sie nie auf (sende gibt dann null zurück).
     if (ansicht?.sendet) setzeSendesperre(false);
@@ -380,4 +382,5 @@
   });
 
   kanbanE.boardAnwendungen = { istRoute, zeige, verwirf };
+  window.kanbanE.sitzungsende.registriere("boardAnwendungen", verwirf);
 }());

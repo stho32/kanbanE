@@ -866,4 +866,5 @@
 
   kanbanE.personen = { istRoute, zeige, verwirf, fokussiereTitel, setzeKuerzelrecht, oeffnePersonenkuerzel, chipFuer };
   init();
+  window.kanbanE.sitzungsende.registriere("personen", verwirf);
 }());

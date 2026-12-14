@@ -192,4 +192,5 @@
 
   formular.addEventListener("submit", sende);
   kanbanE.ablage = { zeige, verwirf, merkeOffen, istOffen: () => ablageFehlt };
+  window.kanbanE.sitzungsende.registriere("ablage", verwirf);
 }());

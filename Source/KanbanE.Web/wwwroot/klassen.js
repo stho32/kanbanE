@@ -473,4 +473,5 @@
 
   kanbanE.klassen = { istRoute, setzePflegerecht, zeige, verwirf, setzeFarbe, farbnamen };
   init();
+  window.kanbanE.sitzungsende.registriere("klassen", verwirf);
 }());

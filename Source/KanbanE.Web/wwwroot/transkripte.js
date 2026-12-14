@@ -216,4 +216,5 @@
 
   kanbanE.transkripte = { istRoute, zeige, setzePflegerecht, verwirf };
   init();
+  window.kanbanE.sitzungsende.registriere("transkripte", verwirf);
 }());

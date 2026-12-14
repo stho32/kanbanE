@@ -99,4 +99,5 @@
   }
 
   kanbanE.navigation = { registriereZiel, angebotene, setzeBoard, aktiviere, sperre };
+  kanbanE.sitzungsende.registriere("navigation", sperre);
 }());

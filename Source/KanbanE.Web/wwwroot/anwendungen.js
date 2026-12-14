@@ -564,4 +564,5 @@
 
   kanbanE.anwendungen = { istRoute, zeige, setzePflegerecht, setzeKuerzelrecht, verwirf };
   init();
+  window.kanbanE.sitzungsende.registriere("anwendungen", verwirf);
 }());

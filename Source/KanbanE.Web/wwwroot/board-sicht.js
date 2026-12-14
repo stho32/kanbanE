@@ -66,10 +66,11 @@
     return istAngemeldet;
   }
 
+  // Das Sitzungsende (I0255, ADR-0095 Entscheidung 2): die Sicht verliert ihren Inhalt, nicht nur ihre Sichtbarkeit — sie ist danach so leer wie nach dem ersten Laden.
   function verberge() {
     vergissDasFenster();
     slugDesGezeigtenBoards = "";
-    kanbanE.infoBereich.schliesse();
+    kanbanE.infoBereich.verwirf();
     ziehen.brichAb();
     setzeBewegungsfehler(null);
     kanbanE.aufgabeNeu.vergiss();
@@ -80,6 +81,26 @@
     juengsteMerknummer += 1;
     leereLadeansage();
     zeigeZustand("", []);
+    leereDieSicht();
+  }
+
+  function leereDieSicht() {
+    bahnenDomElement.replaceChildren();
+    titelDomElement.textContent = "";
+    chipsDomElement.replaceChildren();
+    chipsDomElement.hidden = true;
+    ordnungsfehlerDomElement.textContent = "";
+    abschlusshinweisDomElement.textContent = "";
+    bewegungsfehlerDomElement.textContent = "";
+    ansageDomElement.textContent = "";
+    spaltenfehlerAnlageDomElement.textContent = "";
+    spaltenfehlerTextDomElement.textContent = "";
+    fehlgeschlageneSpalten.clear();
+    document.getElementById("hinweis-titel").textContent = "";
+    document.getElementById("hinweis-text").textContent = "";
+    document.getElementById("archiv-hinweistext").textContent = "";
+    rechteLinkDomElement.removeAttribute("href");
+    spaltenWaehler.leere();
   }
 
   // Hat ein Aufrufer (die Rückkehr von der Passwortseite) der Adresse schon gefolgt, liest dieser Zuhörer bei dem echten
@@ -1729,6 +1750,12 @@
     const kennung = laufendeKennung;
     const antwort = await seite.frage("/api/boards/" + encodeURIComponent(slug) + "?kartenProSpalte=0", undefined, FRIST_IN_MILLISEKUNDEN);
     const istNochDasselbe = kennung === laufendeKennung && gezeigtesBoard !== null && gezeigtesBoard.slug === slug;
+    // Der Strom riss ab, und die Sitzung ist auf dem Server beendet (Widerruf, R00036): kein Hinweis auf dem Board, sondern das Sitzungsende durchs Tor.
+    if (istNochDasselbe && antwort.status === 401) {
+      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
+      return;
+    }
+
     if (istNochDasselbe && antwort.status === 404) {
       if (ohneGrund) {
         vergissDasFenster();
@@ -2077,4 +2104,5 @@
     merkeZugriffVerloren: merkeZugriffVerloren,
     merkeStartNachLoeschung: merkeStartNachLoeschung
   };
+  window.kanbanE.sitzungsende.registriere("boardsicht", verberge);
 }());

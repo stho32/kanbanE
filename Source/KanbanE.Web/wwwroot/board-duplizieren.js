@@ -53,6 +53,7 @@
   function verwirf() {
     if (dialogDomElement.open) dialogDomElement.close();
     entwurf = null;
+    titelDomElement.value = "";
     element("geschlossen-fehler").textContent = "";
   }
 

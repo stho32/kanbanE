@@ -43,6 +43,8 @@
     } else {
       schliessePopover(false);
     }
+    wechsel.verwirf();
+    ansageDomElement.textContent = "";
     nenneKeinBoard();
     wahlDomElement.hidden = true;
   }
@@ -247,4 +249,5 @@
       return genannterSlug;
     }
   };
+  kanbanE.sitzungsende.registriere("boardAnlegen", verberge);
 }());

@@ -203,4 +203,5 @@
   formular.addEventListener("submit", beimAbsenden);
   window.addEventListener("pagehide", verwirf);
   kanbanE.passwortAendern = { istRoute, zeige, verwirf, fokussiereTitel, zeigeErfolg };
+  window.kanbanE.sitzungsende.registriere("passwortAendern", verwirf);
 }());

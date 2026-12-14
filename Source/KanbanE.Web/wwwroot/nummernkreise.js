@@ -724,4 +724,5 @@
 
   kanbanE.nummernkreise = { istRoute, zeige, setzePflegerecht, verwirf };
   init();
+  window.kanbanE.sitzungsende.registriere("nummernkreise", verwirf);
 }());

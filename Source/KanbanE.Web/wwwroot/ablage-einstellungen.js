@@ -338,4 +338,5 @@
 
   kanbanE.ablageordner = { istRoute, zeige, setzeVerwaltungsrecht, verwirf };
   init();
+  window.kanbanE.sitzungsende.registriere("ablageordner", verwirf);
 }());

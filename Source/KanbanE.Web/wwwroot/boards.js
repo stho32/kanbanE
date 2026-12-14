@@ -455,4 +455,5 @@
     hash: "#/boards", sichtbar: () => true });
 
   kanbanE.boards = { zeile, abfrage, istRoute, zeige, verwirf };
+  window.kanbanE.sitzungsende.registriere("boards", verwirf);
 }());

@@ -26,7 +26,7 @@
     waehlerDomElement.addEventListener("keydown", oeffneMitPfeiltaste);
     bahnenDomElement.addEventListener("scroll", beimBildlauf, { passive: true });
     bahnenDomElement.addEventListener("scrollend", meldeWechsel);
-    return { zeichne, verberge, meldeWechsel, zeigeAblage };
+    return { zeichne, verberge, leere, meldeWechsel, zeigeAblage };
 
     function zeichne() {
       if (!boardIstSchmal.matches || bahnenDomElement.children.length === 0) {
@@ -51,6 +51,16 @@
       gruppeDomElement.hidden = true;
       zuletztAngesagteSpalte = "";
       ansageDomElement.textContent = "";
+    }
+
+    // Das Sitzungsende (I0255): der Wähler zeigt keinen Spaltennamen, keine Zahl und keine Beschriftung mehr.
+    function leere() {
+      verberge();
+      nameDomElement.textContent = "";
+      zahlDomElement.textContent = "";
+      positionDomElement.textContent = "";
+      waehlerDomElement.removeAttribute("aria-label");
+      delete waehlerDomElement.dataset.spalte;
     }
 
     function aktuelleStelle() {

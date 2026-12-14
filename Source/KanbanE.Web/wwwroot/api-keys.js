@@ -99,6 +99,7 @@
     leereWiderrufmeldungen();
     widerrufsknoepfeNachKeyId.clear();
     element("keys-zeilen").replaceChildren();
+    element("keys-limit").textContent = "";
     zeigeBereich("");
     neuDomElement.disabled = true;
     element("keys").hidden = true;
@@ -696,4 +697,5 @@
 
   kanbanE.keys = { istRoute, zeige, verwirf, fokussiereTitel };
   init();
+  window.kanbanE.sitzungsende.registriere("keys", verwirf);
 }());

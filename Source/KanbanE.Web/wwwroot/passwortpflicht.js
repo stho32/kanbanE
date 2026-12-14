@@ -234,4 +234,5 @@
   });
   window.addEventListener("pagehide", verwirfEingaben);
   kanbanE.passwortpflicht = { zeige, verwirf, istAktiv };
+  window.kanbanE.sitzungsende.registriere("passwortpflicht", verwirf);
 }());

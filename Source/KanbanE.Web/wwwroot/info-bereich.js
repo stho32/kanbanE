@@ -102,6 +102,21 @@
     kanbanE.tasten.schliesseFenster("info-editor");
   }
 
+  // Das Sitzungsende (I0255, ADR-0095 Entscheidung 2): der Bereich verliert Ausgabe, Feld, Editor, Stand und Zeitangaben, nicht nur seine Sichtbarkeit.
+  function verwirf() {
+    schliesse();
+    ausgabe.replaceChildren();
+    feld.value = "";
+    editor.hidden = true;
+    element("kopien").replaceChildren();
+    for (const id of ["fuss", "live-hinweis", "zaehler", "schreibmeldung-titel", "schreibmeldung-text"]) element(id).textContent = "";
+    for (const id of ["fuss", "live-hinweis", "schreibmeldung", "lesefehler", "punkt"]) element(id).hidden = true;
+    bearbeiten.hidden = true;
+    neuenText.hidden = true;
+    meineFassung.hidden = true;
+    knopf.removeAttribute("aria-label");
+  }
+
   async function liesStandAsync(kontext) {
     if (!kontext || sicht !== kontext) return;
     if (kontext.liest) {
@@ -550,5 +565,6 @@
   speichern.addEventListener("click", () => speichereEntwurf(false));
   meineFassung.addEventListener("click", () => speichereEntwurf(true));
   bindeTasten();
-  kanbanE.infoBereich = { oeffne, schliesse };
+  kanbanE.infoBereich = { oeffne, schliesse, verwirf };
+  kanbanE.sitzungsende.registriere("infoBereich", verwirf);
 }());

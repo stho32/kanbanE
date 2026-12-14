@@ -454,4 +454,5 @@
 
   kanbanE.gitRemotes = { istRoute, zeige, setzePflegerecht, verwirf };
   init();
+  window.kanbanE.sitzungsende.registriere("gitRemotes", verwirf);
 }());

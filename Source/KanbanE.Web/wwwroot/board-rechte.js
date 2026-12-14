@@ -87,6 +87,8 @@
   }
 
   function verwirf() {
+    // Der Verweis „Zum Board“ trägt den Slug; beim Sitzungsende kehrt er zu seinem Anfangswert zurück.
+    element("zum-board").setAttribute("href", "#/");
     if (ansicht) {
       ansicht.schliesseStrom();
     }
@@ -99,6 +101,7 @@
     leereVergabefehler();
     element("rechte-vergabestatus").textContent = "";
     element("rechte-aktualisiert").textContent = "";
+    element("rechte-titel").textContent = "Rechte";
     zeigeBereich("");
     element("rechte").hidden = true;
     element("rechte-navigation").hidden = true;
@@ -918,4 +921,5 @@
 
   kanbanE.boardRechte = { istRoute, zeige, verwirf };
   init();
+  window.kanbanE.sitzungsende.registriere("boardRechte", verwirf);
 }());

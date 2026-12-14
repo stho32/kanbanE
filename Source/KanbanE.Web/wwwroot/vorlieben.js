@@ -191,4 +191,5 @@
     },
     beobachte: function (beobachtet) { beobachter.push(beobachtet); }
   };
+  window.kanbanE.sitzungsende.registriere("vorlieben", beendeSitzung);
 }());

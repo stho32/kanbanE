@@ -103,6 +103,8 @@
   }
 
   function verwirf() {
+    // Der Verweis „Zum Board“ trägt den Slug; beim Sitzungsende kehrt er zu seinem Anfangswert zurück.
+    element("zum-board").setAttribute("href", "#/");
     ansicht?.schliesseStrom?.();
     // Wer die Seite während des Sendens verlässt, nimmt die Sperre nicht mit: die späte Antwort gehört der alten Ansicht und hebt sie nie auf (sende gibt dann null zurück).
     if (ansicht?.sendet) setzeSendesperre(false);
@@ -110,6 +112,7 @@
     document.getElementById("board-termine").hidden = true;
     for (const name of ["navigation", "inhalt", "sperre", "zum-board", "laedt", "ladefehler"]) element(name).hidden = true;
     listeDomElement.replaceChildren();
+    element("anzahl").textContent = "";
     schliesseFormular();
     if (rueckfrageDomElement.open) rueckfrageDomElement.close();
     setzeStatus("");
@@ -721,4 +724,5 @@
 
   baueFarbwahl();
   kanbanE.boardTermine = { istRoute, zeige, verwirf };
+  window.kanbanE.sitzungsende.registriere("boardTermine", verwirf);
 }());

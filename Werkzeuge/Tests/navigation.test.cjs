@@ -7,7 +7,7 @@ const path = require("node:path");
 
 function lade(mitNavigation = false) {
   const fehler = [];
-  const kontext = vm.createContext({ window: { location: {} }, Element: class {}, Date,
+  const kontext = vm.createContext({ window: { location: {} }, Element: class {}, Date, AbortController,
     setTimeout, clearTimeout, console: { error: (...teile) => fehler.push(teile.join(" ")) },
     document: { querySelector: () => null, getElementById: () => null,
       addEventListener(art, aktion) { if (art === "keydown") kontext.taste = aktion; } } });
@@ -16,6 +16,7 @@ function lade(mitNavigation = false) {
     vm.runInContext(fs.readFileSync(datei, "utf8"), kontext);
   }
   skript("tasten.js");
+  skript("sitzungsende.js");
   if (mitNavigation) skript("navigation.js");
   function druecke(...tasten) {
     for (const key of tasten) kontext.taste({ key, preventDefault() {} });

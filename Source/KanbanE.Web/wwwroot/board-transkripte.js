@@ -58,6 +58,8 @@
   }
 
   function verwirf() {
+    // Der Verweis „Zum Board“ trägt den Slug; beim Sitzungsende kehrt er zu seinem Anfangswert zurück.
+    element("zum-board").setAttribute("href", "#/");
     ansicht?.schliesseStrom?.();
     // Wer die Seite verlässt, nimmt keine Sperre mit — weder die des laufenden Sendens (die späte Antwort gehört der alten Ansicht und hebt sie nie auf) noch die nach ausgebliebener
     // Bestätigung: das Formular wird weiterverwendet und kommt frei zurück.
@@ -350,4 +352,5 @@
   });
 
   kanbanE.boardTranskripte = { istRoute, zeige, verwirf };
+  window.kanbanE.sitzungsende.registriere("boardTranskripte", verwirf);
 }());
