@@ -18,6 +18,8 @@
     }
     const gibtEsSchon = eintraege.some(function (vorhandener) {
       if (vorhandener.ort !== eintrag.ort && vorhandener.ort !== "*" && eintrag.ort !== "*") return false;
+      if (vorhandener.ort === "*" && eintrag.fenster && !vorhandener.auchImFenster) return false;
+      if (eintrag.ort === "*" && vorhandener.fenster && !eintrag.auchImFenster) return false;
       const a = vorhandener.kombination;
       const b = eintrag.kombination;
       return a === b || a.startsWith(b + " ") || b.startsWith(a + " ");
@@ -45,14 +47,19 @@
     if (platz >= 0) fenster.splice(platz, 1);
   }
 
+  function amOrt(ort) {
+    const istSeite = !oberstesFenster() && ort === aktuellerOrt;
+    return eintraege.filter(e => e.ort === ort || (e.ort === "*" && (istSeite || e.auchImFenster)));
+  }
+
   function eintraegeAmOrt(ort) {
-    const istSeite = ort === aktuellerOrt && !oberstesFenster() && geltenderOrt() !== null;
-    return eintraege.filter(e => e.ort === ort || (istSeite && e.ort === "*"))
-      .filter(e => !e.angeboten || e.angeboten());
+    if (ort === null) return [];
+    return amOrt(ort).filter(e => !e.angeboten || e.angeboten());
   }
 
   function liste(ort) {
-    return eintraegeAmOrt(ort).map(function (eintrag) {
+    const seiteAktiv = !oberstesFenster() && geltenderOrt() === ort;
+    return eintraegeAmOrt(ort).filter(e => e.ort === ort || seiteAktiv).map(function (eintrag) {
       return { kombination: eintrag.kombination, text: eintrag.text };
     });
   }
@@ -139,16 +146,10 @@
 
   // Ein offenes Fenster, das nicht über das Register läuft (Umschalter, Kontomenü), sperrt die Kürzel der Seite.
   function geltenderOrt() {
-    if (oberstesFenster() !== "") {
-      return oberstesFenster();
-    }
-
-    const fremdesFensterIstOffen = document.querySelector('[role="dialog"]:not([hidden]):not(dialog), [role="menu"]:not([hidden]), dialog[open]') !== null;
-    if (fremdesFensterIstOffen) {
-      return null;
-    }
-
-    return aktuellerOrt;
+    const auswahl = '[role="dialog"]:not([hidden]):not(dialog), [role="menu"]:not([hidden]), dialog[open]';
+    const offen = document.querySelector(auswahl);
+    if (offen && Array.from(document.querySelectorAll(auswahl)).some(element => !fenster.includes(element.id))) return null;
+    return oberstesFenster() || aktuellerOrt;
   }
 
   function istEingabefeld(ziel) {

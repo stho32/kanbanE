@@ -4,7 +4,7 @@
   const kanbanE = window.kanbanE;
   const seite = kanbanE.seite;
   const tasten = kanbanE.tasten;
-  const ORT = "aufgabenfenster";
+  const ORT = "aufgabe-fenster";
   // Ersatztitel des Artboards: Der Dialog trägt vom Öffnen an einen Namen, bis der Aufgabentitel vorliegt (WCAG 4.1.2).
   const ERSATZTITEL = "Aufgabe";
   const NICHT_MEHR_VERFUEGBAR = "Die Aufgabe ist nicht mehr verfügbar.";

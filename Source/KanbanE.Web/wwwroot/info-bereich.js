@@ -296,7 +296,7 @@
     }
     lagemenue.hidden = false;
     lageknopf.setAttribute("aria-expanded", "true");
-    kanbanE.tasten.oeffneFenster("info-lage");
+    kanbanE.tasten.oeffneFenster("info-lage-menue");
     lagemenue.querySelector('[aria-checked="true"]').focus();
   }
 
@@ -304,7 +304,7 @@
     if (lagemenue.hidden) return;
     lagemenue.hidden = true;
     lageknopf.setAttribute("aria-expanded", "false");
-    kanbanE.tasten.schliesseFenster("info-lage");
+    kanbanE.tasten.schliesseFenster("info-lage-menue");
     if (sicht && sicht.entwurf && sicht.lage.sichtbar) kanbanE.tasten.oeffneFenster("info-editor");
     if (mitFokus) lageknopf.focus();
   }
@@ -493,10 +493,10 @@
     const tasten = kanbanE.tasten;
     tasten.registriere({ ort: "info-editor", kombination: "Escape", text: "Info-Bearbeitung abbrechen",
       imEingabefeld: true, giltFuer: ziel => bereich.contains(ziel), aktion: () => beendeEntwurf() });
-    tasten.registriere({ ort: "info-lage", kombination: "Escape", text: "Lagemenü schließen",
+    tasten.registriere({ ort: "info-lage-menue", kombination: "Escape", text: "Lagemenü schließen",
       aktion: () => schliesseLagemenue(true) });
     for (const richtung of ["ArrowUp", "ArrowDown", "Home", "End"]) {
-      tasten.registriere({ ort: "info-lage", kombination: richtung, text: "Lage wählen",
+      tasten.registriere({ ort: "info-lage-menue", kombination: richtung, text: "Lage wählen",
         aktion: () => fokussiereLage(richtung) });
     }
     for (const ort of ["board", "info-editor"]) {
