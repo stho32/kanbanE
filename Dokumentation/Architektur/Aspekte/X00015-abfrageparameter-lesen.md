@@ -12,6 +12,7 @@ betrifft:
   - A00028
   - A00003
   - A00093
+  - A00151
 herkunft: code
 quellen:
   - Source/KanbanE.BL/Benutzerverwaltung/Suchtextregel.cs
@@ -33,6 +34,7 @@ Keine — die Vorlage legt nur die Fehlerform fest ([X00004](X00004-fehlerbehand
 - Zahlen über `Ziffernspanne` ([A00102](../A00102-abfragen.md)): nur ASCII-Ziffern ohne führende Null, Spanne je Parameter; fehlt → Vorgabe des Weges.
 - Suchtexte über `Suchtext`: Rand-Leerraum gekürzt, Zeichen nach der Einzeilerregel, NFC, Länge in UTF-16 nach NFC, leer = „kein Filter“ (Liste) bzw. 400 (Suchweg).
 - Rangfolge der Abweisungen je Liste: `q` → Filter → `seite` → `proSeite`; Codes `lesen.*` gehören dem Weg.
+- Listen mit mehreren Filtern ([A00151](../A00151-aufgabenliste-lesen.md), Soll ADR-0097): Namen nur aus einer Positivliste, ein unbekannter Name ist 400 `lesen.filter-ungueltig` (nie ignoriert, damit ein Tippfehler nicht still die ungefilterte Liste liefert); Cursor `nach` und `limit` 1–200 wie die Kartenseiten; Rangfolge Form der Filter → `nach` → `limit` → Existenz.
 - Im Browser liest **eine** Hilfe in `maske-bausteine.js` Adresswerte mit denselben Spannen; ungültige fallen auf die Vorgabe zurück (PO 2026-12-01).
 
 ## Abweichungen

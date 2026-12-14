@@ -16,6 +16,7 @@ verwandt:
   - A00032
   - A00114
   - A00147
+  - A00151
 domaene: []
 ---
 
@@ -31,6 +32,7 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 - ausgehend: Tabellen `dbo.Aufgabe` und `dbo.AufgabeZustaendige` über [A00005 Datenzugriff](A00005-datenzugriff.md) (eigenes Repository im Topic)
 - ausgehend: `PlatzRepository.LiesAnlageortAsync` und `PlatziereObenAsync(tx, ort, aufgabeId)` ([A00032](A00032-platzierung.md)), `NummernkreisRepository.NaechsteAsync(tx, kreis)` ([A00025](A00025-nummernkreise.md)), `RechteRepository.FindeSichtbaresAsync(benutzer, slug)` mit `Boardstufe.Bearbeiten` ([A00015](A00015-rechte.md)), `EreignisRepository.AufgabeAngelegtAnhaengenAsync` und `ZugangAnhaengenAsync` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 - ausgehend: eine Frage an das Topic `Personen` („welche dieser Kürzel sind unbekannt?“, `PersonenRepository.UnbekannteKuerzelAsync`), nie die Tabelle
+- eingehend (Soll, I0035, ADR-0097): `AufgabenSeiteLesen` aus `GET /api/aufgaben` ([A00151](A00151-aufgabenliste-lesen.md)); das Topic besitzt dafür die neue Spalte `Aufgabe.Eingang` (Anlagefolge, Standardwert aus `dbo.AufgabeEingang`, nach dem Anlegen unveränderlich); die Liste schreibt nichts
 - Zeit und GUID über Provider
 - eingehend (geplant, ADR-0048): `AufgabeLesen` aus `GET /api/aufgaben/{guid}` ([A00098](A00098-aufgabe-lesen.md)) und `AufgabeAendern` aus `PATCH /api/aufgaben/{guid}` ([A00099](A00099-aufgabe-aendern.md)); das Topic schreibt dann zusätzlich `AufgabeBeschreibung` und `AufgabeLabel` und die Spalten `Version`, `KlasseId`, `Faellig`
 
@@ -38,7 +40,7 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
 - [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00052 Personen](A00052-personen.md) (Zuständige); vom Topic Benutzer kommt nur der angemeldete Benutzer als Eingabe ([A00021](A00021-benutzer.md))
-- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md)
+- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md)
 
 ## Entscheidungen
 

@@ -26,6 +26,7 @@ Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in e
 ## Schnittstellen
 
 - eingehend: `AufgabeLesen.AusfuehrenAsync(AngemeldeterBenutzer, guid, ct)` → `Gelesen(Aufgabenbild) | NichtGefunden` aus `GET /api/aufgaben/{guid}` (dünner Adapter in `KanbanE.Web/Aufgaben/`, `400 aufgabe.ungueltig` für eine Nicht-GUID schon an der Tür)
+- Soll (I0035, ADR-0097): zweite Eingabe `Kreis` und `Nummer` aus `GET /api/aufgaben/{kreis}/{nummer}` (Kreis wie die Anzeige ihn nennt, Nummer Ziffern ohne führende Null); die GUID kommt im selben Lauf aus `UX_Aufgabe_Nummer`, Antwort ist dasselbe Aufgabenbild; unbekannt, falscher Kreis und nicht sichtbar antworten gleich (`404 aufgabe.nicht-gefunden`), Wirkung `aufgabe`, `.AuchMitKey()`
 - ausgehend: Lese-Repository im Topic über [A00005 Datenzugriff](A00005-datenzugriff.md): `Aufgabe`, `AufgabeBeschreibung`, `AufgabeLabel`, `AufgabeZustaendige`, `Klasse`, `Platz` mit Spalte und Board; ein Lauf mit fester Zahl von Abfragen, unabhängig von der Zahl der Boards und Labels
 - ausgehend: Sichtbarkeit über [A00015 Rechte](A00015-rechte.md) — sichtbar, wenn der Benutzer mindestens ein Board der Aufgabe sieht oder Superadmin ist; die Antwort nennt nur sichtbare Boards
 - Soll (I0106): `zustaendige: [{kuerzel, name, stillgelegt}]` — `stillgelegt` (Wahrheitswert) kommt mit I0106 dazu, damit das Fenster eine stillgelegte Zuständige als solche zeigt und weiter entfernbar macht; additiv, bestehende Leser ignorieren es; kein weiterer Personenwert (Art, Anmeldung) in dieser Antwort
