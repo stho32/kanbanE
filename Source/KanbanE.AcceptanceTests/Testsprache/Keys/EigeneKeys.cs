@@ -249,7 +249,9 @@ internal sealed partial class EigeneKeys(
             // I0122: Commit-Verweise hinterlegen (R00138) liest und schreibt mit Sitzung und mit Key.
             "POST /api/aufgaben/{guid}/commits",
             // I0238 F0056: der Ereignisstrom liest auch mit Key (R00107 K2, ADR-0068).
-            "GET /api/ereignisse"
+            "GET /api/ereignisse",
+            // I0035 R00143: die Aufgabenliste und die Adresse über Kreis und Nummer lesen auch mit Key (ADR-0097); Schreiben gibt es hier nicht.
+            "GET /api/aufgaben", "GET /api/aufgaben/{kreis}/{nummer}"
         }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);
