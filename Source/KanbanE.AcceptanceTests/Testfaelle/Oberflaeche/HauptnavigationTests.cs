@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
@@ -98,5 +99,56 @@ public sealed class HauptnavigationTests
         await welt.GegebenHatAsync("tk", "bearbeiten");
         await using var seite = await welt.MeldeImBrowserAnAsync("tk");
         await seite.PruefeKeinEinrichtenNachNeuladenDerRechteseiteAsync();
+    }
+    [TestCase("sa")]
+    [TestCase("mi")]
+    [TestCase("jb")]
+    public async Task Wenn_die_Person_den_Ort_wechselt_dann_nennt_die_Hilfe_genau_die_wirksamen_Tasten(string person)
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var antwort = await welt.WennEinClientAnlegtAsync(await welt.MiAsync(), "Login reparieren", AufgabeAnlegen.Board, []);
+        Assert.That(antwort.Status, Is.EqualTo(201));
+        await welt.GegebenJbHatAufEntwicklungDieStufeAsync(1);
+        await Aufgabenbestand.EntzieheAsync(welt.Testdatenbank, AufgabeAnlegen.Board, "mi");
+        await Aufgabenbestand.GewaehreAsync(welt.Testdatenbank, AufgabeAnlegen.Board, "mi", 2);
+        await using var seite = await (person switch
+        {
+            "sa" => welt.GegebenDerSuperadminImBrowserAufEntwicklungAsync(),
+            "mi" => welt.GegebenMiImBrowserAufEntwicklungAsync(),
+            "jb" => welt.GegebenJbImBrowserAufEntwicklungAsync(),
+            _ => throw new ArgumentOutOfRangeException(nameof(person))
+        });
+
+        await seite.PruefeBoardhilfeAsync(person);
+        await seite.Aufgabenfenster.KlickeKarteAsync("Login reparieren");
+        await seite.Aufgabenfenster.ZeigtKopfAsync("#1", "Login reparieren");
+        await seite.PruefeFensterhilfeAsync(person);
+        await seite.PruefeHilfeAufBenutzerAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_Hilfe_ueber_das_Konto_kommt_dann_kehrt_der_Fokus_dorthin_zurueck()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var seite = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await seite.PruefeHilfeImKontomenueAsync();
+    }
+    [Test]
+    public async Task Wenn_die_Hilfe_Fremdtext_oder_einen_Defekt_trifft_dann_bleibt_sie_lesbar_und_schliessbar()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var seite = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await seite.PruefeHilfetexteAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_Abschnitt_ein_Kuerzel_anmeldet_dann_gilt_es_nur_im_Fenster_und_einmal()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await welt.GegebenAufgabenAsync("Login reparieren");
+        await using var seite = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await seite.Aufgabenfenster.KlickeKarteAsync("Login reparieren");
+        await seite.Aufgabenfenster.ZeigtKopfAsync("#1", "Login reparieren");
+        await seite.PruefeProbeabschnittAsync();
     }
 }

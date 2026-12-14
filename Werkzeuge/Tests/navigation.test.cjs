@@ -86,3 +86,50 @@ test("Kürzel und Hilfe beachten das Recht beim Druck und vergessen das Board be
   druecke("g", "e");
   assert.equal(adresse.hash, "#/eins");
 });
+
+test("Fensterorte dürfen Seitenkürzel belegen, aber nie ein auch im Fenster aktives Kürzel", () => {
+  for (const umgekehrt of [false, true]) {
+    const { tasten, druecke } = lade();
+    const aktionen = [];
+    function melde(kombination, auchImFenster) {
+      const orte = ["*", "fenster"];
+      if (umgekehrt) orte.reverse();
+      for (const ort of orte) tasten.registriere({ ort, kombination, auchImFenster, fenster: ort === "fenster", aktion: () => aktionen.push(ort) });
+    }
+    assert.doesNotThrow(() => melde("b", false));
+    assert.throws(() => melde("?", true), /vergeben/);
+    druecke("b");
+    tasten.oeffneFenster("fenster");
+    druecke("b");
+    assert.deepEqual(aktionen, ["*", "fenster"]);
+  }
+});
+
+test("Geltende Einträge folgen Ort, Fokus und Recht; defekte Angebote bleiben einzeln draußen", () => {
+  const { tasten, fehler } = lade();
+  let erlaubt = true;
+  tasten.registriere({ ort: "*", kombination: "g p", text: "Benutzer" });
+  tasten.registriere({ ort: "*", kombination: "?", text: "Hilfe", auchImFenster: true });
+  tasten.registriere({ ort: "board", kombination: "n", text: "Neu" });
+  tasten.registriere({ ort: "board", kombination: "Escape", text: "Abbrechen", giltFuer: () => false });
+  tasten.registriere({ ort: "fenster", kombination: "e", text: "Titel", angeboten: () => erlaubt });
+  tasten.setzeOrt("board", "Board");
+  assert.equal(typeof tasten.geltende, "function");
+  const lese = () => JSON.parse(JSON.stringify(tasten.geltende()));
+  assert.deepEqual(lese(), { ort: "board", titel: "Board", eintraege: [
+    { kombination: "n", text: "Neu", imWidget: false, quelle: "hier" },
+    { kombination: "g p", text: "Benutzer", imWidget: false, quelle: "ueberall" },
+    { kombination: "?", text: "Hilfe", imWidget: false, quelle: "ueberall" }] });
+  tasten.oeffneFenster("fenster", "Aufgabenfenster");
+  assert.equal(lese().titel, "Aufgabenfenster");
+  assert.deepEqual(lese().eintraege.map(e => e.kombination), ["e", "?"]);
+  erlaubt = false;
+  assert.deepEqual(lese().eintraege.map(e => e.kombination), ["?"]);
+  tasten.schliesseFenster();
+  tasten.setzeOrt("");
+  tasten.registriere({ ort: "", kombination: "e", text: "Fehler", angeboten() { throw Error(); } });
+  const seite = lese();
+  assert.equal(seite.titel, "Diese Seite");
+  assert.deepEqual(seite.eintraege.map(e => e.kombination), ["g p", "?"]);
+  assert.deepEqual(fehler, ["kuerzelhilfe.eintrag-fehlgeschlagen e"]);
+});

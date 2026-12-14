@@ -181,4 +181,62 @@ public sealed class TastenregisterTests
             Assert.That(await marke.IsVisibleAsync(), Is.False);
         }
     }
+    [Test]
+    public async Task Wenn_die_Hilfe_schliesst_dann_gilt_das_Fenster_darunter_ausser_es_wurde_schon_geschlossen()
+    {
+        await using var probe = await Tastenprobe.StarteAsync();
+        await probe.SetzeOrtAsync("board");
+        await probe.RegistriereAsync("board", "n");
+        await probe.RegistriereAsync("aufgabe-fenster", "e");
+        await probe.OeffneFensterAsync("aufgabe-fenster");
+        await probe.OeffneFensterAsync("hilfe");
+        await probe.DrueckeAsync("#knopf", "e");
+        await probe.Seite.EvaluateAsync("kanbanE.tasten.schliesseFenster('hilfe')");
+        await probe.Seite.EvaluateAsync("kanbanE.tasten.schliesseFenster('fremd')");
+        await probe.DrueckeAsync("#knopf", "e");
+        Assert.That(await probe.AusgeloestAsync(), Is.EqualTo(new[] { "aufgabe-fenster:e" }));
+        await probe.OeffneFensterAsync("hilfe");
+        await probe.Seite.EvaluateAsync("kanbanE.tasten.schliesseFenster('aufgabe-fenster')");
+        await probe.DrueckeAsync("#knopf", "n");
+        await probe.SchliesseFensterAsync();
+        await probe.DrueckeAsync("#knopf", "n");
+        Assert.That(await probe.AusgeloestAsync(), Is.EqualTo(new[] { "aufgabe-fenster:e", "board:n" }));
+    }
+
+    [Test]
+    public async Task Wenn_ein_Fenster_offen_ist_dann_gilt_nur_die_ausdruecklich_freigegebene_Hilfe()
+    {
+        await using var probe = await Tastenprobe.StarteAsync();
+        await probe.RegistriereAsync("*", "b");
+        await probe.RegistriereAsync("*", "g p");
+        await probe.Seite.EvaluateAsync("kanbanE.tasten.registriere({ort:'*', kombination:'?', auchImFenster:true, aktion:()=>ausgeloest.push('?')})");
+        await probe.DrueckeAsync("#knopf", "?");
+        await probe.SetzeOrtAsync("board");
+        foreach (var taste in new[] { "b", "g", "p", "?" }) await probe.DrueckeAsync("#knopf", taste);
+        await probe.OeffneFensterAsync("aufgabe-fenster");
+        await probe.Seite.Locator("#knopf").DispatchEventAsync("keydown", new { key = "?", shiftKey = true });
+        foreach (var taste in new[] { "b", "g", "p" }) await probe.DrueckeAsync("#knopf", taste);
+        foreach (var feld in new[] { "#feld", "#text" })
+        {
+            await probe.DrueckeAsync(feld, "?");
+            Assert.That(await probe.Seite.Locator(feld).InputValueAsync(), Is.EqualTo("?"));
+        }
+        await probe.SendeWiederholungAsync("#knopf", "?", false);
+        await probe.ZeigeMenueAsync(true);
+        await probe.DrueckeAsync("#knopf", "?");
+        await probe.ZeigeMenueAsync(false);
+        await probe.Seite.EvaluateAsync("() => document.body.appendChild(document.createElement('dialog')).showModal()");
+        await probe.Seite.Keyboard.PressAsync("?");
+        Assert.That(await probe.AusgeloestAsync(), Is.EqualTo(new[] { "?", "*:b", "*:g p", "?", "?" }));
+    }
+
+    [Test]
+    public async Task Wenn_das_Menue_offen_ist_dann_gibt_es_keinen_geltenden_Ort()
+    {
+        await using var probe = await Tastenprobe.StarteAsync();
+        await probe.SetzeOrtAsync("board");
+        Assert.That(await probe.Seite.EvaluateAsync<string>("kanbanE.tasten.geltende?.()?.ort"), Is.EqualTo("board"));
+        await probe.ZeigeMenueAsync(true);
+        Assert.That(await probe.Seite.EvaluateAsync<object>("kanbanE.tasten.geltende()"), Is.Null);
+    }
 }
