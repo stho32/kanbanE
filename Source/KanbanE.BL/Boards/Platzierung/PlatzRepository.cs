@@ -209,37 +209,32 @@ internal sealed class PlatzRepository
         CancellationToken ct)
     {
         var plaetze = await sql.LiesAsync(LiesSichtbarePlaetzeDerAufgabe, ParameterDerSichtbarenPlaetze(benutzer, aufgabeId), LiesSichtbarenPlatz, ct);
-        return new SichtbarePlaetze(plaetze);
+        var istVerwaist = plaetze.Count == 0 && benutzer.IstSuperadmin
+            && (await sql.LiesAsync(LiesVerwaisteAufgabe, [new("@AufgabeId", aufgabeId)], leser => leser.GetGuid(0), ct)).Count > 0;
+        return new SichtbarePlaetze(plaetze, istVerwaist);
     }
 
     internal async Task<SichtbarePlaetze> LiesSichtbareDerAufgabeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, Guid aufgabeId,
         CancellationToken ct)
     {
         var plaetze = await tx.LiesAsync(LiesSichtbarePlaetzeDerAufgabe, ParameterDerSichtbarenPlaetze(benutzer, aufgabeId), LiesSichtbarenPlatz, ct);
-        return new SichtbarePlaetze(plaetze);
+        var istVerwaist = plaetze.Count == 0 && benutzer.IstSuperadmin
+            && (await tx.LiesAsync(LiesVerwaisteAufgabe, [new("@AufgabeId", aufgabeId)], leser => leser.GetGuid(0), ct)).Count > 0;
+        return new SichtbarePlaetze(plaetze, istVerwaist);
     }
 
-    // Der Superadmin sieht jede Aufgabe, auch ohne Platz; liegt sie aber auf einem archivierten Board, ist sie verborgen wie eine unbekannte (R00108).
-    // Nur dann gefragt, wenn er keinen aktiven Platz sieht: archivierte und aktive Plätze zugleich gibt es für ihn also nicht.
-    internal async Task<bool> LiegtAufArchiviertemBoardAsync(SqlVerbindung sql, Guid aufgabeId, CancellationToken ct)
-    {
-        var archiviert = await sql.LiesAsync(LiesArchiviertenPlatzDerAufgabe, [new("@AufgabeId", aufgabeId)], leser => leser.GetInt32(0), ct);
-        return archiviert.Count > 0;
-    }
-
-    // Dieselbe Frage unter der Sperre einer Schreibtransaktion: ein Schreibweg sieht genau das, was die Leseantwort sieht.
-    internal async Task<bool> LiegtAufArchiviertemBoardAsync(SqlTransaktion tx, Guid aufgabeId, CancellationToken ct)
-    {
-        var archiviert = await tx.LiesAsync(LiesArchiviertenPlatzDerAufgabe, [new("@AufgabeId", aufgabeId)], leser => leser.GetInt32(0), ct);
-        return archiviert.Count > 0;
-    }
-
-    private static readonly string LiesArchiviertenPlatzDerAufgabe = $$"""
-        SELECT TOP (1) p.BoardId
-          FROM dbo.Platz p
-          JOIN dbo.Board b ON b.Id = p.BoardId
-         WHERE p.AufgabeId = @AufgabeId
-           AND {{Boardzustand.Archiviert("b")}};
+    // Verwaist: die Aufgabe gibt es und sie hat gar keine Platzzeile. Eine Aufgabe nur auf einem gelöschten oder archivierten Board ist es nicht — für sie bekommt der
+    // Superadmin dieselbe Antwort wie jeder Administrator (404). Die Frage steht unter derselben Sperre wie die Plätze, die Schreibwege lesen sie in ihrer Transaktion.
+    private static readonly string LiesVerwaisteAufgabe = """
+        SELECT a.Id
+          FROM dbo.Aufgabe a
+         WHERE a.Id = @AufgabeId
+           AND NOT EXISTS
+               (
+                   SELECT 1
+                     FROM dbo.Platz p
+                    WHERE p.AufgabeId = a.Id
+               );
         """;
 
     // Meldungen gehen an jedes nicht gelöschte Board der Aufgabe, unabhängig davon, wer schreibt.

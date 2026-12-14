@@ -46,13 +46,7 @@ internal sealed class AufgabeFortschrittAendern(string verbindung, TimeProvider 
         Guid aufgabeId, Fortschrittsanfrage? anfrage, CancellationToken ct)
     {
         var plaetze = await _plaetze.LiesSichtbareDerAufgabeAsync(tx, benutzer, aufgabeId, ct);
-        var istSichtbar = plaetze.Platzanzahl > 0;
-        if (!istSichtbar && benutzer.IstSuperadmin)
-        {
-            istSichtbar = await AufgabeExistiertAsync(tx, aufgabeId, ct);
-        }
-
-        if (!istSichtbar)
+        if (!plaetze.SiehtDieAufgabe)
         {
             return Schreibung.OhneMeldungen(new Fortschrittsergebnis.NichtGefunden());
         }
@@ -132,13 +126,6 @@ internal sealed class AufgabeFortschrittAendern(string verbindung, TimeProvider 
         var nummer = await EreignisRepository.NaechsteMeldungsnummerAsync(tx, ct);
         var jetzt = uhr.GetUtcNow();
         return new Aenderungsmeldungen(boards.Select(board => new GeschriebenesEreignis(nummer, board, "aufgabe.fortschritt", jetzt, aufgabeId)));
-    }
-
-    private static async Task<bool> AufgabeExistiertAsync(SqlTransaktion tx, Guid aufgabeId, CancellationToken ct)
-    {
-        var aufgaben = await tx.LiesAsync("SELECT Id FROM dbo.Aufgabe WHERE Id = @AufgabeId;", [new("@AufgabeId", aufgabeId)],
-            leser => leser.GetGuid(0), ct);
-        return aufgaben.Count == 1;
     }
 
     private sealed record Schreibung(Fortschrittsergebnis Ergebnis, Aenderungsmeldungen Meldungen)

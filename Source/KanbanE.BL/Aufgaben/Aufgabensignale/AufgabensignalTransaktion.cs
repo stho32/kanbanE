@@ -31,7 +31,7 @@ internal sealed class AufgabensignalTransaktion(string verbindung, Aufgabensigna
     {
         var gespeichert = await _aufgaben.SperreStandAsync(tx, kennung.Wert, ct);
         var plaetze = await _plaetze.LiesSichtbareDerAufgabeAsync(tx, benutzer, kennung.Wert, ct);
-        var siehtKeinBoardDerAufgabe = plaetze.Platzanzahl == 0 && !benutzer.IstSuperadmin;
+        var siehtKeinBoardDerAufgabe = !plaetze.SiehtDieAufgabe;
         if (gespeichert is null || siehtKeinBoardDerAufgabe)
         {
             return Signalschreibung.Ohne(Signalausgang.NichtGefunden);

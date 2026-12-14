@@ -9,7 +9,7 @@ internal static class Aenderungsentscheidung
 {
     public static Schreibausgang? Entscheide(AngemeldeterBenutzer benutzer, GesperrterAufgabenstand? gespeichert, SichtbarePlaetze plaetze, int? version)
     {
-        var siehtKeinBoardDerAufgabe = plaetze.Platzanzahl == 0 && !benutzer.IstSuperadmin;
+        var siehtKeinBoardDerAufgabe = !plaetze.SiehtDieAufgabe;
         if (gespeichert is null || siehtKeinBoardDerAufgabe)
         {
             return Schreibausgang.NichtGefunden;

@@ -36,12 +36,6 @@ internal sealed class KommentarleseRepository
          WHERE AufgabeId = @AufgabeId;
         """;
 
-    private const string ZaehleAufgabe = """
-        SELECT COUNT(*)
-          FROM dbo.Aufgabe
-         WHERE Id = @AufgabeId;
-        """;
-
     // Liest eine Zeile mehr als die Seite: steht sie da, gibt es frühere Kommentare.
     public async Task<List<Kommentar>> LiesNeuesteZuerstAsync(SqlVerbindung sql, Guid aufgabe, long schranke, int limit, CancellationToken ct)
     {
@@ -53,12 +47,6 @@ internal sealed class KommentarleseRepository
     {
         var anzahlen = await sql.LiesAsync(ZaehleKommentare, [new("@AufgabeId", aufgabe)], leser => leser.GetInt32(0), ct);
         return anzahlen.Single();
-    }
-
-    public async Task<bool> GibtEsAsync(SqlVerbindung sql, Guid aufgabe, CancellationToken ct)
-    {
-        var anzahlen = await sql.LiesAsync(ZaehleAufgabe, [new("@AufgabeId", aufgabe)], leser => leser.GetInt32(0), ct);
-        return anzahlen.Single() == 1;
     }
 
     private static Kommentar LiesKommentar(SqlDataReader leser)

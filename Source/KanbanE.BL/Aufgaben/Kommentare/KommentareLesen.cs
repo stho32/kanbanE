@@ -7,7 +7,7 @@ using KanbanE.BL.Datenzugriff;
 namespace KanbanE.BL.Aufgaben.Kommentare;
 
 // Interactor der Interaction I0105 (Lesen): Sichtbarkeit wie beim Lesen der Aufgabe als erste Abfrage, für unbekannt und unsichtbar
-// gleich; die Seite liest erst, wer ein Board der Aufgabe sieht (oder der Superadmin eine vorhandene Aufgabe).
+// gleich; die Seite liest erst, wer die Aufgabe sieht (SichtbarePlaetze.SiehtDieAufgabe: ein Board, das er sieht, oder für den Superadmin die verwaiste Aufgabe).
 public sealed class KommentareLesen(string verbindung)
 {
     private readonly SqlZugriff _sql = new();
@@ -43,18 +43,7 @@ public sealed class KommentareLesen(string verbindung)
     private async Task<bool> SiehtDieAufgabeAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, CancellationToken ct)
     {
         var plaetze = await _plaetze.LiesSichtbareDerAufgabeAsync(sql, benutzer, kennung.Wert, ct);
-        var siehtEinBoardDerAufgabe = plaetze.Platzanzahl > 0;
-        if (siehtEinBoardDerAufgabe)
-        {
-            return true;
-        }
-
-        if (!benutzer.IstSuperadmin)
-        {
-            return false;
-        }
-
-        return await _kommentare.GibtEsAsync(sql, kennung.Wert, ct);
+        return plaetze.SiehtDieAufgabe;
     }
 
     private static Lesemass Lesemass(SqlVerbindung sql) => new(sql.GelieferteAbfragen(), sql.GelieferteZeilen());

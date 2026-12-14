@@ -30,7 +30,7 @@ internal sealed class CommitsTransaktion(string verbindung, Commitshaken haken)
     {
         var gespeichert = await _aufgaben.SperreStandAsync(tx, kennung.Wert, ct);
         var plaetze = await _plaetze.LiesSichtbareDerAufgabeAsync(tx, benutzer, kennung.Wert, ct);
-        var siehtDieAufgabe = gespeichert is not null && await SiehtDieAufgabeAsync(tx, benutzer, plaetze, kennung, ct);
+        var siehtDieAufgabe = gespeichert is not null && plaetze.SiehtDieAufgabe;
         if (!siehtDieAufgabe)
         {
             return Commitsschreibung.Ohne(Commitsausgang.NichtGefunden);
@@ -67,24 +67,6 @@ internal sealed class CommitsTransaktion(string verbindung, Commitshaken haken)
         var boards = await _plaetze.LiesBoardsDerAufgabeAsync(tx, kennung.Wert, ct);
         var meldungen = boards.Select(board => new GeschriebenesEreignis(nummer, board, Meldungsart, jetzt, kennung.Wert));
         return new Commitsschreibung(Commitsausgang.Hinterlegt, auswahl.Neue.Count, auswahl.Uebersprungen, new Aenderungsmeldungen(meldungen));
-    }
-
-    // Dieselbe Frage wie AufgabeLesen: der Superadmin sieht eine Aufgabe ohne eigenen Platz, nur nicht auf einem archivierten Board (R00108).
-    private async Task<bool> SiehtDieAufgabeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, SichtbarePlaetze plaetze, Aufgabenkennung kennung,
-        CancellationToken ct)
-    {
-        if (plaetze.Platzanzahl > 0)
-        {
-            return true;
-        }
-
-        if (!benutzer.IstSuperadmin)
-        {
-            return false;
-        }
-
-        var liegtVerborgen = await _plaetze.LiegtAufArchiviertemBoardAsync(tx, kennung.Wert, ct);
-        return !liegtVerborgen;
     }
 
     // Feste Folge aufsteigend nach Id, unabhängig von der Reihenfolge der Elemente: zwei Aufrufe mit denselben Anwendungen warten nie kreuzweise (T7).
