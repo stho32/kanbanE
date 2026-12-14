@@ -43,6 +43,16 @@ public sealed class ReservierungAngriffsmatrixApiTests
             AlsAgent.PruefeAbgewiesen(antwort, 400, "instanz.ungueltig", name);
         }
 
+        // HttpClient fasst zwei Werte desselben Kopfes zu einer Zeile mit Komma zusammen: zwei echte Kopfzeilen gehen nur roh.
+        foreach (var methode in new[] { "POST", "DELETE" })
+        {
+            foreach (var zweiteZeile in new[] { "X-KanbanE-Instanz: lauf-7", "X-KanbanE-Instanz: lauf-8", "x-kanbane-instanz: lauf-7" })
+            {
+                var (status, inhalt) = await fall.RohAsync(methode, frei, fall.Factory, null, null, "X-KanbanE-Instanz: lauf-7", zweiteZeile, "X-KanbanE-Wer: entw");
+                Assert.That((status, inhalt), Is.EqualTo((400, "{\"fehler\":\"instanz.ungueltig\"}")), $"{methode} zwei Kopfzeilen {zweiteZeile}");
+            }
+        }
+
         Assert.That(await fall.LiesStandAsync(frei), Is.EqualTo(stand), "unverändert");
     }
 
