@@ -401,6 +401,23 @@ public sealed class AufgabenSeiteLesenTests
         Assert.That(bestand.Except(geliefert), Is.Empty, $"keine fehlt (Startwert {startwert})");
     }
 
+    // B6: der Cursor schaltet nichts frei und hält nichts fest — mit dem Recht fällt auch die nächste Seite; ein neues Recht wirkt sofort.
+    [Test]
+    public async Task B6_Wenn_das_Recht_zwischen_den_Seiten_entzogen_wird_dann_ist_die_naechste_Seite_leer_und_ein_neues_Recht_wirkt_sofort()
+    {
+        var erste = await _welt.SeiteAsync(_welt.Ei, ("limit", "1"));
+        await Datenbank.FuehreAusAsync(_welt.Verbindung, $"DELETE FROM dbo.BoardRecht WHERE BoardId = {_welt.E.Id} AND BenutzerId = {_welt.Ei.Id};");
+
+        var zweite = await _welt.SeiteAsync(_welt.Ei, ("limit", "1"), ("nach", erste.Weiter!.AlsText()));
+        await Datenbank.FuehreAusAsync(_welt.Verbindung, $"INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe, StufeSeit) VALUES ({_welt.P.Id}, {_welt.Ei.Id}, 1, SYSDATETIMEOFFSET());");
+        var neu = await _welt.AlleAsync(_welt.Ei, 50);
+
+        Assert.That(erste.Aufgaben.Select(element => element.Karte.Titel), Is.EqualTo(new[] { "aEAR" }));
+        Assert.That(zweite.Aufgaben, Is.Empty);
+        Assert.That(zweite.Weiter, Is.Null);
+        Assert.That(neu.Select(element => element.Karte.Titel), Is.EqualTo(new[] { "aEP", "aP" }), "Gegenprobe: das Recht auf Personal wirkt sofort, Entwicklung bleibt entzogen");
+    }
+
     private async Task<Lesemass> MassAsync(AngemeldeterBenutzer benutzer, params (string Name, string Wert)[] paare)
     {
         var ergebnis = await _welt.LiesAsync(benutzer, paare);

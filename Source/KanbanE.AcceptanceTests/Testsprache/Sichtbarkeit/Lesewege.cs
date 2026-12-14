@@ -48,32 +48,34 @@ internal static class Lesewege
         .Replace("{slug}", Uri.EscapeDataString(ziel.Board), StringComparison.Ordinal)
         .Replace("{id}", ziel.Spalte.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
         .Replace("{guid}", ziel.Aufgabe, StringComparison.Ordinal)
+        .Replace("{kreis}", ziel.Kreis, StringComparison.Ordinal)
+        .Replace("{nummer}", ziel.Nummer, StringComparison.Ordinal)
         .Replace("{kuerzel}", weg.Muster.Contains("anwendungen", StringComparison.Ordinal) ? "kd" : "mi", StringComparison.Ordinal);
 }
 
 // Was ein Weg als Ziel bekommt: das Board, die Aufgabe (Guid oder Kreisadresse) und die Spalte.
-internal sealed record Adressziel(string Board, string Aufgabe, int Spalte)
+internal sealed record Adressziel(string Board, string Aufgabe, int Spalte, string Kreis = "", string Nummer = "")
 {
     public static Adressziel Entwicklung(Sichtbarkeitswelt welt) =>
-        new(Marker.Entwicklung, welt.Aufgaben[$"{Marker.Entwicklung}#3"].ToString(), welt.Spalte);
+        new(Marker.Entwicklung, welt.Aufgaben[$"{Marker.Entwicklung}#3"].ToString(), welt.Spalte, Marker.Entwicklung, "3");
 
     // Die Adresse von „Personal“: Slug, Guid der Aufgabe nur auf „Personal“ und ihre Kreisadresse (Matrix E2: `<kreis>#<nr>`, nie `ZQX-1`).
     public static Adressziel Personal(Sichtbarkeitswelt welt, bool alsKreisadresse) =>
-        new(Marker.Slug, alsKreisadresse ? $"{Marker.Slug}%231" : welt.Aufgaben[$"{Marker.Slug}#1"].ToString(), welt.PersonalSpalte);
+        new(Marker.Slug, alsKreisadresse ? $"{Marker.Slug}%231" : welt.Aufgaben[$"{Marker.Slug}#1"].ToString(), welt.PersonalSpalte, Marker.Slug, "1");
 
     // Die Vergleichsadressen, die es nicht gibt: dieselbe Form wie die von „Personal“.
     public static Adressziel Unbekannt(bool alsKreisadresse, bool kreisGibtEsNicht = false)
     {
         if (!alsKreisadresse)
         {
-            return new("gibt-es-nicht", Guid.NewGuid().ToString(), 1);
+            return new("gibt-es-nicht", Guid.NewGuid().ToString(), 1, "gibt-es-nicht", "1");
         }
 
         if (kreisGibtEsNicht)
         {
-            return new("gibt-es-nicht", "gibt-es-nicht%231", 1);
+            return new("gibt-es-nicht", "gibt-es-nicht%231", 1, "gibt-es-nicht", "1");
         }
 
-        return new("gibt-es-nicht", $"{Marker.Entwicklung}%23999", 1);
+        return new("gibt-es-nicht", $"{Marker.Entwicklung}%23999", 1, Marker.Entwicklung, "999");
     }
 }

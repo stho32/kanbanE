@@ -155,6 +155,14 @@ internal sealed partial class Sichtbarkeitsprobe(Sichtbarkeitswelt mit, Sichtbar
     // Je Weg die Paare (Adresse von „Personal“, Vergleichsadresse): Boardadresse; Guid; Kreisadresse gegen unbekannte Nummer und gegen unbekannten Kreis (E2).
     private IEnumerable<(Adressziel Personal, Adressziel Unbekannt, string Name)> Adresspaare(Leseweg weg)
     {
+        var traegtKreisUndNummer = weg.Muster.Contains("{kreis}", StringComparison.Ordinal);
+        if (traegtKreisUndNummer)
+        {
+            yield return (Adressziel.Personal(mit, true), Adressziel.Unbekannt(true), "Kreis und Nummer gegen unbekannte Nummer");
+            yield return (Adressziel.Personal(mit, true), Adressziel.Unbekannt(true, kreisGibtEsNicht: true), "Kreis und Nummer gegen unbekannten Kreis");
+            yield break;
+        }
+
         var traegtAufgabe = weg.Muster.Contains("{guid}", StringComparison.Ordinal);
         if (traegtAufgabe)
         {

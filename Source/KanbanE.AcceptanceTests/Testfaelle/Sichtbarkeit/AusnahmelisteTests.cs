@@ -14,11 +14,28 @@ public class AusnahmelisteTests
     private static Apiantwort Antwort(string inhalt, params string[] koepfe) => new(200, inhalt, [], koepfe, default);
 
     [Test]
-    public void Wenn_die_Ausnahmeliste_gilt_dann_hat_sie_genau_sieben_Zeilen_je_mit_Weg_Feld_und_Grund()
+    public void Wenn_die_Ausnahmeliste_gilt_dann_hat_sie_genau_acht_Zeilen_je_mit_Weg_Feld_und_Grund()
     {
-        Assert.That(Ausnahmeliste.Alle, Has.Count.EqualTo(7));
-        Assert.That(Ausnahmeliste.Alle.Select(zeile => zeile.Nummer), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 7 }));
+        Assert.That(Ausnahmeliste.Alle, Has.Count.EqualTo(8));
+        Assert.That(Ausnahmeliste.Alle.Select(zeile => zeile.Nummer), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 7, 8 }));
         Assert.That(Ausnahmeliste.Alle.Where(zeile => zeile.Weg.Length == 0 || zeile.Feld.Length == 0 || zeile.Grund.Length == 0), Is.Empty);
+    }
+
+    // B1369 / A00144 Ausnahme 8: genau `weiter`, genau an der Liste; dieselbe Abweichung in einem anderen Feld oder an einem anderen Weg ist ein Unterschied.
+    [Test]
+    public void Wenn_nur_weiter_der_Liste_abweicht_dann_gilt_die_Ausnahme_aber_nicht_bei_anderem_Feld_oder_anderem_Weg()
+    {
+        const string links = """{"aufgaben":[{"titel":"A","boards":[]}],"weiter":"MS4z"}""";
+        const string rechts = """{"aufgaben":[{"titel":"A","boards":[]}],"weiter":"MS43"}""";
+        const string anderesFeld = """{"aufgaben":[{"titel":"B","boards":[]}],"weiter":"MS43"}""";
+        const string imElement = """{"aufgaben":[{"titel":"A","boards":[],"weiter":"MS43"}],"weiter":"MS4z"}""";
+        const string fehlt = """{"aufgaben":[{"titel":"A","boards":[]}],"weiter":null}""";
+
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Aufgabenliste, Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Empty, "Zeile 8: nur weiter");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Aufgabenliste, Antwort(links), Antwort(anderesFeld), KeineNamen, KeineNamen), Is.Not.Empty, "der Titel zählt");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Aufgabenliste, Antwort(links), Antwort(imElement), KeineNamen, KeineNamen), Is.Not.Empty, "weiter im Element ist ein anderes Feld");
+        Assert.That(Antwortvergleich.Unterschiede("GET /api/boards/{slug}/info", Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Not.Empty, "weiter gilt nur am Weg der Liste");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Aufgabenliste, Antwort(links), Antwort(fehlt), KeineNamen, KeineNamen), Is.Empty, "ob weiter null ist oder ein Wert, hängt an der Folge, nicht am Inhalt");
     }
 
     [Test]

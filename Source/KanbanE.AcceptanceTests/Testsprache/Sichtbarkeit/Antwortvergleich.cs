@@ -9,8 +9,8 @@ namespace KanbanE.AcceptanceTests.Testsprache.Sichtbarkeit;
 // Eine Zeile der festen Liste der bewussten Ausnahmen (A00144, R00136, PO #90 Frage 2, E3, E4, Termin-Id, Kommentar-Id und Spalten-Id). Jede Zeile ist an Weg und Feld gebunden.
 internal sealed record Ausnahme(int Nummer, string Weg, string Feld, string Grund);
 
-// Genau sieben Zeilen; eine Erweiterung braucht eine eigene Entscheidung des product-owners. Die Zeilen 2 und 3 verändern in der Welt kein Feld
-// (kein globaler Nummernkreis, keine Verzeichniseinträge nur von „Personal“) und sind hier nur festgehalten; angewendet werden 1, 4, 5, 6 und 7.
+// Genau acht Zeilen; eine Erweiterung braucht eine eigene Entscheidung des product-owners. Die Zeilen 2 und 3 verändern in der Welt kein Feld
+// (kein globaler Nummernkreis, keine Verzeichniseinträge nur von „Personal“) und sind hier nur festgehalten; angewendet werden 1, 4, 5, 6, 7 und 8.
 internal static class Ausnahmeliste
 {
     public const string Strom = "GET /api/ereignisse";
@@ -19,6 +19,7 @@ internal static class Ausnahmeliste
     public const string Kommentare = "GET /api/aufgaben/{guid}/kommentare";
     public const string Board = "GET /api/boards/{slug}";
     public const string Berichtsbasis = "GET /api/boards/{slug}/berichtsbasis";
+    public const string Aufgabenliste = "GET /api/aufgaben";
 
     public static readonly IReadOnlyList<Ausnahme> Alle =
     [
@@ -29,7 +30,9 @@ internal static class Ausnahmeliste
         new(5, Strom, "data.spalte, data.vonSpalte", "globale Folge ohne Inhalt: die Spaltennummer eines fremden Boards bei einer gemeinsamen Aufgabe"),
         new(6, Termine, "termine[].id", "IDENTITY, instanzweite Folge: eine Lücke zeigt nur, dass irgendwo ein Termin angelegt wurde"),
         new(7, $"{Kommentare}, {Board}, {Berichtsbasis}", "kommentare[].id, spalten[].id, erledigtHeisst.spalteId",
-            "instanzweite Folgen: eine Lücke zeigt nur, dass irgendwo ein Kommentar oder eine Spalte angelegt wurde")
+            "instanzweite Folgen: eine Lücke zeigt nur, dass irgendwo ein Kommentar oder eine Spalte angelegt wurde"),
+        new(8, Aufgabenliste, "weiter",
+            "der Cursor trägt den Eingang aus der globalen Anlagefolge: eine Lücke zwischen den Werten zeigt nur, dass irgendwo eine Aufgabe angelegt wurde (ADR-0097 Entscheidung 2, Angriffsmatrix I0035 F5)")
     ];
 
     // Entfernt aus dem Rumpf eines Wegs genau die Felder, die die Liste für diesen Weg nennt.
@@ -59,6 +62,11 @@ internal static class Ausnahmeliste
             {
                 kommentar.Remove("id");
             }
+        }
+
+        if (wegmuster == Aufgabenliste)
+        {
+            objekt.Remove("weiter");
         }
 
         if (wegmuster == Board && objekt["spalten"] is JsonArray spalten)
