@@ -9,6 +9,76 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Vorlieben;
 [TestFixture, Category("Akzeptanz")]
 public sealed class ThemaApiTests
 {
+    // I0254, KT1–KT6: erwartet rot bis zur Erweiterung des Vorliebensatzes.
+    [Test]
+    public async Task Wenn_mi_ohne_Wahl_liest_dann_sind_die_Tastenkuerzel_ohne_neue_Zeile_an()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+        var vorher = await welt.ZeilenAsync();
+
+        var antwort = await welt.WerAsync(welt.Mi);
+
+        PruefeVorlieben(antwort, "system", true, ausWer: true);
+        Assert.That(await welt.ZeilenAsync(), Is.EqualTo(vorher));
+    }
+
+    [Test]
+    public async Task Wenn_mi_die_Tastenkuerzel_ausschaltet_dann_gilt_das_fuer_ihre_Sitzungen_und_ihren_Key_aber_nicht_fuer_jb()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+        Assert.That((await welt.SetzeAsync(welt.Mi, "dunkel")).Status, Is.EqualTo(200));
+
+        var antwort = await welt.PatchAsync(welt.Mi, """{"tastenkuerzel":false}""");
+
+        PruefeVorlieben(antwort, "dunkel", false);
+        PruefeVorlieben(await welt.WerAsync(welt.Mi), "dunkel", false, ausWer: true);
+        PruefeVorlieben(await welt.WerAsync(welt.MiZweite), "dunkel", false, ausWer: true);
+        PruefeVorlieben(await welt.WerAsync(null, welt.KeyMi), "dunkel", false, ausWer: true);
+        PruefeVorlieben(await welt.WerAsync(welt.Jb), "hell", true, ausWer: true);
+    }
+
+    [Test]
+    public async Task Wenn_mi_Thema_und_Tastenkuerzel_zusammen_aendert_dann_gelten_beide_in_beiden_Reihenfolgen()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+
+        var dunkel = await welt.PatchAsync(welt.Mi, """{"thema":"dunkel","tastenkuerzel":false}""");
+        PruefeVorlieben(dunkel, "dunkel", false);
+        PruefeVorlieben(await welt.WerAsync(welt.MiZweite), "dunkel", false, ausWer: true);
+
+        var hell = await welt.PatchAsync(welt.Mi, """{"tastenkuerzel":true,"thema":"hell"}""");
+        PruefeVorlieben(hell, "hell", true);
+        PruefeVorlieben(await welt.WerAsync(welt.MiZweite), "hell", true, ausWer: true);
+    }
+
+    [Test]
+    public async Task Wenn_mi_nur_das_Thema_wechselt_dann_bleiben_die_Tastenkuerzel_bis_zum_Wiedereinschalten_aus()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+        PruefeVorlieben(await welt.PatchAsync(welt.Mi, """{"tastenkuerzel":false}"""), "system", false);
+
+        PruefeVorlieben(await welt.SetzeAsync(welt.Mi, "dunkel"), "dunkel", false);
+        PruefeVorlieben(await welt.WerAsync(welt.MiZweite), "dunkel", false, ausWer: true);
+
+        PruefeVorlieben(await welt.PatchAsync(welt.Mi, """{"tastenkuerzel":true}"""), "dunkel", true);
+        PruefeVorlieben(await welt.WerAsync(welt.MiZweite), "dunkel", true, ausWer: true);
+    }
+
+    private static void PruefeVorlieben(Apiantwort antwort, string thema, bool tastenkuerzel, bool ausWer = false)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        var satz = dokument.RootElement;
+        if (ausWer)
+        {
+            satz = satz.GetProperty("vorlieben");
+        }
+
+        Assert.That(satz.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "thema", "tastenkuerzel" }));
+        Assert.That(satz.GetProperty("thema").GetString(), Is.EqualTo(thema));
+        Assert.That(satz.GetProperty("tastenkuerzel").GetBoolean(), Is.EqualTo(tastenkuerzel));
+    }
+
     [Test]
     public async Task Wenn_mi_ohne_Wahl_liest_dann_system_und_nach_dem_Setzen_sehen_Sitzung_Zweitsitzung_und_Key_dunkel_aber_jb_nicht()
     {
