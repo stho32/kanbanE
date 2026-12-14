@@ -20,7 +20,7 @@ domaene: []
 
 ## Verantwortung
 
-Das Topic Vorlieben besitzt die Anzeige-Vorlieben je Benutzer (`dbo.Benutzervorliebe`: Thema; weitere Vorlieben kommen als Spalte, die erste ist „Signale oben“ in I0069) und liest und ändert sie nur für den Benutzer der Sitzung; kein anderes Topic schreibt in seine Tabelle.
+Das Topic Vorlieben besitzt die Anzeige-Vorlieben je Benutzer (`dbo.Benutzervorliebe`: Thema, Tastenkürzel an/aus; weitere Vorlieben kommen als Spalte, die erste ist „Signale oben“ in I0069) und liest und ändert sie nur für den Benutzer der Sitzung; kein anderes Topic schreibt in seine Tabelle.
 
 ## Schnittstellen
 
@@ -37,6 +37,7 @@ Das Topic Vorlieben besitzt die Anzeige-Vorlieben je Benutzer (`dbo.Benutzervorl
 ## Entscheidungen
 
 - [ADR-0060](../ADRs/0060-anzeige-vorlieben-je-benutzer-eigene-tabelle-mit-typisierten-spalten-lesen-in-get-api-wer-aendern-per-patch-nur-mit-sitzung-thema-vor-dem-ersten-zeichnen-aus-geraetespiegel-server-gewinnt.md) — Akzeptiert, 2026-12-08; Ergänzungsvermerk 2026-12-08: „Signale oben“ nach I0069
+- [ADR-0096: Tastenkürzel ein- und ausschalten](../ADRs/0096-tastenkuerzel-ein-und-ausschalten-spalte-je-benutzer-wirkung-im-register-aus-der-kombination-abgeleitet-patch-mit-mehreren-typisierten-feldern-schalter-in-anzeige-und-kuerzelhilfe.md) — Akzeptiert, 2026-12-14 (Soll: Spalte `Tastenkuerzel`, Teiländerung mit mehreren typisierten Feldern)
 
 ## Offene Fragen
 
@@ -47,5 +48,7 @@ Das Topic Vorlieben besitzt die Anzeige-Vorlieben je Benutzer (`dbo.Benutzervorl
 Schema: `BenutzerId INT PK/FK`, `Thema NVARCHAR(8) NOT NULL DEFAULT 'system' CHECK (Thema IN ('system','hell','dunkel'))`, `GeaendertAm DATETIMEOFFSET`; `SignaleOben BIT NOT NULL DEFAULT 0` ergänzt I0069 per Migration. Eine weitere Vorliebe ist eine Spalte mit Vorgabe (Migration), nie ein Schlüssel-Wert-Raum. Stillgelegte Benutzer behalten die Zeile.
 
 Erster Test: Topic-Einheit mit Fake-Zugriff (fehlende Zeile → Vorgabe; ein Feld setzen lässt das andere; Wert ungültig → abgelehnt) und Integration über den Host (zwei Sitzungen derselben Person sehen denselben Satz; zwei gleichzeitige erste PATCH → eine Zeile, beide 200, `jb` sieht ihn nicht, Key 403, 413 mit Content-Length und chunked). Mutant: `WHERE BenutzerId` entfernt → rot.
+
+**Soll (I0254, ADR-0096)**: Spalte `Tastenkuerzel BIT NOT NULL DEFAULT 1` (Migration `0046_benutzervorliebe_tastenkuerzel.sql`, Nummer beim Bau prüfen; I0069 ergänzt ebenfalls eine Spalte). `Anzeigevorlieben(Thema, Tastenkuerzel)`; `Vorliebenfeld` trägt Text oder Wahrheitswert; `VorliebenSetzen` nimmt 1–n bekannte Felder, jedes höchstens einmal, streng typisiert (`thema` Text, `tastenkuerzel` `true`/`false`; falscher Typ, doppelt, unbekannt, leer → 400 `anfrage.ungueltig`; Wert außerhalb → 400 `vorlieben.ungueltig`), Prüfung vor jedem Zugriff; das Upsert ändert nur die gesendeten Spalten und legt eine neue Zeile mit den Vorgaben der anderen an. `GET /api/wer` und `PATCH`-Antwort: `{ thema, tastenkuerzel }`. Protokollzeile nennt die gesendeten Feldnamen. Auth, Körpergrenze, Ereignislosigkeit unverändert.
 
 Betrieb: keine Konfiguration; Protokollzeile `vorlieben.gesetzt benutzer=<id> felder=<namen>`; Datenbank nicht erreichbar → Lesen wie die übrige Anmeldung, Schreiben 503.
