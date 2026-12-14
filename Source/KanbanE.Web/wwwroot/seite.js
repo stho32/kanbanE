@@ -79,8 +79,17 @@
     document.querySelector("#ladefehler [data-neu-laden]").focus();
   }
 
+  // Eine Frage gehört der Sitzung, in der sie gestellt wurde (I0255, ADR-0095 Nachtrag): beim Sitzungsende bekommt ihr fetch das Abbruchsignal, und kehrt sie trotzdem zurück,
+  // wird die Antwort nie an den Aufrufer gegeben — weder als Inhalt noch als status 0 (der zeichnete eine Fehlermeldung), wie beim Haken der Passwortpflicht.
   async function frage(pfad, optionen, fristInMillisekunden = 10000) {
+    const sitzungsende = kanbanE.sitzungsende;
+    const epoche = sitzungsende.epoche();
     const abbruch = new AbortController();
+    const beiSitzungsende = function () {
+      abbruch.abort();
+    };
+    const sitzungssignal = sitzungsende.abbruchsignal();
+    sitzungssignal.addEventListener("abort", beiSitzungsende, { once: true });
     const frist = window.setTimeout(function () {
       abbruch.abort();
     }, fristInMillisekunden);
@@ -91,9 +100,18 @@
       antwort = await fetch(pfad, anfrage);
       inhalt = await liesInhalt(antwort);
     } catch (fehler) {
+      if (epoche !== sitzungsende.epoche()) {
+        return new Promise(function () {});
+      }
+
       return { status: 0, inhalt: {}, kopf: new Headers() };
     } finally {
       window.clearTimeout(frist);
+      sitzungssignal.removeEventListener("abort", beiSitzungsende);
+    }
+
+    if (epoche !== sitzungsende.epoche()) {
+      return new Promise(function () {});
     }
 
     // Zentraler Haken (ADR-0045): sperrt der Server wegen der Passwortpflicht, erscheint die Pflichtseite. Der Aufrufer

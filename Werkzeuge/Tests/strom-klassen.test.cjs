@@ -23,7 +23,7 @@ function starte() {
     close() {}
   }
   FalscherEventSource.CLOSED = 2;
-  const window = { kanbanE: {} };
+  const window = { kanbanE: { sitzungsende: { epoche: () => 0, abbruchsignal: () => new AbortController().signal } } };
   const quelle = require.resolve("../../Source/KanbanE.Web/wwwroot/strom.js");
   runInNewContext(readFileSync(quelle, "utf8"), { window, EventSource: FalscherEventSource, encodeURIComponent, Object, Number, JSON }, { filename: quelle });
   return { strom: window.kanbanE.strom, quellen };

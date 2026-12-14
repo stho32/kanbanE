@@ -54,14 +54,24 @@
   // oder ein endgültig geschlossener Strom nach erfolgreicher Öffnung (etwa 404 beim Wiederverbinden).
   function oeffne(slug, beiOeffnungOderAbriss, beiInfo, weitere = {}) {
     const strom = new EventSource("/api/ereignisse?board=" + encodeURIComponent(slug));
+    // Ein Strom gehört der Sitzung, in der er geöffnet wurde (I0255, ADR-0095 Nachtrag): beim Sitzungsende wird er geschlossen, und ein Rahmen, der dennoch eintrifft, ruft nichts mehr.
+    const sitzungsende = window.kanbanE.sitzungsende;
+    const epoche = sitzungsende.epoche();
+    const schliesseBeimSitzungsende = () => strom.close();
+    sitzungsende.abbruchsignal().addEventListener("abort", schliesseBeimSitzungsende, { once: true });
+    const hoere = (art, zuhoerer) => strom.addEventListener(art, function (ereignis) {
+      if (sitzungsende.epoche() === epoche) {
+        zuhoerer(ereignis);
+      }
+    });
     let wurdeGeoeffnet = false;
     let warSchonOffen = false;
-    strom.addEventListener("open", function () {
+    hoere("open", function () {
       wurdeGeoeffnet = true;
       warSchonOffen = true;
       beiOeffnungOderAbriss();
     });
-    strom.addEventListener("error", function () {
+    hoere("error", function () {
       if (!wurdeGeoeffnet) {
         wurdeGeoeffnet = true;
         beiOeffnungOderAbriss();
@@ -72,52 +82,52 @@
         weitere.beiZugriffsende(false);
       }
     });
-    strom.addEventListener("info.geaendert", beiInfo);
-    if (weitere.beiTitel) strom.addEventListener("board.umbenannt", weitere.beiTitel);
-    if (weitere.beiPlatzentfernung) strom.addEventListener("board.platz-entfernt", weitere.beiPlatzentfernung);
+    hoere("info.geaendert", beiInfo);
+    if (weitere.beiTitel) hoere("board.umbenannt", weitere.beiTitel);
+    if (weitere.beiPlatzentfernung) hoere("board.platz-entfernt", weitere.beiPlatzentfernung);
     // Nur die vier Arten der Spalten laden die Spaltenstruktur nach; „spalte.archiviert“ (I0058) ist ein anderer Vorgang. Der Rahmen trägt nie einen Namen.
     for (const art of SPALTENEREIGNISSE) {
-      strom.addEventListener(art, function () {
+      hoere(art, function () {
         if (weitere.beiSpalten) weitere.beiSpalten();
       });
     }
     // Die vier Arten der Klassen des Boards: ein Weckruf ohne Inhalt, der Reiter und die Sicht lesen den Stand nach. Der Rahmen trägt nie eine Bezeichnung.
     for (const art of KLASSENEREIGNISSE) {
-      strom.addEventListener(art, function () {
+      hoere(art, function () {
         if (weitere.beiKlassen) weitere.beiKlassen();
       });
     }
     // Der Weckruf der Berichtsbasis („Rechnen ab“, „Erledigt heißt“): ohne Inhalt, der Reiter liest Stand und Spalten nach.
-    strom.addEventListener(BERICHTSEREIGNIS, function () {
+    hoere(BERICHTSEREIGNIS, function () {
       if (weitere.beiBerichte) weitere.beiBerichte();
     });
     // Die drei Arten der Termine des Boards: ein Weckruf ohne Inhalt, der Reiter liest den Stand nach. Der Rahmen trägt nie Name oder Datum.
     for (const art of TERMINEREIGNISSE) {
-      strom.addEventListener(art, function () {
+      hoere(art, function () {
         if (weitere.beiTermine) weitere.beiTermine();
       });
     }
     // Der Weckruf der Fever-Einstellungen: ohne Inhalt, der Abschnitt liest den Stand nach.
-    strom.addEventListener(FEVEREREIGNIS, function () {
+    hoere(FEVEREREIGNIS, function () {
       if (weitere.beiFever) weitere.beiFever();
     });
     // Die zwei Arten der Anwendungen des Boards: ein Weckruf ohne Inhalt, der Reiter und der Kopf lesen den Stand nach. Der Rahmen trägt nie ein Kürzel oder einen Namen.
     for (const art of ANWENDUNGSEREIGNISSE) {
-      strom.addEventListener(art, function () {
+      hoere(art, function () {
         if (weitere.beiAnwendungen) weitere.beiAnwendungen();
       });
     }
     // Der Weckruf der Transkripterfassung des Boards: ohne Inhalt, der Reiter liest den Stand nach.
-    strom.addEventListener(TRANSKRIPTEREIGNIS, function () {
+    hoere(TRANSKRIPTEREIGNIS, function () {
       if (weitere.beiTranskripten) weitere.beiTranskripten();
     });
-    strom.addEventListener("aufgabe.fortschritt", function (ereignis) {
+    hoere("aufgabe.fortschritt", function (ereignis) {
       const kennung = pruefeKennung(leseRahmen(ereignis)?.aufgabe);
       if (kennung !== "" && weitere.beiFortschritt) {
         weitere.beiFortschritt(kennung);
       }
     });
-    strom.addEventListener("aufgabe.geaendert", function (ereignis) {
+    hoere("aufgabe.geaendert", function (ereignis) {
       if (!weitere.beiAufgabe) {
         return;
       }
@@ -134,20 +144,20 @@
       }
     });
     for (const art of ["aufgabe.bewegt", "aufgabe.umgeordnet"]) {
-      strom.addEventListener(art, function (ereignis) {
+      hoere(art, function (ereignis) {
         const zug = weitere.beiZug ? leseZug(ereignis) : null;
         if (zug !== null) {
           weitere.beiZug(zug);
         }
       });
     }
-    strom.addEventListener("aufgabe.angelegt", function (ereignis) {
+    hoere("aufgabe.angelegt", function (ereignis) {
       const anlage = weitere.beiAnlage ? leseZug(ereignis) : null;
       if (anlage !== null) {
         weitere.beiAnlage({ aufgabe: anlage.aufgabe, spalte: anlage.spalte });
       }
     });
-    strom.addEventListener("aufgabe.kommentiert", function (ereignis) {
+    hoere("aufgabe.kommentiert", function (ereignis) {
       if (!weitere.beiKommentar) {
         return;
       }
@@ -163,14 +173,14 @@
         weitere.beiKommentar(daten.aufgabe);
       }
     });
-    strom.addEventListener("zugriff.beendet", function (ereignis) {
+    hoere("zugriff.beendet", function (ereignis) {
       strom.close();
       if (weitere.beiZugriffsende) {
         weitere.beiZugriffsende(true, ereignis.data === "{}");
       }
     });
     for (const art of RECHTEEREIGNISSE) {
-      strom.addEventListener(art, function () {
+      hoere(art, function () {
         if (weitere.beiRechten) {
           weitere.beiRechten();
         }
