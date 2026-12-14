@@ -1905,3 +1905,18 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-14 | #90 | Detailplanung | entwickler | bestanden | 2 h 29 min | claude · sonnet · Lauf 90-entwickler-1 |
 
 - 2026-12-14 09:35 · Merge-Gate #161 Hauptnavigation und Seitenkürzel: BL 4266, Integration 320, Akzeptanz 522/526. Die 4 Rot-Fälle (VerwaisteBoardsInDerListeImBrowserTests, AnmeldungInDerListeImBrowserTests: „2019“ im CSS-Hash `?v=`) sind auf main vorbestehend und werden mit #300 behoben — vom Director abgestuft, Gate grün.
+| 2026-12-14 | #161 | Kennzahlen | — | — | 7 h 45 min | Läufe 11 (bestanden 11) · Rollenzeit 3 h 26 min · Wartezeit 0 s · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 7 h 45 min |
+| 2026-12-14 | #90 | Auto-Reviews | code-reviewer | bestanden | 8 min | opencode · openai/gpt-6.3-astra · Lauf 90-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #90 | Auto-Reviews | security-reviewer | bestanden | 15 min | claude · sonnet · Lauf 90-security-reviewer-3 |
+| 2026-12-14 | #90 | Auto-Reviews | product-owner | bestanden | 0 min | claude · sonnet · Lauf 90-product-owner-4 |
+| 2026-12-14 | #90 | Auto-Reviews | architekt | bestanden | 0 min | claude · sonnet · Lauf 90-architekt-3 |
+| 2026-12-14 | #90 | Auto-Reviews | planer | bestanden | 1 min | claude · opus · Lauf 90-planer-5 |
+| 2026-12-14 | #90 | Auto-Reviews | ux-reviewer | befund | 11 min | opencode · openai/gpt-6.3-astra · Lauf 90-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #301 | Architektur | architekt | bestanden | 3 min | claude · sonnet · Lauf 301-architekt-1 |
+| 2026-12-14 | #301 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 301-product-owner-1 |
+| 2026-12-14 | #301 | Detailplanung | planer | bestanden | 3 min | claude · opus · Lauf 301-planer-1 |
+| 2026-12-14 | #162 | Entwicklung | entwickler | bestanden | 1 h 30 min | opencode · openai/gpt-6.3-astra · Lauf 162-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #301 | Detailplanung | security-reviewer | bestanden | 3 min | claude · sonnet · Lauf 301-security-reviewer-1 |
+| 2026-12-14 | #301 | Detailplanung | architekt | bestanden | 1 min | claude · sonnet · Lauf 301-architekt-2 |
+
+- 2026-12-14 · Merge-Gate #300 Browsertests ohne Ressourcenhash: BL 4266, Integration 305, Akzeptanz 200/201. Rot: PersonZustandApiTests L1_L3 (Karte meldet `stillgelegt` beim Zuständigen) — auf main einzeln stabil rot, unabhängig von #300 (nur Testtreiber geändert) → vom Director abgestuft, Befundkarte #303.
