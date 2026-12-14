@@ -5,7 +5,7 @@
   const dialogDomElement = document.getElementById("kuerzelhilfe");
   const gruppenDomElement = document.getElementById("kuerzelhilfe-gruppen");
 
-  function oeffne() {
+  function oeffne({ aufSchalter = false } = {}) {
     if (dialogDomElement.open) return;
     const geltende = kanbanE.tasten.geltende();
     if (!geltende) return;
@@ -20,6 +20,7 @@
     dialogDomElement.showModal();
     kanbanE.tasten.oeffneFenster(dialogDomElement.id);
     dialogDomElement.scrollTop = 0;
+    if (aufSchalter) dialogDomElement.querySelector(".zeichentasten").focus();
   }
 
   function zeichneGruppe(titel, eintraege) {
@@ -47,9 +48,28 @@
     let text = eintrag.text;
     if (eintrag.imWidget) text += " (im Bedienelement)";
     zeileDomElement.textContent = text;
-    zeileDomElement.setAttribute("aria-label", text + ", Kürzel " + tastenDomElement.textContent);
+    zeileDomElement.dataset.name = text + ", Kürzel " + tastenDomElement.textContent;
+    zeileDomElement.setAttribute("aria-label", zeileDomElement.dataset.name);
     zeileDomElement.append(tastenDomElement);
+    if (eintrag.zeichen) {
+      const zusatz = document.createElement("span");
+      zusatz.className = "zusatz";
+      tastenDomElement.append(zusatz);
+      kennzeichne(zeileDomElement, eintrag.ausgeschaltet);
+    }
+
     return zeileDomElement;
+  }
+
+  function kennzeichne(zeile, aus) {
+    let name = zeile.dataset.name;
+    let zusatz = "";
+    if (aus) {
+      name += ", aus";
+      zusatz = " aus";
+    }
+    zeile.querySelector(".zusatz").textContent = zusatz;
+    zeile.setAttribute("aria-label", name);
   }
 
   function tastenname(taste) {
@@ -70,7 +90,13 @@
     ereignis.preventDefault();
     schliesse();
   });
-  dialogDomElement.querySelector("button").addEventListener("click", schliesse);
+  kanbanE.vorlieben.beobachte(ereignis => {
+    if (ereignis.feld !== "tastenkuerzel" || !dialogDomElement.open) return;
+    for (const zusatz of gruppenDomElement.querySelectorAll(".zusatz")) {
+      kennzeichne(zusatz.closest("li"), !kanbanE.vorlieben.tastenkuerzel());
+    }
+  });
+  dialogDomElement.querySelector("footer .btn").addEventListener("click", schliesse);
   kanbanE.tasten.registriere({ ort: "*", kombination: "?", text: "Tastenkürzel zeigen", rang: Number.MAX_SAFE_INTEGER,
     auchImFenster: true, angeboten: () => !document.getElementById("hauptnavigation").hidden,
     aktion: function () {

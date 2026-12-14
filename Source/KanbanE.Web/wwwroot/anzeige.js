@@ -13,6 +13,12 @@
   const streifen = document.getElementById("anzeige-streifen");
   const radios = Array.from(panel.querySelectorAll("input[name=anzeige-thema]"));
   let nichtGespeichert = false;
+  const hilfe = document.getElementById("kuerzelhilfe");
+  const schalter = document.querySelectorAll(".zeichentasten");
+  const kurzbefehle = Array.from(document.querySelectorAll("[aria-keyshortcuts]"))
+    .filter(element => element.ariaKeyShortcuts.length === 1)
+    .map(element => [element, element.ariaKeyShortcuts]);
+  let tastenfehler = false;
 
   function istOffen() {
     return !panel.hidden;
@@ -26,6 +32,7 @@
   }
 
   function aktualisiereMeldungen() {
+    zeigeTastenfehler();
     meldung.hidden = !(nichtGespeichert && istOffen());
     streifen.hidden = !(nichtGespeichert && !istOffen());
   }
@@ -53,8 +60,42 @@
     }
   }
 
+  function zeigeTastenfehler() {
+    let ziel = document.querySelector(".streifen.tastenfehler");
+    if (istOffen()) ziel = panel.querySelector(".tastenfehler");
+    if (hilfe.open) ziel = hilfe.querySelector(".tastenfehler");
+    document.querySelectorAll(".tastenfehler").forEach(element => {
+      element.hidden = !tastenfehler || element !== ziel;
+      if (!element.hidden) {
+        let text = "Tastenkürzel bleiben aus.";
+        if (kanbanE.vorlieben.tastenkuerzel()) text = "Tastenkürzel bleiben an.";
+        element.querySelector("span").textContent = text;
+      }
+    });
+  }
+
+  function zeigeTastenwahl(ereignis) {
+    const an = kanbanE.vorlieben.tastenkuerzel();
+    let wort = "aus";
+    if (an) wort = "an";
+    for (const knopf of schalter) {
+      knopf.setAttribute("aria-checked", String(an));
+      knopf.querySelector("span").textContent = wort;
+    }
+    for (const [element, taste] of kurzbefehle) {
+      if (an) element.setAttribute("aria-keyshortcuts", taste);
+      else element.removeAttribute("aria-keyshortcuts");
+    }
+    let name = "Tastenkürzel";
+    if (an) name += ", Kürzel ?";
+    document.getElementById("kuerzelhilfe-oeffnen").setAttribute("aria-label", name);
+    tastenfehler = ereignis.art === "nicht-gespeichert";
+    zeigeTastenfehler();
+  }
+
   function beiVorlieben(ereignis) {
-    const hatFokusInDerGruppe = panel.contains(document.activeElement);
+    if (ereignis.feld === "tastenkuerzel") return zeigeTastenwahl(ereignis);
+    const hatFokusInDerGruppe = radios.includes(document.activeElement);
     if (ereignis.art === "speichert") {
       nichtGespeichert = false;
       speicher.textContent = TEXT_SPEICHERT;
@@ -101,5 +142,9 @@
       schliesse(false);
     }
   });
+  for (const knopf of schalter) {
+    knopf.addEventListener("click", () => kanbanE.vorlieben.waehleTastenkuerzel(!kanbanE.vorlieben.tastenkuerzel()));
+  }
+  hilfe.addEventListener("toggle", zeigeTastenfehler);
   kanbanE.vorlieben.beobachte(beiVorlieben);
 }());

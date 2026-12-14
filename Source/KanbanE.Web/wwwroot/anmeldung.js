@@ -720,7 +720,7 @@
   document.getElementById("kuerzelhilfe-oeffnen").addEventListener("click", function () {
     schliesseKontomenue();
     document.getElementById("kontoknopf").focus();
-    kanbanE.kuerzelhilfe.oeffne();
+    kanbanE.kuerzelhilfe.oeffne({ aufSchalter: true });
   });
   document.getElementById("kontoknopf").addEventListener("click", beimKontoknopf);
   document.getElementById("kontomenue").addEventListener("keydown", beiTasteImKontomenue);

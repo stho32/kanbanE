@@ -17,3 +17,15 @@
 /* Schmal: am Viewport ausgerichtet, nicht an der Breite des Kontobereichs (der Kontoknopf allein ist dort nur ein paar Pixel breit). */
 @media (max-width:480px){.anzeige-panel{position:fixed;top:calc(var(--kd-head-h) + 4px);left:var(--kd-s3);right:var(--kd-s3);width:auto;max-width:none;max-height:calc(100vh - var(--kd-head-h) - 2 * var(--kd-s3));overflow-y:auto}}
 .anzeige-kopf .btn{min-height:var(--kd-ziel);min-width:var(--kd-ziel)}
+.zeichenwahl{border:0;border-top:1px solid var(--kd-line);margin:var(--kd-s3) 0 0;padding:var(--kd-s3) 0 0;min-width:0}
+.zeichenwahl legend{font-weight:600;padding:0}
+.zeichenwahl .hilfe{margin:var(--kd-s2) 0 0;color:var(--kd-muted)}
+.zeichentasten{display:flex;flex-wrap:wrap;overflow-wrap:anywhere;cursor:pointer;color:inherit;font:inherit;align-items:center;gap:var(--kd-s3);width:100%;min-height:max(44px,var(--kd-ziel));
+  background:transparent;border:0;padding:var(--kd-s2);text-align:left}
+.zeichentasten span{margin-left:auto;font-weight:600}
+.zeichentasten::after{content:"";flex:none;width:40px;height:24px;box-sizing:border-box;border:2px solid currentColor;border-radius:12px;
+  background:radial-gradient(circle at 10px 50%,currentColor 6px,transparent 7px)}
+.zeichentasten[aria-checked=true]::after{color:var(--kd-accent-ink);
+  background:radial-gradient(circle at 26px 50%,var(--kd-surface) 8px,transparent 9px),currentColor}
+.zeichentasten:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+.tastenfehler[hidden]{display:none}

@@ -13,10 +13,12 @@
 #kuerzelhilfe .tasten{color:var(--kd-muted)}
 #kuerzelhilfe kbd,#kuerzelhilfe-oeffnen kbd{display:inline-block;text-align:center;min-width:24px;padding:1px 6px;font:500 13px/1.4 var(--kd-mono);
   background:var(--kd-sunken);color:var(--kd-text);border:1px solid var(--kd-line-strong)}
-#kuerzelhilfe footer{display:flex;justify-content:flex-end;padding:var(--kd-s4) var(--kd-s5)}
+#kuerzelhilfe footer .aktionen{display:flex;justify-content:flex-end;padding:var(--kd-s4) var(--kd-s5)}
 #kuerzelhilfe .btn,#kuerzelhilfe-oeffnen{min-height:max(44px,var(--kd-ziel))}
 #kuerzelhilfe-oeffnen{display:flex;justify-content:space-between;align-items:center;gap:8px}
 @media(max-width:599px){
   #kuerzelhilfe{width:100%}
   #kuerzelhilfe li{flex-wrap:wrap}
 }
+#kuerzelhilfe .zeichenwahl{margin:0;padding:var(--kd-s3) var(--kd-s5)}
+#kuerzelhilfe .zusatz:not(:empty){margin-inline-start:var(--kd-s2);font-weight:600}

@@ -78,10 +78,12 @@ internal sealed partial class Anmeldeseite
         await Expect(Hilfe.Locator("li .tasten")).ToHaveTextAsync(hier.Concat(ueberall));
         await Expect(Hilfe.Locator("ul").Last.Locator(".tasten")).ToHaveTextAsync(ueberall);
         await _seite.Keyboard.PressAsync("Tab");
+        await Expect(Hilfe.GetByRole(AriaRole.Switch)).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Tab");
         await Expect(Hilfe.GetByRole(AriaRole.Button, new() { Name = "Schließen" })).ToBeFocusedAsync();
         await _seite.Keyboard.PressAsync("Escape");
         await Expect(Hilfe).ToHaveCountAsync(0);
-        foreach (var taste in new[] { "t", "m", "a", "e", "b", "s", "k", "n", "d" }.Except(hier).Except(ueberall))
+        foreach (var taste in new[] { "t", "m", "a", "e", "b", "s", "k", "n" }.Except(hier).Except(ueberall))
         {
             var vorher = _seite.Url;
             await _seite.EvaluateAsync("() => { window.verbraucht = true; window.addEventListener('keydown', e => window.verbraucht = e.defaultPrevented, {once:true}); }");
@@ -160,7 +162,7 @@ internal sealed partial class Anmeldeseite
             await Expect(eintrag.Locator("kbd[aria-hidden=true]")).ToHaveTextAsync("?");
             if (perEnter) await eintrag.PressAsync("Enter");
             else await eintrag.ClickAsync();
-            await Expect(Hilfe.Locator("h2")).ToBeFocusedAsync();
+            await Expect(Hilfe.GetByRole(AriaRole.Switch)).ToBeFocusedAsync();
             await Expect(Hilfe.Locator("header p")).ToHaveTextAsync("Board");
             await Expect(Hilfe.Locator("ul").First.Locator(".tasten")).ToHaveTextAsync("n");
             await Hilfe.GetByRole(AriaRole.Button).ClickAsync();

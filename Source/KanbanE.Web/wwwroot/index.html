@@ -122,6 +122,12 @@
 <label><input type="radio" name="anzeige-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
 <label><input type="radio" name="anzeige-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
 </fieldset>
+<fieldset class="zeichenwahl">
+<legend>Tastenkürzel</legend>
+<button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+<p class="meldung tastenfehler" role="alert" hidden><b>Nicht gespeichert</b> <span></span></p>
+<p class="hilfe">Kombinationen mit Strg oder Alt bleiben aktiv.</p>
+</fieldset>
 <p class="speicher" id="anzeige-speicher" role="status"></p>
 <p class="meldung" id="anzeige-meldung" role="alert" hidden><b>Nicht gespeichert</b><span>Das bisherige Thema ist wieder aktiv.</span></p>
 </div>
@@ -136,6 +142,7 @@
 <a id="rueckweg-board" href="#/"><span aria-hidden="true">&larr;</span>Zurück zum Board</a>
 <a id="rueckweg-instanz" href="#/instanz/signale" hidden>Einstellungen der Instanz</a>
 </nav>
+<div class="meldung streifen tastenfehler" role="alert" hidden><b>Nicht gespeichert</b> <span></span></div>
 <div class="meldung streifen" id="anzeige-streifen" role="alert" hidden>
 <span><b>Nicht gespeichert</b> Das bisherige Thema ist wieder aktiv.</span>
 </div>
@@ -1222,7 +1229,9 @@
 <dialog id="kuerzelhilfe" aria-labelledby="kuerzelhilfe-titel" aria-describedby="kuerzelhilfe-ort">
 <header><h2 id="kuerzelhilfe-titel" tabindex="-1" autofocus>Tastenkürzel</h2><p id="kuerzelhilfe-ort"></p></header>
 <div id="kuerzelhilfe-gruppen"></div>
-<footer><button class="btn" type="button">Schließen</button></footer>
+<footer><div class="zeichenwahl"><button type="button" class="zeichentasten" role="switch" aria-checked="true">Einzelne Zeichen und Folgen<span aria-hidden="true">an</span></button>
+<p class="meldung tastenfehler" role="alert" hidden><b>Nicht gespeichert</b> <span></span></p></div>
+<div class="aktionen"><button class="btn" type="button">Schließen</button></div></footer>
 </dialog>
 <dialog class="aufgabe-dialog" id="aufgabe-fenster" aria-labelledby="aufgabe-fenster-titel">
 <header class="aufgabe-kopf">
