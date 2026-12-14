@@ -94,18 +94,36 @@ public sealed class AufgabeFreigebenTests
     }
 
     [Test]
-    public async Task Wenn_die_Art_der_handelnden_Person_zwischen_Lesen_und_Loeschen_wechselt_dann_gilt_der_Stand_in_der_Transaktion()
+    public async Task Wenn_die_Art_der_handelnden_Person_in_der_Datenbank_Mensch_ist_dann_loest_sie_auch_als_Agent_im_Ausweis_und_umgekehrt()
     {
         await using var welt = await Reservierungswelt.AnlegenAsync();
         await welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7");
-        var haken = new Reservierungshaken(NachDemGesperrtenLesen: async _ =>
-            await Datenbank.FuehreAusAsync(welt.Verbindung, $"UPDATE dbo.Person SET Art = 2 WHERE Id = {welt.Hu.HandelndePersonId};"));
-        await Datenbank.FuehreAusAsync(welt.Verbindung, $"UPDATE dbo.Person SET Art = 1 WHERE Id = {welt.Entw.HandelndePersonId};");
+        // Im Ausweis ist rev ein Agent, in der Datenbank ist die Person inzwischen ein Mensch: gilt der Stand der Transaktion, löst sie.
+        await Datenbank.FuehreAusAsync(welt.Verbindung, $"UPDATE dbo.Person SET Art = 1 WHERE Id = {welt.Rev.HandelndePersonId};");
 
-        // Art 1 = Mensch: bei der Leseprobe hat der Aufrufer die Art Mensch, der Haken ändert nur eine andere Person.
-        var ergebnis = await welt.GibtFreiAsync(welt.Hu, welt.Login, null, haken);
+        var alsMenschInDerDatenbank = await welt.GibtFreiAsync(welt.Rev, welt.Login, "lauf-9");
 
-        Assert.That(ergebnis, Is.TypeOf<Freigabeergebnis.Freigegeben>(), "die Art wurde in der Transaktion vor dem Haken gelesen");
+        Assert.That(alsMenschInDerDatenbank, Is.TypeOf<Freigabeergebnis.Freigegeben>(), "die Art kommt aus der Datenbank der Transaktion, nie aus Ausweis, Sitzung oder Kopf");
+        await welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7");
+        // Umgekehrt: im Ausweis Mensch (hu), in der Datenbank Agent: ein fremdes Schloss bleibt.
+        await Datenbank.FuehreAusAsync(welt.Verbindung, $"UPDATE dbo.Person SET Art = 2 WHERE Id = {welt.Hu.HandelndePersonId};");
+
+        var alsAgentInDerDatenbank = await welt.GibtFreiAsync(welt.Hu, welt.Login, null);
+
+        Assert.That(alsAgentInDerDatenbank, Is.TypeOf<Freigabeergebnis.Vergeben>());
+        Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_nie_reserviert_wurde_und_Sicht_oder_Recht_fehlen_dann_ist_es_404_und_403_und_nie_204_ohne_Schloss()
+    {
+        await using var welt = await Reservierungswelt.AnlegenAsync();
+
+        Assert.That(await welt.GibtFreiAsync(welt.Ei, welt.Login, null), Is.TypeOf<Freigabeergebnis.OhneBearbeitungsrecht>());
+        Assert.That(await welt.GibtFreiAsync(welt.Fr, welt.Login, null), Is.TypeOf<Freigabeergebnis.NichtGefunden>());
+        Assert.That(await welt.GibtFreiAsync(welt.St, welt.Gehalt, null), Is.TypeOf<Freigabeergebnis.NichtGefunden>());
+        Assert.That(await welt.GibtFreiAsync(welt.Hu, Guid.NewGuid(), null), Is.TypeOf<Freigabeergebnis.NichtGefunden>());
+        Assert.That(await welt.GibtFreiAsync(welt.Hu, welt.Login, null), Is.TypeOf<Freigabeergebnis.OhneSchloss>(), "Kontrolle: mit Recht und Sicht gibt es 204 ohne Wirkung");
     }
 
     [Test]

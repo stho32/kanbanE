@@ -159,6 +159,21 @@ public sealed class AufgabeReservierenTests
     }
 
     [Test]
+    public async Task Wenn_eine_Aufgabe_reserviert_ist_dann_aendert_ein_Mensch_und_eine_fremde_Instanz_sie_wie_ohne_Schloss_kooperativ()
+    {
+        await using var welt = await Reservierungswelt.AnlegenAsync();
+        await welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7");
+        var aendern = new KanbanE.BL.Aufgaben.Aendern.AufgabeAendern(welt.Verbindung, welt.Uhr, welt.Verteiler);
+
+        var mensch = await aendern.AusfuehrenAsync(welt.Hu, new Aufgabenkennung(welt.Login), new KanbanE.BL.Aufgaben.Aendern.Aenderungsanfrage(null, 1, "Login absichern"));
+        var fremder = await aendern.AusfuehrenAsync(welt.Rev, new Aufgabenkennung(welt.Login), new KanbanE.BL.Aufgaben.Aendern.Aenderungsanfrage(null, 2, "Login absichern 2"));
+
+        Assert.That(mensch, Is.TypeOf<KanbanE.BL.Aufgaben.Aendern.Aenderungsergebnis.AufgabeGeaendert>());
+        Assert.That(fremder, Is.TypeOf<KanbanE.BL.Aufgaben.Aendern.Aenderungsergebnis.AufgabeGeaendert>());
+        Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1), "das Schloss bleibt");
+    }
+
+    [Test]
     public async Task Wenn_zwei_Instanzen_zwischen_Update_und_Insert_zusammentreffen_dann_gewinnt_genau_eine_und_die_andere_ist_vergeben()
     {
         await using var welt = await Reservierungswelt.AnlegenAsync();
