@@ -185,6 +185,21 @@ internal sealed class EreignisRepository
         return nummern.Single();
     }
 
+    // Eine Zeile je Aufruf mit allen neu hinterlegten Verweisen in Aufnahmereihenfolge, per Id der Anwendung, nie per Kürzel (ADR-0049 Festlegung 5, ADR-0092
+    // Festlegung 7); NeuerWert ist NVARCHAR(MAX): 500 Verweise stehen vollständig darin.
+    public async Task<long> AufgabeCommitsAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        IReadOnlyList<Aufgaben.Commits.Commitzeile> neue, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        var wert = JsonSerializer.Serialize(new { commits = neue.Select(zeile => new { anwendungId = zeile.AnwendungId, hash = zeile.Hash }) });
+        Abfrageparameter[] parameter =
+        [
+            new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", "aufgabe.commits"), new("@AufgabeId", aufgabeId),
+            new("@BoardId", DBNull.Value), new("@AlterWert", DBNull.Value), new("@NeuerWert", wert), new("@PersonId", OptionaleId(benutzer.HandelndePersonId))
+        ];
+        var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
+        return nummern.Single();
+    }
+
     // Teilaufgaben stehen immer per Kennung der Teilaufgabe, nie per Position (ADR-0049, Angriffsmatrix I0104 H1, O6); serialisiert, nie verkettet.
     public async Task<long> AufgabeTeilaufgabeAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
         string art, object? alterWert, object? neuerWert, DateTimeOffset zeitpunkt, CancellationToken ct)

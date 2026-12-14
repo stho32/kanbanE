@@ -33,6 +33,10 @@ public sealed class Anwendungsauskunft(AnwendungRepository repository)
     // Die eine Lesestelle „welche Id hat dieses Kürzel“ (A00089); null, wenn das Kürzel nicht registriert ist.
     public Task<int?> IdFuerKuerzelAsync(string kuerzel, CancellationToken ct = default) => repository.IdFuerKuerzelAsync(kuerzel, ct);
 
+    // Die Ids einer Menge heutiger Kürzel in einer Abfrage (I0122); ein unbekanntes oder abgelöstes Kürzel fehlt im Ergebnis, nie umgeleitet.
+    public Task<IReadOnlyDictionary<string, int>> IdsFuerKuerzelAsync(IReadOnlyCollection<string> kuerzel, CancellationToken ct = default) =>
+        repository.IdsFuerKuerzelAsync(kuerzel, ct);
+
     public async Task<bool> KenntAsync(string kuerzel, CancellationToken ct = default)
     {
         var anwendungen = await repository.LiesAsync(ct);

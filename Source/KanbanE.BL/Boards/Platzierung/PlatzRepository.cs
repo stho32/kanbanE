@@ -227,6 +227,13 @@ internal sealed class PlatzRepository
         return archiviert.Count > 0;
     }
 
+    // Dieselbe Frage unter der Sperre einer Schreibtransaktion: ein Schreibweg sieht genau das, was die Leseantwort sieht.
+    internal async Task<bool> LiegtAufArchiviertemBoardAsync(SqlTransaktion tx, Guid aufgabeId, CancellationToken ct)
+    {
+        var archiviert = await tx.LiesAsync(LiesArchiviertenPlatzDerAufgabe, [new("@AufgabeId", aufgabeId)], leser => leser.GetInt32(0), ct);
+        return archiviert.Count > 0;
+    }
+
     private static readonly string LiesArchiviertenPlatzDerAufgabe = $$"""
         SELECT TOP (1) p.BoardId
           FROM dbo.Platz p

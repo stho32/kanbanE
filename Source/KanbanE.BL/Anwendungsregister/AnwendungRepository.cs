@@ -53,10 +53,18 @@ public sealed class AnwendungRepository
           FROM dbo.Anwendung
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
         """;
+    // Herkunft oder Commit-Verweis hält die Anwendung fest; eine Aufgabe mit beidem zählt einmal (R00138, ADR-0092 Festlegung 10).
     private const string ZaehleAufgabenMitHerkunft = """
         SELECT COUNT(DISTINCT AufgabeId)
-          FROM dbo.AufgabeHerkunft WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
-         WHERE AnwendungId = @Id;
+          FROM (
+                   SELECT AufgabeId
+                     FROM dbo.AufgabeHerkunft WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
+                    WHERE AnwendungId = @Id
+                    UNION ALL
+                   SELECT AufgabeId
+                     FROM dbo.AufgabeCommit WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
+                    WHERE AnwendungId = @Id
+               ) verweise;
         """;
     // Boards, die die Anwendung halten: aktive und archivierte, nie gelöschte (PO #78). Ohne Sperrhinweis auf dbo.Board — die Sperrfolge Boardzeile → Anwendung bleibt unverletzt.
     private static readonly string ZaehleBindungen = $$"""
@@ -85,6 +93,12 @@ public sealed class AnwendungRepository
         SELECT Id
           FROM dbo.Anwendung
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
+        """;
+    // Alle Kürzel eines Aufrufs in einer Abfrage (A00147): als eine JSON-Liste, nie ein Parameter je Kürzel und nie ein zusammengebauter IN-Text.
+    private const string LiesIdsFuerKuerzel = """
+        SELECT a.Kuerzel, a.Id
+          FROM dbo.Anwendung a
+          JOIN OPENJSON(@Kuerzel) WITH (Kuerzel VARCHAR(8) '$') k ON k.Kuerzel COLLATE Latin1_General_100_BIN2 = a.Kuerzel;
         """;
     // Wer eine Herkunft setzt, hält den Primärschlüssel der Anwendung bis zum Commit. Die Registersperre wartet darauf (I0108 E6).
     private const string SperreAnwendung = """
@@ -141,6 +155,14 @@ public sealed class AnwendungRepository
         }
 
         return ids[0];
+    }
+
+    internal async Task<IReadOnlyDictionary<string, int>> IdsFuerKuerzelAsync(IReadOnlyCollection<string> kuerzel, CancellationToken ct = default)
+    {
+        var liste = System.Text.Json.JsonSerializer.Serialize(kuerzel);
+        var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(LiesIdsFuerKuerzel, [new("@Kuerzel", liste)], leser => (Kuerzel: leser.GetString(0), Id: leser.GetInt32(1)), ct), ct);
+        return zeilen.ToDictionary(zeile => zeile.Kuerzel, zeile => zeile.Id, StringComparer.Ordinal);
     }
 
     internal static async Task<bool> SperreAsync(SqlTransaktion transaktion, int id, CancellationToken ct)
