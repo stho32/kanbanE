@@ -21,6 +21,8 @@ public class SchreibwegeDesSuperadminTests
         TestContext.Out.WriteLine($"Schreibwege als sa mit Sitzung: {ergebnis.Wege}, Ereignisse von sa: {ergebnis.Ereignisse}.");
         Assert.That(ergebnis.Abweichungen, Is.Empty, string.Join('\n', ergebnis.Abweichungen.Select(abweichung => $"{abweichung.Weg}: {abweichung.Text}")));
         Assert.That(ergebnis.Ereignisse, Is.GreaterThanOrEqualTo(20), "Positivkontrolle: die gelungenen Änderungen des Superadmin stehen als Ereignisse mit ihm als Handelndem in der Historie");
+        var nachtrag = await abtastung.PruefeNachtragAsync(await abtastung.SuperadminMitSitzungAsync());
+        Assert.That(nachtrag, Is.Empty, string.Join('\n', nachtrag.Select(abweichung => $"{abweichung.Weg}: {abweichung.Text}")));
         await sa.PruefeOhneRechtezeileAsync();
     }
 

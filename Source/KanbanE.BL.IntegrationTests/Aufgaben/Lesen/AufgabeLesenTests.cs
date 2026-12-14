@@ -61,21 +61,25 @@ public sealed class AufgabeLesenTests
     }
 
     [Test]
-    public async Task Wenn_der_Superadmin_eine_Aufgabe_ohne_sichtbares_Board_liest_dann_bekommt_er_sie_mit_leerer_Boardliste_und_unbekannt_bleibt_nicht_gefunden()
+    public async Task Wenn_der_Superadmin_eine_Aufgabe_ohne_jedes_Board_liest_dann_bekommt_er_sie_mit_leerer_Boardliste_und_auf_einem_geloeschten_Board_wie_mi_nicht_gefunden()
     {
+        // I0093 (R00137 US-2, PO #93 Zeile 517): die Ausnahme des Superadmin gilt nur der verwaisten Aufgabe ohne jede Platzzeile; eine Aufgabe, die nur auf einem
+        // gelöschten Board liegt, bekommt er wie jeder Administrator nicht gefunden (vorher: gelesen mit leerer Boardliste).
         await using var welt = await Aufgabenlesewelt.AnlegenAsync();
         var archiv = await Aufgabenlesewelt.LegeBoardAnAsync(welt.Welt, "Archiv");
         var imArchiv = await welt.LegeAnAsync(archiv, "Archiviert", "Zu erledigen");
         await welt.Welt.LoescheBoardAsync(archiv);
         var ohnePlatz = await welt.LegeOhnePlatzAnAsync("Ohne Platz");
 
-        var archiviert = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, imArchiv.ToString()));
+        var archiviertFuerSuperadmin = await welt.LiestAsync(welt.Welt.Superadmin, imArchiv.ToString());
+        var archiviertFuerMi = await welt.LiestAsync(welt.Welt.Mi, imArchiv.ToString());
         var ohne = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, ohnePlatz.ToString()));
         var unbekannt = await welt.LiestAsync(welt.Welt.Superadmin, Guid.NewGuid().ToString());
 
-        Assert.That(Aufgabenlesewelt.Boards(archiviert), Is.Empty);
-        Assert.That(archiviert.Kopf.Titel, Is.EqualTo("Archiviert"));
+        Assert.That(archiviertFuerMi, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>());
+        Assert.That(archiviertFuerSuperadmin, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>(), "dieselbe Antwort wie für mi");
         Assert.That(Aufgabenlesewelt.Boards(ohne), Is.Empty);
+        Assert.That(ohne.Kopf.Titel, Is.EqualTo("Ohne Platz"));
         Assert.That(unbekannt, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>());
     }
 

@@ -1,5 +1,6 @@
 using static KanbanE.AcceptanceTests.Testsprache.Eingeladener.Eingeladenenwelt;
 using KanbanE.AcceptanceTests.Testsprache.Eingeladener;
+using KanbanE.AcceptanceTests.Testsprache.Sichtbarkeit;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -26,6 +27,32 @@ internal sealed class Schreibwegeabtastung(Superadminzugang sa)
         var ohneFall = wege.Where(weg => !Wegfaelle.Alle.ContainsKey(weg.Name)).Select(weg => weg.Name);
         Assert.That(ohneFall, Is.Empty, "diese Wege der Beschreibung haben keinen Fall in Wegfaelle");
         return wege;
+    }
+
+    // Der Nachtrag (Zeitpunkt vor dem Verlauf der Aufgabe) fragt das Nachtragsrecht, bevor er den Zeitpunkt prüft: wer es hat, bekommt 409 `zeitpunkt.vor-verlauf`,
+    // wer es nicht hat, 403 `zeitpunkt.recht-fehlt`. Ein gelungener Nachtrag ließe sich hier nicht belegen (die Aufgabe ist eben erst angelegt); die Abweisung am
+    // Zeitpunkt zeigt, dass `sa` am Recht vorbeikam.
+    public async Task<IReadOnlyList<Abweichung>> PruefeNachtragAsync(Pruefling pruefling)
+    {
+        var ziel = await Welt.NeuesZielAsync();
+        var vergleichsziel = await Welt.NeuesZielAsync();
+        var koerper = Sichtbarkeitswelt.Koerper(new { text = "Nachtrag", zeitpunkt = "2026-12-01T10:00:00Z" });
+        var alsPruefling = await pruefling.Ruf("POST", ziel.Aufgabenpfad + "/kommentare", koerper);
+        var alsMi = await Welt.RufeAlsMiAsync("POST", vergleichsziel.Aufgabenpfad + "/kommentare", koerper);
+        var bildMi = Antwortbild.Von(alsMi);
+        var abweichungen = new List<Abweichung>();
+        if (bildMi != new Antwortbild(409, "zeitpunkt.vor-verlauf"))
+        {
+            abweichungen.Add(new("POST /api/aufgaben/{guid}/kommentare (Nachtrag)", $"Positivkontrolle: mi bekommt {bildMi}, erwartet 409 zeitpunkt.vor-verlauf"));
+        }
+
+        var bildPruefling = Antwortbild.Von(alsPruefling);
+        if (bildPruefling != bildMi)
+        {
+            abweichungen.Add(new("POST /api/aufgaben/{guid}/kommentare (Nachtrag)", $"{pruefling.Name} bekommt {bildPruefling}, mi bekommt {bildMi}"));
+        }
+
+        return abweichungen;
     }
 
     public async Task<Pruefling> SuperadminMitSitzungAsync() => new("sa mit Sitzung", sa.MitSitzungAsync, await sa.BenutzerIdAsync());
