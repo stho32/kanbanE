@@ -288,3 +288,191 @@ Gemeint ist `localStorage["kanbanE.anzeige"]` roh gesetzt **vor** dem Laden (Bro
 ## Abnahme
 
 Der entwickler baut Test zuerst: jede Zeile **Muss** wird ein Testfall (Tabellenfälle als ein Fall) auf der genannten Linie, jede war einmal rot (Stand `f8de1f3d` oder Mutant aus M). Das Kontrollpaar K1–K5 läuft zuerst und bleibt grün. Zeilen mit „heute grün“ bleiben als Regression. Der security-reviewer prüft die Abdeckung der Matrix im Code-Review (Zeilen B, C, E, F, I, J), nicht den Rest der Anforderung.
+
+---
+
+# Ergänzung I0254 — Tastenkürzel ein- und ausschalten (`tastenkuerzel` am bestehenden `PATCH /api/wer/vorlieben`)
+
+**Karte**: #298 (I0254 Tastenkürzel ein- und ausschalten; R00142, F0109–F0111, B1445–B1456, ADR-0096, X00016) · **Grundlage**: ADR-0096 („Test zuerst“, Auflage Angriffsmatrix), A00107, A00108, ADR-0060, Berichte 298-architekt-1 (Abschnitt Sicherheit), 298-planer-1
+**Stand**: `karte/298` @ `d8825d3d` (vor dem Bau); „heute“ = Quelltext am Stand von `main` @ `2d5f3691`, **aus dem Code begründet** (Beleg Datei:Zeile), nicht gegen eine Instanz geprobt (kein Build, kein Lauf nötig: die Zeilen betreffen einen Weg, den es noch nicht gibt) · **Verfasst**: security-reviewer, Lauf 298-security-reviewer-1, 2026-12-14
+**Neue Grenze**: keine. Kein neuer Weg, kein neues Recht, kein neuer Akteur. Neu ist nur die **Eingabeform** des bestehenden `PATCH`: von „genau ein Feld `thema` (Text)“ zu „eine nicht leere Teilmenge aus `thema` (Text) und `tastenkuerzel` (Wahrheitswert)“, dazu eine Spalte in `dbo.Benutzervorliebe` und ein Feld in `vorlieben`. Bedrohungsmodell: Daten = eine Anzeigevorliebe je Person (kein Geheimnis); Grenzen = Ausweis (nur Sitzung schreibt) und Eingabe (Typ, Feldliste, Gleichzeitigkeit); STRIDE: **T** (Typverwechslung, Teilschreiben, verlorene Änderung), **D** (Körper, 500 bei Doppelfeld), **I** (Echo/Protokoll von Fremdtext). Alle Zeilen A–M oben gelten **unverändert** weiter (Ausweis, Herkunft, Pfad, Körpergrenze, Gerätespiegel des Themas); hier stehen nur die Zeilen, die die neue Eingabeform braucht, und die Stellen, an denen alte Zeilen **anders zu lesen** sind (Abschnitt „Änderungen an bestehenden Zeilen“).
+
+**Schweregrad nach Projektschwelle**: **Muss** = Sicherheit verletzt (Zugriffsgrenze, Schaden durch Eingabe von außen) oder Nutzerschaden (falscher Stand in der Datenbank, verlorene Wahl, 500 im Normalbetrieb, Programm nicht bedienbar). **Sollte** = alles andere (hält nichts auf, keine Härtungskarte). Jede **Muss**-Zeile baut der entwickler als Test zuerst und sieht sie einmal rot (Stand `d8825d3d` oder Mutant aus Abschnitt „Mutanten T“); eine Aufzählung in einer Zelle ist **ein** Testfall aus einer Tabelle.
+
+**Schutzziele der Ergänzung**
+1. **Typstrenge**: `tastenkuerzel` ist ein JSON-Wahrheitswert (`true`/`false`) und sonst nichts. Text, Zahl, `null`, Liste, Objekt werden abgewiesen, **nie** umgedeutet (kein „wahr, weil nicht leer“, kein „aus, weil unlesbar“, kein stilles Zurücksetzen auf die Vorgabe).
+2. **Alles oder nichts je Anfrage**: eine Anfrage mit einem ungültigen Teil schreibt **nichts** (auch nicht das gültige Feld daneben). Eine gültige Anfrage ändert **nur** die genannten Felder; das nicht genannte Feld behält seinen Wert (auch wenn die Zeile erst durch diese Anfrage entsteht: dann die Vorgabe).
+3. **Feste Feldliste, ohne Echo**: genau `thema` und `tastenkuerzel`; jedes andere, jedes doppelte Feld ist 400 ohne Spur im Rumpf und im Protokoll. Das Protokoll nennt Feldnamen nur aus einer festen Liste im Programm, nie aus dem Körper.
+4. **Keine verlorene Änderung**: gleichzeitige Anfragen auf verschiedene Felder derselben Person verlieren keine; eine Anfrage, die ein Feld nicht nennt, überschreibt es nie mit einem Wert aus ihrem Gedächtnis.
+5. **Der Schalter ist eine Bedienhilfe, keine Schutzfunktion**: kein Recht, keine Prüfung, kein Schutz vor Fehlbedienung und keine Serverantwort hängt vom Wert ab (WCAG 2.1.4). „aus“ nimmt dem Benutzer keinen Weg und gibt ihm keinen; ein Angreifer mit fremder Sitzung gewinnt durch das Umlegen nichts, was er nicht schon hätte (die Sitzung ist der Ausweis).
+
+## Kontrollpaar T (zuerst grün — beweist, dass die Proben messen)
+
+Eine Zeile „heute grün“ bei einer Abweisung ist hier **kein Beleg**: solange `tastenkuerzel` ein unbekanntes Feld ist, ist **jede** Körperform mit diesem Feld 400 (`VorliebenSetzen.cs:11–15`) — auch die gültigen. Die Abweisungszeilen messen erst, wenn die Kontrolle 200 liefert.
+
+| # | Variante | Akteur | Aufruf | erwartet | Linie | heute |
+|---|---|---|---|---|---|---|
+| KT1 | Lesen ohne Wahl | MI | `GET /api/wer`, Benutzer ohne Zeile | `vorlieben` = `{"thema":"system","tastenkuerzel":true}`; **keine** Zeile angelegt | L1, L2 | fehlt (nur `thema`, `Vorliebenantwort.cs:6`) |
+| KT2 | Nur ein Feld setzen | MI | `PATCH`, `Content-Type: application/json`, eigene Herkunft, `{"tastenkuerzel":false}` | 200 mit **vollständigem** Satz `{"thema":<unverändert>,"tastenkuerzel":false}`; `GET /api/wer` von MI, MI2 und KMI nennt `false`; JB `true` | L1, L2 | **rot**: 400 `anfrage.ungueltig` (`VorliebenSetzen.cs:11`) |
+| KT3 | Beide Felder, eine Anfrage | MI | `{"thema":"dunkel","tastenkuerzel":false}` und `{"tastenkuerzel":true,"thema":"hell"}` (Reihenfolge der Felder ohne Wirkung) | 200, Satz `{dunkel,false}` bzw. `{hell,true}` | L1, L2 | **rot**: 400 |
+| KT4 | Wieder einschalten, beide Richtungen | MI | `{"tastenkuerzel":false}` dann `{"tastenkuerzel":true}` | 200, 200; Endsatz `true`; Thema in beiden Fällen unverändert | L2 | rot |
+| KT5 | Thema bleibt benutzbar (Regression) | MI | `{"thema":"dunkel"}` (nur Thema) | 200, Satz `{dunkel, <bisheriger Stand von tastenkuerzel>}` — `tastenkuerzel` wird **nicht** auf die Vorgabe zurückgesetzt | L1, L2 | grün für `thema`; Folgefeld fehlt |
+| KT6 | Key liest, schreibt nicht | KMI | `GET /api/wer` mit Key | 200, `vorlieben` nennt das **eigene** `tastenkuerzel` (gleich bei Sitzung und Key) | L2 | fehlt |
+
+## T-A — Typstrenge von `tastenkuerzel` — Muss
+
+Ausweis, Herkunft, Körperform gültig (Sitzung MI, `Content-Type: application/json`); `tastenkuerzel` ist vorher `true`, Thema `dunkel`, JB `hell`/`true`. **Zustand unverändert** = Zeile und beide Felder von MI und JB. Antwort **ohne** Echo des gesendeten Werts. Protokoll `vorlieben.abgewiesen benutzer=<Id> grund=anfrage.ungueltig`, ohne Wert und ohne Feldnamen aus dem Körper.
+
+| # | Variante (Wert von `tastenkuerzel`) | erwartet | Linie | heute |
+|---|---|---|---|---|
+| TA1 | **Text** `"true"`, `"false"`, `"TRUE"`, `"False"`, `"ja"`, `"on"`, `"1"`, `"0"`, `""`, `" true"`, `"true "`, `"wahr"` | **400 `anfrage.ungueltig`**; Zustand unverändert; **kein** `true`/`false` aus Text abgeleitet (Mutant: `bool.TryParse`/„Text nicht leer = wahr“ → rot) | L1 (Unit am Interactor/Lesen), L2 | 400 aus falschem Grund (Feld unbekannt) — Zeile misst erst nach KT2 |
+| TA2 | **Zahl** `1`, `0`, `-1`, `2`, `1.0`, `0.0`, `1e0`, `1.5e999`, `NaN`-Ersatz `1e309` | 400; unverändert; **kein** „1 = wahr, 0 = falsch“ (Mutant: `GetInt32() != 0` → rot) | L1, L2 | 400 (falscher Grund) |
+| TA3 | **`null`** | 400; unverändert; **kein** stilles Zurücksetzen auf die Vorgabe `true` (Entscheidung D2 aus I0163, hier für das zweite Feld übernommen: „Zurücksetzen“ heißt `true` senden). Mutant: `null` → Vorgabe → rot | L1, L2 | 400 (falscher Grund) |
+| TA4 | **Liste/Objekt** `[true]`, `[]`, `{}`, `{"wert":true}`, `{"toString":"x"}` | 400; unverändert; kein 500 | L1, L2 | 400 (falscher Grund) |
+| TA5 | **kein JSON-Wahrheitswert, aber ähnlich**: `True`, `TRUE`, `tRue`, `'true'`, `yes`, `true` (als Wort, nicht in Anführungszeichen), `truee`, `tru`, `true,`, `-true`, `+false` | 400 (Syntaxfehler des Körpers, `anfrage.ungueltig`); **nie 500**; unverändert | L1, L2 | 400 (grün) |
+| TA6 | **Kontrolle je gültigem Wert**: `true`, `false` (je allein, je mit `thema`), mit Leerraum/Zeilenumbruch um den Wert, Feldname kodiert `tastenkuerzel` | 200; der Name mit Escape ist **derselbe** Name (Kontrolle wie E4) | L1, L2 | rot |
+| TA7 | **Thema falsch typisiert, `tastenkuerzel` gültig**: `{"thema":true,"tastenkuerzel":false}`, `{"thema":1,…}`, `{"thema":null,…}`, `{"thema":["dunkel"],…}` | 400 `anfrage.ungueltig`; **auch `tastenkuerzel` nicht geschrieben** (siehe TB1) | L1, L2 | 400 (falscher Grund) |
+| TA8 | Antwort-Typ | `tastenkuerzel` in `PATCH`-Antwort und `GET /api/wer` ist **JSON-Wahrheitswert** (nie `"true"`, `1`, `null`, fehlend), `thema` weiter Text | L1, L2 | fehlt |
+
+## T-B — Atomarität, Teilfelder, Feldliste — Muss (TB1–TB6), Sollte (TB7)
+
+| # | Variante | erwartet | Linie | heute |
+|---|---|---|---|---|
+| TB1 | **Ein ungültiger Teil, ein gültiger daneben**: `{"thema":"dunkel","tastenkuerzel":"false"}`, `{"thema":"x","tastenkuerzel":false}`, `{"thema":"dunkel","tastenkuerzel":1}`, `{"tastenkuerzel":false,"thema":null}` (je in **beiden** Feldreihenfolgen) | 400 (`anfrage.ungueltig` bei Form-/Typfehler, `vorlieben.ungueltig` bei ungültigem Themawort); **Thema und `tastenkuerzel` unverändert**, Zeilenzahl unverändert, Zähler Schreibvorgänge 0 (Form **und** Wert werden vor dem ersten Schreiben geprüft). Mutant: erst `thema` schreiben, dann `tastenkuerzel` prüfen → rot | L1 (Integration, Zähler), L2 | 400 (falscher Grund); Mutant-Gefahr **neu** (heute genau ein Schreibvorgang) |
+| TB2 | **Kein halber Satz**: gültige Anfrage, die Datenbank wirft beim Schreiben (Fake/Trennen nach dem Sperren) | 503 `vorlieben.ueberlastet`; **beide** Felder unverändert (ein `UPDATE`/`INSERT`, nie zwei Anweisungen ohne Transaktion) | L1 (Integration) | n. a. |
+| TB3 | **Nur genannte Felder ändern sich**: Thema `dunkel`, `tastenkuerzel` `false` → `{"thema":"hell"}`; dann `{"tastenkuerzel":true}` | Satz `{hell,false}`, dann `{hell,true}`; keine Anfrage setzt das **nicht** genannte Feld auf die Vorgabe oder auf einen Wert aus dem Lesen davor (Mutant: `UPDATE` setzt beide Spalten, das fehlende mit Vorgabe → rot) | L1, L2 | n. a. |
+| TB4 | **Erste Anfrage legt die Zeile an**: Benutzer ohne Zeile | `{"tastenkuerzel":false}` → Satz `{system,false}`; `{"thema":"dunkel"}` → Satz `{dunkel,true}`; `{"thema":"hell","tastenkuerzel":false}` → `{hell,false}`; jeweils **genau eine** Zeile; nicht genanntes Feld = Vorgabe der Spalte (nie `NULL`, nie `0`) | L1, L2 | n. a. |
+| TB5 | **Unbekannte Felder** neben gültigen: `{"tastenkuerzel":false,"x":1}`, `{"thema":"dunkel","andere":true}`, `{"Tastenkuerzel":false}`, `{"TASTENKUERZEL":false}`, `{"tastenkuerzel ":false}`, `{"tastenkürzel":false}`, `{"tastenkuerzel1":false}`, `{"tasten":false}`, `{"benutzerId":<Id von jb>,"tastenkuerzel":false}`, `{"kuerzel":"jb","tastenkuerzel":false}`, `{"signaleOben":true}` (bleibt 400, I0069 bringt es später), `{"__proto__":{}}`, `{"constructor":{}}`, Marke `{"<img src=x onerror=\"window.__x=1\">":1}` | 400 `anfrage.ungueltig`; **nichts** geschrieben, auch das gültige Feld daneben nicht; Feldname weder im Rumpf noch im Protokoll (Marke taucht nirgends auf) | L1, L2 | 400 (grün) für alles ohne `tastenkuerzel`; mit gültigem `tastenkuerzel` daneben trivial 400 (falscher Grund) |
+| TB6 | **Leere Änderung**: `{}`, `[]`, `null`, `{"thema":null}` allein | 400; nichts geschrieben; Zeile wird **nicht** angelegt | L1, L2 | 400 (grün) |
+| TB7 | **Mischsatz bei gleichzeitigen Mehrfeldanfragen** `{"thema":"hell","tastenkuerzel":true}` gegen `{"thema":"dunkel","tastenkuerzel":false}` (je 50×) | Endsatz ist **einer der beiden ganz** (kein `{hell,false}`); ein Anweisungssatz ändert beide Spalten | L1, L2 | n. a. (Sollte) |
+
+## T-C — Doppelte Felder — Muss
+
+`JsonDocument` behält doppelte Namen; `EnumerateObject` liefert sie beide (`Vorliebenendpunkt.cs:63–71`). Heute reicht das, weil nur **genau ein** Feld zulässig ist (`felder is [{ Name: Themafeld … }]`, `VorliebenSetzen.cs:11`) — **mit zwei zulässigen Feldern fällt dieser Schutz von selbst weg**: `["thema","tastenkuerzel"]` ist dann eine gültige Menge, und ein Wörterbuch (`ToDictionary`, `Add`) wirft bei `thema,thema` (500), ein „letzter gewinnt“-Wörterbuch schreibt `{"tastenkuerzel":true,"tastenkuerzel":false}` still als `false`. Entscheidung D3 aus I0163 gilt weiter (Empfehlung 400).
+
+| # | Variante | erwartet | Linie | heute |
+|---|---|---|---|---|
+| TC1 | `{"tastenkuerzel":true,"tastenkuerzel":false}` und umgekehrt (verschiedene Werte) | **400 `anfrage.ungueltig`**; unverändert; **nie 500** (kein `ArgumentException` aus `ToDictionary`) | L1, L2 | 400 (grün, Feld unbekannt) |
+| TC2 | gleicher Wert doppelt: `{"tastenkuerzel":false,"tastenkuerzel":false}` | 400 (eine Regel: doppelt ist doppelt, unabhängig vom Wert) | L1, L2 | 400 (grün) |
+| TC3 | `{"thema":"hell","thema":"dunkel"}` (Altfeld, Regression von E8) und `{"thema":"hell","thema":"dunkel","tastenkuerzel":false}` | 400; nichts geschrieben; **nie ein Wert aus der Mitte** (erst `hell`, dann `dunkel`) | L1, L2 | 400 (grün, Z. 11 `felder is [...]` zählt 2) |
+| TC4 | doppelt **über Kodierung**: `{"tastenkuerzel":true,"tastenkuerzel":false}` | 400 (der entschlüsselte Name ist gleich; Vergleich **nach** dem Entschlüsseln, ordinal) | L1, L2 | 400 (grün) |
+| TC5 | Groß/Klein-Verwandte nebeneinander: `{"tastenkuerzel":false,"Tastenkuerzel":true}` | 400 (unbekanntes Feld `Tastenkuerzel`; kein Abgleich ohne Groß/Klein, der beide auf dasselbe Feld legt) | L1, L2 | 400 (grün) |
+| TC6 | viele Wiederholungen im Rahmen von 16 KiB: `{"tastenkuerzel":true,` × ~700 | 400 in < 1 s; Spitze Arbeitsspeicher ≈ Grenze + Rahmen (die Prüfung ist nicht quadratisch im Körper; **Sollte**) | L2 | 400 (grün) |
+| TC7 | viele verschiedene Felder in 16 KiB: `{"a0":1,"a1":1,…}` (~1 500 Felder) | 400 in < 1 s; nichts geschrieben | L2 | 400 (grün) |
+
+## T-D — Ausweis, Herkunft, Körpergrenze am mehrfeldigen Weg — Muss
+
+Die Zeilen A, C, F, K oben gelten **mit dem neuen Feld** unverändert; hier die Wiederholungen, die der Umbau (Interactor, Feldliste, Antwort) am ehesten bricht. Jede mit Körper `{"tastenkuerzel":false}` und mit Körper `{"thema":"dunkel","tastenkuerzel":false}`.
+
+| # | Variante | Akteur | erwartet | Linie | heute |
+|---|---|---|---|---|---|
+| TD1 | **Key** schreibt nicht | KMI | `Authorization: Bearer <Key von mi>`: **403 `anmeldung.sitzung-erforderlich`**; `tastenkuerzel` und Thema unverändert; Zähler Körperbytes und Datenbankabfragen 0; auch bei schlechtem Körper (16 385 Byte, `text/plain`, `{`) **403**, nie 413/415/400 | L1, L2 | 403 (grün: `MapPatch` ohne `.AuchMitKey()`, `Vorliebenendpunkt.cs:21`, Kommentar Z. 10) |
+| TD2 | Key **und** Cookie; falscher Key **und** Cookie | KMI+MI | 403 bzw. 401, **kein** Rückfall auf das Cookie; unverändert | L2 | grün (A7, A8) |
+| TD3 | ohne Ausweis | A0 | 401 `anmeldung.erforderlich`, Zähler 0, gleiche Antwort für fehlend/leer/erfunden/abgelaufen/nach Abmelden; schlechter Körper ohne Cookie ebenfalls 401 (Reihenfolge verrät nichts) | L2 | 401 (grün) |
+| TD4 | **fremde Seite stellt Kürzel ab** | X | `Origin: https://evil.example`, `Origin: null`, `Sec-Fetch-Site: cross-site`/`same-site`, doppelter `Origin`, `text/plain`-Formular ohne Vorabfrage: **403 `herkunft.unzulaessig`** bzw. bei gleicher Herkunft 415; `tastenkuerzel` unverändert. Folge eines Treffers: ein Dritter schaltet einer Person mit Sprachsteuerung die Schutzfunktion ihrer Wahl ab (Nutzerschaden) | L2 (roh) | 403 (grün, globale `Herkunftspruefung`; C1–C11) |
+| TD5 | Passwortpflicht | PW | 403 `passwort.wechsel-erforderlich`; unverändert; `GET /api/wer` bleibt 200 und nennt `tastenkuerzel` (D4 aus I0163) | L2 | grün für PATCH; GET-Feld fehlt |
+| TD6 | **Fremde Person** über Pfad, Abfrage, Kopf, Körper | MI | `PATCH …?benutzer=jb`/`?tastenkuerzel=false` (Abfrage ignoriert: **200 für MI**, der Wert kommt **nur** aus dem Körper), `PATCH /api/wer/vorlieben/jb`, Kopf `X-Benutzer: jb`, Körper `{"benutzerId":<Id>,"tastenkuerzel":false}` (400): `jb` bleibt `true`; Superadmin SA ändert nur sich | L1, L2 | 404/400 (grün; B1–B6) |
+| TD7 | **Körpergrenze** | MI | `{"tastenkuerzel":false}` + Leerraum bis genau 16 384 Byte mit `Content-Length` **und** `chunked` (in Stücken 1, 7, 16 384): **200**; 16 385 Byte (beide Arten) und unbegrenzter Strom: **413 `anfrage.zu-gross`** (`Content-Length` vor dem Lesen geprüft, `chunked` mit Abbruch an der Grenze, Rahmen 112 KiB), `tastenkuerzel` unverändert; Kontrollpaar K4/F1–F5 | L2 (roh) | 413 (grün, `Jsonanfrage.LiesBegrenztAsync`); die 200-Kontrolle rot (Feld unbekannt) |
+| TD8 | **Reihenfolge der Prüfungen** | MI | Inhaltstyp 415 → Größe 413 → Form/Typ/Feldliste 400 → Wert 400 `vorlieben.ungueltig` → Schreiben; ein Körper mit **mehreren** Fehlern (`{"thema":"x","tastenkuerzel":"false","y":1}`) liefert immer **denselben** Code (`anfrage.ungueltig`, Form vor Wert), unabhängig von der Feldreihenfolge | L1 | n. a. |
+| TD9 | Tröpfeln, Abbruch, widersprüchliche Länge | MI | F6–F8 mit dem neuen Körper: Mindestrate gilt, nichts geschrieben, kein 500, Worker danach frei | L2 (roh) | grün (Kestrel) |
+| TD10 | Methode, Pfad, Überschreibung | MI | D1–D3 unverändert: nur `PATCH` schreibt; `POST`/`PUT` mit `{"tastenkuerzel":false}` und `X-HTTP-Method-Override: PATCH`, `/api/wer/vorlieben/`, `//api/wer/vorlieben`, `%2e` ändern nichts oder verhalten sich **wie** der Weg (nie an Anmeldepflicht/Herkunft vorbei) | L2 (roh) | grün |
+
+## T-E — Gleichzeitigkeit und verlorene Änderung — Muss (TE1–TE3), Sollte (TE4)
+
+Das Rennen ist **das** neue Risiko: mit einer Spalte gab es nur einen Schreiber auf ein Feld, jetzt überschreiben sich Schreiber **verschiedener** Felder, wenn die Anweisung die Spalte des anderen mitsetzt oder die Zeile nicht gesperrt ist. Bestand: `SperreLiesPruefe` mit `UPDLOCK, HOLDLOCK` (`VorliebenRepository.cs:17–23`) macht „vorhanden?“ und „anlegen oder ändern“ zu einem Schritt; `Aendere` setzt heute nur `Thema` und `GeaendertAm` (Z. 25–29), `Lege` nur `Thema` (Z. 32–34).
+
+| # | Variante | Akteur | Aufruf | erwartet | Linie | heute |
+|---|---|---|---|---|---|---|
+| TE1 | **Zwei gleichzeitige erste PATCH auf verschiedene Felder** | MI, MI2 | frischer Benutzer ohne Zeile; Barriere, dann `{"thema":"dunkel"}` und `{"tastenkuerzel":false}` zeitgleich; **mindestens 50 Wiederholungen**, je frischer Benutzer, Reihenfolge der Starts gemischt | **beide 200**; genau **eine** Zeile; Endsatz **`{dunkel,false}`** (beide Werte erhalten — der „zweite“ Schreiber überschreibt das Feld des „ersten“ nicht mit der Vorgabe); **nie 500**, nie Fehler 2627 (doppelter Schlüssel), nie 1205 (Deadlock) als 500 (503 `vorlieben.ueberlastet` zulässig, dann ist der Wert **nicht** still verloren, sondern abgelehnt) | L1 (Integration, parallele Aufrufer), L2 | n. a.; Bestand sperrt (grün für ein Feld) |
+| TE2 | **Zwei gleichzeitige erste PATCH auf dasselbe Feld**, verschiedene Werte | MI, MI2 | `{"tastenkuerzel":false}` und `{"tastenkuerzel":true}` | beide 200; eine Zeile; Endwert **einer** der beiden (nie ein dritter), `thema` = Vorgabe | L1, L2 | n. a. |
+| TE3 | **Verlorene Änderung auf vorhandener Zeile** | MI | Zeile `{dunkel,true}`; 50 × `{"thema":"hell"}`/`{"thema":"system"}` abwechselnd, **gleichzeitig** dazu 1 × `{"tastenkuerzel":false}` (und umgekehrt: 50 × `tastenkuerzel`, 1 × `thema`) | nach **allen** Antworten: `tastenkuerzel` ist `false` (nie von einem Nur-Thema-Aufruf auf `true` zurückgesetzt); in der umgekehrten Probe ist `thema` der letzte gesendete Wert; alle 200 (oder 503), kein Deadlock als 500. Mutanten: `UPDATE` setzt beide Spalten aus einem **vorher gelesenen** Satz (Lesen-Ändern-Schreiben ohne Sperre) → rot; `UPDATE` ohne `HOLDLOCK`/Transaktion bei Anlage → rot | L1, L2 | n. a. |
+| TE4 | Mehrfeld gegen Mehrfeld | MI | TB7 | Endsatz ganz einer der Anfragen (Sollte) | L1, L2 | n. a. |
+| TE5 | Wiederholung | MI | derselbe Körper 2× nacheinander; 1 000× `{"tastenkuerzel":false}` | beide 200, gleicher Satz; **eine** Zeile; keine Historie, keine Auditzeile je Änderung; `GeaendertAm` gesetzt (Sollte: bleibt gleich oder wächst) | L1, L2 | n. a. |
+| TE6 | Browser: schnelle Wahlen, späte Fehlschläge | MI (M, B) | verzögert antwortender Fake: `aus`, dann `an`; erste Antwort 503 nach Verzögerung | Anzeige und Register folgen dem **letzten** Stand; ein später Fehlschlag der **älteren** Wahl setzt weder Schalter noch Register zurück (G3 aus I0163 gilt je Feld); `thema` und `tastenkuerzel` blockieren sich nicht (eine Reihe je Feld, Gelerntes „UI-Tests mit verzögert antwortendem Fake“) | M, B | fehlt (Sollte, Funktion der Karte, kein Sicherheitsgrenzfall) |
+
+## T-F — Daten, Migration, Datenbankgrenze — Muss
+
+| # | Variante | erwartet | Linie | heute |
+|---|---|---|---|---|
+| TF1 | **Bestandszeilen** | Migration (Nummer beim Bau prüfen; `0031` ist die Tabelle, `…Migrationen/` führt die Folge) auf einer Datenbank **mit** Zeilen für `mi` (`dunkel`) und `jb` (`hell`): beide behalten das Thema und bekommen `tastenkuerzel = true` (nicht `NULL`, nicht `false`; sonst schaltet ein Release allen Bestandsnutzern die Kürzel ab) | L1 (Migrationstest auf Bestandsdaten) | n. a. |
+| TF2 | **Spalte `NOT NULL`, Vorgabe `1`, `CHECK (… IN (0,1))`** | direktes `INSERT … Tastenkuerzel = NULL` → Fehler 515; `= 2` bzw. `= -1` → Fehler 547; `INSERT` ohne die Spalte → `true`; Migration läuft **zweimal** ohne Fehler (idempotent) | L1 (Migrationstest) | n. a. |
+| TF3 | **Rückwärtsverträglich für einen Release-Schritt** | der **alte** Code (Stand `main`, kennt die Spalte nicht) legt über `Lege` eine Zeile an (nur `Thema`), ändert über `Aendere` und liest über `LiesSatz`: alles gelingt gegen die **neue** Spalte (Vorgabe greift); sonst 500 im Normalbetrieb während des Umstellens | L1 (Integration, Skript mit den alten Anweisungen) | n. a. |
+| TF4 | **Nur Parameter** | Wert und Name kommen nie als SQL-Text an; Mutant: `tastenkuerzel` in die Zeichenkette gesetzt → `{"tastenkuerzel":false}`/TA1-Marken rot (E11 aus I0163 gilt je Spalte); `WHERE BenutzerId = @BenutzerId` in **jedem** Lesen und Schreiben, auch im neuen Teil-`UPDATE` (Mutant: ohne `WHERE` → alle Personen ausgeschaltet → TD6/B7 rot) | L1 | n. a. |
+| TF5 | **Teilanweisung aus fester Liste** | die gesetzten Spalten stammen aus einer festen Zuordnung im Programm (`thema` → `Thema`, `tastenkuerzel` → `Tastenkuerzel`), **nie** aus dem Körper zusammengesetzt (Mutant: Spaltenname aus `Vorliebenfeld.Name` → TB5 mit `"Thema = 'x'--"` rot) | L1 (Quelltext, Mutant) | n. a. |
+| TF6 | **Antwort und Lesen aus einer Quelle** | `GET /api/wer` und `PATCH` benutzen **dieselbe** Abbildung Zeile → Satz (Vorgabe `true`, Wahrheitswert); `GET` legt keine Zeile an; Lesen bei Datenbankausfall wie die übrige Anmeldung (kein 500 mit Stapelspur) | L1, L2 | fehlt |
+| TF7 | **Stillgelegte Benutzer / Test-Aufräumen** | unverändert zu G6; `EntferneBenutzerAusDerDatenbankAsync` räumt `dbo.Benutzervorliebe` zuerst auf (Fremdschlüssel) — die neue Spalte ändert daran nichts | L1 | grün (Regression), Hinweis aus G6 gilt |
+
+## T-G — Protokoll, Antwort, Ereignisse — Muss
+
+| # | Variante | erwartet | Linie | heute |
+|---|---|---|---|---|
+| TG1 | **Protokollzeile Erfolg** | `vorlieben.gesetzt benutzer=<Id> felder=<Liste>`: die Liste enthält **genau die gesetzten Feldnamen** aus der festen Menge `thema`/`tastenkuerzel` (Reihenfolge fest: `thema,tastenkuerzel`), **nie** Werte, nie Körper, nie Köpfe; `{"tastenkuerzel":false}` → `felder=tastenkuerzel` | L2 (Protokolldatei) | **rot**: `felder` ist fest `"thema"` (`Vorliebenendpunkt.cs:89`); bei Nur-`tastenkuerzel` wäre die Zeile falsch |
+| TG2 | **Keine Namen aus dem Körper im Protokoll** | alle Abweisungen (TA, TB, TC) schreiben `vorlieben.abgewiesen benutzer=<Id> grund=<fest>` **ohne** Feldnamen und Werte; die Marke aus TB5 taucht in **keiner** Zeile auf (auch nicht in `herkunft.abgewiesen`, `anfrage.*`, Fehlerzeilen); Mutant: Feldnamen aus `Vorliebenfeld.Name` in `felder=` aufgezählt → rot | L2 | grün (Abweisen nennt nur den Grund, `Vorliebenendpunkt.cs:104–107`); Mutantengefahr **neu** |
+| TG3 | **Rumpf der Abweisung** | `Abweisung.Merke`: feste Kennung, **kein** Echo von Name oder Wert (auch nicht maskiert/gekürzt) | L2 | grün |
+| TG4 | **Feldliste der Antwort** | `vorlieben` hat **genau** `thema`, `tastenkuerzel` (kein `signaleOben`, kein `benutzerId`, kein `id`, kein `geaendertAm`, kein `anmeldename`); `GET /api/wer` hat die Schlüssel von heute **plus** `vorlieben` (B9 aus I0163 ist damit **anders zu lesen**, siehe unten) | L1, L2 | fehlt (nur `thema`) |
+| TG5 | **Antwortköpfe** | PATCH-Antwort: `Cache-Control: no-store`, kein `Set-Cookie`, kein `Location`, `application/json`, ≤ 1 KiB; kein Ereignis an andere Sitzungen (kein Strom, A00107; der zweite Tab folgt erst beim nächsten Start — akzeptierte Schwäche 1) | L2 | grün (Regression L2, L6) |
+| TG6 | **Kein neues Cookie, kein neuer Gerätespeicher** | nach Anmeldung, Umlegen und Abmelden enthält `localStorage` **nur** `kanbanE.anzeige` mit `{"thema":…}` (`Object.keys` = `["thema"]`, **kein** `tastenkuerzel`; ADR-0096 Schwäche 1: „kein Gerätespiegel“), `sessionStorage` und Cookies kein neuer Eintrag; kein zusätzlicher Netzaufruf beim Umlegen außer **einem** `PATCH` (Diff der Speicher und der Netzaufrufe) | M, B | grün (Regression; I12, K4) |
+
+## T-H — Der Schalter ist keine Schutzfunktion — Muss (TH1, TH2), Sollte (TH3–TH4)
+
+| # | Variante | erwartet | Linie | heute |
+|---|---|---|---|---|
+| TH1 | **Kein Recht am Wert** | `tastenkuerzel` wird **nur** im Vorliebenbaustein gelesen und geschrieben (`Vorliebenfeld`, `VorliebenSetzen`, `VorliebenRepository`, `Vorliebenantwort`, Migration) und in den Oberflächendateien (`vorlieben.js`, `tasten.js`, `anzeige.js`, `kuerzelhilfe.js`): Quelltextsuche über `Source/` — kein Treffer in `Anmeldepflicht`, `Herkunftspruefung`, Rechteprüfung, Endpunkten anderer Wege, Ereignisstrom, Protokollfilter; kein serverseitiger Weg verzweigt auf den Wert | L1 (Quelltext) | n. a. |
+| TH2 | **Gleiche Wirkung bei „aus“** | dieselben Aufrufe (Aufgabe anlegen/ändern/löschen, Anmerkung, Key anlegen) mit `tastenkuerzel=false` und `true` liefern **gleiche** Status, gleiche Rechte, gleiche Prüfungen; ein Benutzer mit „aus“ erreicht **nichts mehr und nichts weniger**; „aus“ umgeht keine Bestätigung (keine Aktion verlangt heute ein Kürzel **statt** einer Knopf-Bedienung mit denselben Prüfungen: jede Taste ruft denselben Weg wie der Knopf, ohne eigenen Server-Pfad) | L2 (Probe je Weg), L1 (Quelltext: Register ruft Handler der Knöpfe) | n. a. |
+| TH3 | **Kein Schutz durch „aus“ unterstellt** | kein Text, kein Test, keine Karte nennt „aus“ als Maßnahme gegen versehentliches Auslösen **fremder** Aktionen (die Zugriffsprüfung bleibt serverseitig, `Wirkung`/Rechte je Weg); der Wert steht nicht in Protokoll, Ereignis oder Fehlerrumpf (Sollte) | L1 | n. a. |
+| TH4 | **Fehlendes oder unlesbares Feld in der Serverantwort** (kompromittierter Proxy, falsche Version, `GET` ohne `vorlieben`) | `vorlieben.js` übernimmt `tastenkuerzel` **nur** als `true`/`false` (`typeof === "boolean"`); `"false"`, `0`, `null`, fehlend → Stand bleibt **unverändert** bzw. Vorgabe „an“ beim ersten Lesen (fail-open für Bedienbarkeit: die Kürzel bleiben benutzbar, solange keine gültige „aus“-Antwort vorliegt); kein Fremdtext im DOM, keine Meldung mit Servertext (I13, I17 gelten) | M | fehlt (Sollte) |
+
+## Mutanten T (jeder muss mindestens eine Zeile rot machen)
+
+| # | Mutant | rot an |
+|---|---|---|
+| MT1 | Text oder Zahl als Wahrheitswert gelesen (`bool.TryParse`, `!= 0`, „nicht leer“) | TA1, TA2 |
+| MT2 | `null` oder Typfehler stillschweigend auf die Vorgabe `true` | TA3, TA4 |
+| MT3 | Doppeltes Feld mit `ToDictionary`/`Add` (500) oder „letzter gewinnt“ ohne 400 | TC1–TC4 |
+| MT4 | Gültiges Feld wird geschrieben, bevor das andere geprüft ist (zwei Anweisungen, erst `thema`) | TB1, TB2, TA7 |
+| MT5 | `UPDATE` setzt immer beide Spalten (nicht genanntes Feld mit Vorgabe oder mit gelesenem Wert) | TB3, TE1, TE3 |
+| MT6 | Upsert ohne `UPDLOCK, HOLDLOCK` oder getrennt `SELECT` + `INSERT` ohne Sperre | TE1, TE2 |
+| MT7 | Feldname aus dem Körper in die SQL-Zeichenkette | TF4, TF5, TB5 |
+| MT8 | `WHERE BenutzerId` entfernt | TD6, TF4 (alle Personen auf „aus“) |
+| MT9 | `PATCH` bekommt `.AuchMitKey()` | TD1, TD2 |
+| MT10 | `felder=` im Protokoll aus dem Körper aufgezählt | TG2, TB5 (Marke) |
+| MT11 | Migration ohne Vorgabe/`NOT NULL` (Bestandszeile `NULL`/`false`, alter Code scheitert) | TF1, TF2, TF3 |
+| MT12 | Antwort mit `"true"` (Text) statt Wahrheitswert | TA8, TG4 |
+| MT13 | Schalter schreibt `tastenkuerzel` in `kanbanE.anzeige` (Gerätespiegel) | TG6 |
+| MT14 | `tastenkuerzel` bestimmt einen Serverweg (Recht, Prüfung, Antwort) | TH1, TH2 |
+
+## Änderungen an bestehenden Zeilen (nach dem Bau von I0254 anders zu lesen)
+
+| Zeile oben | Neue Lesart |
+|---|---|
+| B9 („genau der Schlüssel `thema`“) | `vorlieben` hat **genau** `thema` und `tastenkuerzel` (TG4); `signaleOben` bleibt aus (B10) |
+| B10, M5 | `signaleOben` bleibt 400/ohne Spalte; neu: auch `tastenkuerzel` als **bekanntes** Feld ändert nichts an der Abweisung unbekannter Felder |
+| E2 (`{}`), E4 (unbekannt, Groß/Klein), E7 (Typ), E8 (doppelt), E9 (Kontrolle je Wert), E10 (Idempotenz) | gelten je Feld; TB6, TB5, TA1–TA5, TC1–TC4, TA6, TE5 sind ihre Übertragung |
+| E6 (`null` → 400) | gilt auch für `tastenkuerzel` (TA3); die Entscheidung D2 gilt für beide Felder |
+| E5 (Wertemenge `thema`) | unverändert; ein ungültiges Themawort schreibt **auch ein gültiges `tastenkuerzel` daneben nicht** (TB1) |
+| G1, G2 (Rennen) | von „zwei Schreiber, ein Feld“ zu „zwei Schreiber, **zwei Felder**“ (TE1, TE3) — das ist der eigentlich neue Fall |
+| I12 (Spiegel nur Thema), K4 | gilt unverändert: `tastenkuerzel` kommt **nicht** in den Gerätespiegel (TG6) |
+| L1 (`felder=thema`), L5 | `felder=` je Anfrage mit den gesetzten Namen aus der festen Liste (TG1); weiter **eine** Zeile je Aufruf |
+| F11 (Antwort ≤ 1 KiB), H4, H6 | gelten mit dem zweiten Feld; Vorgabe `true` bei fehlender Zeile (KT1) |
+| M1–M4, M8, M9 | unverändert; zusätzlich MT1–MT14 |
+
+## Entscheidungen offen (Empfehlung gilt, bis der PO anders entscheidet)
+
+- **DT1 `null` für `tastenkuerzel`**: 400 `anfrage.ungueltig`, **kein** Zurücksetzen auf „an“. „Zurücksetzen“ heißt `true` senden (wie D2 für das Thema). Begründung: ein `null` aus einem Typfehler des Aufrufers darf keine Wahl ändern; ADR-0096 nennt `null` ausdrücklich unter 400.
+- **DT2 doppelte Felder** (`thema` oder `tastenkuerzel` zweimal, auch mit gleichem Wert): 400 (D3 aus I0163), weil Parser unterschiedlich lesen; „letzter gewinnt“ ist **nicht** vorgesehen (ADR-0096 nennt 400). Der Test steht in der Karte.
+- **DT3 Reihenfolge der Fehler**: Form/Typ/Feldliste (`anfrage.ungueltig`) **vor** Themawort (`vorlieben.ungueltig`), unabhängig von der Feldreihenfolge; beide Abweisungen schreiben nichts (TD8). Empfehlung: so lassen; der Code bleibt deterministisch und die Antwort verrät nicht, ob der Rest gültig gewesen wäre.
+- **DT4 Typ im Körper des Interactors**: `Vorliebenfeld(string Name, string? Text)` kann einen Wahrheitswert nicht tragen (`Text` ist `null` für „kein Text“, `Vorliebenendpunkt.cs:65–71`; ein `true` und ein `null` wären nicht unterscheidbar). **Hinweis an den entwickler**: die Eingabe trägt die **Art** des Werts mit (Text, Wahrheitswert, anderes), sonst fällt TA1–TA4 auf „kein Text = ungültig“ zusammen und der Wahrheitswert wird mit `null` verwechselt. Kein Befund, Entwurfsnotiz.
+- **DT5 Mischsatz bei gleichzeitigen Mehrfeldanfragen** (TB7, TE4): Sollte, kein Muss — Schaden nur ein ungewohnter, aber gültiger Satz.
+
+## Nicht abgedeckt (I0254)
+
+- **Neue Zugriffsgrenzen, Rechte-Matrix, Zwei-Mandanten-Probe über I0163 hinaus**: es gibt keinen neuen Weg und kein neues Recht; B11 (Sitzung des Benutzers auf sich selbst) und TD6 decken die Person ab. kanbanE kennt je Board keine Mandantentrennung der Vorlieben (je Benutzer, nicht je Board).
+- **Barrierefreiheit des Schalters** (Fokus, Ansage, `aria-keyshortcuts`, Kontrast, „Nicht gespeichert“): Funktion und Oberfläche der Karte, keine Sicherheitsgrenze; Sollte-Proben stehen in ADR-0096 und R00142. Die Zeilen I17 und TH4 decken nur den Fremdtext im DOM.
+- **Abtasttest „kein Zeichenkürzel bei ‚aus‘ löst etwas aus“** (Register, Allquantor): Karte-Abnahme nach ADR-0096; ein Zeichenkürzel, das bei „aus“ doch wirkt, ist eine **Fehlfunktion** (WCAG 2.1.4), ohne Angriffsweg — bei ungewollter Sprachsteuerung Nutzerschaden nur, wenn ein Kürzel **schreibt** (löscht/verschiebt); das trägt der Abtasttest, nicht diese Matrix. Hinweis an den security-reviewer im Code-Review: Auslöser mit **schreibender** Wirkung zuerst ansehen.
+- **Ratenbegrenzung des `PATCH`**: wie in I0163 keine eigene Anforderung; 16 KiB je Körper, eine Zeile je Benutzer (TE5), Protokoll eine Zeile je Aufruf.
+- **Zweiter Tab folgt dem Schalter erst beim nächsten Start** (ADR-0096 Schwäche 1): kein Gerätespiegel, kein Strom; kein Sicherheitsbefund.
+- **L3 Proxy**: keiner im Projekt (siehe oben).
+
+## Abnahme (I0254)
+
+Der entwickler baut Test zuerst: jede **Muss**-Zeile aus KT, TA–TH wird ein Testfall (Tabellenfälle als ein Fall) auf der genannten Linie, jede war einmal rot (Stand `d8825d3d` oder Mutant aus MT); das Kontrollpaar KT1–KT6 läuft zuerst und bleibt grün; Zeilen „heute grün“ bleiben als Regression. Die Rennprobe TE1 mit mindestens 50 Wiederholungen und frischem Benutzer je Lauf ist nicht verhandelbar (ein Lauf kann grün sein, wenn der zweite Schreiber zufällig später kommt). Der security-reviewer prüft die Abdeckung im Code-Review an den Zeilen TA, TB, TC, TD1, TD4, TD7, TE, TF, TG (nicht den Rest der Anforderung).
