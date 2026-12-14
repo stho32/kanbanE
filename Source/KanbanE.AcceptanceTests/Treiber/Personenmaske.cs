@@ -99,9 +99,18 @@ internal sealed class Personenmaske(IPage seite)
 
     public Task<string> SeitenquelltextAsync() => seite.EvaluateAsync<string>("() => document.getElementById('personen').innerHTML");
 
-    // Alles, was die Seite im Browser behalten könnte: Quelltext der ganzen Seite, beide Speicher, Adresse und Verlaufszustand.
+    // Auch versteckte Inhalte und Attribute prüfen. Nur die Fingerabdrücke der Startseite und der
+    // zufällige Testport können etwa das Archivjahr enthalten, ohne etwas über ein Board zu verraten.
     public Task<string> BehaltenesAsync() => seite.EvaluateAsync<string>("""
-        () => document.documentElement.outerHTML + JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), location.href, history.state])
+        () => {
+          const kopie = document.documentElement.cloneNode(true);
+          for (const element of kopie.querySelectorAll('link[href], script[src]')) {
+            const attribut = element.getAttributeNode('src') ?? element.getAttributeNode('href');
+            attribut.value = attribut.value.replace(/(\.(?:css|js))\?v=[0-9a-f]{12}$/, '$1');
+          }
+          const adresse = location.pathname + location.search + location.hash;
+          return kopie.outerHTML + JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), adresse, history.state]);
+        }
         """);
 
     public ILocator Kopfzeile => seite.Locator("#personen-liste .personen-spalten");
