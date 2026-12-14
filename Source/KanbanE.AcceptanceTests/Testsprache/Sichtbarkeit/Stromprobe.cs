@@ -68,6 +68,10 @@ internal sealed class Stromprobe(Sichtbarkeitswelt welt)
         await welt.ReicheAsync("POST", $"/api/aufgaben/{guidP}/kommentare", new { text = $"{Marker.Text} zweiter Kommentar" });
         await welt.ReicheAsync("PUT", $"/api/boards/{Marker.Slug}/rechte/jb", new { stufe = "eingeladen" });
         await welt.ReicheAsync("PUT", $"/api/boards/{Marker.Slug}/titel", new { titel = $"{Marker.Text} umbenannt" });
+        await welt.ReicheAsync("POST", $"/api/boards/{Marker.Slug}/termine", new { name = $"{Marker.Text} Termin zwei", datum = Marker.Datum, farbe = "green", linie = "gepunktet", staerke = "duenn" });
+        await welt.ReicheAsync("POST", $"/api/boards/{Marker.Slug}/klassen", new { schluessel = "zweite", bezeichnung = $"{Marker.Text} zweite", farbe = "blue" });
+        await welt.ReicheAsync("PUT", $"/api/boards/{Marker.Slug}/erledigt-heisst", new { spalteId = welt.PersonalSpalte });
+        await welt.ReicheAsync("PATCH", $"/api/boards/{Marker.Slug}/fever", new { puffer = 55 });
         await welt.ReicheAsync("POST", "/api/aufgaben", new { titel = "Eine Aufgabe auf Entwicklung", board = Marker.Entwicklung });
         var erste = await strom.LiesNaechstenAsync();
         if (erste is null || erste.Art != "aufgabe.angelegt")
