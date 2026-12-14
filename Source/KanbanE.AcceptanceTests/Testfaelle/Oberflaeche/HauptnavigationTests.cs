@@ -9,6 +9,41 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Oberflaeche;
 public sealed class HauptnavigationTests
 {
     [Test]
+    public async Task Wenn_mi_die_Tastenkuerzel_abschaltet_dann_gilt_das_in_einem_anderen_Browser_aber_nicht_fuer_jb()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await welt.GegebenJbHatAufEntwicklungDieStufeAsync(1);
+        await using var a = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await a.PruefeUmschalterMitTasteAsync();
+        await a.SchalteZeichenAusAsync();
+        await a.PruefeAusAsync();
+        await using var b = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await b.PruefeAusAsync();
+        await using var c = await welt.GegebenJbImBrowserAufEntwicklungAsync();
+        await c.PruefeUmschalterMitTasteAsync();
+        await b.PruefeNeueAufgabeOhneZeichenAsync();
+        await b.SchalteInHilfeEinAsync();
+        await b.PruefeUmschalterMitTasteAsync();
+    }
+
+    [TestCase(360, "dunkel"), TestCase(360, "hell"), TestCase(1120, "dunkel"), TestCase(1120, "hell")]
+    public async Task Wenn_die_Tastenwahl_scheitert_dann_bleiben_Fokus_Meldung_und_Wirkung(int breite, string thema)
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var seite = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await seite.PruefeTastenfehlerAsync(breite, thema);
+    }
+
+    [Test]
+    public async Task Wenn_sa_abschaltet_dann_verstummen_alle_registrierten_Zeichen_an_jedem_Ort()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await welt.GegebenAufgabenAsync("Login reparieren");
+        await using var seite = await welt.GegebenDerSuperadminImBrowserAufEntwicklungAsync();
+        await seite.PruefeAlleZeichenAsync();
+    }
+
+    [Test]
     public async Task Wenn_die_Sitzung_fehlt_oder_das_Passwort_gewechselt_werden_muss_dann_bleiben_die_Kuerzel_gesperrt()
     {
         await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
