@@ -214,7 +214,8 @@
     if (!sicht.lage.sichtbar) {
       schliesseLagemenue(false);
       kanbanE.tasten.schliesseFenster("info-editor");
-      knopf.focus();
+      if (knopf.checkVisibility()) knopf.focus();
+      else document.getElementById("mobilmenue").focus();
     } else if (sicht.entwurf) {
       kanbanE.tasten.oeffneFenster("info-editor");
       feld.focus();

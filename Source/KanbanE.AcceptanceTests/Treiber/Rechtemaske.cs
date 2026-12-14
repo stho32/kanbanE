@@ -35,7 +35,15 @@ internal sealed class Rechtemaske(IPage seite)
     public ILocator Dialog => seite.Locator("#rechte-selbst-dialog");
     public ILocator DialogAbbrechen => seite.Locator("#rechte-selbst-abbrechen");
     public ILocator DialogEntziehen => seite.Locator("#rechte-selbst-entziehen");
-    public ILocator Kopfeintrag => seite.Locator("#rechte-link");
+    public ILocator Kopfeintrag => seite.Locator("#rechte-link:visible, #aktionsmenue [href$='/rechte']");
+
+    public async Task ZeigeKopfzieleAsync()
+    {
+        var menue = seite.Locator("#mobilmenue");
+        if (!await menue.IsVisibleAsync()) return;
+        await Assertions.Expect(seite.Locator("#info-knopf:not([hidden])")).ToHaveCountAsync(1);
+        await menue.ClickAsync();
+    }
     public ILocator Hinweistitel => seite.Locator("#hinweis-titel");
     public ILocator Hinweistext => seite.Locator("#hinweis-text");
     public ILocator ZurBoardauswahl => seite.Locator("#hinweis-boardauswahl-knopf");

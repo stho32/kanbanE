@@ -59,3 +59,8 @@
 #hauptnavigation{display:flex;align-items:stretch;flex:none;position:relative}
 #hauptnavigation > :is(a,button){display:flex;align-items:center;justify-content:center;min-inline-size:var(--kd-ziel);padding:0 var(--kd-s3);background:none;border:0;color:var(--kd-head-link);font:inherit;text-decoration:none;cursor:pointer}
 #hauptnavigation > :is(a,button):is(:hover,[aria-expanded=true]){background:var(--kd-head-line)}
+@media (width >= 600px){#hauptnavigation #mobilmenue{display:none}}
+@media (width < 600px){
+  #hauptnavigation :is(#zum-board,#mehr),#konto :is(#rechte-link,#info-knopf){display:none}
+  #hauptnavigation #mobilmenue{min-inline-size:max(44px,var(--kd-ziel));font-size:22px}
+}

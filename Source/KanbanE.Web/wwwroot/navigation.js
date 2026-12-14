@@ -70,12 +70,31 @@
     const eintraege = angebotene().filter(ziel => ziel.hash).map(ziel => ({
       text: ziel.text, kuerzel: ziel.kuerzel, href: adresse(ziel)
     }));
-    kanbanE.menue.oeffne({ anker, eintraege });
+    if (anker.id === "mobilmenue") eintraege.unshift(...kopfziele());
+    kanbanE.menue.oeffne({ anker, name: anker.getAttribute("aria-label"), eintraege });
+  }
+
+  function kopfziele() {
+    const startDomElement = document.getElementById("zum-board");
+    const rechteDomElement = document.getElementById("rechte-link");
+    const infoDomElement = document.getElementById("info-knopf");
+    const eintraege = [{ text: startDomElement.textContent, href: startDomElement.hash }];
+    if (!rechteDomElement.hidden) eintraege.push({ text: rechteDomElement.textContent, href: rechteDomElement.hash });
+    if (!infoDomElement.hidden) eintraege.push({ text: "Info", aktion: () => infoDomElement.click() });
+    return eintraege;
   }
 
   if (kopfDomElement) {
+    const mobilDomElement = document.getElementById("mobilmenue");
+    mobilDomElement.addEventListener("click", () => zeigeMenue(mobilDomElement));
     const mehrDomElement = document.getElementById("mehr");
     mehrDomElement.addEventListener("click", () => zeigeMenue(mehrDomElement));
+    window.matchMedia("(width < 600px)").addEventListener("change", () => {
+      if (!kopfDomElement.querySelector('[aria-expanded="true"]')) return;
+      kanbanE.menue.schliesse(false, kopfDomElement);
+      if (mobilDomElement.checkVisibility()) mobilDomElement.focus();
+      else mehrDomElement.focus();
+    });
     window.addEventListener("hashchange", () => kanbanE.menue.schliesse(true, kopfDomElement));
   }
 

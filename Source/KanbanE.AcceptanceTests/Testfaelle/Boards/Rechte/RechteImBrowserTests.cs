@@ -31,6 +31,7 @@ public sealed class RechteImBrowserTests
         await rechte.ZaehleSchreibanfragenAsync();
 
         await rechte.OeffneAdresseAsync("#/board/entwicklung");
+        await rechte.ZeigeKopfzieleAsync();
         await Expect(rechte.Kopfeintrag).ToBeVisibleAsync();
         await rechte.Kopfeintrag.ClickAsync();
         await Expect(rechte.Bereich).ToBeVisibleAsync();

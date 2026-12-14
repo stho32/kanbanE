@@ -245,11 +245,15 @@ internal sealed class Boardumschalter(IPage seite)
     public async Task<IReadOnlyList<string>> UnerreichbareKopfelementeAsync()
     {
         var unerreichbar = new List<string>();
-        var auswahlImKopf = new List<string> { "#board-umschalter", "#info-knopf", "#kontoknopf" };
+        var auswahlImKopf = new List<string> { "#board-umschalter", "#kontoknopf" };
         var verwaltungStehtImKopf = await seite.EvaluateAsync<bool>("() => innerWidth >= 600");
         if (verwaltungStehtImKopf)
         {
-            auswahlImKopf.AddRange(["#board-einrichten-link", "#rechte-link"]);
+            auswahlImKopf.AddRange(["#zum-board", "#mehr", "#rechte-link", "#info-knopf"]);
+        }
+        else
+        {
+            auswahlImKopf.Add("#mobilmenue");
         }
         foreach (var auswahl in auswahlImKopf)
         {
@@ -269,7 +273,7 @@ internal sealed class Boardumschalter(IPage seite)
     public Task<string> VermesseKopfzeileAsync() => seite.EvaluateAsync<string>("""
         () => {
             const wurzel = document.documentElement;
-            const kopfeintraege = document.querySelectorAll(".kz .z1, #board-umschalter, #board-einrichten-link, #rechte-link, #info-knopf, #kontoknopf");
+            const kopfeintraege = document.querySelectorAll(".kz .z1, #board-umschalter, #hauptnavigation > *, #rechte-link, #info-knopf, #kontoknopf");
             const breiten = [...kopfeintraege].map(element => {
                 const breite = element.getBoundingClientRect().width;
                 return `${element.id || "Marke"}: ${breite}px`;
@@ -278,34 +282,34 @@ internal sealed class Boardumschalter(IPage seite)
         }
         """);
 
-    public async Task PruefeWegeZurVerwaltungAsync(bool imKontomenue)
+    public async Task PruefeWegeZurVerwaltungAsync(bool mobil)
     {
-        var konto = seite.GetByRole(AriaRole.Button, new() { NameRegex = new("^Konto von ") });
+        var anker = seite.Locator("#hauptnavigation button:visible");
         var info = seite.GetByRole(AriaRole.Button, new() { Name = "Info", Exact = true });
-        await Assertions.Expect(info).ToBeVisibleAsync();
+        if (mobil) await Assertions.Expect(info).ToBeHiddenAsync();
+        else await Assertions.Expect(info).ToBeVisibleAsync();
         foreach (var (name, seitenadresse) in new[] { ("Einrichten", "allgemein"), ("Rechte", "rechte") })
         {
             var kopflink = seite.GetByRole(AriaRole.Link, new() { Name = name, Exact = true });
-            var menueeintrag = seite.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true });
             var adresse = $"#/board/entwicklung/{seitenadresse}";
-            if (imKontomenue)
-            {
-                await Assertions.Expect(kopflink).ToHaveCountAsync(0);
-                await konto.TapAsync();
-                await Assertions.Expect(menueeintrag).ToHaveAttributeAsync("href", adresse);
-                await menueeintrag.TapAsync();
-                await Assertions.Expect(seite).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(adresse + "$"));
-                await Assertions.Expect(konto).ToHaveAttributeAsync("aria-expanded", "false");
-                await new Boardsicht(seite).WechsleZurAdresseAsync("#/board/entwicklung");
-                await new Boardsicht(seite).ZeigtTitelAsync("Entwicklung");
-            }
-            else
+            await seite.Locator("#kontoknopf").TapAsync();
+            await Assertions.Expect(seite.Locator("#kontomenue").GetByText(name)).ToHaveCountAsync(0);
+            await seite.Keyboard.PressAsync("Escape");
+            if (!mobil && name == "Rechte")
             {
                 await Assertions.Expect(kopflink).ToHaveAttributeAsync("href", adresse);
-                await konto.TapAsync();
-                await Assertions.Expect(menueeintrag).ToHaveCountAsync(0);
-                await seite.Keyboard.PressAsync("Escape");
+                continue;
             }
+            await Assertions.Expect(kopflink).ToHaveCountAsync(0);
+            await anker.TapAsync();
+            if (mobil) await Assertions.Expect(seite.GetByRole(AriaRole.Menuitem, new() { Name = "Info" })).ToBeVisibleAsync();
+            var eintrag = seite.GetByRole(AriaRole.Menuitem, new() { Name = name });
+            await Assertions.Expect(eintrag).ToHaveAttributeAsync("href", adresse);
+            await eintrag.TapAsync();
+            await Assertions.Expect(seite).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(adresse + "$"));
+            await Assertions.Expect(anker).ToHaveAttributeAsync("aria-expanded", "false");
+            await new Boardsicht(seite).WechsleZurAdresseAsync("#/board/entwicklung");
+            await new Boardsicht(seite).ZeigtTitelAsync("Entwicklung");
         }
     }
 
@@ -336,14 +340,17 @@ internal sealed class Boardumschalter(IPage seite)
 
     private async Task PruefeMenueRechteAsync(bool istVerwaltung)
     {
-        await seite.Locator("#kontoknopf").TapAsync();
-        await Assertions.Expect(seite.Locator("#kontomenue")).ToBeVisibleAsync();
-        var verwaltungslinks = seite.Locator("#kontomenue :is(#board-einrichten-link,#rechte-link):visible");
+        var anker = seite.Locator("#mobilmenue");
+        await anker.TapAsync();
+        var menue = seite.Locator("#aktionsmenue");
+        await Assertions.Expect(menue).ToBeVisibleAsync();
+        var verwaltungslinks = menue.Locator("[href$='/allgemein'],[href$='/rechte']");
         if (istVerwaltung)
         {
             await Assertions.Expect(verwaltungslinks).ToHaveCountAsync(2);
-            await Assertions.Expect(verwaltungslinks.First).ToBeFocusedAsync();
             await seite.Keyboard.PressAsync("ArrowDown");
+            await Assertions.Expect(verwaltungslinks.First).ToBeFocusedAsync();
+            await seite.Keyboard.PressAsync("End");
             await Assertions.Expect(verwaltungslinks.Last).ToBeFocusedAsync();
         }
         else
@@ -351,7 +358,7 @@ internal sealed class Boardumschalter(IPage seite)
             await Assertions.Expect(verwaltungslinks).ToHaveCountAsync(0);
         }
         await seite.Keyboard.PressAsync("Escape");
-        await Assertions.Expect(seite.Locator("#kontoknopf")).ToBeFocusedAsync();
+        await Assertions.Expect(anker).ToBeFocusedAsync();
     }
 
     private async Task PruefeGestaltDerKopfzieleAsync()

@@ -13,11 +13,22 @@ internal sealed partial class Boardinfo(IPage seite)
 
     public async Task BlendeEinAsync()
     {
-        await Knopf.ClickAsync();
+        await SchalteInfoAsync();
         await Assertions.Expect(Bereich).ToBeVisibleAsync();
     }
 
-    public Task SchliesseAsync() => Knopf.ClickAsync();
+    private async Task SchalteInfoAsync()
+    {
+        var menue = seite.Locator("#mobilmenue");
+        if (await menue.IsVisibleAsync())
+        {
+            await menue.ClickAsync();
+            await seite.GetByRole(AriaRole.Menuitem, new() { Name = "Info" }).ClickAsync();
+        }
+        else await Knopf.ClickAsync();
+    }
+
+    public Task SchliesseAsync() => SchalteInfoAsync();
     public Task ZeigtTextAsync(string text) => Assertions.Expect(Bereich.Locator("#info-inhalt")).ToContainTextAsync(text);
     public Task StelleBrowseruhrAsync() => seite.Clock.InstallAsync();
 
@@ -79,7 +90,7 @@ internal sealed partial class Boardinfo(IPage seite)
             await Assertions.Expect(Bereich.GetByRole(AriaRole.Button, new() { Name = "Speichert …", Exact = true })).ToBeDisabledAsync();
             if (weg == Infoschliessweg.KnopfInfo)
             {
-                await Knopf.ClickAsync();
+                await SchalteInfoAsync();
             }
             else
             {
