@@ -154,6 +154,15 @@ BoardLoeschenApiTests = [
     "Source/KanbanE.Web/ApiWege.cs",
     "Source/KanbanE.AcceptanceTests/Treiber/BoardLoeschApi.cs",
 ]
+# #303: PersonZustandApiTests liest die Karte (Zuständige samt Zustand) und das Board; I0106 (R00096) ergänzte `stillgelegt` im Leseweg
+# der Zuständigen, ohne dass die Klasse mitlief. Jede Änderung am Leseweg der Karte oder an den Zuständigen wählt sie, unkappbar.
+PersonZustandApiTests = [
+    "Source/KanbanE.BL/Aufgaben/Lesen/**/*.cs",
+    "Source/KanbanE.BL/Aufgaben/Zustaendige/**/*.cs",
+    "Source/KanbanE.Web/Aufgaben/Aufgabenleseantwort.cs",
+    "Source/KanbanE.Web/Aufgaben/Aufgabenleseendpunkt.cs",
+    "Source/KanbanE.Web/Boards/Kartenseitenantwort.cs",
+]
 
 [themen.Api]
 leit = ["BeschreibungspruefungTests"]

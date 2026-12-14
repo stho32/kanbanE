@@ -361,3 +361,9 @@ name = "Auch Spaltenwege müssen archivierte Boards verbergen (#282)"
 pfade = ["Source/KanbanE.Web/Boards/Spaltenendpunkt.cs"]
 muss = ["BoardArchivierungApiTests"]
 ohne_kappung = true
+
+[[fall]]
+name = "Leseweg der Karte und Zuständige wählen die Zustandsprobe der Personen (#303)"
+pfade = ["Source/KanbanE.BL/Aufgaben/Lesen/Zustaendiger.cs", "Source/KanbanE.BL/Aufgaben/Lesen/AufgabenleseRepository.cs", "Source/KanbanE.Web/Aufgaben/Aufgabenleseantwort.cs"]
+muss = ["PersonZustandApiTests"]
+ohne_kappung = true
