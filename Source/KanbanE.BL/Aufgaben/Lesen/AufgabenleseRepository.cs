@@ -1,3 +1,5 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Klassenvorgabe;
@@ -132,6 +134,31 @@ internal sealed class AufgabenleseRepository
                   END,
                   e.Position, s.Schluessel;
         """;
+
+    // Auflösung und Sichtbarkeit in EINER Abfrage: ein unbekannter Kreis, eine Nummer ohne Aufgabe und eine unsichtbare Aufgabe kosten dasselbe und liefern dasselbe (nichts).
+    // Der Vergleich ist ordinal (Binärkollation): kein Zugang über die Schreibweise des Kreises.
+    private static readonly string LiesSichtbareKennungImKreis = $$"""
+        SELECT a.Id
+          FROM dbo.Aufgabe      a
+          JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
+         WHERE n.Art = @Art
+           AND n.Kennung COLLATE Latin1_General_100_BIN2 = CONVERT(VARCHAR(40), @Kreis) COLLATE Latin1_General_100_BIN2
+           AND a.Nummer = @Nummer
+           AND {{Aufgabensichtbarkeit.IstSichtbar("a.Id")}};
+        """;
+
+    internal async Task<Aufgabenkennung?> LiesSichtbareKennungAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Nummernadresse adresse, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            .. Sichtbarkeitsfilter.Parameter(benutzer),
+            new("@Art", Nummernkreisarten.Wortlaut(adresse.Art)),
+            new("@Kreis", adresse.Kreis),
+            new("@Nummer", adresse.Nummer)
+        ];
+        var aufgaben = await sql.LiesAsync(LiesSichtbareKennungImKreis, parameter, leser => new Aufgabenkennung(leser.GetGuid(0)), ct);
+        return aufgaben.SingleOrDefault();
+    }
 
     internal async Task<Aufgabenkennung?> LiesKennungAsync(SqlVerbindung sql, EigeneAufgabenadresse adresse, CancellationToken ct)
     {

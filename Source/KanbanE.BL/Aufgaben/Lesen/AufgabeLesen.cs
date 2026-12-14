@@ -30,6 +30,30 @@ public sealed class AufgabeLesen(string verbindung)
         return await _sql.MitVerbindungAsync(verbindung, sql => LiesUeberEigeneAdresseAsync(sql, benutzer, eigeneAdresse, ct), ct);
     }
 
+    // Der Direktweg über Kreis und Nummer: die Sichtbarkeit steht schon in der Auflösung (eine Abfrage für unbekannt und unsichtbar), danach liest der Weg wie über die GUID.
+    public async Task<Aufgabenleseergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string? kreis, string? nummer, CancellationToken ct = default)
+    {
+        var adresse = Nummernadresse.Aus(kreis, nummer);
+        if (adresse is null)
+        {
+            return new Aufgabenleseergebnis.UngueltigeAufgabenkennung();
+        }
+
+        return await _sql.MitVerbindungAsync(verbindung, sql => LiesUeberNummernadresseAsync(sql, benutzer, adresse, ct), ct);
+    }
+
+    private async Task<Aufgabenleseergebnis> LiesUeberNummernadresseAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Nummernadresse adresse, CancellationToken ct)
+    {
+        sql.ZaehleGelieferteZeilen();
+        var kennung = await _aufgaben.LiesSichtbareKennungAsync(sql, benutzer, adresse, ct);
+        if (kennung is null)
+        {
+            return new Aufgabenleseergebnis.KeineSichtbareAufgabe(null, Lesemass(sql));
+        }
+
+        return await LiesGezaehltAsync(sql, benutzer, kennung, ct);
+    }
+
     private async Task<Aufgabenleseergebnis> LiesUeberEigeneAdresseAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer,
         EigeneAufgabenadresse adresse, CancellationToken ct)
     {
