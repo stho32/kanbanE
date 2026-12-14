@@ -9,6 +9,24 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Oberflaeche;
 public sealed class HauptnavigationTests
 {
     [Test]
+    public async Task Wenn_mi_im_Aufgabenfenster_abschaltet_dann_bleiben_Felder_und_Zustaendigkeit_unveraendert()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var neu = await welt.WennEinClientAnlegtAsync(await welt.MiAsync(), "Login reparieren", AufgabeAnlegen.Board, []);
+        Assert.That(neu.Status, Is.EqualTo(201));
+        await using var seite = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await seite.PruefeAbschaltenImAufgabenfensterAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_erste_Tastenwahl_spaet_scheitert_dann_bleibt_die_zweite_Wahl_wirksam()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var seite = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await seite.PruefeSchnelleTastenwahlAsync();
+    }
+
+    [Test]
     public async Task Wenn_mi_die_Tastenkuerzel_abschaltet_dann_gilt_das_in_einem_anderen_Browser_aber_nicht_fuer_jb()
     {
         await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();

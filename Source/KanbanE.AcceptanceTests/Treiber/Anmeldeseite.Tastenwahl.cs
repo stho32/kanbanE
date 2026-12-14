@@ -212,4 +212,59 @@ internal sealed partial class Anmeldeseite
         _seite.Request -= Zaehle;
         await _seite.EvaluateAsync("() => { window.zaehlen = false; window.nurZaehlen = false; kanbanE.tasten.setzeZeichenkuerzel(false); }");
     }
+
+    public async Task PruefeAbschaltenImAufgabenfensterAsync()
+    {
+        await Aufgabenfenster.KlickeKarteAsync("Login reparieren");
+        await Aufgabenfenster.ZeigtKopfAsync("#1", "Login reparieren");
+        await Expect(_seite.Locator(".zst-chip .person-kuerzel")).ToHaveCountAsync(0);
+        await _seite.Locator("#aufgabe-fenster-schliessen").PressAsync("?");
+        var antwort = await _seite.RunAndWaitForResponseAsync(() => Zeichenschalter.ClickAsync(), "**/api/wer/vorlieben");
+        Assert.That(antwort.Status, Is.EqualTo(200));
+        await Expect(Hilfe.Locator("li[aria-label$=', aus'] .tasten")).ToHaveTextAsync(new[] { "e aus", "b aus", "s aus", "k aus", "m aus", "? aus" });
+        await _seite.Keyboard.PressAsync("Escape");
+        await Expect(_seite.Locator("#aufgabe-fenster-schliessen")).ToBeFocusedAsync();
+        var schreiben = 0;
+        _seite.Request += (_, anfrage) =>
+        {
+            if (anfrage.Method != "GET" && anfrage.Url.Contains("/api/aufgaben/")) Interlocked.Increment(ref schreiben);
+        };
+        foreach (var taste in new[] { "e", "b", "s", "k", "m" })
+        {
+            await _seite.Keyboard.PressAsync(taste);
+            await Expect(_seite.Locator("#aufgabe-fenster-schliessen")).ToBeFocusedAsync();
+        }
+        await Expect(_seite.Locator(".zst-chip .person-kuerzel")).ToHaveCountAsync(0);
+        await _seite.Keyboard.PressAsync("Escape");
+        await Expect(_seite.Locator("#aufgabe-fenster")).ToBeHiddenAsync();
+        Assert.That(schreiben, Is.Zero);
+        await MeldeAbAsync();
+        Assert.That(await SpeicherschluesselAsync(), Is.EqualTo(new[] { "kanbanE.anzeige" }));
+        Assert.That(await SpiegelAsync(), Is.EqualTo("""{"thema":"system"}"""));
+        Assert.That(await _seite.EvaluateAsync<int>("sessionStorage.length"), Is.Zero);
+    }
+
+    public async Task PruefeSchnelleTastenwahlAsync()
+    {
+        await OeffneAnzeigeAsync();
+        await HalteAntwortDerErstenSicherungAnAsync(503);
+        var zweiteAntwort = _seite.WaitForResponseAsync(antwort => antwort.Url.EndsWith("/api/wer/vorlieben", StringComparison.Ordinal) && antwort.Status == 200);
+        try
+        {
+            await Zeichenschalter.ClickAsync();
+            await WarteAufErsteSicherungAmTorAsync();
+            await Expect(Zeichenschalter).ToHaveAttributeAsync("aria-checked", "false");
+            await Zeichenschalter.ClickAsync();
+            await Expect(Zeichenschalter).ToHaveAttributeAsync("aria-checked", "true");
+        }
+        finally
+        {
+            GibErsteSicherungFrei();
+        }
+        Assert.That((await zweiteAntwort).Request.PostData, Is.EqualTo("""{"tastenkuerzel":true}"""));
+        await Expect(Zeichenschalter).ToHaveAttributeAsync("aria-checked", "true");
+        await Expect(_seite.Locator("#anzeige-panel").GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+        await _seite.Keyboard.PressAsync("Escape");
+        await PruefeUmschalterMitTasteAsync();
+    }
 }
