@@ -5,6 +5,24 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed partial class Anmeldeseite
 {
+    public async Task PruefeGesperrteNavigationAsync()
+    {
+        await Expect(_seite.Locator("#hauptnavigation")).ToBeHiddenAsync();
+        await _seite.EvaluateAsync("() => document.activeElement.blur()");
+        await PruefeUnwirksameKuerzelAsync();
+    }
+
+    public async Task PruefeUnwirksameKuerzelAsync()
+    {
+        var vorher = _seite.Url;
+        await _seite.Keyboard.PressAsync("g");
+        await Expect(_seite.Locator("#folgemarke")).ToBeHiddenAsync();
+        await _seite.Keyboard.PressAsync("p");
+        await _seite.Keyboard.PressAsync("b");
+        await Expect(_seite.Locator("#board-popover")).ToBeHiddenAsync();
+        Assert.That(_seite.Url, Is.EqualTo(vorher));
+    }
+
     public async Task ZeigeEntwicklungFuerNavigationAsync()
     {
         await Boardsicht.WechsleZurAdresseAsync("#/board/entwicklung");
@@ -30,7 +48,12 @@ internal sealed partial class Anmeldeseite
             await FolgeAsync(taste);
             Assert.That(await WechselzahlAsync(), Is.Zero, taste);
         }
-        await FolgeAsync("p");
+        await _seite.Keyboard.PressAsync("g");
+        var marke = _seite.Locator("#hauptnavigation #folgemarke");
+        await Expect(marke).ToBeVisibleAsync();
+        Assert.That(await marke.EvaluateAsync<bool>("e => !e.closest('[aria-live],[role=status],[role=alert],[role=log]')"), Is.True);
+        await _seite.Keyboard.PressAsync("p");
+        await Expect(marke).ToBeHiddenAsync();
         await Expect(_seite.Locator("#personen-titel")).ToBeVisibleAsync();
         Assert.That(await WechselzahlAsync(), Is.EqualTo(1));
         await _seite.Keyboard.PressAsync("b");
@@ -70,6 +93,11 @@ internal sealed partial class Anmeldeseite
             if (klein) name = "Menü";
             var knopf = _seite.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
             await Expect(knopf).ToHaveAttributeAsync("aria-haspopup", "menu");
+            if (klein)
+            {
+                await Expect(knopf).ToHaveTextAsync("≡");
+                Assert.That(await knopf.EvaluateAsync<bool>("e => e.offsetWidth >= 44 && e.offsetHeight >= 44"), Is.True);
+            }
             await knopf.PressAsync("Enter");
             var erwartet = new List<string>();
             if (klein)
@@ -105,6 +133,8 @@ internal sealed partial class Anmeldeseite
         if (weg == "Menü") await _seite.GetByRole(AriaRole.Menuitem, new() { Name = "Einrichten, Kürzel g dann e" }).ClickAsync();
         else await FolgeAsync("e");
         await Expect(_seite.Locator("#allgemein-zum-board")).ToBeVisibleAsync();
+        await Expect(_seite.Locator("#allgemein-fehler")).ToHaveTextAsync("Du darfst den Titel dieses Boards nicht ändern.");
+        await Expect(Boardtitelfeld).ToBeHiddenAsync();
         Assert.That(SchreibendeApiAnfragen(), Is.EqualTo(vorher));
     }
 }

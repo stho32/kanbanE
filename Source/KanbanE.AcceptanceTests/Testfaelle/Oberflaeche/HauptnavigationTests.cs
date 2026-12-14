@@ -1,3 +1,5 @@
+using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Oberflaeche;
@@ -5,6 +7,31 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Oberflaeche;
 [TestFixture, Category("Browser"), Category("Akzeptanz")]
 public sealed class HauptnavigationTests
 {
+    [Test]
+    public async Task Wenn_die_Sitzung_fehlt_oder_das_Passwort_gewechselt_werden_muss_dann_bleiben_die_Kuerzel_gesperrt()
+    {
+        await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
+        await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
+        await using var seite = await welt.OeffneDieOberflaecheAsync();
+        await seite.OeffneAsync("/");
+        await seite.WarteAufAnmeldeseiteAsync();
+        await seite.PruefeGesperrteNavigationAsync();
+        await VergebenesPasswort.JbMeldetSichImBrowserAnAsync(seite, "#/board/entwicklung");
+        await seite.PruefePflichtseiteAsync(VergebenesPasswort.Jb);
+        await seite.PruefeGesperrteNavigationAsync();
+    }
+
+    [Test]
+    public async Task Wenn_das_Aufgabenfenster_offen_ist_dann_bleiben_Seite_und_Fenster_stehen()
+    {
+        await using var welt = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await welt.GegebenMiImBrowserAsync();
+        await seite.Aufgabenfenster.KlickeKarteAsync("Login reparieren");
+        await seite.Aufgabenfenster.ZeigtKopfAsync("#1", "Login reparieren");
+        await seite.PruefeUnwirksameKuerzelAsync();
+        await seite.Aufgabenfenster.ZeigtKopfAsync("#1", "Login reparieren");
+    }
+
     [TestCase("superadmin", true)]
     [TestCase("mi", true)]
     [TestCase("tk", false)]

@@ -1067,6 +1067,13 @@ wirkung = "thema"
 thema = "Benutzer"
 flaeche = "browser"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/navigation.js"
+wirkung = "thema"
+thema = "Oberflaeche"
+flaeche = "browser"
+direkt = ["HauptnavigationTests", "KopfzeileSchmalImBrowserTests", "MenueBausteinImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/navigation.test.cjs"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/tasten.js"
 wirkung = "thema"
 thema = "Oberflaeche"
