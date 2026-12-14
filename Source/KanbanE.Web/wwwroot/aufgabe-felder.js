@@ -1874,7 +1874,10 @@
 
   window.addEventListener("beforeunload", warnVorDemVerlassen);
   // `kopf`: der Titeleditor steht im Kopfplatz des Fensters; Esc dort gehört diesem Abschnitt.
-  kanbanE.aufgabenfenster.abschnitt({ name: "felder", ort: "daten", kopf: true, reihenfolge: 10, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc,
+  kanbanE.aufgabenfenster.abschnitt({ name: "felder",
+    kuerzel: { taste: "e", text: "Titel bearbeiten", aktion: beginneTitel,
+      angeboten: () => zustand !== null && zustand.aufgabe.darfBearbeiten === true && zustand.titel === null },
+    ort: "daten", kopf: true, reihenfolge: 10, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc,
     haeltAuf: haeltAuf, beiNeuemStand: beiNeuemStand, haeltStandZurueck: haeltStandZurueck });
   kanbanE.aufgabeFelder = { tagAusDeutsch: tagAusDeutsch, anzeigeDerFaelligkeit: anzeigeDerFaelligkeit, deutschAusIso: deutschAusIso };
 }());

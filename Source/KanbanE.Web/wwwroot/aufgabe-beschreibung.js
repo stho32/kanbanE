@@ -549,7 +549,10 @@
   }
 
   window.addEventListener("beforeunload", warnVorDemVerlassen);
-  kanbanE.aufgabenfenster.abschnitt({ name: "beschreibung", reihenfolge: 10, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc, haeltAuf: haeltAuf,
+  kanbanE.aufgabenfenster.abschnitt({ name: "beschreibung",
+    kuerzel: { taste: "b", text: "Beschreibung bearbeiten", aktion: beginneEntwurf,
+      angeboten: () => zustand !== null && zustand.darfBearbeiten && zustand.entwurf === null },
+    reihenfolge: 10, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc, haeltAuf: haeltAuf,
     beiNeuemStand: beiNeuemStand });
   kanbanE.aufgabeBeschreibung = { zaehleCodepunkte: zaehleCodepunkte };
 }());
