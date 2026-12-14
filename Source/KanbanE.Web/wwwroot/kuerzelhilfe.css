@@ -1,0 +1,22 @@
+#kuerzelhilfe{margin:auto;padding:0;width:440px;max-width:100%;max-height:min(640px,100dvh);overflow:auto;
+  color:var(--kd-text);background:var(--kd-surface);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow-mod);overflow-wrap:anywhere}
+#kuerzelhilfe::backdrop{background:var(--kd-scrim)}
+#kuerzelhilfe header{padding:var(--kd-s5);background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
+#kuerzelhilfe h2{margin:0;font-size:18px;font-weight:600;width:fit-content;max-width:100%}
+#kuerzelhilfe h2:focus{outline:2px solid var(--kd-accent-ink);outline-offset:3px}
+#kuerzelhilfe header p{margin:var(--kd-s3) 0 0;color:var(--kd-muted)}
+#kuerzelhilfe-gruppen{padding:0 var(--kd-s5) var(--kd-s4)}
+#kuerzelhilfe h3{font-size:14px;color:var(--kd-accent-ink);margin:var(--kd-s4) 0 var(--kd-s2)}
+#kuerzelhilfe ul{list-style:none;padding:0;margin:0}
+#kuerzelhilfe li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--kd-row);padding-block:2px}
+#kuerzelhilfe li+li{border-top:1px solid var(--kd-line)}
+#kuerzelhilfe .tasten{color:var(--kd-muted)}
+#kuerzelhilfe kbd,#kuerzelhilfe-oeffnen kbd{display:inline-block;text-align:center;min-width:24px;padding:1px 6px;font:500 13px/1.4 var(--kd-mono);
+  background:var(--kd-sunken);color:var(--kd-text);border:1px solid var(--kd-line-strong)}
+#kuerzelhilfe footer{display:flex;justify-content:flex-end;padding:var(--kd-s4) var(--kd-s5)}
+#kuerzelhilfe .btn,#kuerzelhilfe-oeffnen{min-height:max(44px,var(--kd-ziel))}
+#kuerzelhilfe-oeffnen{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:599px){
+  #kuerzelhilfe{width:100%}
+  #kuerzelhilfe li{flex-wrap:wrap}
+}

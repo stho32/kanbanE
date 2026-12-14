@@ -8,6 +8,7 @@
 <title>kanbanE</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/kd-tokens.css">
+<link rel="stylesheet" href="/kuerzelhilfe.css">
 <link rel="stylesheet" href="/kd-base.css">
 <link rel="stylesheet" href="/einrichtung.css">
 <link rel="stylesheet" href="/anmeldung.css">
@@ -1217,6 +1218,11 @@
 </div>
 </aside>
 </div>
+<dialog id="kuerzelhilfe" aria-labelledby="kuerzelhilfe-titel" aria-describedby="kuerzelhilfe-ort">
+<header><h2 id="kuerzelhilfe-titel" tabindex="-1" autofocus>Tastenkürzel</h2><p id="kuerzelhilfe-ort"></p></header>
+<div id="kuerzelhilfe-gruppen"></div>
+<footer><button class="btn" type="button">Schließen</button></footer>
+</dialog>
 <dialog class="aufgabe-dialog" id="aufgabe-fenster" aria-labelledby="aufgabe-fenster-titel">
 <header class="aufgabe-kopf">
 <div class="aufgabe-kopftitel">
@@ -1851,6 +1857,7 @@
 <script src="/personen-auswahl.js"></script>
 <script src="/aufgabe-zustaendige.js"></script>
 <script src="/aufgabe-neu.js"></script>
+<script src="/kuerzelhilfe.js"></script>
 <footer class="fuss"><a href="/LIZENZEN.md" target="_blank" rel="noopener">Lizenzen<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></footer>
 </body>
 </html>
