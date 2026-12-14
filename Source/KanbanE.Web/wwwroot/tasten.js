@@ -9,8 +9,14 @@
   let offenesFenster = "";
 
   function registriere(eintrag) {
+    if (!/^\S+( \S+)?$/.test(eintrag.kombination)) {
+      throw new Error("Ungültige Tastenfolge: " + eintrag.kombination);
+    }
     const gibtEsSchon = eintraege.some(function (vorhandener) {
-      return vorhandener.ort === eintrag.ort && vorhandener.kombination === eintrag.kombination;
+      if (vorhandener.ort !== eintrag.ort && vorhandener.ort !== "*" && eintrag.ort !== "*") return false;
+      const a = vorhandener.kombination;
+      const b = eintrag.kombination;
+      return a === b || a.startsWith(b + " ") || b.startsWith(a + " ");
     });
     if (gibtEsSchon) {
       throw new Error("Die Kombination " + eintrag.kombination + " ist im Ort " + eintrag.ort + " schon vergeben.");
@@ -35,10 +41,13 @@
     }
   }
 
+  function eintraegeAmOrt(ort) {
+    const istSeite = ort === aktuellerOrt && !offenesFenster && geltenderOrt() !== null;
+    return eintraege.filter(e => e.ort === ort || (istSeite && e.ort === "*"));
+  }
+
   function liste(ort) {
-    return eintraege.filter(function (eintrag) {
-      return eintrag.ort === ort;
-    }).map(function (eintrag) {
+    return eintraegeAmOrt(ort).map(function (eintrag) {
       return { kombination: eintrag.kombination, text: eintrag.text };
     });
   }
@@ -84,7 +93,7 @@
 
     const taste = kombinationAus(ereignis);
     const ort = geltenderOrt();
-    const passende = eintraege.filter(e => e.ort === ort);
+    const passende = eintraegeAmOrt(ort);
     if (ausstehend && Date.now() < ausstehend.bis) {
       if (ereignis.key === "Escape" || istEingabefeld(ereignis.target)) return null;
       return findeEintrag(passende, ausstehend.praefix + " " + taste, ereignis);
@@ -122,7 +131,7 @@
 
     const fremdesFensterIstOffen = document.querySelector('[role="dialog"]:not([hidden]):not(dialog), [role="menu"]:not([hidden]), dialog[open]') !== null;
     if (fremdesFensterIstOffen) {
-      return "";
+      return null;
     }
 
     return aktuellerOrt;
