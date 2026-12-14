@@ -30,9 +30,16 @@ internal sealed class Lesewegeabtastung(Sichtbarkeitswelt welt)
         return menge;
     }
 
+    private const string Aufgabenliste = "/api/aufgaben";
+
     // Pfad eines Wegs für „Personal“; die Mengenwege fragen mit der Suche nach dem Marker.
     public static string Pfad(Leseweg weg, Sichtbarkeitswelt welt)
     {
+        if (weg.Wirkung == "sichtbare" && weg.Muster == Aufgabenliste)
+        {
+            return weg.Muster + "?limit=200";
+        }
+
         if (weg.Wirkung == "sichtbare")
         {
             return weg.Muster + "?q=" + Marker.Text;
@@ -183,7 +190,8 @@ internal sealed class Lesewegeabtastung(Sichtbarkeitswelt welt)
     // Die Mengenwege nennen „Personal“ genau einmal (Liste, Suche), die Übersicht trägt die Rolle „über Superadmin“, das Archiv nennt es nicht.
     private static IEnumerable<string> PruefeMengenweg(Leseweg weg, Apiantwort alsMi, Apiantwort alsSa, string zugang)
     {
-        if (weg.Wirkung != "sichtbare")
+        // Die Aufgabenliste trägt den Slug je Aufgabe und Board, nicht einmal je Liste: sie hat ihren eigenen Vergleich (Sichtbarkeitstest und Liste über die Schnittstelle).
+        if (weg.Wirkung != "sichtbare" || weg.Muster == Aufgabenliste)
         {
             yield break;
         }
