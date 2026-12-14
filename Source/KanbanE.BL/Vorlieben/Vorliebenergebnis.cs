@@ -8,7 +8,7 @@ public abstract record Vorliebenergebnis
 
     public sealed record Gesetzt(Anzeigevorlieben Satz) : Vorliebenergebnis;
 
-    // Leere Änderung, unbekanntes oder doppeltes Feld, Wert kein Text (auch null): `anfrage.ungueltig`.
+    // Leere Änderung, unbekanntes oder doppeltes Feld, falscher Werttyp (auch null): `anfrage.ungueltig`.
     public sealed record FormUngueltig : Vorliebenergebnis;
 
     // Text, der kein Thema ist: `vorlieben.ungueltig`.

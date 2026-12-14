@@ -6,6 +6,39 @@ namespace KanbanE.BL.Tests.Vorlieben;
 // B0967 (R00099, Angriffsmatrix I0163 B3, B10, E2–E10): Form und Wert werden vor jedem Zugriff geprüft; abgewiesen heißt: Zähler 0.
 public sealed class VorliebenTests
 {
+    [Test]
+    public async Task Wenn_ein_Teil_falsch_ist_dann_gibt_es_keinen_Zugriff()
+    {
+        var zugriff = new FakeVorliebenzugriff();
+        Vorliebenfeld aus = new("tastenkuerzel", null, false);
+        Vorliebenfeld falsch = new("thema", "x");
+        Vorliebenfeld[][] fehler = [[aus, aus], [aus, new("tastenkuerzel", null, true)], [Dunkel, Dunkel, aus],
+            [new("tastenkuerzel", "false")], [new("tastenkuerzel", "true")], [new("tastenkuerzel", null)],
+            [new("Tastenkuerzel", null, false)], [aus, new("thema", null, false)], [Dunkel, new("tastenkuerzel", "1")],
+            [falsch, new("tastenkuerzel", "false")], [aus, new("x", "1")]];
+        foreach (var felder in fehler)
+            Assert.That(await Setzen(zugriff).SetzeAsync(7, felder), Is.TypeOf<Vorliebenergebnis.FormUngueltig>());
+        Assert.That(await Setzen(zugriff).SetzeAsync(7, [aus, falsch]), Is.TypeOf<Vorliebenergebnis.WertUngueltig>());
+        Assert.That(zugriff.Zugriffe, Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_die_Wahl_typisiert_ist_dann_erreicht_genau_die_Teilaenderung_den_Zugriff()
+    {
+        var zugriff = new FakeVorliebenzugriff();
+        Vorliebenfeld aus = new("tastenkuerzel", null, false);
+        var setzen = Setzen(zugriff);
+        Assert.That(await setzen.SetzeAsync(7, [aus]), Is.TypeOf<Vorliebenergebnis.Gesetzt>());
+        Assert.That(zugriff.Letzte, Is.EqualTo(new Vorliebenaenderung(null, false)));
+        await setzen.SetzeAsync(7, [aus, Dunkel]);
+        Assert.That(zugriff.Letzte, Is.EqualTo(new Vorliebenaenderung(Thema.Dunkel, false)));
+        await setzen.SetzeAsync(7, [new("thema", "hell")]);
+        Assert.That(zugriff.Letzte, Is.EqualTo(new Vorliebenaenderung(Thema.Hell, null)));
+        var ausfall = new FakeVorliebenzugriff { Ausfall = true };
+        Assert.That(await Setzen(ausfall).SetzeAsync(7, [Dunkel, aus]), Is.TypeOf<Vorliebenergebnis.Ueberlastet>());
+        Assert.That(ausfall.Schreibvorgaenge, Is.Zero);
+    }
+
     private static readonly Vorliebenfeld Dunkel = new("thema", "dunkel");
 
     [Test]
@@ -136,6 +169,8 @@ public sealed class VorliebenTests
     {
         public Dictionary<int, Thema> Zeilen { get; } = [];
 
+        public Vorliebenaenderung? Letzte { get; private set; }
+
         public int Zugriffe { get; private set; }
 
         public int Schreibvorgaenge { get; private set; }
@@ -165,7 +200,7 @@ public sealed class VorliebenTests
             return Task.FromResult(satz);
         }
 
-        public Task<Anzeigevorlieben> SetzeThemaAsync(int benutzerId, Thema thema, DateTimeOffset jetzt, CancellationToken ct)
+        public Task<Anzeigevorlieben> SetzeAsync(int benutzerId, Vorliebenaenderung aenderung, DateTimeOffset jetzt, CancellationToken ct)
         {
             Zugriffe++;
             if (Ausfall)
@@ -173,9 +208,11 @@ public sealed class VorliebenTests
                 throw new VorliebenUeberlastetException(new InvalidOperationException("aus"));
             }
 
+            Letzte = aenderung;
+            var thema = aenderung.Thema.GetValueOrDefault(Zeilen.GetValueOrDefault(benutzerId));
             Schreibvorgaenge++;
             Zeilen[benutzerId] = thema;
-            return Task.FromResult(new Anzeigevorlieben(thema));
+            return Task.FromResult(new Anzeigevorlieben(thema, aenderung.Tastenkuerzel.GetValueOrDefault(true)));
         }
     }
 }

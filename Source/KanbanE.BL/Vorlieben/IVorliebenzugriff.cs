@@ -6,7 +6,7 @@ public interface IVorliebenzugriff
     Task<Anzeigevorlieben?> LiesAsync(int benutzerId, CancellationToken ct);
 
     // Legt die Zeile an oder ändert sie; liefert den Satz, der danach gilt. Wirft VorliebenUeberlastetException, wenn die Datenbank nicht antwortet.
-    Task<Anzeigevorlieben> SetzeThemaAsync(int benutzerId, Thema thema, DateTimeOffset jetzt, CancellationToken ct);
+    Task<Anzeigevorlieben> SetzeAsync(int benutzerId, Vorliebenaenderung aenderung, DateTimeOffset jetzt, CancellationToken ct);
 }
 
 public sealed class VorliebenUeberlastetException(Exception ursache) : Exception("Die Datenbank der Vorlieben antwortet nicht.", ursache);

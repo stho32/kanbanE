@@ -8,6 +8,79 @@ namespace KanbanE.BL.IntegrationTests.Vorlieben;
 [TestFixture]
 public sealed class VorliebenRepositoryTests
 {
+    [Test]
+    public void Wenn_die_Wahl_gespeichert_wird_dann_ist_sie_kein_Recht_und_kein_SQL_Text()
+    {
+        var quelle = Welt.Quellordner();
+        foreach (var projekt in new[] { "KanbanE.BL", "KanbanE.Web" })
+        {
+            var fremde = Directory.GetFiles(Path.Combine(quelle, projekt), "*.cs", SearchOption.AllDirectories)
+                .Where(p => !p.Contains("/Vorlieben/") && !p.Contains("/obj/"));
+            foreach (var datei in fremde)
+                Assert.That(File.ReadAllText(datei), Does.Not.Contain("Tastenkuerzel").IgnoreCase, datei);
+        }
+        var text = File.ReadAllText(Path.Combine(quelle, "KanbanE.BL", "Vorlieben", "VorliebenRepository.cs"));
+        Assert.That(text, Does.Contain("@Tastenkuerzel").And.Not.Contain("Vorliebenfeld").And.Not.Contain("$\""));
+        Assert.That(text, Does.Contain("WITH (UPDLOCK, HOLDLOCK)").And.Contain("InTransaktionAsync"));
+    }
+
+    [Test]
+    public async Task Wenn_zwei_erste_Teilwahlen_konkurrieren_dann_bleibt_eine_vollstaendige_Zeile()
+    {
+        await using var welt = await Welt.AnlegenAsync();
+        var setzen = new VorliebenSetzen(welt.Repository, TimeProvider.System);
+        for (var lauf = 0; lauf < 150; lauf++)
+        {
+            var id = await welt.LegeFrischenBenutzerAnAsync(lauf);
+            var tor = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var erste = (lauf % 3) switch
+            {
+                0 => new Vorliebenfeld("thema", "dunkel"),
+                1 => new Vorliebenfeld("thema", "hell"),
+                _ => new Vorliebenfeld("tastenkuerzel", null, true)
+            };
+            var zweite = new Vorliebenfeld("tastenkuerzel", null, false);
+            async Task Schreibe(Vorliebenfeld feld)
+            {
+                await tor.Task;
+                Assert.That(await setzen.SetzeAsync(id, [feld]), Is.TypeOf<Vorliebenergebnis.Gesetzt>());
+            }
+            if (lauf % 2 == 0) (erste, zweite) = (zweite, erste);
+            var beide = Task.WhenAll(Schreibe(erste), Schreibe(zweite));
+            tor.SetResult();
+            await beide;
+            var satz = await welt.Repository.LiesAsync(id, CancellationToken.None);
+            Assert.That(await welt.ZeilenAsync(), Is.EqualTo(lauf + 1));
+            Assert.That(satz!.Thema, Is.EqualTo(new[] { Thema.Dunkel, Thema.Hell, Thema.System }[lauf % 3]));
+            if (lauf % 3 != 2) Assert.That(satz.Tastenkuerzel, Is.False);
+        }
+    }
+
+    [Test]
+    public async Task Wenn_eine_Teilwahl_auf_fuenfzig_andere_trifft_dann_bleibt_sie_erhalten()
+    {
+        await using var welt = await Welt.AnlegenAsync();
+        var setzen = new VorliebenSetzen(welt.Repository, TimeProvider.System);
+        async Task Schreibe(params Vorliebenfeld[] felder) =>
+            Assert.That(await setzen.SetzeAsync(welt.Mi, felder), Is.TypeOf<Vorliebenergebnis.Gesetzt>());
+        Vorliebenfeld dunkel = new("thema", "dunkel");
+        Vorliebenfeld hell = new("thema", "hell");
+        Vorliebenfeld an = new("tastenkuerzel", null, true);
+        Vorliebenfeld aus = new("tastenkuerzel", null, false);
+        for (var lauf = 0; lauf < 50; lauf++)
+        {
+            await Schreibe(dunkel, an);
+            var themen = new[] { hell, new("thema", "system") };
+            await Task.WhenAll(Enumerable.Range(0, 50).Select(i => Schreibe(themen[i % 2])).Append(Schreibe(aus)));
+            Assert.That((await welt.Repository.LiesAsync(welt.Mi, default))!.Tastenkuerzel, Is.False);
+            var tasten = new[] { aus, an };
+            await Task.WhenAll(Enumerable.Range(0, 50).Select(i => Schreibe(tasten[i % 2])).Append(Schreibe(dunkel)));
+            Assert.That((await welt.Repository.LiesAsync(welt.Mi, default))!.Thema, Is.EqualTo(Thema.Dunkel));
+        }
+        Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
+        Assert.That(await welt.Repository.LiesAsync(welt.Jb, default), Is.Null);
+    }
+
     private static readonly DateTimeOffset Jetzt = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
 
     [Test]
@@ -26,14 +99,14 @@ public sealed class VorliebenRepositoryTests
     {
         await using var welt = await Welt.AnlegenAsync();
 
-        var gesetzt = await welt.Repository.SetzeThemaAsync(welt.Mi, Thema.Dunkel, Jetzt, CancellationToken.None);
+        var gesetzt = await welt.Repository.SetzeAsync(welt.Mi, new(Thema.Dunkel, null), Jetzt, CancellationToken.None);
 
         Assert.That(gesetzt, Is.EqualTo(new Anzeigevorlieben(Thema.Dunkel)));
         Assert.That(await welt.Repository.LiesAsync(welt.Mi, CancellationToken.None), Is.EqualTo(new Anzeigevorlieben(Thema.Dunkel)));
         Assert.That(await welt.Repository.LiesAsync(welt.Jb, CancellationToken.None), Is.Null, "jb sieht den Satz von mi nie");
 
-        await welt.Repository.SetzeThemaAsync(welt.Mi, Thema.Hell, Jetzt.AddMinutes(1), CancellationToken.None);
-        await welt.Repository.SetzeThemaAsync(welt.Mi, Thema.Hell, Jetzt.AddMinutes(2), CancellationToken.None);
+        await welt.Repository.SetzeAsync(welt.Mi, new(Thema.Hell, null), Jetzt.AddMinutes(1), CancellationToken.None);
+        await welt.Repository.SetzeAsync(welt.Mi, new(Thema.Hell, null), Jetzt.AddMinutes(2), CancellationToken.None);
 
         Assert.That(await welt.Repository.LiesAsync(welt.Mi, CancellationToken.None), Is.EqualTo(new Anzeigevorlieben(Thema.Hell)));
         Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1), "eine Zeile, auch nach dreimal Setzen");
@@ -44,8 +117,8 @@ public sealed class VorliebenRepositoryTests
     public async Task Eine_stillgelegte_Person_behaelt_ihre_Zeile_und_die_Zeile_von_jb_aendert_sich_nie()
     {
         await using var welt = await Welt.AnlegenAsync();
-        await welt.Repository.SetzeThemaAsync(welt.Jb, Thema.Hell, Jetzt, CancellationToken.None);
-        await welt.Repository.SetzeThemaAsync(welt.Mi, Thema.Dunkel, Jetzt, CancellationToken.None);
+        await welt.Repository.SetzeAsync(welt.Jb, new(Thema.Hell, null), Jetzt, CancellationToken.None);
+        await welt.Repository.SetzeAsync(welt.Mi, new(Thema.Dunkel, null), Jetzt, CancellationToken.None);
 
         await Datenbank.FuehreAusAsync(welt.Verbindung, "UPDATE dbo.Benutzer SET GeloeschtAm = SYSDATETIMEOFFSET() WHERE Anmeldename = N'mi';");
 
@@ -65,12 +138,12 @@ public sealed class VorliebenRepositoryTests
             var hell = Task.Run(async () =>
             {
                 await tor.Task;
-                return await welt.Repository.SetzeThemaAsync(benutzer, Thema.Hell, Jetzt, CancellationToken.None);
+                return await welt.Repository.SetzeAsync(benutzer, new(Thema.Hell, null), Jetzt, CancellationToken.None);
             });
             var dunkel = Task.Run(async () =>
             {
                 await tor.Task;
-                return await welt.Repository.SetzeThemaAsync(benutzer, Thema.Dunkel, Jetzt, CancellationToken.None);
+                return await welt.Repository.SetzeAsync(benutzer, new(Thema.Dunkel, null), Jetzt, CancellationToken.None);
             });
             tor.SetResult();
             await Task.WhenAll(hell, dunkel);
@@ -89,7 +162,7 @@ public sealed class VorliebenRepositoryTests
         Thema[] werte = [Thema.Hell, Thema.Dunkel, Thema.System];
 
         var aufrufe = Enumerable.Range(0, 50)
-            .Select(nummer => Task.Run(() => welt.Repository.SetzeThemaAsync(welt.Mi, werte[nummer % 3], Jetzt.AddSeconds(nummer), CancellationToken.None)));
+            .Select(nummer => Task.Run(() => welt.Repository.SetzeAsync(welt.Mi, new(werte[nummer % 3], null), Jetzt.AddSeconds(nummer), CancellationToken.None)));
         await Task.WhenAll(aufrufe);
 
         Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
@@ -101,7 +174,7 @@ public sealed class VorliebenRepositoryTests
     {
         var repository = new VorliebenRepository(SqlServerZugang.VerbindungszeichenfolgeMitDatenbank("kanbanE_Test_gibt_es_nicht"));
 
-        Assert.ThrowsAsync<VorliebenUeberlastetException>(() => repository.SetzeThemaAsync(1, Thema.Dunkel, Jetzt, CancellationToken.None));
+        Assert.ThrowsAsync<VorliebenUeberlastetException>(() => repository.SetzeAsync(1, new(Thema.Dunkel, null), Jetzt, CancellationToken.None));
         Assert.ThrowsAsync<VorliebenUeberlastetException>(() => repository.LiesAsync(1, CancellationToken.None));
         await Task.CompletedTask;
     }

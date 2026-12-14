@@ -9,7 +9,7 @@ public sealed class VorliebenRepository(string verbindung) : IVorliebenzugriff
     private readonly SqlZugriff _sql = new();
 
     private const string LiesSatz = """
-        SELECT Thema
+        SELECT Thema, Tastenkuerzel
           FROM dbo.Benutzervorliebe
          WHERE BenutzerId = @BenutzerId;
         """;
@@ -24,14 +24,17 @@ public sealed class VorliebenRepository(string verbindung) : IVorliebenzugriff
 
     private const string Aendere = """
         UPDATE dbo.Benutzervorliebe
-           SET Thema       = @Thema,
+           SET Thema = COALESCE(@Thema, Thema),
+               Tastenkuerzel = COALESCE(@Tastenkuerzel, Tastenkuerzel),
                GeaendertAm = @GeaendertAm
+        OUTPUT inserted.Thema, inserted.Tastenkuerzel
          WHERE BenutzerId  = @BenutzerId;
         """;
 
     private const string Lege = """
-        INSERT INTO dbo.Benutzervorliebe (BenutzerId, Thema, GeaendertAm)
-        VALUES (@BenutzerId, @Thema, @GeaendertAm);
+        INSERT INTO dbo.Benutzervorliebe (BenutzerId, Thema, Tastenkuerzel, GeaendertAm)
+        OUTPUT inserted.Thema, inserted.Tastenkuerzel
+        VALUES (@BenutzerId, COALESCE(@Thema, N'system'), COALESCE(@Tastenkuerzel, 1), @GeaendertAm);
         """;
 
     public async Task<Anzeigevorlieben?> LiesAsync(int benutzerId, CancellationToken ct)
@@ -39,8 +42,8 @@ public sealed class VorliebenRepository(string verbindung) : IVorliebenzugriff
         try
         {
             var zeilen = await _sql.MitVerbindungAsync(verbindung,
-                sql => sql.LiesAsync(LiesSatz, [new Abfrageparameter("@BenutzerId", benutzerId)], leser => leser.GetString(0), ct), ct);
-            return ZuSatz(zeilen);
+                sql => sql.LiesAsync(LiesSatz, [new Abfrageparameter("@BenutzerId", benutzerId)], ZuSatz, ct), ct);
+            return zeilen.SingleOrDefault();
         }
         catch (SqlException fehler) when (!ct.IsCancellationRequested)
         {
@@ -48,15 +51,20 @@ public sealed class VorliebenRepository(string verbindung) : IVorliebenzugriff
         }
     }
 
-    public async Task<Anzeigevorlieben> SetzeThemaAsync(int benutzerId, Thema thema, DateTimeOffset jetzt, CancellationToken ct)
+    public async Task<Anzeigevorlieben> SetzeAsync(int benutzerId, Vorliebenaenderung aenderung, DateTimeOffset jetzt, CancellationToken ct)
     {
         try
         {
-            await _sql.MitVerbindungAsync(verbindung, sql => sql.InTransaktionAsync(async tx =>
+            return await _sql.MitVerbindungAsync(verbindung, sql => sql.InTransaktionAsync(async tx =>
             {
+                object wort = DBNull.Value;
+                if (aenderung.Thema is Thema thema) wort = Themaregel.AlsWort(thema);
+                object tasten = DBNull.Value;
+                if (aenderung.Tastenkuerzel is bool an) tasten = an;
                 Abfrageparameter[] parameter =
                 [
-                    new("@BenutzerId", benutzerId), new("@Thema", Themaregel.AlsWort(thema)), new("@GeaendertAm", jetzt)
+                    new("@BenutzerId", benutzerId), new("@Thema", wort),
+                    new("@Tastenkuerzel", tasten), new("@GeaendertAm", jetzt)
                 ];
                 var vorhanden = await tx.LiesAsync(SperreLiesPruefe, [parameter[0]], leser => leser.GetInt32(0), ct);
                 var hatZeile = vorhanden.Single() == 1;
@@ -66,9 +74,9 @@ public sealed class VorliebenRepository(string verbindung) : IVorliebenzugriff
                     anweisung = Aendere;
                 }
 
-                return await tx.FuehreAusAsync(anweisung, parameter, ct);
+                var saetze = await tx.LiesAsync(anweisung, parameter, ZuSatz, ct);
+                return saetze.Single();
             }, ct), ct);
-            return new Anzeigevorlieben(thema);
         }
         catch (SqlException fehler) when (!ct.IsCancellationRequested)
         {
@@ -76,14 +84,12 @@ public sealed class VorliebenRepository(string verbindung) : IVorliebenzugriff
         }
     }
 
-    private static Anzeigevorlieben? ZuSatz(List<string> zeilen)
+    private static Anzeigevorlieben ZuSatz(SqlDataReader leser)
     {
-        if (zeilen.Count == 0)
+        if (Themaregel.Lies(leser.GetString(0)) is not Thema thema)
         {
-            return null;
+            throw new InvalidOperationException("Unbekanntes Thema in der Datenbank.");
         }
-
-        var thema = Themaregel.Lies(zeilen[0]) ?? throw new InvalidOperationException("Die Datenbank hält ein Thema außerhalb der drei Werte.");
-        return new Anzeigevorlieben(thema);
+        return new Anzeigevorlieben(thema, leser.GetBoolean(1));
     }
 }
