@@ -79,6 +79,7 @@ public sealed class AufgabeMigrationTests
 
         Assert.That(indizes, Is.EqualTo(
             "Aufgabe:PK_Aufgabe:1:Id:|" +
+            "Aufgabe:UX_Aufgabe_Eingang:1:Eingang:|" +
             "Aufgabe:UX_Aufgabe_Nummer:1:NummernkreisId,Nummer:([Nummer] IS NOT NULL)|" +
             "AufgabeEreignis:IX_AufgabeEreignis_Aufgabe:0:AufgabeId,Nr:|" +
             "AufgabeEreignis:PK_AufgabeEreignis:1:Nr:|" +

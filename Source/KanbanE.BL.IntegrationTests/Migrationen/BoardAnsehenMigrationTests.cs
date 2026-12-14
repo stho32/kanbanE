@@ -44,6 +44,7 @@ public sealed class BoardAnsehenMigrationTests
         Assert.That(schluessel, Is.EqualTo(
             "BoardNutzung:IX_BoardNutzung_Benutzer_ZuletztAm:00:BenutzerId,ZuletztAm DESC,BoardId INCLUDE|" +
             "BoardNutzung:PK_BoardNutzung:11:BenutzerId,BoardId|" +
+            "Platz:IX_Platz_Aufgabe:00:AufgabeId,BoardId INCLUDE,SpalteId INCLUDE|" +
             "Platz:PK_Platz:11:BoardId,SpalteId,Position|" +
             "Platz:UQ_Platz_Board_Aufgabe:01:BoardId,AufgabeId"));
         Assert.That(fremdschluessel, Is.EqualTo("BoardNutzung->Benutzer|BoardNutzung->Board|Platz->Aufgabe|Platz->Board|Platz->Spalte"));
