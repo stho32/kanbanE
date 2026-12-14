@@ -1,6 +1,6 @@
 ---
 id: R00138
-status: Neu
+status: Erledigt
 datum: 2026-12-14
 ---
 
@@ -88,22 +88,22 @@ Als Superadmin `sa` möchte ich, dass eine Anwendung, auf die Commit-Verweise ze
 ## Akzeptanzkriterien
 
 ### Hinterlegen über die API
-- [ ] Gegeben `entwicklung#1` ohne Commit-Verweise und `xx` nicht im Register, wenn der Agent `kd:3f2a9c1` und `xx:9c6b91f` in einem Aufruf hinterlegt, dann antwortet die API 400 `commits.anwendung-unbekannt`, die Aufgabe hat keinen Commit-Verweis, keinen neuen Verlaufseintrag, und keine Sicht bekommt eine Meldung.
-- [ ] Gegeben `entwicklung#1` ohne Commit-Verweise in Stand 1, wenn der Agent `kd:3f2a9c1` hinterlegt, dann antwortet die API 200 mit der Aufgabe, die `kd:3f2a9c1` nennt, Stand 1, `ansichten` = `inhalt, zeiten, details, commits, verlauf` (vorher ohne `commits`), und der Verlauf hat einen Eintrag mit `mi`; derselbe Aufruf noch einmal antwortet 200 mit demselben Inhalt, ohne weiteren Verlaufseintrag und ohne Meldung.
-- [ ] Gegeben `entwicklung#1` nennt `kd:3f2a9c1`, wenn der Agent `kd:3f2a9c1d44e0`, `gw:3f2a9c1` und `gw:3f2a9c1d` in einem Aufruf hinterlegt, dann nennt die Aufgabe danach `kd:3f2a9c1` und `gw:3f2a9c1` (Rechnung: der erste deckt den vorhandenen, der dritte den zweiten — 1 neu, 2 übersprungen).
-- [ ] Gegeben `entwicklung#1`, wenn der Agent `kd:3F2A9C1`, `kd:3f2a9c` (6 Zeichen), einen Hash mit 65 Zeichen, `kd:3f2a9c1:ab`, `:3f2a9c1`, `kd:` oder eine leere Liste schickt, dann 400 `commits.ungueltig` und nichts gespeichert; ein Hash mit genau 64 Zeichen wird gespeichert, wie er kam.
-- [ ] Gegeben `entwicklung#1` mit 499 Commit-Verweisen, wenn der Agent 2 neue hinterlegt, dann 400 `commits.zu-viele` und es bleibt bei 499; mit 1 neuen sind es 500, und derselbe Aufruf noch einmal antwortet 200. Ein Aufruf mit 501 Verweisen bekommt 400 `commits.zu-viele`, einer mit 500 auf einer leeren Aufgabe 200.
-- [ ] Gegeben `entwicklung#1`, wenn der Agent einen Körper mit 65 537 Byte schickt (mit Längenangabe oder in Stücken ohne Längenangabe), dann 413 `anfrage.zu-gross` und nichts gespeichert.
+- [x] Gegeben `entwicklung#1` ohne Commit-Verweise und `xx` nicht im Register, wenn der Agent `kd:3f2a9c1` und `xx:9c6b91f` in einem Aufruf hinterlegt, dann antwortet die API 400 `commits.anwendung-unbekannt`, die Aufgabe hat keinen Commit-Verweis, keinen neuen Verlaufseintrag, und keine Sicht bekommt eine Meldung.
+- [x] Gegeben `entwicklung#1` ohne Commit-Verweise in Stand 1, wenn der Agent `kd:3f2a9c1` hinterlegt, dann antwortet die API 200 mit der Aufgabe, die `kd:3f2a9c1` nennt, Stand 1, `ansichten` = `inhalt, zeiten, details, commits, verlauf` (vorher ohne `commits`), und der Verlauf hat einen Eintrag mit `mi`; derselbe Aufruf noch einmal antwortet 200 mit demselben Inhalt, ohne weiteren Verlaufseintrag und ohne Meldung.
+- [x] Gegeben `entwicklung#1` nennt `kd:3f2a9c1`, wenn der Agent `kd:3f2a9c1d44e0`, `gw:3f2a9c1` und `gw:3f2a9c1d` in einem Aufruf hinterlegt, dann nennt die Aufgabe danach `kd:3f2a9c1` und `gw:3f2a9c1` (Rechnung: der erste deckt den vorhandenen, der dritte den zweiten — 1 neu, 2 übersprungen).
+- [x] Gegeben `entwicklung#1`, wenn der Agent `kd:3F2A9C1`, `kd:3f2a9c` (6 Zeichen), einen Hash mit 65 Zeichen, `kd:3f2a9c1:ab`, `:3f2a9c1`, `kd:` oder eine leere Liste schickt, dann 400 `commits.ungueltig` und nichts gespeichert; ein Hash mit genau 64 Zeichen wird gespeichert, wie er kam.
+- [x] Gegeben `entwicklung#1` mit 499 Commit-Verweisen, wenn der Agent 2 neue hinterlegt, dann 400 `commits.zu-viele` und es bleibt bei 499; mit 1 neuen sind es 500, und derselbe Aufruf noch einmal antwortet 200. Ein Aufruf mit 501 Verweisen bekommt 400 `commits.zu-viele`, einer mit 500 auf einer leeren Aufgabe 200.
+- [x] Gegeben `entwicklung#1`, wenn der Agent einen Körper mit 65 537 Byte schickt (mit Längenangabe oder in Stücken ohne Längenangabe), dann 413 `anfrage.zu-gross` und nichts gespeichert.
 
 ### Lesen und heutiges Kürzel
-- [ ] Gegeben der Agent hat erst `kd:bbbbbbb`, dann `kd:aaaaaaa` hinterlegt, wenn `mi` `entwicklung#1` liest, dann steht `kd:bbbbbbb` vor `kd:aaaaaaa`; ändert `sa` danach das Kürzel `kd` in `kx`, nennt die Aufgabe `kx:bbbbbbb` und `kx:aaaaaaa`, und ein Aufruf mit `kd:ccccccc` bekommt 400 `commits.anwendung-unbekannt`.
+- [x] Gegeben der Agent hat erst `kd:bbbbbbb`, dann `kd:aaaaaaa` hinterlegt, wenn `mi` `entwicklung#1` liest, dann steht `kd:bbbbbbb` vor `kd:aaaaaaa`; ändert `sa` danach das Kürzel `kd` in `kx`, nennt die Aufgabe `kx:bbbbbbb` und `kx:aaaaaaa`, und ein Aufruf mit `kd:ccccccc` bekommt 400 `commits.anwendung-unbekannt`.
 
 ### Rechte und Mensch im Fenster
-- [ ] Gegeben `entwicklung#1` ohne Commit-Verweise, wenn `jb` mit Sitzung oder mit seinem Key `kd:3f2a9c1` hinterlegen will, dann 403 `recht.fehlt` und nichts gespeichert; will `mi` an „Gehalt prüfen“ hinterlegen, dann 404 `aufgabe.nicht-gefunden`, dieselbe Antwort wie für eine Aufgabe, die es nicht gibt; ohne Anmeldung 401.
-- [ ] Gegeben `mi` hat `entwicklung#1` in Stand 1 im Fenster offen, wenn der Agent `kd:3f2a9c1` hinterlegt und `mi` danach den Titel ändert, dann wird der Titel gespeichert, ohne Abweisung als veraltet.
+- [x] Gegeben `entwicklung#1` ohne Commit-Verweise, wenn `jb` mit Sitzung oder mit seinem Key `kd:3f2a9c1` hinterlegen will, dann 403 `recht.fehlt` und nichts gespeichert; will `mi` an „Gehalt prüfen“ hinterlegen, dann 404 `aufgabe.nicht-gefunden`, dieselbe Antwort wie für eine Aufgabe, die es nicht gibt; ohne Anmeldung 401.
+- [x] Gegeben `mi` hat `entwicklung#1` in Stand 1 im Fenster offen, wenn der Agent `kd:3f2a9c1` hinterlegt und `mi` danach den Titel ändert, dann wird der Titel gespeichert, ohne Abweisung als veraltet.
 
 ### Anwendung in Gebrauch
-- [ ] Gegeben `entwicklung#1` nennt `kd:3f2a9c1` und keine Aufgabe hat eine Herkunft auf `kd`, wenn `sa` „kanbanD“ entfernen will, dann antwortet die API 409 `anwendung.verwendet` mit `aufgaben: 1`, „kanbanD“ bleibt im Register, die Seite sagt „1 Aufgabe verwendet kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.“, und der Entfernen-Dialog sagt nur noch „Sie wird keinem Board und keiner Aufgabe mehr zum Binden angeboten.“; eine Aufgabe mit Herkunft und Commit-Verweis auf `kd` zählt einmal, drei Aufgaben ergeben „3 Aufgaben verwenden kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.“
+- [x] Gegeben `entwicklung#1` nennt `kd:3f2a9c1` und keine Aufgabe hat eine Herkunft auf `kd`, wenn `sa` „kanbanD“ entfernen will, dann antwortet die API 409 `anwendung.verwendet` mit `aufgaben: 1`, „kanbanD“ bleibt im Register, die Seite sagt „1 Aufgabe verwendet kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.“, und der Entfernen-Dialog sagt nur noch „Sie wird keinem Board und keiner Aufgabe mehr zum Binden angeboten.“; eine Aufgabe mit Herkunft und Commit-Verweis auf `kd` zählt einmal, drei Aufgaben ergeben „3 Aufgaben verwenden kanbanD in Herkunft oder Commit-Verweisen. Entferne zuerst diese Verweise.“
 
 ## Betroffene Verzeichnisstruktur
 Logik im Themenordner `Source/KanbanE.BL/Aufgaben/Commits/` (A00147), Lesen in `Source/KanbanE.BL/Aufgaben/Lesen/`, Zählung in `Source/KanbanE.BL/Anwendungsregister/`; Endpunkt in `Source/KanbanE.Web/Aufgaben/`, Wortlaute in `Source/KanbanE.Web/wwwroot/anwendungen.js` und `index.html`; Migration `0045_aufgabe_commit.sql` bei den übrigen Migrationen; Tests spiegeln die Themenordner, Akzeptanztests im Akzeptanztest-Projekt.

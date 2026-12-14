@@ -145,6 +145,41 @@ public sealed class CommitsHinterlegenUeberDieApiTests
         Assert.That(await ZaehleCommitsAsync(fall), Is.EqualTo(500));
     }
 
+    [Test]
+    public async Task Z_Wenn_mi_die_Aufgabe_im_Fenster_offen_hat_und_der_Agent_Commits_hinterlegt_dann_speichert_mi_ohne_aufgabe_veraltet()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        var mi = await fall.MiAsync();
+        var gelesen = await fall.WennGelesenWirdAsync(mi, fall.Login.ToString());
+        Assert.That(JsonDocument.Parse(gelesen.Inhalt).RootElement.GetProperty("version").GetInt32(), Is.EqualTo(1));
+
+        var hinterlegt = await HinterlegeAsync(fall, mi, fall.Login, """{"commits":["kd:3f2a9c1"]}""");
+        var gespeichert = await fall.WennBeschreibungGespeichertWirdAsync(mi, fall.Login, "Neuer Text", 1);
+
+        Assert.That(hinterlegt.Status, Is.EqualTo(200));
+        Assert.That(JsonDocument.Parse(hinterlegt.Koerper).RootElement.GetProperty("version").GetInt32(), Is.EqualTo(1), "kein Versionssprung");
+        Assert.That(gespeichert.Status, Is.EqualTo(200), gespeichert.Inhalt);
+    }
+
+    [Test]
+    public async Task P_Wenn_hinterlegt_und_abgewiesen_wird_dann_nennt_das_Protokoll_Zahlen_und_Benutzer_aber_nie_Hash_Kuerzel_oder_Koerper()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        var mi = await fall.MiAsync();
+
+        await HinterlegeAsync(fall, mi, fall.Rechnung, """{"commits":["kd:3f2a9c1","xx:9c6b91f"]}""");
+        await HinterlegeAsync(fall, mi, fall.Rechnung, """{"commits":["kd:3f2a9c1","gw:aaaaaaa"]}""");
+        var zeilen = await fall.CommitzeilenAsync(1);
+
+        var erfolg = zeilen.Single(zeile => zeile.Ereignis == "aufgabe.commits").Roh;
+        Assert.That(erfolg, Does.Contain("\"angefragt\":2").And.Contain("\"neu\":2").And.Contain("\"uebersprungen\":0"));
+        Assert.That(zeilen.Single(zeile => zeile.Ereignis == "aufgabe.abgewiesen").Roh, Does.Contain("commits.anwendung-unbekannt"));
+        foreach (var zeile in zeilen)
+        {
+            Assert.That(zeile.Roh, Does.Not.Contain("3f2a9c1").And.Not.Contain("9c6b91f").And.Not.Contain("aaaaaaa").And.Not.Contain("kd:"));
+        }
+    }
+
     private static string CommitsWeg(Guid aufgabe) => $"/api/aufgaben/{aufgabe}/commits";
 
     private static Task<Rohantwort> HinterlegeAsync(AufgabeLesen fall, string? cookie, Guid aufgabe, string rumpf) =>

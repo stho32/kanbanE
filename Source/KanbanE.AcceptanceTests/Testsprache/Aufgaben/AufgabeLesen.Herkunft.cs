@@ -88,6 +88,15 @@ internal sealed partial class AufgabeLesen
     private IReadOnlyList<Protokollzeile> Herkunftszeilen() =>
         _welt.Konsolenprotokoll().Where(zeile => zeile.Ereignis.StartsWith("aufgabe.herkunft", StringComparison.Ordinal)).ToList();
 
+    public async Task<IReadOnlyList<Protokollzeile>> CommitzeilenAsync(int erfolgreiche)
+    {
+        await _welt.ProtokollEnthaeltAsync(_ => Commitzeilen().Count(zeile => zeile.Ereignis == "aufgabe.commits") >= erfolgreiche);
+        return Commitzeilen();
+    }
+
+    private IReadOnlyList<Protokollzeile> Commitzeilen() =>
+        _welt.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "aufgabe.commits" || zeile.Ereignis == "aufgabe.abgewiesen").ToList();
+
     public static JsonElement DannNenntDieAufgabeDieHerkunft(Rohantwort antwort, int version, params string[] herkunft)
     {
         Assert.That(antwort.Status, Is.EqualTo(200), Text(antwort));

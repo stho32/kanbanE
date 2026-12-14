@@ -292,7 +292,7 @@ public sealed class TeilaufgabenAnlegenTests
 
         var abfragen = new[] { leer, zwei, hundert }.Select(ergebnis => Aufgabenlesewelt.Mass(ergebnis).Abfragen).ToArray();
         Assert.That(abfragen, Is.All.EqualTo(abfragen[0]), "eine feste Zahl von Abfragen");
-        Assert.That(abfragen[0], Is.EqualTo(7), "Sichtbarkeit, Kopf, Zuständige, Felder, Herkunft, Signale, Teilaufgaben");
+        Assert.That(abfragen[0], Is.EqualTo(8), "Sichtbarkeit, Kopf, Zuständige, Felder, Herkunft, Commits, Signale, Teilaufgaben");
         Assert.That(Aufgabenlesewelt.Gelesen(leer).Teilaufgaben.Teilaufgabenanzahl, Is.Zero);
         Assert.That(Eintraege(Aufgabenlesewelt.Gelesen(zwei).Teilaufgaben),
             Is.EqualTo(new[] { new Teilaufgabeneintrag(a, "A", false, 1), new Teilaufgabeneintrag(b, "B", true, 2) }));
