@@ -24,13 +24,13 @@ internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, B
         Func<HttpContext, Task<IResult>> liesListe = LiesListeAsync;
         Func<HttpContext, Task<IResult>> sucheBenutzer = SucheAsync;
         Func<HttpContext, string, Task<IResult>> loescheBenutzer = LoescheAsync;
-        app.MapGet(Listenpfad, liesListe).Beschreibe("Liest als Superadmin eine Seite der Benutzer der Instanz, nach Name und Kürzel geordnet.")
+        app.MapGet(Listenpfad, liesListe).Wirkung(Wirkungen.Instanz).Beschreibe("Liest als Superadmin eine Seite der Benutzer der Instanz, nach Name und Kürzel geordnet.")
             .Abfrage("q", "Optionaler Suchtext, 0 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen; trifft Name, Kürzel und Anmeldename.")
             .Abfragezahl("seite", "Seitennummer ab 1 (Vorgabe 1).")
             .Abfragezahl("proSeite", "1 bis 100 Benutzer je Seite (Vorgabe 40).")
             .Produces<Benutzerlistenantwort>()
             .Fehler(400, "lesen.seite-ungueltig | lesen.pro-seite-ungueltig | lesen.suche-ungueltig").Fehler(403, "recht.fehlt");
-        app.MapGet(Suchpfad, sucheBenutzer).Beschreibe("Sucht Benutzer nach dem Anfang des Kürzels oder einem Teil des Namens; höchstens 20 Treffer.")
+        app.MapGet(Suchpfad, sucheBenutzer).Wirkung(Wirkungen.Offen).Beschreibe("Sucht Benutzer nach dem Anfang des Kürzels oder einem Teil des Namens; höchstens 20 Treffer.")
             .Abfrage("q", "Pflicht: Suchtext mit 1 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen.")
             .Produces<Benutzersuchantwort>()
             .Fehler(400, Suchtextfehler)

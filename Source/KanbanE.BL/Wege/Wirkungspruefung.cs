@@ -1,6 +1,8 @@
+using KanbanE.BL.Boards.Rechte;
+
 namespace KanbanE.BL.Wege;
 
-// Die Startprüfung der Wirkungen (ADR-0088, A00143): jeder Schreibweg nennt genau eine Wirkung; die Angabe wird gegen die unabhängigen
+// Die Startprüfung der Wirkungen (ADR-0088, ADR-0089, A00143, A00144): jeder Weg, auch jeder lesende, nennt genau eine Wirkung; die Angabe wird gegen die unabhängigen
 // Angaben des Wegs (anonym, Key, Pfad) gegengeprüft und ist nie ihre Quelle. Ein Weg ohne Methodenangabe gilt als Schreibweg.
 public static class Wirkungspruefung
 {
@@ -43,33 +45,25 @@ public static class Wirkungspruefung
             yield break;
         }
 
-        var istSchreibweg = IstSchreibweg(weg);
-        if (!istSchreibweg)
-        {
-            if (weg.Angaben.Count > 0)
-            {
-                yield return $"{name}: ein lesender Weg trägt keine Wirkung.";
-            }
-
-            yield break;
-        }
-
         if (weg.Angaben.Count != 1)
         {
             yield return $"{name}: nennt {weg.Angaben.Count} Wirkungen, verlangt ist genau eine (.Wirkung(…)).";
             yield break;
         }
 
-        foreach (var verstoss in KreuzpruefungenVon(weg, weg.Angaben[0], name))
+        var istSchreibweg = IstSchreibweg(weg);
+        foreach (var verstoss in KreuzpruefungenVon(weg, weg.Angaben[0], name, istSchreibweg))
         {
             yield return verstoss;
         }
     }
 
-    private static IEnumerable<string> KreuzpruefungenVon(Wirkungsweg weg, Wegwirkung wirkung, string name)
+    private static IEnumerable<string> KreuzpruefungenVon(Wirkungsweg weg, Wegwirkung wirkung, string name, bool istSchreibweg)
     {
+        // Außerhalb von /api gibt es keine Anmeldepflicht: dort ist jeder Weg anonym (die Startseite und ihre Dateien).
         var istAnonymAngegeben = wirkung.Art == Wirkungsart.Anonym;
-        if (istAnonymAngegeben != weg.IstAnonym)
+        var istAnonym = weg.IstAnonym || !weg.Muster.StartsWith("/api", StringComparison.Ordinal);
+        if (istAnonymAngegeben != istAnonym)
         {
             yield return $"{name}: Wirkung {wirkung.ArtText} passt nicht zur Anonymität des Wegs.";
         }
@@ -80,6 +74,11 @@ public static class Wirkungspruefung
             yield return $"{name}: ein Instanzweg nimmt nie einen Key an.";
         }
 
+        foreach (var verstoss in StufenVon(wirkung, name, istSchreibweg))
+        {
+            yield return verstoss;
+        }
+
         var traegtBoardOderAufgabeImPfad = weg.Muster.Contains("{slug}", StringComparison.Ordinal) || weg.Muster.Contains("/aufgaben/{guid}", StringComparison.Ordinal);
         var istAusSchreibwirkung = wirkung.Art is Wirkungsart.Board or Wirkungsart.Aufgabe or Wirkungsart.Instanz;
         var istNutzungsmarke = name == Nutzungsmarkenweg;
@@ -87,6 +86,40 @@ public static class Wirkungspruefung
         if (versteckteBoardAdresse)
         {
             yield return $"{name}: der Pfad trägt ein Board oder eine Aufgabe, die Wirkung {wirkung.ArtText} ist nur für die Nutzungsmarke erlaubt.";
+        }
+
+        var versteckteBoardabfrage = weg.TraegtBoardabfrage && wirkung.Art is not (Wirkungsart.Board or Wirkungsart.Aufgabe);
+        if (versteckteBoardabfrage)
+        {
+            yield return $"{name}: der Weg trägt eine Boardabfrage, die Wirkung {wirkung.ArtText} verbirgt sie.";
+        }
+    }
+
+    // Lesen verlangt eingeladen (oder für Rechte und Löschfolgen administrator), Schreiben mindestens bearbeiten; die Menge der sichtbaren Boards liest nur.
+    private static IEnumerable<string> StufenVon(Wegwirkung wirkung, string name, bool istSchreibweg)
+    {
+        var istSichtbareBeimSchreiben = wirkung.Art == Wirkungsart.Sichtbare && istSchreibweg;
+        if (istSichtbareBeimSchreiben)
+        {
+            yield return $"{name}: ein Schreibweg nennt nie die Wirkung sichtbare, sie gilt nur für die Menge der lesbaren Boards.";
+        }
+
+        var hatStufe = wirkung.Mindeststufe is not null;
+        if (!hatStufe)
+        {
+            yield break;
+        }
+
+        var schreibwegMitLesestufe = istSchreibweg && wirkung.Mindeststufe == Boardstufe.Eingeladen;
+        if (schreibwegMitLesestufe)
+        {
+            yield return $"{name}: ein Schreibweg verlangt mindestens bearbeiten, nicht eingeladen.";
+        }
+
+        var lesewegMitSchreibstufe = !istSchreibweg && wirkung.Mindeststufe == Boardstufe.Bearbeiten;
+        if (lesewegMitSchreibstufe)
+        {
+            yield return $"{name}: ein lesender Weg verlangt eingeladen oder administrator, nicht bearbeiten.";
         }
     }
 

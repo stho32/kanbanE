@@ -21,7 +21,7 @@ internal static class Keyendpunkt
             .BeschreibeKoerper<Keyeingabe>().Produces<Keyausgabe>(201)
             .Fehler(400, "anfrage.ungueltig | name.ungueltig").Fehler(403, "anmeldung.sitzung-erforderlich")
             .Fehler(409, "key.name-vergeben | key.zu-viele").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapGet(Pfad, lesen).Beschreibe("Listet die eigenen API-Keys ohne Schlüssel, mit letzter Nutzungsminute und handelnder Person (beide null, wenn nie erfasst).")
+        app.MapGet(Pfad, lesen).Wirkung(Wirkungen.Eigen).Beschreibe("Listet die eigenen API-Keys ohne Schlüssel, mit letzter Nutzungsminute und handelnder Person (beide null, wenn nie erfasst).")
             .Produces<KeylistenAntwort>().Fehler(403, "anmeldung.sitzung-erforderlich");
         app.MapDelete(Einzelpfad, (HttpContext kontext, string id) => WiderrufenAsync(kontext, widerrufen, id)).Wirkung(Wirkungen.Eigen)
             .Beschreibe("Widerruft einen eigenen API-Key endgültig; die Zeile bleibt mit ihrem Zeitpunkt in der Liste, ein zweiter Widerruf ändert nichts.")

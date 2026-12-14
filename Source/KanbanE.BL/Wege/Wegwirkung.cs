@@ -9,7 +9,8 @@ public enum Wirkungsart
     Instanz,
     Eigen,
     Offen,
-    Anonym
+    Anonym,
+    Sichtbare
 }
 
 // Was ein Schreibweg bewirkt (ADR-0088): Board oder Aufgabe mit Mindeststufe (und bei Nachtrag der höheren Nachtragsstufe), Instanz,
@@ -20,6 +21,7 @@ public sealed record Wegwirkung
     public static readonly Wegwirkung Eigen = new(Wirkungsart.Eigen, null, null);
     public static readonly Wegwirkung Offen = new(Wirkungsart.Offen, null, null);
     public static readonly Wegwirkung Anonym = new(Wirkungsart.Anonym, null, null);
+    public static readonly Wegwirkung Sichtbare = new(Wirkungsart.Sichtbare, null, null);
 
     private Wegwirkung(Wirkungsart art, Boardstufe? mindeststufe, Boardstufe? nachtragsstufe)
     {
@@ -42,6 +44,7 @@ public sealed record Wegwirkung
         Wirkungsart.Eigen => "eigen",
         Wirkungsart.Offen => "offen",
         Wirkungsart.Anonym => "anonym",
+        Wirkungsart.Sichtbare => "sichtbare",
         _ => throw new InvalidOperationException($"Unbekannte Wirkungsart {Art}.")
     };
 
@@ -54,6 +57,22 @@ public sealed record Wegwirkung
 
     public static Wegwirkung Aufgabe(Boardstufe mindeststufe, Boardstufe? nachtragsstufe = null) =>
         MitStufen(Wirkungsart.Aufgabe, mindeststufe, nachtragsstufe);
+
+    // Ein lesender Weg (ADR-0089): eingeladen genügt, für Rechte und Löschfolgen verlangt er administrator.
+    public static Wegwirkung BoardLesend(Boardstufe mindeststufe) => MitLesestufe(Wirkungsart.Board, mindeststufe);
+
+    public static Wegwirkung AufgabeLesend(Boardstufe mindeststufe) => MitLesestufe(Wirkungsart.Aufgabe, mindeststufe);
+
+    private static Wegwirkung MitLesestufe(Wirkungsart art, Boardstufe mindeststufe)
+    {
+        var istLesestufe = mindeststufe is Boardstufe.Eingeladen or Boardstufe.Administrator;
+        if (!istLesestufe)
+        {
+            throw new ArgumentOutOfRangeException(nameof(mindeststufe), mindeststufe, "Ein lesender Weg verlangt eingeladen oder administrator.");
+        }
+
+        return new Wegwirkung(art, mindeststufe, null);
+    }
 
     private static Wegwirkung MitStufen(Wirkungsart art, Boardstufe mindeststufe, Boardstufe? nachtragsstufe)
     {
@@ -81,6 +100,7 @@ public sealed record Wegwirkung
 
         return stufe.Value switch
         {
+            Boardstufe.Eingeladen => "eingeladen",
             Boardstufe.Bearbeiten => "bearbeiten",
             Boardstufe.Administrator => "administrator",
             _ => throw new InvalidOperationException($"Unbekannte Stufe {stufe}.")
@@ -97,4 +117,4 @@ public enum Wirkungsausnahme
 
 // Ein Weg der Routentabelle, wie ihn die Startprüfung sieht. Methoden ist leer, wenn der Weg für jede Methode gilt.
 public sealed record Wirkungsweg(IReadOnlyList<string> Methoden, string Muster, IReadOnlyList<Wegwirkung> Angaben, Wirkungsausnahme Ausnahme,
-    bool IstAnonym, bool NimmtKey);
+    bool IstAnonym, bool NimmtKey, bool TraegtBoardabfrage = false);

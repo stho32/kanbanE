@@ -19,7 +19,7 @@ internal sealed class Transkriptvorgabeendpunkt(TranskriptvorgabeLesen lesen, Tr
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).AuchMitKey()
+        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).Wirkung(Wirkungen.Offen).AuchMitKey()
             .Beschreibe("Nennt die Vorgabe „Transkripte erfassen“ der Instanz (an oder aus) mit dem letzten Setzer und dem Zeitpunkt; solange niemand sie gesetzt hat, steht sie auf an und beide fehlen. " +
                 "Sie gilt für jedes Board ohne eigenen Wert; welcher Wert für ein Board gilt, sagt GET /api/boards/{slug}/transkripte.")
             .Produces<Transkriptvorgabeantwort>();

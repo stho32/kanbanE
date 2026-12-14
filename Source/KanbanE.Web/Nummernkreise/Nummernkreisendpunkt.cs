@@ -33,7 +33,7 @@ internal sealed class Nummernkreisendpunkt(NummernkreisAnlegen anlegen, Nummernk
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync)
+        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Listet als Superadmin mit Sitzung die globalen Nummernkreise mit Stand, nächster Nummer, der Zahl ihrer Boards und je Kreis höchstens 20 Boards nach Titel; " +
                 "seite wählt die Boardseite (ab 1). Die Liste nennt die Titel aller Boards, auch solcher, die kein Benutzer sonst sieht; sie ist nie für einen Key bestimmt.")
             .Abfrage("seite", "Nummer der Boardseite je Kreis, ab 1; Standard 1.")

@@ -25,7 +25,7 @@ internal static class Feverendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, Feverzugang zugang, Boardfever lesen, FeverSetzen setzen)
     {
-        app.MapGet(Pfad, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).AuchMitKey()
+        app.MapGet(Pfad, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).Wirkung(Wirkungen.BoardLesen).AuchMitKey()
             .Beschreibe("Liest die Fever-Einstellungen eines sichtbaren Boards (Puffer, Perzentil, Wochentage, Zonen, Auflösung, Zieltermin) und in vorgabe, welche Felder der Vorgabe folgen.")
             .Produces<Feverantwort>().Fehler(404, BoardUnbekannt);
         app.MapPatch(Pfad, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, zugang, setzen)).Wirkung(Wirkungen.BoardAdministrator)

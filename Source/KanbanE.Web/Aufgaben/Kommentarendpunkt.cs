@@ -37,7 +37,7 @@ internal static class Kommentarendpunkt
                 + " | zeitpunkt.ungueltig | zeitpunkt.zukunft | zeitpunkt.zu-frueh")
             .Fehler(403, "recht.fehlt | zeitpunkt.recht-fehlt").Fehler(404, GrundNichtGefunden).Fehler(409, "zeitpunkt.vor-verlauf")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapGet(Pfad, liesSeite).AuchMitKey()
+        app.MapGet(Pfad, liesSeite).Wirkung(Wirkungen.AufgabeLesen).AuchMitKey()
             .Beschreibe("Liest die Kommentare einer Aufgabe seitenweise: ohne frueher die neuesten limit (Vorgabe 50, 1–200) in Eingangsreihenfolge; "
                 + "frueher aus der Antwort liefert die Seite davor und fehlt auf der ältesten.")
             .Produces<Kommentarseitenantwort>().Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig").Fehler(404, GrundNichtGefunden);

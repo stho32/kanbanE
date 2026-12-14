@@ -22,7 +22,7 @@ internal sealed class Remoteendpunkt(Remoteauskunft auskunft, RemoteregisterPfle
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).AuchMitKey()
+        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).Wirkung(Wirkungen.Offen).AuchMitKey()
             .Beschreibe("Listet die Git-Remotes der Instanz nach Kürzel mit der Zahl der zugeordneten Anwendungen." + Zweck +
                 " Die Adresse einer Anwendung ist Basis + Pfad der Zuordnung; aufgerufen wird sie als git clone -- <klonAdresse> mit dem eigenen Schlüssel des Agenten.")
             .Produces<RemotelisteAntwort>();

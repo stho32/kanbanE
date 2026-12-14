@@ -20,7 +20,7 @@ internal sealed class Klassenendpunkt(KlassenAuskunft auskunft, KlassenvorgabePf
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync)
+        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).Wirkung(Wirkungen.Offen)
             .Beschreibe("Listet die Klassen-Vorgabe in Anlegereihenfolge.").Produces<KlassenlistenAntwort>();
         BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync).Wirkung(Wirkungen.Instanz)
                 .Beschreibe("Legt als Superadmin eine Klasse mit festem Schlüssel an.")

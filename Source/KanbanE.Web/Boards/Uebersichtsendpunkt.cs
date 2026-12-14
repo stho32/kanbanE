@@ -13,7 +13,7 @@ internal sealed class Uebersichtsendpunkt(BoardUebersichtLesen lesen)
     public void Bilde(IEndpointRouteBuilder app)
     {
         Func<HttpContext, Task<IResult>> lies = LiesAsync;
-        app.MapGet("/api/board-uebersicht", lies).Beschreibe("Liest eigene Boards mit Rolle, Kartenzahl, Nummernkreis und letzter Nutzung.")
+        app.MapGet("/api/board-uebersicht", lies).Wirkung(Wirkungen.Sichtbare).Beschreibe("Liest eigene Boards mit Rolle, Kartenzahl, Nummernkreis und letzter Nutzung.")
             .Abfrage("zustand", "aktiv (Vorgabe) oder archiviert. Nur selbst verwaltete archivierte Boards sind sichtbar.")
             .Abfrage("sortierung", "zuletzt (Vorgabe) oder titel. Nicht zusammen mit einem nicht leeren Suchtext verwenden.")
             .Abfrage("q", "Titel oder Adresse, höchstens 100 Codepunkte ohne Steuerzeichen.")

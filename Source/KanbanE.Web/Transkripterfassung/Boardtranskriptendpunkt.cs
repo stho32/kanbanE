@@ -27,7 +27,7 @@ internal sealed class Boardtranskriptendpunkt(BoardTranskriptLesen lesen, Transk
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Pfad, (HttpContext kontext, string slug) => LiesAsync(kontext, slug)).AuchMitKey()
+        app.MapGet(Pfad, (HttpContext kontext, string slug) => LiesAsync(kontext, slug)).Wirkung(Wirkungen.BoardLesen).AuchMitKey()
             .Beschreibe("Nennt für ein lesbares Board, ob Transkripte erfasst werden (erfassen), woher der Wert kommt (quelle: vorgabe oder board) und die derzeitige Vorgabe der Instanz (vorgabe): " +
                 "der eigene Wert des Boards, sonst die Vorgabe. Ein Board ohne Leserecht und ein unbekanntes Board antworten gleich.")
             .Produces<Boardtranskriptantwort>().Fehler(404, BoardUnbekannt);

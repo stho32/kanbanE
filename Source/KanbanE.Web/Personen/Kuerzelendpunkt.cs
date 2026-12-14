@@ -22,7 +22,7 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
     public void Bilde(IEndpointRouteBuilder app)
     {
         Func<HttpContext, string, Task<IResult>> liesFolgen = LiesFolgenAsync;
-        app.MapGet(Folgenpfad, liesFolgen)
+        app.MapGet(Folgenpfad, liesFolgen).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Zählt als Superadmin, was ein Wechsel des Kürzels berührt: Zuständigkeiten, die folgen, und Erwähnungen in Aufgaben und " +
                 "Info-Bereichen aller Boards, die als Text stehen bleiben; ändert nichts. Der Antwortkopf ETag nennt den Stand der Person.")
             .Abfrage(FeldNeu, "Pflicht: das neue Kürzel, 1 bis 8 Kleinbuchstaben oder Ziffern; ein früheres Kürzel ist vergeben.")

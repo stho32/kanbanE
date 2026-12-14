@@ -8,6 +8,8 @@ namespace KanbanE.Web.Api;
 
 internal static class Wegmetadaten
 {
+    private const string Boardabfrage = "board";
+
     public static void PruefeEindeutigeFehlerstatus(IEndpointRouteBuilder app)
     {
         var wege = app.DataSources.SelectMany(quelle => quelle.Endpoints).OfType<RouteEndpoint>();
@@ -30,7 +32,7 @@ internal static class Wegmetadaten
         }
     }
 
-    // ADR-0088: jeder Schreibweg nennt genau eine Wirkung; ein Weg ohne sie lässt das Programm nicht starten.
+    // ADR-0088, ADR-0089: jeder Weg, auch jeder lesende, nennt genau eine Wirkung; ein Weg ohne sie lässt das Programm nicht starten.
     public static void PruefeWirkungen(IEndpointRouteBuilder app)
     {
         var wege = app.DataSources.SelectMany(quelle => quelle.Endpoints).OfType<RouteEndpoint>();
@@ -66,7 +68,8 @@ internal static class Wegmetadaten
         var angaben = weg.Metadata.GetOrderedMetadata<Wegwirkung>().ToList();
         var ausnahme = weg.Metadata.GetMetadata<Wirkungsausnahmeangabe>()?.Ausnahme ?? Wirkungsausnahme.Keine;
         var istAnonym = Anonymitaet.Des(weg) != Anonymitaet.Keine;
-        return new Wirkungsweg(methoden, muster, angaben, ausnahme, istAnonym, Keyfreigabe.GiltFuer(weg));
+        var traegtBoardabfrage = weg.Metadata.GetOrderedMetadata<Abfrageangabe>().Any(abfrage => abfrage.Name == Boardabfrage);
+        return new Wirkungsweg(methoden, muster, angaben, ausnahme, istAnonym, Keyfreigabe.GiltFuer(weg), traegtBoardabfrage);
     }
 
     private static Wegsignatur LiesSignatur(RouteEndpoint weg)

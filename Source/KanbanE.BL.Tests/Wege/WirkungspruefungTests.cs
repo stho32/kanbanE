@@ -7,6 +7,7 @@ namespace KanbanE.BL.Tests.Wege;
 public class WirkungspruefungTests
 {
     private static readonly Wegwirkung Titel = Wegwirkung.Board(Boardstufe.Administrator);
+    private static readonly Wegwirkung LiesBoard = Wegwirkung.BoardLesend(Boardstufe.Eingeladen);
 
     [Test]
     public void Wenn_ein_schreibweg_keine_wirkung_nennt_dann_nennt_der_verstoss_methode_und_muster()
@@ -28,22 +29,105 @@ public class WirkungspruefungTests
     }
 
     [Test]
-    public void Wenn_ein_lesender_weg_keine_wirkung_hat_dann_startet_er()
+    public void Wenn_ein_lesender_weg_keine_wirkung_nennt_dann_nennt_der_verstoss_methode_und_muster()
     {
-        var wege = new[] { Weg(["GET"], "/api/boards/{slug}"), Weg(["GET", "HEAD"], "/api/wer") };
+        var wege = new[] { Weg(["GET"], "/api/probe") };
+
+        var verstoesse = Wirkungspruefung.Verstoesse(wege);
+
+        Assert.That(verstoesse, Has.Count.EqualTo(1));
+        Assert.That(verstoesse[0], Does.Contain("GET /api/probe").And.Contain("0 Wirkungen"));
+    }
+
+    [Test]
+    public void Wenn_ein_lesender_weg_mit_head_keine_wirkung_nennt_dann_ist_es_ein_verstoss()
+    {
+        var wege = new[] { Weg(["GET", "HEAD"], "/api/wer") };
+
+        Assert.That(Wirkungspruefung.Verstoesse(wege), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void Wenn_ein_lesender_weg_seine_wirkung_nennt_dann_gibt_es_keinen_verstoss()
+    {
+        var wege = new[]
+        {
+            Weg(["GET"], "/api/boards/{slug}", LiesBoard), Weg(["GET"], "/api/boards/{slug}/rechte", Wegwirkung.BoardLesend(Boardstufe.Administrator)),
+            Weg(["GET"], "/api/aufgaben/{guid}", Wegwirkung.AufgabeLesend(Boardstufe.Eingeladen)), Weg(["GET"], "/api/boards", Wegwirkung.Sichtbare),
+            Weg(["GET"], "/api/benutzer", Wegwirkung.Instanz), Weg(["GET"], "/api/personen", Wegwirkung.Offen), Weg(["GET"], "/api/wer", Wegwirkung.Eigen),
+            Weg(["GET"], "/api/instanz", Wegwirkung.Anonym, anonym: true)
+        };
 
         Assert.That(Wirkungspruefung.Verstoesse(wege), Is.Empty);
     }
 
     [Test]
-    public void Wenn_ein_lesender_weg_eine_wirkung_traegt_dann_ist_es_ein_verstoss()
+    public void Wenn_ein_lesender_weg_eine_schreibstufe_verlangt_dann_ist_es_ein_verstoss()
     {
-        var wege = new[] { Weg(["GET"], "/api/boards/{slug}", Titel) };
+        var wege = new[] { Weg(["GET"], "/api/boards/{slug}", Wegwirkung.Board(Boardstufe.Bearbeiten)) };
 
         var verstoesse = Wirkungspruefung.Verstoesse(wege);
 
         Assert.That(verstoesse, Has.Count.EqualTo(1));
         Assert.That(verstoesse[0], Does.Contain("GET /api/boards/{slug}").And.Contain("lesender Weg"));
+    }
+
+    [Test]
+    public void Wenn_ein_schreibweg_nur_die_lesestufe_eingeladen_verlangt_dann_ist_es_ein_verstoss()
+    {
+        var wege = new[] { Weg(["PUT"], "/api/boards/{slug}/titel", LiesBoard) };
+
+        var verstoesse = Wirkungspruefung.Verstoesse(wege);
+
+        Assert.That(verstoesse, Has.Count.EqualTo(1));
+        Assert.That(verstoesse[0], Does.Contain("Schreibweg").And.Contain("eingeladen"));
+    }
+
+    [Test]
+    public void Wenn_ein_schreibweg_die_wirkung_sichtbare_nennt_dann_ist_es_ein_verstoss()
+    {
+        var wege = new[] { Weg(["POST"], "/api/boards", Wegwirkung.Sichtbare) };
+
+        var verstoesse = Wirkungspruefung.Verstoesse(wege);
+
+        Assert.That(verstoesse, Has.Count.EqualTo(1));
+        Assert.That(verstoesse[0], Does.Contain("sichtbare"));
+    }
+
+    [TestCase("/api/boards/{slug}")]
+    [TestCase("/api/aufgaben/{guid}")]
+    public void Wenn_der_pfad_ein_board_oder_eine_aufgabe_traegt_und_die_lesewirkung_offen_heisst_dann_ist_es_ein_verstoss(string muster)
+    {
+        var wege = new[] { Weg(["GET"], muster, Wegwirkung.Offen) };
+
+        Assert.That(Wirkungspruefung.Verstoesse(wege), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void Wenn_ein_lesender_weg_mit_board_im_pfad_sichtbare_heisst_dann_ist_es_ein_verstoss()
+    {
+        var wege = new[] { Weg(["GET"], "/api/boards/{slug}/termine", Wegwirkung.Sichtbare) };
+
+        Assert.That(Wirkungspruefung.Verstoesse(wege), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void Wenn_ein_weg_ausserhalb_von_api_anonym_nennt_dann_startet_er_auch_ohne_anonyme_kennzeichnung()
+    {
+        var wege = new[] { Weg(["GET"], "/index.html", Wegwirkung.Anonym) };
+
+        Assert.That(Wirkungspruefung.Verstoesse(wege), Is.Empty);
+    }
+
+    [Test]
+    public void Wenn_ein_weg_mit_boardabfrage_offen_heisst_dann_ist_es_ein_verstoss()
+    {
+        var wege = new[] { Weg(["GET"], "/api/ereignisse", Wegwirkung.Offen, boardabfrage: true), Weg(["GET"], "/api/ereignisse", LiesBoard, boardabfrage: true) };
+
+        var verstoesse = Wirkungspruefung.Verstoesse(wege);
+
+        Assert.That(verstoesse, Has.Count.EqualTo(1));
+        Assert.That(verstoesse[0], Does.Contain("Boardabfrage"));
     }
 
     [Test]
@@ -194,6 +278,25 @@ public class WirkungspruefungTests
     }
 
     [Test]
+    public void Wenn_die_lesestufe_bearbeiten_heisst_dann_wirft_die_lesewirkung()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Wegwirkung.BoardLesend(Boardstufe.Bearbeiten));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Wegwirkung.AufgabeLesend(Boardstufe.Bearbeiten));
+    }
+
+    [Test]
+    public void Wenn_eine_lesewirkung_stufen_traegt_dann_nennt_sie_art_und_stufe_als_text()
+    {
+        Assert.That(Wegwirkung.BoardLesend(Boardstufe.Eingeladen).ArtText, Is.EqualTo("board"));
+        Assert.That(Wegwirkung.BoardLesend(Boardstufe.Eingeladen).MindeststufeText, Is.EqualTo("eingeladen"));
+        Assert.That(Wegwirkung.BoardLesend(Boardstufe.Administrator).MindeststufeText, Is.EqualTo("administrator"));
+        Assert.That(Wegwirkung.AufgabeLesend(Boardstufe.Eingeladen).ArtText, Is.EqualTo("aufgabe"));
+        Assert.That(Wegwirkung.Sichtbare.ArtText, Is.EqualTo("sichtbare"));
+        Assert.That(Wegwirkung.Sichtbare.MindeststufeText, Is.Null);
+        Assert.That(Wegwirkung.BoardLesend(Boardstufe.Eingeladen).NachtragsstufeText, Is.Null);
+    }
+
+    [Test]
     public void Wenn_die_nachtragsstufe_nicht_ueber_der_mindeststufe_liegt_dann_wirft_die_wirkung()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Wegwirkung.Board(Boardstufe.Administrator, Boardstufe.Administrator));
@@ -214,9 +317,9 @@ public class WirkungspruefungTests
     }
 
     private static Wirkungsweg Weg(string[] methoden, string muster, Wegwirkung? wirkung = null, Wirkungsausnahme ausnahme = Wirkungsausnahme.Keine,
-        bool anonym = false, bool key = false) =>
-        new(methoden, muster, wirkung is null ? Array.Empty<Wegwirkung>() : new[] { wirkung }, ausnahme, anonym, key);
+        bool anonym = false, bool key = false, bool boardabfrage = false) =>
+        new(methoden, muster, wirkung is null ? Array.Empty<Wegwirkung>() : new[] { wirkung }, ausnahme, anonym, key, boardabfrage);
 
     private static Wirkungsweg Weg(string[] methoden, string muster, Wegwirkung erste, Wegwirkung zweite) =>
-        new(methoden, muster, [erste, zweite], Wirkungsausnahme.Keine, false, false);
+        new(methoden, muster, [erste, zweite], Wirkungsausnahme.Keine, false, false, false);
 }

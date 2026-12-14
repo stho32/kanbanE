@@ -34,10 +34,10 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).AuchMitKey()
+        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).Wirkung(Wirkungen.Offen).AuchMitKey()
             .Beschreibe("Listet die registrierten Anwendungen nach Kürzel, je mit Klon-Adresse (klonAdresse) und Zuordnungen (remotes) zu den Git-Remotes." + Zweck)
             .Produces<AnwendungslisteAntwort>();
-        app.MapGet(Einzelpfad, (Func<HttpContext, string, Task<IResult>>)LiesEineAsync).AuchMitKey()
+        app.MapGet(Einzelpfad, (Func<HttpContext, string, Task<IResult>>)LiesEineAsync).Wirkung(Wirkungen.Offen).AuchMitKey()
             .Beschreibe("Liest eine Anwendung mit Klon-Adresse (klonAdresse) und Zuordnungen (remotes)." + Zweck)
             .Produces<Anwendungsansicht>().Fehler(400, Kuerzelfehler).Fehler(404, Unbekannt);
         app.MapPut(Einzelpfad + "/remotes", (Func<HttpContext, string, Task<IResult>>)SetzeRemotesAsync).Wirkung(Wirkungen.Instanz)

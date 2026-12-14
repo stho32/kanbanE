@@ -20,7 +20,7 @@ internal static class Aufgabenleseendpunkt
     public static void Bilde(IEndpointRouteBuilder app, AufgabeLesen lesen)
     {
         Func<HttpContext, string, Task<IResult>> liesAufgabe = (kontext, guid) => LiesAsync(kontext, guid, lesen);
-        app.MapGet(Pfad, liesAufgabe).AuchMitKey()
+        app.MapGet(Pfad, liesAufgabe).Wirkung(Wirkungen.AufgabeLesen).AuchMitKey()
             .Beschreibe("Liest eine sichtbare Aufgabe über ihre GUID oder ihre Nummer im eigenen Kreis (slug%23nr).")
             .Produces<Aufgabenleseantwort>().Fehler(400, GrundUngueltig).Fehler(404, GrundNichtGefunden);
     }

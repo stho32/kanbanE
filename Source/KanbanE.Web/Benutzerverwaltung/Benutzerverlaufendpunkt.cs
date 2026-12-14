@@ -15,7 +15,7 @@ internal sealed class Benutzerverlaufendpunkt(BenutzerVerlaufLesen verlaufLesen)
     public void Bilde(IEndpointRouteBuilder app)
     {
         Func<HttpContext, string, Task<IResult>> lies = LiesAsync;
-        app.MapGet(Pfad, lies).Beschreibe("Liest als Superadmin den Verlauf eines Benutzers, neueste Einträge zuerst; durch ist null beim Notweg am Server.")
+        app.MapGet(Pfad, lies).Wirkung(Wirkungen.Instanz).Beschreibe("Liest als Superadmin den Verlauf eines Benutzers, neueste Einträge zuerst; durch ist null beim Notweg am Server.")
             .Abfragezahl("limit", "1 bis 100 Einträge (Vorgabe 20).")
             .Produces<Verlaufsantwort>()
             .Fehler(400, "lesen.limit-ungueltig").Fehler(403, "recht.fehlt | anmeldung.sitzung-erforderlich").Fehler(404, "benutzer.unbekannt");

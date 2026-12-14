@@ -25,7 +25,7 @@ internal sealed class Signaleendpunkt(SignalAuskunft auskunft, SignalePflegen pf
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync)
+        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).Wirkung(Wirkungen.Offen)
             .Beschreibe("Listet die eingerichteten Signale und zuletzt das eingebaute Signal „Fällig“.")
             .Produces<Signallistenantwort>();
         BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync).Wirkung(Wirkungen.Instanz)

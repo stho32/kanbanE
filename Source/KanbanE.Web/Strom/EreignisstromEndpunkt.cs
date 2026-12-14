@@ -18,7 +18,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
     public void Bilde(IEndpointRouteBuilder app)
     {
         Delegate oeffneStrom = OeffneAsync;
-        app.MapGet(Route, oeffneStrom)
+        app.MapGet(Route, oeffneStrom).Wirkung(Wirkungen.BoardLesen)
             .Beschreibe(Strommeldung.Beschreibung() + " Mit Sitzung oder mit einem API-Key im Kopf Authorization: Bearer; ein widerrufener Key beendet den Strom "
                 + "kurz nach dem Widerruf.")
             .Abfrage("board", "Adresse des Boards; genau einmal erforderlich.")

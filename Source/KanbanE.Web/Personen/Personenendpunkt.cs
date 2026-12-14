@@ -27,7 +27,7 @@ internal static class Personenendpunkt
     {
         Func<HttpContext, Task<IResult>> liesListe = kontext => LiesListeAsync(kontext, personenLesen);
         Func<HttpContext, Task<IResult>> suchePersonen = kontext => SucheAsync(kontext, personensuche);
-        app.MapGet(Pfad, liesListe).AuchMitKey()
+        app.MapGet(Pfad, liesListe).Wirkung(Wirkungen.Offen).AuchMitKey()
             .Beschreibe("Liest als angemeldeter Benutzer eine Seite der Personen der Instanz, nach Name und Kürzel geordnet. Nur der Superadmin mit Sitzung (nie mit einem Key) bekommt je Person mit Benutzer zusätzlich das Feld „anmeldung“ (Anmeldename, Zustand, Anlegedatum, Superadmin-Merkmal; bei gelöschten Benutzern zusätzlich „verwaisteBoards“ mit Kurzname und Titel der Boards, die das Löschen verwaist hat und die noch keinen Administrator haben) und findet über den Suchtext auch den Anmeldenamen; für jeden anderen Zugang fehlt das Feld ganz.")
             .Abfrage("q", "Optionaler Suchtext, 0 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen; trifft Name und Kürzel, beim Superadmin mit Sitzung auch den Anmeldenamen.")
             .Abfrage("art", "Optional „human“ oder „agent“; ohne Angabe beide Arten. Nicht zusammen mit „filter“.")
@@ -38,7 +38,7 @@ internal static class Personenendpunkt
             .Abfragezahl("proSeite", "1 bis 100 Personen je Seite (Vorgabe 40).")
             .Produces<Personenlistemitanmeldungantwort>()
             .Fehler(StatusCodes.Status400BadRequest, "lesen.suche-ungueltig | lesen.art-ungueltig | lesen.filter-ungueltig | lesen.seite-ungueltig | lesen.pro-seite-ungueltig");
-        app.MapGet(Suchpfad, suchePersonen).AuchMitKey()
+        app.MapGet(Suchpfad, suchePersonen).Wirkung(Wirkungen.Offen).AuchMitKey()
             .Beschreibe("Sucht Personen nach dem Anfang des Kürzels oder einem Teil des Namens; höchstens 20 Treffer.")
             .Abfrage("q", "Pflicht: Suchtext mit 1 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen.")
             .Produces<Personensuchantwort>()

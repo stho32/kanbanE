@@ -37,7 +37,7 @@ internal sealed partial class Startseite
     public void Bilde(IEndpointRouteBuilder app)
     {
         Func<HttpContext, Task> beantworte = Beantworte;
-        app.MapGet("/" + Dateiname, beantworte);
+        app.MapGet("/" + Dateiname, beantworte).Wirkung(Wirkungen.Anonym);
 
         // Das Muster des Rückfalls ohne Angabe überspringt Adressen mit Dateiendung. Dieser zweite Rückfall beantwortet auch
         // eine Adresse auf ".js" ohne Datei mit der Startseite (200 statt 404); die Auslieferungsprüfung nutzt das als

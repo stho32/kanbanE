@@ -20,7 +20,7 @@ internal sealed class Anwendungskuerzelendpunkt(AnwendungskuerzelAendern interac
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Einzelpfad + "/kuerzel-folgen", (Func<HttpContext, string, Task<IResult>>)LiesFolgenAsync)
+        app.MapGet(Einzelpfad + "/kuerzel-folgen", (Func<HttpContext, string, Task<IResult>>)LiesFolgenAsync).Wirkung(Wirkungen.Instanz)
             .Beschreibe("Zählt als Superadmin die betroffenen Herkünfte und Erwähnungen in allen Boards; ändert nichts. Der Kopf ETag der Antwort nennt die Anwendung, die die Zahlen meinen.")
             .Abfrage(FeldNeu, "Pflicht: neues Kürzel mit 1 bis 8 Kleinbuchstaben oder Ziffern.")
             .Produces<Anwendungskuerzelfolgen>()

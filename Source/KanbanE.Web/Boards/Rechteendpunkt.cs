@@ -20,7 +20,7 @@ internal sealed class Rechteendpunkt(RechteLesen lesen, RechtSetzen setzen, Rech
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Route, LiesAsync)
+        app.MapGet(Route, LiesAsync).Wirkung(Wirkungen.BoardLesenAlsAdministrator)
             .Beschreibe("Listet als Administrator des Boards die Berechtigten mit Stufe und Zeitpunkt seit dieser Stufe; Administratoren zuerst.")
             .Produces<Rechtelistenantwort>().Fehler(403, KeinRecht).Fehler(404, BoardNichtGefunden);
         app.MapPut(Einzelroute, SetzeAsync).Wirkung(Wirkungen.BoardAdministrator)

@@ -42,15 +42,15 @@ internal sealed class ApiBeschreibung(IOpenApiDocumentProvider anbieter)
         Func<HttpContext, Task<IResult>> dokument = beschreibung.LiefereDokumentAsync;
         Func<HttpContext, Task<IResult>> liste = beschreibung.LiefereListeAsync;
         Func<HttpContext, Task<IResult>> seite = beschreibung.LiefereSeiteAsync;
-        app.MapGet(Dokument, dokument).Anonym()
+        app.MapGet(Dokument, dokument).Wirkung(Wirkungen.Anonym).Anonym()
             .Beschreibe("Liefert die vollständige API-Beschreibung als OpenAPI 3.1.").Produces<JsonObject>();
-        app.MapGet(Liste, liste).Anonym()
+        app.MapGet(Liste, liste).Wirkung(Wirkungen.Anonym).Anonym()
             .Beschreibe("Listet die Wege der Instanz knapp nach Pfad und Methode; mit weg die Einzelheiten eines Pfads, mit format=voll die Liste mit Zusammenfassungen.")
             .Abfrage("weg", "Ein Pfad wie in der Liste (mit {…}, roh oder kodiert, höchstens 256 Zeichen): liefert Zusammenfassung, Fehlercodes, Körperschema und Abfragen je Methode. Nicht zusammen mit format.")
             .Abfrage("format", "kurz (Vorgabe: Methode, Pfad und Zugang je Weg) oder voll (zusätzlich die Zusammenfassung je Weg). Nicht zusammen mit weg.")
             .Produces<Kurzwegliste>().Produces<Wegliste>().Produces<Einzelheitenantwort>()
             .Fehler(400, Endpunktfehler.Ungueltig).Fehler(404, Endpunktfehler.Unbekannt);
-        app.MapGet(Seite, seite).Anonym()
+        app.MapGet(Seite, seite).Wirkung(Wirkungen.Anonym).Anonym()
             .Beschreibe("Zeigt die API-Beschreibung als lesbare HTML-Seite.").Produces<string>(contentType: "text/html");
     }
 

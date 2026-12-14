@@ -16,7 +16,7 @@ internal static class Stammzertifikatendpunkt
     internal static void Bilde(IEndpointRouteBuilder app, IZertifikatsablage ablage)
     {
         Func<HttpContext, IResult> abrufen = kontext => Abrufen(kontext, ablage);
-        app.MapGet(Pfad, abrufen).Anonym()
+        app.MapGet(Pfad, abrufen).Wirkung(Wirkungen.Anonym).Anonym()
             .Beschreibe("Liefert das Stammzertifikat der Instanz als PEM-Datei.")
             .Produces<string>(contentType: PemMedientyp)
             .Fehler(StatusCodes.Status404NotFound, NichtVerfuegbar);

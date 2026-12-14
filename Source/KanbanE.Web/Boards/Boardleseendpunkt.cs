@@ -26,17 +26,17 @@ internal static class Boardleseendpunkt
         Func<HttpContext, string, Task<IResult>> liesBoard = (kontext, slug) => LiesBoardAsync(kontext, slug, ansehen, klassen, signale, bindungen);
         Func<HttpContext, string, string, Task<IResult>> liesSeite = (kontext, slug, id) => LiesSeiteAsync(kontext, slug, id, seiten);
         Func<HttpContext, string, Task<IResult>> merke = (kontext, slug) => MerkeAsync(kontext, slug, merken);
-        app.MapGet(Pfad, liesSammlung).AuchMitKey().Beschreibe("Liest eine Seite der sichtbaren Boards, optional passend zur Suche.")
+        app.MapGet(Pfad, liesSammlung).Wirkung(Wirkungen.Sichtbare).AuchMitKey().Beschreibe("Liest eine Seite der sichtbaren Boards, optional passend zur Suche.")
             .Abfrage("sortierung", "Erlaubt ist „zuletzt“. Nicht zusammen mit einem nicht leeren Suchtext verwenden.")
             .Abfrage("q", "Suchtext mit bis zu 100 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen.")
             .Abfragezahl("seite", "Seitennummer ab 1 (Vorgabe 1).")
             .Abfragezahl("proSeite", "1 bis 100 Boards je Seite (Vorgabe 40).")
             .Produces<Boardauswahlantwort>()
             .Fehler(400, "lesen.sortierung-ungueltig | lesen.seite-ungueltig | lesen.pro-seite-ungueltig | lesen.suche-ungueltig | lesen.sortierung-mit-suche");
-        app.MapGet(Pfad + "/{slug}", liesBoard).AuchMitKey().Beschreibe("Liest das sichtbare Board mit Spalten und erster Kartenseite je Spalte." + Kartenmetadaten)
+        app.MapGet(Pfad + "/{slug}", liesBoard).Wirkung(Wirkungen.BoardLesen).AuchMitKey().Beschreibe("Liest das sichtbare Board mit Spalten und erster Kartenseite je Spalte." + Kartenmetadaten)
             .Abfragezahl("kartenProSpalte", "0 bis 200 Karten je Spalte (Vorgabe 50).")
             .Produces<Boardsichtantwort>().Fehler(400, "lesen.karten-pro-spalte-ungueltig").Fehler(404, GrundNichtGefunden);
-        app.MapGet(Pfad + "/{slug}/spalten/{id}/karten", liesSeite).AuchMitKey().Beschreibe("Liest eine Kartenseite innerhalb der angegebenen Spalte." + Kartenmetadaten)
+        app.MapGet(Pfad + "/{slug}/spalten/{id}/karten", liesSeite).Wirkung(Wirkungen.BoardLesen).AuchMitKey().Beschreibe("Liest eine Kartenseite innerhalb der angegebenen Spalte." + Kartenmetadaten)
             .Abfrage("nach", "Optionaler Cursor aus „weiter“ einer vorigen Seite derselben Spalte.")
             .Abfragezahl("limit", "Kartenzahl je Seite: 1 <= limit <= 200 (Vorgabe 50).")
             .Produces<Kartenseitenantwort>().Fehler(400, "spalte.ungueltig | lesen.limit-ungueltig | lesen.cursor-ungueltig").Fehler(404, GrundNichtGefunden);

@@ -17,7 +17,7 @@ internal static class Ablageverwaltungsendpunkt
     internal static void Bilde(IEndpointRouteBuilder app, Ablageordner ablage)
     {
         Func<HttpContext, Task<IResult>> lesen = kontext => LiesAsync(kontext, ablage);
-        app.MapGet(Pfad, lesen).NurVonEigenerHerkunft()
+        app.MapGet(Pfad, lesen).Wirkung(Wirkungen.Instanz).NurVonEigenerHerkunft()
             .Beschreibe("Nennt den aktuellen Ablageordner mit Zustand, Festlegung und früheren Ordnern. Nur der Superadmin mit Sitzung.")
             .Produces<Ablageantwort>()
             .Fehler(403, "recht.fehlt | herkunft.unzulaessig")

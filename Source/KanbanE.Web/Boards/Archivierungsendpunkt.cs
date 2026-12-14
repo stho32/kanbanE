@@ -25,7 +25,7 @@ internal static class Archivierungsendpunkt
             .Beschreibe("Holt ein verwaltetes Board aus dem Archiv zurück. Der Weg liest keinen Körper.")
             .Produces<Zurueckholantwort>().Fehler(401, OhneAnmeldung).Fehler(403, KeinRecht + " | " + SitzungErforderlich).Fehler(404, NichtGefunden);
         Func<HttpContext, Task<IResult>> liesArchiv = kontext => LiesArchivAsync(kontext, lesen);
-        app.MapGet("/api/archivierte-boards", liesArchiv)
+        app.MapGet("/api/archivierte-boards", liesArchiv).Wirkung(Wirkungen.Sichtbare)
             .Beschreibe("Liest die archivierten Boards, die der angemeldete Benutzer verwalten darf.")
             .Abfragezahl("seite", "Seitennummer ab 1 (Vorgabe 1).")
             .Abfragezahl("proSeite", "Zeilen je Seite ab 1 (Vorgabe 20, begrenzt auf 100).")

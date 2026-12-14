@@ -29,7 +29,7 @@ internal static class Termineendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, Terminzugang zugang, Boardtermine lesen, TerminAnlegen anlegen, TerminAendern aendern, TerminEntfernen entfernen)
     {
-        app.MapGet(Sammlung, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).AuchMitKey()
+        app.MapGet(Sammlung, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).Wirkung(Wirkungen.BoardLesen).AuchMitKey()
             .Beschreibe("Liest die Termine eines sichtbaren Boards nach Datum, Name, Id (auch mit Key).")
             .Produces<Terminantwort>().Fehler(401, "anmeldung.erforderlich").Fehler(404, BoardUnbekannt);
         app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator)

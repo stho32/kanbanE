@@ -22,7 +22,7 @@ internal static class Loeschendpunkt
             .Beschreibe("Löscht ein verwaltetes Board, ohne Aufgaben oder Nummern zu entfernen. Der Weg liest keinen Körper.")
             .Produces<Loeschantwort>().Fehler(StatusCodes.Status401Unauthorized, OhneAnmeldung)
             .Fehler(StatusCodes.Status403Forbidden, Verboten).Fehler(StatusCodes.Status404NotFound, NichtGefunden);
-        app.MapGet(Boardweg + "/loeschfolgen", (HttpContext kontext, string slug) => LiesFolgenAsync(kontext, slug, folgen))
+        app.MapGet(Boardweg + "/loeschfolgen", (HttpContext kontext, string slug) => LiesFolgenAsync(kontext, slug, folgen)).Wirkung(Wirkungen.BoardLesenAlsAdministrator)
             .Beschreibe("Liest die Zahl der Karten und der Aufgaben, die nach dem Löschen auf keinem Board liegen würden.")
             .Produces<Loeschfolgen>().Fehler(StatusCodes.Status401Unauthorized, OhneAnmeldung)
             .Fehler(StatusCodes.Status403Forbidden, Verboten).Fehler(StatusCodes.Status404NotFound, NichtGefunden);

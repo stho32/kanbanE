@@ -28,7 +28,7 @@ internal static class Berichtsbasisendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, Berichtsbasiszugang zugang, Boardberichtsbasis lesen, RechnenAbSetzen rechnenAb, ErledigtHeisstSetzen erledigtHeisst)
     {
-        app.MapGet(Lesepfad, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).AuchMitKey()
+        app.MapGet(Lesepfad, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).Wirkung(Wirkungen.BoardLesen).AuchMitKey()
             .Beschreibe("Liest „Rechnen ab“ und „Erledigt heißt“ (ohne Wahl die Abschlussspalte) eines sichtbaren Boards.")
             .Produces<Berichtsbasisantwort>().Fehler(404, BoardUnbekannt);
         app.MapPut(RechnenAbPfad, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, zugang, "rechnen-ab", Eingabe.Datum, (benutzer, erlaubt, eingabe, ct) =>
