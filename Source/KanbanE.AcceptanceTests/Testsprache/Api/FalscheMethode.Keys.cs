@@ -37,6 +37,8 @@ internal sealed partial class FalscheMethode
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben.
             "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id}/karten", "GET /api/boards/{slug}/info",
             "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",
+            // I0035 F0112 (R00143): die Liste der sichtbaren Aufgaben und der Direktweg über Kreis und Nummer.
+            "GET /api/aufgaben", "GET /api/aufgaben/{kreis}/{nummer}",
             // I0031 F0047: die 19 Schreibwege (R00103 K13).
             "POST /api/boards", "POST /api/boards/{slug}/bewegen", "PUT /api/boards/{slug}/info", "POST /api/aufgaben", "PATCH /api/aufgaben/{guid}",
             "PUT /api/aufgaben/{guid}/herkunft/{element}", "DELETE /api/aufgaben/{guid}/herkunft/{element}", "PUT /api/aufgaben/{guid}/signale/{schluessel}",
@@ -60,7 +62,7 @@ internal sealed partial class FalscheMethode
     public async Task DannNimmtJederKeyWegDenKeyAnAsync()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
-        Assert.That(keyWege, Has.Count.EqualTo(41), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) und das Hinterlegen von Commit-Verweisen (I0122)");
+        Assert.That(keyWege, Has.Count.EqualTo(43), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) das Hinterlegen von Commit-Verweisen (I0122) sowie die Liste der Aufgaben und der Direktweg über Kreis und Nummer (I0035)");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

@@ -93,7 +93,7 @@ internal sealed partial class Beschreibungspruefung
     // A00144 ohne `GET /index.html`: die Startseite liegt außerhalb von /api und steht nicht in der Beschreibung (die Startprüfung kennt sie).
     public static readonly IReadOnlyDictionary<string, int> LesewegeJeWirkung = new Dictionary<string, int>
     {
-        ["board"] = 10, ["aufgabe"] = 2, ["sichtbare"] = 3, ["instanz"] = 6, ["offen"] = 9, ["eigen"] = 2, ["anonym"] = 5
+        ["board"] = 10, ["aufgabe"] = 3, ["sichtbare"] = 4, ["instanz"] = 6, ["offen"] = 9, ["eigen"] = 2, ["anonym"] = 5
     };
 
     private static string Feld(JsonElement eintrag, string feld)
@@ -122,7 +122,7 @@ internal sealed partial class Beschreibungspruefung
         var lesewege = kurz.Where(eintrag => Lesemethoden.Contains(Text(eintrag, "methode"))).ToArray();
         Assert.That(lesewege.Select(eintrag => Feld(eintrag, "wirkung")), Has.All.Not.Empty, "jeder lesende Weg trägt eine Wirkung");
         Assert.That(lesewege.GroupBy(eintrag => Feld(eintrag, "wirkung")).ToDictionary(gruppe => gruppe.Key, gruppe => gruppe.Count()),
-            Is.EqualTo(LesewegeJeWirkung), "Inventar der lesenden Wege der Beschreibung (A00144: 38 im Programm, ohne die Startseite 37)");
+            Is.EqualTo(LesewegeJeWirkung), "Inventar der lesenden Wege der Beschreibung (A00144: 40 im Programm, ohne die Startseite 39; I0035 +2)");
         var schreibwege = kurz.Where(eintrag => !Lesemethoden.Contains(Text(eintrag, "methode"))).ToArray();
         Assert.That(schreibwege.Length, Is.GreaterThanOrEqualTo(76), "Positivkontrolle: die Schreibwege wurden gelesen");
         Assert.That(schreibwege.Count(eintrag => Feld(eintrag, "wirkung") == "board"), Is.GreaterThanOrEqualTo(24), "Boardwege");

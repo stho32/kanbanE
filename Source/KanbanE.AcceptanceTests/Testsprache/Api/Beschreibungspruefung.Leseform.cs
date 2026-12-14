@@ -134,6 +134,10 @@ internal sealed partial class Beschreibungspruefung
             new(BeschreibungApi.Seitenweg, kartenseite, "?limit=1",
                 [new Zahlparameter("limit", "lesen.limit-ungueltig", 1, 200),
                     new Einzelparameter("nach", "lesen.cursor-ungueltig", cursor, cursor)]),
+            // I0035: eine doppelte Angabe gehört zur Form der Anfrage (Namen vor Werten), auch bei limit und nach; die Wertprüfungen stehen in AufgabenlisteUeberDieApiTests.
+            new("/api/aufgaben", "/api/aufgaben", "?limit=1",
+                [.. new[] { "board", "spalte", "klasse", "signal", "zustaendige", "label", "nach", "limit" }
+                    .Select(name => new Einzelparameter(name, "lesen.filter-ungueltig", "1", "1"))]),
             new(NummernkreiseApi.Pfad, NummernkreiseApi.Pfad, "?seite=1", [new Zahlparameter("seite", "lesen.seite-ungueltig", 1, 100000)]),
             new(Endpunktgrenzen.Pfad, Endpunktgrenzen.Pfad, Endpunktgrenzen.Kurz,
                 [new Einzelparameter("weg", Endpunktgrenzen.Fehlerwert, "/api/boards", "/api/benutzer"),
