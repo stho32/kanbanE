@@ -6,7 +6,11 @@
   const eintraege = [];
   let folge = null;
   let aktuellerOrt = "";
-  let offenesFenster = "";
+  const fenster = [];
+
+  function oberstesFenster() {
+    return fenster.at(-1) || "";
+  }
 
   function registriere(eintrag) {
     if (!/^\S+( \S+)?$/.test(eintrag.kombination)) {
@@ -32,17 +36,17 @@
 
   function oeffneFenster(ort) {
     verwirfFolge();
-    offenesFenster = ort;
+    schliesseFenster(ort);
+    fenster.push(ort);
   }
 
-  function schliesseFenster(ort = offenesFenster) {
-    if (offenesFenster === ort) {
-      offenesFenster = "";
-    }
+  function schliesseFenster(ort = oberstesFenster()) {
+    const platz = fenster.indexOf(ort);
+    if (platz >= 0) fenster.splice(platz, 1);
   }
 
   function eintraegeAmOrt(ort) {
-    const istSeite = ort === aktuellerOrt && !offenesFenster && geltenderOrt() !== null;
+    const istSeite = ort === aktuellerOrt && !oberstesFenster() && geltenderOrt() !== null;
     return eintraege.filter(e => e.ort === ort || (istSeite && e.ort === "*"))
       .filter(e => !e.angeboten || e.angeboten());
   }
@@ -135,8 +139,8 @@
 
   // Ein offenes Fenster, das nicht über das Register läuft (Umschalter, Kontomenü), sperrt die Kürzel der Seite.
   function geltenderOrt() {
-    if (offenesFenster !== "") {
-      return offenesFenster;
+    if (oberstesFenster() !== "") {
+      return oberstesFenster();
     }
 
     const fremdesFensterIstOffen = document.querySelector('[role="dialog"]:not([hidden]):not(dialog), [role="menu"]:not([hidden]), dialog[open]') !== null;
