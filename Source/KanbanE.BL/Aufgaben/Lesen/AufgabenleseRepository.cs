@@ -101,6 +101,15 @@ internal sealed class AufgabenleseRepository
          ORDER BY an.Kuerzel, h.Verweis;
         """;
 
+    // Nr ist die Reihenfolge der Aufnahme; das Kürzel ist das heutige der Anwendung (Verweis per Id, ADR-0092 Festlegung 9). Eine Abfrage, gleich teuer bei 0, 1 und 500.
+    private const string LiesCommitsMitKuerzel = """
+        SELECT an.Kuerzel, c.Hash
+          FROM dbo.AufgabeCommit c
+          JOIN dbo.Anwendung     an ON an.Id = c.AnwendungId
+         WHERE c.AufgabeId = @AufgabeId
+         ORDER BY c.Nr;
+        """;
+
     // Eine Abfrage für alle Teilaufgaben in ihrer Reihenfolge, gleich teuer bei 0, 1 und 100 (R00051); die Obergrenze steht im Schreibweg.
     private const string LiesTeilaufgabenInReihenfolge = """
         SELECT t.Id, t.Text, t.Erledigt, t.Version
@@ -218,6 +227,13 @@ internal sealed class AufgabenleseRepository
         Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
         var eintraege = await sql.LiesAsync(LiesHerkunftMitKuerzel, parameter, leser => new Herkunftseintrag(leser.GetString(0), leser.GetString(1)), ct);
         return new Herkunftsliste(eintraege);
+    }
+
+    public async Task<Commitliste> LiesCommitsAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
+        var eintraege = await sql.LiesAsync(LiesCommitsMitKuerzel, parameter, leser => new Commiteintrag(leser.GetString(0), leser.GetString(1)), ct);
+        return new Commitliste(eintraege);
     }
 
     public async Task<Teilaufgabenliste> LiesTeilaufgabenAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)

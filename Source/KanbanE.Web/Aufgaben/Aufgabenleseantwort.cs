@@ -7,7 +7,8 @@ using KanbanE.BL.Klassenvorgabe;
 namespace KanbanE.Web.Aufgaben;
 
 internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<Aufgabenleseantwort.Zustaendigenangabe> Zustaendige,
-    ReadOnlyCollection<Aufgabenleseantwort.Herkunftsangabe> Herkunft, ReadOnlyCollection<Aufgabenleseantwort.Signalangabe> Signale,
+    ReadOnlyCollection<Aufgabenleseantwort.Herkunftsangabe> Herkunft, ReadOnlyCollection<Aufgabenleseantwort.Commitangabe> Commits,
+    ReadOnlyCollection<Aufgabenleseantwort.Signalangabe> Signale,
     ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten, string Beschreibung, int Version, bool DarfBearbeiten,
     Aufgabenleseantwort.Klassenangabe? Klasse, ReadOnlyCollection<string> Labels, string? Faellig, ReadOnlyCollection<Aufgabenleseantwort.Klassenangabe> Klassen,
     ReadOnlyCollection<Teilaufgabenantwort> Teilaufgaben,
@@ -23,7 +24,7 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
             nummer = Nummernantwort.Aus(kopf.Nummer);
         }
 
-        return new Aufgabenleseantwort(kopf.Kennung.Text, nummer, kopf.Titel, ZustaendigeAus(bild.Zustaendige), HerkunftAus(bild.Herkunft),
+        return new Aufgabenleseantwort(kopf.Kennung.Text, nummer, kopf.Titel, ZustaendigeAus(bild.Zustaendige), HerkunftAus(bild.Herkunft), CommitsAus(bild.Commits),
             SignaleAus(bild.Signale),
             BoardsAus(bild), AnsichtenAus(bild.Ansichten),
             kopf.Beschreibung, kopf.Version, bild.DarfBearbeiten, KlasseAus(bild.Felder.Klasse), LabelsAus(bild.Felder.Labels), FaelligkeitAus(bild.Felder.Faellig),
@@ -111,6 +112,17 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
         return herkunft.AsReadOnly();
     }
 
+    private static ReadOnlyCollection<Commitangabe> CommitsAus(Commitliste liste)
+    {
+        var commits = new List<Commitangabe>(liste.Commitanzahl);
+        foreach (var eintrag in liste)
+        {
+            commits.Add(new Commitangabe(eintrag.Kuerzel, eintrag.Hash));
+        }
+
+        return commits.AsReadOnly();
+    }
+
     private static ReadOnlyCollection<Signalangabe> SignaleAus(Aufgabensignalliste liste)
     {
         var signale = new List<Signalangabe>(liste.Signalanzahl);
@@ -160,6 +172,8 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
     public sealed record Zustaendigenangabe(string Kuerzel, string Name, bool Stillgelegt);
 
     public sealed record Herkunftsangabe(string Anwendung, string Verweis);
+
+    public sealed record Commitangabe(string Anwendung, string Hash);
 
     // Ein entferntes Signal nennt Bezeichnung und Farbe ausdrücklich als null (R00050).
     public sealed record Signalangabe(string Schluessel, string? Bezeichnung, string? Farbe);

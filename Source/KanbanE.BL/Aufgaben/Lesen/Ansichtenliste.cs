@@ -15,5 +15,26 @@ public sealed class Ansichtenliste
 
     public IEnumerator<string> GetEnumerator() => ((IEnumerable<string>)_namen).GetEnumerator();
 
-    internal static Ansichtenliste Rechne() => new(["inhalt", "zeiten", "details", "verlauf"]);
+    // Die eine Regel (B0473, B1405): Inhalt, Zeiten, Details, dann nur die Ansichten, deren Daten da sind — Kosten, Commits, Läufe —, Verlauf zuletzt.
+    internal static Ansichtenliste Rechne(Ansichtenbefund befund)
+    {
+        var namen = new List<string> { "inhalt", "zeiten", "details" };
+        if (befund.HatKosten)
+        {
+            namen.Add("kosten");
+        }
+
+        if (befund.HatCommits)
+        {
+            namen.Add("commits");
+        }
+
+        if (befund.HatLaeufe)
+        {
+            namen.Add("laeufe");
+        }
+
+        namen.Add("verlauf");
+        return new Ansichtenliste(namen);
+    }
 }
