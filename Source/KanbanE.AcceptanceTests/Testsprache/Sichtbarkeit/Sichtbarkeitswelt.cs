@@ -1,0 +1,254 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Sichtbarkeit;
+
+// Der Text, an dem der Sichtbarkeitstest „Personal“ erkennt (R00136, Angriffsmatrix I0090 E1, E9): jedes Textfeld, das „Personal“ gehört, trägt ihn;
+// Zahl- und Datumsfelder tragen Werte, die in „Entwicklung“, in der Vorgabe und in der Welt ohne „Personal“ nirgends vorkommen (Sentinel).
+internal static class Marker
+{
+    public const string Text = "zqx7personal";
+    public const string Slug = "zqx7personal";
+    public const string Datum = "2077-07-07";
+    public const string Zieltermin = "2077-07-17";
+    public const string Klasse = "vertraulich";
+    public const string Entwicklung = "entwicklung";
+
+    // Was der Scan sucht: der Text und die Sentinel, die ein Textmarker nicht tragen kann.
+    public static readonly IReadOnlyList<string> Suchwerte = [Text, Datum, Zieltermin, "\"puffer\":77"];
+}
+
+internal sealed record Weltaufgabe(string Adresse, Guid Id);
+
+// Zwei Welten aus demselben Bauer (Angriffsmatrix I0090, Teil „Akteure“): Welt 1 mit „Entwicklung“ und „Personal“, Welt 2 mit denselben Inhalten ohne „Personal“.
+// mi ist Administratorin von beiden Boards, jb auf „Entwicklung“ nur eingeladen und auf „Personal“ ohne Recht (mit Sitzung und eigenem Key), ae Administrator
+// von „Entwicklung“ ohne Recht auf „Personal“, fr ohne Recht auf beide. Welt-Regel E8: alle Zeilen von „Entwicklung“ entstehen in derselben Reihenfolge vor denen
+// von „Personal“, bis auf den einen Termin von „Personal“, der vor dem ersten Termin von „Entwicklung“ steht (die Termin-Id ist Zeile 6 der festen Liste).
+internal sealed class Sichtbarkeitswelt : IAsyncDisposable
+{
+    public const string Json = "application/json";
+    private const string Passwort = "welt-passwort-4711";
+    private readonly AufgabeAnlegen _basis;
+    private readonly Dictionary<string, Guid> _aufgaben = [];
+
+    private Sichtbarkeitswelt(AufgabeAnlegen basis, bool mitPersonal)
+    {
+        _basis = basis;
+        MitPersonal = mitPersonal;
+    }
+
+    public bool MitPersonal { get; }
+
+    public Testinstanz Instanz => _basis.Instanz;
+
+    public string Verbindung => _basis.Testdatenbank;
+
+    public AufgabeAnlegen Basis => _basis;
+
+    public string Mi { get; private set; } = "";
+
+    public string JbSitzung { get; private set; } = "";
+
+    public string AeSitzung { get; private set; } = "";
+
+    public string FrSitzung { get; private set; } = "";
+
+    public string Superadmin => _basis.Superadmin;
+
+    public string JbBearer { get; private set; } = "";
+
+    public string AeBearer { get; private set; } = "";
+
+    public int Spalte { get; private set; }
+
+    public int PersonalSpalte { get; private set; }
+
+    public IReadOnlyDictionary<string, Guid> Aufgaben => _aufgaben;
+
+    public static string Koerper(object inhalt) => JsonSerializer.Serialize(inhalt);
+
+    // personalTerminZuerst: false legt den Termin von „Personal“ nach denen von „Entwicklung“ an (Positivkontrolle der Ausnahme, Matrix F14).
+    public static async Task<Sichtbarkeitswelt> GegebenAsync(bool mitPersonal, bool personalTerminZuerst = true)
+    {
+        var welt = new Sichtbarkeitswelt(await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(), mitPersonal);
+        try
+        {
+            await welt.BaueAsync(personalTerminZuerst);
+            return welt;
+        }
+        catch
+        {
+            await welt.DisposeAsync();
+            throw;
+        }
+    }
+
+    public Task<Apiantwort> LiesAsync(string pfad, string? sitzung, string? bearer = null) =>
+        Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, pfad, Cookie: sitzung, Autorisierung: bearer, KoerperbytesLesen: true));
+
+    public Task<Apiantwort> SendeAsync(string methode, string pfad, string? koerper, string? sitzung, string? bearer = null)
+    {
+        string? inhaltstyp = null;
+        if (koerper is not null)
+        {
+            inhaltstyp = Json;
+        }
+
+        return Instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, koerper, inhaltstyp, sitzung, Autorisierung: bearer, KoerperbytesLesen: true));
+    }
+
+    public async Task<JsonElement> ReicheAsync(string methode, string pfad, object? koerper, string? sitzung = null)
+    {
+        string? text = null;
+        if (koerper is not null)
+        {
+            text = Koerper(koerper);
+        }
+
+        var antwort = await SendeAsync(methode, pfad, text, sitzung ?? Mi);
+        Assert.That(antwort.Status, Is.InRange(200, 299), $"Aufbau {methode} {pfad}: {antwort.Inhalt}");
+        var hatInhalt = antwort.Inhalt.Length > 0;
+        if (!hatInhalt)
+        {
+            return default;
+        }
+
+        return JsonDocument.Parse(antwort.Inhalt).RootElement.Clone();
+    }
+
+    // Die Zuordnung der Guids zu Namen, damit zwei Welten vergleichbar werden: dieselbe Aufgabe hat in jeder Welt eine andere Guid.
+    public IReadOnlyDictionary<Guid, string> Guidnamen() => _aufgaben.ToDictionary(eintrag => eintrag.Value, eintrag => eintrag.Key);
+
+    public ValueTask DisposeAsync() => _basis.DisposeAsync();
+
+    private async Task BaueAsync(bool personalTerminZuerst)
+    {
+        Mi = await _basis.MiAsync();
+        await _basis.GegebenJbHatAufEntwicklungDieStufeAsync(1);
+        JbSitzung = await _basis.JbAsync();
+        AeSitzung = await LegeBenutzerAnAsync("ae", 3);
+        FrSitzung = await LegeBenutzerAnAsync("fr", null);
+        JbBearer = await LegeKeyAnAsync("jb-key", JbSitzung);
+        AeBearer = await LegeKeyAnAsync("ae-key", AeSitzung);
+        Spalte = await _basis.SpalteAsync(Marker.Entwicklung, "Zu erledigen");
+        await ReicheAsync("POST", "/api/anwendungen", new { kuerzel = "kd", name = "Probewerkzeug" }, Superadmin);
+
+        await BaueEntwicklungAsync();
+        if (MitPersonal)
+        {
+            await LegePersonalAnAsync();
+            if (personalTerminZuerst)
+            {
+                await ReicheAsync("POST", $"/api/boards/{Marker.Slug}/termine", PersonalTermin());
+            }
+        }
+
+        await ReicheAsync("POST", $"/api/boards/{Marker.Entwicklung}/termine", new { name = "Release", datum = "2026-12-15", farbe = "red", linie = "gestrichelt", staerke = "dick" });
+        if (MitPersonal)
+        {
+            if (!personalTerminZuerst)
+            {
+                await ReicheAsync("POST", $"/api/boards/{Marker.Slug}/termine", PersonalTermin());
+            }
+
+            await BauePersonalInhalteAsync();
+        }
+
+        await GibDerGemeinsamenAufgabeDieKlasseAsync();
+    }
+
+    private static object PersonalTermin() => new { name = $"{Marker.Text} Termin", datum = Marker.Datum, farbe = "green", linie = "gepunktet", staerke = "duenn" };
+
+    private async Task<string> LegeBenutzerAnAsync(string anmeldename, byte? stufeAufEntwicklung)
+    {
+        await Benutzeranlage.LegeAnAsync(Verbindung, anmeldename, Passwort);
+        if (stufeAufEntwicklung is { } stufe)
+        {
+            await Aufgabenbestand.GewaehreAsync(Verbindung, Marker.Entwicklung, anmeldename, stufe);
+        }
+
+        var antwort = await _basis.Anmeldung.WennSichEinClientAnmeldetAsync(anmeldename, Passwort);
+        var cookie = SuperadminFestlegen.SitzungscookieAus(antwort);
+        Assert.That(cookie, Is.Not.Null, antwort.Inhalt);
+        return cookie!;
+    }
+
+    private async Task<string> LegeKeyAnAsync(string name, string sitzung)
+    {
+        var key = await new ApiKeyApi(Instanz).LegeAnAsync(name, sitzung);
+        Assert.That(key.Status, Is.EqualTo(201), key.Inhalt);
+        return $"Bearer {BenutzerAnlegen.TextfeldAus(key, "schluessel")}";
+    }
+
+    private async Task BaueEntwicklungAsync()
+    {
+        var login = await LegeAufgabeAnAsync(Marker.Entwicklung, "Login reparieren");
+        await ReicheAsync("POST", $"/api/aufgaben/{login}/kommentare", new { text = "Läuft jetzt" });
+        await ReicheAsync("POST", $"/api/aufgaben/{login}/teilaufgaben", new { id = Guid.NewGuid(), text = "Passwort prüfen" });
+        await ReicheAsync("PUT", $"/api/aufgaben/{login}/zustaendige/mi", null);
+        await ReicheAsync("PUT", $"/api/aufgaben/{login}/herkunft/kd:login", null);
+        _aufgaben[$"{Marker.Entwicklung}#1"] = login;
+        _aufgaben[$"{Marker.Entwicklung}#2"] = await LegeAufgabeAnAsync(Marker.Entwicklung, "Berichte prüfen");
+        var gemeinsam = await LegeAufgabeAnAsync(Marker.Entwicklung, "Gemeinsame Aufgabe");
+        await ReicheAsync("PATCH", $"/api/aufgaben/{gemeinsam}", new { beschreibung = "## Beide Boards sehen das", labels = new[] { "gemeinsam" } });
+        await ReicheAsync("POST", $"/api/aufgaben/{gemeinsam}/kommentare", new { text = "Ein Kommentar der Aufgabe" });
+        await ReicheAsync("POST", $"/api/aufgaben/{gemeinsam}/teilaufgaben", new { id = Guid.NewGuid(), text = "Eine Teilaufgabe der Aufgabe" });
+        _aufgaben[$"{Marker.Entwicklung}#3"] = gemeinsam;
+    }
+
+    private async Task LegePersonalAnAsync()
+    {
+        var angelegt = await ReicheAsync("POST", "/api/boards", new { titel = Marker.Text });
+        Assert.That(angelegt.GetProperty("slug").GetString(), Is.EqualTo(Marker.Slug), "der Titel ergibt den Slug des Markers");
+    }
+
+    // Alles, was „Personal“ gehört, trägt den Marker; die Aufgabe nur auf „Personal“ trägt ihn in jedem ihrer Felder (Welt-Regel E1).
+    private async Task BauePersonalInhalteAsync()
+    {
+        var board = $"/api/boards/{Marker.Slug}";
+        await ReicheAsync("POST", $"{board}/spalten", new { name = $"{Marker.Text} Spalte" });
+        PersonalSpalte = await Datenbankleser.LiesIntAsync(Verbindung, $"SELECT TOP 1 s.Id FROM dbo.Spalte s JOIN dbo.Board b ON b.Id = s.BoardId WHERE b.Slug = N'{Marker.Slug}' ORDER BY s.Id;");
+        await ReicheAsync("PUT", $"{board}/info", new { text = $"{Marker.Text} Info" });
+        var aufgabe = await LegeAufgabeAnAsync(Marker.Slug, $"{Marker.Text} Aufgabe");
+        await ReicheAsync("PATCH", $"/api/aufgaben/{aufgabe}", new { beschreibung = $"## {Marker.Text} Beschreibung", labels = new[] { Marker.Text } });
+        await ReicheAsync("POST", $"/api/aufgaben/{aufgabe}/kommentare", new { text = $"{Marker.Text} Kommentar" });
+        await ReicheAsync("POST", $"/api/aufgaben/{aufgabe}/teilaufgaben", new { id = Guid.NewGuid(), text = $"{Marker.Text} Teilaufgabe" });
+        await ReicheAsync("PUT", $"/api/aufgaben/{aufgabe}/herkunft/kd:{Marker.Text}", null);
+        _aufgaben[$"{Marker.Slug}#1"] = aufgabe;
+        await ReicheAsync("PUT", $"{board}/klassenquelle", new { quelle = "eigene" });
+        await ReicheAsync("POST", $"{board}/klassen", new { schluessel = Marker.Klasse, bezeichnung = $"{Marker.Text} vertraulich", farbe = "red" });
+        await ReicheAsync("PUT", $"{board}/transkripte", new { erfassen = false });
+        await ReicheAsync("PUT", $"{board}/rechnen-ab", new { datum = Marker.Datum });
+        await ReicheAsync("PATCH", $"{board}/fever",
+            new { puffer = 77, perzentil = 70, wochentage = 7, gelb = new { von = 11, bis = 55 }, rot = new { von = 33, bis = 88 }, aufloesung = "woche", zieltermin = Marker.Zieltermin });
+        var gemeinsam = _aufgaben[$"{Marker.Entwicklung}#3"];
+        var erste = await Datenbankleser.TextAsync(Verbindung, $"SELECT TOP 1 s.Name FROM dbo.Spalte s JOIN dbo.Board b ON b.Id = s.BoardId WHERE b.Slug = N'{Marker.Slug}' ORDER BY s.Id;");
+        await Zweitplatz.PlatziereAuchAsync(Verbindung, gemeinsam, Marker.Slug, erste);
+    }
+
+    // „entwicklung#3“ trägt den Schlüssel `vertraulich`; nur „Personal“ führt die Klasse. In der Welt ohne „Personal“ ist es ein Schlüssel, den kein Board führt.
+    private async Task GibDerGemeinsamenAufgabeDieKlasseAsync()
+    {
+        var gemeinsam = _aufgaben[$"{Marker.Entwicklung}#3"];
+        await using var verbindung = new SqlConnection(Verbindung);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            IF NOT EXISTS (SELECT 1 FROM dbo.Klasse WHERE Schluessel = @Schluessel) INSERT INTO dbo.Klasse (Schluessel) VALUES (@Schluessel);
+            UPDATE dbo.Aufgabe SET KlasseId = (SELECT Id FROM dbo.Klasse WHERE Schluessel = @Schluessel) WHERE Id = @Aufgabe;
+            """;
+        befehl.Parameters.AddWithValue("@Schluessel", Marker.Klasse);
+        befehl.Parameters.AddWithValue("@Aufgabe", gemeinsam);
+        Assert.That(await befehl.ExecuteNonQueryAsync(), Is.GreaterThanOrEqualTo(1), "die gemeinsame Aufgabe trägt den Klassenschlüssel");
+    }
+
+    private async Task<Guid> LegeAufgabeAnAsync(string board, string titel)
+    {
+        var angelegt = await ReicheAsync("POST", "/api/aufgaben", new { titel, board });
+        return angelegt.GetProperty("id").GetGuid();
+    }
+}
