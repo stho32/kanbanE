@@ -49,12 +49,13 @@ public sealed partial class SitzungsendeImBrowserTests
             await probe.MeldeAlsSuperadminAnAsync();
         }
 
-        await probe.WandereUeberAlleRoutenAsync(Routenquelle.AlleRouten());
+        // Der Erfolgszustand des Duplizierens (B1, Nacharbeit 2) steht vor der Wanderung: sie endet auf einer Route, nicht auf „Alle Boards“.
         if (vorgaenger == Vorgaenger.Mi)
         {
             await probe.DupliziereAlsMiErfolgreichAsync();
         }
 
+        await probe.WandereUeberAlleRoutenAsync(Routenquelle.AlleRouten());
 
         Assert.That(probe.BesuchteSeiten.Count, Is.GreaterThanOrEqualTo(BekannteRouten().Count), "Positivkontrolle: jede Route der Pflichtliste wurde besucht");
         Assert.That(probe.GefuellteFelder, Is.GreaterThan(10), "Positivkontrolle: die Wanderung hat Felder gefüllt");
