@@ -18,6 +18,8 @@ verwandt:
   - A00147
   - A00151
   - A00154
+  - A00152
+  - A00153
 domaene: []
 ---
 
@@ -41,10 +43,11 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
 - [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00052 Personen](A00052-personen.md) (Zuständige); vom Topic Benutzer kommt nur der angemeldete Benutzer als Eingabe ([A00021](A00021-benutzer.md))
-- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md)
+- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md), [A00152 Sammelrahmen](A00152-sammelrahmen.md), [A00153 Aufgaben gesammelt ändern](A00153-aufgaben-gesammelt-aendern.md)
 
 ## Entscheidungen
 
+- [ADR-0098: Sammelanfragen in einer Transaktion](../ADRs/0098-sammelanfragen-in-einer-transaktion-ein-rahmen-fuer-alle-sammelwege-gesammelt-aendern-ueber-patch-api-aufgaben-mengenform-mit-den-regeln-des-einzelwegs-sperren-aufsteigend-in-bloecken-fehlerfeld-eintrag-eine-meldung-je-board.md) — Akzeptiert, 2026-12-14 (Rahmen A00152, Art A00153)
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28

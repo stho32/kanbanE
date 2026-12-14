@@ -17,6 +17,8 @@ betrifft:
   - A00139
   - A00147
   - A00154
+  - A00152
+  - A00153
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Datenzugriff/
@@ -41,6 +43,7 @@ Keine — der Katalog lässt das je System entscheiden; entschieden ist es in [A
 - Topics reichen einander die Transaktion (`SqlTransaktion`), nie SQL; Sperrreihenfolge: Board-Zeile vor Rechte-Zeilen, Zähler zuletzt.
 - Schreiber der Aufgabe (Herkunft, Commit-Verweise): Zeile der Aufgabe (`UPDLOCK`) vor den Zeilen der Anwendungen, mehrere Anwendungen **aufsteigend nach Id**; `Anwendung` entfernen nimmt die Registersperre, dann die Anwendung, dann zählt es die Verweise ([ADR-0092](../../ADRs/0092-commit-verweise-hinterlegen-eigene-tabelle-je-aufgabe-mit-anwendungs-id-und-hash-ein-sammelweg-alles-oder-nichts-praefix-gilt-als-doppelt-ohne-versionssprung-mit-historienzeile-und-meldung.md)).
 - Schlösser mit Frist (Reservierung, ADR-0099): der Wettlauf steht **in der Anweisung**, nicht im Lesen davor — bedingtes `UPDATE` (eigene oder abgelaufene Zeile), sonst `INSERT … WHERE NOT EXISTS (… WITH (UPDLOCK, HOLDLOCK))`, beides in einer Transaktion, der Primärschlüssel als zweite Linie; die Aufgabenzeile bleibt ungesperrt. „Jetzt“ ist immer der Parameter `@Jetzt` aus dem `TimeProvider`, nie `SYSDATETIMEOFFSET()`; abgelaufene Zeilen werden nicht gelöscht, sondern nicht mehr gelesen. Probe: zwei Sitzungen, je 1500 Runden, genau ein Gewinner.
+- Sammelwege über mehrere Aufgaben ([A00152](../A00152-sammelrahmen.md), [ADR-0098](../../ADRs/0098-sammelanfragen-in-einer-transaktion-ein-rahmen-fuer-alle-sammelwege-gesammelt-aendern-ueber-patch-api-aufgaben-mengenform-mit-den-regeln-des-einzelwegs-sperren-aufsteigend-in-bloecken-fehlerfeld-eintrag-eine-meldung-je-board.md)): eine Transaktion; Körper (8 MiB) und Zählung (höchstens 5000) vor der Datenbank; Aufgabenzeilen **aufsteigend nach Id in Scheiben zu 1000 je Anweisung** vor jedem Schreiben (eine Anweisung mit rund 5000 Zeilensperren riskiert die Eskalation auf die Tabelle, Maß-Probe im ersten Bau-Schritt); Board-Zeile vor den Aufgabenzeilen, Zähler zuletzt; Prüfung je Eintrag in Anfragereihenfolge, erster Fehler beendet; Meldungen je Board einmal nach dem Commit.
 - Historientabellen (`BoardEreignis`, `AufgabeEreignis`, `Spaltenwechsel`) sind nur anhängend; ein `INSTEAD OF`-Trigger sperrt `UPDATE`/`DELETE` (Leitplanke 7, „die Historie wird nie geändert"; [ADR-0014](../../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md)). `TRUNCATE` fängt er nicht (Probe); zweite Linie ist ein Login ohne `db_owner`.
 - Ereignisse an den Live-Strom verlassen den Prozess erst **nach** dem Commit ([ADR-0007](../../ADRs/0007-rechtepruefung-und-ereignisstrom.md)).
 - Lange Transaktionen über der Schwelle (Vorgabe 1000 ms) werden mit Dauer protokolliert (I0008).
