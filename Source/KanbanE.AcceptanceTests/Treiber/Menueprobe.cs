@@ -83,6 +83,10 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
 
     public async Task PruefeKuerzelAsync()
     {
+        var abweisung = Assert.ThrowsAsync<PlaywrightException>(async () => await Knopf("Erstes Menü").EvaluateAsync("""
+            anker => kanbanE.menue.oeffne({ anker, eintraege: [{ text: "Extern", href: "https://example.org/" }] })
+            """), "Nur interne Seitenziele sind erlaubt");
+        Assert.That(abweisung?.Message, Does.Contain("Nur interne Seitenziele sind erlaubt."));
         await Knopf("Erstes Menü").EvaluateAsync("""
             anker => kanbanE.menue.oeffne({ anker, eintraege: [
                 { text: 'Board', aktion() {} }, { text: 'Benutzer', kuerzel: 'g p', aktion() {} }

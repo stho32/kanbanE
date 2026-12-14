@@ -20,7 +20,9 @@ public sealed partial class HtmlSenkenTests
             ("board-sicht.js", """window.location.replace("#/board/" + encodeURIComponent(boards[0].slug));"""),
             ("board-sicht.js", "window.location.hash = ziel;"),
             ("board-sicht.js", """rechteLinkDomElement.href = "#/board/" + encodeURIComponent(board.slug) + "/rechte";"""),
-            ("board-sicht.js", """einrichtenLinkDomElement.href = "#/board/" + encodeURIComponent(board.slug) + "/allgemein";"""),
+            // Nur interne Hash-Ziele; das Menü prüft das Präfix, die Einrichtung kodiert den Slug.
+            ("menue.js", "knopfDomElement.href = eintrag.href;"),
+            ("navigation.js", "else window.location.hash = adresse(ziel);"),
             ("board-titel.js", """linkDomElement.href = "#/board/" + encodeURIComponent(slug) + "/" + ziel;"""),
             ("spalten-menue.js", """aktion: () => { window.location.hash = "#/board/" + encodeURIComponent(lage.slug) + "/spalten"; }"""),
             ("board-allgemein.js", """element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);"""),

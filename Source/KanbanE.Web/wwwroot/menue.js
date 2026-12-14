@@ -42,6 +42,7 @@
   function baueEintrag(flaecheDomElement, eintrag) {
     let knopfDomElement;
     if (eintrag.href) {
+      if (!eintrag.href.startsWith("#/")) throw new Error("Nur interne Seitenziele sind erlaubt.");
       knopfDomElement = document.createElement("a");
       knopfDomElement.href = eintrag.href;
     } else {
