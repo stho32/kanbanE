@@ -1,6 +1,6 @@
 # ADR-0089: Nur Sichtbares, überall — jeder Weg, auch jeder lesende, nennt seine Wirkung; nicht sichtbar heißt 404 wie nicht vorhanden (nie 403); ein Sichtbarkeitstest liest jede Ausgabe mit Marker und Differenz
 
-**Status**: Akzeptiert — Fragen 1 und 2 vom PO nach Empfehlung entschieden (2026-12-12); Seitenkanal-Liste später auf sechs Zeilen erweitert (2026-12-13), siehe Nachtrag
+**Status**: Akzeptiert — Fragen 1 und 2 vom PO nach Empfehlung entschieden (2026-12-12); Seitenkanal-Liste später auf sechs (2026-12-13) und sieben Zeilen (2026-12-14) erweitert, siehe Nachtrag
 **Datum**: 2026-12-12
 **Entscheider**: Claude (autonom, architekt, Karte #90 I0090, Lauf 90-architekt-1)
 **Kontext-Anforderung**: — (WBS I0090 Nur Sichtbares, überall, Fertig-Kriterium: „hat `jb` kein Recht auf ‚Personal‘, erscheint bei Umschalter, Suche, Berichte, Ereignisstrom und API nichts von ‚Personal‘, und ein direkter Aufruf eines Boards oder einer Aufgabe von ‚Personal‘ bekommt 403“; Vision Leitplanken 3, 6, 11, 12)
@@ -72,7 +72,7 @@
    - **S6 Entzug**: `jb` bearbeiten auf „Personal“, danach Entzug ⇒ nächster `GET` 404, offener Strom endet mit `zugriff.beendet` in unter 1 s (Regression von ADR-0046).
 4. **Nicht sichtbar heißt 404, nie 403.** Ein 403 für „Personal“ unterschiede ein vorhandenes von einem nicht vorhandenen Board und verletzte „nichts von ‚Personal‘ erscheint“ (Szenario 3). 403 `recht.fehlt` bleibt dem, der das Ziel sieht. Die Antwort ist die des Bestands, je Weg mit seinem Code (`board.nicht-gefunden` und `aufgabe.nicht-gefunden` beim Lesen, `board.unbekannt` auf den Verwaltungswegen; verglichen wird je Weg mit dem nicht vorhandenen Ziel, nicht über Wege hinweg), gleiche Rümpfe; die Reihenfolge bleibt 401, dann Zugangsgrenze (Key an Sitzungsweg ⇒ 403 `anmeldung.sitzung-erforderlich`, gleich für vorhanden und nicht vorhanden), dann Pfadform, dann Sichtbarkeit, dann Recht, dann Körper. **Das Fertig-Kriterium ist damit wörtlich nicht erfüllbar**; Frage 1 an den PO.
 5. **Oberfläche**: kein neues Element, kein Artboard. Browserprobe nach Festlegung 6 aus ADR-0088 (nur sichtbare Elemente per `checkVisibility()`), erweitert um den **Markerscan der Seite** in Umschalter, Suche, Boardübersicht, Archiv (Reiter „Archiviert“, auch `#/archiv`), Aufgabenfenster (Aufgabe auf zwei Boards: genannt wird nur das sichtbare), Fehlerseite der direkten Adresse (`/b/personal`, Aufgabenadresse): `innerText`, `document.title`, `aria-label`, `title`, `alt`, `value`, `data-*` und die Schlüssel von `localStorage`; plus Entzug bei geöffneter Sicht (Umschalter, Strom endet) — danach kein Marker mehr im sichtbaren Teil.
-6. **Bewusst nicht erfasste Seitenkanäle** (feste, geschlossene Liste in A00144, sechs Zeilen; PO #90 Frage 2, E3, E4, Termin-Id): (1) die Ereignisnummer im Strom (globale Sequenz), (2) die Nummer in einem **globalen** Nummernkreis (R00100), (3) die instanzweiten Verzeichnisse (Personen, Benutzer-Suche, Klassen-Vorgabe, Signale, Anwendungen, Remotes, Transkriptvorgabe: Name einer Person, die nur auf „Personal“ arbeitet, steht im Verzeichnis, ohne Bezug zum Board), (4) `nurHier` der Löschfolgen, (5) die Spaltennummer eines fremden Boards im Strom bei gemeinsamer Aufgabe, (6) die Termin-Id, nur `id` der Einträge von `GET /api/boards/{slug}/termine` (enge Ausnahme, E10). Jede Zeile trägt eine Begründung und ist an Weg und Feld gebunden; der Differenztest nimmt genau diese Felder aus. Eine Erweiterung braucht eine eigene PO-Zeile.
+6. **Bewusst nicht erfasste Seitenkanäle** (feste, geschlossene Liste in A00144, sieben Zeilen; PO #90 Frage 2, E3, E4, Termin-Id, Kommentar-Id und Spalten-Id): (1) die Ereignisnummer im Strom (globale Sequenz), (2) die Nummer in einem **globalen** Nummernkreis (R00100), (3) die instanzweiten Verzeichnisse (Personen, Benutzer-Suche, Klassen-Vorgabe, Signale, Anwendungen, Remotes, Transkriptvorgabe: Name einer Person, die nur auf „Personal“ arbeitet, steht im Verzeichnis, ohne Bezug zum Board), (4) `nurHier` der Löschfolgen, (5) die Spaltennummer eines fremden Boards im Strom bei gemeinsamer Aufgabe, (6) die Termin-Id, nur `id` der Einträge von `GET /api/boards/{slug}/termine` (enge Ausnahme, E10), (7) Kommentar-Id und Spalten-Id, nur die Zahl in den Antworten der lesenden Wege (Nachtrag 2026-12-14). Jede Zeile trägt eine Begründung und ist an Weg und Feld gebunden; der Differenztest nimmt genau diese Felder aus. Eine Erweiterung braucht eine eigene PO-Zeile.
 
 ## Konsequenzen
 
@@ -99,7 +99,7 @@
 ## Pre-Mortem
 
 1. **Die Welt hat ein Feld vergessen.** Ein neues Textfeld ohne Marker bleibt unbeprobt und läuft aus. Früh-Indikator: ein Datenmodell-Diff ohne Änderung der Welt. Gegenmittel: Feldliste aus dem Schema des Welt-Bauers, Test „jedes Textfeld trägt einen Marker“.
-2. **Die Ausnahmeliste wächst.** Jeder grüne Test ist ein Eintrag mehr (sie ist von drei auf sechs Zeilen gewachsen, je mit PO-Zeile). Früh-Indikator: mehr als etwa zehn Zeilen oder eine Zeile ohne Begründung. Gegenmittel: Review-Punkt, jede Zeile nennt ihre Frage an den PO (Festlegung 6).
+2. **Die Ausnahmeliste wächst.** Jeder grüne Test ist ein Eintrag mehr (sie ist von drei auf sieben Zeilen gewachsen, je mit PO-Zeile). Früh-Indikator: mehr als etwa zehn Zeilen, ab der achten prüft der architekt eine Gruppierung oder eine Zeile ohne Begründung. Gegenmittel: Review-Punkt, jede Zeile nennt ihre Frage an den PO (Festlegung 6).
 3. **404 und 403 laufen wieder auseinander.** Ein neuer Weg antwortet für „nicht sichtbar“ mit 403, weil der Entwickler das Kriterium wörtlich liest. Früh-Indikator: S1 rot. Gegenmittel: S1 prüft **Gleichheit mit dem nicht vorhandenen Ziel**, nicht einen festen Statuscode; das Kriterium wird in der WBS umformuliert (Frage 1).
 
 ## Fragen an den PO — beantwortet am 2026-12-12 nach Empfehlung (`AI-Team/po-entscheidungen.md`)
@@ -110,6 +110,11 @@
 ## Nachtrag 2026-12-13 (Karte #90, Lauf 90-architekt-2)
 
 Gegen den Stand `main` und die Berichte 90-planer-3, 90-planer-4, 90-security-reviewer-2 geprüft; berichtigt wurde nur, was nicht mehr stimmt (Status, Fragen, Festlegungen 1, 3, 5, 6, Folgen, Pre-Mortem 2). Unverändert gültig: Entscheidung (Variante B), 404-Regel, Mindeststufen, die 12 Wege mit Boardinhalt (jetzt 10 `board` und 2 `aufgabe` statt 9 zur Basis 8475fe4e) und die Gegenmittel. Der Kontext nennt weiter die Basis 8475fe4e mit 35 `MapGet`; Stand `main` sind 38 (Termine #79, Berichtsbasis #80, Fever #81, je Wirkung `board`, 404 `board.nicht-gefunden`), Inventar in A00144. Neu seit der Entscheidung: Liste auf sechs Zeilen (PO E3, E4, Termin-Id), geerbte Klasse als Welt-Regel und Probe (PO-Zeile „Aufgabe auf zwei Boards“), Welt-Regeln E8 bis E10 der Angriffsmatrix, Kurzform nach ADR-0090.
+
+
+## Nachtrag 2026-12-14 (Karte #90, Lauf 90-architekt-3)
+
+PO-Entscheidung (`AI-Team/po-entscheidungen.md`, Zeile 529): Festlegung 6 erhält Zeile 7, Option (a), keine Programmänderung. Wortlaut: „(7) Kommentar-Id und Spalten-Id: die laufende Nummer eines Kommentars oder einer Spalte in den Antworten der lesenden Wege stammt aus einer instanzweiten Folge; eine Lücke zeigt nur, dass irgendwo ein Kommentar oder eine Spalte angelegt wurde.“ Nur die Zahl, nie Text, Autor, Zeitpunkt, Name, Reihenfolge oder Board; der Sichtbarkeitstest nimmt genau diese beiden Felder vom Differenzvergleich aus. Zeile 5 unberührt, Liste bleibt geschlossen. Risiko 2: Stand sieben von etwa zehn. Id je Board wäre ein Datenformat-Umbau im Bestand ohne Inhaltsgewinn.
 
 ## Quellen / Bezüge
 
