@@ -379,7 +379,8 @@ public sealed class ReservierungAngriffsmatrixApiTests
         }
 
         var get = await fall.Keys.RufeAsync("GET", fall.ReservierungsPfad(aufgabe), fall.Factory, zusatzkoepfe: AlsAgent.Koepfe("entw", "lauf-7"));
-        Assert.That(get.Status, Is.AnyOf(404, 405));
+        // Direktweg #35 (ADR-0097) weist die Nummer ab; Director-Entscheidung 2026-12-15
+        Assert.That(get.Status, Is.AnyOf(400, 404, 405));
         var ueberschrieben = await fall.Keys.RufeAsync("POST", fall.ReservierungsPfad(aufgabe), fall.Keys.Admin,
             zusatzkoepfe: [.. AlsAgent.Koepfe("pk", "lauf-8"), new KeyValuePair<string, string>("X-HTTP-Method-Override", "DELETE")]);
         Assert.That(ueberschrieben.Status, Is.EqualTo(409), "H2 POST bleibt POST");
