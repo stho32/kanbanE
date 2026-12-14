@@ -3,6 +3,7 @@ using KanbanE.BL.Ablage;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Aufgabenherkunft;
+using KanbanE.BL.Aufgaben.Commits;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
 using KanbanE.BL.Aufgaben.Fortschritt;
 using KanbanE.BL.Aufgaben.Zustaendige;
@@ -206,6 +207,7 @@ internal static class Webanwendung
         Aufgabenleseendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank));
         Aufgabenaenderungsendpunkt.Bilde(app, new AufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabenherkunftsendpunkt.Bilde(app, new AufgabenherkunftAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        Aufgabencommitsendpunkt.Bilde(app, new CommitsHinterlegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabensignalendpunkt.Bilde(app, new AufgabensignalAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabenfortschrittsendpunkt.Bilde(app, new AufgabeFortschrittSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new AufgabeFortschrittLoeschen(konfiguration.Datenbank, TimeProvider.System, verteiler));

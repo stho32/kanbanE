@@ -13,6 +13,7 @@ internal sealed partial class AlsAgent
 {
     private const string FortschrittWeg = "PUT /api/aufgaben/{guid}/fortschritt";
     private const string FortschrittEntfernenWeg = "DELETE /api/aufgaben/{guid}/fortschritt";
+    private const string CommitsWeg = "POST /api/aufgaben/{guid}/commits";
 
     // Tabelle, Schlüsselspalte, Personenspalte (null: nur ein Benutzer), Benutzerspalte.
     public static readonly ImmutableArray<Handlungsspalte> Handlungsspalten =
@@ -38,9 +39,9 @@ internal sealed partial class AlsAgent
     // DELETE …/fortschritt löscht die Zeile und hinterlässt keine.
     public static readonly ImmutableArray<string> WegeOhnePersonenzeile = ["POST /api/personen", "DELETE /api/aufgaben/{guid}/fortschritt"];
 
-    public static IReadOnlyList<string> AlleSchreibwege => [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg];
+    public static IReadOnlyList<string> AlleSchreibwege => [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg];
 
-    // Spielt alle 21 Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
+    // Spielt alle 22 Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
     public async Task<IReadOnlyList<(string Weg, int Status, string Code)>> SpieleAlleSchreibwegeAsync(Ziel ziel, string? bearer, string? cookie,
         string kuerzel, string[] kopf, Func<string, Apiantwort, Task>? nachSchritt = null)
     {
@@ -84,6 +85,7 @@ internal sealed partial class AlsAgent
         await Schritt(w[2], "PUT", $"/api/boards/{ziel.Slug}/info", Koerper(new { text = "Factory läuft " + kuerzel }));
         await Schritt(w[5], "PUT", a + "/herkunft/kd:probe", null);
         await Schritt(w[6], "DELETE", a + "/herkunft/kd:probe", null);
+        await Schritt(CommitsWeg, "POST", a + "/commits", Koerper(new { commits = new[] { "kd:3f2a9c1" } }));
         await Schritt(w[7], "PUT", a + "/signale/probe", null);
         await Schritt(w[8], "DELETE", a + "/signale/probe", null);
         await Schritt(w[9], "PUT", a + "/zustaendige/mi", null);

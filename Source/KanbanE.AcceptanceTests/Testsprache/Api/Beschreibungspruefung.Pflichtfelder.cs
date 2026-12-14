@@ -723,6 +723,10 @@ internal sealed partial class Beschreibungspruefung
                 [("kuerzel", Form), ("name", Einzeilig), ("repository", Einzeilig)]);
             yield return new(("PUT", "/api/anwendungen/{kuerzel}"), () => ("/api/anwendungen/probe", """{"name":"Geänderte Probe"}"""),
                 [("name", Einzeilig), ("repository", Einzeilig)]);
+            // R00138: der Verweis nennt die Anwendung „probe“, die der POST /api/anwendungen davor anlegt; sie heißt erst nach dem Kürzelwechsel anders.
+            yield return new(("POST", "/api/aufgaben/{guid}/commits"),
+                () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/commits", """{"commits":["probe:3f2a9c1"]}"""),
+                [("commits", Form)]);
             yield return new(("PUT", "/api/anwendungen/{kuerzel}/remotes"),
                 () => ("/api/anwendungen/probe/remotes", """{"remotes":[{"remote":"probe","pfad":"a.git","klonenVon":true}]}"""), []);
             yield return new(("PUT", "/api/anwendungen/{kuerzel}/kuerzel"),
