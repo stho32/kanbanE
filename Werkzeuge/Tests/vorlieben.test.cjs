@@ -481,3 +481,57 @@ test("N2: die späte alte Antwort nimmt der neuen Sitzung keine wartende Wahl ab
   assert.deepEqual(server.anfragen, ["dunkel", "system", "hell"]);
   assert.equal(server.wert, "hell");
 });
+
+test("Tastenwahl wirkt sofort, unabhängig vom Thema und ohne Gerätespiegel", async () => {
+  const erste = verzoegert();
+  const koerper = [];
+  const welt = ladeVorlieben({}, (weg, anfrage) => {
+    assert.equal(weg, "/api/wer/vorlieben");
+    assert.equal(anfrage.method, "PATCH");
+    const satz = JSON.parse(anfrage.body);
+    koerper.push(satz);
+    if (koerper.length === 1) return erste.versprechen;
+    return antwort(200, { thema: "hell", tastenkuerzel: true });
+  });
+  const register = [];
+  window.kanbanE.tasten = { setzeZeichenkuerzel: an => register.push(an) };
+  const v = welt.vorlieben;
+  v.anwenden({ thema: "dunkel" });
+  assert.equal(v.tastenkuerzel(), true);
+  const fertig = v.waehleTastenkuerzel(false);
+  assert.equal(register.at(-1), false);
+  assert.equal(v.tastenkuerzel(), false);
+  await v.setze("thema", "hell");
+  assert.equal(v.tastenkuerzel(), false);
+  await v.waehleTastenkuerzel(true);
+  assert.deepEqual(koerper, [{ tastenkuerzel: false }, { thema: "hell" }]);
+  erste.erfuelle(antwort(503));
+  await fertig;
+  assert.equal(register.at(-1), true);
+  assert.equal(koerper.length, 3);
+  assert.deepEqual(koerper[2], { tastenkuerzel: true });
+  assert.equal(welt.ereignisliste.includes("nicht-gespeichert"), false);
+  assert.deepEqual([...welt.geschrieben], [["kanbanE.anzeige", '{"thema":"hell"}']]);
+});
+
+test("Fehlschlag zieht Register und Schalter auf den bestätigten Stand zurück", async () => {
+  for (const status of [500, 0, 408, 401, 200]) {
+    const welt = ladeVorlieben({}, () => antwort(status, { tastenkuerzel: "false" }));
+    const register = [];
+    window.kanbanE.tasten = { setzeZeichenkuerzel: an => register.push(an) };
+    const v = welt.vorlieben;
+    const meldungen = [];
+    v.beobachte(e => meldungen.push(e));
+    v.anwenden({ thema: "dunkel", tastenkuerzel: true });
+    await v.waehleTastenkuerzel(false);
+    assert.deepEqual(register.slice(-2), [false, true]);
+    assert.equal(v.tastenkuerzel(), true);
+    assert.equal(meldungen.at(-1).art, "nicht-gespeichert");
+    assert.equal(meldungen.at(-1).feld, "tastenkuerzel");
+    assert.equal(welt.abgemeldet.length, Number(status === 401));
+    v.anwenden({ thema: "hell", tastenkuerzel: false });
+    for (const wert of ["true", 0, null]) v.anwenden({ thema: "hell", tastenkuerzel: wert });
+    assert.equal(v.tastenkuerzel(), false);
+    assert.deepEqual([...welt.geschrieben], [["kanbanE.anzeige", '{"thema":"hell"}']]);
+  }
+});

@@ -7,27 +7,126 @@
   const thema = kanbanE.thema;
   const WEG = "/api/wer/vorlieben";
   const beobachter = [];
-  let bestaetigt = null;
-  let aktuell = null;
-  let nummer = 0;
-  let inFlug = false;
-  let offen = null;
-  let laeuft = false;
-  let sitzung = 0;
-
-  function istAusstehend() {
-    return inFlug || offen !== null;
-  }
-
-  function benachrichtige(art) {
-    beobachter.forEach(function (beobachtet) {
-      beobachtet({ art: art, thema: aktuell, bestaetigt: bestaetigt, ausstehend: istAusstehend() });
-    });
-  }
-
-  function zeige(wort) {
-    aktuell = wort;
+  const themen = reihe("thema", null, "system", liesSatz, wort => {
     thema.wendeAn(wort);
+    schreibeSpiegel(wort);
+  });
+  const tasten = reihe("tastenkuerzel", true, true, liesTastenwahl, an => kanbanE.tasten.setzeZeichenkuerzel(an));
+
+  function reihe(feld, vorgabe, rueckfall, lies, anzeigen) {
+    let bestaetigt = null;
+    let aktuell = vorgabe;
+    let nummer = 0;
+    let inFlug = false;
+    let offen = null;
+    let laeuft = false;
+    let sitzung = 0;
+
+    function istAusstehend() {
+      return inFlug || offen !== null;
+    }
+
+    function benachrichtige(art) {
+      beobachter.forEach(function (beobachtet) {
+        beobachtet({ art, feld, [feld]: aktuell, bestaetigt: bestaetigt, ausstehend: istAusstehend() });
+      });
+    }
+
+    function zeige(wort) {
+      aktuell = wort;
+      anzeigen(wort);
+    }
+
+    function anwenden(satz) {
+      const wort = lies(satz);
+      if (wort === null || istAusstehend()) return;
+      bestaetigt = wort;
+      zeige(wort);
+      benachrichtige("angewendet");
+    }
+
+    // Schreibvorgänge desselben Tabs gehen in Wahlreihenfolge hinaus: eine Anfrage zur Zeit, danach nur die jüngste offene Wahl (Zwischenwahlen entfallen).
+    // Die Anzeige wirkt sofort; was der Server zuletzt schreibt, ist so immer die letzte Wahl.
+    async function sichere(auftrag) {
+      inFlug = true;
+      let antwort;
+      try {
+        antwort = await kanbanE.seite.frage(WEG, {
+          method: "PATCH",
+          headers: { "Accept": "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ [feld]: auftrag.wort })
+        });
+      } catch {
+        antwort = { status: 0 };
+      }
+      // Die Sitzung endete während der Anfrage: die Antwort gehört dem alten Konto und berührt weder Anzeige noch Spiegel noch Meldung.
+      if (auftrag.sitzung !== sitzung) {
+        return;
+      }
+
+      inFlug = false;
+      const gespeichert = antwort.status === 200 && lies(antwort.inhalt) === auftrag.wort;
+      if (gespeichert) {
+        bestaetigt = auftrag.wort;
+        if (!istAusstehend()) {
+          benachrichtige("gespeichert");
+        }
+
+        return;
+      }
+
+      // Eine jüngere Wahl gewinnt gegen den Fehlschlag einer früheren: nur die jüngste Sicherung nimmt zurück.
+      if (auftrag.nummer === nummer) {
+        let zurueck = bestaetigt;
+        if (zurueck === null) zurueck = rueckfall;
+        zeige(zurueck);
+        benachrichtige("nicht-gespeichert");
+      }
+
+      if (antwort.status === 401) {
+        kanbanE.anmeldung.zeigeSitzungAbgelaufen();
+      }
+    }
+
+    async function setze(wort) {
+      offen = { nummer: ++nummer, wort: wort, sitzung: sitzung };
+      zeige(wort);
+      benachrichtige("speichert");
+      if (laeuft) {
+        return;
+      }
+
+      const meine = sitzung;
+      laeuft = true;
+      try {
+        while (sitzung === meine && offen !== null) {
+          const auftrag = offen;
+          offen = null;
+          await sichere(auftrag);
+        }
+      } finally {
+        if (sitzung === meine) {
+          laeuft = false;
+        }
+      }
+    }
+
+    // Die Sitzung endet (Abmelden, abgelaufen): jede wartende Wahl entfällt, eine noch unterwegs befindliche Antwort wird nicht mehr beachtet.
+    // Die nächste Sitzung beginnt mit leerer Reihe und ohne bestätigten Stand; ihr Satz kommt vom Server (anwenden).
+    function beendeSitzung() {
+      sitzung++;
+      offen = null;
+      inFlug = false;
+      laeuft = false;
+      bestaetigt = null;
+    }
+
+    function spiegel(wort) {
+      aktuell = wort;
+      benachrichtige("angewendet");
+    }
+
+    return { anwenden, setze, beendeSitzung, istAusstehend, spiegel, aktuell: () => aktuell };
   }
 
   function schreibeSpiegel(wort) {
@@ -48,92 +147,20 @@
     return null;
   }
 
+  function liesTastenwahl(satz) {
+    if (typeof satz?.tastenkuerzel === "boolean") return satz.tastenkuerzel;
+    return null;
+  }
+
   function anwenden(satz) {
-    const wort = liesSatz(satz);
-    if (wort === null || istAusstehend()) {
-      return;
-    }
-
-    bestaetigt = wort;
-    zeige(wort);
-    schreibeSpiegel(wort);
-    benachrichtige("angewendet");
+    themen.anwenden(satz);
+    if (liesTastenwahl(satz) !== null) tasten.anwenden(satz);
   }
 
-  // Schreibvorgänge desselben Tabs gehen in Wahlreihenfolge hinaus: eine Anfrage zur Zeit, danach nur die jüngste offene Wahl (Zwischenwahlen entfallen).
-  // Die Anzeige wirkt sofort; was der Server zuletzt schreibt, ist so immer die letzte Wahl.
-  async function sichere(auftrag) {
-    inFlug = true;
-    const antwort = await kanbanE.seite.frage(WEG, {
-      method: "PATCH",
-      headers: { "Accept": "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ thema: auftrag.wort })
-    });
-    // Die Sitzung endete während der Anfrage: die Antwort gehört dem alten Konto und berührt weder Anzeige noch Spiegel noch Meldung.
-    if (auftrag.sitzung !== sitzung) {
-      return;
-    }
-
-    inFlug = false;
-    const gespeichert = antwort.status === 200 && liesSatz(antwort.inhalt) === auftrag.wort;
-    if (gespeichert) {
-      bestaetigt = auftrag.wort;
-      if (!istAusstehend()) {
-        benachrichtige("gespeichert");
-      }
-
-      return;
-    }
-
-    // Eine jüngere Wahl gewinnt gegen den Fehlschlag einer früheren: nur die jüngste Sicherung nimmt zurück.
-    if (auftrag.nummer === nummer) {
-      const zurueck = bestaetigt === null ? "system" : bestaetigt;
-      zeige(zurueck);
-      schreibeSpiegel(zurueck);
-      benachrichtige("nicht-gespeichert");
-    }
-
-    if (antwort.status === 401) {
-      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
-    }
-  }
-
-  async function setze(feld, wort) {
-    if (feld !== "thema" || !thema.istWort(wort)) {
-      return;
-    }
-
-    offen = { nummer: ++nummer, wort: wort, sitzung: sitzung };
-    zeige(wort);
-    schreibeSpiegel(wort);
-    benachrichtige("speichert");
-    if (laeuft) {
-      return;
-    }
-
-    const meine = sitzung;
-    laeuft = true;
-    try {
-      while (sitzung === meine && offen !== null) {
-        const auftrag = offen;
-        offen = null;
-        await sichere(auftrag);
-      }
-    } finally {
-      if (sitzung === meine) {
-        laeuft = false;
-      }
-    }
-  }
-
-  // Die Sitzung endet (Abmelden, abgelaufen): jede wartende Wahl entfällt, eine noch unterwegs befindliche Antwort wird nicht mehr beachtet.
-  // Die nächste Sitzung beginnt mit leerer Reihe und ohne bestätigten Stand; ihr Satz kommt vom Server (anwenden).
   function beendeSitzung() {
-    sitzung++;
-    offen = null;
-    inFlug = false;
-    laeuft = false;
-    bestaetigt = null;
+    themen.beendeSitzung();
+    tasten.beendeSitzung();
+    if (kanbanE.tasten) tasten.anwenden({ tastenkuerzel: true });
   }
 
   // Andere Tabs desselben Browsers folgen dem Spiegel; ein Ereignis löst nie eine Sicherung aus.
@@ -143,19 +170,25 @@
     }
 
     const wort = thema.liesSpiegel(ereignis.newValue);
-    if (wort === null || istAusstehend()) {
+    if (wort === null || themen.istAusstehend()) {
       return;
     }
 
-    zeige(wort);
-    benachrichtige("angewendet");
+    thema.wendeAn(wort);
+    themen.spiegel(wort);
   });
 
   kanbanE.vorlieben = {
-    anwenden: anwenden,
-    setze: setze,
-    beendeSitzung: beendeSitzung,
-    thema: function () { return aktuell; },
+    anwenden,
+    setze(feld, wort) {
+      if (feld === "thema" && thema.istWort(wort)) return themen.setze(wort);
+    },
+    beendeSitzung,
+    thema: themen.aktuell,
+    tastenkuerzel: tasten.aktuell,
+    waehleTastenkuerzel(an) {
+      if (typeof an === "boolean") return tasten.setze(an);
+    },
     beobachte: function (beobachtet) { beobachter.push(beobachtet); }
   };
 }());
