@@ -104,4 +104,81 @@ public sealed class TastenregisterTests
 
         Assert.That(await probe.AusgeloestAsync(), Is.EqualTo(new[] { "board:n" }));
     }
+    [Test]
+    public async Task Wenn_die_Folge_ungestoert_und_rechtzeitig_kommt_dann_loest_sie_genau_einmal_aus()
+    {
+        await using var probe = await Tastenprobe.StarteAsync();
+        await probe.Seite.Clock.InstallAsync();
+        await probe.RegistriereAsync("*", "g p");
+        await probe.RegistriereAsync("*", "g b");
+        await probe.SetzeOrtAsync("*");
+        foreach (var stoerung in new[] { "Escape", "x", "zu spät", "Feld", "Text", "Menü", "Fenster", "Strg" })
+        {
+            var vorher = await probe.AusgeloestAsync();
+            await probe.ZeigeMenueAsync(stoerung == "Menü");
+            if (stoerung == "Fenster") await probe.OeffneFensterAsync("aufgabe");
+            var start = "#knopf";
+            if (stoerung == "Feld") start = "#feld";
+            var taste = "g";
+            if (stoerung == "Strg") taste = "Control+g";
+            await probe.DrueckeAsync(start, taste);
+            if (stoerung is "x" or "Escape") await probe.DrueckeAsync("#knopf", stoerung);
+            if (stoerung == "zu spät") await probe.Seite.Clock.FastForwardAsync(1600);
+            var ende = "#knopf";
+            if (stoerung == "Text") ende = "#text";
+            await probe.DrueckeAsync(ende, "p");
+            Assert.That(await probe.AusgeloestAsync(), Is.EqualTo(vorher), stoerung);
+
+            await probe.ZeigeMenueAsync(false);
+            await probe.SchliesseFensterAsync();
+            await probe.DrueckeAsync("#knopf", "g");
+            await probe.DrueckeAsync("#knopf", "Shift");
+            await probe.Seite.Clock.FastForwardAsync(1400);
+            await probe.DrueckeAsync("#knopf", "p");
+            Assert.That(await probe.AusgeloestAsync(), Is.EqualTo(vorher.Append("*:g p")), stoerung);
+        }
+    }
+
+    [Test]
+    public async Task Wenn_eine_Folge_seitenweit_gilt_dann_nie_im_Fenster_und_nie_mit_Kollision()
+    {
+        await using var probe = await Tastenprobe.StarteAsync();
+        await probe.RegistriereAsync("*", "g b");
+        await probe.RegistriereAsync("board", "n");
+        foreach (var ort in new[] { "", "board" })
+        {
+            await probe.SetzeOrtAsync(ort);
+            await probe.DrueckeAsync("#knopf", "g");
+            await probe.DrueckeAsync("#knopf", "b");
+            Assert.That(await probe.ListeAsync(ort), Does.Contain("g b"));
+        }
+        await probe.OeffneFensterAsync("aufgabe");
+        await probe.DrueckeAsync("#knopf", "g");
+        await probe.DrueckeAsync("#knopf", "b");
+        Assert.That(await probe.ListeAsync("aufgabe"), Is.Empty);
+        Assert.That(await probe.AusgeloestAsync(), Is.EqualTo(new[] { "*:g b", "*:g b" }));
+        foreach (var konflikt in new[] { "g b", "g", "g p x" })
+            Assert.That(await probe.RegistriereDoppeltAsync("board", konflikt), Is.Not.Null, konflikt);
+        Assert.That(await probe.RegistriereDoppeltAsync("*", "n"), Is.Not.Null);
+    }
+
+    [Test]
+    public async Task Wenn_die_Folge_endet_dann_verschwindet_die_stille_Marke()
+    {
+        await using var probe = await Tastenprobe.StarteAsync();
+        await probe.Seite.Clock.InstallAsync();
+        await probe.RegistriereAsync("*", "g p");
+        var marke = probe.Seite.Locator("#folgemarke");
+        await probe.DrueckeAsync("#feld", "g");
+        Assert.That(await marke.IsVisibleAsync(), Is.False);
+        foreach (var ende in new[] { "p", "Escape", "Frist" })
+        {
+            await probe.DrueckeAsync("#knopf", "g");
+            Assert.That(await marke.IsVisibleAsync(), Is.True);
+            Assert.That(await marke.InnerTextAsync(), Is.EqualTo("g …"));
+            if (ende == "Frist") await probe.Seite.Clock.FastForwardAsync(1500);
+            else await probe.DrueckeAsync("#knopf", ende);
+            Assert.That(await marke.IsVisibleAsync(), Is.False);
+        }
+    }
 }

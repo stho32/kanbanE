@@ -81,6 +81,21 @@ internal sealed class Menueprobe(IPlaywright playwright, IBrowser browser, IBrow
         }
     }
 
+    public async Task PruefeKuerzelAsync()
+    {
+        await Knopf("Erstes Menü").EvaluateAsync("""
+            anker => kanbanE.menue.oeffne({ anker, eintraege: [
+                { text: 'Board', aktion() {} }, { text: 'Benutzer', kuerzel: 'g p', aktion() {} }
+            ] })
+            """);
+        var eintraege = Menue.GetByRole(AriaRole.Menuitem);
+        await Assertions.Expect(eintraege.First).ToHaveAccessibleNameAsync("Board");
+        await Assertions.Expect(eintraege.First.Locator("kbd")).ToHaveCountAsync(0);
+        await Assertions.Expect(eintraege.Last).ToHaveAccessibleNameAsync("Benutzer, Kürzel g dann p");
+        await Assertions.Expect(eintraege.Last.Locator("kbd[aria-hidden=true]")).ToHaveTextAsync("g p");
+        await Assertions.Expect(Menue.Locator("[aria-keyshortcuts]")).ToHaveCountAsync(0);
+    }
+
     public Task OeffneAsync(string knopf, bool letzter = false) => Knopf(knopf).EvaluateAsync("""
         (anker, letzter) => {
             const eintraege = [

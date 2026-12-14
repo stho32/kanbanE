@@ -10,6 +10,7 @@ internal sealed class Tastenprobe : IAsyncDisposable
         <!DOCTYPE html><html><body>
         <button id="knopf" type="button">Knopf</button>
         <input id="feld" type="text">
+        <textarea id="text"></textarea><span id="folgemarke" hidden></span>
         <div id="menue" role="menu" hidden><button type="button">Eintrag</button></div>
         </body></html>
         """;

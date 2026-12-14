@@ -8,6 +8,13 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 public sealed class MenueBausteinImBrowserTests
 {
     [Test]
+    public async Task Wenn_ein_Eintrag_eine_Folge_hat_dann_wird_sie_genau_einmal_genannt()
+    {
+        await using var probe = await Menueprobe.StarteAsync();
+        await probe.PruefeKuerzelAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_zweites_Menue_oeffnet_dann_wechselt_der_Anker_und_Text_bleibt_Text()
     {
         await using var probe = await Menueprobe.StarteAsync();

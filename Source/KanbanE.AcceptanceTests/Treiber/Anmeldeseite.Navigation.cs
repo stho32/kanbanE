@@ -1,0 +1,110 @@
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace KanbanE.AcceptanceTests.Treiber;
+
+internal sealed partial class Anmeldeseite
+{
+    public async Task ZeigeEntwicklungFuerNavigationAsync()
+    {
+        await Boardsicht.WechsleZurAdresseAsync("#/board/entwicklung");
+        await Boardsicht.ZeigtTitelAsync("Entwicklung");
+    }
+
+    public async Task PruefeSeitenkuerzelAsync(bool verwaltet, bool kenntBoard)
+    {
+        var umschalter = _seite.Locator("#board-umschalter");
+        await Expect(umschalter).ToBeVisibleAsync();
+        await umschalter.FocusAsync();
+        var ort = "";
+        if (kenntBoard) ort = "board";
+        var hilfe = await _seite.EvaluateAsync<string[]>("ort => kanbanE.tasten.liste(ort).map(e => e.kombination).filter(k => k === 'b' || k.startsWith('g '))", ort);
+        var erlaubt = new List<string> { "b", "g b", "g p" };
+        if (verwaltet) erlaubt.Add("g e");
+        Assert.That(hilfe, Is.EquivalentTo(erlaubt));
+        await Expect(umschalter).ToHaveAttributeAsync("aria-keyshortcuts", "b");
+        await _seite.EvaluateAsync("() => { window.wechsel = 0; addEventListener('hashchange', () => window.wechsel++); }");
+        foreach (var taste in new[] { "a", "s", "z", "v", "d", "u", "w", "f", "o", "e" })
+        {
+            if (taste == "e" && verwaltet) continue;
+            await FolgeAsync(taste);
+            Assert.That(await WechselzahlAsync(), Is.Zero, taste);
+        }
+        await FolgeAsync("p");
+        await Expect(_seite.Locator("#personen-titel")).ToBeVisibleAsync();
+        Assert.That(await WechselzahlAsync(), Is.EqualTo(1));
+        await _seite.Keyboard.PressAsync("b");
+        await Expect(_seite.Locator("#board-popover")).ToBeVisibleAsync();
+        await _seite.Keyboard.PressAsync("Escape");
+        await FolgeAsync("b");
+        await Expect(_seite.Locator("#boards-titel")).ToBeVisibleAsync();
+        var suche = _seite.Locator("#boards-suche");
+        await suche.FocusAsync();
+        await FolgeAsync("p");
+        await Expect(suche).ToHaveValueAsync("gp");
+        await Expect(_seite.Locator("#boards-titel")).ToBeVisibleAsync();
+        if (!verwaltet) return;
+        await umschalter.FocusAsync();
+        await FolgeAsync("e");
+        await Expect(Boardtitelfeld).ToHaveValueAsync("Entwicklung");
+    }
+
+    private Task<int> WechselzahlAsync() => _seite.EvaluateAsync<int>("() => window.wechsel");
+
+    private async Task FolgeAsync(string taste)
+    {
+        await _seite.Keyboard.PressAsync("g");
+        await _seite.Keyboard.PressAsync(taste);
+    }
+
+    public async Task PruefeHauptmenueAsync(bool verwaltet, bool kenntBoard)
+    {
+        await Expect(_seite.Locator("#kontomenue [href='#/benutzer'], header [href$='/allgemein']")).ToHaveCountAsync(0);
+        var namen = new List<string> { "Alle Boards, Kürzel g dann b", "Benutzer, Kürzel g dann p" };
+        if (verwaltet) namen.Add("Einrichten, Kürzel g dann e");
+        foreach (var breite in new[] { 1120, 360, 320, 600 })
+        {
+            await Rechte.StellBreiteEinAsync(breite);
+            var klein = breite < 600;
+            var name = "Mehr";
+            if (klein) name = "Menü";
+            var knopf = _seite.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+            await Expect(knopf).ToHaveAttributeAsync("aria-haspopup", "menu");
+            await knopf.PressAsync("Enter");
+            var erwartet = new List<string>();
+            if (klein)
+            {
+                erwartet.Add("Board");
+                if (verwaltet) erwartet.Add("Rechte");
+                if (kenntBoard) erwartet.Add("Info");
+            }
+            erwartet.AddRange(namen);
+            var eintraege = _seite.Locator("#aktionsmenue [role=menuitem]");
+            await Expect(eintraege).ToHaveCountAsync(erwartet.Count);
+            await Expect(eintraege.First).ToBeFocusedAsync();
+            for (var i = 0; i < erwartet.Count; i++) await Expect(eintraege.Nth(i)).ToHaveAccessibleNameAsync(erwartet[i]);
+            await Expect(eintraege.Locator("kbd[aria-hidden=true]")).ToHaveCountAsync(namen.Count);
+            await FolgeAsync("p");
+            await _seite.Keyboard.PressAsync("b");
+            await Expect(eintraege.First).ToBeFocusedAsync();
+            await PruefeKeinenWaagerechtenBildlaufAsync();
+            await _seite.Keyboard.PressAsync("Escape");
+            await Expect(knopf).ToBeFocusedAsync();
+        }
+    }
+
+    public async Task BereiteEinrichtenVorAsync(string weg)
+    {
+        await _seite.Locator("#mehr").FocusAsync();
+        if (weg == "Menü") await _seite.Keyboard.PressAsync("Enter");
+    }
+
+    public async Task PruefeGesperrtesEinrichtenAsync(string weg)
+    {
+        var vorher = SchreibendeApiAnfragen();
+        if (weg == "Menü") await _seite.GetByRole(AriaRole.Menuitem, new() { Name = "Einrichten, Kürzel g dann e" }).ClickAsync();
+        else await FolgeAsync("e");
+        await Expect(_seite.Locator("#allgemein-zum-board")).ToBeVisibleAsync();
+        Assert.That(SchreibendeApiAnfragen(), Is.EqualTo(vorher));
+    }
+}
