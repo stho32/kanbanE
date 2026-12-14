@@ -8,6 +8,52 @@ namespace KanbanE.BL.IntegrationTests.Migrationen;
 [TestFixture]
 public sealed class BenutzervorliebeMigrationTests
 {
+    [Test]
+    public async Task Wenn_0046_zweimal_laeuft_dann_bleiben_Bestand_und_alter_Schreibweg_erhalten()
+    {
+        await using var datenbank = await EingespielteWeltAsync();
+        var verbindung = datenbank.Verbindungszeichenfolge;
+        await Datenbank.FuehreAusAsync(verbindung, """
+            ALTER TABLE dbo.Benutzervorliebe DROP CONSTRAINT DF_Benutzervorliebe_Tastenkuerzel;
+            ALTER TABLE dbo.Benutzervorliebe DROP COLUMN Tastenkuerzel;
+            INSERT INTO dbo.Benutzervorliebe (BenutzerId, Thema, GeaendertAm)
+                 SELECT Id, CASE
+                                WHEN Anmeldename = N'mi'
+                                THEN N'dunkel'
+                                ELSE N'hell'
+                            END, SYSDATETIMEOFFSET()
+                   FROM dbo.Benutzer;
+            """);
+        var assembly = typeof(MigrationenEinspielen).Assembly;
+        var name = assembly.GetManifestResourceNames().Single(n => n.EndsWith("0046_benutzervorliebe_tastenkuerzel.sql"));
+        using var leser = new StreamReader(assembly.GetManifestResourceStream(name)!);
+        var migration = await leser.ReadToEndAsync();
+        await Datenbank.FuehreAusAsync(verbindung, migration);
+        await Datenbank.FuehreAusAsync(verbindung, migration);
+
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, """
+            SELECT COUNT(*)
+              FROM dbo.Benutzervorliebe v
+              JOIN dbo.Benutzer b ON b.Id = v.BenutzerId
+             WHERE v.Tastenkuerzel = 1
+               AND ((b.Anmeldename = N'mi' AND v.Thema = N'dunkel') OR (b.Anmeldename = N'jb' AND v.Thema = N'hell'));
+            """), Is.EqualTo(2));
+        await Datenbank.FuehreAusAsync(verbindung, "DELETE FROM dbo.Benutzervorliebe;");
+        var fehler = Assert.ThrowsAsync<SqlException>(() => Datenbank.FuehreAusAsync(verbindung, """
+            INSERT INTO dbo.Benutzervorliebe (BenutzerId, Tastenkuerzel, GeaendertAm)
+                 SELECT Id, NULL, SYSDATETIMEOFFSET() FROM dbo.Benutzer;
+            """));
+        Assert.That(fehler!.Number, Is.EqualTo(515));
+        await Datenbank.FuehreAusAsync(verbindung, """
+            INSERT INTO dbo.Benutzervorliebe (BenutzerId, Thema, GeaendertAm)
+                 SELECT Id, N'hell', SYSDATETIMEOFFSET() FROM dbo.Benutzer;
+            UPDATE dbo.Benutzervorliebe
+               SET Thema = N'dunkel', GeaendertAm = SYSDATETIMEOFFSET();
+            """);
+        Assert.That(await Datenbank.ZaehleAsync(verbindung,
+            "SELECT COUNT(*) FROM dbo.Benutzervorliebe WHERE Thema = N'dunkel' AND Tastenkuerzel = 1;"), Is.EqualTo(2));
+    }
+
     private static readonly DateTimeOffset EingespieltAm = new(2026, 12, 8, 9, 0, 0, TimeSpan.Zero);
 
     private const string MiUndJb = """
@@ -20,7 +66,7 @@ public sealed class BenutzervorliebeMigrationTests
         """;
 
     [Test]
-    public async Task Nach_der_Migration_besteht_die_Tabelle_mit_den_drei_Spalten_Vorgabe_system_und_ohne_Signale_oben()
+    public async Task Nach_der_Migration_besteht_die_Tabelle_mit_den_vier_Spalten_Vorgabe_system_und_ohne_Signale_oben()
     {
         await using var datenbank = await EingespielteWeltAsync();
 
@@ -36,7 +82,7 @@ public sealed class BenutzervorliebeMigrationTests
                AND COL_NAME(dc.parent_object_id, dc.parent_column_id) = N'Thema';
             """);
 
-        Assert.That(spalten, Is.EqualTo("BenutzerId:int:0;Thema:nvarchar:0;GeaendertAm:datetimeoffset:0"));
+        Assert.That(spalten, Is.EqualTo("BenutzerId:int:0;Thema:nvarchar:0;GeaendertAm:datetimeoffset:0;Tastenkuerzel:bit:0"));
         Assert.That(standard, Is.EqualTo("(N'system')"));
         Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge,
             "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = N'Benutzervorliebe' AND COLUMN_NAME LIKE N'%Signal%';"), Is.Zero);
