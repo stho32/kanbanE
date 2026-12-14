@@ -35,4 +35,11 @@ public class StromUndKlasseTests
         await using var ohne = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: false);
         Assert.That(await new Klassenprobe(mit, ohne).PruefeAsync(), Is.Empty);
     }
+
+    [Test]
+    public async Task Wenn_ae_die_Termin_Id_von_Personal_unter_dem_Slug_von_Entwicklung_aendert_oder_loescht_dann_bekommt_er_404_wie_fuer_eine_nicht_vergebene_Id_und_der_Termin_bleibt()
+    {
+        await using var welt = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: true);
+        Assert.That(await new Terminprobe(welt).PruefeAsync(), Is.Empty);
+    }
 }
