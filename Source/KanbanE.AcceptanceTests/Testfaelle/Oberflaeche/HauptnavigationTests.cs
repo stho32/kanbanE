@@ -63,4 +63,16 @@ public sealed class HauptnavigationTests
         await welt.GegebenHatAsync("ab", "bearbeiten");
         await seite.PruefeGesperrtesEinrichtenAsync(weg);
     }
+
+    [Test]
+    public async Task Wenn_kein_Umschalter_sichtbar_ist_dann_tut_b_nichts_und_die_uebrigen_Kuerzel_wirken()
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await using var seite = await welt.MeldeImBrowserAnAsync("superadmin");
+        await seite.PruefeBOhneUmschalterAufInstanzseitenAsync(new[]
+        {
+            "#/instanz/signale", "#/instanz/ablage", "#/instanz/klassen", "#/instanz/anwendungen",
+            "#/instanz/git-remotes", "#/instanz/transkripte", "#/instanz/nummernkreise"
+        });
+    }
 }

@@ -72,6 +72,31 @@ internal sealed partial class Anmeldeseite
         await Expect(Boardtitelfeld).ToHaveValueAsync("Entwicklung");
     }
 
+    public async Task PruefeBOhneUmschalterAufInstanzseitenAsync(IEnumerable<string> adressen)
+    {
+        var umschalter = _seite.Locator("#board-umschalter");
+        foreach (var adresse in adressen)
+        {
+            await Boardsicht.WechsleZurAdresseAsync(adresse);
+            await Expect(_seite.Locator("#instanz-signale .signale-navigation [aria-current=page]")).ToHaveAttributeAsync("href", adresse);
+            await Expect(_seite.Locator("#board-wahl")).ToBeHiddenAsync();
+            await _seite.EvaluateAsync("() => document.activeElement.blur()");
+            await _seite.Keyboard.PressAsync("b");
+            Assert.That(await _seite.EvaluateAsync<bool>("() => document.getElementById('board-popover').hidden"), Is.True, adresse);
+            Assert.That(await umschalter.GetAttributeAsync("aria-expanded"), Is.Not.EqualTo("true"), adresse);
+            await FolgeAsync("p");
+            await Expect(_seite.Locator("#personen-titel")).ToBeVisibleAsync();
+            Assert.That(_seite.Url, Does.EndWith("#/benutzer"), adresse);
+        }
+        await Boardsicht.WechsleZurAdresseAsync("#/boards");
+        await Expect(_seite.Locator("#boards-titel")).ToBeVisibleAsync();
+        await _seite.EvaluateAsync("() => document.activeElement.blur()");
+        await _seite.Keyboard.PressAsync("b");
+        await Expect(_seite.Locator("#board-popover")).ToBeVisibleAsync();
+        await _seite.Keyboard.PressAsync("Escape");
+        await Expect(_seite.Locator("#board-popover")).ToBeHiddenAsync();
+    }
+
     private Task<int> WechselzahlAsync() => _seite.EvaluateAsync<int>("() => window.wechsel");
 
     private async Task FolgeAsync(string taste)
