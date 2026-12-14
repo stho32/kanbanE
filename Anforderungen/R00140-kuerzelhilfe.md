@@ -1,6 +1,6 @@
 ---
 id: R00140
-status: Neu
+status: Erledigt
 datum: 2026-12-14
 ---
 
@@ -90,17 +90,17 @@ Als Bearbeiterin `mi` im Aufgabenfenster möchte ich mit einer Taste Titel, Besc
 ## Akzeptanzkriterien
 
 ### Hilfe
-- [ ] Gegeben `sa` (Administrator), `mi` (Bearbeiterin) und `jb` (Eingeladener) je am Board „Entwicklung“, im Aufgabenfenster von `entwicklung#1` und auf der Seite „Benutzer“, wenn jede Person an jedem dieser neun Orte `?` drückt, dann nennt die Hilfe genau die Soll-Liste des Orts und der Person (für `sa` am Board „Hier“ `n`, „Überall“ `b`, „g dann b“, „g dann p“, „g dann e“, `?`; im Aufgabenfenster „Überall“ nur `?`; auf der Seite „Benutzer“ keine Gruppe „Hier“), und jede genannte Zeile löst nach dem Schließen gedrückt ihre Aktion aus.
-- [ ] Gegeben dieselben neun Orte, wenn ein Kürzel aus `t m a e b s k n` dort nicht genannt ist und gedrückt wird, dann geschieht nichts.
-- [ ] Gegeben der Fokus in einem Eingabefeld, wenn `?` getippt wird, dann steht das Zeichen im Feld und keine Hilfe öffnet sich.
-- [ ] Gegeben `mi` am Board, wenn sie `?` drückt, dann bekommt die Überschrift „Tastenkürzel“ den Fokus; Esc, ein zweites `?` und „Schließen“ beenden die Hilfe je, und der Fokus steht danach wieder dort, wo er vorher stand.
-- [ ] Gegeben `sa` mit offenem Aufgabenfenster, wenn er `?` und danach Esc drückt, dann ist das Aufgabenfenster weiter offen und `e` setzt dessen Titel in Bearbeitung.
-- [ ] Gegeben `mi` am Board, wenn sie im Kontomenü „Tastenkürzel“ wählt (Klick oder Enter), dann zeigt die Hilfe den Ort „Board“ mit denselben Zeilen wie nach `?`.
+- [x] Gegeben `sa` (Administrator), `mi` (Bearbeiterin) und `jb` (Eingeladener) je am Board „Entwicklung“, im Aufgabenfenster von `entwicklung#1` und auf der Seite „Benutzer“, wenn jede Person an jedem dieser neun Orte `?` drückt, dann nennt die Hilfe genau die Soll-Liste des Orts und der Person (für `sa` am Board „Hier“ `n`, „Überall“ `b`, „g dann b“, „g dann p“, „g dann e“, `?`; im Aufgabenfenster „Überall“ nur `?`; auf der Seite „Benutzer“ keine Gruppe „Hier“), und jede genannte Zeile löst nach dem Schließen gedrückt ihre Aktion aus.
+- [x] Gegeben dieselben neun Orte, wenn ein Kürzel aus `t m a e b s k n` dort nicht genannt ist und gedrückt wird, dann geschieht nichts.
+- [x] Gegeben der Fokus in einem Eingabefeld, wenn `?` getippt wird, dann steht das Zeichen im Feld und keine Hilfe öffnet sich.
+- [x] Gegeben `mi` am Board, wenn sie `?` drückt, dann bekommt die Überschrift „Tastenkürzel“ den Fokus; Esc, ein zweites `?` und „Schließen“ beenden die Hilfe je, und der Fokus steht danach wieder dort, wo er vorher stand.
+- [x] Gegeben `sa` mit offenem Aufgabenfenster, wenn er `?` und danach Esc drückt, dann ist das Aufgabenfenster weiter offen und `e` setzt dessen Titel in Bearbeitung.
+- [x] Gegeben `mi` am Board, wenn sie im Kontomenü „Tastenkürzel“ wählt (Klick oder Enter), dann zeigt die Hilfe den Ort „Board“ mit denselben Zeilen wie nach `?`.
 
 ### Fensterkürzel
-- [ ] Gegeben `mi` im Aufgabenfenster von `entwicklung#1`, wenn sie `e`, `b`, `s` bzw. `k` drückt, dann ist der Titel bzw. die Beschreibung in Bearbeitung bzw. liegt der Fokus im Feld für eine neue Teilaufgabe bzw. einen neuen Kommentar, und nichts ist gesendet.
-- [ ] Gegeben `mi` ist für `entwicklung#1` nicht zuständig, wenn sie im Aufgabenfenster `m` drückt, dann ist sie Zuständige (im Fenster und auf der Karte), und ein zweites `m` entfernt sie wieder.
-- [ ] Gegeben `jb` ist auf „Entwicklung“ nur eingeladen, wenn er im Aufgabenfenster `e`, `b`, `s`, `k` oder `m` drückt, dann wird nichts geändert und kein Feld zur Bearbeitung geöffnet.
+- [x] Gegeben `mi` im Aufgabenfenster von `entwicklung#1`, wenn sie `e`, `b`, `s` bzw. `k` drückt, dann ist der Titel bzw. die Beschreibung in Bearbeitung bzw. liegt der Fokus im Feld für eine neue Teilaufgabe bzw. einen neuen Kommentar, und nichts ist gesendet.
+- [x] Gegeben `mi` ist für `entwicklung#1` nicht zuständig, wenn sie im Aufgabenfenster `m` drückt, dann ist sie Zuständige (im Fenster und auf der Karte), und ein zweites `m` entfernt sie wieder.
+- [x] Gegeben `jb` ist auf „Entwicklung“ nur eingeladen, wenn er im Aufgabenfenster `e`, `b`, `s`, `k` oder `m` drückt, dann wird nichts geändert und kein Feld zur Bearbeitung geöffnet.
 
 ## Betroffene Verzeichnisstruktur
 Oberfläche in `Source/KanbanE.Web/wwwroot/`: neues Modul `kuerzelhilfe.js`, Änderungen in `tasten.js` (Fensterstapel, `auchImFenster`, `geltende()`), `aufgabe-fenster.js` (`abschnitt`-Vertrag mit `kuerzel`), in den Abschnittsmodulen `aufgabe-felder.js`, `aufgabe-beschreibung.js`, `aufgabe-teilaufgaben.js`, `aufgabe-kommentare.js`, `aufgabe-zustaendige.js`, dazu `index.html` (Dialog, Kontomenü) und `anmeldung.js`; Tests in `Source/KanbanE.AcceptanceTests/Testfaelle/Oberflaeche/` über `Treiber/Tastenprobe.cs` und die Browser-Treiber, die Erweiterung der Eingeladenen-Abtastung in `Testfaelle/Eingeladener/`.
