@@ -31,12 +31,12 @@ internal sealed class Boardtranskriptendpunkt(BoardTranskriptLesen lesen, Transk
             .Beschreibe("Nennt für ein lesbares Board, ob Transkripte erfasst werden (erfassen), woher der Wert kommt (quelle: vorgabe oder board) und die derzeitige Vorgabe der Instanz (vorgabe): " +
                 "der eigene Wert des Boards, sonst die Vorgabe. Ein Board ohne Leserecht und ein unbekanntes Board antworten gleich.")
             .Produces<Boardtranskriptantwort>().Fehler(404, BoardUnbekannt);
-        app.MapPut(Pfad, (HttpContext kontext, string slug) => WaehleAsync(kontext, slug))
+        app.MapPut(Pfad, (HttpContext kontext, string slug) => WaehleAsync(kontext, slug)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Stellt „Transkripte erfassen“ des Boards als Administrator mit Sitzung auf einen eigenen Wert: erfassen ist genau true oder false. Der eigene Wert gilt bei jeder Vorgabe der Instanz; " +
                 "er wirkt nur auf künftig abgelegte Transkripte. Antwort wie beim Lesen.")
             .BeschreibeKoerper<Boardtranskripteingabe>().Produces<Boardtranskriptantwort>()
             .Fehler(400, FormUngueltig).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapDelete(Pfad, (HttpContext kontext, string slug) => SetzeZurueckAsync(kontext, slug))
+        app.MapDelete(Pfad, (HttpContext kontext, string slug) => SetzeZurueckAsync(kontext, slug)).Wirkung(Wirkungen.BoardAdministrator)
             .Beschreibe("Setzt „Transkripte erfassen“ des Boards als Administrator mit Sitzung zurück auf die Vorgabe der Instanz: der eigene Wert entfällt, das Board folgt jedem späteren Wechsel der Vorgabe. " +
                 "Ohne Körper; ein mitgesendeter Körper wird nicht gelesen. Antwort wie beim Lesen.")
             .Produces<Boardtranskriptantwort>()

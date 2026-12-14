@@ -70,6 +70,8 @@ internal static class Wegfaelle
         ["PUT /api/boards/{slug}/erledigt-heisst"] = async ziel =>
             new Aufruf($"/api/boards/{ziel.Slug}/erledigt-heisst", Koerper(new { spalteId = await ziel.SpalteAsync(2) })),
         ["PATCH /api/boards/{slug}/fever"] = ziel => Fertig($"/api/boards/{ziel.Slug}/fever", new { puffer = 20 }),
+        ["PUT /api/boards/{slug}/transkripte"] = ziel => Fertig($"/api/boards/{ziel.Slug}/transkripte", new { erfassen = false }),
+        ["DELETE /api/boards/{slug}/transkripte"] = ziel => Fertig($"/api/boards/{ziel.Slug}/transkripte"),
         ["PUT /api/boards/{slug}/anwendungen/{kuerzel}"] = ziel => Fertig($"/api/boards/{ziel.Slug}/anwendungen/{Anwendung}"),
         ["DELETE /api/boards/{slug}/anwendungen/{kuerzel}"] = async ziel =>
         {
