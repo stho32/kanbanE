@@ -33,4 +33,6 @@
   }
 
   kanbanE.infolage = { lade, speichere };
+  // Das Sitzungsende (I0255, ADR-0095): die Lage je Gerät und Board gehört der Sitzung und wird mit dem Präfix geräumt.
+  kanbanE.sitzungsende.registriereSpeicher("kanbanE.info.");
 }());

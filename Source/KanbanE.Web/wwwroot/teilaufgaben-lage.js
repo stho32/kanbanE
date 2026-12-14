@@ -51,4 +51,6 @@
   }
 
   window.kanbanE.teilaufgabenlage = { lade, speichere };
+  // Das Sitzungsende (I0255, ADR-0095): die ausgeblendeten Teilaufgaben gehören der Sitzung und werden mit dem Präfix geräumt.
+  window.kanbanE.sitzungsende.registriereSpeicher("kanbanE.teilaufgaben.");
 }());

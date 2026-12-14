@@ -61,4 +61,7 @@
   }
 
   window.kanbanE.spaltenlage = { lade, setze };
+  // Das Sitzungsende (I0255, ADR-0095): die Lage je Gerät und Board gehört der Sitzung; der Speicher wird mit dem Präfix geräumt, der Stand im Speicher hier.
+  window.kanbanE.sitzungsende.registriereSpeicher("kanbanE.spalten.");
+  window.kanbanE.sitzungsende.registriere("spaltenlage", () => { geladeneLage = null; });
 }());

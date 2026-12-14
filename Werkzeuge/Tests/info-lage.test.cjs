@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 
 function lade(speicher) {
-  globalThis.window = { kanbanE: {}, localStorage: speicher };
+  globalThis.window = { kanbanE: { sitzungsende: { registriere() {}, registriereSpeicher() {} } }, localStorage: speicher };
   delete require.cache[require.resolve("../../Source/KanbanE.Web/wwwroot/info-lage.js")];
   require("../../Source/KanbanE.Web/wwwroot/info-lage.js");
   return globalThis.window.kanbanE.infolage;

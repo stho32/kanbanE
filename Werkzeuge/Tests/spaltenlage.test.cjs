@@ -8,7 +8,7 @@ const test = require("node:test");
 const schluessel = "kanbanE.spalten.entwicklung";
 
 function starte(speicher, parser = JSON) {
-  const window = { kanbanE: {}, localStorage: speicher };
+  const window = { kanbanE: { sitzungsende: { registriere() {}, registriereSpeicher() {} } }, localStorage: speicher };
   const quelle = require.resolve("../../Source/KanbanE.Web/wwwroot/spaltenlage.js");
   runInNewContext(readFileSync(quelle, "utf8"), { window, JSON: parser }, { filename: quelle });
   return window.kanbanE.spaltenlage;
