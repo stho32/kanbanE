@@ -50,10 +50,28 @@ public sealed partial class SitzungsendeImBrowserTests
         }
 
         await probe.WandereUeberAlleRoutenAsync(Routenquelle.AlleRouten());
+        if (vorgaenger == Vorgaenger.Mi)
+        {
+            await probe.DupliziereAlsMiErfolgreichAsync();
+        }
+
 
         Assert.That(probe.BesuchteSeiten.Count, Is.GreaterThanOrEqualTo(BekannteRouten().Count), "Positivkontrolle: jede Route der Pflichtliste wurde besucht");
         Assert.That(probe.GefuellteFelder, Is.GreaterThan(10), "Positivkontrolle: die Wanderung hat Felder gefüllt");
         var befunde = await probe.FinalerAblaufAsync(ausloeser);
+        Assert.That(string.Join(Environment.NewLine, befunde), Is.Empty);
+    }
+
+    // Code-Review #301, B1 (Nacharbeit 2): der Ergebnislink einer Boardkopie trägt die Adresse im Attribut; ein Attribut ohne Textknoten fiel der Abtastung nie auf, weil
+    // kein Testfall diesen Erfolgszustand erzeugte.
+    [Test]
+    public async Task Wenn_mi_ein_Board_erfolgreich_dupliziert_hat_dann_traegt_nach_dem_Ende_kein_Attribut_Titel_oder_Adresse_der_Kopie()
+    {
+        await using var probe = await Sitzungsendeprobe.GegebenAsync();
+        await probe.DupliziereAlsMiErfolgreichAsync();
+
+        var befunde = await probe.FinalerAblaufAsync(Sitzungsausloeser.AbmeldenVomBoard);
+
         Assert.That(string.Join(Environment.NewLine, befunde), Is.Empty);
     }
 

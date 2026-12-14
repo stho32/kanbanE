@@ -1,6 +1,7 @@
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Treiber;
 using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Sitzungsende;
 
@@ -157,6 +158,29 @@ internal sealed partial class Sitzungsendeprobe
         {
             return "";
         }
+    }
+
+    public const string KopieTitel = "ZXKopie Vorstand";
+    public const string KopieSlug = "zxkopie-vorstand";
+
+    // Der Erfolgszustand des Duplizierens (Code-Review #301, B1): mi dupliziert „Personal“ über „Alle Boards“; der Dialog zeigt danach den Ergebnislink mit Titel und Adresse
+    // der Kopie. Positivkontrolle: Link und Adresse stehen da. Danach wird der Dialog geschlossen (ein offener Dialog fällt mit dem Wechsel der Adresse).
+    public async Task DupliziereAlsMiErfolgreichAsync()
+    {
+        _suchwerte.Add(KopieTitel);
+        _suchwerte.Add(KopieSlug);
+        await Seite.EvaluateAsync("() => window.localStorage.setItem('kanbanE.anzeige', '{\"thema\":\"dunkel\"}')");
+        await WechsleZu("#/boards", "zqx7personal");
+        await Seite.GetByRole(AriaRole.Button, new() { Name = "Aktionen für zqx7personal" }).ClickAsync();
+        await Seite.GetByRole(AriaRole.Menuitem, new() { Name = "Duplizieren …", Exact = true }).ClickAsync();
+        var dialog = Seite.GetByRole(AriaRole.Dialog);
+        await dialog.GetByRole(AriaRole.Textbox).FillAsync(KopieTitel);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Duplizieren", Exact = true }).ClickAsync();
+        var link = dialog.GetByRole(AriaRole.Link);
+        await Expect(link).ToHaveAttributeAsync("href", "#/board/" + KopieSlug);
+        await Expect(link).ToHaveTextAsync(KopieTitel);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Schließen", Exact = true }).ClickAsync();
+        await Expect(dialog).ToBeHiddenAsync();
     }
 
     public async Task<IReadOnlyList<string>> FinalerAblaufAsync(Sitzungsausloeser ausloeser)

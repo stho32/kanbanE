@@ -247,6 +247,22 @@ internal sealed partial class Boardsicht
         }
     }
 
+    // Der Zug in die dritte Spalte aus der Spalte, in der die Karte gerade liegt (Maus); die Karte darf nach einem Seitenwechsel an ihrem Serverstand stehen.
+    public async Task ZieheDieKarteInDieDritteSpalteAsync(string titel)
+    {
+        var von = 0;
+        while (von < 2 && await Spalten.Nth(von).Locator("li.ka").Filter(new() { HasText = titel }).CountAsync() == 0)
+        {
+            von++;
+        }
+
+        var start = await ErmittleStartAsync(von, titel);
+        var dritteSpalte = await Spalten.Nth(2).Locator(".karten").BoundingBoxAsync()
+            ?? throw new InvalidOperationException("Die Zielspalte fehlt.");
+        await GreifeUndZieheAsync(start, new Zeigerpunkt(dritteSpalte.X + dritteSpalte.Width / 2, dritteSpalte.Y + 55), null);
+        await seite.Mouse.UpAsync();
+    }
+
     public async Task ZieheZweiKartenUeberDieErsteAntwortAsync(Erstantwort erstantwort, Zieheingabe eingabe, Zugstand stand,
         Zugziel ziel, string erste, string zweite)
     {
