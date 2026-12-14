@@ -18,6 +18,7 @@ betrifft:
   - A00085
   - A00091
   - A00092
+  - A00150
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Benutzer/
@@ -48,6 +49,7 @@ Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-si
 - Anmeldung einrichten und entziehen ([ADR-0051](../../ADRs/0051-anmeldung-einrichten-und-entziehen-gleiche-benutzerzeile-an-der-person-ein-zugangstor-mit-grund-rechte-und-keys-enden-person-bleibt-aktiv.md), #199, #200): Zugang ist an **einem** Tor zu — `GeloeschtAm` wird `ZugangEndeteAm` mit Grund `Zugangsende` (1 gelöscht, 2 entzogen); Entziehen beendet Sitzungen, widerruft Keys, entzieht Rechte, lässt die Person aktiv; Einrichten legt die Benutzerzeile an der bestehenden Person an (oder öffnet das Tor eines Entzogenen) mit `MussPasswortAendern`; alte Keys, Sitzungen und Rechte leben nie wieder auf. Durchsetzung: Abtasttest „jede SQL über `dbo.Benutzer` filtert `ZugangEndeteAm IS NULL` oder steht mit Grund in der Ausnahmeliste“.
 - Passwortpflicht ([ADR-0045](../../ADRs/0045-vergebenes-passwort-ersetzen-sperre-fuer-jeden-weg-in-der-anmeldepflicht-freigabe-je-weg-403-passwort-wechsel-erforderlich-pflichtseite-statt-dialog-und-gesperrte-keys.md), I0017, Soll): solange `MussPasswortAendern` gilt, ist jeder nicht anonyme Weg außer `GET /api/wer` und `PUT /api/wer/passwort` mit Sitzung wie mit Key 403 `passwort.wechsel-erforderlich` (Freigabe als Metadatum `.AuchBeiPasswortpflicht()`, zu, bis gekennzeichnet; geprüft in `Anmeldepflicht` nach dem Key-Test, vor jedem Körper); das Merkmal wird bei jeder Auflösung gelesen; der Wechsel setzt es zusammen mit dem Hash zurück, verlangt ein neues Passwort ungleich dem vergebenen (400 `passwort.unveraendert`) und beendet die anderen Sitzungen; die Oberfläche zeigt eine Pflichtseite statt jeder Route.
 - Eine Instanz ohne Superadmin sperrt alles außer Instanz, API-Beschreibung, Einrichtung und Oberflächendateien (409 `einrichtung.offen`).
+- Sitzungsende in der Oberfläche ([ADR-0095](../../ADRs/0095-sitzungsende-der-oberflaeche-ein-tor-mit-anmeldung-der-verwirf-funktionen-und-speicherpraefixe-statt-neuladen-ein-abtasttest-liest-das-ganze-dom-und-den-speicher-mit-fremden-markern.md), [A00150](../A00150-sitzungsende-der-oberflaeche.md), #301, Vorgeschlagen): Abmelden, Ablauf und jedes 401 gehen durch **ein** Tor, das vor dem Anmeldeformular allen Zustand des Browsers verwirft (DOM auch versteckt, Modulvariablen, boardbezogene Speicherschlüssel); Durchsetzung: Abtasttest mit fremden Markern über das ganze DOM und den Speicher.
 
 ## Abweichungen
 

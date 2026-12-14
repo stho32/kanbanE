@@ -19,6 +19,7 @@ verwandt:
   - A00124
   - A00125
   - A00126
+  - A00150
 domaene: []
 ---
 
@@ -53,6 +54,7 @@ Die Komponente ist der Adressrouter der Oberfläche und die Sicht eines Boards: 
 - [ADR-0075: Kontextmenü des Spaltenkopfs](../ADRs/0075-kontextmenue-des-spaltenkopfs-ein-menue-baustein-fuer-alle-menues-ausgeblendet-nach-recht-deaktiviert-nach-zustand-spalte-archivieren-als-ein-weg-mit-erwartungszahl-rueckgaengig-per-lauf-kennung.md) — Vorgeschlagen, 2026-12-11
 - [ADR-0076: Spalte zusammenklappen](../ADRs/0076-spalte-zusammenklappen-betrachterzustand-je-geraet-und-board-nach-spalten-id-im-browserspeicher-hinter-einer-zugriffsstelle-ein-schalter-im-spaltenkopf-der-streifen-ist-der-aufklapper-kein-ablageziel.md) — Akzeptiert, 2026-12-11
 - [ADR-0077: Board auf dem Handy](../ADRs/0077-board-auf-dem-handy-unter-600-px-eine-spalte-je-bildschirm-in-einer-einrastenden-reihe-mit-spaltenwaehler-dieselbe-oberflaeche-per-css-kopfzeile-nach-dem-budget-pruefung-als-allquantor-ueber-alle-bedienziele.md) — Akzeptiert, 2026-12-11 ([A00126](A00126-handy-sicht-der-board-sicht.md))
+- [ADR-0095: Sitzungsende der Oberfläche](../ADRs/0095-sitzungsende-der-oberflaeche-ein-tor-mit-anmeldung-der-verwirf-funktionen-und-speicherpraefixe-statt-neuladen-ein-abtasttest-liest-das-ganze-dom-und-den-speicher-mit-fremden-markern.md) — Vorgeschlagen, 2026-12-14 (`verberge` leert die Sicht, statt sie zu verstecken; [A00150](A00150-sitzungsende-der-oberflaeche.md))
 
 ## Offene Fragen
 
