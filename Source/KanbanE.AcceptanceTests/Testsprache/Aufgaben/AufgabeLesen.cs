@@ -67,6 +67,8 @@ internal sealed partial class AufgabeLesen : IAsyncDisposable
         string? accept = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
         Api.LiesAsync(cookie, kennung, autorisierung, herkunft, accept, zusatzkoepfe);
 
+    public Task<Apiantwort> WennDieListeGelesenWirdAsync(string? cookie, string abfrage = "", string? autorisierung = null) => Api.LiesListeAsync(cookie, abfrage, autorisierung);
+
     public Task<Apiantwort> WennMitMethodeGerufenWirdAsync(HttpMethod methode, string? cookie, string kennung, string? inhalt = null) =>
         Api.RufeKennungMitMethodeAsync(methode, cookie, kennung, inhalt);
 

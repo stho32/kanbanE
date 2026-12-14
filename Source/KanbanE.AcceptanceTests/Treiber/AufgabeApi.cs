@@ -36,6 +36,10 @@ internal sealed class AufgabeApi(Testinstanz instanz)
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"{Pfad}/{kennung}", Cookie: cookie, Herkunft: herkunft, Autorisierung: autorisierung,
             Accept: accept, KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe));
 
+    // Die Liste: `abfrage` ist der Rest nach dem Pfad (leer oder mit „?“), unverändert wie gesendet.
+    public Task<Apiantwort> LiesListeAsync(string? cookie, string abfrage, string? autorisierung = null) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Pfad + abfrage, Cookie: cookie, Autorisierung: autorisierung, KoerperbytesLesen: true));
+
     public Task<Apiantwort> RufeKennungMitMethodeAsync(HttpMethod methode, string? cookie, string kennung, string? inhalt = null) =>
         instanz.SendeAsync(new Apianfrage(methode, $"{Pfad}/{kennung}", inhalt, "application/json", cookie,
             KoerperbytesLesen: true));

@@ -45,7 +45,7 @@ public sealed class AufgabenSeiteLesen(string verbindung)
         }
 
         var seite = await _liste.LiesSeiteAsync(sql, benutzer, abfrage, boardId, ct);
-        return new Aufgabenseitenergebnis.Gelesen(seite, new Lesemass(sql.GelieferteAbfragen(), sql.GelieferteZeilen()));
+        return new Aufgabenseitenergebnis.Gelesen(seite, abfrage, new Lesemass(sql.GelieferteAbfragen(), sql.GelieferteZeilen()));
     }
 
     private static Aufgabenseitenergebnis? Abweisung(Aufgabenabfrage abfrage, Filteraufloesung aufloesung)

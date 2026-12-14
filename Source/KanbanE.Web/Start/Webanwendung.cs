@@ -9,6 +9,7 @@ using KanbanE.BL.Aufgaben.Fortschritt;
 using KanbanE.BL.Aufgaben.Zustaendige;
 using KanbanE.BL.Aufgaben.Kommentare;
 using KanbanE.BL.Aufgaben.Lesen;
+using KanbanE.BL.Aufgaben.Liste;
 using KanbanE.BL.Aufgaben.Ausgliedern;
 using KanbanE.BL.Aufgaben.Teilaufgaben;
 using KanbanE.BL.Benutzer;
@@ -206,6 +207,8 @@ internal static class Webanwendung
             TimeSpan.FromSeconds(konfiguration.HerzschlagInSekunden)).Bilde(app);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
         Aufgabenleseendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank));
+        Aufgabenlisteendpunkt.Bilde(app, new AufgabenSeiteLesen(konfiguration.Datenbank));
+        Aufgabennummerendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank));
         Aufgabenaenderungsendpunkt.Bilde(app, new AufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabenherkunftsendpunkt.Bilde(app, new AufgabenherkunftAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabencommitsendpunkt.Bilde(app, new CommitsHinterlegen(konfiguration.Datenbank, TimeProvider.System, verteiler));

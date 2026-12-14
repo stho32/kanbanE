@@ -131,6 +131,18 @@ public class WirkungspruefungTests
     }
 
     [Test]
+    public void Wenn_ein_lesender_weg_mit_boardabfrage_sichtbare_heisst_dann_ist_es_kein_verstoss_und_mit_den_anderen_Wirkungen_schon()
+    {
+        var sichtbar = new[] { Weg(["GET"], "/api/aufgaben", Wegwirkung.Sichtbare, boardabfrage: true) };
+        var eigen = new[] { Weg(["GET"], "/api/probe", Wegwirkung.Eigen, boardabfrage: true) };
+        var anonym = new[] { Weg(["GET"], "/api/probe", Wegwirkung.Anonym, boardabfrage: true) };
+
+        Assert.That(Wirkungspruefung.Verstoesse(sichtbar), Is.Empty);
+        Assert.That(Wirkungspruefung.Verstoesse(eigen).Any(verstoss => verstoss.Contains("Boardabfrage", StringComparison.Ordinal)), Is.True);
+        Assert.That(Wirkungspruefung.Verstoesse(anonym).Any(verstoss => verstoss.Contains("Boardabfrage", StringComparison.Ordinal)), Is.True);
+    }
+
+    [Test]
     public void Wenn_ein_weg_keine_methode_nennt_dann_gilt_er_als_schreibweg()
     {
         var wege = new[] { Weg([], "/api/probe2") };

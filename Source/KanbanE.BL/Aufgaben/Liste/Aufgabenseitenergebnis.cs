@@ -4,7 +4,7 @@ namespace KanbanE.BL.Aufgaben.Liste;
 
 public abstract record Aufgabenseitenergebnis
 {
-    public sealed record Gelesen(Aufgabenseite Seite, Lesemass Mass) : Aufgabenseitenergebnis;
+    public sealed record Gelesen(Aufgabenseite Seite, Aufgabenabfrage Abfrage, Lesemass Mass) : Aufgabenseitenergebnis;
     public sealed record FormFalsch(Aufgabenformgrund Grund) : Aufgabenseitenergebnis;
     // Das Board gibt es nicht oder der Aufrufer sieht es nicht (archiviert und gelöscht zählen dazu): eine Antwort für alle drei.
     public sealed record BoardUnbekannt : Aufgabenseitenergebnis;

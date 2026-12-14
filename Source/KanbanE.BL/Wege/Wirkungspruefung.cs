@@ -88,7 +88,9 @@ public static class Wirkungspruefung
             yield return $"{name}: der Pfad trägt ein Board oder eine Aufgabe, die Wirkung {wirkung.ArtText} ist nur für die Nutzungsmarke erlaubt.";
         }
 
-        var versteckteBoardabfrage = weg.TraegtBoardabfrage && wirkung.Art is not (Wirkungsart.Board or Wirkungsart.Aufgabe);
+        // Die Liste der sichtbaren Aufgaben (I0035, ADR-0097) filtert nach einem Board innerhalb der Menge der lesbaren Boards: ihre Wirkung ist sichtbare und liest Board und
+        // Aufgabe nie für sich — der Filter ist ein Wert, den der Interactor gegen dieselbe Sichtbarkeit prüft (404 wie für ein Board, das es nicht gibt).
+        var versteckteBoardabfrage = weg.TraegtBoardabfrage && wirkung.Art is not (Wirkungsart.Board or Wirkungsart.Aufgabe or Wirkungsart.Sichtbare);
         if (versteckteBoardabfrage)
         {
             yield return $"{name}: der Weg trägt eine Boardabfrage, die Wirkung {wirkung.ArtText} verbirgt sie.";

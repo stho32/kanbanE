@@ -12,6 +12,7 @@ internal static class Pfadfeld
     private const string Keyunterweg = "/api/wer/keys/{id}";
     private const string Remoteunterweg = "/api/git-remotes/{kuerzel}";
     private const string Nummernkreisunterweg = "/api/nummernkreise/{praefix}";
+    public const string Aufgabenweg = "/api/aufgaben/{kreis}/{nummer}";
     private const string Herkunftsweg = "/api/aufgaben/{guid}/herkunft/{element}";
     private const string Signalweg = "/api/aufgaben/{guid}/signale/{schluessel}";
     private const string Zustaendigenweg = "/api/aufgaben/{guid}/zustaendige/{kuerzel}";
@@ -101,6 +102,11 @@ internal static class Pfadfeld
             return Nummernkreise.Nummernkreisendpunkt.Zuordnungsroute;
         }
 
+        if (IstAufgabeUeberKreisUndNummer(pfad))
+        {
+            return Aufgabenweg;
+        }
+
         var liegtUnterEinemBenutzer = anfrage.Path.StartsWithSegments("/api/benutzer", StringComparison.OrdinalIgnoreCase, out var benutzerrest)
             && benutzerrest.Value?.Trim('/').Length > 0;
         if (liegtUnterEinemBenutzer)
@@ -125,6 +131,24 @@ internal static class Pfadfeld
             && string.Equals(segmente[0], "api", StringComparison.OrdinalIgnoreCase)
             && string.Equals(segmente[1], "aufgaben", StringComparison.OrdinalIgnoreCase)
             && string.Equals(segmente[3], menge, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Kreis und Nummer des Direktwegs stehen im Pfad (Angriffsmatrix I0035 G4): alles mit genau zwei Segmenten unter /api/aufgaben, dessen zweites keine bekannte Menge
+    // einer Aufgabe ist, wird zur Vorlage, ohne Groß/Klein, mit leeren Abschnitten und ohne Rücksicht darauf, ob eine Route passt. Der Kreis ist oft der Slug eines Boards.
+    private static readonly string[] MengenEinerAufgabe = ["kommentare", "commits", "teilaufgaben", "fortschritt", "herkunft", "signale", "zustaendige"];
+
+    private static bool IstAufgabeUeberKreisUndNummer(string? pfad)
+    {
+        if (pfad is null)
+        {
+            return false;
+        }
+
+        var segmente = pfad.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return segmente.Length == 4
+            && string.Equals(segmente[0], "api", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(segmente[1], "aufgaben", StringComparison.OrdinalIgnoreCase)
+            && !MengenEinerAufgabe.Contains(segmente[3], StringComparer.OrdinalIgnoreCase);
     }
 
     // Vor den Endungsprüfungen: ein Kürzel „info“ oder „bewegen“ unter …/rechte/ ist kein Info- oder Bewegungsweg.
