@@ -32,6 +32,19 @@ public sealed class AufgabencursorTests
         Assert.That(new Aufgabencursor(long.MinValue).AlsText().Length, Is.LessThanOrEqualTo(64));
     }
 
+    // M18 (Angriffsmatrix I0035 F4): die Längengrenze zählt Zeichen des Textes, nicht die Lesbarkeit — 64 Zeichen sind gültig, ein lesbarer Text mit 68 nicht.
+    [Test]
+    public void Wenn_der_Text_64_Zeichen_hat_dann_ist_er_gueltig_und_mit_68_Zeichen_ungueltig_auch_wenn_er_lesbar_ist()
+    {
+        var an_der_grenze = Base64Url.EncodeToString(Encoding.ASCII.GetBytes("1." + new string('1', 46)));
+        var darueber = Base64Url.EncodeToString(Encoding.ASCII.GetBytes("1." + new string('1', 49)));
+
+        Assert.That(an_der_grenze, Has.Length.EqualTo(64), "Positivkontrolle: genau die Grenze");
+        Assert.That(Aufgabencursor.AusText(an_der_grenze), Is.EqualTo(new Aufgabencursor(long.MaxValue)));
+        Assert.That(darueber, Has.Length.EqualTo(68));
+        Assert.That(Aufgabencursor.AusText(darueber), Is.Null);
+    }
+
     [Test]
     public void Wenn_die_Zahl_ueber_long_hinausgeht_dann_gilt_die_Grenze_und_nichts_laeuft_ueber()
     {
