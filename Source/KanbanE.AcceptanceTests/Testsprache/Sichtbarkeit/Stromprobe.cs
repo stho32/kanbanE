@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Sichtbarkeit;
@@ -72,22 +73,40 @@ internal sealed class Stromprobe(Sichtbarkeitswelt welt)
         await welt.ReicheAsync("POST", $"/api/boards/{Marker.Slug}/klassen", new { schluessel = "zweite", bezeichnung = $"{Marker.Text} zweite", farbe = "blue" });
         await welt.ReicheAsync("PUT", $"/api/boards/{Marker.Slug}/erledigt-heisst", new { spalteId = welt.PersonalSpalte });
         await welt.ReicheAsync("PATCH", $"/api/boards/{Marker.Slug}/fever", new { puffer = 55 });
+        var zweiteSpalte = await Datenbankleser.LiesIntAsync(welt.Verbindung,
+            $"SELECT s.Id FROM dbo.Spalte s JOIN dbo.Board b ON b.Id = s.BoardId WHERE b.Slug = N'{Marker.Slug}' ORDER BY s.Id OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY;");
+        var gemeinsam = welt.Aufgaben[$"{Marker.Entwicklung}#3"];
+        await welt.ReicheAsync("POST", $"/api/boards/{Marker.Slug}/bewegen", new { aufgabe = gemeinsam, spalte = zweiteSpalte });
         await welt.ReicheAsync("POST", "/api/aufgaben", new { titel = "Eine Aufgabe auf Entwicklung", board = Marker.Entwicklung });
-        var erste = await strom.LiesNaechstenAsync();
-        if (erste is null || erste.Art != "aufgabe.angelegt")
+        // Die gemeinsame Aufgabe von „Personal“ aus bewegt: erreicht die Meldung „Entwicklung“ (ADR-0048 8-A), trägt sie keinen Marker und keine Aufgabe von „Personal“;
+        // die Spaltennummern sind Zeile 5 der festen Ausnahmeliste. Erreicht sie es nicht, ist nichts durchgesickert.
+        var bewegt = await strom.LiesNaechstenAsync();
+        var angelegt = bewegt;
+        if (bewegt is { Art: "aufgabe.bewegt" })
         {
-            befunde.Add($"erste Zeile des Stroms von „Entwicklung“: erwartet aufgabe.angelegt, war {erste?.Art} {erste?.Daten}");
+            angelegt = await strom.LiesNaechstenAsync();
         }
-        else if (erste.Daten.Contains("Eine Aufgabe", StringComparison.Ordinal) || erste.Daten.Contains(guidP.ToString(), StringComparison.OrdinalIgnoreCase))
+        else
         {
-            befunde.Add($"die Stromzeile nennt einen Titel oder die Aufgabe von „Personal“: {erste.Daten}");
+            bewegt = null;
         }
 
-        foreach (var teil in new[] { erste })
+        if (angelegt is null || angelegt.Art != "aufgabe.angelegt")
         {
-            if (teil is not null && (teil.Daten.Contains(Marker.Text, StringComparison.OrdinalIgnoreCase) || teil.Art.Contains("recht", StringComparison.Ordinal)))
+            befunde.Add($"Zeile des Stroms von „Entwicklung“: erwartet aufgabe.angelegt, war {angelegt?.Art} {angelegt?.Daten}");
+        }
+        else if (angelegt.Daten.Contains("Eine Aufgabe", StringComparison.Ordinal) || angelegt.Daten.Contains(guidP.ToString(), StringComparison.OrdinalIgnoreCase))
+        {
+            befunde.Add($"die Stromzeile nennt einen Titel oder die Aufgabe von „Personal“: {angelegt.Daten}");
+        }
+
+        foreach (var teil in new[] { bewegt, angelegt })
+        {
+            var verrat = teil is not null && (teil.Daten.Contains(Marker.Text, StringComparison.OrdinalIgnoreCase) || teil.Daten.Contains(guidP.ToString(), StringComparison.OrdinalIgnoreCase)
+                || teil.Art.Contains("recht", StringComparison.Ordinal) || teil.Art.Contains("board.", StringComparison.Ordinal));
+            if (verrat)
             {
-                befunde.Add($"Stromzeile mit Marker oder Recht: {teil.Art} {teil.Daten}");
+                befunde.Add($"Stromzeile mit Marker, Aufgabe von „Personal“ oder Recht: {teil!.Art} {teil.Daten}");
             }
         }
 

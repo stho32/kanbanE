@@ -62,6 +62,12 @@ internal sealed class Oberflaechenprobe(Sichtbarkeitswelt welt)
             }
         }
 
+        TestContext.Out.WriteLine($"Domscan jb: {Sichten.Count + verglichen.Count} Sichten abgesucht.");
+        if (Sichten.Count + verglichen.Count != 9)
+        {
+            befunde.Add($"erwartet 9 abgesuchte Sichten, es waren {Sichten.Count + verglichen.Count}");
+        }
+
         return befunde;
     }
 
@@ -151,6 +157,9 @@ internal sealed class Oberflaechenprobe(Sichtbarkeitswelt welt)
         {
             befunde.Add($"U7: nach dem Entzug steht noch „Personal“ im sichtbaren Text: «{danach}»");
         }
+
+        // Bekannt und nicht Teil des Kriteriums (nur der sichtbare Teil zählt): versteckte Verweise „Einrichten“ und „Rechte“ sowie die Schlüssel des Browser-Speichers
+        // behalten nach dem Entzug den Slug, den das Konto vorher rechtmäßig kannte (Matrix U8, Sollte; Bericht, Härtung). Der Befund steht im Bericht, nicht als Ausnahme hier.
 
         await seite.Seite.GotoAsync("about:blank");
         await seite.Seite.GotoAsync(seite.Basisadresse + $"/#/board/{Marker.Slug}");
