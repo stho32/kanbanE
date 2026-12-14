@@ -20,6 +20,7 @@ verwandt:
   - A00154
   - A00152
   - A00153
+  - A00155
 domaene: []
 ---
 
@@ -31,7 +32,7 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 
 ## Schnittstellen
 
-- eingehend: `AufgabeAnlegen.AusfuehrenAsync(AngemeldeterBenutzer, Aufgabenanfrage{Titel, Board, Zustaendige, Spalte?}, ct)` → `AufgabeAngelegt | TitelAbgelehnt | ZustaendigeAbgelehnt | OhneBoard | OhneSichtbaresBoard | OhneBearbeitungsrecht | UnzulaessigeSpalte | UnbekannteZustaendige` aus `POST /api/aufgaben` ([A00003](A00003-host-und-api.md)); später Sammelanlegen (I0096), Duplizieren (I0097), Anlegen ohne Board (I0098), `key` (I0039)
+- eingehend: `AufgabeAnlegen.AusfuehrenAsync(AngemeldeterBenutzer, Aufgabenanfrage{Titel, Board, Zustaendige, Spalte?}, ct)` → `AufgabeAngelegt | TitelAbgelehnt | ZustaendigeAbgelehnt | OhneBoard | OhneSichtbaresBoard | OhneBearbeitungsrecht | UnzulaessigeSpalte | UnbekannteZustaendige` aus `POST /api/aufgaben` ([A00003](A00003-host-und-api.md)); später Sammelanlegen (I0096), Duplizieren (I0097), Anlegen ohne Board (I0098); `key` (I0039, geplant, ADR-0100): `Aufgabenanfrage` bekommt `Schluessel?`, das Ergebnis `SchluesselGetroffen` (200 mit dem gespeicherten Stand) — Komponente [A00155](A00155-aufgabe-schluessel.md)
 - ausgehend: Tabellen `dbo.Aufgabe` und `dbo.AufgabeZustaendige` über [A00005 Datenzugriff](A00005-datenzugriff.md) (eigenes Repository im Topic)
 - ausgehend: `PlatzRepository.LiesAnlageortAsync` und `PlatziereObenAsync(tx, ort, aufgabeId)` ([A00032](A00032-platzierung.md)), `NummernkreisRepository.NaechsteAsync(tx, kreis)` ([A00025](A00025-nummernkreise.md)), `RechteRepository.FindeSichtbaresAsync(benutzer, slug)` mit `Boardstufe.Bearbeiten` ([A00015](A00015-rechte.md)), `EreignisRepository.AufgabeAngelegtAnhaengenAsync` und `ZugangAnhaengenAsync` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 - ausgehend: eine Frage an das Topic `Personen` („welche dieser Kürzel sind unbekannt?“, `PersonenRepository.UnbekannteKuerzelAsync`), nie die Tabelle
@@ -43,7 +44,7 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
 - [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00052 Personen](A00052-personen.md) (Zuständige); vom Topic Benutzer kommt nur der angemeldete Benutzer als Eingabe ([A00021](A00021-benutzer.md))
-- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md), [A00152 Sammelrahmen](A00152-sammelrahmen.md), [A00153 Aufgaben gesammelt ändern](A00153-aufgaben-gesammelt-aendern.md)
+- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md), [A00152 Sammelrahmen](A00152-sammelrahmen.md), [A00153 Aufgaben gesammelt ändern](A00153-aufgaben-gesammelt-aendern.md), [A00155 Schlüssel](A00155-aufgabe-schluessel.md)
 
 ## Entscheidungen
 
@@ -58,6 +59,7 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 - [ADR-0067: Fortschritt und Kurzstatus an der Aufgabe](../ADRs/0067-fortschritt-und-kurzstatus-an-der-aufgabe-eigene-tabelle-mit-einer-zeile-je-aufgabe-ersetzen-statt-aendern-ohne-version-und-ohne-historienzeile-eigene-meldung-aufgabe-fortschritt-und-nur-manuelles-loeschen.md) — Akzeptiert, 2026-12-08 (eigene Tabelle `AufgabeFortschritt`, ohne Version und Historie)
 - [ADR-0092: Commit-Verweise hinterlegen](../ADRs/0092-commit-verweise-hinterlegen-eigene-tabelle-je-aufgabe-mit-anwendungs-id-und-hash-ein-sammelweg-alles-oder-nichts-praefix-gilt-als-doppelt-ohne-versionssprung-mit-historienzeile-und-meldung.md) — Akzeptiert, 2026-12-13 (eigene Tabelle `AufgabeCommit`, Sammelweg alles oder nichts, ohne Versionssprung, mit Historienzeile)
 - [ADR-0099: Reservieren und freigeben](../ADRs/0099-reservieren-und-freigeben-eigene-tabelle-je-aufgabe-besitzer-ist-benutzer-und-instanz-ein-bedingtes-update-mit-insert-entscheidet-den-wettlauf-frist-24-stunden-kooperatives-schloss-ohne-versionssprung.md) — Akzeptiert, 2026-12-14 (eigene Tabelle `AufgabeReservierung`, Besitz je Benutzer und Kennung, Wettlauf in der Datenbank, Frist 24 h über den Provider, kooperativ, ohne Versionssprung)
+- [ADR-0100: Idempotent anlegen über einen Fremdschlüssel — der Schlüssel hängt an der Karte auf einem Board, die Datenbank entscheidet den Wettlauf, eine Wiederholung liest nur](../ADRs/0100-idempotent-anlegen-ueber-einen-fremdschluessel-schluessel-an-der-karte-auf-dem-board-eigene-tabelle-mit-fremdschluessel-auf-den-platz-die-datenbank-entscheidet-den-wettlauf-wiederholung-liest-nur-und-ignoriert-den-inhalt.md) — Akzeptiert, 2026-12-14 (eigene Tabelle `AufgabeSchluessel` mit Fremdschlüssel auf den Platz, 201/200, Wettlauf über die Eindeutigkeit)
 
 ## Offene Fragen
 
