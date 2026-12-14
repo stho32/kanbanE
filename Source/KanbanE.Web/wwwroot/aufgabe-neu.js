@@ -36,9 +36,13 @@
   let laufendeWerFrage = null;
   let sitzungsgeneration = 0;
 
+  function darfAufgabeAnlegen(board) {
+    return board !== null && board.recht !== "eingeladen";
+  }
+
   function oeffne(spalteId) {
     const board = kanbanE.boardsicht.aktuellesBoard();
-    const darfAnlegen = board !== null && board.recht !== "eingeladen";
+    const darfAnlegen = darfAufgabeAnlegen(board);
     if (!darfAnlegen || fensterDomElement.open) {
       return;
     }
@@ -360,7 +364,7 @@
       }
 
       personenAuswahl.setzeZurueck();
-      tasten.schliesseFenster();
+      tasten.schliesseFenster(ORT);
       gibDenFokusZurueck();
     });
     formularDomElement.addEventListener("submit", function (ereignis) {
@@ -382,7 +386,8 @@
   }
 
   function registriereTasten() {
-    tasten.registriere({ ort: "board", kombination: "n", text: "Neue Aufgabe", aktion: function () { oeffne(null); } });
+    tasten.registriere({ ort: "board", kombination: "n", text: "Neue Aufgabe",
+      angeboten: () => darfAufgabeAnlegen(kanbanE.boardsicht.aktuellesBoard()), aktion: function () { oeffne(null); } });
     tasten.registriere({ ort: ORT, kombination: "Strg+Enter", text: "Anlegen", aktion: function () { sende(false); } });
     tasten.registriere({ ort: ORT, kombination: "Umschalt+Strg+Enter", text: "Anlegen und nächste", aktion: function () { sende(true); } });
   }

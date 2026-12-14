@@ -123,7 +123,7 @@ public sealed class HauptnavigationTests
         await seite.Aufgabenfenster.KlickeKarteAsync("Login reparieren");
         await seite.Aufgabenfenster.ZeigtKopfAsync("#1", "Login reparieren");
         await seite.PruefeFensterhilfeAsync(person);
-        await seite.PruefeHilfeAufBenutzerAsync();
+        await seite.PruefeHilfeAufBenutzerAsync(person == "sa");
     }
 
     [Test]

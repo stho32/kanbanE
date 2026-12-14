@@ -67,8 +67,10 @@ internal sealed partial class Anmeldeseite
         foreach (var taste in new[] { "t", "m", "a", "e", "b", "s", "k", "n", "d" }.Except(hier).Except(ueberall))
         {
             var vorher = _seite.Url;
+            await _seite.EvaluateAsync("() => { window.verbraucht = true; window.addEventListener('keydown', e => window.verbraucht = e.defaultPrevented, {once:true}); }");
             await _seite.Keyboard.PressAsync(taste);
             Assert.That(_seite.Url, Is.EqualTo(vorher));
+            Assert.That(await _seite.EvaluateAsync<bool>("verbraucht"), Is.False, taste);
             await Expect(_seite.Locator("#board-popover:visible, #aufgabe-neu[open], input:focus, textarea:focus, #aufgabe-felder-titelfeld, #aufgabe-beschreibung-feld")).ToHaveCountAsync(0);
         }
     }
@@ -96,21 +98,35 @@ internal sealed partial class Anmeldeseite
     {
         await _seite.Keyboard.PressAsync("g");
         await Expect(_seite.Locator("#folgemarke")).ToBeVisibleAsync();
+        await _seite.EvaluateAsync("() => { window.verbraucht = false; window.addEventListener('keydown', e => window.verbraucht = e.defaultPrevented, {once:true}); }");
         await _seite.Keyboard.PressAsync(ziel);
+        Assert.That(await _seite.EvaluateAsync<bool>("verbraucht"), Is.True, ziel);
         await Expect(_seite.Locator("#folgemarke")).ToBeHiddenAsync();
     }
 
-    public async Task PruefeHilfeAufBenutzerAsync()
+    public async Task PruefeHilfeAufBenutzerAsync(bool verwaltet)
     {
         await Konto.FocusAsync();
         await HilfefolgeAsync("p");
         await Expect(_seite.Locator("#personen")).ToBeVisibleAsync();
         await Konto.FocusAsync();
-        await PruefeHilfeAsync("Diese Seite", [], ["b", "g dann b", "g dann p", "?"]);
+        var ueberall = new List<string> { "b", "g dann b", "g dann p" };
+        if (verwaltet) ueberall.Add("g dann e");
+        ueberall.Add("?");
+        await PruefeHilfeAsync("Diese Seite", [], ueberall.ToArray());
         await PruefeFragezeichenImFeldAsync("#personen-suchfeld");
         await PruefeUmschalterAsync();
         await HilfefolgeAsync("p");
         await Expect(_seite.Locator("#personen")).ToBeVisibleAsync();
+        if (verwaltet)
+        {
+            await HilfefolgeAsync("e");
+            await Expect(Boardtitelfeld).ToHaveValueAsync("Entwicklung");
+            await Konto.FocusAsync();
+            await HilfefolgeAsync("p");
+            await Expect(_seite.Locator("#personen")).ToBeVisibleAsync();
+            await Konto.FocusAsync();
+        }
         await HilfefolgeAsync("b");
         await Expect(_seite.Locator("#boards-seite")).ToBeVisibleAsync();
     }
