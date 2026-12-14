@@ -52,6 +52,8 @@ internal sealed partial class FalscheMethode
             "POST /api/aufgaben/{guid}/commits",
             // I0238 F0056: der Ereignisstrom (R00107 K2).
             "GET /api/ereignisse",
+            // I0037 R00145 (ADR-0099): Reservieren und Freigeben einer Aufgabe laufen absichtlich auch mit Key (`.AuchMitKey()`); der Agent reserviert mit seiner Instanzkennung.
+            "POST /api/aufgaben/{guid}/reservierung", "DELETE /api/aufgaben/{guid}/reservierung",
             "* /api/{**rest}"
         }));
         var jeder = Wege().Where(weg => weg.Text("methode") == "*").Select(weg => weg.Text("pfad"));
@@ -62,7 +64,7 @@ internal sealed partial class FalscheMethode
     public async Task DannNimmtJederKeyWegDenKeyAnAsync()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
-        Assert.That(keyWege, Has.Count.EqualTo(43), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) das Hinterlegen von Commit-Verweisen (I0122) sowie die Liste der Aufgaben und der Direktweg über Kreis und Nummer (I0035)");
+        Assert.That(keyWege, Has.Count.EqualTo(45), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) das Hinterlegen von Commit-Verweisen (I0122) sowie die Liste der Aufgaben und der Direktweg über Kreis und Nummer (I0035) sowie Reservieren und Freigeben (I0037)");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

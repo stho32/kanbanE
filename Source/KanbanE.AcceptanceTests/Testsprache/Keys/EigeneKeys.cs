@@ -251,7 +251,9 @@ internal sealed partial class EigeneKeys(
             // I0238 F0056: der Ereignisstrom liest auch mit Key (R00107 K2, ADR-0068).
             "GET /api/ereignisse",
             // I0035 R00143: die Aufgabenliste und die Adresse über Kreis und Nummer lesen auch mit Key (ADR-0097); Schreiben gibt es hier nicht.
-            "GET /api/aufgaben", "GET /api/aufgaben/{kreis}/{nummer}"
+            "GET /api/aufgaben", "GET /api/aufgaben/{kreis}/{nummer}",
+            // I0037 R00145 (ADR-0099): Reservieren und Freigeben einer Aufgabe laufen absichtlich auch mit Key (`.AuchMitKey()`); der Agent reserviert mit seiner Instanzkennung.
+            "POST /api/aufgaben/{guid}/reservierung", "DELETE /api/aufgaben/{guid}/reservierung"
         }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);
