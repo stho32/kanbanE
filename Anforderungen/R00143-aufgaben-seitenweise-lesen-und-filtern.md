@@ -149,44 +149,44 @@ Als Superadmin `sa` möchte ich in der Liste jede Aufgabe auf einem aktiven Boar
 
 ### Kriterium des Features (F0112)
 - [ ] Gegeben 250 Aufgaben, von denen `mi` 120 auf „Entwicklung“ sieht, wenn sie mit Sitzung oder Key `GET /api/aufgaben` ruft und dem Verweis `weiter` folgt, dann kommt jede der 120 genau einmal, neueste Anlage zuerst, je Seite höchstens `limit` (Vorgabe 50, höchstens 200), und auf der letzten Seite ist `weiter` leer — Rechenbeispiel: `limit=50` ergibt 50 + 50 + 20 = 120 Aufgaben in drei Seiten, `weiter` gesetzt, gesetzt, leer; `limit=120` ergibt eine Seite mit leerem `weiter`, `limit=119` zwei Seiten (119 + 1).
-- [ ] Gegeben derselbe Bestand, wenn `mi` je einen der Filter `board`, `spalte`, `klasse`, `signal`, `zustaendige`, `label` setzt, dann enthalten die Seiten genau die sichtbaren Aufgaben mit dieser Eigenschaft.
-- [ ] Gegeben die Aufgabe `entwicklung#12`, wenn `mi` `GET /api/aufgaben/entwicklung/12` ruft, dann kommt Byte für Byte dasselbe Aufgabenbild wie über ihre GUID.
+- [x] Gegeben derselbe Bestand, wenn `mi` je einen der Filter `board`, `spalte`, `klasse`, `signal`, `zustaendige`, `label` setzt, dann enthalten die Seiten genau die sichtbaren Aufgaben mit dieser Eigenschaft.
+- [x] Gegeben die Aufgabe `entwicklung#12`, wenn `mi` `GET /api/aufgaben/entwicklung/12` ruft, dann kommt Byte für Byte dasselbe Aufgabenbild wie über ihre GUID.
 
 ### Seite und Cursor
-- [ ] Gegeben ein Lauf mit `limit=7`, wenn zwischen den Seiten Aufgaben angelegt, bewegt und mit Labels versehen werden, dann kommt jede Aufgabe, die beim Start vorhanden war und durchgehend passt, genau einmal (0 Doppel, 0 Fehlende).
-- [ ] Gegeben `limit=0`, `201`, `01` oder `+5`, wenn die Liste gerufen wird, dann 400 `lesen.limit-ungueltig`; ohne `limit` gilt 50.
-- [ ] Gegeben ein unlesbarer Cursor, einer mit 65 Zeichen oder einer mit falscher Version in `nach`, wenn die Liste gerufen wird, dann 400 `lesen.cursor-ungueltig`.
-- [ ] Gegeben eine Seite, deren nächste Aufgabe für den Aufrufer unsichtbar ist, wenn die Seite geliefert wird, dann nennt `weiter` nur die letzte gelieferte Aufgabe; die Antwort ist mit und ohne die unsichtbare Aufgabe byte-gleich bis auf die Zahl `Eingang` im Cursor (`weiter`, beim Folgeaufruf `nach`; Zeile 8 der festen Ausnahmeliste, A00144, PO #35 Zeile 546): `weiter` ist in beiden Welten gesetzt oder in beiden leer, und der Vergleich nimmt genau `weiter` und `nach` aus — dieselbe Abweichung in einem anderen Feld (Element, `boards`, Direktweg) macht ihn rot.
+- [x] Gegeben ein Lauf mit `limit=7`, wenn zwischen den Seiten Aufgaben angelegt, bewegt und mit Labels versehen werden, dann kommt jede Aufgabe, die beim Start vorhanden war und durchgehend passt, genau einmal (0 Doppel, 0 Fehlende).
+- [x] Gegeben `limit=0`, `201`, `01` oder `+5`, wenn die Liste gerufen wird, dann 400 `lesen.limit-ungueltig`; ohne `limit` gilt 50.
+- [x] Gegeben ein unlesbarer Cursor, einer mit 65 Zeichen oder einer mit falscher Version in `nach`, wenn die Liste gerufen wird, dann 400 `lesen.cursor-ungueltig`.
+- [x] Gegeben eine Seite, deren nächste Aufgabe für den Aufrufer unsichtbar ist, wenn die Seite geliefert wird, dann nennt `weiter` nur die letzte gelieferte Aufgabe; die Antwort ist mit und ohne die unsichtbare Aufgabe byte-gleich bis auf die Zahl `Eingang` im Cursor (`weiter`, beim Folgeaufruf `nach`; Zeile 8 der festen Ausnahmeliste, A00144, PO #35 Zeile 546): `weiter` ist in beiden Welten gesetzt oder in beiden leer, und der Vergleich nimmt genau `weiter` und `nach` aus — dieselbe Abweichung in einem anderen Feld (Element, `boards`, Direktweg) macht ihn rot.
 
 ### Filter
-- [ ] Gegeben jeder Name der Positivliste (`board`, `spalte`, `klasse`, `signal`, `zustaendige`, `label`, `nach`, `limit`) und jeder andere Name (darunter `Board`, `lable`, `schluessel`, `reserviert`, `archiv`), wenn er gesendet wird, dann wirkt jeder Name der Liste, und jeder andere ist 400 `lesen.filter-ungueltig` (Abtastung über die ganze Liste, nicht Beispiele).
-- [ ] Gegeben ein Name zweimal (`label=a&label=b`) oder `spalte` ohne `board`, wenn die Liste gerufen wird, dann 400 `lesen.filter-ungueltig`.
-- [ ] Gegeben `klasse=gibt-es-nicht`, `signal=due` oder `zustaendige=xx` ohne solche Person, wenn die Liste gerufen wird, dann 400 `lesen.filter-ungueltig`; `klasse=none` liefert die Aufgaben ohne Klasse, `signal=any` die mit mindestens einem Signal.
-- [ ] Gegeben `label` mit 101 Zeichen oder einem Steuerzeichen, wenn die Liste gerufen wird, dann 400; ein Label mit 100 Zeichen ohne Treffer ist 200 mit leerer Seite.
-- [ ] Gegeben `label=' OR 1=1 --`, wenn die Liste gerufen wird, dann 200 mit leerer Seite.
+- [x] Gegeben jeder Name der Positivliste (`board`, `spalte`, `klasse`, `signal`, `zustaendige`, `label`, `nach`, `limit`) und jeder andere Name (darunter `Board`, `lable`, `schluessel`, `reserviert`, `archiv`), wenn er gesendet wird, dann wirkt jeder Name der Liste, und jeder andere ist 400 `lesen.filter-ungueltig` (Abtastung über die ganze Liste, nicht Beispiele).
+- [x] Gegeben ein Name zweimal (`label=a&label=b`) oder `spalte` ohne `board`, wenn die Liste gerufen wird, dann 400 `lesen.filter-ungueltig`.
+- [x] Gegeben `klasse=gibt-es-nicht`, `signal=due` oder `zustaendige=xx` ohne solche Person, wenn die Liste gerufen wird, dann 400 `lesen.filter-ungueltig`; `klasse=none` liefert die Aufgaben ohne Klasse, `signal=any` die mit mindestens einem Signal.
+- [x] Gegeben `label` mit 101 Zeichen oder einem Steuerzeichen, wenn die Liste gerufen wird, dann 400; ein Label mit 100 Zeichen ohne Treffer ist 200 mit leerer Seite.
+- [x] Gegeben `label=' OR 1=1 --`, wenn die Liste gerufen wird, dann 200 mit leerer Seite.
 
 ### Nur Sichtbares
-- [ ] Gegeben eine Welt mit Aufgaben auf sichtbarem, unsichtbarem, archiviertem und gelöschtem Board, auf zwei Boards teils sichtbar und ohne Board, wenn jeder der Benutzer eingeladen, Bearbeiter, Administrator, ohne Recht und Superadmin alle Seiten bei `limit` 1, 50 und 200 liest, dann ist die Menge genau die der Aufgaben, die er über die Einzelwege sieht.
-- [ ] Gegeben `board=personal` (unsichtbar) und `board=gibt-es-nicht`, wenn `mi` die Liste ruft, dann dieselbe 404 `board.nicht-gefunden`, byte-gleich; eine Spalte eines anderen Boards ist 404 `spalte.nicht-gefunden`; ein sichtbares Board ohne Treffer ist 200 mit leerer Seite.
-- [ ] Gegeben eine Aufgabe auf „Entwicklung“ und „Personal“, wenn `mi` sie in der Liste liest, dann nennt `boards` nur „Entwicklung“, und kein Text von „Personal“ steht in der Antwort.
-- [ ] Gegeben die Klasse `kl-p`, die nur das für `mi` unsichtbare Board „Personal“ eingeführt hat, und `klasse=gibt-es-nicht`, wenn `mi` die Liste mit je einem der beiden ruft, dann zweimal dieselbe 400 `lesen.filter-ungueltig`, byte-gleich; ein Schlüssel der Instanzvorgabe ohne Treffer ist 200 mit leerer Seite, und `kl-p` ist für die Administratorin von „Personal“ 200 (Matrix D6, Mutant M6).
-- [ ] Gegeben ein Label, eine Zuständige oder ein Signal, das nur an Aufgaben auf unsichtbaren Boards vorkommt, wenn `mi` danach filtert, dann dieselbe leere Seite wie für einen Wert, den es nirgends gibt.
-- [ ] Gegeben `mi` liest Seite 1 mit Aufgaben von „Entwicklung“, wenn ihr das Recht entzogen wird und sie `weiter` folgt, dann enthält Seite 2 keine Aufgabe von „Entwicklung“.
-- [ ] Gegeben 5 Aufgaben ohne Board, wenn `sa` und `mi` alle Seiten lesen, dann sieht `sa` sie mit `boards: []`, `mi` nicht.
+- [x] Gegeben eine Welt mit Aufgaben auf sichtbarem, unsichtbarem, archiviertem und gelöschtem Board, auf zwei Boards teils sichtbar und ohne Board, wenn jeder der Benutzer eingeladen, Bearbeiter, Administrator, ohne Recht und Superadmin alle Seiten bei `limit` 1, 50 und 200 liest, dann ist die Menge genau die der Aufgaben, die er über die Einzelwege sieht.
+- [x] Gegeben `board=personal` (unsichtbar) und `board=gibt-es-nicht`, wenn `mi` die Liste ruft, dann dieselbe 404 `board.nicht-gefunden`, byte-gleich; eine Spalte eines anderen Boards ist 404 `spalte.nicht-gefunden`; ein sichtbares Board ohne Treffer ist 200 mit leerer Seite.
+- [x] Gegeben eine Aufgabe auf „Entwicklung“ und „Personal“, wenn `mi` sie in der Liste liest, dann nennt `boards` nur „Entwicklung“, und kein Text von „Personal“ steht in der Antwort.
+- [x] Gegeben die Klasse `kl-p`, die nur das für `mi` unsichtbare Board „Personal“ eingeführt hat, und `klasse=gibt-es-nicht`, wenn `mi` die Liste mit je einem der beiden ruft, dann zweimal dieselbe 400 `lesen.filter-ungueltig`, byte-gleich; ein Schlüssel der Instanzvorgabe ohne Treffer ist 200 mit leerer Seite, und `kl-p` ist für die Administratorin von „Personal“ 200 (Matrix D6, Mutant M6).
+- [x] Gegeben ein Label, eine Zuständige oder ein Signal, das nur an Aufgaben auf unsichtbaren Boards vorkommt, wenn `mi` danach filtert, dann dieselbe leere Seite wie für einen Wert, den es nirgends gibt.
+- [x] Gegeben `mi` liest Seite 1 mit Aufgaben von „Entwicklung“, wenn ihr das Recht entzogen wird und sie `weiter` folgt, dann enthält Seite 2 keine Aufgabe von „Entwicklung“.
+- [x] Gegeben 5 Aufgaben ohne Board, wenn `sa` und `mi` alle Seiten lesen, dann sieht `sa` sie mit `boards: []`, `mi` nicht.
 
 ### Direktweg
 - [ ] Gegeben unbekannter Kreis, `Entwicklung/12` (falsche Schreibweise), eine Nummer ohne Aufgabe und `personal/3` (unsichtbar), wenn `mi` den Direktweg ruft, dann viermal dieselbe 404 `aufgabe.nicht-gefunden`, byte-gleich.
-- [ ] Gegeben Nummer `0`, `012`, `+1` oder `9223372036854775808`, wenn der Direktweg gerufen wird, dann 400 `aufgabe.ungueltig`.
-- [ ] Gegeben eine Aufgabe in einem globalen Nummernkreis `NUM`, wenn `GET /api/aufgaben/NUM/7` gerufen wird, dann kommt ihr Aufgabenbild; `num/7` ist 404.
-- [ ] Gegeben `GET /api/aufgaben/{guid}/kommentare`, wenn er nach dem Bau gerufen wird, dann antwortet er unverändert.
+- [x] Gegeben Nummer `0`, `012`, `+1` oder `9223372036854775808`, wenn der Direktweg gerufen wird, dann 400 `aufgabe.ungueltig`.
+- [x] Gegeben eine Aufgabe in einem globalen Nummernkreis `NUM`, wenn `GET /api/aufgaben/NUM/7` gerufen wird, dann kommt ihr Aufgabenbild; `num/7` ist 404.
+- [x] Gegeben `GET /api/aufgaben/{guid}/kommentare`, wenn er nach dem Bau gerufen wird, dann antwortet er unverändert.
 
 ### Zugang, Beschreibung, Arbeit je Seite
-- [ ] Gegeben der Key von `mi`, wenn er beide Wege ruft, dann dieselben Antworten wie mit ihrer Sitzung; beide Wege stehen in der festen Liste des Key-Zugangs.
-- [ ] Gegeben `GET /api/endpunkte`, `?weg=/api/aufgaben` und `GET /api/openapi.json`, wenn sie gelesen werden, dann nennen sie beide Wege mit jedem Parameter und jedem Fehlercode; Kurzform ≤ 24 576 B, Vollform ≤ 49 152 B, Scheibe ≤ 16 384 B.
-- [ ] Gegeben eine Seite mit `limit` 1, 50 und 200, wenn sie gelesen wird, dann zählt der Lese-Ort jedes Mal dieselbe Zahl Zusatzabfragen, höchstens vier.
+- [x] Gegeben der Key von `mi`, wenn er beide Wege ruft, dann dieselben Antworten wie mit ihrer Sitzung; beide Wege stehen in der festen Liste des Key-Zugangs.
+- [x] Gegeben `GET /api/endpunkte`, `?weg=/api/aufgaben` und `GET /api/openapi.json`, wenn sie gelesen werden, dann nennen sie beide Wege mit jedem Parameter und jedem Fehlercode; Kurzform ≤ 24 576 B, Vollform ≤ 49 152 B, Scheibe ≤ 16 384 B.
+- [x] Gegeben eine Seite mit `limit` 1, 50 und 200, wenn sie gelesen wird, dann zählt der Lese-Ort jedes Mal dieselbe Zahl Zusatzabfragen, höchstens vier.
 - [ ] Gegeben eine Aufgabe, die über `POST /api/aufgaben` angelegt wird, und eine, die ausgegliedert wird, wenn die Liste danach gelesen wird, dann stehen beide vor allen älteren; kein Schreibweg ändert die Anlagefolge einer bestehenden Aufgabe.
 - [ ] Gegeben ein Datenbankfehler beim Lesen mit `label=<Markenwort>`, wenn die Liste gerufen wird, dann 500, und das Protokoll enthält das Markenwort nicht.
-- [ ] Gegeben der Direktweg mit einem Markenwort als Kreis und der Nummer `987654321` — auch als `/API/AUFGABEN/…`, mit leeren Abschnitten (`//api/aufgaben//…`) und mit Endschrägstrich, mit den Antworten 200, 400, 401 und 404 —, wenn das Protokoll danach gelesen wird, dann steht als Pfad in jeder Zeile nur die Vorlage `/api/aufgaben/{kreis}/{nummer}`, und weder das Markenwort noch `987654321` kommen im Protokoll vor (ADR-0097 Nr. 5, Matrix G4, Mutant M13).
+- [x] Gegeben der Direktweg mit einem Markenwort als Kreis und der Nummer `987654321` — auch als `/API/AUFGABEN/…`, mit leeren Abschnitten (`//api/aufgaben//…`) und mit Endschrägstrich, mit den Antworten 200, 400, 401 und 404 —, wenn das Protokoll danach gelesen wird, dann steht als Pfad in jeder Zeile nur die Vorlage `/api/aufgaben/{kreis}/{nummer}`, und weder das Markenwort noch `987654321` kommen im Protokoll vor (ADR-0097 Nr. 5, Matrix G4, Mutant M13).
 
 ## Betroffene Verzeichnisstruktur
 Logik der Liste in `Source/KanbanE.BL/Aufgaben/Liste/` (Interactor, Abfrageform, Cursor, Lese-Repository, A00151); Prädikat neben `SichtbarePlaetze` in `Source/KanbanE.BL/Boards/Platzierung/`; Kreis und Nummer als zweite Eingabe in `Source/KanbanE.BL/Aufgaben/Lesen/`; Migration in `Source/KanbanE.BL/Migrationen/`; dünne Adapter in `Source/KanbanE.Web/Aufgaben/`; Tests spiegeln die Themenordner in `KanbanE.BL.Tests`, `KanbanE.BL.IntegrationTests` und `KanbanE.AcceptanceTests` (Testsprache `Aufgaben/`, `Sichtbarkeit/`, `Api/`).
