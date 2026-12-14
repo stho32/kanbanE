@@ -79,6 +79,9 @@
     fokusGehoertDerSicht = false;
     laufendeKennung += 1;
     juengsteMerknummer += 1;
+    // Anfragen der alten Sitzung kehren nie zurück (seite.js); die Ketten, die auf sie warten, gehören ihr und halten die Aufträge der nächsten nicht fest.
+    merkkette = Promise.resolve();
+    zugketten.clear();
     leereLadeansage();
     zeigeZustand("", []);
     leereDieSicht();

@@ -36,6 +36,8 @@ internal sealed partial class Sitzungsendeprobe
     public async Task WandereUeberAlleRoutenAsync(IEnumerable<string> routen)
     {
         _suchwerte.Add(Wandermarker);
+        // Das Thema ist eine Gerätewahl, die das Ende überlebt; das Konto des Superadmin bringt seine eigene Vorliebe mit, darum setzt die Probe die Gerätewahl hier neu.
+        await Seite.EvaluateAsync("() => window.localStorage.setItem('kanbanE.anzeige', '{\"thema\":\"dunkel\"}')");
         foreach (var vorlage in routen)
         {
             var route = vorlage.Replace(Routenquelle.Platzhalter, Sichtbarkeit.Marker.Slug, StringComparison.Ordinal);

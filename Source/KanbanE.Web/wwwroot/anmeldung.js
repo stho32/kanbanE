@@ -758,6 +758,10 @@
     }
   });
   document.addEventListener("click", beimKlickAusserhalbDesKontos);
+  // Eine Abmelde-Anfrage der alten Sitzung kehrt nach dem Sitzungsende nie zurück (seite.js); ihre Sperre „Abmelden läuft“ bliebe sonst dem Folgekonto.
+  kanbanE.sitzungsende.registriere("abmeldenLaeuft", function () {
+    zeigeAbmeldenLaeuft(false);
+  });
   kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeSitzungAbgelaufen: zeigeSitzungAbgelaufen, zeigeKonto: zeigeKonto, liesKuerzelNeu: liesKuerzelNeu,
     verbirgKontoFuerPflicht: verbirgKontoFuerPflicht, meldeAb: meldeAb, schliesseKontomenue: schliesseKontomenue, kuerzel: () => kontokuerzel, anmeldename: function () { return kontoname; } };
 }());

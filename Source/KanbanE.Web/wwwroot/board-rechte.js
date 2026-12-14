@@ -87,8 +87,9 @@
   }
 
   function verwirf() {
-    // Der Verweis „Zum Board“ trägt den Slug; beim Sitzungsende verliert er ihn (jede Anzeige setzt ihn neu).
-    element("zum-board").removeAttribute("href");
+    // Der Rückweg der Sperre trägt den Slug; beim Sitzungsende verliert er ihn (jede Sperre setzt ihn neu). Hier ist `element` die globale Suche ohne Präfix:
+    // „zum-board“ wäre der Verweis „Board“ im Kopf, den jede Seite braucht.
+    element("rechte-sperre-board").removeAttribute("href");
     if (ansicht) {
       ansicht.schliesseStrom();
     }
