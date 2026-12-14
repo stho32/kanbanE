@@ -34,7 +34,7 @@ internal sealed partial class Beschreibungspruefung
 
         Assert.That(standard.Inhalt, Does.Not.Contain("zusammenfassung"), "kein Freitext in der Kurzform");
         Assert.That(standard.Inhalt, Does.Contain(
-            """{"methode":"GET","pfad":"/api/boards","anonym":"nein","zugangsgrenze":"auch-key"}"""));
+            """{"methode":"GET","pfad":"/api/boards","anonym":"nein","zugangsgrenze":"auch-key","wirkung":"sichtbare"}"""));
         Assert.That(voll.GetProperty("endpunkte").EnumerateArray().Any(eintrag => Text(eintrag, "zusammenfassung").Length > 100), Is.True,
             "Positivkontrolle: es gibt Freitext, den die Kurzform weglässt");
 

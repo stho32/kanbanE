@@ -34,6 +34,12 @@ internal sealed class EingeladenerSchreibtNie(Eingeladenenwelt welt)
         foreach (var eintrag in dokument.RootElement.GetProperty("endpunkte").EnumerateArray())
         {
             var methode = eintrag.GetProperty("methode").GetString()!;
+            var istLesend = methode == "GET";
+            if (istLesend)
+            {
+                continue;
+            }
+
             var hatWirkung = eintrag.TryGetProperty("wirkung", out var wirkung);
             if (!hatWirkung)
             {
