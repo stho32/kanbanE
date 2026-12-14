@@ -1953,3 +1953,29 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-14 | #35 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 35-product-owner-1 |
 | 2026-12-14 | #35 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 35-planer-1 |
 - 2026-12-14 13:54 · Merge-Gate #93 Superadmin sieht alle Boards: BL 4289, Integration 299, Akzeptanz 78 — grün.
+| 2026-12-14 | #93 | Kennzahlen | — | — | 13 h 59 min | Läufe 11 (bestanden 11) · Rollenzeit 3 h 12 min · Wartezeit 1 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 13 h 59 min |
+| 2026-12-14 | #35 | Detailplanung | security-reviewer | bestanden | 9 min | claude · sonnet · Lauf 35-security-reviewer-1 |
+| 2026-12-14 | #35 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 35-product-owner-2 |
+| 2026-12-14 | #35 | Detailplanung | architekt | bestanden | 0 min | claude · sonnet · Lauf 35-architekt-2 |
+| 2026-12-14 | #35 | Detailplanung | planer | bestanden | 2 min | claude · opus · Lauf 35-planer-2 |
+| 2026-12-14 | #36 | Architektur | architekt | bestanden | 8 min | claude · sonnet · Lauf 36-architekt-1 |
+| 2026-12-14 | #36 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 36-product-owner-1 |
+| 2026-12-14 | #36 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 36-planer-1 |
+| 2026-12-14 | #36 | Detailplanung | security-reviewer | bestanden | 16 min | claude · sonnet · Lauf 36-security-reviewer-1 |
+| 2026-12-14 | #37 | Architektur | architekt | bestanden | 11 min | claude · sonnet · Lauf 37-architekt-1 |
+| 2026-12-14 | #37 | Architektur | product-owner | bestanden | 0 min | claude · sonnet · Lauf 37-product-owner-1 |
+| 2026-12-14 | #37 | Detailplanung | planer | bestanden | 5 min | claude · opus · Lauf 37-planer-1 |
+| 2026-12-14 | #37 | Detailplanung | security-reviewer | bestanden | 9 min | claude · sonnet · Lauf 37-security-reviewer-1 |
+| 2026-12-14 | #301 | Nacharbeit | entwickler | bestanden | 2 h 7 min | claude · sonnet · Lauf 301-entwickler-2 |
+| 2026-12-14 | #301 | Auto-Reviews | security-reviewer | bestanden | 20 min | claude · sonnet · Lauf 301-security-reviewer-3 |
+| 2026-12-14 | #301 | Auto-Reviews | code-reviewer | befund | 30 min | opencode · openai/gpt-6.3-astra · Lauf 301-code-reviewer-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #301 | Auto-Reviews | ux-reviewer | bestanden | 9 min | opencode · openai/gpt-6.3-astra · Lauf 301-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #298 | Entwicklung | entwickler | bestanden | 2 h 41 min | opencode · openai/gpt-6.3-astra · Lauf 298-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #298 | Auto-Reviews | code-reviewer | bestanden | 32 min | claude · sonnet · Lauf 298-code-reviewer-1 |
+| 2026-12-14 | #298 | Auto-Reviews | security-reviewer | bestanden | 37 min | claude · sonnet · Lauf 298-security-reviewer-2 |
+| 2026-12-14 | #298 | Auto-Reviews | ux-reviewer | bestanden | 38 min | opencode · openai/gpt-6.3-astra · Lauf 298-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #298 | Entwicklertest | entwicklertester | bestanden | 12 min | opencode · openai/gpt-6.3-astra · Lauf 298-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #301 | Nacharbeit | entwickler | bestanden | 1 h 14 min | claude · sonnet · Lauf 301-entwickler-3 |
+| 2026-12-14 | #301 | Auto-Reviews | code-reviewer | bestanden | 3 min | opencode · openai/gpt-6.3-astra · Lauf 301-code-reviewer-3 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-14 | #301 | Entwicklertest | entwicklertester | bestanden | 47 min | opencode · openai/gpt-6.3-astra · Lauf 301-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+- 2026-12-14 18:27 Gate #298 auf main 67d04827 grün (Auswahl 325 Klassen, 187 zurückgestellt): BL 4291, Int 483, Akz 446, Testauswahl-Unittests OK, Build 53 s, Tests 76 min.
