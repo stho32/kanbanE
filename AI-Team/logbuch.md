@@ -1930,3 +1930,5 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-14 | #162 | Entwicklertest | entwicklertester | bestanden | 27 min | opencode · openai/gpt-6.3-astra · Lauf 162-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
 
 - 2026-12-14 11:10 · Merge-Gate #90 Nur Sichtbares, überall: BL 4277, Integration 491, Akzeptanz 113 — grün.
+| 2026-12-14 | #93 | Entwicklung | entwickler | bestanden | 2 h 6 min | claude · sonnet · Lauf 93-entwickler-1 |
+- 2026-12-14 12:54 · Merge-Gate #162 Kürzelhilfe und #303 PersonZustandApiTests: BL 4277, Integration 309, Akzeptanz 382 — grün.
