@@ -254,6 +254,9 @@ zieht = ["Benutzer"]
 zieht = ["Signale", "Klassenvorgabe"]
 [themen.Fremdtext]
 zieht = ["Api"]
+[themen.Sitzungsende]
+leit = ["SitzungsendeImBrowserTests"]
+zieht = ["Benutzer"]
 [themen.Wege]
 
 # Spezifische Regeln stehen vor allgemeineren; die erste passende gewinnt.
@@ -1122,6 +1125,27 @@ wirkung = "thema"
 thema = "Oberflaeche"
 flaeche = "browser"
 direkt = ["RueckwegImBrowserTests"]
+# Das Tor des Sitzungsendes (I0255, ADR-0095): jede Änderung am Tor, an seinen Quellen der Epoche und der Abtastprobe läuft gegen alle Wege zum Anmeldeformular.
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/sitzungsende.js"
+wirkung = "thema"
+thema = "Sitzungsende"
+flaeche = "browser"
+direkt = ["SitzungsendeImBrowserTests", "AnmeldenUndAbmeldenImBrowserTests", "BrowserspeicherTests"]
+zusatz = ["node --test Werkzeuge/Tests/sitzungsende.test.cjs Werkzeuge/Tests/sitzungsende-antworten.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/sitzungsende*.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/sitzungsende.test.cjs Werkzeuge/Tests/sitzungsende-antworten.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Sitzungsscan.cs"
+wirkung = "thema"
+thema = "Sitzungsende"
+flaeche = "browser"
+direkt = ["SitzungsendeImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.BL.Tests/Architektur/BrowserspeicherTests.cs"
+wirkung = "kern"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/seite.js"
 wirkung = "stichprobe"
