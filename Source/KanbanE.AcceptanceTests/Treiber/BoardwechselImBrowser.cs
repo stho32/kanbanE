@@ -94,6 +94,14 @@ internal sealed partial class BoardwechselImBrowser(IPage seite)
     public async Task ZeigtHinweisAsync(string text) =>
         await Assertions.Expect(Popover.GetByRole(AriaRole.Status)).ToHaveTextAsync(text);
 
+    // Wählt den Treffer mit diesem Titel mit der Maus; es muss genau einen geben.
+    public async Task WaehleAsync(string titel)
+    {
+        var treffer = Popover.GetByRole(AriaRole.Option).Filter(new() { HasText = titel });
+        await Assertions.Expect(treffer).ToHaveCountAsync(1);
+        await treffer.ClickAsync();
+    }
+
     public async Task WaehleZweitenTrefferAsync()
     {
         await Suche.PressAsync("ArrowDown");

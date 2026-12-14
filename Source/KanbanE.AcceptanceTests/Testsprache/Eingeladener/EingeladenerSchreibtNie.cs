@@ -111,7 +111,7 @@ internal sealed class EingeladenerSchreibtNie(Eingeladenenwelt welt)
     }
 
     // Die Ablage prüft zuerst die Form des Körpers und dann das Recht; mit gültiger Form bekommt jb 403. Der Pfad existiert nicht, die Gegenprobe legt nichts fest.
-    private static string KoerperDesInstanzwegs(string weg)
+    internal static string KoerperDesInstanzwegs(string weg)
     {
         var istAblage = weg == "POST /api/einrichtung/ablage";
         if (istAblage)
@@ -122,7 +122,7 @@ internal sealed class EingeladenerSchreibtNie(Eingeladenenwelt welt)
         return "{}";
     }
 
-    private static string Beispielpfad(string muster) => muster
+    internal static string Beispielpfad(string muster) => muster
         .Replace("{slug}", "entwicklung").Replace("{kuerzel}", "mi").Replace("{schluessel}", "probe").Replace("{id}", "1")
         .Replace("{guid}", Guid.Empty.ToString()).Replace("{element}", "kd:probe").Replace("{kennung}", "1");
 
