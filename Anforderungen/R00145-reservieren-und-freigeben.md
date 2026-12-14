@@ -141,7 +141,7 @@ Vorplanung aus der WBS (F0116: B1481–B1489, F0117: B1490–B1494) — welche B
 | Bubble | Eingabe → Ausgabe | Aufwand |
 |---|---|---|
 | B1481 Migration 0048 `AufgabeReservierung` | Stand 0047 → Stand 0048 | 2 |
-| B1482 `Reservierungsfrist.IstLebend` | Beginn + jetzt → lebend, `laeuftAb` | 2 |
+| B1482 `Reservierungsfrist.Gilt` | Beginn + jetzt → lebend, `laeuftAb` | 2 |
 | B1483 `Instanzkennung.Lies` | Kopfwerte → `KeinKopf` / `Kennung` / `Ungueltig` | 2 |
 | B1484 `Reservierungsablage.VersucheAsync`, `Reservierungssicht.Lebend` | Transaktion, Aufgabe, Halter, Person, jetzt → Fall | 2-4 |
 | B1485 `AufgabeReservieren` (Interactor) | Benutzer, Handelnder, Aufgabe, Kennung → Reserviert / Abweisung | 2-4 |
@@ -149,9 +149,9 @@ Vorplanung aus der WBS (F0116: B1481–B1489, F0117: B1490–B1494) — welche B
 | B1487 Leseantwort mit `reservierung` | AufgabeId + jetzt → Aufgabenbild | 2-4 |
 | B1488 Endpunkt `POST …/reservierung` | HTTP → Antwort | 2-4 |
 | B1489 Testfälle „Reservieren“ | Bausteine → API-Treiber | 2 |
-| B1490 Freigabe entscheiden | Zeile, jetzt, Halter, Personenart → Loesen / OhneSchloss / Vergeben | 2 |
+| B1490 `Reservierungsentscheidung` (wer darf lösen) | Zeile, jetzt, Halter, Personenart → Loesen / OhneSchloss / Vergeben | 2 |
 | B1491 `LiesGesperrtAsync`, `LoeseAsync` | Transaktion, Aufgabe → Zeile, Art; gelöscht | 2 |
-| B1492 `ReservierungFreigeben` (Interactor) | Benutzer, Handelnder, Aufgabe, Kennung? → Freigegeben / OhneSchloss / Abweisung | 2-4 |
+| B1492 `AufgabeFreigeben` (Interactor) | Benutzer, Handelnder, Aufgabe, Kennung? → Freigegeben / OhneSchloss / Abweisung | 2-4 |
 | B1493 Endpunkt `DELETE …/reservierung` | HTTP → Antwort | 2 |
 | B1494 Testfälle „Freigeben“ | Bausteine → API-Treiber | 2 |
 
