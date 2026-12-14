@@ -20,7 +20,7 @@ internal sealed class Vorliebenendpunkt(VorliebenSetzen setzen)
         Func<HttpContext, Task<IResult>> route = SetzeAsync;
         app.MapPatch(Pfad, route).Wirkung(Wirkungen.Eigen)
             .Beschreibe("Setzt als angemeldeter Benutzer mit Sitzung das eigene Thema (system, hell oder dunkel) und/oder tastenkuerzel (true/false) und antwortet mit dem vollständigen Satz der " +
-                "Vorlieben. Das Ziel ist immer der Benutzer der Sitzung; ein API-Key liest den Satz über GET /api/wer, setzt es aber nicht.")
+                "Vorlieben. Das Ziel ist immer der Benutzer der Sitzung; ein API-Key liest den Satz über GET /api/wer, setzt ihn aber nicht.")
             .BeschreibeKoerper<Vorliebeneingabe>().Produces<Vorliebenantwort>()
             .Fehler(400, "anfrage.ungueltig | vorlieben.ungueltig").Fehler(403, "anmeldung.sitzung-erforderlich")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json").Fehler(503, "vorlieben.ueberlastet");

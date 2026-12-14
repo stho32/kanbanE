@@ -9,6 +9,30 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Vorlieben;
 [TestFixture, Category("Akzeptanz")]
 public sealed class ThemaAusweisApiTests
 {
+    [Test]
+    public async Task Wenn_die_Sitzung_fehlt_dann_fordert_der_Server_keine_Tastenwahl_an()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+        await using var zaehler = await Abfragenzaehler.StarteAsync(welt.Verbindung, "%dbo.Benutzervorliebe%");
+        var vorher = await zaehler.StandAsync();
+        var daten = Koerperlieferung.Text("""{"thema":"dunkel","tastenkuerzel":false}""");
+        Task<Lieferergebnis> SendeAsync(params string[] ausweis) => welt.Instanz.Instanz.LiefereKoerperAsync(
+            new Koerperlieferung("PATCH", Pfad, [$"Origin: {welt.Herkunft}", $"Content-Type: {Json}",
+                $"Content-Length: {daten.Length}", "Expect: 100-continue", .. ausweis], daten) { ErwartetFortsetzung = true });
+
+        var ohne = await SendeAsync();
+        var mitKey = await SendeAsync($"Authorization: {welt.KeyMi}");
+
+        Assert.That(ohne.Status, Is.EqualTo(401));
+        Assert.That(mitKey.Status, Is.EqualTo(403));
+        Assert.That(ohne.HatteFortsetzung || mitKey.HatteFortsetzung, Is.False);
+        Assert.That(await zaehler.StandAsync(), Is.EqualTo(vorher));
+        var kontrolle = await SendeAsync($"Cookie: {welt.Mi}");
+        Assert.That(kontrolle.HatteFortsetzung, Is.True);
+        Assert.That(kontrolle.Status, Is.EqualTo(200));
+        Assert.That(await zaehler.StandAsync(), Is.GreaterThan(vorher));
+    }
+
     private const string Sitzungsname = "__Host-kanbanE-sitzung";
 
     [Test]

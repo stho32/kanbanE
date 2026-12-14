@@ -10,6 +10,22 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Vorlieben;
 public sealed class ThemaApiTests
 {
     [Test]
+    public async Task Wenn_zwei_ganze_Saetze_konkurrieren_dann_bleiben_sie_unvermischt()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+        const string hell = """{"thema":"hell","tastenkuerzel":true}""";
+        const string dunkel = """{"thema":"dunkel","tastenkuerzel":false}""";
+        for (var lauf = 0; lauf < 50; lauf++)
+        {
+            var antworten = await Task.WhenAll(welt.PatchAsync(welt.Mi, hell), welt.PatchAsync(welt.MiZweite, dunkel));
+            PruefeVorlieben(antworten[0], "hell", true);
+            PruefeVorlieben(antworten[1], "dunkel", false);
+            using var gelesen = JsonDocument.Parse((await welt.WerAsync(welt.Mi)).Inhalt);
+            Assert.That(gelesen.RootElement.GetProperty("vorlieben").GetRawText(), Is.AnyOf(hell, dunkel));
+        }
+    }
+
+    [Test]
     public async Task Wenn_nur_ein_Feld_wiederholt_geschrieben_wird_dann_bleibt_die_andere_Wahl_erhalten()
     {
         await using var welt = await GegebenMiUndJbAsync();
@@ -463,6 +479,7 @@ public sealed class ThemaApiTests
         foreach (var antwort in new[] { lesen, setzen, await welt.PatchAsync(welt.Mi, """{"tastenkuerzel":false}""") })
         {
             Assert.That(antwort.Kopfzeilen, Does.Contain("cache-control: no-store"));
+            Assert.That(antwort.Kopfzeilen.Any(k => k.StartsWith("content-type: application/json", StringComparison.Ordinal)), Is.True);
             Assert.That(antwort.Kopfzeilen.Select(zeile => zeile.Split(':')[0]), Does.Not.Contain("etag").And.Not.Contain("last-modified").And.Not.Contain("location")
                 .And.Not.Contain("set-cookie").And.Not.Contain("vary"));
         }
