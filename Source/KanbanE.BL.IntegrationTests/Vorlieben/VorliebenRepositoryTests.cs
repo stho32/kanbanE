@@ -9,6 +9,23 @@ namespace KanbanE.BL.IntegrationTests.Vorlieben;
 public sealed class VorliebenRepositoryTests
 {
     [Test]
+    public async Task Wenn_die_Datenbank_beim_Schreiben_abweist_dann_bleiben_beide_Felder_wie_zuvor()
+    {
+        await using var welt = await Welt.AnlegenAsync();
+        var vorher = await welt.Repository.SetzeAsync(welt.Mi, new(Thema.Hell, true), Jetzt, default);
+        await Datenbank.FuehreAusAsync(welt.Verbindung, """
+            ALTER TABLE dbo.Benutzervorliebe ADD CONSTRAINT CK_Schreibprobe CHECK (Tastenkuerzel = 1);
+            """);
+        var setzen = new VorliebenSetzen(welt.Repository, TimeProvider.System);
+
+        var antwort = await setzen.SetzeAsync(welt.Mi, [new("thema", "dunkel"), new("tastenkuerzel", null, false)]);
+
+        Assert.That(antwort, Is.TypeOf<Vorliebenergebnis.Ueberlastet>());
+        Assert.That(await welt.Repository.LiesAsync(welt.Mi, default), Is.EqualTo(vorher));
+        Assert.That(await welt.GeaendertAmAsync(welt.Mi), Is.EqualTo(Jetzt));
+    }
+
+    [Test]
     public void Wenn_die_Wahl_gespeichert_wird_dann_ist_sie_kein_Recht_und_kein_SQL_Text()
     {
         var quelle = Welt.Quellordner();
@@ -20,6 +37,11 @@ public sealed class VorliebenRepositoryTests
                 Assert.That(File.ReadAllText(datei), Does.Not.Contain("Tastenkuerzel").IgnoreCase, datei);
         }
         var text = File.ReadAllText(Path.Combine(quelle, "KanbanE.BL", "Vorlieben", "VorliebenRepository.cs"));
+        var aenderungen = System.Text.RegularExpressions.Regex.Matches(text, @"UPDATE dbo\.Benutzervorliebe\s+SET ([^;]+?)OUTPUT");
+        var felder = aenderungen.Select(treffer => treffer.Groups[1].Value).ToArray();
+        Assert.That(felder.Count(s => s.Contains("Thema")), Is.EqualTo(2));
+        Assert.That(felder.Count(s => s.Contains("Tastenkuerzel")), Is.EqualTo(2));
+        Assert.That(felder, Has.Length.EqualTo(3), "Je eine feste Anweisung für Thema, Tastenwahl und beide gemeinsam");
         Assert.That(text, Does.Contain("@Tastenkuerzel").And.Not.Contain("Vorliebenfeld").And.Not.Contain("$\""));
         Assert.That(text, Does.Contain("WITH (UPDLOCK, HOLDLOCK)").And.Contain("InTransaktionAsync"));
     }

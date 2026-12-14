@@ -22,13 +22,25 @@ public sealed class VorliebenRepository(string verbindung) : IVorliebenzugriff
          WHERE BenutzerId = @BenutzerId;
         """;
 
-    private const string Aendere = """
+    private const string AendereThema = """
         UPDATE dbo.Benutzervorliebe
-           SET Thema = COALESCE(@Thema, Thema),
-               Tastenkuerzel = COALESCE(@Tastenkuerzel, Tastenkuerzel),
-               GeaendertAm = @GeaendertAm
+           SET Thema = @Thema, GeaendertAm = @GeaendertAm
         OUTPUT inserted.Thema, inserted.Tastenkuerzel
-         WHERE BenutzerId  = @BenutzerId;
+         WHERE BenutzerId = @BenutzerId;
+        """;
+
+    private const string AendereTasten = """
+        UPDATE dbo.Benutzervorliebe
+           SET Tastenkuerzel = @Tastenkuerzel, GeaendertAm = @GeaendertAm
+        OUTPUT inserted.Thema, inserted.Tastenkuerzel
+         WHERE BenutzerId = @BenutzerId;
+        """;
+
+    private const string AendereBeide = """
+        UPDATE dbo.Benutzervorliebe
+           SET Thema = @Thema, Tastenkuerzel = @Tastenkuerzel, GeaendertAm = @GeaendertAm
+        OUTPUT inserted.Thema, inserted.Tastenkuerzel
+         WHERE BenutzerId = @BenutzerId;
         """;
 
     private const string Lege = """
@@ -71,7 +83,13 @@ public sealed class VorliebenRepository(string verbindung) : IVorliebenzugriff
                 var anweisung = Lege;
                 if (hatZeile)
                 {
-                    anweisung = Aendere;
+                    anweisung = aenderung switch
+                    {
+                        (null, bool) => AendereTasten,
+                        (Thema, null) => AendereThema,
+                        (Thema, bool) => AendereBeide,
+                        _ => throw new InvalidOperationException("Leere Vorliebenänderung.")
+                    };
                 }
 
                 var saetze = await tx.LiesAsync(anweisung, parameter, ZuSatz, ct);
