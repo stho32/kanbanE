@@ -7,6 +7,7 @@
   let folge = null;
   let aktuellerOrt = "";
   const fenster = [];
+  const titelJeOrt = new Map();
 
   function oberstesFenster() {
     return fenster.at(-1) || "";
@@ -31,12 +32,14 @@
     eintraege.push(eintrag);
   }
 
-  function setzeOrt(ort) {
+  function setzeOrt(ort, titel) {
+    titelJeOrt.set(ort, titel);
     verwirfFolge();
     aktuellerOrt = ort;
   }
 
-  function oeffneFenster(ort) {
+  function oeffneFenster(ort, titel) {
+    titelJeOrt.set(ort, titel);
     verwirfFolge();
     schliesseFenster(ort);
     fenster.push(ort);
@@ -52,9 +55,34 @@
     return eintraege.filter(e => e.ort === ort || (e.ort === "*" && (istSeite || e.auchImFenster)));
   }
 
+  function angeboten(eintrag) {
+    try {
+      return !eintrag.angeboten || eintrag.angeboten();
+    } catch {
+      console.error("kuerzelhilfe.eintrag-fehlgeschlagen", eintrag.kombination);
+      return false;
+    }
+  }
+
+  function geltende() {
+    const ort = geltenderOrt();
+    if (ort === null) return null;
+    const titel = titelJeOrt.get(ort) || "Diese Seite";
+    const sichtbar = eintraegeAmOrt(ort).filter(e => e.text && (!e.giltFuer || e.giltFuer(document.activeElement)));
+    const hier = sichtbar.filter(e => e.ort !== "*");
+    const ueberall = sichtbar.filter(e => e.ort === "*").sort((a, b) => (a.rang || 0) - (b.rang || 0));
+    return { ort, titel, eintraege: [...hier, ...ueberall].map(hilfezeile) };
+  }
+
+  function hilfezeile(eintrag) {
+    let quelle = "hier";
+    if (eintrag.ort === "*") quelle = "ueberall";
+    return { kombination: eintrag.kombination, text: eintrag.text, imWidget: Boolean(eintrag.giltFuer || eintrag.imEingabefeld), quelle };
+  }
+
   function eintraegeAmOrt(ort) {
     if (ort === null) return [];
-    return amOrt(ort).filter(e => !e.angeboten || e.angeboten());
+    return amOrt(ort).filter(angeboten);
   }
 
   function liste(ort) {
@@ -114,7 +142,10 @@
 
     const taste = kombinationAus(ereignis);
     const ort = geltenderOrt();
-    const passende = eintraegeAmOrt(ort);
+    if (ort === null) return null;
+    let anfang = taste;
+    if (ausstehend && Date.now() < ausstehend.bis) anfang = ausstehend.praefix;
+    const passende = amOrt(ort).filter(e => e.kombination.split(" ")[0] === anfang).filter(angeboten);
     if (ausstehend && Date.now() < ausstehend.bis) {
       if (ereignis.key === "Escape" || istEingabefeld(ereignis.target)) return null;
       return findeEintrag(passende, ausstehend.praefix + " " + taste, ereignis);
@@ -182,6 +213,7 @@
     oeffneFenster: oeffneFenster,
     schliesseFenster: schliesseFenster,
     liste: liste,
+    geltende,
     kombinationAus: kombinationAus
   };
 }());

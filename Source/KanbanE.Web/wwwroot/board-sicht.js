@@ -414,7 +414,7 @@
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
     spaltenWaehler.zeichne();
     aktualisiereStreifenhinweise();
-    kanbanE.tasten.setzeOrt("board");
+    kanbanE.tasten.setzeOrt("board", "Board");
     folgenderFokus = null;
     kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, (istSchlussrahmen, ohneGrund) => beiZugriffsende(board.slug, istSchlussrahmen, ohneGrund),
       { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach,

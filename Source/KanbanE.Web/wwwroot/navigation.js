@@ -12,7 +12,7 @@
       throw new Error("Navigationsziel oder Kürzel schon vergeben: " + ziel.id);
     }
     if (ziel.kuerzel) {
-      kanbanE.tasten.registriere({ ort: "*", kombination: ziel.kuerzel, text: ziel.text,
+      kanbanE.tasten.registriere({ ort: "*", kombination: ziel.kuerzel, text: ziel.text, rang: ziel.rang,
         angeboten: () => istAngeboten(ziel, board), aktion: () => oeffneZiel(ziel) });
     }
     ziele.push(ziel);
