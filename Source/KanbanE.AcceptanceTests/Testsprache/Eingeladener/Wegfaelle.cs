@@ -86,6 +86,7 @@ internal static class Wegfaelle
             await ziel.ReicheAsync("PUT", ziel.Aufgabenpfad + $"/herkunft/{Anwendung}:probe", null);
             return new Aufruf(ziel.Aufgabenpfad + $"/herkunft/{Anwendung}:probe", null);
         },
+        ["POST /api/aufgaben/{guid}/commits"] = ziel => Fertig(ziel.Aufgabenpfad + "/commits", new { commits = new[] { $"{Anwendung}:3f2a9c1" } }),
         ["PUT /api/aufgaben/{guid}/signale/{schluessel}"] = ziel => Fertig(ziel.Aufgabenpfad + $"/signale/{Signal}"),
         ["DELETE /api/aufgaben/{guid}/signale/{schluessel}"] = async ziel =>
         {

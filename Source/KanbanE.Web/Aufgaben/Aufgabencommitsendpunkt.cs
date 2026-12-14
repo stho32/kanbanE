@@ -21,7 +21,7 @@ internal static class Aufgabencommitsendpunkt
     public static void Bilde(IEndpointRouteBuilder app, CommitsHinterlegen hinterlegen)
     {
         Func<HttpContext, string, Task<IResult>> hinterlege = (kontext, guid) => HinterlegeAsync(kontext, guid, hinterlegen);
-        app.MapPost(Pfad, hinterlege).AuchMitKey()
+        app.MapPost(Pfad, hinterlege).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey()
             .Beschreibe("Hinterlegt 1 bis 500 Commit-Verweise {kürzel}:{hash} (Hash 7 bis 64 Zeichen aus 0-9a-f, klein, wie geliefert) an einer Aufgabe, alles oder nichts: "
                 + "ein Fehler lässt nichts stehen. Wiederholbar: ein Verweis, dessen Hash Präfix eines vorhandenen derselben Anwendung ist oder umgekehrt, gilt als schon da. "
                 + "Höchstens 500 je Aufgabe. Der Stand der Aufgabe bleibt; die Antwort ist die Aufgabe.")
