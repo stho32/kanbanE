@@ -145,6 +145,24 @@ public sealed class AufgabeReservierenTests
     }
 
     [Test]
+    public async Task C5_Wenn_eine_Aufgabe_nur_auf_einem_archivierten_Board_liegt_dann_ist_sie_fuer_jeden_auch_den_Superadmin_nicht_gefunden_und_ein_Schloss_wird_nicht_geloest()
+    {
+        await using var welt = await Reservierungswelt.AnlegenAsync();
+        await welt.ReserviertAsync(welt.Rev, welt.Gehalt, "lauf-1");
+        await Datenbank.FuehreAusAsync(welt.Verbindung,
+            $"UPDATE dbo.Board SET ArchiviertAm = SYSDATETIMEOFFSET(), ArchiviertVonBenutzerId = {welt.St.Id} WHERE Id = {welt.Lese.Personal.Id};");
+        var vorher = await welt.ZeileAsync();
+
+        foreach (var benutzer in new[] { welt.Sa, welt.St, welt.Tk, welt.Fr })
+        {
+            Assert.That(await welt.ReserviertAsync(benutzer, welt.Gehalt, "lauf-1"), Is.TypeOf<Reservierungsergebnis.NichtGefunden>(), benutzer.Anmeldename);
+            Assert.That(await welt.GibtFreiAsync(benutzer, welt.Gehalt, null), Is.TypeOf<Freigabeergebnis.NichtGefunden>(), benutzer.Anmeldename);
+        }
+
+        Assert.That(await welt.ZeileAsync(), Is.EqualTo(vorher), "das Archiv löst kein Schloss und schreibt keine Zeile");
+    }
+
+    [Test]
     public async Task Wenn_ein_Mensch_im_Fenster_nach_dem_Reservieren_speichert_dann_gibt_es_keinen_Versionssprung_der_ihn_stoert()
     {
         await using var welt = await Reservierungswelt.AnlegenAsync();
