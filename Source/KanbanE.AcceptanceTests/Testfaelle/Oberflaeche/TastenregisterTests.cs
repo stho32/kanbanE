@@ -6,6 +6,39 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Oberflaeche;
 [Category("Browser")]
 public sealed class TastenregisterTests
 {
+    [Test]
+    public async Task Wenn_Zeichen_aus_sind_dann_bleiben_benannte_Tasten_und_die_vollstaendige_Hilfe()
+    {
+        await using var probe = await Tastenprobe.StarteAsync();
+        await probe.SetzeOrtAsync("board");
+        string[] zeichen = ["n", "b", "?", "g p", "g b", "+", "Umschalt+a", "x", "Alt+y z"];
+        string[] andere = ["Strg+Enter", "Umschalt+Strg+Enter", "Alt+x", "Escape", "Enter", "ArrowDown", "Home", "End"];
+        foreach (var taste in zeichen.Concat(andere)) await probe.RegistriereAsync("board", taste);
+        foreach (var taste in new[] { "Shift+a", "Ctrl+Enter", "g Shift+a" })
+            Assert.That(await probe.RegistriereDoppeltAsync("board", taste), Is.Not.Null);
+        var seite = probe.Seite;
+        Assert.That(await seite.EvaluateAsync<string[]>("kanbanE.tasten.registrierte().filter(e=>e.zeichen).map(e=>e.kombination)"), Is.EqualTo(zeichen));
+        await probe.DrueckeAsync("#knopf", "g");
+        await seite.EvaluateAsync("kanbanE.tasten.setzeZeichenkuerzel(false)");
+        Assert.That(await seite.IsVisibleAsync("#folgemarke"), Is.False);
+        foreach (var taste in new[] { "p", "n", "b", "?", "g", "p", "+", "x" })
+        {
+            await probe.DrueckeAsync("#knopf", taste);
+            Assert.That(await seite.IsVisibleAsync("#folgemarke"), Is.False);
+        }
+        Assert.That(await probe.AusgeloestAsync(), Is.Empty);
+        foreach (var taste in new[] { "Control+Enter", "Shift+Control+Enter", "Alt+x", "Escape", "Enter", "ArrowDown", "Home", "End" })
+            await probe.DrueckeAsync("#knopf", taste);
+        Assert.That(await probe.AusgeloestAsync(), Is.EqualTo(andere.Select(k => "board:" + k)));
+        const string gesperrt = "kanbanE.tasten.geltende().eintraege.filter(e=>e.ausgeschaltet).map(e=>e.kombination)";
+        Assert.That(await seite.EvaluateAsync<string[]>(gesperrt), Is.EqualTo(zeichen));
+        Assert.That(await seite.EvaluateAsync<int>("kanbanE.tasten.geltende().eintraege.length"), Is.EqualTo(zeichen.Length + andere.Length));
+        await seite.EvaluateAsync("kanbanE.tasten.setzeZeichenkuerzel(true)");
+        Assert.That(await seite.EvaluateAsync<string[]>(gesperrt), Is.Empty);
+        foreach (var taste in new[] { "n", "b", "?", "g", "p", "x" }) await probe.DrueckeAsync("#knopf", taste);
+        Assert.That((await probe.AusgeloestAsync()).Skip(andere.Length), Is.EqualTo(new[] { "board:n", "board:b", "board:?", "board:g p", "board:x" }));
+    }
+
     [TestCase("Enter", false, true, false, "Strg+Enter")]
     [TestCase("Enter", true, true, false, "Umschalt+Strg+Enter")]
     [TestCase("Enter", false, false, true, "Strg+Enter")]

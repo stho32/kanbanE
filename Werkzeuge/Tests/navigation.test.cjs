@@ -117,9 +117,9 @@ test("Geltende Einträge folgen Ort, Fokus und Recht; defekte Angebote bleiben e
   assert.equal(typeof tasten.geltende, "function");
   const lese = () => JSON.parse(JSON.stringify(tasten.geltende()));
   assert.deepEqual(lese(), { ort: "board", titel: "Board", eintraege: [
-    { kombination: "n", text: "Neu", imWidget: false, quelle: "hier" },
-    { kombination: "g p", text: "Benutzer", imWidget: false, quelle: "ueberall" },
-    { kombination: "?", text: "Hilfe", imWidget: false, quelle: "ueberall" }] });
+    { kombination: "n", text: "Neu", imWidget: false, zeichen: true, ausgeschaltet: false, quelle: "hier" },
+    { kombination: "g p", text: "Benutzer", imWidget: false, zeichen: true, ausgeschaltet: false, quelle: "ueberall" },
+    { kombination: "?", text: "Hilfe", imWidget: false, zeichen: true, ausgeschaltet: false, quelle: "ueberall" }] });
   tasten.oeffneFenster("fenster", "Aufgabenfenster");
   assert.equal(lese().titel, "Aufgabenfenster");
   assert.deepEqual(lese().eintraege.map(e => e.kombination), ["e", "?"]);

@@ -5,12 +5,21 @@
   const kanbanE = window.kanbanE = window.kanbanE || {};
   const eintraege = [];
   let folge = null;
+  let zeichenAktiv = true;
   let aktuellerOrt = "";
   const fenster = [];
   const titelJeOrt = new Map();
 
   function oberstesFenster() {
     return fenster.at(-1) || "";
+  }
+
+  function istZeichenteil(teil) {
+    const taste = teil.replace(/^(?:(?:Strg|Alt|Meta|Umschalt)\+)+/, "");
+    if (!taste || (taste !== "+" && taste.includes("+"))) {
+      throw new Error("Unbekannte Tastenkombination: " + teil);
+    }
+    return [...taste].length === 1 && !/(?:Strg|Alt|Meta)\+/.test(teil);
   }
 
   function registriere(eintrag) {
@@ -29,7 +38,21 @@
       throw new Error("Die Kombination " + eintrag.kombination + " ist im Ort " + eintrag.ort + " schon vergeben.");
     }
 
-    eintraege.push(eintrag);
+    const teile = eintrag.kombination.split(" ").map(istZeichenteil);
+    eintraege.push({ ...eintrag, zeichen: teile.includes(true) });
+  }
+
+  function setzeZeichenkuerzel(an) {
+    if (zeichenAktiv !== an) verwirfFolge();
+    zeichenAktiv = an;
+  }
+
+  function ausgeschaltet(eintrag) {
+    return !zeichenAktiv && eintrag.zeichen;
+  }
+
+  function registrierte() {
+    return eintraege.map(e => ({ ort: e.ort, kombination: e.kombination, zeichen: e.zeichen, ausgeschaltet: ausgeschaltet(e) }));
   }
 
   function setzeOrt(ort, titel) {
@@ -77,7 +100,7 @@
   function hilfezeile(eintrag) {
     let quelle = "hier";
     if (eintrag.ort === "*") quelle = "ueberall";
-    return { kombination: eintrag.kombination, text: eintrag.text, imWidget: Boolean(eintrag.giltFuer || eintrag.imEingabefeld), quelle };
+    return { kombination: eintrag.kombination, text: eintrag.text, imWidget: Boolean(eintrag.giltFuer || eintrag.imEingabefeld), quelle, zeichen: eintrag.zeichen, ausgeschaltet: ausgeschaltet(eintrag) };
   }
 
   function eintraegeAmOrt(ort) {
@@ -146,7 +169,7 @@
     const setztFort = ausstehend && Date.now() < ausstehend.bis;
     let anfang = taste;
     if (setztFort) anfang = ausstehend.praefix;
-    const passende = amOrt(ort).filter(e => e.kombination.split(" ")[0] === anfang).filter(angeboten);
+    const passende = amOrt(ort).filter(e => !ausgeschaltet(e)).filter(e => e.kombination.split(" ")[0] === anfang).filter(angeboten);
     if (setztFort) {
       if (ereignis.key === "Escape" || istEingabefeld(ereignis.target)) return null;
       return findeEintrag(passende, ausstehend.praefix + " " + taste, ereignis);
@@ -209,6 +232,8 @@
   document.addEventListener("keydown", beiTaste);
   kanbanE.tasten = {
     verwirfFolge,
+    setzeZeichenkuerzel,
+    registrierte,
     registriere: registriere,
     setzeOrt: setzeOrt,
     oeffneFenster: oeffneFenster,
