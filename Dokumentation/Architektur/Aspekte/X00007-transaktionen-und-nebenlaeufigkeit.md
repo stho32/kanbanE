@@ -16,6 +16,7 @@ betrifft:
   - A00079
   - A00139
   - A00147
+  - A00154
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Datenzugriff/
@@ -39,6 +40,7 @@ Keine — der Katalog lässt das je System entscheiden; entschieden ist es in [A
 - **Isolation:** die Datenbank liest mit `READ_COMMITTED_SNAPSHOT` (der Läufer setzt es vor dem ersten Journalzugriff); Lesen ohne Hinweis sieht die letzte bestätigte Version und nimmt keine Sperren, Leser und Schreiber verklemmen nicht (Karte #184: Boardsicht gegen Anlegen, vorher 1205 → 500; [ADR-0031](../../ADRs/0031-lesen-ohne-sperren-read-committed-snapshot-vom-laeufer-gesetzt-schreibende-lesezugriffe-behalten-ihre-sperren.md)). **Regel:** ein Lesen in einer schreibenden Transaktion, das als Wache dient, nennt `READCOMMITTEDLOCK`, `UPDLOCK` oder `HOLDLOCK` (Beispiel: Platz-Lesungen des Bewegens).
 - Topics reichen einander die Transaktion (`SqlTransaktion`), nie SQL; Sperrreihenfolge: Board-Zeile vor Rechte-Zeilen, Zähler zuletzt.
 - Schreiber der Aufgabe (Herkunft, Commit-Verweise): Zeile der Aufgabe (`UPDLOCK`) vor den Zeilen der Anwendungen, mehrere Anwendungen **aufsteigend nach Id**; `Anwendung` entfernen nimmt die Registersperre, dann die Anwendung, dann zählt es die Verweise ([ADR-0092](../../ADRs/0092-commit-verweise-hinterlegen-eigene-tabelle-je-aufgabe-mit-anwendungs-id-und-hash-ein-sammelweg-alles-oder-nichts-praefix-gilt-als-doppelt-ohne-versionssprung-mit-historienzeile-und-meldung.md)).
+- Schlösser mit Frist (Reservierung, ADR-0099): der Wettlauf steht **in der Anweisung**, nicht im Lesen davor — bedingtes `UPDATE` (eigene oder abgelaufene Zeile), sonst `INSERT … WHERE NOT EXISTS (… WITH (UPDLOCK, HOLDLOCK))`, beides in einer Transaktion, der Primärschlüssel als zweite Linie; die Aufgabenzeile bleibt ungesperrt. „Jetzt“ ist immer der Parameter `@Jetzt` aus dem `TimeProvider`, nie `SYSDATETIMEOFFSET()`; abgelaufene Zeilen werden nicht gelöscht, sondern nicht mehr gelesen. Probe: zwei Sitzungen, je 1500 Runden, genau ein Gewinner.
 - Historientabellen (`BoardEreignis`, `AufgabeEreignis`, `Spaltenwechsel`) sind nur anhängend; ein `INSTEAD OF`-Trigger sperrt `UPDATE`/`DELETE` (Leitplanke 7, „die Historie wird nie geändert"; [ADR-0014](../../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md)). `TRUNCATE` fängt er nicht (Probe); zweite Linie ist ein Login ohne `db_owner`.
 - Ereignisse an den Live-Strom verlassen den Prozess erst **nach** dem Commit ([ADR-0007](../../ADRs/0007-rechtepruefung-und-ereignisstrom.md)).
 - Lange Transaktionen über der Schwelle (Vorgabe 1000 ms) werden mit Dauer protokolliert (I0008).
