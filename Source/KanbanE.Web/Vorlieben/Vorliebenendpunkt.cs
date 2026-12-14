@@ -19,8 +19,8 @@ internal sealed class Vorliebenendpunkt(VorliebenSetzen setzen)
     {
         Func<HttpContext, Task<IResult>> route = SetzeAsync;
         app.MapPatch(Pfad, route).Wirkung(Wirkungen.Eigen)
-            .Beschreibe("Setzt als angemeldeter Benutzer mit Sitzung das eigene Thema (system, hell oder dunkel) und antwortet mit dem vollständigen Satz der " +
-                "Vorlieben. Das Ziel ist immer der Benutzer der Sitzung; ein API-Key liest das Thema über GET /api/wer, setzt es aber nicht.")
+            .Beschreibe("Setzt als angemeldeter Benutzer mit Sitzung das eigene Thema (system, hell oder dunkel) und/oder tastenkuerzel (true/false) und antwortet mit dem vollständigen Satz der " +
+                "Vorlieben. Das Ziel ist immer der Benutzer der Sitzung; ein API-Key liest den Satz über GET /api/wer, setzt es aber nicht.")
             .BeschreibeKoerper<Vorliebeneingabe>().Produces<Vorliebenantwort>()
             .Fehler(400, "anfrage.ungueltig | vorlieben.ungueltig").Fehler(403, "anmeldung.sitzung-erforderlich")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json").Fehler(503, "vorlieben.ueberlastet");
@@ -48,7 +48,7 @@ internal sealed class Vorliebenendpunkt(VorliebenSetzen setzen)
         }
 
         var ergebnis = await setzen.SetzeAsync(benutzer.Id, felder, kontext.RequestAborted);
-        return Beantworte(kontext, benutzer.Id, ergebnis);
+        return Beantworte(kontext, benutzer.Id, ergebnis, felder);
     }
 
     private static List<Vorliebenfeld>? LiesFelder(byte[] inhalt)
@@ -68,15 +68,20 @@ internal sealed class Vorliebenendpunkt(VorliebenSetzen setzen)
                 text = eigenschaft.Value.GetString();
             }
 
-            felder.Add(new Vorliebenfeld(eigenschaft.Name, text));
+            bool? wahrheitswert = null;
+            if (eigenschaft.Value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+            {
+                wahrheitswert = eigenschaft.Value.GetBoolean();
+            }
+            felder.Add(new Vorliebenfeld(eigenschaft.Name, text, wahrheitswert));
         }
 
         return felder;
     }
 
-    private static IResult Beantworte(HttpContext kontext, int benutzerId, Vorliebenergebnis ergebnis) => ergebnis switch
+    private static IResult Beantworte(HttpContext kontext, int benutzerId, Vorliebenergebnis ergebnis, List<Vorliebenfeld> felder) => ergebnis switch
     {
-        Vorliebenergebnis.Gesetzt gesetzt => BestaetigeGesetzt(benutzerId, gesetzt.Satz),
+        Vorliebenergebnis.Gesetzt gesetzt => BestaetigeGesetzt(benutzerId, gesetzt.Satz, felder),
         Vorliebenergebnis.FormUngueltig => Abweisen(kontext, benutzerId, StatusCodes.Status400BadRequest, "anfrage.ungueltig"),
         Vorliebenergebnis.WertUngueltig => Abweisen(kontext, benutzerId, StatusCodes.Status400BadRequest, "vorlieben.ungueltig"),
         Vorliebenergebnis.Ueberlastet => Ueberlastet(kontext, benutzerId),
@@ -84,9 +89,16 @@ internal sealed class Vorliebenendpunkt(VorliebenSetzen setzen)
     };
 
     // Das Protokoll nennt die Benutzer-ID und den Feldnamen, nie den Wert (Leitplanke 11).
-    private static IResult BestaetigeGesetzt(int benutzerId, Anzeigevorlieben satz)
+    private static IResult BestaetigeGesetzt(int benutzerId, Anzeigevorlieben satz, List<Vorliebenfeld> felder)
     {
-        Log.Information("vorlieben.gesetzt benutzer={Benutzer} felder={Felder}", benutzerId, "thema");
+        var namen = felder switch
+        {
+            [{ Name: "thema" }] => "thema",
+            [{ Name: "tastenkuerzel" }] => "tastenkuerzel",
+            [_, _] => "thema,tastenkuerzel",
+            _ => throw new InvalidOperationException("Unbekannte Vorliebenänderung.")
+        };
+        Log.Information("vorlieben.gesetzt benutzer={Benutzer} felder={Felder}", benutzerId, namen);
         return Results.Json(Vorliebenantwort.Aus(satz));
     }
 
@@ -102,6 +114,6 @@ internal sealed class Vorliebenendpunkt(VorliebenSetzen setzen)
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 
-    // Eine Teiländerung: heute nur das Thema; weitere Vorlieben kommen als weitere, ebenfalls nicht verlangte Felder dazu. Eine leere Änderung lehnt der Interactor ab.
-    private sealed record Vorliebeneingabe(string? Thema = null);
+    // Eine Teiländerung: weitere Vorlieben kommen als weitere, ebenfalls nicht verlangte Felder dazu. Eine leere Änderung lehnt der Interactor ab.
+    private sealed record Vorliebeneingabe(string? Thema = null, bool? Tastenkuerzel = null);
 }

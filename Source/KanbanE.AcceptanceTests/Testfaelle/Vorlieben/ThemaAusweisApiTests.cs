@@ -86,6 +86,9 @@ public sealed class ThemaAusweisApiTests
         var zustand = await welt.ZustandAsync();
 
         var antwort = await welt.SetzeAsync(welt.Jb, "dunkel");
+        foreach (var rumpf in new[] { """{"tastenkuerzel":false}""", """{"thema":"dunkel","tastenkuerzel":false}""" })
+            IstFehler(await welt.PatchAsync(welt.Jb, rumpf), 403, "passwort.wechsel-erforderlich");
+        Assert.That((await welt.WerAsync(welt.Jb)).Inhalt, Does.Contain("\"tastenkuerzel\":true"));
 
         IstFehler(antwort, 403, "passwort.wechsel-erforderlich");
         Assert.That(await welt.ZustandAsync(), Is.EqualTo(zustand));

@@ -9,6 +9,55 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Vorlieben;
 [TestFixture, Category("Akzeptanz")]
 public sealed class ThemaKoerperApiTests
 {
+    [Test]
+    public async Task Wenn_die_Tastenwahl_abbricht_oder_die_Laenge_widerspruechlich_ist_dann_bleibt_der_Satz_unberuehrt()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+        foreach (var rumpf in new[] { """{"tastenkuerzel":false}""", """{"thema":"dunkel","tastenkuerzel":false}""" })
+        {
+            var daten = Koerperlieferung.Text(rumpf);
+            var kopf = welt.RohkoepfeFuer(welt.Mi, $"Content-Length: {daten.Length}");
+            var abbruch = new Koerperlieferung("PATCH", Pfad, kopf, daten[..^1]) { Ende = Lieferende.Zuruecksetzen };
+            var ende = await welt.Instanz.Instanz.LiefereKoerperAsync(abbruch);
+            Assert.That(ende.Status, Is.Null.Or.AnyOf(400, 408, 413));
+            var doppelt = await welt.Instanz.Instanz.LiefereKoerperAsync(new Koerperlieferung("PATCH", Pfad, [..kopf, "Content-Length: 10"], daten));
+            Assert.That(doppelt.Status, Is.EqualTo(400));
+            var wartet = await welt.Instanz.Instanz.LiefereKoerperAsync(abbruch with { Ende = Lieferende.AufAntwortWarten }, 30);
+            Assert.That(wartet.Status, Is.Null.Or.EqualTo(408));
+            var fremd = await welt.RohAsync("PATCH", Pfad, welt.RohkoepfeFuer(welt.Mi, "Origin: https://evil.example"), rumpf);
+            Assert.That(fremd.Status, Is.EqualTo(403));
+            foreach (var weg in new[] { Pfad + "/", "/" + Pfad, "/api/wer/%2e/vorlieben" })
+            {
+                var ohne = await welt.RohAsync("PATCH", weg, [$"Origin: {welt.Herkunft}", $"Content-Type: {Json}"], rumpf);
+                Assert.That(ohne.Status, Is.AnyOf(400, 401, 403, 404, 405));
+            }
+            Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
+            Assert.That(await welt.ThemaAsync(welt.Jb), Is.EqualTo("hell"));
+        }
+        Assert.That(welt.Instanz.Konsolenausgabe(), Has.None.Contain("anfrage.fehlgeschlagen"));
+    }
+
+    [Test]
+    public async Task Wenn_die_Tastenwahl_gestueckelt_ist_dann_gilt_die_Grenze_auch_mit_zwei_Feldern()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+        foreach (var rumpf in new[] { """{"tastenkuerzel":false}""", """{"thema":"dunkel","tastenkuerzel":false}""" })
+        {
+            foreach (var groesse in new[] { 1, 7, 16384 })
+            {
+                var teile = Enumerable.Repeat(groesse, 16384 / groesse).ToList();
+                if (16384 % groesse != 0) teile.Add(16384 % groesse);
+                var gross = await Liefere(welt, Zerstueckelt(rumpf.PadRight(16385), [.. teile, 1]));
+                Assert.That(gross.Status, Is.EqualTo(413));
+                Assert.That((await welt.WerAsync(welt.Mi)).Inhalt, Does.Contain("\"tastenkuerzel\":true"));
+                var passend = await Liefere(welt, Zerstueckelt(rumpf.PadRight(16384), teile.ToArray()));
+                Assert.That(passend.Status, Is.EqualTo(200));
+                Assert.That((await welt.WerAsync(welt.Mi)).Inhalt, Does.Contain("\"tastenkuerzel\":false"));
+                Assert.That((await welt.PatchAsync(welt.Mi, """{"tastenkuerzel":true}""")).Status, Is.EqualTo(200));
+            }
+        }
+    }
+
     [TestCase(null), TestCase("text/plain"), TestCase("application/x-www-form-urlencoded"), TestCase("multipart/form-data"), TestCase("application/xml"),
      TestCase("application/json; charset=utf-16"), TestCase("application/jsonx"), TestCase("text/json")]
     public async Task Ein_falscher_Inhaltstyp_ist_415_ohne_Wirkung(string? typ)

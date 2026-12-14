@@ -9,7 +9,196 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Vorlieben;
 [TestFixture, Category("Akzeptanz")]
 public sealed class ThemaApiTests
 {
-    // I0254, KT1–KT6: erwartet rot bis zur Erweiterung des Vorliebensatzes.
+    [Test]
+    public async Task Wenn_nur_ein_Feld_wiederholt_geschrieben_wird_dann_bleibt_die_andere_Wahl_erhalten()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+        const string aus = """{"tastenkuerzel":false}""";
+        const string an = """{"tastenkuerzel":true}""";
+        var themen = new[] { Koerper("hell"), Koerper("system") };
+        var tasten = new[] { aus, an };
+        async Task SchreibeAsync(string[] reihe, string einzeln)
+        {
+            var parallel = Enumerable.Range(0, 50).Select(i => welt.PatchAsync(welt.Mi, reihe[i % 2]));
+            var antworten = await Task.WhenAll(parallel.Append(welt.PatchAsync(welt.MiZweite, einzeln)));
+            Assert.That(antworten.Select(a => a.Status), Is.All.EqualTo(200));
+        }
+        for (var lauf = 0; lauf < 50; lauf++)
+        {
+            PruefeVorlieben(await welt.PatchAsync(welt.Mi, """{"thema":"dunkel","tastenkuerzel":true}"""), "dunkel", true);
+            await SchreibeAsync(themen, aus);
+            Assert.That((await welt.WerAsync(welt.Mi)).Inhalt, Does.Contain("\"tastenkuerzel\":false"));
+            await SchreibeAsync(tasten, Koerper("dunkel"));
+            Assert.That(await welt.ThemaAsync(welt.Mi), Is.EqualTo("dunkel"));
+        }
+        for (var i = 0; i < 1000; i++) PruefeVorlieben(await welt.PatchAsync(welt.Mi, aus), "dunkel", false);
+        Assert.That(await welt.ZeilenAsync(), Is.EqualTo(2));
+        PruefeVorlieben(await welt.WerAsync(welt.Jb), "hell", true, true);
+    }
+
+    [Test]
+    public async Task Wenn_die_Tastenwahl_wechselt_dann_bleiben_Aufgaben_Kommentare_und_Keys_gleich_bedienbar()
+    {
+        await using var welt = await Testsprache.Aufgaben.AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await welt.MiAsync();
+        var aufgaben = new AufgabeApi(welt.Instanz);
+        var keys = new ApiKeyApi(welt.Instanz);
+        foreach (var an in new[] { false, true })
+        {
+            var inhalt = JsonSerializer.Serialize(new { tastenkuerzel = an });
+            PruefeVorlieben(await welt.Instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, Pfad, inhalt, Json, mi)), "system", an);
+            var neu = await aufgaben.LegeAnAsync(mi, "Wahl prüfen", "entwicklung");
+            Assert.That(neu.Status, Is.EqualTo(201));
+            using var dokument = JsonDocument.Parse(neu.Inhalt);
+            var id = dokument.RootElement.GetProperty("id").GetGuid();
+            var aendern = await aufgaben.RufeKennungMitMethodeAsync(HttpMethod.Patch, mi, id.ToString(), """{"titel":"Wahl geprüft"}""");
+            Assert.That(aendern.Status, Is.EqualTo(200));
+            Assert.That((await welt.WennEinClientKommentiertAsync(mi, id, """{"text":"Hinweis"}""")).Status, Is.EqualTo(201));
+            var loeschen = await aufgaben.RufeKennungMitMethodeAsync(HttpMethod.Delete, mi, id.ToString());
+            Assert.That(loeschen.Status, Is.EqualTo(405));
+            Assert.That((await keys.LegeAnAsync("Wahl" + an, mi)).Status, Is.EqualTo(201));
+        }
+    }
+
+    [Test]
+    public async Task Wenn_erste_PATCH_konkurrieren_dann_bleibt_je_Benutzer_ein_ganzer_Satz()
+    {
+        await using var welt = await GegebenMiUndJbAsync();
+        const string passwort = "frisch-passwort-0815";
+        const string aus = """{"tastenkuerzel":false}""";
+        const string an = """{"tastenkuerzel":true}""";
+        for (var lauf = 0; lauf < 100; lauf++)
+        {
+            var name = $"w{lauf}";
+            await welt.Instanz.LegeBenutzerAnAsync(name, passwort);
+            async Task<string> SitzungAsync() => SuperadminFestlegenCookie(await welt.Instanz.WennSichEinClientAnmeldetAsync(name, passwort));
+            var a = await SitzungAsync();
+            var b = await SitzungAsync();
+            var vorher = await welt.ZeilenAsync();
+            var tor = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            async Task<Apiantwort> AendereAsync(string cookie, string rumpf)
+            {
+                await tor.Task;
+                return await welt.PatchAsync(cookie, rumpf);
+            }
+            var erste = Koerper("dunkel");
+            if (lauf >= 50) erste = an;
+            var zweite = aus;
+            if (lauf % 2 == 0) (erste, zweite) = (zweite, erste);
+            var beide = Task.WhenAll(AendereAsync(a, erste), AendereAsync(b, zweite));
+            tor.SetResult();
+            var antworten = await beide;
+            Assert.That(antworten.Select(x => x.Status), Is.All.EqualTo(200), name);
+            Assert.That(await welt.ZeilenAsync(), Is.EqualTo(vorher + 1));
+            var gelesen = await welt.WerAsync(a);
+            if (lauf < 50) PruefeVorlieben(gelesen, "dunkel", false, true);
+            else
+            {
+                using var json = JsonDocument.Parse(gelesen.Inhalt);
+                var wert = json.RootElement.GetProperty("vorlieben").GetProperty("tastenkuerzel").GetBoolean();
+                PruefeVorlieben(gelesen, "system", wert, true);
+                Assert.That(antworten.Select(x => x.Inhalt), Is.EquivalentTo(new[] {
+                    """{"thema":"system","tastenkuerzel":false}""", """{"thema":"system","tastenkuerzel":true}""" }));
+            }
+        }
+    }
+
+    [Test]
+    public async Task Wenn_Typ_Form_oder_Wort_falsch_sind_dann_bleiben_beide_Saetze_und_das_Protokoll_frei_von_Fremdtext()
+    {
+        await using var welt = await GegebenMiUndJbAsync("Information");
+        foreach (var leer in new[] { "{}", "[]", "null", """{"thema":null}""" })
+        {
+            IstFehler(await welt.PatchAsync(welt.Mi, leer), 400, "anfrage.ungueltig");
+            Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
+        }
+        IstSatz(await welt.SetzeAsync(welt.Mi, "dunkel"), "dunkel");
+        foreach (var (inhalt, grund) in UngueltigeAenderungen(await welt.JbIdAsync()))
+        {
+            IstFehler(await welt.PatchAsync(welt.Mi, inhalt), 400, grund);
+            PruefeVorlieben(await welt.WerAsync(welt.Mi), "dunkel", true, true);
+            PruefeVorlieben(await welt.WerAsync(welt.Jb), "hell", true, true);
+            Assert.That(await welt.ZeilenAsync(), Is.EqualTo(2));
+        }
+        var protokoll = string.Join("\n", welt.Instanz.RoheDateizeilen().Concat(welt.Instanz.Konsolenausgabe()));
+        Assert.That(protokoll, Does.Contain("vorlieben.abgewiesen").And.Not.Contain("onerror").And.Not.Contain("marke298"));
+    }
+
+    private static IEnumerable<(string, string)> UngueltigeAenderungen(int jb)
+    {
+        const string form = "anfrage.ungueltig";
+        const string aus = "\"tastenkuerzel\":false";
+        const string an = "\"tastenkuerzel\":true";
+        const string dunkel = "\"thema\":\"dunkel\"";
+        const string hell = "\"thema\":\"hell\"";
+        foreach (var text in new[] { "true", "false", "TRUE", "False", "ja", "on", "1", "0", "", " true", "true ", "wahr", "marke298" })
+            yield return (JsonSerializer.Serialize(new { tastenkuerzel = text }), form);
+        foreach (var wert in new[] { "1", "0", "-1", "2", "1.0", "0.0", "1e0", "1.5e999", "1e309", "null", "[true]", "[]", "{}",
+            "{\"wert\":true}", "{\"toString\":\"x\"}", "True", "TRUE", "tRue", "'true'", "yes", "truee", "tru", "true,", "-true", "+false" })
+            yield return ("{\"tastenkuerzel\":" + wert + "}", form);
+        foreach (var name in new[] { "Tastenkuerzel", "TASTENKUERZEL", "tastenkuerzel ", "tastenkürzel", "tastenkuerzel1", "tasten", "signaleOben",
+            "__proto__", "constructor", "<img src=x onerror=\"window.__x=1\">", "Thema = 'x'--", "marke298" })
+            yield return ("{" + JsonSerializer.Serialize(name) + ":false}", form);
+        foreach (var paar in new[] { (aus, an), (aus, aus), (aus, "\"\\u0074astenkuerzel\":true"), (hell, dunkel), (hell + "," + dunkel, aus),
+            (aus, "\"Tastenkuerzel\":true"), (aus, "\"x\":1"), (dunkel, "\"andere\":true"), (aus, "\"benutzerId\":" + jb), (aus, "\"kuerzel\":\"jb\""),
+            (aus, "\"thema\":null"), (aus, "\"thema\":true"), (aus, "\"thema\":1"), (aus, "\"thema\":[\"dunkel\"]"),
+            (dunkel, "\"tastenkuerzel\":1"), (dunkel, "\"tastenkuerzel\":\"false\""), (hell, "\"tastenkuerzel\":1"),
+            ("\"thema\":\"x\"", "\"tastenkuerzel\":\"false\",\"y\":1") })
+        {
+            yield return ("{" + paar.Item1 + "," + paar.Item2 + "}", form);
+            yield return ("{" + paar.Item2 + "," + paar.Item1 + "}", form);
+        }
+        yield return ("{" + aus + ",\"thema\":\"x\"}", "vorlieben.ungueltig");
+        yield return ("{\"thema\":\"x\"," + aus + "}", "vorlieben.ungueltig");
+        yield return ("{" + string.Join(',', Enumerable.Repeat(an, 700)) + "}", form);
+        yield return ("{" + string.Join(',', Enumerable.Range(0, 1500).Select(i => $"\"a{i}\":1")) + "}", form);
+    }
+
+    [Test]
+    public async Task Wenn_die_Tastenwahl_gueltig_ist_dann_gelten_Sitzung_Herkunft_und_Grenze_vor_der_Aenderung()
+    {
+        await using var welt = await GegebenMiUndJbAsync("Information");
+        foreach (var (inhalt, thema) in new[] { ("""{"tastenkuerzel":false}""", "system"), ("""{"tastenkuerzel":false,"thema":"dunkel"}""", "dunkel") })
+        {
+            foreach (var rumpf in new[] { inhalt, "{", inhalt.PadRight(16385) })
+            {
+                foreach (var typ in new[] { Json, "text/plain" })
+                {
+                    IstFehler(await welt.PatchAsync(null, rumpf, typ, welt.KeyMi), 403, "anmeldung.sitzung-erforderlich");
+                    IstFehler(await welt.PatchAsync(welt.Mi, rumpf, typ, welt.KeyMi), 403, "anmeldung.sitzung-erforderlich");
+                    IstFehler(await welt.PatchAsync(null, rumpf, typ), 401, "anmeldung.erforderlich");
+                }
+            }
+            Assert.That((await welt.PatchAsync(welt.Mi, inhalt, bearer: "Bearer falsch")).Status, Is.EqualTo(401));
+            foreach (var ursprung in new[] { "null", "https://evil.example" })
+                IstFehler(await welt.PatchAsync(welt.Mi, inhalt, herkunft: ursprung), 403, "herkunft.unzulaessig");
+            foreach (var stelle in new[] { "cross-site", "same-site" })
+                IstFehler(await welt.PatchAsync(welt.Mi, inhalt, herkunft: null, abrufStelle: stelle), 403, "herkunft.unzulaessig");
+            IstFehler(await welt.PatchAsync(welt.Mi, inhalt, "text/plain"), 415, "anfrage.kein-json");
+            foreach (var methode in new[] { "POST", "PUT" })
+                Assert.That((await welt.PatchAsync(welt.Mi, inhalt, methode: methode, koepfe: [new("X-HTTP-Method-Override", "PATCH")])).Status, Is.AnyOf(404, 405));
+            foreach (var teile in new[] { true, false })
+                IstFehler(await welt.PatchAsync(welt.Mi, inhalt.PadRight(16385), gestueckelt: teile), 413, "anfrage.zu-gross");
+            PruefeVorlieben(await welt.WerAsync(welt.Mi), "system", true, true);
+            foreach (var teile in new[] { true, false })
+            {
+                var antwort = await welt.PatchAsync(welt.Mi, inhalt.PadRight(16384), gestueckelt: teile,
+                    pfad: Pfad + "?benutzer=jb", koepfe: [new("X-Benutzer", "jb")]);
+                Assert.That(antwort.GesetzteCookies, Is.Empty);
+                Assert.That(antwort.Inhalt.Length, Is.LessThan(1024));
+                PruefeVorlieben(antwort, thema, false);
+                PruefeVorlieben(await welt.WerAsync(welt.Jb), "hell", true, true);
+                PruefeVorlieben(await welt.PatchAsync(welt.Mi, "{\"\\u0074astenkuerzel\": \n true ,\"thema\":\"system\"}", pfad: Pfad + "?tastenkuerzel=false"), "system", true);
+            }
+        }
+        PruefeVorlieben(await welt.PatchAsync(welt.Superadmin, """{"tastenkuerzel":false}"""), "system", false);
+        PruefeVorlieben(await welt.WerAsync(welt.Mi), "system", true, true);
+        PruefeVorlieben(await welt.WerAsync(welt.Jb), "hell", true, true);
+        var log = string.Join("\n", welt.Instanz.RoheDateizeilen());
+        Assert.That(log, Does.Contain("\"felder\":\"tastenkuerzel\"").And.Contain("\"felder\":\"thema,tastenkuerzel\""));
+    }
+
+    // I0254, KT1–KT6.
     [Test]
     public async Task Wenn_mi_ohne_Wahl_liest_dann_sind_die_Tastenkuerzel_ohne_neue_Zeile_an()
     {
@@ -124,13 +313,13 @@ public sealed class ThemaApiTests
             Assert.That(wurzel, Is.EquivalentTo(new[]
             {
                 "anmeldename", "kuerzel", "darfSignalePflegen", "darfKuerzelAendern", "darfMenschenStilllegen", "darfBenutzerVerwalten", "zugang",
-                "mussPasswortAendern", "vorlieben"
+                "mussPasswortAendern", "vorlieben", "person", "ueberKey"
             }), "B9: heutige Schlüssel plus vorlieben");
-            Assert.That(dokument.RootElement.GetProperty("vorlieben").EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "thema" }));
+            Assert.That(dokument.RootElement.GetProperty("vorlieben").EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "thema", "tastenkuerzel" }));
         }
 
         var gesetzt = await welt.SetzeAsync(welt.Mi, "hell");
-        Assert.That(JsonDocument.Parse(gesetzt.Inhalt).RootElement.EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "thema" }));
+        Assert.That(JsonDocument.Parse(gesetzt.Inhalt).RootElement.EnumerateObject().Select(feld => feld.Name), Is.EqualTo(new[] { "thema", "tastenkuerzel" }));
         Assert.That(gesetzt.Inhalt.Length, Is.LessThan(1024), "F11");
     }
 
@@ -271,7 +460,7 @@ public sealed class ThemaApiTests
         var lesen = await welt.WerAsync(welt.Mi);
         var setzen = await welt.SetzeAsync(welt.Mi, "dunkel");
 
-        foreach (var antwort in new[] { lesen, setzen })
+        foreach (var antwort in new[] { lesen, setzen, await welt.PatchAsync(welt.Mi, """{"tastenkuerzel":false}""") })
         {
             Assert.That(antwort.Kopfzeilen, Does.Contain("cache-control: no-store"));
             Assert.That(antwort.Kopfzeilen.Select(zeile => zeile.Split(':')[0]), Does.Not.Contain("etag").And.Not.Contain("last-modified").And.Not.Contain("location")

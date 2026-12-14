@@ -26,7 +26,7 @@ internal static class Anmeldeendpunkt
                 Instanzrecht.DarfKuerzelAendern(benutzer), Instanzrecht.DarfMenschenStilllegen(benutzer), Instanzrecht.DarfAnmeldungEinrichten(benutzer), zugang,
                 benutzer.MussPasswortAendern, Vorliebenantwort.Aus(satz), person, benutzer.Handelnde is not null));
         };
-        app.MapGet("/api/wer", lies).Wirkung(Wirkungen.Eigen).AuchMitKey().AuchBeiPasswortpflicht().Beschreibe("Nennt Anmeldename, Kürzel, Recht zur Signalpflege, Recht zum Ändern von Kürzeln, Recht zum Stilllegen von Menschen, Recht zur Benutzerverwaltung (Anmeldung einrichten; nur Superadmin mit Sitzung), Zugang, Passwortpflicht und die Vorlieben (Thema) des angemeldeten Benutzers.").Produces<Werantwort>()
+        app.MapGet("/api/wer", lies).Wirkung(Wirkungen.Eigen).AuchMitKey().AuchBeiPasswortpflicht().Beschreibe("Nennt Anmeldename, Kürzel, Recht zur Signalpflege, Recht zum Ändern von Kürzeln, Recht zum Stilllegen von Menschen, Recht zur Benutzerverwaltung (Anmeldung einrichten; nur Superadmin mit Sitzung), Zugang, Passwortpflicht und die Vorlieben (Thema und Tastenkürzel) des angemeldeten Benutzers.").Produces<Werantwort>()
             .Fehler(503, "vorlieben.ueberlastet");
     }
 

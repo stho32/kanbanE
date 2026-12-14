@@ -150,7 +150,7 @@ internal sealed class ThemaJeBenutzer : IAsyncDisposable
     public static void IstSatz(Apiantwort antwort, string wort)
     {
         Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
-        Assert.That(antwort.Inhalt, Is.EqualTo($"{{\"thema\":\"{wort}\"}}"));
+        Assert.That(antwort.Inhalt, Is.EqualTo($"{{\"thema\":\"{wort}\",\"tastenkuerzel\":true}}"));
     }
 
     // Der Körper „genau 16 384 Byte“: gültiges JSON, mit Leerraum aufgefüllt.
