@@ -135,6 +135,13 @@ ApiKeyAnlegenTests = [
     "Source/KanbanE.Web/ApiBeschreibung.cs",
     "Source/KanbanE.Web/ApiWege.cs",
 ]
+# #37: FalscheMethodeTests tastet die Key-Wege samt Positivkontrolle ab (zweiter roter Test der Karte #37); als Themenklasse (Rang 2, 152 s) blieb sie unbemerkt zurückgestellt.
+# Nur die Orte, an denen Aufgabenwege entstehen oder freigegeben werden (wie bei den Superadmin-Abtastungen); jede Keyendpunkt-Änderung zöge sonst 152 s in kleine Diffs.
+FalscheMethodeTests = [
+    "Source/KanbanE.Web/Aufgaben/*ndpunkt.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+]
 VergebenesPasswortApiTests = [
     "Source/KanbanE.Web/**/*ndpunkt.cs",
     "Source/KanbanE.Web/Anmeldung/*.cs",
