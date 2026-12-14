@@ -7,7 +7,7 @@ namespace KanbanE.BL.Aufgaben.Lesen;
 
 // Interactor der Interaction I0099: Die Sichtbarkeit wird als erste Abfrage entschieden, für eine unbekannte und eine nicht sichtbare
 // Aufgabe gleich; Kopf und Zuständige liest erst, wer sie sehen darf. Die Antwort nennt nur die Boards dieser einen sichtbaren Menge.
-public sealed class AufgabeLesen(string verbindung)
+public sealed class AufgabeLesen(string verbindung, TimeProvider uhr)
 {
     private readonly SqlZugriff _sql = new();
     private readonly PlatzRepository _plaetze = new();
@@ -78,7 +78,7 @@ public sealed class AufgabeLesen(string verbindung)
             return new Aufgabenleseergebnis.KeineSichtbareAufgabe(kennung, Lesemass(sql));
         }
 
-        var kopf = await _aufgaben.LiesKopfAsync(sql, kennung, ct);
+        var kopf = await _aufgaben.LiesKopfAsync(sql, kennung, uhr.GetUtcNow(), ct);
         if (kopf is null)
         {
             return new Aufgabenleseergebnis.KeineSichtbareAufgabe(kennung, Lesemass(sql));

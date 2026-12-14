@@ -255,6 +255,25 @@ internal sealed class EreignisRepository
         return nummern.Single();
     }
 
+    // Reserviert steht die Instanz im neuen Wert, bei einer Übernahme zusätzlich der abgelaufene Halter im alten — Person per Primärschlüssel, Kennung
+    // serialisiert, nie verkettet (ADR-0099 Festlegung 8, ADR-0049).
+    public Task<long> AufgabeReserviertAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        string instanz, int personId, (string Instanz, int PersonId)? abgelaufenerHalter, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        object? alterWert = null;
+        if (abgelaufenerHalter is { } alt)
+        {
+            alterWert = new { instanz = alt.Instanz, personId = alt.PersonId };
+        }
+
+        return AufgabeTeilaufgabeAnhaengenAsync(transaktion, aufgabeId, benutzer, "aufgabe.reserviert", alterWert, new { instanz, personId }, zeitpunkt, ct);
+    }
+
+    // Freigegeben steht der gelöste Halter im alten Wert, der neue bleibt leer (ADR-0099 Festlegung 8).
+    public Task<long> AufgabeFreigegebenAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        string instanz, int personId, DateTimeOffset zeitpunkt, CancellationToken ct) =>
+        AufgabeTeilaufgabeAnhaengenAsync(transaktion, aufgabeId, benutzer, "aufgabe.freigegeben", new { instanz, personId }, null, zeitpunkt, ct);
+
     // Ein Feld der Aufgabe mit altem und neuem Wert (null = leer); Benutzer und Person per Primärschlüssel (R00045, ADR-0049 Festlegung 5).
     public async Task<long> AufgabeFeldAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
         string art, string? alterWert, string? neuerWert, DateTimeOffset zeitpunkt, CancellationToken ct)

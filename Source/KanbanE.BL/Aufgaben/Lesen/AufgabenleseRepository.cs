@@ -1,3 +1,4 @@
+using KanbanE.BL.Aufgaben.Reservierung;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Boards.Platzierung;
@@ -24,7 +25,7 @@ internal sealed class AufgabenleseRepository
 
     // Der Rückverweis (ADR-0056 Festlegung 7) hängt am Kopf: dieselbe Abfrage, keine weitere. Hier steht nur, was die Quelle ist; ob der Leser sie sehen darf,
     // entscheidet AufgabeLesen über die Plätze der Quelle (Platz und Aufgabe werden nur im Topic Boards gejoint, ArchitekturTests R4).
-    private const string LiesKopf = """
+    private static readonly string LiesKopf = $"""
         SELECT a.Titel, n.Kennung, a.Nummer, ISNULL(b.Text, N''), a.Version, g.QuelleAufgabeId,
                quelle.Titel, quelle.Kreis, quelle.Nummer, n.Art, quelle.Art,
                f.Prozent, f.Kurzstatus, f.GesetztAm, p.Kuerzel, p.Name,
@@ -37,7 +38,8 @@ internal sealed class AufgabenleseRepository
                    WHEN eigentuemer.Id = p.Id
                    THEN NULL
                    ELSE eigentuemer.Name
-               END
+               END,
+               r.Beginn, r.Instanz, rp.Kuerzel, rp.Name
           FROM dbo.Aufgabe                  a
           LEFT JOIN dbo.Nummernkreis        n ON n.Id = a.NummernkreisId
           LEFT JOIN dbo.AufgabeBeschreibung b ON b.AufgabeId = a.Id
@@ -46,6 +48,9 @@ internal sealed class AufgabenleseRepository
           LEFT JOIN dbo.Person             p ON p.Id = f.GesetztVonPersonId
           LEFT JOIN dbo.Benutzer           u ON u.Id = f.GesetztVonBenutzerId
           LEFT JOIN dbo.Person             eigentuemer ON eigentuemer.Id = u.PersonId
+          LEFT JOIN dbo.AufgabeReservierung r ON r.AufgabeId = a.Id
+                                             AND {Reservierungssicht.Lebend}
+          LEFT JOIN dbo.Person             rp ON rp.Id = r.PersonId
          OUTER APPLY
                (
                    SELECT q.Titel, qn.Kennung AS Kreis, q.Nummer, qn.Art
@@ -167,9 +172,9 @@ internal sealed class AufgabenleseRepository
         return aufgaben.SingleOrDefault();
     }
 
-    public async Task<Aufgabenkopf?> LiesKopfAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
+    public async Task<Aufgabenkopf?> LiesKopfAsync(SqlVerbindung sql, Aufgabenkennung kennung, DateTimeOffset jetzt, CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
+        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert), new("@Jetzt", jetzt)];
         var koepfe = await sql.LiesAsync(LiesKopf, parameter, leser => LiesKopfzeile(leser, kennung), ct);
         return koepfe.SingleOrDefault();
     }
@@ -313,6 +318,20 @@ internal sealed class AufgabenleseRepository
         }
 
         var fortschritt = Fortschrittsbildzeile.Lies(leser, 11);
-        return new Aufgabenkopf(kennung, nummer, leser.GetString(0), leser.GetString(3), leser.GetInt32(4), quelle, fortschritt);
+        var reservierung = LiesReservierung(leser, 18);
+        return new Aufgabenkopf(kennung, nummer, leser.GetString(0), leser.GetString(3), leser.GetInt32(4), quelle, fortschritt, reservierung);
+    }
+
+    private static Reservierungsbild? LiesReservierung(SqlDataReader leser, int start)
+    {
+        var istReserviert = !leser.IsDBNull(start);
+        if (!istReserviert)
+        {
+            return null;
+        }
+
+        var beginn = leser.GetFieldValue<DateTimeOffset>(start);
+        var person = new Reservierungsbild.Person(leser.GetString(start + 2), leser.GetString(start + 3));
+        return new Reservierungsbild(person, leser.GetString(start + 1), beginn, Reservierungsfrist.LaeuftAb(beginn));
     }
 }

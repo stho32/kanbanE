@@ -187,7 +187,7 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
     }
 
     public Task<Aufgabenleseergebnis> LiestAsync(KanbanE.BL.Benutzer.AngemeldeterBenutzer benutzer, string kennung) =>
-        new AufgabeLesen(_welt.Verbindung).AusfuehrenAsync(benutzer, kennung);
+        new AufgabeLesen(_welt.Verbindung, _welt.Uhr).AusfuehrenAsync(benutzer, kennung);
 
     public static Aufgabenbild Gelesen(Aufgabenleseergebnis ergebnis)
     {

@@ -27,7 +27,7 @@ public sealed class AufgabenherkunftAendern
         _haken = haken;
         _register = new Anwendungsauskunft(new AnwendungRepository(verbindung));
         _transaktion = new AufgabenherkunftTransaktion(verbindung, haken);
-        _lesen = new AufgabeLesen(verbindung);
+        _lesen = new AufgabeLesen(verbindung, uhr);
     }
 
     public async Task<Aufgabenherkunftsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, string element,

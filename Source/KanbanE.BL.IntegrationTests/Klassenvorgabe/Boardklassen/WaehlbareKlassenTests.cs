@@ -106,7 +106,7 @@ public sealed class WaehlbareKlassenTests
                  VALUES ('{aufgabe}', N'Ohne Platz', SYSDATETIMEOFFSET(), {welt.Mi.Id}, SYSDATETIMEOFFSET(), {welt.Mi.Id});
             """);
 
-        var bild = Aufgabenlesewelt.Gelesen(await new AufgabeLesen(welt.Verbindung).AusfuehrenAsync(welt.Welt.Superadmin, aufgabe.ToString()));
+        var bild = Aufgabenlesewelt.Gelesen(await new AufgabeLesen(welt.Verbindung, TimeProvider.System).AusfuehrenAsync(welt.Welt.Superadmin, aufgabe.ToString()));
 
         Assert.That((Klasse[])[.. bild.Felder.Waehlbar], Is.EqualTo(new[] { Bug, Feature }));
     }
@@ -155,7 +155,7 @@ public sealed class WaehlbareKlassenTests
     }
 
     private static async Task<Aufgabenfelder> LiesFelderAsync(Klassenwelt welt, Guid aufgabe) =>
-        Aufgabenlesewelt.Gelesen(await new AufgabeLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, aufgabe.ToString())).Felder;
+        Aufgabenlesewelt.Gelesen(await new AufgabeLesen(welt.Verbindung, TimeProvider.System).AusfuehrenAsync(welt.Mi, aufgabe.ToString())).Felder;
 
     private static Task<int?> PruefeAsync(Klassenwelt welt, string schluessel, params int[] boards) =>
         new SqlZugriff().MitVerbindungAsync(welt.Verbindung, sql => sql.InTransaktionAsync(tx =>

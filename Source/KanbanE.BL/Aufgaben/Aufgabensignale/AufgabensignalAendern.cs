@@ -27,7 +27,7 @@ public sealed class AufgabensignalAendern
         _haken = haken;
         _signale = new SignalAuskunft(new SignalRepository(verbindung));
         _transaktion = new AufgabensignalTransaktion(verbindung, haken);
-        _lesen = new AufgabeLesen(verbindung);
+        _lesen = new AufgabeLesen(verbindung, uhr);
     }
 
     public async Task<Aufgabensignalergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, string element,

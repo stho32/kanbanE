@@ -208,7 +208,7 @@ public sealed class AufgabeZustaendigeAendernTests
 
         Assert.That(await welt.ZustaendigeAsync(welt.Login), Is.EqualTo(new[] { "acht8888", "ck", "entw", "jb", "mi", "sa" }));
         Zustaendigewelt.Geaendert(await welt.SetztAsync(welt.Superadmin, welt.Gehalt, "jb"));
-        var lesen = new AufgabeLesen(welt.Verbindung);
+        var lesen = new AufgabeLesen(welt.Verbindung, TimeProvider.System);
         Assert.That(await lesen.AusfuehrenAsync(welt.Jb, welt.Gehalt.ToString()), Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>(),
             "die Zuständigkeit gibt jb keine Sicht auf eine Aufgabe, die jb nicht sehen darf");
     }

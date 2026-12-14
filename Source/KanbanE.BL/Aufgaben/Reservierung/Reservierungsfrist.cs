@@ -4,7 +4,9 @@ namespace KanbanE.BL.Aufgaben.Reservierung;
 // Die zweite Ausdrucksform für Mengen steht in Reservierungssicht.Lebend; ein Äquivalenztest hält beide zusammen.
 internal static class Reservierungsfrist
 {
-    public static readonly TimeSpan Dauer = TimeSpan.FromHours(24);
+    public const int Stunden = 24;
+
+    public static readonly TimeSpan Dauer = TimeSpan.FromHours(Stunden);
 
     public static bool Gilt(DateTimeOffset beginn, DateTimeOffset jetzt)
     {

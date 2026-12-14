@@ -27,7 +27,7 @@ public sealed class CommitsHinterlegen
         _haken = haken;
         _register = new Anwendungsauskunft(new AnwendungRepository(verbindung));
         _transaktion = new CommitsTransaktion(verbindung, haken);
-        _lesen = new AufgabeLesen(verbindung);
+        _lesen = new AufgabeLesen(verbindung, uhr);
     }
 
     public async Task<Commitsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, byte[] koerper, CancellationToken ct = default)

@@ -23,7 +23,7 @@ public sealed class NummernanzeigeLesenTests
 
         Assert.That((globale.Aufgabennummer, globale.Aufgabennummer.Anzeige), Is.EqualTo((new Aufgabennummer(Nummernkreisart.Global, "NUM", 1), "NUM-1")));
         Assert.That(eigene.Aufgabennummer.Anzeige, Is.EqualTo("einkauf#1"));
-        var gelesen = await new AufgabeLesen(welt.Verbindung).AusfuehrenAsync(welt.Sa, globale.Id.ToString());
+        var gelesen = await new AufgabeLesen(welt.Verbindung, TimeProvider.System).AusfuehrenAsync(welt.Sa, globale.Id.ToString());
         var kopf = ((Aufgabenleseergebnis.AufgabeGelesen)gelesen).Aufgabe.Kopf;
         Assert.That(kopf.Nummer, Is.EqualTo(new Aufgabennummer(Nummernkreisart.Global, "NUM", 1)));
         var sicht = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Sa, "einkauf", new(null, false));

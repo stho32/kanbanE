@@ -23,7 +23,7 @@ public sealed class AufgabeZustaendigeAendern
         _uhr = uhr;
         _verteiler = verteiler;
         _transaktion = new ZustaendigeTransaktion(verbindung, haken);
-        _lesen = new AufgabeLesen(verbindung);
+        _lesen = new AufgabeLesen(verbindung, uhr);
     }
 
     public async Task<Zustaendigenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, string kuerzel,

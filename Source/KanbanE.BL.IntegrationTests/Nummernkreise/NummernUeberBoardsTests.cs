@@ -70,7 +70,7 @@ public sealed class NummernUeberBoardsTests
         await welt.StelleUmAsync("vertrieb", "NUM");
         var weitere = await welt.LegeAufgabeAnAsync("vertrieb");
 
-        var gelesen = await new AufgabeLesen(welt.Verbindung).AusfuehrenAsync(welt.Sa, aufgabe.Id.ToString());
+        var gelesen = await new AufgabeLesen(welt.Verbindung, TimeProvider.System).AusfuehrenAsync(welt.Sa, aufgabe.Id.ToString());
         Assert.That(((Aufgabenleseergebnis.AufgabeGelesen)gelesen).Aufgabe.Kopf.Nummer, Is.EqualTo(new Aufgabennummer(Nummernkreisart.Eigen, "vertrieb", 1)));
         Assert.That(weitere.Aufgabennummer.Anzeige, Is.EqualTo("NUM-1"));
     }

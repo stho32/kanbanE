@@ -44,7 +44,7 @@ public sealed class VierLeserEinErgebnisTests
                 foreach (var aufVerstecktemBoardAuch in new[] { false, true })
                 {
                     var aufgabe = await LegeAufgabeAsync(welt, board, klasse, aufVerstecktemBoardAuch ? versteckt : null);
-                    var felder = Aufgabenlesewelt.Gelesen(await new AufgabeLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, aufgabe.ToString())).Felder;
+                    var felder = Aufgabenlesewelt.Gelesen(await new AufgabeLesen(welt.Verbindung, TimeProvider.System).AusfuehrenAsync(welt.Mi, aufgabe.ToString())).Felder;
 
                     Assert.That(Menge(((Klasse[])[.. felder.Waehlbar]).Select(k => k.Schluessel)), Is.EqualTo(Menge(erwartet)), $"wählbare Klassen: {name}, {klasse}, versteckt {aufVerstecktemBoardAuch}");
                     var hatFarbe = felder.Klasse is { Farbe: not null };
@@ -76,7 +76,7 @@ public sealed class VierLeserEinErgebnisTests
             Assert.That(antwort.Anzahl, Is.Zero, $"Board-Antwort {board.Slug}");
             Assert.That(await GeprueftAsync(welt, board.Id), Is.Empty, $"Prüfung {board.Slug}");
             var aufgabe = await LegeAufgabeAsync(welt, board, "bug", null);
-            var felder = Aufgabenlesewelt.Gelesen(await new AufgabeLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, aufgabe.ToString())).Felder;
+            var felder = Aufgabenlesewelt.Gelesen(await new AufgabeLesen(welt.Verbindung, TimeProvider.System).AusfuehrenAsync(welt.Mi, aufgabe.ToString())).Felder;
             Assert.That(felder.Waehlbar.Anzahl, Is.Zero, $"wählbare Klassen {board.Slug}");
             Assert.That(felder.Klasse, Is.EqualTo(new Aufgabenklasse("bug", null, null)), $"Klasse der Aufgabe {board.Slug}");
         }

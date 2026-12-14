@@ -20,7 +20,7 @@ public sealed class AufgabeAendern
         _uhr = uhr;
         _verteiler = verteiler;
         _aenderungen = new AufgabenaenderungTransaktion(verbindung, haken);
-        _lesen = new AufgabeLesen(verbindung);
+        _lesen = new AufgabeLesen(verbindung, uhr);
     }
 
     public async Task<Aenderungsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, Aenderungsanfrage anfrage,
