@@ -67,10 +67,8 @@ internal sealed class Boardloeschung(Rechtevergabe welt, BoardLoeschApi api, Gui
             await api.PruefeVerborgenAsync(cookie, null);
             await api.PruefeBeschriebeneBoardwegeAsync(cookie, null, wer == "sa");
             await api.PruefeStromUndAnlegenWieUnbekanntAsync(cookie, null);
-            if (wer != "sa")
-            {
-                await api.PruefeNurHierAufgabeVerborgenAsync(karten[0], "altsystem#1", cookie, null);
-            }
+            // PO #93 (Zeile 517): eine Aufgabe nur auf einem gelöschten Board ist für jeden verborgen, auch für `sa`; nur die Aufgabe ohne jede Platzzeile liest `sa` weiter.
+            await api.PruefeNurHierAufgabeVerborgenAsync(karten[0], "altsystem#1", cookie, null);
         }
 
         var key = await welt.KeyVonAsync("mi");
@@ -84,9 +82,17 @@ internal sealed class Boardloeschung(Rechtevergabe welt, BoardLoeschApi api, Gui
 
     public async Task DannBestehenAlleAufgabenWeiterAsync()
     {
-        await api.PruefeAufgabeAsync(welt.Cookie("sa"), karten[0], "altsystem#1", []);
+        // Die Aufgaben bleiben: die Zeilen stehen weiter in der Datenbank, die auf dem zweiten Board liegende bleibt lesbar; die nur auf dem gelöschten Board liegenden
+        // liest niemand mehr (PO #93, Zeile 517) — auch `sa` nicht, denn sie sind nicht verwaist (ihre Platzzeile steht noch).
+        foreach (var karte in karten)
+        {
+            var zeilen = await Datenbankleser.LiesIntAsync(welt.Verbindung, $"SELECT COUNT(*) FROM dbo.Aufgabe WHERE Id = '{karte}';");
+            Assert.That(zeilen, Is.EqualTo(1), $"Die Aufgabe {karte} besteht weiter.");
+        }
+
         await api.PruefeAufgabeAsync(welt.Cookie("tk"), karten[1], "altsystem#2", ["bau"]);
-        await api.PruefeAufgabeAsync(welt.Cookie("sa"), karten[2], "altsystem#3", []);
+        await api.PruefeNurHierAufgabeVerborgenAsync(karten[0], "altsystem#1", welt.Cookie("sa"), null);
+        await api.PruefeNurHierAufgabeVerborgenAsync(karten[2], "altsystem#3", welt.Cookie("sa"), null);
     }
 
     public async Task DannHiesseDieNaechsteAufgabeImKreisAltsystemNummerVierAsync()
