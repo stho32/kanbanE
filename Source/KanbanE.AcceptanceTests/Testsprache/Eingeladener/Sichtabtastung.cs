@@ -118,4 +118,13 @@ internal sealed class Sichtabtastung(Eingeladenenwelt welt)
             TestContext.Out.WriteLine($"  {befund.Sicht}: {befund.BedienteElemente} Elemente bedient, {befund.GedrueckteKuerzel} Kürzel gedrückt, {befund.Schreibaufrufe.Count} schreibende Aufrufe {string.Join(", ", befund.Schreibaufrufe.Distinct())} :: {befund.Sichtkopf}");
         }
     }
+
+    public async Task PruefeFenstertastenAsync()
+    {
+        var ziel = await welt.NeuesZielAsync();
+        await using var jb = await welt.Welt.GegebenJbImBrowserAufBoardAsync(ziel.Slug);
+        await using var mi = await welt.Welt.GegebenMiImBrowserAufBoardAsync(ziel.Slug);
+        await jb.PruefeFenstertastenNachRechtAsync(false);
+        await mi.PruefeFenstertastenNachRechtAsync(true);
+    }
 }

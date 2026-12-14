@@ -62,4 +62,11 @@ public class EingeladenerSiehtNurTests
         await using var welt = await Eingeladenenwelt.GegebenAsync();
         await new Kontrollfaelle(welt).PruefeNachtragBrauchtAdministratorAsync();
     }
+
+    [Test]
+    public async Task Wenn_jb_und_mi_Fenstertasten_druecken_dann_schreibt_nur_mi_einmal()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        await new Sichtabtastung(welt).PruefeFenstertastenAsync();
+    }
 }

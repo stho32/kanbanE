@@ -270,4 +270,30 @@ internal sealed partial class Anmeldeseite
         await _seite.Keyboard.PressAsync("y");
         Assert.That(await _seite.EvaluateAsync<int>("anzahl"), Is.EqualTo(1));
     }
+
+    public async Task PruefeFenstertastenNachRechtAsync(bool darfSchreiben)
+    {
+        await Aufgabenfenster.KlickeKarteAsync("Login reparieren");
+        await Expect(_seite.Locator("#zst-titel")).ToBeVisibleAsync();
+        var anzahl = 0;
+        _seite.Request += (_, anfrage) =>
+        {
+            var schreibt = anfrage.Url.Contains("/api/aufgaben/") && anfrage.Method != "GET";
+            if (schreibt) Interlocked.Increment(ref anzahl);
+        };
+        if (darfSchreiben)
+        {
+            await _seite.Keyboard.PressAsync("m");
+            await Expect(_seite.Locator(".zst-chip .person-kuerzel")).ToHaveTextAsync("mi");
+            Assert.That(anzahl, Is.EqualTo(1));
+            return;
+        }
+        foreach (var taste in new[] { "e", "b", "s", "k", "m" })
+        {
+            await _seite.Keyboard.PressAsync(taste);
+            await Expect(_seite.Locator("#aufgabe-fenster input:visible, #aufgabe-fenster textarea:visible, .zst-chip")).ToHaveCountAsync(0);
+        }
+        Assert.That(await _seite.EvaluateAsync<int>("kanbanE.tasten.liste('aufgabe-fenster').length"), Is.Zero);
+        Assert.That(anzahl, Is.Zero);
+    }
 }
