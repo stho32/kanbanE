@@ -43,6 +43,8 @@ public sealed partial class BoardzustandFilterSqlTests
         ["EreignisRepository.cs/FuegeBoardEntferntAn/Platz/p"] = "Die äußere Lesung schreibt die Historie aus den erhaltenen Plätzen des unter Sperre gelöschten Boards.",
         ["EreignisRepository.cs/LiesRestboardWeckrufe/Platz/p"] = "Die innere Existenzprüfung liest nur die Plätze des unter Sperre gelöschten Boards.",
         ["PlatzRepository.cs/LiesSichtbarePlaetzeDerAufgabe/BoardRecht"] = "Die Existenzprüfung ist an das gefilterte Board der äußeren Leseanweisung gebunden.",
+        ["PlatzRepository.cs/LiesSichtbarePlaetzeJeAufgabe/BoardRecht"] = "Die Existenzprüfung ist an das gefilterte Board der äußeren Leseanweisung gebunden (Mengenform für den Sammelweg).",
+        ["PlatzRepository.cs/LiesVerwaisteAufgaben/Platz"] = "Wie LiesVerwaisteAufgabe für viele Aufgaben: die Frage gilt der Aufgabe ohne jede Platzzeile, auch ohne die auf gelöschten oder archivierten Boards (I0036, A00153).",
         ["RechteRepository.cs/SperreRechtzeile/BoardRecht"] = "Das Ändern der Rechte sperrt zuerst das aktive Board.",
         ["RechteRepository.cs/ZaehleAdministratorzeilen/BoardRecht"] = "Der Rechteentzug hält die Sperre des aktiven Boards.",
         ["RechteRepository.cs/SperreBoardsMitRechtDesBenutzers/BoardRecht"] = "Die innere Auswahl liefert nur Kennungen an die gefilterte Board-Sperre.",

@@ -233,6 +233,7 @@ public class ArchitekturTests
             Path.Combine("Aufgaben", "Aendern", "Feldhistorie.cs"),
             Path.Combine("Aufgaben", "Aufgabenanlegeschritt.cs"),
             Path.Combine("Aufgaben", "Ausgliedern", "AusgliederungRepository.cs"),
+            Path.Combine("Aufgaben", "Sammeln", "Sammelschreiber.cs"),
             Path.Combine("Aufgaben", "Aufgabenherkunft", "AufgabenherkunftTransaktion.cs"),
             Path.Combine("Aufgaben", "Commits", "CommitsTransaktion.cs"),
             Path.Combine("Aufgaben", "Reservierung", "AufgabeFreigeben.cs"),

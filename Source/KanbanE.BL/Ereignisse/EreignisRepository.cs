@@ -88,6 +88,25 @@ internal sealed class EreignisRepository
           FROM @Geschrieben;
         """;
 
+    // Die Mengenform von FuegeAufgabenwechselAn: eine Zeile je Eintrag in der Reihenfolge `o`; die Nummern entstehen in dieser Reihenfolge, so bleibt die Folge der Felder je Aufgabe
+    // (Titel, Klasse, Labels, Fälligkeit, Beschreibung) wie am Einzelweg.
+    private const string FuegeAufgabenwechselMengeAn = """
+        INSERT INTO dbo.AufgabeEreignis (Nr, Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId,
+                                        Art, AufgabeId, BoardId, AlterWert, NeuerWert)
+             SELECT NEXT VALUE FOR dbo.EreignisNr OVER (ORDER BY j.Ord), @Jetzt, @Jetzt, 0, @BenutzerId, @PersonId,
+                    j.Art, j.AufgabeId, NULL, j.AlterWert, j.NeuerWert
+               FROM OPENJSON(@Zeilen) WITH (Ord       INT              '$.o',
+                                            AufgabeId UNIQUEIDENTIFIER '$.a',
+                                            Art       VARCHAR(64)      '$.t',
+                                            AlterWert NVARCHAR(MAX)    '$.v',
+                                            NeuerWert NVARCHAR(MAX)    '$.n') j;
+        """;
+
+    private const string LiesMeldungsnummern = """
+        SELECT NEXT VALUE FOR dbo.EreignisNr OVER (ORDER BY CAST(j.[key] AS INT))
+          FROM OPENJSON(@Zahl) j;
+        """;
+
     private static readonly string FuegeBoardEntferntAn = $$"""
         INSERT INTO dbo.AufgabeEreignis (Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId,
                                         Art, AufgabeId, BoardId, NeuerWert)
@@ -285,6 +304,29 @@ internal sealed class EreignisRepository
         ];
         var nummern = await transaktion.LiesAsync(FuegeAufgabenwechselAn, parameter, leser => leser.GetInt64(0), ct);
         return nummern.Single();
+    }
+
+    // Die Zeilen der Aufgabenfelder für viele Aufgaben (Sammelwege, A00153): je Aufruf eine Anweisung je Scheibe, nie eine je Eintrag.
+    public async Task AufgabeFelderMengeAnhaengenAsync(SqlTransaktion transaktion, Benutzer.AngemeldeterBenutzer benutzer, IReadOnlyList<Feldzeile> zeilen,
+        DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        var ordnung = 0;
+        foreach (var scheibe in zeilen.Chunk(Aufgaben.Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            var json = JsonSerializer.Serialize(scheibe.Select(zeile => new { o = ordnung++, a = zeile.Aufgabe, t = zeile.Art, v = zeile.AlterWert, n = zeile.NeuerWert }));
+            Abfrageparameter[] parameter =
+            [
+                new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.HandelndePersonId)), new("@Zeilen", json)
+            ];
+            await transaktion.FuehreAusAsync(FuegeAufgabenwechselMengeAn, parameter, ct);
+        }
+    }
+
+    // Eine Nummer je Weckruf, in der Reihenfolge der Anfrage; die Meldung ohne eigene Ereigniszeile braucht nur die Nummer (wie das Umordnen).
+    public async Task<IReadOnlyList<long>> NaechsteMeldungsnummernAsync(SqlTransaktion transaktion, int anzahl, CancellationToken ct)
+    {
+        var json = JsonSerializer.Serialize(Enumerable.Range(0, anzahl));
+        return await transaktion.LiesAsync(LiesMeldungsnummern, [new("@Zahl", json)], leser => leser.GetInt64(0), ct);
     }
 
     // Ein Zugang ist ein Spaltenwechsel ohne Herkunftsspalte: die Aufgabe kommt auf das Board.
@@ -641,3 +683,6 @@ internal sealed class EreignisRepository
 }
 
 internal sealed record Wechsel(Guid AufgabeId, int BoardId, int? Von, int Nach, int BenutzerId, int? PersonId, Zeitangabe Zeit);
+
+// Eine Zeile des Verlaufs einer Aufgabe: Art, alter und neuer Wert wie sie die Einzelwege schreiben.
+internal sealed record Feldzeile(Guid Aufgabe, string Art, string? AlterWert, string? NeuerWert);

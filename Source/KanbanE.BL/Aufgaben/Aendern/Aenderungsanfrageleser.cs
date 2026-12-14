@@ -1,12 +1,13 @@
 using System.Text.Json;
-using KanbanE.BL.Aufgaben.Aendern;
+using KanbanE.BL.Aufgaben.Lesen;
+using KanbanE.BL.Fremdtext;
 
-namespace KanbanE.Web.Aufgaben;
+namespace KanbanE.BL.Aufgaben.Aendern;
 
 // Liest den Körper eines PATCH ohne Jsonanfrage.Textfeld: dort wären „fehlt“ und „kein Text“ gleich,
 // hier ist nur „fehlt“ ein „bleibt“ (Angriffsmatrix I0102 C9, D2; I0101 C2). Doppelte und unbekannte Felder sind keine Lesart (E2, C1).
 // Ein Wert falschen Typs bekommt den Code seines Felds, nie „bleibt“; die Klasse kennt nur klasse.unbekannt (Entscheidung F5).
-internal static class Aenderungsanfrageleser
+public static class Aenderungsanfrageleser
 {
     private const string Beschreibungsfeld = "beschreibung";
     private const string Versionsfeld = "version";
@@ -14,39 +15,80 @@ internal static class Aenderungsanfrageleser
     private const string Klassenfeld = "klasse";
     private const string Labelsfeld = "labels";
     private const string Faelligkeitsfeld = "faellig";
+    private const string Aufgabenfeld = "aufgabe";
 
     public static Gelesene Lies(byte[] koerper)
     {
-        using var dokument = Jsonanfrage.LiesObjekt(koerper);
+        using var dokument = Jsonkoerper.LiesObjekt(koerper);
         if (dokument is null)
         {
             return Gelesene.Abgewiesen("anfrage.ungueltig");
         }
 
-        var felder = BekannteFelderEinmal(dokument.RootElement);
-        if (felder is null)
+        var felder = BekannteFelderEinmal(dokument.RootElement, mitAufgabe: false);
+        if (!felder.IstSauber)
         {
             return Gelesene.Abgewiesen("anfrage.ungueltig");
         }
 
-        return LiesWerte(felder);
+        return LiesWerte(felder.Felder);
     }
 
-    private static Dictionary<string, JsonElement>? BekannteFelderEinmal(JsonElement objekt)
+    // Ein Eintrag der Sammelanfrage: dieselben Felder wie der Körper des Einzelwegs, dazu `aufgabe`. Wie am Einzelweg gewinnt zuerst die Kennung (aufgabe.ungueltig),
+    // dann die Form der Felder (anfrage.ungueltig), dann der Code des ersten Felds ohne Lesart. Die Inhaltsregeln (Titel, Labels, Fälligkeit, Beschreibung) prüft Formpruefung.
+    internal static Eintraglesung LiesEintrag(JsonElement eintrag)
+    {
+        if (eintrag.ValueKind != JsonValueKind.Object)
+        {
+            return Eintraglesung.Abgewiesen("anfrage.ungueltig");
+        }
+
+        var felder = BekannteFelderEinmal(eintrag, mitAufgabe: true);
+        var kennung = Kennung(felder.Felder);
+        if (kennung is null)
+        {
+            return Eintraglesung.Abgewiesen("aufgabe.ungueltig");
+        }
+
+        if (!felder.IstSauber)
+        {
+            return Eintraglesung.Abgewiesen("anfrage.ungueltig");
+        }
+
+        var gelesen = LiesWerte(felder.Felder);
+        if (gelesen.Grund is string grund)
+        {
+            return Eintraglesung.Abgewiesen(grund);
+        }
+
+        return new Eintraglesung(kennung, gelesen.Anfrage, null);
+    }
+
+    private static Aufgabenkennung? Kennung(Dictionary<string, JsonElement> felder)
+    {
+        var hatText = felder.TryGetValue(Aufgabenfeld, out var roh) && roh.ValueKind == JsonValueKind.String;
+        if (!hatText)
+        {
+            return null;
+        }
+
+        return Aufgabenkennung.Aus(roh.GetString());
+    }
+
+    private static (Dictionary<string, JsonElement> Felder, bool IstSauber) BekannteFelderEinmal(JsonElement objekt, bool mitAufgabe)
     {
         var felder = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        var istSauber = true;
         foreach (var feld in objekt.EnumerateObject())
         {
             var name = feld.Name;
-            var istBekanntUndEinmalig = name is Beschreibungsfeld or Versionsfeld or Titelfeld or Klassenfeld or Labelsfeld or Faelligkeitsfeld
-                && felder.TryAdd(name, feld.Value);
-            if (!istBekanntUndEinmalig)
-            {
-                return null;
-            }
+            var istBekannt = name is Beschreibungsfeld or Versionsfeld or Titelfeld or Klassenfeld or Labelsfeld or Faelligkeitsfeld
+                || (mitAufgabe && name == Aufgabenfeld);
+            var istBekanntUndEinmalig = istBekannt && felder.TryAdd(name, feld.Value);
+            istSauber &= istBekanntUndEinmalig;
         }
 
-        return felder;
+        return (felder, istSauber);
     }
 
     // Je Feld: fehlt = bleibt; gesendet, aber ohne Lesart = der Code des Felds. Der erste Code in dieser Reihenfolge gewinnt.
@@ -183,8 +225,13 @@ internal static class Aenderungsanfrageleser
 
     private sealed record Versionswert(int Zahl);
 
-    internal sealed record Gelesene(Aenderungsanfrage? Anfrage, string? Grund)
+    public sealed record Gelesene(Aenderungsanfrage? Anfrage, string? Grund)
     {
         public static Gelesene Abgewiesen(string grund) => new(null, grund);
+    }
+
+    internal sealed record Eintraglesung(Aufgabenkennung? Kennung, Aenderungsanfrage? Anfrage, string? Grund)
+    {
+        public static Eintraglesung Abgewiesen(string grund) => new(null, null, grund);
     }
 }

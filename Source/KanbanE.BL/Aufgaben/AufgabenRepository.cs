@@ -51,6 +51,105 @@ internal sealed class AufgabenRepository
          ORDER BY Position;
         """;
 
+    // Die Mengenform von SperreStand für einen Sammelaufruf (ADR-0098 Entscheidung 3): die Zeilen einer Scheibe in der Reihenfolge der Liste, eine Suche je Kennung
+    // (FORCE ORDER, LOOP JOIN). Eine Kennung ohne Aufgabe liefert keine Zeile. Nur UPDLOCK, ROWLOCK, kein HOLDLOCK: die Bereichssperren der Serialisierbarkeit hielten
+    // Nachbarzeilen fremder Schreiber auf, und es gibt nichts zu schützen — wer eine Kennung nennt, die es nicht gibt, bekommt 404. Die Anweisung nennt nur die Aufgabenzeile:
+    // mit einem Join auf die Klasse wählte der Server einen Plan, der die ganze Tabelle mit U-Sperren las (Messung I0036 B1470); ebenso ohne die Beschreibung (eine Spalte
+    // NVARCHAR(MAX) macht das asynchrone Lesen von 1000 Zeilen um ein Vielfaches langsamer). Schlüssel und Text kommen aus eigenen Abfragen unter den Sperren.
+    private const string SperreStaende = """
+        SELECT s.Id, s.Version, s.Titel, s.KlasseId, s.Faellig
+          FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j
+         CROSS APPLY
+               (
+                   SELECT a.Id, a.Version, a.Titel, a.KlasseId, a.Faellig
+                     FROM dbo.Aufgabe a WITH (UPDLOCK, ROWLOCK, INDEX(PK_Aufgabe))
+                    WHERE a.Id = j.Id
+               ) s
+        OPTION (FORCE ORDER, LOOP JOIN);
+        """;
+
+    private const string LiesKlassenschluessel = """
+        SELECT k.Id, k.Schluessel
+          FROM OPENJSON(@Klassen) WITH (Id INT '$') j
+          JOIN dbo.Klasse k ON k.Id = j.Id;
+        """;
+
+    private const string LiesBeschreibungen = """
+        SELECT b.AufgabeId, b.Text
+          FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j
+          JOIN dbo.AufgabeBeschreibung b ON b.AufgabeId = j.Id;
+        """;
+
+    private const string LiesLabelsDerAufgaben = """
+        SELECT l.AufgabeId, l.Label, l.Faltschluessel
+          FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j
+          JOIN dbo.AufgabeLabel l ON l.AufgabeId = j.Id
+         ORDER BY l.AufgabeId, l.Position;
+        """;
+
+    // Der Stand für alle Aufgaben einer Scheibe in einer Anweisung: nur die Spalten, die sich ändern (die Schalter sagen welche), der Stand um eins, und nur dort, wo er
+    // noch der gelesene ist — die Zeilenzahl beweist es dem Aufrufer. Das Komma statt JOIN hält die Regel, dass nur das Lesen des Boards `JOIN dbo.Aufgabe` schreibt (Wächter R4); gemeint ist die Aufgabenzeile als Ziel des UPDATE.
+    private const string SchreibeStaende = """
+        UPDATE a
+           SET Version = a.Version + 1,
+               GeaendertAm = @Jetzt,
+               GeaendertVonBenutzerId = @BenutzerId,
+               Titel = CASE WHEN j.TitelSetzen = 1 THEN j.Titel ELSE a.Titel END,
+               KlasseId = CASE WHEN j.KlasseSetzen = 1 THEN j.KlasseId ELSE a.KlasseId END,
+               Faellig = CASE WHEN j.FaelligSetzen = 1 THEN j.Faellig ELSE a.Faellig END
+          FROM OPENJSON(@Zeilen) WITH (Id            UNIQUEIDENTIFIER '$.id',
+                                       Version       INT              '$.version',
+                                       TitelSetzen   BIT              '$.titelSetzen',
+                                       Titel         NVARCHAR(400)    '$.titel',
+                                       KlasseSetzen  BIT              '$.klasseSetzen',
+                                       KlasseId      INT              '$.klasse',
+                                       FaelligSetzen BIT              '$.faelligSetzen',
+                                       Faellig       DATE             '$.faellig') j
+             , dbo.Aufgabe a WITH (ROWLOCK, INDEX(PK_Aufgabe))
+         WHERE a.Id = j.Id
+           AND a.Version = j.Version
+        OPTION (FORCE ORDER, LOOP JOIN);
+        """;
+
+    private const string EntferneLabelsDerAufgaben = """
+        DELETE
+          FROM dbo.AufgabeLabel
+         WHERE AufgabeId IN (SELECT j.Id FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j);
+        """;
+
+    private const string FuegeLabelsDerAufgabenEin = """
+        INSERT INTO dbo.AufgabeLabel (AufgabeId, Position, Label, Faltschluessel)
+             SELECT j.AufgabeId, j.Position, j.Label, j.Faltschluessel
+               FROM OPENJSON(@Zeilen) WITH (AufgabeId      UNIQUEIDENTIFIER '$.a',
+                                            Position       TINYINT          '$.p',
+                                            Label          NVARCHAR(100)    '$.l',
+                                            Faltschluessel NVARCHAR(100)    '$.f') j;
+        """;
+
+    private const string EntferneBeschreibungenDerAufgaben = """
+        DELETE
+          FROM dbo.AufgabeBeschreibung
+         WHERE AufgabeId IN (SELECT j.Id FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j);
+        """;
+
+    private const string ErsetzeBeschreibungenDerAufgaben = """
+        UPDATE b
+           SET Text = j.Text
+          FROM dbo.AufgabeBeschreibung b
+          JOIN OPENJSON(@Zeilen) WITH (Id UNIQUEIDENTIFIER '$.id', Text NVARCHAR(MAX) '$.text') j
+            ON b.AufgabeId = j.Id;
+
+        INSERT INTO dbo.AufgabeBeschreibung (AufgabeId, Text)
+             SELECT j.Id, j.Text
+               FROM OPENJSON(@Zeilen) WITH (Id UNIQUEIDENTIFIER '$.id', Text NVARCHAR(MAX) '$.text') j
+              WHERE NOT EXISTS
+                    (
+                        SELECT 1
+                          FROM dbo.AufgabeBeschreibung b
+                         WHERE b.AufgabeId = j.Id
+                    );
+        """;
+
     // Nur die geänderten Spalten stehen im SET (Angriffsmatrix I0101 P1); die Teile sind Konstanten, die Werte Parameter.
     private const string SchreibeStandAnfang = """
         UPDATE dbo.Aufgabe
@@ -207,6 +306,109 @@ internal sealed class AufgabenRepository
         return staende.SingleOrDefault();
     }
 
+    // Sammelwege (A00152): die Zeilen einer Scheibe in der Reihenfolge der Liste sperren und lesen. Die Aufrufer geben die Scheiben aufsteigend nach der Ordnung des Servers.
+    public async Task<IReadOnlyList<GesperrteAufgabe>> SperreStaendeAsync(SqlTransaktion transaktion, IReadOnlyList<Guid> scheibe, CancellationToken ct)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(scheibe.Select(kennung => kennung.ToString("D")));
+        var zeilen = await transaktion.LiesAsync(SperreStaende, [new("@Aufgaben", json)], leser => new Sperrzeile(leser.GetGuid(0), leser.GetInt32(1), leser.GetString(2),
+            leser.IsDBNull(3) ? null : leser.GetInt32(3), leser.IsDBNull(4) ? null : leser.GetFieldValue<DateOnly>(4)), ct);
+        var klassen = zeilen.Where(zeile => zeile.KlasseId is not null).Select(zeile => zeile.KlasseId!.Value).Distinct().ToArray();
+        var schluessel = new Dictionary<int, string>();
+        if (klassen.Length > 0)
+        {
+            var klassenjson = System.Text.Json.JsonSerializer.Serialize(klassen);
+            foreach (var zeile in await transaktion.LiesAsync(LiesKlassenschluessel, [new("@Klassen", klassenjson)], leser => (leser.GetInt32(0), leser.GetString(1)), ct))
+            {
+                schluessel[zeile.Item1] = zeile.Item2;
+            }
+        }
+
+        return zeilen.Select(zeile => new GesperrteAufgabe(zeile.Id,
+            new GesperrterAufgabenstand(zeile.Version, "", zeile.Titel, zeile.KlasseId, zeile.KlasseId is int klasse ? schluessel[klasse] : null, zeile.Faellig))).ToList();
+    }
+
+    // Die Beschreibungstexte der genannten Aufgaben (nur die, die eine haben), unter den Sperren der Aufgabenzeilen.
+    public async Task<Dictionary<Guid, string>> LiesBeschreibungenAsync(SqlTransaktion transaktion, IReadOnlyCollection<Guid> aufgaben, CancellationToken ct)
+    {
+        var texte = new Dictionary<Guid, string>();
+        foreach (var scheibe in aufgaben.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(scheibe.Select(kennung => kennung.ToString("D")));
+            foreach (var zeile in await transaktion.LiesAsync(LiesBeschreibungen, [new("@Aufgaben", json)], leser => (leser.GetGuid(0), leser.GetString(1)), ct))
+            {
+                texte[zeile.Item1] = zeile.Item2;
+            }
+        }
+
+        return texte;
+    }
+
+    // Die Labels der genannten Aufgaben in einer Anweisung, in der Reihenfolge der Positionen.
+    public async Task<Dictionary<Guid, Labelliste>> LiesLabelsDerAufgabenAsync(SqlTransaktion transaktion, IReadOnlyCollection<Guid> aufgaben, CancellationToken ct)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(aufgaben.Select(kennung => kennung.ToString("D")));
+        var zeilen = await transaktion.LiesAsync(LiesLabelsDerAufgaben, [new("@Aufgaben", json)],
+            leser => (Aufgabe: leser.GetGuid(0), Label: new Aufgabenlabel(leser.GetString(1), leser.GetString(2))), ct);
+        return zeilen.GroupBy(zeile => zeile.Aufgabe).ToDictionary(gruppe => gruppe.Key, gruppe => new Labelliste(gruppe.Select(zeile => zeile.Label)));
+    }
+
+    // Eine Anweisung je Scheibe zu höchstens Sammelgrenze.HoechstensZeilenJeAnweisung Zeilen (Eskalation der Sperren, ADR-0098 Entscheidung 3).
+    public async Task SchreibeStaendeAsync(SqlTransaktion transaktion, IReadOnlyList<Standschreibung> zeilen, int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        foreach (var scheibe in zeilen.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(scheibe.Select(zeile => new
+            {
+                id = zeile.Id,
+                version = zeile.GelesenerStand,
+                titelSetzen = zeile.Aenderungen.Titel is not null,
+                titel = zeile.Aenderungen.Titel?.Neu,
+                klasseSetzen = zeile.Aenderungen.Klasse is not null,
+                klasse = zeile.Aenderungen.Klasse?.Neu,
+                faelligSetzen = zeile.Aenderungen.Faellig is not null,
+                faellig = zeile.Aenderungen.Faellig?.Neu?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+            }));
+            Abfrageparameter[] parameter = [new("@Zeilen", json), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId)];
+            var geschrieben = await transaktion.FuehreAusAsync(SchreibeStaende, parameter, ct);
+            if (geschrieben != scheibe.Length)
+            {
+                throw new InvalidOperationException("Der gesperrte Stand einer Aufgabe hat sich unter der Sperre verändert.");
+            }
+        }
+    }
+
+    public async Task ErsetzeLabelsAsync(SqlTransaktion transaktion, IReadOnlyList<(Guid Aufgabe, Labelliste Neu)> zeilen, CancellationToken ct)
+    {
+        foreach (var scheibe in zeilen.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            var kennungen = System.Text.Json.JsonSerializer.Serialize(scheibe.Select(zeile => zeile.Aufgabe.ToString("D")));
+            await transaktion.FuehreAusAsync(EntferneLabelsDerAufgaben, [new("@Aufgaben", kennungen)], ct);
+        }
+
+        var labelzeilen = zeilen.SelectMany(zeile => Enumerable.Range(0, zeile.Neu.Labelanzahl).Select(position =>
+            new { a = zeile.Aufgabe, p = (byte)(position + 1), l = zeile.Neu[position].Text, f = zeile.Neu[position].Faltschluessel }));
+        foreach (var scheibe in labelzeilen.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            await transaktion.FuehreAusAsync(FuegeLabelsDerAufgabenEin, [new("@Zeilen", System.Text.Json.JsonSerializer.Serialize(scheibe))], ct);
+        }
+    }
+
+    // Eine leere Beschreibung entfernt ihre Zeile (wie SchreibeBeschreibungAsync), jede andere ersetzt oder legt sie an.
+    public async Task SchreibeBeschreibungenAsync(SqlTransaktion transaktion, IReadOnlyList<(Guid Aufgabe, string Text)> zeilen, CancellationToken ct)
+    {
+        var zuEntfernen = zeilen.Where(zeile => zeile.Text.Length == 0).Select(zeile => zeile.Aufgabe.ToString("D")).ToArray();
+        foreach (var scheibe in zuEntfernen.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            await transaktion.FuehreAusAsync(EntferneBeschreibungenDerAufgaben, [new("@Aufgaben", System.Text.Json.JsonSerializer.Serialize(scheibe))], ct);
+        }
+
+        var zuSetzen = zeilen.Where(zeile => zeile.Text.Length > 0).Select(zeile => new { id = zeile.Aufgabe, text = zeile.Text });
+        foreach (var scheibe in zuSetzen.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            await transaktion.FuehreAusAsync(ErsetzeBeschreibungenDerAufgaben, [new("@Zeilen", System.Text.Json.JsonSerializer.Serialize(scheibe))], ct);
+        }
+    }
+
     public async Task<Labelliste> LiesLabelsAsync(SqlTransaktion transaktion, Guid id, CancellationToken ct)
     {
         var labels = await transaktion.LiesAsync(LiesLabels, [new("@AufgabeId", id)], leser => new Aufgabenlabel(leser.GetString(0), leser.GetString(1)), ct);
@@ -288,25 +490,28 @@ internal sealed class AufgabenRepository
         await transaktion.FuehreAusAsync(ErsetzeBeschreibung, [new("@AufgabeId", id), new("@Text", text)], ct);
     }
 
-    private static GesperrterAufgabenstand LiesStand(SqlDataReader leser)
+    private static GesperrterAufgabenstand LiesStand(SqlDataReader leser) => LiesStandAb(leser, 0);
+
+    // Die Spalten Version, Text, Titel, KlasseId, Schluessel, Faellig ab der Stelle `beginn`.
+    private static GesperrterAufgabenstand LiesStandAb(SqlDataReader leser, int beginn)
     {
         int? klasseId = null;
         string? klassenschluessel = null;
-        var hatKlasse = !leser.IsDBNull(3);
+        var hatKlasse = !leser.IsDBNull(beginn + 3);
         if (hatKlasse)
         {
-            klasseId = leser.GetInt32(3);
-            klassenschluessel = leser.GetString(4);
+            klasseId = leser.GetInt32(beginn + 3);
+            klassenschluessel = leser.GetString(beginn + 4);
         }
 
         DateOnly? faellig = null;
-        var hatFaelligkeit = !leser.IsDBNull(5);
+        var hatFaelligkeit = !leser.IsDBNull(beginn + 5);
         if (hatFaelligkeit)
         {
-            faellig = leser.GetFieldValue<DateOnly>(5);
+            faellig = leser.GetFieldValue<DateOnly>(beginn + 5);
         }
 
-        return new GesperrterAufgabenstand(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), klasseId, klassenschluessel, faellig);
+        return new GesperrterAufgabenstand(leser.GetInt32(beginn), leser.GetString(beginn + 1), leser.GetString(beginn + 2), klasseId, klassenschluessel, faellig);
     }
 
     private static object OderDbNull<T>(T? wert) where T : struct
@@ -373,6 +578,13 @@ internal sealed class AufgabenRepository
 }
 
 internal sealed record GesperrterAufgabenstand(int Version, string Text, string Titel, int? KlasseId, string? Klassenschluessel, DateOnly? Faellig);
+
+internal sealed record Sperrzeile(Guid Id, int Version, string Titel, int? KlasseId, DateOnly? Faellig);
+
+internal sealed record GesperrteAufgabe(Guid Id, GesperrterAufgabenstand Stand);
+
+// Eine geänderte Aufgabe für die Mengenschreibung: der gelesene Stand und die Felder, die sich ändern.
+internal sealed record Standschreibung(Guid Id, int GelesenerStand, Feldaenderungen Aenderungen);
 
 internal sealed record Herkunftsbestand(int Anzahl, bool IstVorhanden);
 

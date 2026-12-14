@@ -10,8 +10,12 @@ public sealed partial class JsonleserTests
     // (etwa neben der Lesestelle in Jsonanfrage.cs) macht R10 rot, auch wenn sie dieselbe Zeile wiederholt.
     private static readonly (string Projekt, string Datei, int Fundstellen, string Grund)[] BenannteLeser =
     [
-        ("KanbanE.Web", "Jsonanfrage.cs", 1, "die eine Lesestelle der Wege: liest den Körper begrenzt (Body.ReadAtLeastAsync) und gibt ihn an Jsonkoerper"),
-        ("KanbanE.BL", Path.Combine("Fremdtext", "Jsonkoerper.cs"), 3, "die Tür selbst: Prüfdurchlauf und Parsen mit denselben Leseoptionen"),
+        ("KanbanE.Web", "Jsonanfrage.cs", 2,
+            "die Lesestelle der Wege: liest den Körper begrenzt (Body.ReadAtLeastAsync, bei den Sammelwegen wachsend mit Body.ReadAsync, I0036 F5) und gibt ihn an Jsonkoerper"),
+        ("KanbanE.BL", Path.Combine("Fremdtext", "Jsonkoerper.cs"), 4,
+            "die Tür selbst: Prüfdurchlauf und Parsen mit denselben Leseoptionen, dazu NeuerLeser für die Zählung der Sammelwege (eine Quelle der Optionen)"),
+        ("KanbanE.BL", Path.Combine("Aufgaben", "Sammeln", "Sammelzaehlung.cs"), 1,
+            "zählt die Elemente eines Arrays nur als Token; der Interactor ruft vorher Jsonkoerper.IstTextgueltig, die Lesung danach geht durch die Tür (Matrix I0036 D3)"),
         ("KanbanE.Web", "ApiBeschreibung.cs", 1, "liest das eigene OpenAPI-Dokument, keinen Fremdtext"),
         ("KanbanE.BL", Path.Combine("Aufgaben", "Lesen", "Feldjson.cs"), 2, "liest JSON aus der eigenen Datenbank"),
         ("KanbanE.BL", Path.Combine("Boards", "Ansicht", "Kartenmetadatenjson.cs"), 1, "liest ausschließlich SQL-Projektionen per DbDataReader"),
@@ -41,13 +45,15 @@ public sealed partial class JsonleserTests
     [Test]
     public void R10_eine_zweite_Leseform_in_der_Tuer_wird_gemeldet_auch_wenn_ihr_Text_gleich_ist()
     {
-        var lesestelle = new Fundstelle("Jsonanfrage.cs", 47, "var gelesen = await anfrage.Body.ReadAtLeastAsync(puffer, puffer.Length);");
-        var zweite = new Fundstelle("Jsonanfrage.cs", 90, lesestelle.Text);
-        var zweiteForm = new Fundstelle("Jsonanfrage.cs", 91, "using var dokument = JsonDocument.Parse(inhalt);");
+        var begrenzt = new Fundstelle("Jsonanfrage.cs", 47, "var gelesen = await anfrage.Body.ReadAtLeastAsync(puffer, puffer.Length);");
+        var wachsend = new Fundstelle("Jsonanfrage.cs", 70, "var neu = await anfrage.Body.ReadAsync(puffer.AsMemory(gelesen), ct);");
+        var dritte = new Fundstelle("Jsonanfrage.cs", 90, begrenzt.Text);
+        var dritteForm = new Fundstelle("Jsonanfrage.cs", 91, "using var dokument = JsonDocument.Parse(inhalt);");
 
-        Assert.That(Abseits([("KanbanE.Web", lesestelle)]), Is.Empty, "die eine Lesestelle ist erlaubt");
-        Assert.That(Abseits([("KanbanE.Web", lesestelle), ("KanbanE.Web", zweite)]), Has.Count.EqualTo(2), "die gleichlautende zweite Zeile ist keine zweite Ausnahme");
-        Assert.That(Abseits([("KanbanE.Web", lesestelle), ("KanbanE.Web", zweiteForm)]), Has.Count.EqualTo(2));
+        Assert.That(Abseits([("KanbanE.Web", begrenzt), ("KanbanE.Web", wachsend)]), Is.Empty, "die zwei benannten Lesestellen sind erlaubt");
+        Assert.That(Abseits([("KanbanE.Web", begrenzt), ("KanbanE.Web", wachsend), ("KanbanE.Web", dritte)]), Has.Count.EqualTo(3),
+            "die gleichlautende dritte Zeile ist keine weitere Ausnahme");
+        Assert.That(Abseits([("KanbanE.Web", begrenzt), ("KanbanE.Web", wachsend), ("KanbanE.Web", dritteForm)]), Has.Count.EqualTo(3));
     }
 
     private static List<string> Abseits(IEnumerable<(string Projekt, Fundstelle Fund)> funde)

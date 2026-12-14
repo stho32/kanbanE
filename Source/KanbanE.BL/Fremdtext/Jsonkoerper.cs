@@ -68,6 +68,9 @@ public static class Jsonkoerper
         return false;
     }
 
+    // Die Leseoptionen der Tür für Leser mit eigenem Utf8JsonReader (Zählung der Sammelwege): eine Quelle der Optionen, nie eigene daneben.
+    internal static Utf8JsonReader NeuerLeser(ReadOnlySpan<byte> inhalt) => new(inhalt, Leseoptionen);
+
     public static bool IstTextgueltig(ReadOnlySpan<byte> inhalt)
     {
         var leser = new Utf8JsonReader(inhalt, Leseoptionen);

@@ -76,28 +76,13 @@ internal static class Aufgabenaenderungsendpunkt
     {
         Aenderungsergebnis.AufgabeGeaendert geaendert => AntworteGeaendert(benutzer, geaendert),
         Aenderungsergebnis.AufgabeUnveraendert unveraendert => Results.Ok(Aufgabenleseantwort.Aus(unveraendert.Aufgabe)),
-        Aenderungsergebnis.AenderungUngueltig ungueltig => WeiseAb(kontext, 400, Grundtext(ungueltig.Grund)),
-        Aenderungsergebnis.FeldUngueltig ungueltig => WeiseAb(kontext, 400, Feldgrundtext(ungueltig.Grund)),
+        Aenderungsergebnis.AenderungUngueltig ungueltig => WeiseAb(kontext, 400, Aenderungscodes.Text(ungueltig.Grund)),
+        Aenderungsergebnis.FeldUngueltig ungueltig => WeiseAb(kontext, 400, Aenderungscodes.Text(ungueltig.Grund)),
         Aenderungsergebnis.KlasseUnbekannt unbekannt => WeiseAb(kontext, 400, "klasse.unbekannt", unbekannt.Kennung),
         Aenderungsergebnis.AenderungOhneSichtbareAufgabe => WeiseAb(kontext, 404, "aufgabe.nicht-gefunden"),
         Aenderungsergebnis.OhneBearbeitungsrecht verboten => WeiseAb(kontext, 403, "recht.fehlt", verboten.Kennung),
         Aenderungsergebnis.StandVeraltet veraltet => WeiseAb(kontext, 409, "aufgabe.veraltet", veraltet.Kennung),
         _ => throw new InvalidOperationException("Unbekannter Ausgang beim Ändern einer Aufgabe.")
-    };
-
-    private static string Grundtext(Beschreibungsgrund grund) => grund switch
-    {
-        Beschreibungsgrund.ZuLang => "beschreibung.zu-lang",
-        Beschreibungsgrund.UngueltigesZeichen => "beschreibung.ungueltig",
-        _ => throw new InvalidOperationException("Unbekannter Grund einer ungültigen Beschreibung.")
-    };
-
-    private static string Feldgrundtext(Feldgrund grund) => grund switch
-    {
-        Feldgrund.TitelUngueltig => "titel.ungueltig",
-        Feldgrund.LabelsUngueltig => "labels.ungueltig",
-        Feldgrund.FaelligUngueltig => "faellig.ungueltig",
-        _ => throw new InvalidOperationException("Unbekannter Grund eines ungültigen Felds.")
     };
 
     private static IResult AntworteGeaendert(AngemeldeterBenutzer benutzer, Aenderungsergebnis.AufgabeGeaendert geaendert)

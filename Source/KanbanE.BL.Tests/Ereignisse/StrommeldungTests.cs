@@ -16,6 +16,7 @@ public sealed class StrommeldungTests
         ("aufgabe.umgeordnet", ["id", "art", "board", "zeit", "aufgabe", "spalte", "vonSpalte"]),
         ("aufgabe.angelegt", ["id", "art", "board", "zeit", "aufgabe", "spalte"]),
         ("aufgabe.geaendert", ["id", "art", "board", "zeit", "aufgabe"]),
+        ("aufgaben.geaendert", ["id", "art", "board", "zeit", "zahl"]),
         ("aufgabe.kommentiert", ["id", "art", "board", "zeit", "aufgabe"]),
         ("aufgabe.fortschritt", ["id", "art", "board", "zeit", "aufgabe"]),
         ("info.geaendert", ["id", "art", "board", "zeit"]),
@@ -52,7 +53,7 @@ public sealed class StrommeldungTests
     {
         foreach (var (art, schluessel) in FelderJeArt)
         {
-            var rahmen = Strommeldung.Bilde(new GeschriebenesEreignis(7, 1, art, Zeit, Aufgabe, 5, 3), "entwicklung");
+            var rahmen = Strommeldung.Bilde(new GeschriebenesEreignis(7, 1, art, Zeit, Aufgabe, 5, 3, Zahl: 3), "entwicklung");
             Assert.That(rahmen, Is.Not.Null, art);
             var daten = Daten(rahmen);
             Assert.That(daten.EnumerateObject().Select(feld => feld.Name), Is.EqualTo(schluessel), art);

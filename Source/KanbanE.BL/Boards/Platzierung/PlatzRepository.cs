@@ -183,6 +183,105 @@ internal sealed class PlatzRepository
          ORDER BY b.Titel, b.Slug;
         """;
 
+    // Die Mengenform von LiesSichtbarePlaetzeDerAufgabe für einen Sammelaufruf: dieselben Plätze mit denselben Rechten, für viele Aufgaben in einer Anweisung (ADR-0098 Entscheidung 8).
+    private static readonly string LiesSichtbarePlaetzeJeAufgabe = $$"""
+        SELECT p.AufgabeId, b.Id, b.Slug, b.Titel, s.Id, s.Name,
+               CAST(
+                   CASE
+                       WHEN EXISTS
+                            (
+                                SELECT 1
+                                  FROM dbo.BoardRecht bearbeitbar
+                                 WHERE bearbeitbar.BoardId = b.Id
+                                   AND bearbeitbar.BenutzerId = @BenutzerId
+                                   AND bearbeitbar.Stufe >= @Bearbeiten
+                            )
+                       THEN 1
+                       ELSE 0
+                   END AS BIT),
+               CAST(
+                   CASE
+                       WHEN EXISTS
+                            (
+                                SELECT 1
+                                  FROM dbo.BoardRecht administrierbar
+                                 WHERE administrierbar.BoardId = b.Id
+                                   AND administrierbar.BenutzerId = @BenutzerId
+                                   AND administrierbar.Stufe >= @Administrator
+                            )
+                       THEN 1
+                       ELSE 0
+                   END AS BIT)
+          FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j
+          JOIN dbo.Platz  p ON p.AufgabeId = j.Id
+          JOIN dbo.Board  b ON b.Id = p.BoardId
+          JOIN dbo.Spalte s ON s.BoardId = b.Id
+                           AND s.Id = p.SpalteId
+         WHERE {{Boardzustand.Aktiv("b")}}
+           AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}
+         ORDER BY p.AufgabeId, b.Titel, b.Slug;
+        """;
+
+    // Verwaist wie LiesVerwaisteAufgabe: die Aufgabe gibt es und sie hat gar keine Platzzeile.
+    private const string LiesVerwaisteAufgaben = """
+        SELECT j.Id
+          FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j
+         WHERE EXISTS
+               (
+                   SELECT 1
+                     FROM dbo.Aufgabe a
+                    WHERE a.Id = j.Id
+               )
+           AND NOT EXISTS
+               (
+                   SELECT 1
+                     FROM dbo.Platz p
+                    WHERE p.AufgabeId = j.Id
+               );
+        """;
+
+    private static readonly string LiesBoardsDerAufgaben = $$"""
+        SELECT p.AufgabeId, p.BoardId
+          FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j
+          JOIN dbo.Platz p ON p.AufgabeId = j.Id
+          JOIN dbo.Board b ON b.Id = p.BoardId
+         WHERE {{Boardzustand.Aktiv("b")}}
+         ORDER BY p.AufgabeId, p.BoardId;
+        """;
+
+    // Für jede genannte Aufgabe die sichtbaren Plätze des Aufrufers (keine Zeile = keine Plätze) und, nur für den Superadmin, die verwaisten: zwei Anweisungen, gleich viele
+    // für sichtbare, unsichtbare und unbekannte Aufgaben.
+    internal async Task<Dictionary<Guid, SichtbarePlaetze>> LiesSichtbareJeAufgabeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, IReadOnlyCollection<Guid> aufgaben,
+        CancellationToken ct)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(aufgaben.Select(aufgabe => aufgabe.ToString("D")));
+        Abfrageparameter[] parameter =
+        [
+            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@Bearbeiten", (byte)Boardstufe.Bearbeiten), new("@Administrator", (byte)Boardstufe.Administrator),
+            new("@Aufgaben", json)
+        ];
+        var zeilen = await tx.LiesAsync(LiesSichtbarePlaetzeJeAufgabe, parameter,
+            leser => (Aufgabe: leser.GetGuid(0), Platz: new SichtbarerPlatz(leser.GetInt32(1), leser.GetString(2), leser.GetString(3), leser.GetInt32(4), leser.GetString(5),
+                leser.GetBoolean(6), leser.GetBoolean(7))), ct);
+        var verwaiste = new HashSet<Guid>();
+        if (benutzer.IstSuperadmin)
+        {
+            verwaiste.UnionWith(await tx.LiesAsync(LiesVerwaisteAufgaben, [new("@Aufgaben", json)], leser => leser.GetGuid(0), ct));
+        }
+
+        var jeAufgabe = zeilen.GroupBy(zeile => zeile.Aufgabe).ToDictionary(gruppe => gruppe.Key, gruppe => gruppe.Select(zeile => zeile.Platz).ToList());
+        return aufgaben.ToDictionary(aufgabe => aufgabe, aufgabe =>
+            new SichtbarePlaetze(jeAufgabe.GetValueOrDefault(aufgabe) ?? [], verwaiste.Contains(aufgabe) && !jeAufgabe.ContainsKey(aufgabe)));
+    }
+
+    // Meldungen gehen an jedes nicht gelöschte, nicht archivierte Board der Aufgabe, unabhängig davon, wer schreibt — hier für viele Aufgaben in einer Anweisung.
+    internal async Task<Dictionary<Guid, List<int>>> LiesBoardsDerAufgabenAsync(SqlTransaktion tx, IReadOnlyCollection<Guid> aufgaben, CancellationToken ct)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(aufgaben.Select(aufgabe => aufgabe.ToString("D")));
+        var zeilen = await tx.LiesAsync(LiesBoardsDerAufgaben, [new("@Aufgaben", json)], leser => (Aufgabe: leser.GetGuid(0), Board: leser.GetInt32(1)), ct);
+        return zeilen.GroupBy(zeile => zeile.Aufgabe).ToDictionary(gruppe => gruppe.Key, gruppe => gruppe.Select(zeile => zeile.Board).ToList());
+    }
+
     // Die Mengenvariante für die Liste: dieselben Plätze wie LiesSichtbarePlaetzeDerAufgabe, für viele Aufgaben in einer Abfrage (die Zahl der Abfragen hängt nicht vom limit ab).
     private static readonly string LiesSichtbarePlaetzeDerAufgaben = $$"""
         SELECT p.AufgabeId, b.Slug, b.Titel, s.Id, s.Name

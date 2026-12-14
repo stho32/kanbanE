@@ -12,6 +12,7 @@ public static class Strommeldung
     private const string Aufgabe = "aufgabe";
     private const string Spalte = "spalte";
     private const string VonSpalte = "vonSpalte";
+    private const string Zahl = "zahl";
     private static readonly string[] Grundfelder = ["id", "art", "board", "zeit"];
 
     // Zusätzliche Felder je Art, in der Reihenfolge des Rahmens; die Arten ohne Eintrag tragen nur die Grundfelder.
@@ -21,6 +22,7 @@ public static class Strommeldung
         ["aufgabe.umgeordnet"] = [Aufgabe, Spalte, VonSpalte],
         ["aufgabe.angelegt"] = [Aufgabe, Spalte],
         ["aufgabe.geaendert"] = [Aufgabe],
+        ["aufgaben.geaendert"] = [Zahl],
         ["aufgabe.kommentiert"] = [Aufgabe],
         ["aufgabe.fortschritt"] = [Aufgabe],
         ["info.geaendert"] = [],
@@ -96,6 +98,7 @@ public static class Strommeldung
         Aufgabe => ereignis.AufgabeId is { } kennung && kennung != Guid.Empty ? kennung.ToString("D") : null,
         Spalte => Spaltenzahl(ereignis.SpalteId),
         VonSpalte => Spaltenzahl(ereignis.VonSpalteId),
+        Zahl => ereignis.Zahl,
         _ => null
     };
 
