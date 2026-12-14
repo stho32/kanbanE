@@ -97,6 +97,34 @@ internal sealed partial class Anmeldeseite
         await Expect(_seite.Locator("#board-popover")).ToBeHiddenAsync();
     }
 
+    public async Task PruefeEinrichtenNachNeuladenAsync(string seite)
+    {
+        await Boardsicht.WechsleZurAdresseAsync("#/board/entwicklung/" + seite);
+        await NeuLadenAsync();
+        await Expect(_seite.Locator("span[aria-current=page]")).ToBeVisibleAsync();
+        await BereiteEinrichtenVorAsync("Menü");
+        await Expect(_seite.GetByRole(AriaRole.Menuitem, new() { Name = "Einrichten, Kürzel g dann e" })).ToBeVisibleAsync();
+        await _seite.Keyboard.PressAsync("Escape");
+        await FolgeAsync("p");
+        await Expect(_seite.Locator("#personen-titel")).ToBeVisibleAsync();
+        await FolgeAsync("e");
+        await Expect(Boardtitelfeld).ToHaveValueAsync("Entwicklung");
+    }
+
+    public async Task PruefeKeinEinrichtenNachNeuladenDerRechteseiteAsync()
+    {
+        await Boardsicht.WechsleZurAdresseAsync("#/board/entwicklung/rechte");
+        await NeuLadenAsync();
+        await Expect(_seite.Locator("#rechte-sperre-titel")).ToBeVisibleAsync();
+        await BereiteEinrichtenVorAsync("Menü");
+        await Expect(_seite.GetByRole(AriaRole.Menuitem, new() { Name = "Benutzer, Kürzel g dann p" })).ToBeVisibleAsync();
+        await Expect(_seite.GetByRole(AriaRole.Menuitem, new() { Name = "Einrichten, Kürzel g dann e" })).ToHaveCountAsync(0);
+        await _seite.Keyboard.PressAsync("Escape");
+        var vorher = _seite.Url;
+        await FolgeAsync("e");
+        Assert.That(_seite.Url, Is.EqualTo(vorher));
+    }
+
     private Task<int> WechselzahlAsync() => _seite.EvaluateAsync<int>("() => window.wechsel");
 
     private async Task FolgeAsync(string taste)

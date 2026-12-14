@@ -32,7 +32,9 @@
     return antwort.status === 200 && antwort.inhalt.slug === slug && typeof antwort.inhalt.titel === "string";
   }
 
+  // Die Einrichtungsseiten zeigen ihre Navigation erst nach bestätigtem Verwaltungsrecht: nach dem Neuladen kennt nur diese Stelle es.
   function zeigeEinrichtenNavigation(behaelterDomElement, slug, aktiveSeite) {
+    kanbanE.navigation.setzeBoard({ slug, recht: "administrator" });
     const vorlageDomElement = document.getElementById("board-einrichten-navigation");
     const navigationDomElement = vorlageDomElement.content.cloneNode(true);
     for (const linkDomElement of navigationDomElement.querySelectorAll("[data-einrichten]")) {

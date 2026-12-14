@@ -75,4 +75,28 @@ public sealed class HauptnavigationTests
             "#/instanz/git-remotes", "#/instanz/transkripte", "#/instanz/nummernkreise"
         });
     }
+
+    [TestCase("allgemein")]
+    [TestCase("rechte")]
+    [TestCase("spalten")]
+    [TestCase("klassen")]
+    [TestCase("anwendungen")]
+    [TestCase("berichte")]
+    [TestCase("termine")]
+    [TestCase("transkripte")]
+    public async Task Wenn_eine_Einrichtungsseite_neu_geladen_wird_dann_bleibt_Einrichten_in_Menue_und_Kuerzel(string einrichtungsseite)
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await using var seite = await welt.MeldeImBrowserAnAsync("mi");
+        await seite.PruefeEinrichtenNachNeuladenAsync(einrichtungsseite);
+    }
+
+    [Test]
+    public async Task Wenn_ein_Nichtverwalter_die_Rechteseite_neu_laedt_dann_wird_Einrichten_nicht_angeboten()
+    {
+        await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await welt.GegebenHatAsync("tk", "bearbeiten");
+        await using var seite = await welt.MeldeImBrowserAnAsync("tk");
+        await seite.PruefeKeinEinrichtenNachNeuladenDerRechteseiteAsync();
+    }
 }
