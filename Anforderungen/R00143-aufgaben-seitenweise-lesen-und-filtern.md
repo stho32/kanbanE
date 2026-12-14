@@ -135,14 +135,14 @@ Als Superadmin `sa` möchte ich in der Liste jede Aufgabe auf einem aktiven Boar
 - Reihenfolge fest: neueste Anlage zuerst; `limit` 1–200, Vorgabe 50; `nach` ist der Cursor aus `weiter`.
 - `weiter` ist genau dann gesetzt, wenn nach der Seite noch mindestens eine sichtbare, passende Aufgabe folgt.
 - Filter `board`, `spalte` (nur mit `board`), `klasse` (Schlüssel oder `none`), `signal` (Schlüssel oder `any`), `zustaendige` (Kürzel), `label` (höchstens 100 Zeichen), je höchstens einmal, und-verknüpft.
-- Unbekannter Filtername, doppelter Name und nicht existierender Filterwert (Klasse, Signal, Kürzel) sind 400; Board oder Spalte unbekannt oder unsichtbar ist byte-gleich 404.
+- Unbekannter Filtername, doppelter Name und nicht existierender Filterwert (Signal, Kürzel) sind 400; ein Klassenschlüssel, der weder Vorgabe der Instanz ist noch auf einem für den Aufrufer sichtbaren Board vorkommt, bekommt byte-gleich dieselbe 400 wie einer, den es nirgends gibt (`none` bleibt Sonderwert; PO #35, `AI-Team/po-entscheidungen.md` Zeile 545); Board oder Spalte unbekannt oder unsichtbar ist byte-gleich 404.
 - `GET /api/aufgaben/{kreis}/{nummer}` liefert das Aufgabenbild wie der GUID-Weg; unbekannt, falsche Schreibweise des Kreises und nicht sichtbar sind dieselbe 404.
 - Beide Wege gehen mit Sitzung und mit API-Key und stehen mit Parametern und Fehlern in der API-Beschreibung.
 - Jede Aufgabe trägt eine unveränderliche Anlagefolge, die beim Einfügen über jeden Schreibweg vergeben wird; bestehende Aufgaben bekommen sie in der Reihenfolge ihrer Anlage.
 
 ## Nicht-funktionale Anforderungen
 - Performance: am Messbestand (100 000 Aufgaben, 1 000 Boards) antwortet jede Seite — erste und tiefe, ohne Filter, mit jedem Filter und mit drei zusammen, `limit` 50 — in p95 < 300 ms einschließlich der Zusatzabfragen; abgenommen in der Messreihe am Programm mit drei Benutzern (40 Boards sichtbar; nur Board 7 mit 10 000 Karten; Superadmin), vorher/nachher bei vergleichbarer Last. Im Gate steht nur der Mechanismus: dieselbe Zahl Zusatzabfragen bei `limit` 1, 50 und 200.
-- Sicherheit: eine Sichtbarkeitsregel für Liste und Einzelwege (Äquivalenztest); Filterwerte nur als Datenbankparameter; das Protokoll nennt nie Filterwerte, Titel oder Slugs im Wortlaut; `Cache-Control: no-store`.
+- Sicherheit: eine Sichtbarkeitsregel für Liste und Einzelwege (Äquivalenztest); Filterwerte nur als Datenbankparameter; das Protokoll nennt nie Filterwerte, Titel oder Slugs im Wortlaut, den Direktweg nur als Vorlage `/api/aufgaben/{kreis}/{nummer}`; `Cache-Control: no-store`.
 - Größe der Beschreibung: Kurzform ≤ 24 576 B, Vollform ≤ 49 152 B, Scheibe ≤ 16 384 B — gemessen, Grenzen unverändert.
 
 ## Akzeptanzkriterien
@@ -156,7 +156,7 @@ Als Superadmin `sa` möchte ich in der Liste jede Aufgabe auf einem aktiven Boar
 - [ ] Gegeben ein Lauf mit `limit=7`, wenn zwischen den Seiten Aufgaben angelegt, bewegt und mit Labels versehen werden, dann kommt jede Aufgabe, die beim Start vorhanden war und durchgehend passt, genau einmal (0 Doppel, 0 Fehlende).
 - [ ] Gegeben `limit=0`, `201`, `01` oder `+5`, wenn die Liste gerufen wird, dann 400 `lesen.limit-ungueltig`; ohne `limit` gilt 50.
 - [ ] Gegeben ein unlesbarer Cursor, einer mit 65 Zeichen oder einer mit falscher Version in `nach`, wenn die Liste gerufen wird, dann 400 `lesen.cursor-ungueltig`.
-- [ ] Gegeben eine Seite, deren nächste Aufgabe für den Aufrufer unsichtbar ist, wenn die Seite geliefert wird, dann nennt `weiter` nur die letzte gelieferte Aufgabe; Seite und `weiter` sind mit und ohne die unsichtbare Aufgabe byte-gleich.
+- [ ] Gegeben eine Seite, deren nächste Aufgabe für den Aufrufer unsichtbar ist, wenn die Seite geliefert wird, dann nennt `weiter` nur die letzte gelieferte Aufgabe; die Antwort ist mit und ohne die unsichtbare Aufgabe byte-gleich bis auf die Zahl `Eingang` im Cursor (`weiter`, beim Folgeaufruf `nach`; Zeile 8 der festen Ausnahmeliste, A00144, PO #35 Zeile 546): `weiter` ist in beiden Welten gesetzt oder in beiden leer, und der Vergleich nimmt genau `weiter` und `nach` aus — dieselbe Abweichung in einem anderen Feld (Element, `boards`, Direktweg) macht ihn rot.
 
 ### Filter
 - [ ] Gegeben jeder Name der Positivliste (`board`, `spalte`, `klasse`, `signal`, `zustaendige`, `label`, `nach`, `limit`) und jeder andere Name (darunter `Board`, `lable`, `schluessel`, `reserviert`, `archiv`), wenn er gesendet wird, dann wirkt jeder Name der Liste, und jeder andere ist 400 `lesen.filter-ungueltig` (Abtastung über die ganze Liste, nicht Beispiele).
@@ -169,6 +169,7 @@ Als Superadmin `sa` möchte ich in der Liste jede Aufgabe auf einem aktiven Boar
 - [ ] Gegeben eine Welt mit Aufgaben auf sichtbarem, unsichtbarem, archiviertem und gelöschtem Board, auf zwei Boards teils sichtbar und ohne Board, wenn jeder der Benutzer eingeladen, Bearbeiter, Administrator, ohne Recht und Superadmin alle Seiten bei `limit` 1, 50 und 200 liest, dann ist die Menge genau die der Aufgaben, die er über die Einzelwege sieht.
 - [ ] Gegeben `board=personal` (unsichtbar) und `board=gibt-es-nicht`, wenn `mi` die Liste ruft, dann dieselbe 404 `board.nicht-gefunden`, byte-gleich; eine Spalte eines anderen Boards ist 404 `spalte.nicht-gefunden`; ein sichtbares Board ohne Treffer ist 200 mit leerer Seite.
 - [ ] Gegeben eine Aufgabe auf „Entwicklung“ und „Personal“, wenn `mi` sie in der Liste liest, dann nennt `boards` nur „Entwicklung“, und kein Text von „Personal“ steht in der Antwort.
+- [ ] Gegeben die Klasse `kl-p`, die nur das für `mi` unsichtbare Board „Personal“ eingeführt hat, und `klasse=gibt-es-nicht`, wenn `mi` die Liste mit je einem der beiden ruft, dann zweimal dieselbe 400 `lesen.filter-ungueltig`, byte-gleich; ein Schlüssel der Instanzvorgabe ohne Treffer ist 200 mit leerer Seite, und `kl-p` ist für die Administratorin von „Personal“ 200 (Matrix D6, Mutant M6).
 - [ ] Gegeben ein Label, eine Zuständige oder ein Signal, das nur an Aufgaben auf unsichtbaren Boards vorkommt, wenn `mi` danach filtert, dann dieselbe leere Seite wie für einen Wert, den es nirgends gibt.
 - [ ] Gegeben `mi` liest Seite 1 mit Aufgaben von „Entwicklung“, wenn ihr das Recht entzogen wird und sie `weiter` folgt, dann enthält Seite 2 keine Aufgabe von „Entwicklung“.
 - [ ] Gegeben 5 Aufgaben ohne Board, wenn `sa` und `mi` alle Seiten lesen, dann sieht `sa` sie mit `boards: []`, `mi` nicht.
@@ -185,6 +186,7 @@ Als Superadmin `sa` möchte ich in der Liste jede Aufgabe auf einem aktiven Boar
 - [ ] Gegeben eine Seite mit `limit` 1, 50 und 200, wenn sie gelesen wird, dann zählt der Lese-Ort jedes Mal dieselbe Zahl Zusatzabfragen, höchstens vier.
 - [ ] Gegeben eine Aufgabe, die über `POST /api/aufgaben` angelegt wird, und eine, die ausgegliedert wird, wenn die Liste danach gelesen wird, dann stehen beide vor allen älteren; kein Schreibweg ändert die Anlagefolge einer bestehenden Aufgabe.
 - [ ] Gegeben ein Datenbankfehler beim Lesen mit `label=<Markenwort>`, wenn die Liste gerufen wird, dann 500, und das Protokoll enthält das Markenwort nicht.
+- [ ] Gegeben der Direktweg mit einem Markenwort als Kreis und der Nummer `987654321` — auch als `/API/AUFGABEN/…`, mit leeren Abschnitten (`//api/aufgaben//…`) und mit Endschrägstrich, mit den Antworten 200, 400, 401 und 404 —, wenn das Protokoll danach gelesen wird, dann steht als Pfad in jeder Zeile nur die Vorlage `/api/aufgaben/{kreis}/{nummer}`, und weder das Markenwort noch `987654321` kommen im Protokoll vor (ADR-0097 Nr. 5, Matrix G4, Mutant M13).
 
 ## Betroffene Verzeichnisstruktur
 Logik der Liste in `Source/KanbanE.BL/Aufgaben/Liste/` (Interactor, Abfrageform, Cursor, Lese-Repository, A00151); Prädikat neben `SichtbarePlaetze` in `Source/KanbanE.BL/Boards/Platzierung/`; Kreis und Nummer als zweite Eingabe in `Source/KanbanE.BL/Aufgaben/Lesen/`; Migration in `Source/KanbanE.BL/Migrationen/`; dünne Adapter in `Source/KanbanE.Web/Aufgaben/`; Tests spiegeln die Themenordner in `KanbanE.BL.Tests`, `KanbanE.BL.IntegrationTests` und `KanbanE.AcceptanceTests` (Testsprache `Aufgaben/`, `Sichtbarkeit/`, `Api/`).
@@ -229,7 +231,7 @@ Grundlage: [ADR-0097](../Dokumentation/ADRs/0097-aufgaben-seitenweise-lesen-und-
 Nach `test-pyramide`; Ebene je Kriterium:
 - **Unit:** Abfrageform mit Abtastung der Positivliste, Cursor-Rundlauf und -Grenzen, Form von Kreis und Nummer.
 - **Integration gegen den Interactor** (echte Test-Datenbank): Äquivalenztest Liste gegen `SiehtDieAufgabe` (Welt mit allen Fällen, fünf Benutzerarten, `limit` 1/50/200, Superadmin-Durchgriff und verwaiste Aufgabe), Lauftest auf Doppel und Fehlende (feste Eingriffspunkte, zufällige Reihenfolge mit Seed, nicht an Wartezeit gebunden), Zähler der Zusatzabfragen, Filter einzeln und kombiniert, Einschleusung, Migration samt Rückfüllung und Architekturtest „kein Weg schreibt `Eingang`“.
-- **Akzeptanz über den echten Einstieg** (API-Treiber, Sitzung und Key): Kriterium des Features, 400/404 byte-gleich, Sichtbarkeitstest S1–S6 um beide Wege, Beschreibung und Größe, Protokoll ohne Filterwert.
+- **Akzeptanz über den echten Einstieg** (API-Treiber, Sitzung und Key): Kriterium des Features, 400/404 byte-gleich, Sichtbarkeitstest S1–S6 um beide Wege, Beschreibung und Größe, Protokoll ohne Filterwert und mit dem Direktweg nur als Vorlage.
 - **E2E (Browser):** keiner — keine Oberfläche, nicht Hot Path.
 - **Rot-Beleg:** jeder neue Test war einmal rot (vor dem Bau oder über die Mutanten in B1457, B1460, B1462, B1468).
 - **Messung (kein Gate):** Messreihe p95 < 300 ms am Messbestand, Werte im Bericht.
@@ -269,3 +271,5 @@ Optionen (ADR-0097): Seitenform C (Schlüssel-Cursor über neue Anlagefolge) —
 - Alle neun Filter jetzt mit leeren Tabellen: Schema ohne Schreiber, geratene Form von Reservierung und Archiv.
 
 Drei Amigos (still, Empfehlung gilt): Grenzwert `limit` 200/201 und Label 100/101 → aufgenommen; Leerfall (sichtbares Board ohne Treffer, Wert ohne Treffer) → aufgenommen als 200 leer; Fehlfall (Wert nur auf unsichtbarem Board) → aufgenommen als byte-gleich leer; Seite genau `limit` lang am Ende → aufgenommen (`limit=120` bei 120 sichtbaren).
+
+**Nachtrag 2026-12-14** (Karte #35, Lauf 35-planer-2; PO `AI-Team/po-entscheidungen.md` Zeilen 545–546, Berichte 35-product-owner-2 und 35-architekt-2; ADR-0097 Nr. 2, 5, 6; A00144 Zeile 8; Angriffsmatrix-I0035 D6, F5, G4): (1) Filter `klasse` gilt gegen die sichtbare Menge — Funktionale Anforderung „nicht existierender Filterwert“ präzisiert, Kriterium `kl-p` gegen `gibt-es-nicht` neu unter „Nur Sichtbares“; (2) Kriterium „nächste Aufgabe unsichtbar“: `weiter`/`nach` tragen die Zahl `Eingang` als achte Zeile der festen Ausnahmeliste, der Rest der Antwort bleibt byte-gleich; (3) Kriterium „Direktweg im Protokoll nur als Vorlage“ neu, dazu Nicht-funktionale Anforderung Sicherheit und Tests. User Stories keine betroffen.
