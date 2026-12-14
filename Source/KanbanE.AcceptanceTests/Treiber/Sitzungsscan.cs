@@ -17,17 +17,18 @@ internal static class Sitzungsscan
         () => {
           const quellen = [];
           const nimm = (ort, text) => { if (text !== null && text !== undefined && String(text).length > 0) quellen.push([ort, String(text)]); };
+          const wo = e => { const w = []; for (let x = e; x && x !== document.body && w.length < 4; x = x.parentElement) w.push(x.tagName.toLowerCase() + (x.id ? '#' + x.id : '')); return w.join(' < '); };
           nimm('outerHTML', document.documentElement.outerHTML);
           nimm('document.title', document.title);
           for (const e of document.querySelectorAll('*')) {
             const tag = e.tagName.toLowerCase();
-            for (const a of e.attributes) nimm('<' + tag + ' ' + a.name + '>', a.name + '=' + a.value);
+            for (const a of e.attributes) nimm('<' + tag + ' ' + a.name + '> in ' + wo(e), a.name + '=' + a.value);
             if (tag === 'input' || tag === 'textarea' || tag === 'select') {
               nimm('<' + tag + '>.value', e.value);
               if (tag === 'input' && (e.type === 'checkbox' || e.type === 'radio')) nimm('<input>.checked', e.checked ? e.value : '');
               if (tag === 'select') for (const o of e.options) if (o.selected) nimm('<option>.selected', o.value + ' ' + o.text);
             }
-            if (tag === 'template') nimm('template.content', e.innerHTML);
+            if (tag === 'template') nimm('template.content in #' + e.id, e.innerHTML);
             if (e.shadowRoot) nimm('shadowRoot', e.shadowRoot.innerHTML);
           }
           for (const speicher of [['localStorage', window.localStorage], ['sessionStorage', window.sessionStorage]]) {
@@ -50,11 +51,15 @@ internal static class Sitzungsscan
             const eltern = k.parentElement && k.parentElement.tagName.toLowerCase();
             if (eltern === 'script' || eltern === 'style') continue;
             const text = k.textContent.replace(/\s+/g, ' ').trim();
-            if (text.length > 0) texte.push(text);
+            if (text.length > 0) {
+              const weg = [];
+              for (let e = k.parentElement; e && e !== document.body && weg.length < 4; e = e.parentElement) weg.push(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''));
+              texte.push(text + ' @ ' + weg.join(' < '));
+            }
           }
           for (const t of document.querySelectorAll('template')) {
             const l2 = document.createTreeWalker(t.content, NodeFilter.SHOW_TEXT);
-            for (let k = l2.nextNode(); k; k = l2.nextNode()) { const text = k.textContent.replace(/\s+/g, ' ').trim(); if (text.length > 0) texte.push(text); }
+            for (let k = l2.nextNode(); k; k = l2.nextNode()) { const text = k.textContent.replace(/\s+/g, ' ').trim(); if (text.length > 0) texte.push(text + ' @ template'); }
           }
           return texte;
         }
@@ -134,19 +139,27 @@ internal static class Sitzungsscan
     // frisch einmal vorkommt. Jeder Überschuss mit seinem Text; die erlaubte Ansage zieht der Aufrufer ab.
     public static IReadOnlyList<string> Ueberschuss(IReadOnlyList<string> frisch, IReadOnlyList<string> nachDemEnde)
     {
-        var rest = frisch.GroupBy(text => text).ToDictionary(gruppe => gruppe.Key, gruppe => gruppe.Count());
+        var rest = frisch.GroupBy(Text).ToDictionary(gruppe => gruppe.Key, gruppe => gruppe.Count());
         var mehr = new List<string>();
-        foreach (var text in nachDemEnde)
+        foreach (var eintrag in nachDemEnde)
         {
+            var text = Text(eintrag);
             if (rest.TryGetValue(text, out var anzahl) && anzahl > 0)
             {
                 rest[text] = anzahl - 1;
                 continue;
             }
 
-            mehr.Add(text);
+            mehr.Add(eintrag);
         }
 
         return mehr;
+    }
+
+    // Verglichen wird der Text; der Ort („ @ …“) hilft nur beim Finden des Überschusses.
+    public static string Text(string eintrag)
+    {
+        var ende = eintrag.LastIndexOf(" @ ", StringComparison.Ordinal);
+        return ende < 0 ? eintrag : eintrag[..ende];
     }
 }

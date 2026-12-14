@@ -102,7 +102,8 @@ internal sealed class Sitzungsendeprobe : IAsyncDisposable
 
     public static async Task<Sitzungsendeprobe> GegebenAsync()
     {
-        var welt = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: true);
+        var welt = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: true,
+            umgebung: new Dictionary<string, string> { ["KANBANE_HERZSCHLAG"] = "1" });
         var probe = new Sitzungsendeprobe(welt);
         try
         {
@@ -270,7 +271,7 @@ internal sealed class Sitzungsendeprobe : IAsyncDisposable
         var befunde = (await Sitzungsscan.TasteAsync(Seite, _suchwerte)).Select(fund => $"{schritt}: Fund an {fund.Ort}: «{fund.Wert}»").ToList();
         var frisch = await FrischeAnmeldeseiteAsync();
         var jetzt = await Sitzungsscan.TextknotenAsync(Seite);
-        var mehr = Sitzungsscan.Ueberschuss(frisch, jetzt).Where(text => !ErlaubteAnsagen.Contains(text)).ToList();
+        var mehr = Sitzungsscan.Ueberschuss(frisch, jetzt).Where(eintrag => !ErlaubteAnsagen.Contains(Sitzungsscan.Text(eintrag))).ToList();
         befunde.AddRange(mehr.Select(text => $"{schritt}: Textüberschuss gegenüber der frischen Seite: «{text}»"));
         befunde.AddRange(await BefundeZumSpeicherAsync(schritt));
         var anzeige = await Seite.EvaluateAsync<string?>("() => window.localStorage.getItem('kanbanE.anzeige')");

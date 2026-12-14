@@ -75,9 +75,10 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
 
     // personalTerminZuerst: false legt den Termin von „Personal“ nach denen von „Entwicklung“ an (Positivkontrolle der Ausnahme, Matrix F14).
     // personalSchreibtZuerst: false legt Spalte, Aufgabe und Kommentar von „Personal“ nach allem Neuen von „Entwicklung“ an (Positivkontrolle, Matrix E8).
-    public static async Task<Sichtbarkeitswelt> GegebenAsync(bool mitPersonal, bool personalTerminZuerst = true, bool personalSchreibtZuerst = true)
+    public static async Task<Sichtbarkeitswelt> GegebenAsync(bool mitPersonal, bool personalTerminZuerst = true, bool personalSchreibtZuerst = true,
+        IReadOnlyDictionary<string, string>? umgebung = null)
     {
-        var welt = new Sichtbarkeitswelt(await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(), mitPersonal);
+        var welt = new Sichtbarkeitswelt(await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(umgebung: umgebung), mitPersonal);
         try
         {
             await welt.BaueAsync(personalTerminZuerst, personalSchreibtZuerst);
