@@ -1,6 +1,6 @@
 ---
 id: R00142
-status: Neu
+status: Erledigt
 datum: 2026-12-14
 ---
 
@@ -115,26 +115,26 @@ Als Bearbeiterin `mi`, die nur Tab, Enter und Esc benutzt, möchte ich den Schal
 ## Akzeptanzkriterien
 
 ### Wahl je Benutzer (F0109)
-- [ ] Gegeben `mi` hat nie eine Wahl getroffen, wenn ihre Vorlieben gelesen werden, dann sind die Tastenkürzel „an“.
-- [ ] Gegeben `mi` hat das Thema „Dunkel“, wenn sie die Tastenkürzel ausschaltet, dann nennt eine zweite Sitzung von `mi` „aus“ und „Dunkel“, und `jb` hat weiter „an“.
-- [ ] Gegeben `mi` hat „an“, wenn eine Änderung mit `"false"`, `1` oder `null` als Wert, mit doppelter Angabe, mit einer unbekannten Angabe oder ohne Angabe eintrifft, dann wird sie als ungültige Anfrage abgewiesen, und `mi` hat weiter „an“.
-- [ ] Gegeben ein Benutzer ohne gespeicherte Vorlieben, wenn gleichzeitig das Thema „Hell“ und „Tastenkürzel aus“ gesetzt werden, dann gelten danach beide (eine gespeicherte Wahl mit „Hell“ und „aus“), keine Änderung scheitert.
-- [ ] Gegeben ein Zugang mit Key statt Sitzung, wenn er die Tastenkürzel ändern will, dann wird er abgewiesen (Sitzung erforderlich).
+- [x] Gegeben `mi` hat nie eine Wahl getroffen, wenn ihre Vorlieben gelesen werden, dann sind die Tastenkürzel „an“.
+- [x] Gegeben `mi` hat das Thema „Dunkel“, wenn sie die Tastenkürzel ausschaltet, dann nennt eine zweite Sitzung von `mi` „aus“ und „Dunkel“, und `jb` hat weiter „an“.
+- [x] Gegeben `mi` hat „an“, wenn eine Änderung mit `"false"`, `1` oder `null` als Wert, mit doppelter Angabe, mit einer unbekannten Angabe oder ohne Angabe eintrifft, dann wird sie als ungültige Anfrage abgewiesen, und `mi` hat weiter „an“.
+- [x] Gegeben ein Benutzer ohne gespeicherte Vorlieben, wenn gleichzeitig das Thema „Hell“ und „Tastenkürzel aus“ gesetzt werden, dann gelten danach beide (eine gespeicherte Wahl mit „Hell“ und „aus“), keine Änderung scheitert.
+- [x] Gegeben ein Zugang mit Key statt Sitzung, wenn er die Tastenkürzel ändern will, dann wird er abgewiesen (Sitzung erforderlich).
 
 ### Wirkung an jedem Ort (F0110)
-- [ ] Gegeben die Tastenkürzel sind „aus“, wenn an Board, Aufgabenfenster, „Benutzer“, „Alle Boards“, „Einrichten“ und „Neue Aufgabe“ die Taste jedes dort registrierten Zeichenkürzels gedrückt wird, dann löst keines aus; mit „an“ lösen dieselben aus (Abtastung über alle registrierten Kürzel, nicht über Beispiele).
-- [ ] Gegeben die Tastenkürzel sind „aus“, wenn `g` gedrückt wird, dann beginnt keine Folge, und ein folgendes `p` bewirkt nichts.
-- [ ] Gegeben die Tastenkürzel sind „aus“, wenn `Strg+Enter` in „Neue Aufgabe“ oder Esc im Aufgabenfenster gedrückt wird, dann wirken sie wie bei „an“.
-- [ ] Gegeben ein Kürzel `x`, das später registriert wird, wenn die Tastenkürzel „aus“ sind, dann löst `x` nichts aus, ohne dass eine Liste angepasst wird.
+- [x] Gegeben die Tastenkürzel sind „aus“, wenn an Board, Aufgabenfenster, „Benutzer“, „Alle Boards“, „Einrichten“ und „Neue Aufgabe“ die Taste jedes dort registrierten Zeichenkürzels gedrückt wird, dann löst keines aus; mit „an“ lösen dieselben aus (Abtastung über alle registrierten Kürzel, nicht über Beispiele).
+- [x] Gegeben die Tastenkürzel sind „aus“, wenn `g` gedrückt wird, dann beginnt keine Folge, und ein folgendes `p` bewirkt nichts.
+- [x] Gegeben die Tastenkürzel sind „aus“, wenn `Strg+Enter` in „Neue Aufgabe“ oder Esc im Aufgabenfenster gedrückt wird, dann wirken sie wie bei „an“.
+- [x] Gegeben ein Kürzel `x`, das später registriert wird, wenn die Tastenkürzel „aus“ sind, dann löst `x` nichts aus, ohne dass eine Liste angepasst wird.
 
 ### Schalter (F0111)
-- [ ] Gegeben `mi` mit „an“ am Board, wenn sie unter „Anzeige“ auf „aus“ stellt, dann bewirken `b`, `n` und `g p` sofort nichts, ohne Neuladen.
-- [ ] Gegeben `mi` hat in einem Browser „aus“ gewählt, wenn sie sich in einem anderen Browser anmeldet, dann ist der Schalter dort „aus“, und `b`, `n`, `g p` bewirken nichts.
-- [ ] Gegeben das Sichern scheitert, wenn `mi` von „an“ auf „aus“ stellt, dann steht „Nicht gespeichert“ mit „Tastenkürzel bleiben an.“, der Schalter steht auf „an“, und `b` wirkt.
-- [ ] Gegeben `mi` hat „aus“, wenn sie nur mit Tab und Enter im Kontomenü „Tastenkürzel“ wählt, dann liegt der Fokus in der Kürzelhilfe auf dem Schalter, und mit der Leertaste und Esc ist „an“ gewählt und die Hilfe geschlossen.
-- [ ] Gegeben `mi` hat „an“, wenn sie `?` drückt, dann liegt der Fokus auf der Überschrift der Kürzelhilfe.
-- [ ] Gegeben `sa` hat „aus“ und öffnet die Kürzelhilfe am Board, wenn er die Liste liest, dann stehen `n`, `b`, „g dann b“, „g dann p“, „g dann e“ und `?` mit dem Zusatz „aus“ da und nichts fehlt gegenüber „an“.
-- [ ] Gegeben `mi` stellt den Schalter in der Kürzelhilfe um, wenn sie danach „Anzeige“ öffnet, dann zeigt der Schalter dort denselben Stand.
+- [x] Gegeben `mi` mit „an“ am Board, wenn sie unter „Anzeige“ auf „aus“ stellt, dann bewirken `b`, `n` und `g p` sofort nichts, ohne Neuladen.
+- [x] Gegeben `mi` hat in einem Browser „aus“ gewählt, wenn sie sich in einem anderen Browser anmeldet, dann ist der Schalter dort „aus“, und `b`, `n`, `g p` bewirken nichts.
+- [x] Gegeben das Sichern scheitert, wenn `mi` von „an“ auf „aus“ stellt, dann steht „Nicht gespeichert“ mit „Tastenkürzel bleiben an.“, der Schalter steht auf „an“, und `b` wirkt.
+- [x] Gegeben `mi` hat „aus“, wenn sie nur mit Tab und Enter im Kontomenü „Tastenkürzel“ wählt, dann liegt der Fokus in der Kürzelhilfe auf dem Schalter, und mit der Leertaste und Esc ist „an“ gewählt und die Hilfe geschlossen.
+- [x] Gegeben `mi` hat „an“, wenn sie `?` drückt, dann liegt der Fokus auf der Überschrift der Kürzelhilfe.
+- [x] Gegeben `sa` hat „aus“ und öffnet die Kürzelhilfe am Board, wenn er die Liste liest, dann stehen `n`, `b`, „g dann b“, „g dann p“, „g dann e“ und `?` mit dem Zusatz „aus“ da und nichts fehlt gegenüber „an“.
+- [x] Gegeben `mi` stellt den Schalter in der Kürzelhilfe um, wenn sie danach „Anzeige“ öffnet, dann zeigt der Schalter dort denselben Stand.
 
 ## Betroffene Verzeichnisstruktur
 Server: Migration in `Source/KanbanE.BL/Migrationen/`, Topic Vorlieben in `Source/KanbanE.BL/Vorlieben/` (`VorliebenSetzen`, `Vorliebenfeld`, `Anzeigevorlieben`, `IVorliebenzugriff`, `VorliebenRepository`), Adapter in `Source/KanbanE.Web/Vorlieben/` und die `Werantwort`. Oberfläche in `Source/KanbanE.Web/wwwroot/`: `tasten.js`, `vorlieben.js`, `anzeige.js`, `kuerzelhilfe.js`, `anmeldung.js`. Tests in `Source/KanbanE.AcceptanceTests/Testfaelle/Vorlieben/` (API, Integration, Browser des Schalters) und `Testfaelle/Oberflaeche/` (`Treiber/Tastenprobe.cs`, Abtasttest).
