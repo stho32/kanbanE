@@ -70,7 +70,7 @@
     zeigeZustand("Aufgabe lädt …");
     if (!fensterDomElement.open) {
       fensterDomElement.showModal();
-      tasten.oeffneFenster(ORT);
+      tasten.oeffneFenster(ORT, "Aufgabenfenster");
     }
 
     schliessenDomElement.focus();
@@ -735,6 +735,15 @@
   }
 
   function abschnitt(eintrag) {
+    const kuerzel = eintrag.kuerzel;
+    if (kuerzel) {
+      tasten.registriere({ ort: ORT, fenster: true, kombination: kuerzel.taste, text: kuerzel.text,
+        angeboten: kuerzel.angeboten, aktion: function () {
+          if (gewaehlteAnsicht !== INHALT) waehleAnsicht(INHALT, false);
+          kuerzel.aktion();
+        } });
+    }
+
     let ort = "frei";
     if (eintrag.ort === "daten") {
       ort = "daten";

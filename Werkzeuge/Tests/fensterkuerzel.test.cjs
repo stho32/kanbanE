@@ -16,7 +16,7 @@ for (const [name, taste, text] of [
     const abschnitte = [];
     const aufgabenfenster = { abschnitt: eintrag => abschnitte.push(eintrag) };
     const datei = path.resolve(__dirname, "../../Source/KanbanE.Web/wwwroot/aufgabe-" + name + ".js");
-    vm.runInNewContext(fs.readFileSync(datei, "utf8"), { window: { kanbanE: { aufgabenfenster } } });
+    vm.runInNewContext(fs.readFileSync(datei, "utf8"), { window: { addEventListener() {}, kanbanE: { aufgabenfenster } } });
     const eintrag = abschnitte.find(teil => teil.name === name);
     assert.equal(eintrag.kuerzel?.taste, taste);
     assert.equal(eintrag.kuerzel.text, text);
