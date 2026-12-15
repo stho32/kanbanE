@@ -671,7 +671,7 @@ internal sealed partial class Beschreibungspruefung
                 [("neu", Form)]);
             yield return new(("POST", BeschreibungApi.Aufgabenweg),
                 () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{proben.Boardslug()}}"}"""),
-                [("titel", Einzeilig), ("board", Form), ("zustaendige", Form), ("zeitpunkt", Form)]);
+                [("titel", Einzeilig), ("board", Form), ("zustaendige", Form), ("zeitpunkt", Form), ("key", Einzeilig)]);
             yield return new(("PATCH", "/api/aufgaben/{guid}"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""),
                 [("beschreibung", Mehrzeilig), ("titel", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form)]);
