@@ -215,7 +215,7 @@ internal static class Wegtransformer
         var status = fehler.Status.ToString(CultureInfo.InvariantCulture);
         antworten.TryGetValue(status, out var bisher);
         var beschreibung = bisher?.Description;
-        var codes = fehler.Codes;
+        var codes = fehler.AlleCodes;
         if (!string.IsNullOrEmpty(beschreibung) && !Statustexte.IstStandardtext(fehler.Status, beschreibung))
         {
             codes = $"{beschreibung} | {codes}";
@@ -227,17 +227,44 @@ internal static class Wegtransformer
             schemaname = nameof(Wartezeitantwort);
         }
 
-        var schema = new OpenApiSchemaReference(schemaname, dokument);
+        IOpenApiSchema schema = new OpenApiSchemaReference(schemaname, dokument);
+        if (fehler.TraegtEintragsfehler)
+        {
+            IOpenApiSchema eintragsform = new OpenApiSchemaReference(nameof(Eintragsfehler), dokument);
+            schema = fehler.Codes.Length > 0 ? new OpenApiSchema { OneOf = [schema, eintragsform] } : eintragsform;
+        }
+
         var inhalt = new OpenApiMediaType { Schema = schema };
         if (bisher?.Content?.TryGetValue(Json, out var bestehenderInhalt) == true && bestehenderInhalt.Schema is { } vorhandenesSchema)
         {
             inhalt = bestehenderInhalt;
-            if (mitAllgemeinerFehlerform && vorhandenesSchema is not OpenApiSchemaReference { Reference.Id: nameof(Fehlerantwort) })
+            var istAllgemeineFormNeu = mitAllgemeinerFehlerform && vorhandenesSchema is not OpenApiSchemaReference { Reference.Id: nameof(Fehlerantwort) };
+            var istEintragsformImSpiel = fehler.TraegtEintragsfehler || Alternativen(vorhandenesSchema).Any(IstEintragsfehler);
+            if (istAllgemeineFormNeu || istEintragsformImSpiel)
             {
-                inhalt.Schema = new OpenApiSchema { OneOf = [vorhandenesSchema, schema] };
+                inhalt.Schema = Schemaverbund(vorhandenesSchema, schema);
             }
         }
 
         antworten[status] = new OpenApiResponse { Description = codes, Content = new Dictionary<string, OpenApiMediaType> { [Json] = inhalt } };
+    }
+
+    private static OpenApiSchemaReference? Verweis(IOpenApiSchema schema) => schema as OpenApiSchemaReference;
+
+    private static IEnumerable<IOpenApiSchema> Alternativen(IOpenApiSchema schema) => schema.OneOf is { Count: > 0 } liste ? liste.SelectMany(Alternativen) : [schema];
+
+    private static bool IstEintragsfehler(IOpenApiSchema schema) => Verweis(schema)?.Reference.Id == nameof(Eintragsfehler);
+
+    // Teilen sich ein Fehler des Eintrags und einer des ganzen Aufrufs einen Status (403: recht.fehlt und herkunft.unzulaessig), nennt die Beschreibung beide Formen.
+    private static IOpenApiSchema Schemaverbund(IOpenApiSchema bisher, IOpenApiSchema neu)
+    {
+        var alle = Alternativen(bisher).ToList();
+        var kenntNeu = alle.Any(vorhanden => Verweis(vorhanden)?.Reference.Id == Verweis(neu)?.Reference.Id);
+        if (!kenntNeu)
+        {
+            alle.Add(neu);
+        }
+
+        return alle.Count == 1 ? alle[0] : new OpenApiSchema { OneOf = alle };
     }
 }

@@ -160,7 +160,7 @@ internal sealed partial class Beschreibungspruefung
         return antworten;
     }
 
-    private static void VergleicheMitSchema(JsonElement dokument, JsonElement schema, JsonElement wert, string ort, List<string> abweichungen)
+    internal static void VergleicheMitSchema(JsonElement dokument, JsonElement schema, JsonElement wert, string ort, List<string> abweichungen)
     {
         var alternativen = Alternativen(dokument, schema).ToArray();
         if (alternativen.Length == 1)

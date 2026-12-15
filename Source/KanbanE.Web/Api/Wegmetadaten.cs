@@ -61,6 +61,10 @@ internal static class Wegmetadaten
     public static TBuilder Fehler<TBuilder>(this TBuilder weg, int status, string codes) where TBuilder : IEndpointConventionBuilder =>
         weg.WithMetadata(new Fehlerangabe(status, codes));
 
+    // Ein Status, an dem Fehler eines Eintrags (die Antwort trägt `fehler` und `eintrag`, Schema Eintragsfehler) und gegebenenfalls Fehler des ganzen Aufrufs liegen.
+    public static TBuilder FehlerMitEintrag<TBuilder>(this TBuilder weg, int status, string eintragCodes, string ohneEintragCodes = "") where TBuilder : IEndpointConventionBuilder =>
+        weg.WithMetadata(new Fehlerangabe(status, ohneEintragCodes, eintragCodes));
+
     // Accepts<T> greift auch ins Routing ein; bei falschem Medientyp soll der Handler selbst antworten.
     public static RouteHandlerBuilder BeschreibeKoerper<T>(this RouteHandlerBuilder weg) =>
         weg.WithMetadata(new Koerperangabe(typeof(T)));
@@ -132,6 +136,11 @@ internal sealed record Abfrageangabe(string Name, string Text, JsonSchemaType Ty
 
 internal sealed record Kopfangabe(string Name, string Text, bool Erforderlich);
 
-internal sealed record Fehlerangabe(int Status, string Codes);
+internal sealed record Fehlerangabe(int Status, string Codes, string EintragCodes = "")
+{
+    public bool TraegtEintragsfehler => EintragCodes.Length > 0;
+
+    public string AlleCodes => TraegtEintragsfehler && Codes.Length > 0 ? $"{Codes} | {EintragCodes}" : $"{Codes}{EintragCodes}";
+}
 
 internal sealed record Koerperangabe(Type Typ);

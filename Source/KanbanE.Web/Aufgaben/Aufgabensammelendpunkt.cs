@@ -28,9 +28,9 @@ internal static class Aufgabensammelendpunkt
         app.MapPatch(Pfad, aendereAufgaben).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey()
             .Beschreibe("Ändert Felder von 1 bis 5000 Aufgaben in einer Transaktion: alles oder nichts, je Eintrag wie der Einzelweg. Fehler tragen den Index des Eintrags.")
             .BeschreibeKoerper<Sammeleingabe>().Produces<Sammelantwort>()
-            .Fehler(400, "sammel.leer | sammel.zu-gross | sammel.doppelt | aufgabe.ungueltig | anfrage.ungueltig | beschreibung.ungueltig | beschreibung.zu-lang "
-                + "| version.ungueltig | titel.ungueltig | klasse.unbekannt | labels.ungueltig | faellig.ungueltig")
-            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden").Fehler(409, "aufgabe.veraltet")
+            .FehlerMitEintrag(400, "sammel.doppelt | aufgabe.ungueltig | beschreibung.ungueltig | beschreibung.zu-lang | version.ungueltig | titel.ungueltig | klasse.unbekannt "
+                + "| labels.ungueltig | faellig.ungueltig", "sammel.leer | sammel.zu-gross | anfrage.ungueltig")
+            .FehlerMitEintrag(403, "recht.fehlt").FehlerMitEintrag(404, "aufgabe.nicht-gefunden").FehlerMitEintrag(409, "aufgabe.veraltet")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
@@ -149,6 +149,4 @@ internal static class Aufgabensammelendpunkt
     private sealed record Sammelantwort([property: System.Text.Json.Serialization.JsonPropertyName("aufgaben")] IReadOnlyList<Sammelantwortzeile> Aufgaben);
 
     private sealed record Sammelantwortzeile(string Aufgabe, int Version, bool Geaendert);
-
-    internal sealed record Eintragsfehler([property: System.Text.Json.Serialization.JsonRequired] string Fehler, [property: System.Text.Json.Serialization.JsonRequired] int Eintrag);
 }

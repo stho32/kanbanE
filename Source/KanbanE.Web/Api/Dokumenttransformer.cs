@@ -38,6 +38,10 @@ internal static class Dokumenttransformer
         fehler.Required = new HashSet<string> { "fehler" };
         fehler.AdditionalPropertiesAllowed = false;
         dokument.Components.Schemas[nameof(Fehlerantwort)] = fehler;
+        var eintragsfehler = await kontext.GetOrCreateSchemaAsync(typeof(Eintragsfehler), cancellationToken: ct);
+        eintragsfehler.Required = new HashSet<string> { "fehler", "eintrag" };
+        eintragsfehler.AdditionalPropertiesAllowed = false;
+        dokument.Components.Schemas[nameof(Eintragsfehler)] = eintragsfehler;
         var wartezeit = await kontext.GetOrCreateSchemaAsync(typeof(Wartezeitantwort), cancellationToken: ct);
         wartezeit.Required = new HashSet<string> { "fehler", "wartezeitSekunden" };
         dokument.Components.Schemas[nameof(Wartezeitantwort)] = wartezeit;
