@@ -147,7 +147,7 @@ ausgang = 10
 # der Fall verlangt sie daher nicht mehr, die Kappung bleibt eingeschaltet (Ausgang 10 bleibt).
 # I0028: gemessene Zeiten statt des 90. Perzentils für die neuen Key-Klassen.
 # I0210: Die gemessene Inventarklasse senkt das 90. Perzentil der Akzeptanztests. Damit passt zusätzlich StammzertifikatHerunterladenTests ins Budget.
-soll = 1793.52
+soll = 1792.49
 
 [[fall]]
 name = "I0028 – eigene API-Keys"
