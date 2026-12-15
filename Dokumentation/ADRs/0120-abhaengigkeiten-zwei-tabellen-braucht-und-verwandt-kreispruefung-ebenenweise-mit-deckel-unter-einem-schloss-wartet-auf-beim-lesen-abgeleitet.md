@@ -1,7 +1,7 @@
 # ADR-0120: Abhängigkeiten zwischen Aufgaben — zwei Tabellen (`braucht` gerichtet, `verwandt` ungerichtet), eine Zeile je Beziehung mit zwei Sichten, Kreisprüfung durch ebenenweise Suche mit Deckel unter einem Schloss, „wartet auf“ wird beim Lesen abgeleitet, nur Sichtbares wird gezeigt
 
-**Status**: Akzeptiert — die Entscheidungen gelten; drei Fragen an den PO unten mit Empfehlung (ohne Antwort gilt die Empfehlung); die Teile „archiviert“ hängen an I0111 (ADR-0117, `Vorgeschlagen` auf `karte/111`)
-**Datum**: 2026-12-15
+**Status**: Akzeptiert — die Entscheidungen gelten; drei Fragen an den PO unten mit Empfehlung (ohne Antwort gilt die Empfehlung); die Teile „archiviert“ hängen an I0111 (ADR-0117, `Vorgeschlagen` auf `karte/111`) · Nachzug 2026-12-16: N2 (Schreibplatz) `Vorgeschlagen`, bis die Messprobe grün ist; die Fragen 1–3 sind vom PO entschieden (N0)
+**Datum**: 2026-12-15 · **Nachgezogen**: 2026-12-16 (Lauf 109-architekt-2, Abschnitt „Nachzug 2026-12-16“ unten; die ursprünglichen Festlegungen bleiben stehen, der Nachzug nennt je Punkt, was er ersetzt)
 **Entscheider**: Claude (autonom, architekt, Auftrag Director, Karte #109, Lauf 109-architekt-1)
 **Kontext-Anforderung**: — (WBS I0109 Abhängigkeiten, D0011; Vision Leitplanke 3 „Abhängigkeiten als eigene Beziehung“; Betreiber 2026-11-30 wörtlich: „Vorgänger sowie unbestimmte Verknüpfungen: Relates To, Depends On und Required By-Abhängigkeiten müssen eingegeben und verwaltet werden können“)
 **Erprobt durch**: — (Bestand an `karte/109` = `main` a4308541 gelesen, nichts gebaut; die Messungen aus „Pre-Mortem“ sind als Vorschläge für Proben formuliert)
@@ -144,9 +144,116 @@ Zwei Tabellen (`AufgabeBraucht`, `AufgabeVerwandt`) ohne Kaskade, kanonische ung
 2. **Darf die Kreisabweisung ein Bit über Unsichtbares verraten** („es gibt einen Weg A → … → C“), und darf I0092 später die Nummer eines unsichtbaren Vorgängers zeigen (neue Ausnahme in der festen Liste, A00144)? Empfehlung: das Bit ja (nicht vermeidbar, ohne die Invariante aufzugeben), ohne Pfad und ohne Länge; die Nummer unsichtbarer Vorgänger erst mit I0092 und nur als Zahl, nie Titel oder Board.
 3. **Soll „Nächste Karte ziehen“ (I0038) wartende Karten überspringen?** Empfehlung: ja für Agenten, mit einem Filter `wartet=ja|nein` in der Aufgabenliste (Gleichheitsfilter der Positivliste ADR-0097) — Folgeknoten, nicht Teil von I0109; „wartet auf“ ist hier nur Anzeige und sperrt weder Bewegen noch Reservieren.
 
+## Nachzug 2026-12-16 (Lauf 109-architekt-2) — nach PO-Antworten und Angriffsmatrix
+
+Anlass: PO-Antworten (1)–(11) vom 2026-12-15/16 (`AI-Team/po-entscheidungen.md` Z. 576–588), Angriffsmatrix I0109 (`Dokumentation/Sicherheit/Angriffsmatrix-I0109.md`, Entscheidungen E-A bis E-G, Muss Z63), Bericht 109-security-reviewer-1, Frage des planers (109-planer-1). Nichts oben ist umgeschrieben; wo der Nachzug etwas ersetzt, steht „ersetzt“. Nummern bleiben (ADR-0120, A00179, Migration 0057).
+
+### N0 — Antworten des PO auf die drei Fragen (Stand 2026-12-15/16)
+
+| Frage | Antwort des PO | Gegen die Empfehlung oben |
+|---|---|---|
+| 1 / 1b erledigt auf mehreren Boards | auf **jedem** aktiven Board in der Erledigt-Spalte; Vorgänger ohne Platz **nicht erledigt**; fester Hilfesatz am Abschnitt, nie je Eintrag (Z. 576–577) | gleich |
+| 2 Bit der Kreisabweisung | **ja, genau ein Bit**, ohne Pfad und Länge, byte-gleich über Sichtbares und Unsichtbares; Meldung nennt die zwei vom Aufrufer genannten Nummern (Z. 578) | gleich, Meldung präzisiert (N1) |
+| 2b Nummer unsichtbarer Vorgänger | erst mit I0092, nur die Zahl; bis dahin „nicht sichtbar, nicht gezeigt“, auch nicht in `wartet` der Karte (Z. 579) | gleich |
+| 3 Überspringen in „Nächste Karte ziehen“ | **ja für jeden Aufrufer** des Weges `ziehen`, nicht nur Agenten; Filter `wartet=ja|nein`; Bewegen und Reservieren nie gesperrt (Z. 580) | **weicht ab** (Empfehlung: nur Agenten) |
+| (11) Filter und Ziehen | zählen **nur Sichtbares**, eine Regel für Karte, Fenster, Filter und Ziehen; kein zweites Bit (Z. 588) | folgt aus 2, 2b, 3 |
+
+Folge für Entscheidung 5: „wartet“ ist für einen Aufrufer genau das, was die Karte ihm zeigt. Der Zustand von B bleibt vom Leser unabhängig abgeleitet (Platzstand aller Plätze); gezeigt und für Filter und Ziehen gezählt wird je Leser nur, was er sehen darf.
+
+### N1 — Festlegung B (Kreismeldung): ersetzt „nennt nie … Nummer“
+
+Entscheidung 2, Festlegung B und Entscheidung 6 sagen, die Abweisung nenne „nie Pfad, Zwischenaufgabe, Nummer oder Titel“. Nach PO (2) und (8) gilt:
+
+- Die Kreismeldung (409 `abhaengigkeit.kreis`) nennt **genau die zwei Aufgaben, die der Aufrufer selbst angegeben hat** (die Wartende `A` im Pfad, das Gegenstück `B`), in Nummernform „#<B> braucht schon (direkt oder über andere Aufgaben) #<A>. Das ergäbe einen Kreis.“ (PO (8) wörtlich). **Nie** Pfad, Länge, Zwischenaufgabe, dritte Nummer oder Titel.
+- **Byte-gleich** über Sichtbares und Unsichtbares: Status, Kopfzeilen (ohne `Date`), Körper und Länge hängen nur von `(A, B)` ab, nie vom Weg dazwischen (Probe: Matrix Z41 gegen Z40, auch mit fünf unsichtbaren Zwischenaufgaben).
+- Beide Aufgaben sieht der Aufrufer (Abweisungsreihenfolge: 404 vor Recht vor Kreis), an `A` darf er bearbeiten; die zwei Nummern verraten also nichts, was er nicht schon sieht. Die Nummern setzt die Oberfläche aus der Auswahl des Nutzers (Matrix Z91, nie aus dem Fehlerkörper); ein Server-Text mit Nummern nennt nur diese zwei.
+- Hingenommen ist damit **Bit 1** (siehe N4); alles darüber hinaus ist ein Befund.
+
+### N2 — Neue Entscheidung 10: Schreibplatz vor der Verbindung, Prüfung und Schreiben als ein Stapel (Muss Z63)
+
+**Befund (Matrix Z63, am Bestandsweg gemessen, Ablage des security-reviewers).** Entscheidung 3 B nimmt das Schloss über `UPDLOCK` auf der Wächterzeile **in der Transaktion**: jeder Wartende hält dabei eine geöffnete SQL-Verbindung. Der Pool hat 100. Gemessen an der gleichen Klasse (wartende Schreiber an einer von außen gehaltenen Zeile): 60 gleichzeitige `PUT` → `GET /api/boards/entwicklung` 0,0 s; **150** gleichzeitige `PUT` → derselbe Lesepfad **14,1 s** (Pool leer, danach 150 × 200 nach ≈ 20 s). Das Schloss ist **global**; ein einziges Konto mit `bearbeiten` genügt, und die Haltezeit wächst mit der Kettenlänge (bis 100 Rundreisen bei Anweisung je Ebene). Das verletzt Qualitätsszenario 2 (Board in unter 1 s, Leitplanke 12) für alle Nutzer. Belegt: `dialog` (Matrix) und gemessen; der Entwurf unten ist noch nicht gebaut.
+
+**Optionen**
+
+| | Variante | Stärke | Schwäche |
+|---|---|---|---|
+| A | Bestand: `UPDLOCK` auf der Wächterzeile, jeder Aufruf wartet mit offener Verbindung | eine Regel, schon entschieden | Pool-Erschöpfung durch Wartende, gemessen 14,1 s für alle Lesepfade; verworfen |
+| **B** | **In-Prozess-Schreibplatz (`SemaphoreSlim(1,1)`) mit begrenzter Warteschlange vor dem Öffnen der Verbindung; Wächterzeile bleibt die Wahrheit in der Datenbank; Prüfung und Schreiben als ein T-SQL-Stapel; `LOCK_TIMEOUT`; Überlast → 503 `abhaengigkeit.beschaeftigt`.** Gewählt | Wartende halten **keine** Verbindung (asynchron wartend, wie `Pruefplatz` ADR-0019); die Datenbank-Sperre bleibt, wo mehr als ein Prozess oder der Löschweg (I0112) schreibt; Haltezeit = ein Stapel | gilt nur je Prozess; ein Konto kann die vier Schreibwege für Sekunden „beschäftigt“ machen (N4, Bit-Liste unten: kein Leck, Verfügbarkeit der Schreibwege) |
+| C | Wie B, aber `K = 8` Plätze (Vorschlag der Matrix) | scheinbar mehr Durchsatz | die Wächterzeile serialisiert ohnehin; `K − 1` Verbindungen halten wartend, nichts gewonnen; verworfen (K = 1 ist die ehrliche Zahl) |
+| D | `sp_getapplock` statt Wächterzeile | Sperre ohne Zeile | derselbe Fehler: Wartende halten Verbindungen; verworfen |
+| E | Optimistisch: ohne Schloss prüfen, beim Einfügen auf Versionszähler der Wächterzeile prüfen, wiederholen | keine Wartenden | Wiederholung ohne Obergrenze unter Last, Test trifft die Lücke nur zufällig; verworfen |
+| F | Asynchron: `202` und Auftragstabelle | entkoppelt | bricht Szenario 4 (Antwort `200` mit Leseantwort, Wiederholung idempotent) und die Reihenfolge der Abweisungen; verworfen |
+
+**Festlegung B (Reihenfolge, ersetzt die Reihenfolge in Entscheidung 4):**
+401 → Form beider GUIDs (400 `aufgabe.ungueltig`) → Selbstbezug (400 `abhaengigkeit.selbst`, **beide** Arten, N3) → Körper (413) → **kurze Leseprüfung ohne Schloss auf einer eigenen Verbindung, die vor dem Warten zurückgegeben wird**: A sichtbar (404) → Recht an A (403) → Gegenstück sichtbar (404, byte-gleich) → A archiviert (409, ab I0111) → **Schreibplatz anfordern** → **ein Stapel in einer Transaktion**: `SET LOCK_TIMEOUT`; `UPDLOCK` auf der Wächterzeile; Aufgaben A und B existieren noch (sonst 404) und A nicht archiviert; Obergrenzen (409); Kreis (409) als Schleife je Ebene mit der Besucht-Menge in einer Tabellenvariablen (Deckel 2 000 / 100 als **Parameter**, ein Quelltext der Konstanten); Einfügen oder Entfernen; Historienzeile; Commit → Platz frei → Meldungen nach dem Commit (Entscheidung 7).
+
+- **Abweisungen vor dem Platz kosten keinen Platz und keine Wächterzeile** (Matrix Z66): 400/401/403/404 füllen die Warteschlange nicht; ein Eingeladener oder ein Unsichtbares-Rater kann sie nicht belegen.
+- **Konstanten** (im Baustein, im Protokoll, nicht in der Beschreibung, nicht als Einstellung): Warteschlange `HoechsteWartende = 32` (ohne den Halter), Wartefrist am Platz 5 s, `LOCK_TIMEOUT` 5 s, Befehlsfrist 10 s. Begründung: 32 × Haltezeit (Größenordnung 10 ms, Deckelfall unter 100 ms) bleibt unter der Wartefrist; die Wartenden einer Spitze werden abgearbeitet, nicht abgewiesen.
+- **Überlast**: Warteschlange voll, Wartefrist am Platz überschritten, `LOCK_TIMEOUT` (SQL-Fehler 1222) oder Befehlsfrist ⇒ **503 `abhaengigkeit.beschaeftigt` mit `Retry-After: 1`**, **nichts geändert**, Protokollzeile mit Zähler. Nie 500, nie ein Kreis, der durchgelassen wird.
+- **503 statt 429, begründet**: 429 sagt „du (dieses Konto) bist zu schnell“ und gehört im Haus der Fehlversuchsbremse je Konto (`anmeldung.warten`, `passwort.warten`, ADR-0019); die Ursache hier ist die **gemeinsame** Auslastung der Instanz, nicht das Verhalten des Aufrufers. Für diese Klasse nutzt das Haus 503 mit `Retry-After: 1` (`Pruefplatz`, `*.ueberlastet`, ADR-0019). Ein Agent wiederholt beides; die Oberfläche zeigt eine feste Meldung (Vorschlag: „Gerade zu viel los, versuche es gleich noch einmal.“ — der Wortlaut steht nicht im freigegebenen D0011 und braucht die Bestätigung des PO, Frage 2 am Ende des Nachzugs).
+- **Rechte zwischen Leseprüfung und Stapel**: Recht und Sicht werden vor dem Warten geprüft, nicht im Stapel wiederholt. Das Fenster ist die Wartezeit am Platz (≤ 5 s); die Entscheidung ist hingenommen — in der Bestandsreihenfolge der Entscheidung 4 lag zwischen Rechteprüfung und Schreiben dieselbe Lücke (Prüfung, dann Warten am Schloss, dann Schreiben). Der Stapel wiederholt nur, was Fremdschlüssel und Zustand schützt: Existenz beider Aufgaben, A nicht archiviert.
+- **Idempotenz** bleibt: findet der Stapel die Kante, schreibt er nichts und der Aufruf antwortet `200` mit dem Stand (Szenario 4).
+- **Eine Implementierung des Kreisalgorithmus** in Produktion: der Stapel. Die reine .NET-Kreissuche aus der WBS (B1785) bleibt als **Testorakel** im Testprojekt und wird mit dem Stapel auf denselben Graphen abgeglichen (Raute, Spanne des Deckels, Ebene 100/101; Gelerntes „Regel in zwei Sprachen — Grenzwerte abgleichen“). Verfahren und Zuschnitt von B1785/B1786 entscheidet der planer (Vorschlag unten).
+
+**Abnahme (Messprobe, ersetzt „Haken NachDerPruefung“ für Z50/Z52 durch „Halter behalten“):** ein Haken zwischen Prüfung und `INSERT` ist in einem Stapel nicht möglich; die deterministische Probe (Gelerntes „Prüfen-dann-Handeln“) hält die Sperre von außen und prüft, was danach gilt.
+
+| Probe | Aufbau | Abnahme (Zähler, keine Wanduhr) | Mutant |
+|---|---|---|---|
+| **Lesepfade bleiben bei N Schreibern schnell** (Z63) | ein Fremdhalter hält die Wächterzeile; **N = 150** gleichzeitige gültige `PUT` (mehr als der Pool 100); währenddessen laufen `GET /api/boards/<slug>` und `GET /api/aufgaben/<guid>` im Takt | Sitzungen, die auf eine Sperre warten (`sys.dm_exec_requests`, `wait_type LIKE 'LCK%'`) **≤ 1** während der ganzen Last; jede Antwort der 150 ist 200, 409 oder 503 (**kein 500**); `≥ 150 − (HoechsteWartende + 1)` Aufrufe sind 503; alle Lesezugriffe antworten 200, grobe Schranke unter 3 s (Beobachtung, nicht Gate; Leitplanke 12 „grobe Schranken“, gemessene Bestandsgrenze 14,1 s) | Schreibplatz weggelassen oder `K = N` ⇒ wartende Sitzungen > 1 |
+| Warteschlange begrenzt | Schreibplatz mit kleinen Konstanten (Grenze 2), Halter im Test behalten | genau `Grenze` Wartende, der Rest sofort 503, Zähler nach dem Ende unverändert (Zurücknehmen) | Grenze ignoriert |
+| **Haltezeit = ein Stapel** (Z64) | Kette von 100 Ebenen, Deckel genau getroffen | Rundreisen unter dem Schloss ≤ 4 (Stapel, Historie, Commit); geholte Kantenzeilen ≤ 20 × 2 000 + 20 | Anweisung je Ebene |
+| **Kreis nach dem Schloss** (Z50 ersetzt) | Fremdhalter hält die Wächterzeile **und schreibt die schließende Gegenkante**; Aufruf A läuft los; Prüfung, dass A auf der Sperre wartet (Zähler); Fremdhalter committet | A antwortet **409 `kreis`**, im Graphen steht kein Kreis | Schloss weggelassen, nach der Prüfung genommen, nur auf Aufgabenzeilen: A schließt den Kreis ⇒ rot |
+| **Obergrenze im Wettlauf** (Z52 ersetzt) | derselbe Aufbau mit dem 21. `braucht` | genau 20 Kanten nach dem Ende | Zählen vor dem Schloss ⇒ 21 |
+| `LOCK_TIMEOUT` | Fremdhalter über 5 s | 503 `beschaeftigt`, nichts geändert, Protokollzeile | Frist fehlt ⇒ Aufruf hängt |
+| Verklemmung (Z54) | je 20 × Kante ↔ Signal ↔ Bewegen an denselben zwei Aufgaben | SQL-Fehler 1205 = 0; der Weg nimmt **kein** `UPDLOCK` auf `dbo.Aufgabe` | — |
+
+**Betrieb** (`rollen/architekt/testbarkeit-und-betrieb.md`): keine Konfiguration; Zähler `abhaengigkeit.beschaeftigt` und Wartezeit am Platz (Warnung ab 250 ms) im Protokoll (nie Titel, nie Nummer); der Fehlerpfad ist der 503 mit `Retry-After`. **Erster Test** (Integration, echte Datenbank): Fremdhalter hält die Wächterzeile, Schreibplatz mit Grenze 2, vier gleichzeitige `PUT` ⇒ 2 warten, 2 sofort 503, nach der Freigabe `200`; ersetzt: Schreibplatz-Konstanten, Uhr. **Löschen (I0112)** nimmt dieselbe Wächterzeile in seiner Transaktion (Matrix Z53) — Pflichtzeile der Karte I0112, kein Verbleib einer Kante zu einer gelöschten Aufgabe (Fremdschlüssel 547 ist kein zulässiger Ausgang).
+
+**Pre-Mortem N2.** (1) *Die Warteschlange ist zu klein: Agenten bekommen im Alltag 503.* Früh-Indikator: Zähler `abhaengigkeit.beschaeftigt` > 0 in einem Monat Betrieb ohne Last; Gegenmaßnahme: die Konstanten stehen im Protokoll, ein Anheben ist eine neue Entscheidung mit Messung. (2) *Ein zweiter Prozess entsteht (zwei Instanzen je Datenbank).* Die Wächterzeile trägt die Richtigkeit weiter, nur die Verbindungsfreiheit gilt je Prozess; ADR-0007 legt „eine Instanz je Datenbank“ fest. (3) *Der Stapel und die .NET-Suche weichen ab.* Abgleichtest über die Spanne, Mutant „Deckel 3 000“ rot.
+
+### N3 — E-A: `verwandt` auf sich selbst ⇒ 400 (ersetzt „nur `braucht`“ in Entscheidung 4)
+
+- `PUT` und `DELETE …/verwandt/<A>` auf `A` selbst ⇒ **400 `abhaengigkeit.selbst`** vor der Datenbank, wie bei `braucht`; ohne diese Zeile wiese der `CHECK (NiedrigId < HochId)` die Zeile ab und der Aufruf endete als 500.
+- **Wortlaut (Vorschlag analog PO (8)):** „Eine Aufgabe kann nicht mit sich selbst verwandt sein.“ Für `braucht` bleibt „Eine Aufgabe kann sich nicht selbst brauchen.“ Bestätigung durch den PO, bis dahin gilt der Vorschlag (Frage 1 am Ende des Nachzugs).
+- **Selbstvergleich auf geparsten GUIDs** (`Guid == Guid`, nach dem Parsen beider Pfadwerte), nie auf dem Text (GROSS, `%2D`, ohne Bindestriche sind dieselbe Aufgabe; Matrix Z04, Z26). Reihenfolge: nach der Form beider GUIDs (die Gegenstück-GUID ist auch bei „Selbst“ geprüft), vor dem Körper, null Rundreisen.
+- Probe: Mutant „Prüfung nur für `braucht`“ ⇒ rot (Z05); Mutant „Textvergleich“ ⇒ rot (Z04).
+
+### N4 — E-C und E-D: die Liste der hingenommenen Bits
+
+Alles, was ein Weg oder eine Antwort über Fremdes verrät, steht hier abschließend; jede weitere Aussage ist ein Befund. (Quelle der Zeilen: Matrix, „Bits, die hingenommen sind“.)
+
+| Bit | Aussage | Hingenommen durch | Was nie |
+|---|---|---|---|
+| **1** Kreis über Unsichtbares | „zwischen diesen zwei Aufgaben, die du kennst, gibt es einen Weg“ | PO (2) | Pfad, Länge, dritte Nummer, Titel, Zwischenaufgabe, Anzahl |
+| **1b** Größenbit | „von B aus sind mehr als 2 000 Aufgaben oder 100 Ebenen erreichbar“ (`zu-verzweigt`) | **diese ADR (E-C), Empfehlung; bis der PO anders entscheidet** | die Zahl, welche Aufgaben, ob sichtbar |
+| **2** Obergrenze | „B hat ≥ 200 Nachfolger“, „A hat ≥ 20 Vorgänger“, „≥ 50 verwandte“ (`ziel-voll`, `zu-viele`), unsichtbare Kanten gezählt | PO (5) und (8) für `ziel-voll`; **`zu-viele` und `verwandt` diese ADR (E-C)** | irgendeine Zahl unter der Grenze, ein Feld „insgesamt“ |
+| **3** Wartezustand | `wartet: true`, obwohl B auf allen sichtbaren Boards erledigt ist (Platz auf unsichtbarem Board) | PO (1) | Boardname, Zahl der Boards, Grund, ein Zusatz je Eintrag |
+| **4** Weckruf-Zeitbit | „an dieser Aufgabe hat sich (für dich unsichtbar) ein Vorgänger geändert“ (Meldung `aufgabe.geaendert` an einem Board, auf dem der Vorgänger nicht liegt) | **diese ADR (E-D), Empfehlung; gilt, bis der PO anders entscheidet** | GUID, Nummer, Titel des Vorgängers, Spalte, Richtung |
+
+- **Bits 1b, 2 und 4 sind hingenommen** (ausdrückliche Annahme, nicht vom PO bestätigt, außer `ziel-voll`). Der PO bestätigt zusätzlich, dass die Weckruf-Meldung nicht unter „byte-gleich zu einer Welt ohne Kante“ von R00166 K8 fällt (Frage 3 am Ende des Nachzugs).
+- **E-D, Begründung:** die Gegenvariante „nur auf Boards wecken, auf denen B liegt“ verfehlt F0156 (eine Aufgabe auf zwei Boards, die ein Leser über beide sieht, bliebe stale) und Leitplanke 12 (Live in unter 1 s in allen betroffenen Sichten). Preis: ein Leser, der nur das Board von A sieht, bekommt eine Meldung, deren Anlass er nicht sieht; die Meldung nennt weder B noch einen Grund.
+- Folge für A00144: die Liste „bewusster Ausnahmen“ verweist auf diese Tabelle (Vorschlag unten, nicht in dieser Karte geschrieben).
+
+### N5 — E-E bis E-G nach Empfehlung
+
+- **E-E Kapazität einer fremden Aufgabe füllen** (Matrix Z62): **in K1 hingenommen (Sollte).** Wer ein Board mit `bearbeiten` hat, auf dem er 200 Aufgaben anlegt, kann einer für ihn lesbaren Aufgabe `E1` ihre 200 Nachfolger füllen; der Eigner von `E1` kann die Kanten nicht entfernen (Recht gilt an der wartenden Aufgabe). Abhilfe bis dahin: Superadmin oder Board-Admin des Setzers. **Folgeknoten (nur benannt, nicht gebaut):** „eingehende Kante entfernen“ — wer an `B` bearbeiten darf, entfernt eine Kante `X braucht B`; verlangt eigene Rechtsregel (Recht an B, Sicht auf X) und einen eigenen Weg `DELETE …/gebraucht-von/{nachfolger}`; Entscheidung 4 B (sechs Wege) war dafür verworfen, die Begründung bleibt, solange kein Griefing gemessen ist.
+- **E-F `DELETE` bei unsichtbar gewordenem Gegenstück:** **wie Entscheidung 4: 404, die Kante ist für diesen Aufrufer nicht aufräumbar, bis I0092**; danach tolerant (200). Kein Leck, nur Aufräumbarkeit (Sollte).
+- **E-G Meldungsflut an ein fremdes Board** (Z82): **hingenommen.** Meldungen je Aufruf ≤ Boards(A) + Boards(B), Wiederholungen schreiben nichts; die Rate ist die des Angreifers, kein Verstärker; das Projekt kennt für diese Wege keine Anfragenbegrenzung (Leitplanke 12: grobe Schranken). Der Schreibplatz (N2) begrenzt die Rate der Schreibwege ohnehin auf die Stapelrate.
+
+### N6 — Z31: Die neuen Wege erhöhen die Version nicht
+
+Entscheidung 4 sagt es schon („Kein Versionssprung“, ADR-0048 Festlegung 4); der Nachzug macht es prüfbar, weil der nächstliegende Bestandsweg (`Aufgabensignalendpunkt`, `ErhoeheStandAsync`) das Gegenteil tut und leicht nachgebaut würde: **alle vier Wege schreiben weder `Version` noch `GeaendertAm` an A oder B und nehmen kein `UPDLOCK` auf `dbo.Aufgabe`**. Probe (Matrix Z31): nach `PUT` und `DELETE` sind `Version` und `GeaendertAm` beider Aufgaben unverändert; ein `PATCH` mit der Version von vor der Kante antwortet 200, nicht 409 (Mutant W14: `ErhoeheStand` aufgerufen ⇒ rot).
+
+### Fragen an den PO (gelten mit Empfehlung, bis eine Antwort kommt)
+
+1. Wortlaut für „verwandt auf sich selbst“: „Eine Aufgabe kann nicht mit sich selbst verwandt sein.“ (Empfehlung).
+2. Wortlaut der Überlast im Fenster bei 503 `abhaengigkeit.beschaeftigt`: „Gerade zu viel los, versuche es gleich noch einmal.“ (Empfehlung; nicht im freigegebenen D0011, die Meldung ist ein `role="alert"` an der Eingabe wie die acht anderen).
+3. Bits 1b, 2 und 4 (N4) als hingenommen bestätigen (Empfehlung: ja), samt der Feststellung, dass die Weckruf-Meldung nicht unter R00166 K8 „byte-gleich“ fällt.
+
 ## Quellen / Bezüge
 
 - WBS `Dokumentation/Planung/kanbane.md` I0109, I0092, I0111, I0112, I0097, I0070, I0038, I0035; Kartentext #109 mit Betreiberauftrag 2026-11-30; Vorgänger-Herkunft H182, H184, H245; Vision Leitplanken 3, 4, 7, 11, 12
 - A00031, A00098, A00154 (Muster Ablage und `LoeseAsync`), A00143/A00144 (Wirkung, Sichtbarkeit, Ausnahmenliste), A00139 (Berichtsbasis, Erledigt-Spalte), A00032 (Platzierung), A00080 (Verteiler), A00062 (Beschreibung)
 - ADR-0048, 0049, 0054, 0066, 0067, 0072, 0085, 0088, 0089, 0090, 0092, 0097, 0098, 0099, 0100, 0101, 0117 (`karte/111`)
 - Code: `Source/KanbanE.BL/Boards/Ansicht/Karte.cs`, `Source/KanbanE.Web/Aufgaben/Aufgabensignalendpunkt.cs`, `Source/KanbanE.BL/Migrationen/0047_aufgabe_eingang.sql` (`IX_Platz_Aufgabe`)
+- Nachzug 2026-12-16: `Dokumentation/Sicherheit/Angriffsmatrix-I0109.md` (Z05, Z26, Z31, Z41, Z43, Z50–Z54, Z61–Z66), `AI-Team/po-entscheidungen.md` Z. 576–588, Bericht 109-security-reviewer-1; ADR-0019 (`Pruefplatz`, 503 mit `Retry-After`); Messung der Pool-Erschöpfung am Bestandsweg (150 Wartende → 14,1 s) aus der Matrix
