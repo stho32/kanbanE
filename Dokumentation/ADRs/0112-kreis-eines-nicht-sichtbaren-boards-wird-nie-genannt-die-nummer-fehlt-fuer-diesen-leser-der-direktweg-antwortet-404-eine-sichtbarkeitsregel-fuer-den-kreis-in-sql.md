@@ -1,0 +1,62 @@
+# ADR-0112: Der Kreis eines nicht sichtbaren Boards wird nie genannt — die Nummer fehlt für diesen Leser, der Direktweg über Kreis und Nummer antwortet 404, eine Sichtbarkeitsregel für den Kreis in SQL
+
+**Status**: Akzeptiert — Belege sind Code und Dokumente (siehe Kontext); gebaut ist nichts. Eine Frage an den product-owner (Anzeige einer Karte ohne Nummer), bis zur Antwort gilt die Empfehlung.
+**Datum**: 2026-12-15
+**Entscheider**: Claude (autonom, architekt, Karte #309, Lauf 309-architekt-1)
+**Kontext-Anforderung**: R00136 (nur Sichtbares, überall), R00143 (Aufgaben seitenweise lesen); WBS I0090, I0035; Herkunft Angriffsmatrix-I0043 Entscheidung 2, Zeile C3
+**Erprobt durch**: — (Bestand geprobt vom security-reviewer, Bericht 43-security-reviewer-1: `GET /api/aufgaben/<guid>` und `karten` für einen Eingeladenen zeigen `kreis: personal`; die Probe der Entscheidung ist der Test unter „Konsequenzen“)
+**Ergänzt**: ADR-0089 (nicht sichtbar heißt 404; feste Ausnahmeliste), ADR-0097 (Direktweg über Kreis und Nummer), ADR-0061 (Nummernkreise), ADR-0108 (Nummer beim ersten Platz)
+
+## Kontext
+
+- **Wo der Kreis entsteht** (`code`, Worktree `karte/309` = `main` 0543f49f): Die Aufgabe trägt ihren Kreis für immer (`Aufgabe.NummernkreisId`, vergeben beim ersten Platz, `Nummernkreis.Kennung`); bei einem **eigenen** Kreis ist die Kennung der **Slug des Boards**, an dem die Aufgabe zuerst lag (A00025; Slug unveränderlich, PO #83 (1), Trigger `TR_Nummernkreis_Kennung_Fest`). Verlässt eine Aufgabe dieses Board oder liegt sie auf einem zweiten, nennt `nummer.kreis` weiter den Slug des ersten.
+- **Alle Ausgabestellen** — alle gehen durch `Nummernantwort.Aus(Aufgabennummer)` (`Source/KanbanE.Web/Nummernantwort.cs`), gelesen in drei Repositories mit je eigenem SQL: (1) `GET /api/aufgaben/{guid}` und (2) `GET /api/aufgaben/{kreis}/{nummer}` — `Aufgabenleseantwort.Nummer`, dazu `Quelle.Nummer` (nur wenn die Quelle sichtbar ist, `AufgabeLesen.cs:75-116`), SQL in `AufgabenleseRepository.cs:29-58`; (3) Karten der Boardsicht und `GET /api/boards/{slug}/spalten/{id}/karten` — `Kartenseitenantwort.Kartenantwort`, SQL in `BoardleseRepository.cs:10-17`, `LiesPlatz:166-179`; (4) `GET /api/aufgaben` — dieselbe `Kartenantwort` im `Element`, SQL in `AufgabenlisteRepository.cs:112`; (5) die Antwort von `POST /api/aufgaben` (`Aufgabenantwort`) — dort ist der Kreis immer der des Anlageorts, den der Aufrufer sieht. **Nicht betroffen**: Ereignisstrom und Verlauf (`EreignisRepository` kennt keine Nummer, nur Ids), Boardlisten und Suche (nennen Boards, nicht Aufgabennummern), `GET /api/nummernkreise` (nur Superadmin). Oberfläche: `board-sicht.js` (`nummerAlsText`, Karte), `aufgabe-fenster.js` (Kopf, Vollnummer, Quelle), `aufgabe-neu.js`, `aufgabe-teilaufgaben.js` — alle lesen nur, was die API liefert.
+- **Zweites Leck, im Befund nicht genannt**: Der Direktweg löst `kreis` + `nummer` mit `Aufgabensichtbarkeit` auf, ohne Prüfung des Kreises (`AufgabenleseRepository.cs:145-153`). Ein Eingeladener von „Entwicklung“ kann `GET /api/aufgaben/<geratener-slug>/<n>` aufrufen: 200, wenn dort eine für ihn sichtbare Aufgabe liegt, sonst 404 — **ein Orakel für die Slugs nicht sichtbarer Boards** (Raten statt Lesen).
+- **Zielkonflikt mit der Regel**: R00136 verlangt „in keiner Antwort der Marker“; die Welt der Anforderung (Zeile 39) macht den Slug zum Marker (`zqx7personal`) und wählt als gemeinsame Aufgabe `entwicklung#3` — Kreis des **sichtbaren** Boards. Eine auf „Personal“ angelegte und mit „Entwicklung“ geteilte Aufgabe fehlt in der Welt; der Sichtbarkeitstest hätte hier rot werden müssen. Die feste Ausnahmeliste (A00144, acht Zeilen) nennt „nur Zahlen, nie Slug“; Zeile 2 gilt ausdrücklich nur für **globale** Kreise.
+- **Schwere** (Projektschwelle: Muss nur Sicherheit oder Nutzerschaden): Der Slug wählt der Administrator frei (`personal`, `kuendigung-meier`); er kann Vertrauliches sagen. Erreichbar ist es über die API für jeden Eingeladenen eines Boards, auf dem eine solche Aufgabe liegt. Die Aufgabe selbst hat der Administrator bewusst geteilt, ihren Ursprungsboard-Namen nicht. Das ist Sicherheit (Vertraulichkeit eines Namens, niedrige Schwere), kein Nutzerschaden: erreicht die Schwelle, hält aber nichts auf, was ein Mensch nicht umgehen kann — die Einordnung steht beim product-owner.
+- **Was die Nummer dem Leser nützt**: Sie ist Anzeige und Adresse (`personal#1`). Eindeutige Identität ist die Guid (`id`/`aufgabe`); Agenten und Oberfläche adressieren damit (`GET /api/aufgaben/{guid}`, Kartenlinks `#/board/<slug>/aufgabe/<guid>`).
+
+Qualitätsszenarien:
+
+1. **Kein Name eines nicht sichtbaren Boards** — `jb` hat kein Recht auf „Personal“, sieht „Entwicklung“, auf dem die Aufgabe `zqx7personal#2` liegt: in keiner Antwort, keinem Kopf, keinem Protokoll steht `zqx7personal`; `mi` (sieht beide) sieht die Nummer unverändert.
+2. **Kein Orakel** — `GET /api/aufgaben/zqx7personal/2` und `GET /api/aufgaben/gibt-es-nicht/2` antworten für `jb` byte-gleich (bis auf Datum und Anfragekennung): 404 `aufgabe.nicht-gefunden`.
+3. **Eine Regel, eine Stelle** — wer den Kreis sehen darf, entscheidet ein Prädikat in SQL, nicht drei Kopien; ein vergessener Leseweg macht den Sichtbarkeitstest rot, nicht erst einen Prüfer.
+4. **Kosten begrenzt** — die Zahl der Datenbankabfragen je Lesen bleibt gleich (kein Aufruf je Zeile); Zähler am Lesepunkt (Lehre „Grenzen, die Arbeit begrenzen“).
+
+## Optionen
+
+| | Variante | Stärke | Schwäche |
+|---|---|---|---|
+| **A** | **Weglassen: Der Kreis eines eigenen Kreises, dessen Board der Leser nicht sieht, wird nie genannt; `nummer` fehlt (`null`) für diesen Leser an allen Ausgabestellen, der Direktweg antwortet für diesen Kreis 404** | die Aussage ist ehrlich und einfach („du siehst die Nummer nur, wenn du das Board siehst“); der Vertrag kennt `nummer: null` bereits (`Nummernantwort?` an Karte, Lesen, Quelle; Oberfläche prüft `!== null`: `board-sicht.js:829`, `aufgabe-fenster.js:186`); nichts Neues zu erfinden; schließt auch das Orakel und die Zahl (Größe des Kreises) | `null` heißt bisher „noch nicht platziert“ (ADR-0108), jetzt auch „für dich verborgen“: zwei Gründe, eine Form; die Aufgabe hat für diesen Leser keine Kartennummer (nur Guid); Antworten desselben Wegs hängen vom Leser ab (bei Aufgabenwegen ohnehin so) |
+| B | Neutral ausgeben: Kreis ersetzt durch Festwert (`""`, `-`, `verborgen`), Zahl bleibt | Feld und Form bleiben; kein `null` | die Zahl bleibt und zeigt die Größe des verborgenen Kreises; `-#1` kollidiert in der Anzeige mit dem eigenen `#1` und ist als Adresse tot (Direktweg bliebe ein zweites Problem); neuer Wertebereich im Vertrag (Art, Kreis, Anzeige) mit Sonderfall in Oberfläche und Beschreibung |
+| C | Hinnehmen als neunte Zeile der festen Ausnahmeliste (A00144) | nichts zu bauen; die Nummer bleibt als Adresse nutzbar | die Liste verlöre ihre Regel „nur Zahlen, nie Slug“; erstmals der **Name** eines unsichtbaren Boards in einer Antwort; das Orakel (Raten über den Direktweg) bliebe, denn eine Ausnahme für die Ausgabe deckt es nicht; PO-Zeile und Differenztest mit Sonderfeld nötig |
+| D | Beim Teilen warnen („Der Name des Ursprungsboards ist dann für alle sichtbar“) | ehrlich gegenüber dem, der teilt | nur Oberfläche; der API-Weg und der Direktweg bleiben offen; wer die Warnung bestätigt, gibt zugleich Namen des Boards frei, das er vielleicht nicht allein verantwortet |
+| E | Den Kreis beim Teilen oder Verschieben wechseln (neue Nummer im Zielkreis) | die Nummer bleibt überall lesbar und adressierbar | bricht ADR-0061 und PO #83 (1) („die Nummern bleiben“): Nummern ändern sich unter dem Menschen, Verweise in Commit-Texten und Kommentaren werden falsch; Umbau am Zähler (eine Zeile je Kreis) |
+
+Strohmann-Prüfung: Ein Kollege vertritt C ernsthaft (Aufwand null, Teilen ist Absicht), B als Kompromiss. Gegen C stehen Orakel und Regelbruch der Liste, gegen B Kollision und Kreisgröße.
+
+## Entscheidung
+
+**Gewählt: Option A.**
+
+1. **Regel**: Ein Leser sieht die Nummer einer Aufgabe, wenn ihr Kreis **global** ist (Zeile 2 der Ausnahmeliste bleibt) oder er das Board mit diesem Slug sieht — dieselbe Regel wie für jedes Board (aktiv, Recht ab „Eingeladen“, der Superadmin sieht alle: `Sichtbarkeitsfilter.BoardBIstSichtbar`, `Boardzustand.Aktiv`); ein gelöschtes oder archiviertes Board ist für Nichtsuperadmins unsichtbar (wie PO #86 E4: `slug#nr` eines gelöschten Boards ist 404). Sieht er es nicht, fehlt `nummer` für ihn (`null`), auch in `quelle`.
+2. **Direktweg**: Eine Kreisadresse, deren Board der Leser nicht sieht, antwortet 404 `aufgabe.nicht-gefunden`, byte-gleich zu einem unbekannten Kreis — auch wenn er die Aufgabe über ein anderes Board sieht. Der Wegbeschreibung kommt der Satz dazu.
+3. **Eine Stelle**: Ein Prädikat `Kreissichtbarkeit.IstSichtbar("n")` (SQL, neben `Aufgabensichtbarkeit`, Topic `Boards/Platzierung`), eingesetzt in den drei Leseabfragen (Aufgabe lesen samt Quelle, Boardkarten, Aufgabenliste) **und** im Direktweg; die Leseabfragen liefern `Kennung` und `Nummer` als `NULL`, wenn das Prädikat nicht greift (`CASE WHEN … THEN n.Kennung END`). Keine zusätzliche Abfrage, keine Auswertung in C# je Zeile; `Platzzeile`/`Aufgabenkopf` behalten `Aufgabennummer?`.
+4. **Oberfläche**: Kein Pflichtumbau — Karte und Aufgabenfenster behandeln `null` bereits. Zu klären ist nur die **Anzeige** (siehe Frage an den product-owner); bis zur Antwort gilt: Karte ohne Nummernmarke, Fenster ohne Nummernzeile (Verhalten von heute bei `null`), die Karte bleibt über Titel und Guid erkennbar.
+5. **Ausnahmeliste unverändert**: keine neunte Zeile; A00144 hält fest, dass Zeile 2 nur globale Kreise deckt.
+
+**Begründung**: Die Option A ist die einzige, die Ausgabe **und** Orakel mit einer Regel schließt und ohne neue Vokabel im Vertrag auskommt. Der Preis ist bewusst: Wer eine geteilte Aufgabe nur über ein Board sieht, dessen Ursprungsboard er nicht sieht, spricht sie mit Titel und Guid an, nicht mit `personal#1`. Das ist weniger bequem, aber nie falsch.
+
+**Akzeptierte Schwäche**: `null` hat zwei Gründe (unplatziert, verborgen); wer beide unterscheiden müsste, braucht ein weiteres Feld — heute braucht es keiner (der Leser sieht den Platz der Aufgabe ohnehin an ihren Boards). Fällt diese Annahme (Agenten verlangen eine Nummer je Aufgabe), ist Option B mit Festwert und eigener Art der Rückweg, in einer eigenen ADR.
+
+## Konsequenzen
+
+- **Durchsetzung** (Makro-Regel „nur Sichtbares“ bleibt durch den Sichtbarkeitstest S1–S6 aus ADR-0089 durchgesetzt): Welt von R00136 ergänzt um die Aufgabe `zqx7personal#2`, die auf „Personal“ angelegt und mit „Entwicklung“ geteilt ist (und eine auf „Personal“ angelegte, nach „Entwicklung“ verschobene). Probe: (a) `jb`: `GET /api/aufgaben/{guid}`, die Karte in `GET /api/boards/entwicklung/spalten/{id}/karten` und `GET /api/aufgaben` — `nummer` ist `null`, keine Marke `zqx7personal` irgendwo, auch nicht in `quelle` einer ausgegliederten Aufgabe; (b) `jb`: `GET /api/aufgaben/zqx7personal/2` und `/api/aufgaben/gibt-es-nicht/2` — byte-gleich 404; (c) `mi`: dieselben Wege liefern `zqx7personal#2` unverändert; (d) globaler Kreis: `nummer` bleibt für `jb`; (e) Superadmin sieht jeden Kreis; (f) ein Board, das `jb` später verliert: Seite neu laden zeigt `null`. Heute rot an (a) und (b).
+- **Kosten**: Die Abfragezahl bleibt (Zähler am Lesepunkt gleich vorher; Allquantor über die drei Leseabfragen); das Prädikat läuft je Zeile gegen den Eindeutigkeitsindex von `Board.Slug`.
+- **Vorschlag für Anforderungen** (an den Director/planer): (1) *Kreis nur für den, der sein Board sieht* — Ziel: ADR-0112 umsetzen; Bausteine A00144, A00025, `AufgabenleseRepository`, `BoardleseRepository`, `AufgabenlisteRepository`, `Kreissichtbarkeit`; Abnahme: Probe oben. (2) Der Planer zieht R00136 und R00143 nach (die Welt um die geteilte Aufgabe, Kriterium „Kreis nur für Sichtende“); die Zahl der Ausnahmezeilen bleibt acht.
+- **Beschreibung**: Wegbeschreibung von `GET /api/aufgaben/{kreis}/{nummer}` und das Feld `nummer` nennen die Regel in einem Satz (Kurzform bleibt in ihrer Grenze).
+- **Ablösen**: Option B oder C nur über eine neue ADR.
+
+## Offene Frage
+
+Frage an den product-owner (Empfehlung gilt bis zur Antwort): Wie zeigt die Karte oder das Aufgabenfenster eine Aufgabe, deren Nummer für den Leser verborgen ist? **Empfehlung**: nichts anzeigen (kein Platzhalter, kein „—“), wie heute bei `null`; Begründung: keine neue Vokabel und kein Hinweis auf ein verborgenes Board. Nicht richtungsweisend.

@@ -24,6 +24,7 @@ Das Topic Nummernkreise vergibt Nummern atomar aus Zählerzeilen, die es allein 
 ## Schnittstellen
 
 - eingehend: `EigenenAnlegen(tx, slug)` → Kreis-Id (aus `Boards`); `Naechste(tx, kreis, anzahl)` → erste Nummer eines Blocks (aus `Aufgaben`, auch für Sammelanfragen bis 5000); `GlobalenAnlegen(tx, praefix)` und `LiesGlobale` für den Superadmin (I0025, [A00109](A00109-boarduebergreifende-nummernkreise.md)); das Setzen des Kreises am Board gehört `Boards`
+- Lesen (Soll, ADR-0112): die Nummer einer Aufgabe verlässt die Lesewege nur mit dem Kreis, den der Leser sehen darf — globaler Kreis immer, eigener Kreis nur mit sichtbarem Board gleichen Slugs; sonst fehlt `nummer` (Prädikat `Kreissichtbarkeit` in `Boards/Platzierung`, nicht in diesem Topic: die Sichtbarkeit gehört den Rechten)
 - ausgehend: Tabelle `dbo.Nummernkreis` über [A00005 Datenzugriff](A00005-datenzugriff.md)
 
 ## Abhaengigkeiten
@@ -32,6 +33,7 @@ Das Topic Nummernkreise vergibt Nummern atomar aus Zählerzeilen, die es allein 
 
 ## Entscheidungen
 
+- [ADR-0112: Kreis eines nicht sichtbaren Boards wird nie genannt](../ADRs/0112-kreis-eines-nicht-sichtbaren-boards-wird-nie-genannt-die-nummer-fehlt-fuer-diesen-leser-der-direktweg-antwortet-404-eine-sichtbarkeitsregel-fuer-den-kreis-in-sql.md) — Akzeptiert, 2026-12-15 (Nummer fehlt für diesen Leser, Direktweg 404, ein Prädikat `Kreissichtbarkeit` in SQL; Soll, nicht gebaut)
 - [ADR-0061: Boardübergreifende Nummernkreise](../ADRs/0061-boarduebergreifende-nummernkreise-praefix-fest-und-nie-wieder-frei-board-zeigt-per-id-auf-den-kreis-umstellen-wirkt-nur-auf-neue-aufgaben-eine-zaehlerzeile-je-kreis-anzeige-nach-art-pflegen-nur-superadmin-mit-sitzung.md) — Akzeptiert, 2026-12-08
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
