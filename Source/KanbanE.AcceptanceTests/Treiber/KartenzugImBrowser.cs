@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.Playwright;
 
@@ -275,14 +277,9 @@ internal sealed partial class Boardsicht
         var ersterPostIstDa = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var ersteAntwortDarfWeiter = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var posts = 0;
-        var lesungen = 0;
-        seite.Request += (_, anfrage) =>
-        {
-            if (anfrage.Method == "GET" && anfrage.Url.Contains("/karten?limit=50", StringComparison.Ordinal))
-            {
-                Interlocked.Increment(ref lesungen);
-            }
-        };
+        var quelle = await KartenpfadAsync(0);
+        var erstesZiel = await KartenpfadAsync(1);
+        var lesungen = BeobachteKartenlesungen();
         await seite.RouteAsync("**/bewegen", async route =>
         {
             if (Interlocked.Increment(ref posts) > 1)
@@ -323,7 +320,7 @@ internal sealed partial class Boardsicht
             await erstePostAntwort;
             if (erstantwort == Erstantwort.Bestaetigt)
             {
-                await WarteAufLesungenAsync(2, () => Volatile.Read(ref lesungen));
+                await WarteAufLesungenAsync(lesungen, quelle, erstesZiel);
             }
 
             await WarteBisDieSeiteDenAusgangVerarbeitetHatAsync();
@@ -795,14 +792,9 @@ internal sealed partial class Boardsicht
         var post = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         var antwortFreigegeben = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var postanzahl = 0;
-        var lesungen = 0;
-        seite.Request += (_, anfrage) =>
-        {
-            if (anfrage.Method == "GET" && anfrage.Url.Contains("/karten?limit=50", StringComparison.Ordinal))
-            {
-                Interlocked.Increment(ref lesungen);
-            }
-        };
+        var quelle = await KartenpfadAsync(von);
+        var zielpfad = await KartenpfadAsync(1);
+        var lesungen = BeobachteKartenlesungen();
         await seite.RouteAsync("**/bewegen", async route =>
         {
             Interlocked.Increment(ref postanzahl);
@@ -863,16 +855,11 @@ internal sealed partial class Boardsicht
             var mitLesung = ausgang is Bewegungsausgang.Bestaetigt or Bewegungsausgang.Bleibt or Bewegungsausgang.Netzabbruch or Bewegungsausgang.Frist;
             if (mitLesung)
             {
-                var sollLesungen = 2;
-                if (standVorher)
-                {
-                    sollLesungen = 1;
-                }
-                await WarteAufLesungenAsync(sollLesungen, () => Volatile.Read(ref lesungen));
+                await WarteAufLesungenAsync(lesungen, quelle, zielpfad);
             }
             else
             {
-                Assert.That(Volatile.Read(ref lesungen), Is.Zero);
+                await WarteAufLesungenAsync(lesungen);
             }
         }
         finally
@@ -1052,15 +1039,64 @@ internal sealed partial class Boardsicht
         await route.FulfillAsync(new() { Status = status, Json = new { fehler = grund } });
     }
 
-    private static async Task WarteAufLesungenAsync(int erwartet, Func<int> liesAnzahl)
+    private async Task<string> KartenpfadAsync(int spaltenindex)
     {
-        using var beschraenkt = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        using var uhr = new PeriodicTimer(TimeSpan.FromMilliseconds(30));
-        while (liesAnzahl() < erwartet && await uhr.WaitForNextTickAsync(beschraenkt.Token))
+        var id = await Spalten.Nth(spaltenindex).GetAttributeAsync("data-spalte");
+        Assert.That(id, Is.Not.Null.And.Not.Empty);
+        return $"/api/boards/entwicklung/spalten/{id}/karten?limit=50";
+    }
+
+    private ConcurrentQueue<string> BeobachteKartenlesungen()
+    {
+        var lesungen = new ConcurrentQueue<string>();
+        seite.Request += (_, anfrage) =>
         {
+            var adresse = new Uri(anfrage.Url);
+            var pfad = adresse.AbsolutePath;
+            var istSpaltenlesung = anfrage.Method == "GET" && pfad.Contains("/spalten/", StringComparison.Ordinal)
+                && pfad.EndsWith("/karten", StringComparison.Ordinal);
+            if (istSpaltenlesung)
+            {
+                lesungen.Enqueue(adresse.PathAndQuery);
+            }
+        };
+        return lesungen;
+    }
+
+    private static async Task WarteAufLesungenAsync(ConcurrentQueue<string> lesungen, params string[] kartenpfade)
+    {
+        var erwartet = kartenpfade.Distinct().ToArray();
+        var gelesen = await BeruhigteLesungenAsync(lesungen, erwartet.Length);
+        Assert.That(gelesen.Distinct(), Is.EquivalentTo(erwartet));
+        foreach (var spalte in gelesen.CountBy(pfad => pfad))
+        {
+            Assert.That(spalte.Value, Is.LessThanOrEqualTo(2), $"{spalte.Key}: höchstens Bestätigung und Weckruf");
+        }
+    }
+
+    private static async Task<string[]> BeruhigteLesungenAsync(ConcurrentQueue<string> lesungen, int mindestens)
+    {
+        var ruhezeit = TimeSpan.FromMilliseconds(1500);
+        var frist = Stopwatch.StartNew();
+        while (frist.Elapsed < TimeSpan.FromSeconds(8))
+        {
+            var anzahl = lesungen.Count;
+            if (anzahl < mindestens)
+            {
+                await Task.Delay(30);
+                continue;
+            }
+
+            await Task.Delay(ruhezeit);
+            var gelesen = lesungen.ToArray();
+            var keineWeitereLesung = gelesen.Length == anzahl;
+            if (keineWeitereLesung)
+            {
+                return gelesen;
+            }
         }
 
-        Assert.That(liesAnzahl(), Is.EqualTo(erwartet));
+        throw new TimeoutException($"Erwarte mindestens {mindestens} Lesungen und 1,5 s Ruhe, gelesen: {string.Join(", ", lesungen)}");
     }
 
     private sealed record Zeigerpunkt(float X, float Y);
