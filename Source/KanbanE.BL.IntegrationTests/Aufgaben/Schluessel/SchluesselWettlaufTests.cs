@@ -69,10 +69,11 @@ public sealed class SchluesselWettlaufTests
     }
 
     [Test]
-    public async Task Wenn_zwanzig_gleichzeitig_denselben_Schluessel_senden_dann_gibt_es_eine_Karte_mit_Nummer_1_und_alle_antworten_mit_ihr_und_die_naechste_ist_2()
+    public async Task Wenn_zwanzig_gleichzeitig_denselben_Schluessel_senden_dann_gibt_es_eine_Karte_mit_Nummer_42_und_alle_antworten_mit_ihr_und_die_naechste_ist_43()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
         await welt.MiLegtAnAsync("Entwicklung");
+        await Datenbank.FuehreAusAsync(welt.Verbindung, "UPDATE dbo.Nummernkreis SET Letzte = 41 WHERE Kennung = N'entwicklung';");
         var anlegen = Anlegen(welt);
         var start = new TaskCompletionSource();
 
@@ -88,12 +89,13 @@ public sealed class SchluesselWettlaufTests
         Assert.That(ergebnisse.OfType<Aufgabenanlageergebnis.SchluesselGetroffen>().Count(), Is.EqualTo(19), "alle anderen treffen, kein Fehler");
         var karten = ergebnisse.Select(ergebnis => ergebnis switch
         {
-            Aufgabenanlageergebnis.AufgabeAngelegt angelegt => angelegt.Aufgabe.Id,
-            _ => Getroffen(ergebnis).Aufgabe.Id
+            Aufgabenanlageergebnis.AufgabeAngelegt angelegt => (angelegt.Aufgabe.Id, angelegt.Aufgabe.Nummer),
+            _ => (Getroffen(ergebnis).Aufgabe.Id, Getroffen(ergebnis).Aufgabe.Nummer)
         }).Distinct().ToList();
         Assert.That(karten, Has.Count.EqualTo(1));
-        Assert.That(await BestandAsync(welt), Is.EqualTo(new long[] { 1, 1, 1, 1, 1, 1, 1 }));
+        Assert.That(karten[0].Nummer, Is.EqualTo(42));
+        Assert.That(await BestandAsync(welt), Is.EqualTo(new long[] { 1, 1, 1, 1, 1, 42, 1 }), "eine Karte, ein Historieneintrag, ein Zähler 42");
         var naechste = Angelegt(await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("Nächste", "k5")));
-        Assert.That(naechste.Nummer, Is.EqualTo(2), "keine Lücke im Nummernkreis");
+        Assert.That(naechste.Nummer, Is.EqualTo(43), "keine Lücke im Nummernkreis");
     }
 }

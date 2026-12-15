@@ -212,15 +212,19 @@ public sealed class AufgabeAnlegenMitSchluesselTests
     [Test]
     public async Task Wenn_zwanzig_Clients_gleichzeitig_denselben_key_senden_dann_gibt_es_genau_eine_201_neunzehn_200_und_nie_500()
     {
-        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        const string marke = "Wettlauf-Zebra-4711";
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(logStufe: "Debug");
         var mi = await fall.MiAsync();
 
-        var antworten = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => fall.WennEinClientDenRumpfSendetAsync(mi, Rumpf("wettlauf"))));
+        var antworten = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => fall.WennEinClientDenRumpfSendetAsync(mi, Rumpf(marke))));
 
         Assert.That(antworten.Count(antwort => antwort.Status == 201), Is.EqualTo(1));
         Assert.That(antworten.Count(antwort => antwort.Status == 200), Is.EqualTo(19), string.Join(" ", antworten.Select(antwort => antwort.Status)));
         Assert.That(antworten.Select(antwort => Antwort(antwort).GetProperty("id").GetGuid()).Distinct().Count(), Is.EqualTo(1));
         Assert.That(await fall.AnzahlImKopfAsync(Zu), Is.EqualTo(1));
+        await fall.WennDerServerGeordnetBeendetWirdAsync();
+        Assert.That(fall.Konsolenprotokoll().Select(zeile => zeile.Roh), Has.None.Contain(marke), "auch ein Wettlauf schreibt den Schlüsselwert in keine Zeile");
+        Assert.That(fall.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen"), Is.Zero, "kein 5xx");
     }
 
     [Test]
@@ -256,9 +260,13 @@ public sealed class AufgabeAnlegenMitSchluesselTests
         var antwort = await new AufgabeApi(fall.Instanz).RufeKennungMitMethodeAsync(HttpMethod.Patch, mi, aufgabe.ToString(), """{"key":"anders"}""");
         var wieder = await fall.WennEinClientDenRumpfSendetAsync(mi, Rumpf("k4"));
 
+        var k5 = await fall.WennEinClientDenRumpfSendetAsync(mi, Rumpf("k5"));
+
         AufgabeAnlegen.DannWurdeAbgewiesen(antwort, 400, "anfrage.ungueltig");
         Assert.That(wieder.Status, Is.EqualTo(200));
         Assert.That(Antwort(wieder).GetProperty("id").GetGuid(), Is.EqualTo(aufgabe));
+        Assert.That(k5.Status, Is.EqualTo(201), "k5 gehört der Karte nicht, es entsteht eine neue");
+        Assert.That(Antwort(k5).GetProperty("id").GetGuid(), Is.Not.EqualTo(aufgabe));
     }
 
     [Test]
@@ -292,6 +300,34 @@ public sealed class AufgabeAnlegenMitSchluesselTests
         TestContext.Out.WriteLine($"Messung Kurzform {kurz.Koerperbytes.Length} Byte, Vollform {voll.Koerperbytes.Length} Byte (Grenzen 24576 und 49152)");
         Assert.That(kurz.Koerperbytes.Length, Is.LessThanOrEqualTo(Testsprache.Api.Endpunktgrenzen.Kurzformschwelle));
         Assert.That(voll.Koerperbytes.Length, Is.LessThanOrEqualTo(Testsprache.Api.Endpunktgrenzen.Vollform));
+    }
+
+    [Test]
+    public async Task Wenn_der_key_ein_einzelnes_Surrogat_traegt_dann_400_anfrage_ungueltig_und_es_entsteht_nichts()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var vorher = await fall.BestandAsync();
+
+        var antwort = await fall.WennEinClientDenRumpfSendetAsync(await fall.MiAsync(),
+            "{\"titel\":\"T\",\"board\":\"entwicklung\",\"zustaendige\":[\"mi\"],\"key\":\"k\\ud800\"}");
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(antwort, 400, "anfrage.ungueltig");
+        Assert.That(await fall.BestandAsync(), Is.EqualTo(vorher));
+    }
+
+    [Test]
+    public async Task Wenn_derselbe_key_auf_einem_fuer_den_Aufrufer_unsichtbaren_Board_vergeben_ist_dann_legt_er_auf_seinem_Board_neu_an()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await fall.GegebenMiHatPlanungAngelegtAsync();
+        var mi = await fall.MiAsync();
+        Assert.That((await fall.WennEinClientDenRumpfSendetAsync(mi, Rumpf("k4", board: "planung"))).Status, Is.EqualTo(201));
+        await fall.GegebenJbHatAufEntwicklungDieStufeAsync(2);
+
+        var jb = await fall.WennEinClientDenRumpfSendetAsync(await fall.JbAsync(), Rumpf("k4"));
+
+        Assert.That(jb.Status, Is.EqualTo(201), "der Schlüssel auf dem fremden Board ändert die Antwort nicht: " + jb.Inhalt);
+        Assert.That(Antwort(jb).GetProperty("board").GetString(), Is.EqualTo("entwicklung"));
     }
 
     [TestCase(false)]
