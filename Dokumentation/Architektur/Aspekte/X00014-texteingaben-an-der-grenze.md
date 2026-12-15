@@ -18,6 +18,7 @@ betrifft:
   - A00086
   - A00096
   - A00155
+  - A00159
 herkunft: dialog
 quellen:
   - Source/KanbanE.Web/Jsonanfrage.cs
@@ -36,6 +37,7 @@ Keine — die Vorlage legt nur die Fehlerform fest ([X00004](X00004-fehlerbehand
 - Jeder JSON-Körper geht durch die Tür `Jsonanfrage.LiesObjekt` (bzw. `Jsonanfrage.IstTextgueltig` für Leser mit eigenem `Utf8JsonReader`): eine Zeichenkette oder ein Feldname ohne gültiges Unicode (einzelnes Surrogat, ungültiges UTF-8) ist 400 `anfrage.ungueltig`, vor jeder Fachlogik.
 - Jeder einzeilige Fremdtext läuft durch `Einzeiler` im Topic Fremdtext ([A00101](../A00101-fremdtext.md)): verboten `Cc`, `Zl`, `Zp`, `Cf`, Surrogate; einzige Ausnahme ZWJ/ZWNJ zwischen sichtbaren Zeichen; NFC, Trim, ein sichtbares Zeichen. Code und Länge gehören dem Feld.
 - Der Fremdschlüssel `key` beim Anlegen (I0039, [A00155](../A00155-aufgabe-schluessel.md)) ist ein einzeiliges Feld: `Einzeiler`, 1 bis 128 Codepunkte, gespeichert binär verglichen (`COLLATE Latin1_General_100_BIN2`); Form und Speicherform macht eine Funktion für Vorabfrage und Einfügen.
+- Der Rohtext der Schnelleingabe ([A00159](../A00159-schnelleingabe.md), ADR-0104) geht als Einzeiler durch dieselbe Tür, ist auf 2 000 Codepunkte begrenzt (vor jeder Abfrage) und wird von einem linearen Scanner zerlegt; Schlüsselwörter und Datumswörter ordinal-invariant, Bezüge binär.
 - Mehrzeilige Texte (`beschreibung`, Info `text`) und Geheimnisse (`passwort`) haben eigene Regeln; für sie gilt nur die Tür.
 - Gespeicherte Altwerte werden nicht umgeschrieben und beim Lesen nicht geprüft.
 

@@ -21,6 +21,7 @@ verwandt:
   - A00152
   - A00153
   - A00155
+  - A00159
 domaene: []
 ---
 
@@ -37,6 +38,7 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 - ausgehend: `PlatzRepository.LiesAnlageortAsync` und `PlatziereObenAsync(tx, ort, aufgabeId)` ([A00032](A00032-platzierung.md)), `NummernkreisRepository.NaechsteAsync(tx, kreis)` ([A00025](A00025-nummernkreise.md)), `RechteRepository.FindeSichtbaresAsync(benutzer, slug)` mit `Boardstufe.Bearbeiten` ([A00015](A00015-rechte.md)), `EreignisRepository.AufgabeAngelegtAnhaengenAsync` und `ZugangAnhaengenAsync` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 - ausgehend: eine Frage an das Topic `Personen` („welche dieser Kürzel sind unbekannt?“, `PersonenRepository.UnbekannteKuerzelAsync`), nie die Tabelle
 - eingehend (Soll, I0035, ADR-0097): `AufgabenSeiteLesen` aus `GET /api/aufgaben` ([A00151](A00151-aufgabenliste-lesen.md)); das Topic besitzt dafür die neue Spalte `Aufgabe.Eingang` (Anlagefolge, Standardwert aus `dbo.AufgabeEingang`, nach dem Anlegen unveränderlich); die Liste schreibt nichts
+- eingehend (Soll, I0095, ADR-0104): `AufgabeAnlegen` nimmt zusätzlich `klasse`, `labels`, `faellig`, `herkunft` und das Flag `schnelleingabe`; bei gesetztem Flag deutet [A00159 Schnelleingabe](A00159-schnelleingabe.md) den Titel (Zerlegung und Auflösung in derselben Transaktion); der Schreibkern `Aufgabenanlegeschritt` schreibt Klasse, Labels, Fälligkeit und Herkunft mit der Historienzeile des Änderungsweges (Stand 1, keine Migration)
 - Zeit und GUID über Provider
 - eingehend (geplant, ADR-0048): `AufgabeLesen` aus `GET /api/aufgaben/{guid}` ([A00098](A00098-aufgabe-lesen.md)) und `AufgabeAendern` aus `PATCH /api/aufgaben/{guid}` ([A00099](A00099-aufgabe-aendern.md)); das Topic schreibt dann zusätzlich `AufgabeBeschreibung` und `AufgabeLabel` und die Spalten `Version`, `KlasseId`, `Faellig`
 
@@ -44,7 +46,7 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
 - [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00052 Personen](A00052-personen.md) (Zuständige); vom Topic Benutzer kommt nur der angemeldete Benutzer als Eingabe ([A00021](A00021-benutzer.md))
-- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md), [A00152 Sammelrahmen](A00152-sammelrahmen.md), [A00153 Aufgaben gesammelt ändern](A00153-aufgaben-gesammelt-aendern.md), [A00155 Schlüssel](A00155-aufgabe-schluessel.md)
+- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md), [A00152 Sammelrahmen](A00152-sammelrahmen.md), [A00153 Aufgaben gesammelt ändern](A00153-aufgaben-gesammelt-aendern.md), [A00155 Schlüssel](A00155-aufgabe-schluessel.md), [A00159 Schnelleingabe](A00159-schnelleingabe.md)
 
 ## Entscheidungen
 
@@ -60,6 +62,8 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 - [ADR-0092: Commit-Verweise hinterlegen](../ADRs/0092-commit-verweise-hinterlegen-eigene-tabelle-je-aufgabe-mit-anwendungs-id-und-hash-ein-sammelweg-alles-oder-nichts-praefix-gilt-als-doppelt-ohne-versionssprung-mit-historienzeile-und-meldung.md) — Akzeptiert, 2026-12-13 (eigene Tabelle `AufgabeCommit`, Sammelweg alles oder nichts, ohne Versionssprung, mit Historienzeile)
 - [ADR-0099: Reservieren und freigeben](../ADRs/0099-reservieren-und-freigeben-eigene-tabelle-je-aufgabe-besitzer-ist-benutzer-und-instanz-ein-bedingtes-update-mit-insert-entscheidet-den-wettlauf-frist-24-stunden-kooperatives-schloss-ohne-versionssprung.md) — Akzeptiert, 2026-12-14 (eigene Tabelle `AufgabeReservierung`, Besitz je Benutzer und Kennung, Wettlauf in der Datenbank, Frist 24 h über den Provider, kooperativ, ohne Versionssprung)
 - [ADR-0100: Idempotent anlegen über einen Fremdschlüssel — der Schlüssel hängt an der Karte auf einem Board, die Datenbank entscheidet den Wettlauf, eine Wiederholung liest nur](../ADRs/0100-idempotent-anlegen-ueber-einen-fremdschluessel-schluessel-an-der-karte-auf-dem-board-eigene-tabelle-mit-fremdschluessel-auf-den-platz-die-datenbank-entscheidet-den-wettlauf-wiederholung-liest-nur-und-ignoriert-den-inhalt.md) — Akzeptiert, 2026-12-14 (eigene Tabelle `AufgabeSchluessel` mit Fremdschlüssel auf den Platz, 201/200, Wettlauf über die Eindeutigkeit)
+
+- [ADR-0104: Schnelleingabe mit Kürzeln](../ADRs/0104-schnelleingabe-mit-kuerzeln-eine-regel-auf-dem-server-vorschau-als-trockenlauf-desselben-interactors-flag-und-strukturierte-felder-an-der-api-unbekanntes-bleibt-text-folgezeilen-je-feld.md) — Akzeptiert, 2026-12-15 (eine Regel auf dem Server, Vorschau als Trockenlauf, Flag und strukturierte Felder, Folgezeilen je Feld)
 
 ## Offene Fragen
 

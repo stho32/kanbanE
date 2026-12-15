@@ -13,6 +13,8 @@ verwandt:
   - A00030
   - A00034
   - A00031
+  - A00159
+  - A00160
 domaene: []
 ---
 
@@ -27,6 +29,7 @@ Die Komponente ist das Fenster „Neue Aufgabe“ über dem Board: Titel eingebe
 - eingehend: Tastenregister-Eintrag `n` im Ort „Board“, „+“ im Spaltenkopf, „+ Neue Aufgabe“; Strg+Enter und Umschalt+Strg+Enter im Fenster ([A00034](A00034-tastenregister.md))
 - ausgehend: `POST /api/aufgaben` mit `{titel, board, zustaendige: [kuerzel], spalte?}`; `GET /api/wer` für das Kürzel der Vorbelegung ([A00003](A00003-host-und-api.md))
 - ausgehend: nach `201` die Spalte neu lesen (`boardsicht.aktualisiereSpalte`) und, wenn das Fenster über ein Spalten-„+“ geöffnet wurde, den Fokus an den neuen Knopf derselben Spalte geben (`boardsicht.fokussierePlus`), weil das Nachlesen den alten Knopf ersetzt ([A00030](A00030-board-sicht-der-oberflaeche.md))
+- ausgehend (Soll, I0095, ADR-0104): `POST /api/aufgaben` zusätzlich mit `klasse`, `labels`, `faellig`, `herkunft` aus neuen Feldern des Fensters und `schnelleingabe: true` mit dem Rohtext im Titelfeld; die Vorschau gehört [A00160](A00160-schnelleingabe-vorschau-der-oberflaeche.md), die Deutung [A00159](A00159-schnelleingabe.md); erkannte `@kürzel` ersetzen die Vorbelegung der Zuständigen (F19)
 
 ## Abhaengigkeiten
 
@@ -35,6 +38,7 @@ Die Komponente ist das Fenster „Neue Aufgabe“ über dem Board: Titel eingebe
 ## Entscheidungen
 
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
+- [ADR-0104: Schnelleingabe mit Kürzeln](../ADRs/0104-schnelleingabe-mit-kuerzeln-eine-regel-auf-dem-server-vorschau-als-trockenlauf-desselben-interactors-flag-und-strukturierte-felder-an-der-api-unbekanntes-bleibt-text-folgezeilen-je-feld.md) — Akzeptiert, 2026-12-15 (Felder Klasse, Labels, Fälligkeit, Herkunft im Fenster, Vorschau)
 
 ## Offene Fragen
 
