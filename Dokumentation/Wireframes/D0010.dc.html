@@ -8,6 +8,31 @@
 <helmet>
 
 <style>
+/* I0095 · Die Vorschau gehört zum Titel. Die Plaketten sind keine Schaltflächen. */
+.se .bild{width:1120px}
+.se .bild.s360{width:360px}
+.se .scrim{position:relative;padding-block:24px}
+.se .feld{min-width:0}
+.se .inp,.se .btn:not(.btn-haupt){border-color:var(--kd-muted)}
+.se .inp[aria-invalid]{border-color:var(--kd-status-error-ink)}
+.se :focus-visible,.se .zeigt-fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.se .dlg:focus-within .zeigt-fokus:not(:focus){outline:none}
+.se textarea.inp{field-sizing:content;height:auto;min-height:max(32px,var(--kd-ziel));padding-block:6px;resize:vertical;overflow-wrap:anywhere;line-height:20px}
+.se .hilfe,.se .tastenzeile{font-size:12px}
+.se-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.se .s360 .se-felder{grid-template-columns:minmax(0,1fr)}
+.se .s360 .dlg-fuss{display:grid;grid-template-columns:auto 1fr}
+.se .s360 .btn-haupt{grid-column:1/-1}
+.se-vorschau{display:grid;gap:8px;padding:10px 12px;background:var(--kd-sunken);border-inline-start:3px solid var(--kd-accent-ink);overflow-wrap:anywhere}
+.se-vorschau p{margin:0}
+.se-vorschau strong{font-size:14px;font-weight:600}
+.se-plaketten{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.se-plaketten li{padding:4px 8px;background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-weight:500;max-width:100%}
+.se-klasse::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--kd-status-error)}
+.se-vorschau mark{background:transparent;color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.se-vorschau.se-fehler{background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);border-color:currentColor}
+.se-vorschau.se-ausfall{border-color:var(--kd-muted)}
+
 /* I0193: Die Liste sitzt im Formularfluss; nur ihre Treffer rollen. */
 .zaw-buehne > .fall{max-width:100%;min-width:0}
 .bild.zaw-bild{display:grid;max-width:100%;min-height:0}
@@ -280,6 +305,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     Neun Zustände, je hell und dunkel sowie in Handy-Breite. Karte, „+“ und „+ Neue Aufgabe“ des Boards stehen in
     <code>D0007.dc.html</code>, <code>#zustand-board-aufgaben</code>. Maße, Verhalten und Entscheidungen stehen in der Notiz am Ende.</p>
   <ol class="verz">
+    <li><a href="#schnelleingabe">Schnelleingabe mit Kürzeln</a></li>
     <li><a href="#zustaendige-auswahl-uebersicht">Zuständige wählen</a></li>
     <li><a href="#zustand-leer">leer, mit Vorbelegung</a></li>
     <li><a href="#zustand-eingabe">Eingabe</a></li>
@@ -3505,6 +3531,1081 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><b>Status:</b> Trefferzahl, Leer- und Störungshinweis stehen außerhalb der <code>listbox</code> in einer Statuszeile. Bei leeren oder gestörten Ergebnissen ist keine Listbox offen. Die Störung macht die Eingabe nicht ungültig und sperrt „Anlegen“ nicht.</li>
     <li><b>Lage:</b> Liste am Feld im Formularfluss, oberhalb des Dialogfußes. Bei wenig Höhe kann der Dialoginhalt rollen; die Liste darf weder vom Dialogrand noch vom Fuß abgeschnitten sein.</li>
     <li><b>Lesart:</b> Material 3 <a href="https://m3.material.io/components/menus/overview">Menus</a> für die Lage am Textfeld, <a href="https://m3.material.io/components/chips/overview">Input chips</a> nur zum Vergleich; semantisch eine Combobox mit Listbox, kein Aktionsmenü. Maße, Formen und Farben folgen dem Projekt.</li>
+  </ul>
+</section>
+
+<section class="bst" id="schnelleingabe">
+  <div class="bst-kopf">
+    <h2>Schnelleingabe mit Kürzeln <span class="id">I0095 · F0126 · R00150</span></h2>
+    <p>Vorschlag für den Product Owner · Alle Wortlaute und Zustände vor dem Bau freigeben. Serverdatum: Dienstag, 15.12.2026.</p>
+  </div>
+  <ol class="verz">
+    <li><a href="#schnelleingabe-erkannt">Alle Kürzel erkannt</a></li>
+    <li><a href="#schnelleingabe-text">Unbekanntes bleibt Text</a></li>
+    <li><a href="#schnelleingabe-stillgelegt">Person stillgelegt</a></li>
+    <li><a href="#schnelleingabe-grenze">Zu viele Labels</a></li>
+    <li><a href="#schnelleingabe-ausfall">Vorschau nicht verfügbar</a></li>
+    <li><a href="#schnelleingabe-felder">Eingabe über die Felder</a></li>
+    <li><a href="#schnelleingabe-notiz">Notiz für den Bau</a></li>
+  </ol>
+</section>
+
+<section class="bst se" id="schnelleingabe-erkannt">
+  <div class="bst-kopf"><h2>Alle Kürzel erkannt <span class="id">I0095 · Vorschlag</span></h2><p>Die Plaketten zeigen die Wirkung der Titelzeile. @jb ersetzt die Vorbelegung mi, ohne sie im Eingabefeld zu löschen.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-erkannt-hell-1120" data-zustand="schnelleingabe-erkannt-hell-1120" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-erkannt-hell-1120-h" aria-describedby="schnelleingabe-erkannt-hell-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-erkannt-hell-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-erkannt-hell-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-erkannt-hell-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-erkannt-hell-1120-titel" aria-describedby="schnelleingabe-erkannt-hell-1120-status">Login reparieren @jb class:bug label:ui due:morgen kd:I0007</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-erkannt-hell-1120-status">
+                  <p>Wird angelegt als: <strong>Login reparieren</strong></p>
+                  <ul class="se-plaketten">
+                    <li>Zuständig: Jonas Bauer <bdi class="mono">@jb</bdi></li>
+                    <li class="se-klasse">Klasse: Fehler <bdi class="mono">bug</bdi></li>
+                    <li>Label: ui</li><li>Herkunft: <bdi class="mono">kd:I0007</bdi></li>
+                    <li>Fällig <time datetime="2026-12-16">Mittwoch, 16.12.2026</time></li>
+                  </ul>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-erkannt-hell-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-erkannt-hell-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-erkannt-hell-1120-liste" aria-describedby="schnelleingabe-erkannt-hell-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-erkannt-hell-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-erkannt-hell-1120-hilfe">Beim Anlegen gilt @jb statt mi.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-erkannt-hell-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-erkannt-hell-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select><p class="hilfe">Aus dem Titel: Fehler (bug).</p></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-hell-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-erkannt-hell-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-hell-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-erkannt-hell-1120-datum" type="date" value=""><p class="hilfe">Aus dem Titel: 16.12.2026.</p></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-hell-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-erkannt-hell-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-erkannt-dunkel-1120" data-zustand="schnelleingabe-erkannt-dunkel-1120" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-erkannt-dunkel-1120-h" aria-describedby="schnelleingabe-erkannt-dunkel-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-erkannt-dunkel-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-erkannt-dunkel-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-erkannt-dunkel-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-erkannt-dunkel-1120-titel" aria-describedby="schnelleingabe-erkannt-dunkel-1120-status">Login reparieren @jb class:bug label:ui due:morgen kd:I0007</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-erkannt-dunkel-1120-status">
+                  <p>Wird angelegt als: <strong>Login reparieren</strong></p>
+                  <ul class="se-plaketten">
+                    <li>Zuständig: Jonas Bauer <bdi class="mono">@jb</bdi></li>
+                    <li class="se-klasse">Klasse: Fehler <bdi class="mono">bug</bdi></li>
+                    <li>Label: ui</li><li>Herkunft: <bdi class="mono">kd:I0007</bdi></li>
+                    <li>Fällig <time datetime="2026-12-16">Mittwoch, 16.12.2026</time></li>
+                  </ul>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-erkannt-dunkel-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-erkannt-dunkel-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-erkannt-dunkel-1120-liste" aria-describedby="schnelleingabe-erkannt-dunkel-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-erkannt-dunkel-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-erkannt-dunkel-1120-hilfe">Beim Anlegen gilt @jb statt mi.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-erkannt-dunkel-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-erkannt-dunkel-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select><p class="hilfe">Aus dem Titel: Fehler (bug).</p></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-dunkel-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-erkannt-dunkel-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-dunkel-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-erkannt-dunkel-1120-datum" type="date" value=""><p class="hilfe">Aus dem Titel: 16.12.2026.</p></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-dunkel-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-erkannt-dunkel-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-erkannt-hell-360" data-zustand="schnelleingabe-erkannt-hell-360" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-erkannt-hell-360-h" aria-describedby="schnelleingabe-erkannt-hell-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-erkannt-hell-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-erkannt-hell-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-erkannt-hell-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-erkannt-hell-360-titel" aria-describedby="schnelleingabe-erkannt-hell-360-status">Login reparieren @jb class:bug label:ui due:morgen kd:I0007</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-erkannt-hell-360-status">
+                  <p>Wird angelegt als: <strong>Login reparieren</strong></p>
+                  <ul class="se-plaketten">
+                    <li>Zuständig: Jonas Bauer <bdi class="mono">@jb</bdi></li>
+                    <li class="se-klasse">Klasse: Fehler <bdi class="mono">bug</bdi></li>
+                    <li>Label: ui</li><li>Herkunft: <bdi class="mono">kd:I0007</bdi></li>
+                    <li>Fällig <time datetime="2026-12-16">Mittwoch, 16.12.2026</time></li>
+                  </ul>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-erkannt-hell-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-erkannt-hell-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-erkannt-hell-360-liste" aria-describedby="schnelleingabe-erkannt-hell-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-erkannt-hell-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-erkannt-hell-360-hilfe">Beim Anlegen gilt @jb statt mi.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-erkannt-hell-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-erkannt-hell-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select><p class="hilfe">Aus dem Titel: Fehler (bug).</p></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-hell-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-erkannt-hell-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-hell-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-erkannt-hell-360-datum" type="date" value=""><p class="hilfe">Aus dem Titel: 16.12.2026.</p></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-hell-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-erkannt-hell-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-erkannt-dunkel-360" data-zustand="schnelleingabe-erkannt-dunkel-360" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-erkannt-dunkel-360-h" aria-describedby="schnelleingabe-erkannt-dunkel-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-erkannt-dunkel-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-erkannt-dunkel-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-erkannt-dunkel-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-erkannt-dunkel-360-titel" aria-describedby="schnelleingabe-erkannt-dunkel-360-status">Login reparieren @jb class:bug label:ui due:morgen kd:I0007</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-erkannt-dunkel-360-status">
+                  <p>Wird angelegt als: <strong>Login reparieren</strong></p>
+                  <ul class="se-plaketten">
+                    <li>Zuständig: Jonas Bauer <bdi class="mono">@jb</bdi></li>
+                    <li class="se-klasse">Klasse: Fehler <bdi class="mono">bug</bdi></li>
+                    <li>Label: ui</li><li>Herkunft: <bdi class="mono">kd:I0007</bdi></li>
+                    <li>Fällig <time datetime="2026-12-16">Mittwoch, 16.12.2026</time></li>
+                  </ul>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-erkannt-dunkel-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-erkannt-dunkel-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-erkannt-dunkel-360-liste" aria-describedby="schnelleingabe-erkannt-dunkel-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-erkannt-dunkel-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-erkannt-dunkel-360-hilfe">Beim Anlegen gilt @jb statt mi.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-erkannt-dunkel-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-erkannt-dunkel-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select><p class="hilfe">Aus dem Titel: Fehler (bug).</p></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-dunkel-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-erkannt-dunkel-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-dunkel-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-erkannt-dunkel-360-datum" type="date" value=""><p class="hilfe">Aus dem Titel: 16.12.2026.</p></div>
+                <div class="feld"><label for="schnelleingabe-erkannt-dunkel-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-erkannt-dunkel-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst se" id="schnelleingabe-text">
+  <div class="bst-kopf"><h2>Unbekanntes bleibt Text <span class="id">I0095 · Vorschlag</span></h2><p>Am 15.12.2026 fällt der nächste Februar in ein Nichtschaltjahr (PO #95, Punkt 7). Die E-Mail-Adresse ist gewöhnlicher Titeltext.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-text-hell-1120" data-zustand="schnelleingabe-text-hell-1120" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-text-hell-1120-h" aria-describedby="schnelleingabe-text-hell-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-text-hell-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-text-hell-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-text-hell-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-text-hell-1120-titel" aria-describedby="schnelleingabe-text-hell-1120-status">Mail an hans@firma.de @jbb class:xyz due:29.02.</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-text-hell-1120-status">
+                  <p>Wird angelegt als: <strong>Mail an hans@firma.de <mark>@jbb</mark> <mark>class:xyz</mark> <mark>due:29.02.</mark></strong></p>
+                  <p>Bleibt Text: <bdi class="mono">@jbb</bdi>, <bdi class="mono">class:xyz</bdi>, <bdi class="mono">due:29.02.</bdi></p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-text-hell-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-text-hell-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-text-hell-1120-liste" aria-describedby="schnelleingabe-text-hell-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-text-hell-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-text-hell-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-text-hell-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-text-hell-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-text-hell-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-text-hell-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-text-hell-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-text-hell-1120-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-text-hell-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-text-hell-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-text-dunkel-1120" data-zustand="schnelleingabe-text-dunkel-1120" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-text-dunkel-1120-h" aria-describedby="schnelleingabe-text-dunkel-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-text-dunkel-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-text-dunkel-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-text-dunkel-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-text-dunkel-1120-titel" aria-describedby="schnelleingabe-text-dunkel-1120-status">Mail an hans@firma.de @jbb class:xyz due:29.02.</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-text-dunkel-1120-status">
+                  <p>Wird angelegt als: <strong>Mail an hans@firma.de <mark>@jbb</mark> <mark>class:xyz</mark> <mark>due:29.02.</mark></strong></p>
+                  <p>Bleibt Text: <bdi class="mono">@jbb</bdi>, <bdi class="mono">class:xyz</bdi>, <bdi class="mono">due:29.02.</bdi></p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-text-dunkel-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-text-dunkel-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-text-dunkel-1120-liste" aria-describedby="schnelleingabe-text-dunkel-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-text-dunkel-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-text-dunkel-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-text-dunkel-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-text-dunkel-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-text-dunkel-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-text-dunkel-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-text-dunkel-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-text-dunkel-1120-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-text-dunkel-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-text-dunkel-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-text-hell-360" data-zustand="schnelleingabe-text-hell-360" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-text-hell-360-h" aria-describedby="schnelleingabe-text-hell-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-text-hell-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-text-hell-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-text-hell-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-text-hell-360-titel" aria-describedby="schnelleingabe-text-hell-360-status">Mail an hans@firma.de @jbb class:xyz due:29.02.</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-text-hell-360-status">
+                  <p>Wird angelegt als: <strong>Mail an hans@firma.de <mark>@jbb</mark> <mark>class:xyz</mark> <mark>due:29.02.</mark></strong></p>
+                  <p>Bleibt Text: <bdi class="mono">@jbb</bdi>, <bdi class="mono">class:xyz</bdi>, <bdi class="mono">due:29.02.</bdi></p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-text-hell-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-text-hell-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-text-hell-360-liste" aria-describedby="schnelleingabe-text-hell-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-text-hell-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-text-hell-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-text-hell-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-text-hell-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-text-hell-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-text-hell-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-text-hell-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-text-hell-360-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-text-hell-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-text-hell-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-text-dunkel-360" data-zustand="schnelleingabe-text-dunkel-360" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-text-dunkel-360-h" aria-describedby="schnelleingabe-text-dunkel-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-text-dunkel-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-text-dunkel-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-text-dunkel-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-text-dunkel-360-titel" aria-describedby="schnelleingabe-text-dunkel-360-status">Mail an hans@firma.de @jbb class:xyz due:29.02.</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-text-dunkel-360-status">
+                  <p>Wird angelegt als: <strong>Mail an hans@firma.de <mark>@jbb</mark> <mark>class:xyz</mark> <mark>due:29.02.</mark></strong></p>
+                  <p>Bleibt Text: <bdi class="mono">@jbb</bdi>, <bdi class="mono">class:xyz</bdi>, <bdi class="mono">due:29.02.</bdi></p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-text-dunkel-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-text-dunkel-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-text-dunkel-360-liste" aria-describedby="schnelleingabe-text-dunkel-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-text-dunkel-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-text-dunkel-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-text-dunkel-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-text-dunkel-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-text-dunkel-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-text-dunkel-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-text-dunkel-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-text-dunkel-360-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-text-dunkel-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-text-dunkel-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst se" id="schnelleingabe-stillgelegt">
+  <div class="bst-kopf"><h2>Person stillgelegt <span class="id">I0095 · Vorschlag</span></h2><p>Fehler am Titel, keine Zuweisung. Auch nach abgelehnter Anlage bleibt die Eingabe stehen.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-stillgelegt-hell-1120" data-zustand="schnelleingabe-stillgelegt-hell-1120" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-stillgelegt-hell-1120-h" aria-describedby="schnelleingabe-stillgelegt-hell-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-stillgelegt-hell-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-stillgelegt-hell-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-stillgelegt-hell-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-stillgelegt-hell-1120-titel" aria-describedby="schnelleingabe-stillgelegt-hell-1120-status" aria-invalid="true">Login @pk</textarea>
+              </div>
+              <div class="se-vorschau se-fehler" role="status" aria-atomic="true" id="schnelleingabe-stillgelegt-hell-1120-status">
+                  <p><bdi class="mono">@pk</bdi> ist stillgelegt. Entferne das Kürzel oder wähle eine andere Person.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-stillgelegt-hell-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-stillgelegt-hell-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-stillgelegt-hell-1120-liste" aria-describedby="schnelleingabe-stillgelegt-hell-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-stillgelegt-hell-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-stillgelegt-hell-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-stillgelegt-hell-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-stillgelegt-hell-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-hell-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-stillgelegt-hell-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-hell-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-stillgelegt-hell-1120-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-hell-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-stillgelegt-hell-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-stillgelegt-dunkel-1120" data-zustand="schnelleingabe-stillgelegt-dunkel-1120" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-stillgelegt-dunkel-1120-h" aria-describedby="schnelleingabe-stillgelegt-dunkel-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-stillgelegt-dunkel-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-stillgelegt-dunkel-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-stillgelegt-dunkel-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-stillgelegt-dunkel-1120-titel" aria-describedby="schnelleingabe-stillgelegt-dunkel-1120-status" aria-invalid="true">Login @pk</textarea>
+              </div>
+              <div class="se-vorschau se-fehler" role="status" aria-atomic="true" id="schnelleingabe-stillgelegt-dunkel-1120-status">
+                  <p><bdi class="mono">@pk</bdi> ist stillgelegt. Entferne das Kürzel oder wähle eine andere Person.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-stillgelegt-dunkel-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-stillgelegt-dunkel-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-stillgelegt-dunkel-1120-liste" aria-describedby="schnelleingabe-stillgelegt-dunkel-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-stillgelegt-dunkel-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-stillgelegt-dunkel-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-stillgelegt-dunkel-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-stillgelegt-dunkel-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-dunkel-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-stillgelegt-dunkel-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-dunkel-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-stillgelegt-dunkel-1120-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-dunkel-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-stillgelegt-dunkel-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-stillgelegt-hell-360" data-zustand="schnelleingabe-stillgelegt-hell-360" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-stillgelegt-hell-360-h" aria-describedby="schnelleingabe-stillgelegt-hell-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-stillgelegt-hell-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-stillgelegt-hell-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-stillgelegt-hell-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-stillgelegt-hell-360-titel" aria-describedby="schnelleingabe-stillgelegt-hell-360-status" aria-invalid="true">Login @pk</textarea>
+              </div>
+              <div class="se-vorschau se-fehler" role="status" aria-atomic="true" id="schnelleingabe-stillgelegt-hell-360-status">
+                  <p><bdi class="mono">@pk</bdi> ist stillgelegt. Entferne das Kürzel oder wähle eine andere Person.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-stillgelegt-hell-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-stillgelegt-hell-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-stillgelegt-hell-360-liste" aria-describedby="schnelleingabe-stillgelegt-hell-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-stillgelegt-hell-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-stillgelegt-hell-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-stillgelegt-hell-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-stillgelegt-hell-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-hell-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-stillgelegt-hell-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-hell-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-stillgelegt-hell-360-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-hell-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-stillgelegt-hell-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-stillgelegt-dunkel-360" data-zustand="schnelleingabe-stillgelegt-dunkel-360" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-stillgelegt-dunkel-360-h" aria-describedby="schnelleingabe-stillgelegt-dunkel-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-stillgelegt-dunkel-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-stillgelegt-dunkel-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-stillgelegt-dunkel-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-stillgelegt-dunkel-360-titel" aria-describedby="schnelleingabe-stillgelegt-dunkel-360-status" aria-invalid="true">Login @pk</textarea>
+              </div>
+              <div class="se-vorschau se-fehler" role="status" aria-atomic="true" id="schnelleingabe-stillgelegt-dunkel-360-status">
+                  <p><bdi class="mono">@pk</bdi> ist stillgelegt. Entferne das Kürzel oder wähle eine andere Person.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-stillgelegt-dunkel-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-stillgelegt-dunkel-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-stillgelegt-dunkel-360-liste" aria-describedby="schnelleingabe-stillgelegt-dunkel-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-stillgelegt-dunkel-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-stillgelegt-dunkel-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-stillgelegt-dunkel-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-stillgelegt-dunkel-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-dunkel-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-stillgelegt-dunkel-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-dunkel-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-stillgelegt-dunkel-360-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-stillgelegt-dunkel-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-stillgelegt-dunkel-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst se" id="schnelleingabe-grenze">
+  <div class="bst-kopf"><h2>Zu viele Labels <span class="id">I0095 · Vorschlag</span></h2><p>Grenzbeispiel mit 21 verschiedenen Labels. Die Fehlermeldung steht direkt unter dem vollständigen Rohtext.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-grenze-hell-1120" data-zustand="schnelleingabe-grenze-hell-1120" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-grenze-hell-1120-h" aria-describedby="schnelleingabe-grenze-hell-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-grenze-hell-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-grenze-hell-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-grenze-hell-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-grenze-hell-1120-titel" aria-describedby="schnelleingabe-grenze-hell-1120-status" aria-invalid="true">Login label:a label:b label:c label:d label:e label:f label:g label:h label:i label:j label:k label:l label:m label:n label:o label:p label:q label:r label:s label:t label:u</textarea>
+              </div>
+              <div class="se-vorschau se-fehler" role="status" aria-atomic="true" id="schnelleingabe-grenze-hell-1120-status">
+                  <p>Höchstens 20 Labels sind möglich. Entferne mindestens ein Label.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-grenze-hell-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-grenze-hell-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-grenze-hell-1120-liste" aria-describedby="schnelleingabe-grenze-hell-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-grenze-hell-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-grenze-hell-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-grenze-hell-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-grenze-hell-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-grenze-hell-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-grenze-hell-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-grenze-hell-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-grenze-hell-1120-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-grenze-hell-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-grenze-hell-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-grenze-dunkel-1120" data-zustand="schnelleingabe-grenze-dunkel-1120" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-grenze-dunkel-1120-h" aria-describedby="schnelleingabe-grenze-dunkel-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-grenze-dunkel-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-grenze-dunkel-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-grenze-dunkel-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-grenze-dunkel-1120-titel" aria-describedby="schnelleingabe-grenze-dunkel-1120-status" aria-invalid="true">Login label:a label:b label:c label:d label:e label:f label:g label:h label:i label:j label:k label:l label:m label:n label:o label:p label:q label:r label:s label:t label:u</textarea>
+              </div>
+              <div class="se-vorschau se-fehler" role="status" aria-atomic="true" id="schnelleingabe-grenze-dunkel-1120-status">
+                  <p>Höchstens 20 Labels sind möglich. Entferne mindestens ein Label.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-grenze-dunkel-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-grenze-dunkel-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-grenze-dunkel-1120-liste" aria-describedby="schnelleingabe-grenze-dunkel-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-grenze-dunkel-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-grenze-dunkel-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-grenze-dunkel-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-grenze-dunkel-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-grenze-dunkel-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-grenze-dunkel-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-grenze-dunkel-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-grenze-dunkel-1120-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-grenze-dunkel-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-grenze-dunkel-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-grenze-hell-360" data-zustand="schnelleingabe-grenze-hell-360" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-grenze-hell-360-h" aria-describedby="schnelleingabe-grenze-hell-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-grenze-hell-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-grenze-hell-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-grenze-hell-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-grenze-hell-360-titel" aria-describedby="schnelleingabe-grenze-hell-360-status" aria-invalid="true">Login label:a label:b label:c label:d label:e label:f label:g label:h label:i label:j label:k label:l label:m label:n label:o label:p label:q label:r label:s label:t label:u</textarea>
+              </div>
+              <div class="se-vorschau se-fehler" role="status" aria-atomic="true" id="schnelleingabe-grenze-hell-360-status">
+                  <p>Höchstens 20 Labels sind möglich. Entferne mindestens ein Label.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-grenze-hell-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-grenze-hell-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-grenze-hell-360-liste" aria-describedby="schnelleingabe-grenze-hell-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-grenze-hell-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-grenze-hell-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-grenze-hell-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-grenze-hell-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-grenze-hell-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-grenze-hell-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-grenze-hell-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-grenze-hell-360-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-grenze-hell-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-grenze-hell-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-grenze-dunkel-360" data-zustand="schnelleingabe-grenze-dunkel-360" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-grenze-dunkel-360-h" aria-describedby="schnelleingabe-grenze-dunkel-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-grenze-dunkel-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-grenze-dunkel-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-grenze-dunkel-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-grenze-dunkel-360-titel" aria-describedby="schnelleingabe-grenze-dunkel-360-status" aria-invalid="true">Login label:a label:b label:c label:d label:e label:f label:g label:h label:i label:j label:k label:l label:m label:n label:o label:p label:q label:r label:s label:t label:u</textarea>
+              </div>
+              <div class="se-vorschau se-fehler" role="status" aria-atomic="true" id="schnelleingabe-grenze-dunkel-360-status">
+                  <p>Höchstens 20 Labels sind möglich. Entferne mindestens ein Label.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-grenze-dunkel-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-grenze-dunkel-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-grenze-dunkel-360-liste" aria-describedby="schnelleingabe-grenze-dunkel-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-grenze-dunkel-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-grenze-dunkel-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-grenze-dunkel-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-grenze-dunkel-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-grenze-dunkel-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-grenze-dunkel-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-grenze-dunkel-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-grenze-dunkel-360-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-grenze-dunkel-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-grenze-dunkel-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst se" id="schnelleingabe-ausfall">
+  <div class="bst-kopf"><h2>Vorschau nicht verfügbar <span class="id">I0095 · Vorschlag</span></h2><p>Keine veralteten Plaketten, kein Eingabefehler. Anlegen bleibt möglich.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-ausfall-hell-1120" data-zustand="schnelleingabe-ausfall-hell-1120" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-ausfall-hell-1120-h" aria-describedby="schnelleingabe-ausfall-hell-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-ausfall-hell-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-ausfall-hell-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-ausfall-hell-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-ausfall-hell-1120-titel" aria-describedby="schnelleingabe-ausfall-hell-1120-status">Login reparieren @jb class:bug label:ui due:morgen kd:I0007</textarea>
+              </div>
+              <div class="se-vorschau se-ausfall" role="status" aria-atomic="true" id="schnelleingabe-ausfall-hell-1120-status">
+                  <p><b>Vorschau nicht verfügbar</b></p><p>Du kannst die Aufgabe trotzdem anlegen.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-ausfall-hell-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-ausfall-hell-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-ausfall-hell-1120-liste" aria-describedby="schnelleingabe-ausfall-hell-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-ausfall-hell-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-ausfall-hell-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-ausfall-hell-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-ausfall-hell-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-hell-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-ausfall-hell-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-hell-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-ausfall-hell-1120-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-hell-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-ausfall-hell-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-ausfall-dunkel-1120" data-zustand="schnelleingabe-ausfall-dunkel-1120" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-ausfall-dunkel-1120-h" aria-describedby="schnelleingabe-ausfall-dunkel-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-ausfall-dunkel-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-ausfall-dunkel-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-ausfall-dunkel-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-ausfall-dunkel-1120-titel" aria-describedby="schnelleingabe-ausfall-dunkel-1120-status">Login reparieren @jb class:bug label:ui due:morgen kd:I0007</textarea>
+              </div>
+              <div class="se-vorschau se-ausfall" role="status" aria-atomic="true" id="schnelleingabe-ausfall-dunkel-1120-status">
+                  <p><b>Vorschau nicht verfügbar</b></p><p>Du kannst die Aufgabe trotzdem anlegen.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-ausfall-dunkel-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-ausfall-dunkel-1120-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-ausfall-dunkel-1120-liste" aria-describedby="schnelleingabe-ausfall-dunkel-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-ausfall-dunkel-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-ausfall-dunkel-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-ausfall-dunkel-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-ausfall-dunkel-1120-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-dunkel-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-ausfall-dunkel-1120-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-dunkel-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-ausfall-dunkel-1120-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-dunkel-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-ausfall-dunkel-1120-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-ausfall-hell-360" data-zustand="schnelleingabe-ausfall-hell-360" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-ausfall-hell-360-h" aria-describedby="schnelleingabe-ausfall-hell-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-ausfall-hell-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-ausfall-hell-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-ausfall-hell-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-ausfall-hell-360-titel" aria-describedby="schnelleingabe-ausfall-hell-360-status">Login reparieren @jb class:bug label:ui due:morgen kd:I0007</textarea>
+              </div>
+              <div class="se-vorschau se-ausfall" role="status" aria-atomic="true" id="schnelleingabe-ausfall-hell-360-status">
+                  <p><b>Vorschau nicht verfügbar</b></p><p>Du kannst die Aufgabe trotzdem anlegen.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-ausfall-hell-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-ausfall-hell-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-ausfall-hell-360-liste" aria-describedby="schnelleingabe-ausfall-hell-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-ausfall-hell-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-ausfall-hell-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-ausfall-hell-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-ausfall-hell-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-hell-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-ausfall-hell-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-hell-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-ausfall-hell-360-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-hell-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-ausfall-hell-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-ausfall-dunkel-360" data-zustand="schnelleingabe-ausfall-dunkel-360" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-ausfall-dunkel-360-h" aria-describedby="schnelleingabe-ausfall-dunkel-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-ausfall-dunkel-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-ausfall-dunkel-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-ausfall-dunkel-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-ausfall-dunkel-360-titel" aria-describedby="schnelleingabe-ausfall-dunkel-360-status">Login reparieren @jb class:bug label:ui due:morgen kd:I0007</textarea>
+              </div>
+              <div class="se-vorschau se-ausfall" role="status" aria-atomic="true" id="schnelleingabe-ausfall-dunkel-360-status">
+                  <p><b>Vorschau nicht verfügbar</b></p><p>Du kannst die Aufgabe trotzdem anlegen.</p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-ausfall-dunkel-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-ausfall-dunkel-360-zust" value="mi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-ausfall-dunkel-360-liste" aria-describedby="schnelleingabe-ausfall-dunkel-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-ausfall-dunkel-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-ausfall-dunkel-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-ausfall-dunkel-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-ausfall-dunkel-360-klasse"><option>Keine Klasse</option><option>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-dunkel-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-ausfall-dunkel-360-labels" value=""></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-dunkel-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-ausfall-dunkel-360-datum" type="date" value=""></div>
+                <div class="feld"><label for="schnelleingabe-ausfall-dunkel-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-ausfall-dunkel-360-herkunft" value=""></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst se" id="schnelleingabe-felder">
+  <div class="bst-kopf"><h2>Eingabe über die Felder <span class="id">I0095 · Vorschlag</span></h2><p>Derselbe Auftrag ohne Kürzel im Titel. Die Klasse kommt aus der Auswahl des Boards, das Datum aus der Datumsauswahl.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-felder-hell-1120" data-zustand="schnelleingabe-felder-hell-1120" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-felder-hell-1120-h" aria-describedby="schnelleingabe-felder-hell-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-felder-hell-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-felder-hell-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-felder-hell-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-felder-hell-1120-titel" aria-describedby="schnelleingabe-felder-hell-1120-status">Login reparieren</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-felder-hell-1120-status">
+                  <p>Wird angelegt als: <strong>Login reparieren</strong></p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-felder-hell-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-felder-hell-1120-zust" value="jb" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-felder-hell-1120-liste" aria-describedby="schnelleingabe-felder-hell-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-felder-hell-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-felder-hell-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-felder-hell-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-felder-hell-1120-klasse"><option>Keine Klasse</option><option selected>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-felder-hell-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-felder-hell-1120-labels" value="ui"></div>
+                <div class="feld"><label for="schnelleingabe-felder-hell-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-felder-hell-1120-datum" type="date" value="2026-12-16"></div>
+                <div class="feld"><label for="schnelleingabe-felder-hell-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-felder-hell-1120-herkunft" value="kd:I0007"></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" id="schnelleingabe-felder-dunkel-1120" data-zustand="schnelleingabe-felder-dunkel-1120" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-felder-dunkel-1120-h" aria-describedby="schnelleingabe-felder-dunkel-1120-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-felder-dunkel-1120-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-felder-dunkel-1120-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-felder-dunkel-1120-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-felder-dunkel-1120-titel" aria-describedby="schnelleingabe-felder-dunkel-1120-status">Login reparieren</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-felder-dunkel-1120-status">
+                  <p>Wird angelegt als: <strong>Login reparieren</strong></p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-felder-dunkel-1120-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-felder-dunkel-1120-zust" value="jb" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-felder-dunkel-1120-liste" aria-describedby="schnelleingabe-felder-dunkel-1120-hilfe">
+                <ul role="listbox" id="schnelleingabe-felder-dunkel-1120-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-felder-dunkel-1120-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-felder-dunkel-1120-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-felder-dunkel-1120-klasse"><option>Keine Klasse</option><option selected>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-felder-dunkel-1120-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-felder-dunkel-1120-labels" value="ui"></div>
+                <div class="feld"><label for="schnelleingabe-felder-dunkel-1120-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-felder-dunkel-1120-datum" type="date" value="2026-12-16"></div>
+                <div class="feld"><label for="schnelleingabe-felder-dunkel-1120-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-felder-dunkel-1120-herkunft" value="kd:I0007"></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-felder-hell-360" data-zustand="schnelleingabe-felder-hell-360" data-theme="light">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-felder-hell-360-h" aria-describedby="schnelleingabe-felder-hell-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-felder-hell-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-felder-hell-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-felder-hell-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-felder-hell-360-titel" aria-describedby="schnelleingabe-felder-hell-360-status">Login reparieren</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-felder-hell-360-status">
+                  <p>Wird angelegt als: <strong>Login reparieren</strong></p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-felder-hell-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-felder-hell-360-zust" value="jb" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-felder-hell-360-liste" aria-describedby="schnelleingabe-felder-hell-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-felder-hell-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-felder-hell-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-felder-hell-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-felder-hell-360-klasse"><option>Keine Klasse</option><option selected>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-felder-hell-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-felder-hell-360-labels" value="ui"></div>
+                <div class="feld"><label for="schnelleingabe-felder-hell-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-felder-hell-360-datum" type="date" value="2026-12-16"></div>
+                <div class="feld"><label for="schnelleingabe-felder-hell-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-felder-hell-360-herkunft" value="kd:I0007"></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild s360 touch" id="schnelleingabe-felder-dunkel-360" data-zustand="schnelleingabe-felder-dunkel-360" data-theme="dark">
+        <div class="scrim">
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="schnelleingabe-felder-dunkel-360-h" aria-describedby="schnelleingabe-felder-dunkel-360-ort">
+            <div class="dlg-kopf"><h3 id="schnelleingabe-felder-dunkel-360-h">Neue Aufgabe</h3><p class="ort" id="schnelleingabe-felder-dunkel-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="feld">
+                <label for="schnelleingabe-felder-dunkel-360-titel">Titel</label>
+                <textarea class="inp zeigt-fokus" rows="1" id="schnelleingabe-felder-dunkel-360-titel" aria-describedby="schnelleingabe-felder-dunkel-360-status">Login reparieren</textarea>
+              </div>
+              <div class="se-vorschau" role="status" aria-atomic="true" id="schnelleingabe-felder-dunkel-360-status">
+                  <p>Wird angelegt als: <strong>Login reparieren</strong></p>
+              </div>
+              <div class="feld">
+                <label for="schnelleingabe-felder-dunkel-360-zust">Zuständige</label>
+                <input class="inp mono-in" id="schnelleingabe-felder-dunkel-360-zust" value="jb" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="schnelleingabe-felder-dunkel-360-liste" aria-describedby="schnelleingabe-felder-dunkel-360-hilfe">
+                <ul role="listbox" id="schnelleingabe-felder-dunkel-360-liste" aria-label="Personentreffer" hidden></ul>
+                <p class="hilfe" id="schnelleingabe-felder-dunkel-360-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
+              </div>
+              <div class="se-felder">
+                <div class="feld"><label for="schnelleingabe-felder-dunkel-360-klasse">Klasse</label>
+                  <select class="inp" id="schnelleingabe-felder-dunkel-360-klasse"><option>Keine Klasse</option><option selected>Fehler (bug)</option></select></div>
+                <div class="feld"><label for="schnelleingabe-felder-dunkel-360-labels">Labels</label>
+                  <input class="inp" id="schnelleingabe-felder-dunkel-360-labels" value="ui"></div>
+                <div class="feld"><label for="schnelleingabe-felder-dunkel-360-datum">Fälligkeit</label>
+                  <input class="inp" id="schnelleingabe-felder-dunkel-360-datum" type="date" value="2026-12-16"></div>
+                <div class="feld"><label for="schnelleingabe-felder-dunkel-360-herkunft">Herkunft</label>
+                  <input class="inp mono-in" id="schnelleingabe-felder-dunkel-360-herkunft" value="kd:I0007"></div>
+              </div>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt das Fenster</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="button" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="noten" id="schnelleingabe-notiz">
+  <h2>Notiz für den Bau · Schnelleingabe</h2>
+  <ul>
+    <li>Dialogausschnitte ohne Board. Das Titelfeld zeigt eine logische Zeile mit weichem Umbruch, keine Mehrfacheingabe. Bei knapper Höhe rollt der Dialoginhalt zwischen Kopf und Aktionen.</li>
+    <li>Nur die aktuelle Serverantwort anzeigen, nach 300 ms Tipp-Pause. Der Status liest als Einheit vor, ohne den Fokus zu verschieben. Fremdtext als Text einsetzen, nie als HTML. Die Klassenfarbe stammt vom Board (Beispiel: rot), nicht aus einer Fehlerwertung.</li>
+    <li>Die Plaketten zeigen nur, was aus dem Titel kommt. Erkannte Zuständige, Klasse und Fälligkeit ersetzen beim Anlegen die jeweilige Feldwahl. Dann am betroffenen Feld wie bei @jb den Vorrang erklären. Labels und Herkünfte ergänzen die Felder; je Wert mit Enter übernehmen und als Plakette zeigen. Die Felder nicht aus der Vorschau überschreiben.</li>
+    <li>Tab folgt der sichtbaren Reihenfolge vom Titel bis zu den Aktionen, ohne Halt auf Vorschauplaketten. Die Personenauswahl bleibt wie bei „Zuständige wählen“. Strg+Enter sendet sofort, auch ohne Vorschau. Bei 400 Eingaben erhalten und den Fehler am Titel oder am betroffenen Feld melden.</li>
+    <li>Material 3: Text fields, Input chips und Dialogs. Plaketten umbrechen statt seitlich zu rollen. Eckige Form, 440 px Dialogbreite, drei bestehende Aktionen und 48 px Touch-Ziele nach D0010.</li>
   </ul>
 </section>
 </div>
