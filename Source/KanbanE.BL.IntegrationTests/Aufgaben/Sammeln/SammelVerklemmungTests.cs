@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Data.SqlTypes;
 using KanbanE.BL.Aufgaben.Sammeln;
 using KanbanE.BL.IntegrationTests.Testhilfen;
@@ -12,7 +13,7 @@ namespace KanbanE.BL.IntegrationTests.Aufgaben.Sammeln;
 public sealed class SammelVerklemmungTests
 {
     private const int Wiederholungen = 100;
-    private static readonly string[] Labelvorrat = ["ui", "team", "bug", "ops", "doku"];
+    private static readonly ImmutableArray<string> Labelvorrat = ["ui", "team", "bug", "ops", "doku"];
 
     [Test]
     public async Task H3_Wenn_drei_Clients_aufsteigend_absteigend_und_zufaellig_dieselben_Aufgaben_mit_Labels_und_Beschreibung_aendern_dann_nie_eine_Ausnahme()

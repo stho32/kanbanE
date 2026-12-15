@@ -41,8 +41,9 @@ internal static class Jsonanfrage
     }
 
     // Für große Höchstgrößen (Sammelwege, Angriffsmatrix I0036 F5): der Puffer wächst mit den gelesenen Bytes, nie mit der Angabe des Clients — ein Aufruf, der 8 MiB verspricht
-    // und nichts sendet, hält nur den ersten Block. Die Mindestrate (HTTP/1.x) bzw. die Lesefrist (HTTP/2) der Anfrage setzt der Weg vorher (Aufgabensammelendpunkt).
-    public static async Task<byte[]?> LiesWachsendAsync(HttpRequest anfrage, CancellationToken ct, int hoechstgroesseInByte)
+    // und nichts sendet, hält nur den ersten Block. Die Mindestrate (HTTP/1.x) der Anfrage setzt der Weg vorher (Aufgabensammelendpunkt); wo es sie nicht gibt (HTTP/2), nennt er
+    // die Gesamtfrist des Lesens, deren Ablauf wie eine unterschrittene Mindestrate übersetzt wird.
+    public static async Task<byte[]?> LiesWachsendAsync(HttpRequest anfrage, CancellationToken ct, int hoechstgroesseInByte, TimeSpan? gesamtfrist = null)
     {
         var istZuGross = BegrenzeInhalt(anfrage, hoechstgroesseInByte);
         if (istZuGross)
@@ -50,7 +51,20 @@ internal static class Jsonanfrage
             return null;
         }
 
-        return await MitUebersetzungAsync(anfrage, () => LiesWachsendInnenAsync(anfrage, hoechstgroesseInByte, ct));
+        using var frist = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        if (gesamtfrist is { } dauer)
+        {
+            frist.CancelAfter(dauer);
+        }
+
+        try
+        {
+            return await MitUebersetzungAsync(anfrage, () => LiesWachsendInnenAsync(anfrage, hoechstgroesseInByte, frist.Token));
+        }
+        catch (OperationCanceledException fehler) when (frist.IsCancellationRequested && !ct.IsCancellationRequested)
+        {
+            throw Uebersetze(anfrage, Lesefehlerart.ZuLangsam, fehler);
+        }
     }
 
     private static async Task<byte[]?> LiesInEinenPufferAsync(HttpRequest anfrage, int hoechstgroesseInByte, CancellationToken ct)

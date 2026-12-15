@@ -5,7 +5,6 @@ using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Fremdtext;
 using KanbanE.BL.Klassenvorgabe;
-using Microsoft.Data.SqlClient;
 using Serilog;
 
 namespace KanbanE.BL.Aufgaben.Sammeln;
@@ -16,7 +15,6 @@ namespace KanbanE.BL.Aufgaben.Sammeln;
 public sealed class AufgabenGesammeltAendern
 {
     private const string Meldungsart = "aufgaben.geaendert";
-    private const int VerklemmungsOpfer = 1205;
 
     private readonly string _verbindung;
     private readonly TimeProvider _uhr;
@@ -77,7 +75,7 @@ public sealed class AufgabenGesammeltAendern
         {
             return await VersuchAsync(benutzer, eintraege, jetzt, ct);
         }
-        catch (SqlException fehler) when (fehler.Number == VerklemmungsOpfer)
+        catch (Exception fehler) when (SqlVerklemmung.IstOpfer(fehler))
         {
             Log.Warning("sammel.verklemmt versuch={Versuch} eintraege={Eintraege}", 1, eintraege.Count);
         }
@@ -87,7 +85,7 @@ public sealed class AufgabenGesammeltAendern
         {
             return await VersuchAsync(benutzer, eintraege, jetzt, ct);
         }
-        catch (SqlException fehler) when (fehler.Number == VerklemmungsOpfer)
+        catch (Exception fehler) when (SqlVerklemmung.IstOpfer(fehler))
         {
             Log.Warning("sammel.verklemmt versuch={Versuch} eintraege={Eintraege}", 2, eintraege.Count);
             return Sammelschreibung.Ohne(new Sammelaenderungsergebnis.Konflikt());

@@ -51,13 +51,13 @@ internal static class Aufgabensammelendpunkt
             VerlangeMindestrate(kontext);
         }
 
-        using var lesefrist = CancellationTokenSource.CreateLinkedTokenSource(kontext.RequestAborted);
+        TimeSpan? lesefrist = null;
         if (!istHttp1)
         {
-            lesefrist.CancelAfter(Lesefrist(anfrage.ContentLength));
+            lesefrist = Lesefrist(anfrage.ContentLength);
         }
 
-        var bytes = await LiesKoerperAsync(kontext, lesefrist);
+        var bytes = await Jsonanfrage.LiesWachsendAsync(anfrage, kontext.RequestAborted, Sammelgrenze.HoechstensKoerperInByte, lesefrist);
         if (bytes is null)
         {
             return WeiseAb(kontext, 413, "anfrage.zu-gross");
@@ -69,23 +69,10 @@ internal static class Aufgabensammelendpunkt
     }
 
     // Was die Mindestrate nach der Karenz für den Körper erlaubt: die angekündigte Länge (höchstens die Körpergrenze) durch die Rate, plus Karenz.
-    internal static TimeSpan Lesefrist(long? angekuendigteLaenge)
+    private static TimeSpan Lesefrist(long? angekuendigteLaenge)
     {
         var laenge = Math.Min(angekuendigteLaenge ?? Sammelgrenze.HoechstensKoerperInByte, Sammelgrenze.HoechstensKoerperInByte);
         return Karenz + TimeSpan.FromSeconds(laenge / MindestrateInByteJeSekunde);
-    }
-
-    private static async Task<byte[]?> LiesKoerperAsync(HttpContext kontext, CancellationTokenSource lesefrist)
-    {
-        try
-        {
-            return await Jsonanfrage.LiesWachsendAsync(kontext.Request, lesefrist.Token, Sammelgrenze.HoechstensKoerperInByte);
-        }
-        catch (OperationCanceledException fehler) when (lesefrist.IsCancellationRequested && !kontext.RequestAborted.IsCancellationRequested)
-        {
-            // Die Frist ist abgelaufen, der Client ist noch da: dieselbe Antwort wie bei unterschrittener Mindestrate (408 anfrage.zu-langsam).
-            throw new Koerperlesefehler(Lesefehlerart.ZuLangsam, fehler);
-        }
     }
 
     private static void VerlangeMindestrate(HttpContext kontext)
