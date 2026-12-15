@@ -29,6 +29,7 @@ internal static class FeldrandAbtastung
         ["board-anwendungen.js"] = ["Boardanwendungen"], // Nur Kreuzkästchen je registrierter Anwendung, kein Textfeld: die Ansicht misst den Fokusring der Kästchen.
         ["board-termine.js"] = ["Boardtermine"], // Name und Datum im Formular; Farbe, Linie und Stärke sind Radio-Gruppen; die Ansicht öffnet das Formular zum Anlegen.
         ["board-fever.js"] = ["Boardfever"], // Zahlenfelder, Auswahlen und Zieltermin der Fever-Einstellungen.
+        ["spalten-einstellungen.js"] = ["Spalteneinstellungen"], // Zahl, Einzeiler, Auswahl der ersten Spalte; Farbe und Trenner sind Radio-Gruppe und Schalter.
         ["board-rechte.js"] = ["Boardrechte"], // Radio-Gruppe; die Ansicht misst zusätzlich Suche und Rechteauswahl.
         ["signale.js"] = ["Signal anlegen"] // Radio-Gruppe; der Dialog enthält außerdem die Textfelder aus index.html.
     };
@@ -47,6 +48,7 @@ internal static class FeldrandAbtastung
         yield return new("Boardberichte", $"{Board}/berichte", "#bb-datum", "#bb-spalte");
         yield return new("Boardanwendungen", $"{Board}/anwendungen", "#ba-liste input[type=checkbox]") { NurWahlfelder = true };
         yield return new("Boardtermine", $"{Board}/termine", "#bt-name", "#bt-anlegen");
+        yield return new("Spalteneinstellungen", $"{Board}/spalten", "#spalten-liste > li:first-child input[id$=-wipGrenze]", "#spalten-liste > li:first-child input[id$=-notiz]");
         yield return new("Boardfever", $"{Board}/berichte", "#bf-puffer", "#bf-perzentil", "#bf-gelb-von", "#bf-zieltermin");
         yield return new("Benutzer anlegen", Benutzer, "#personen-anmeldename", "#personen-neu", "label:has([name=art][value=mit])");
         yield return new("Passwort neu setzen", Benutzer, "#benutzer-neues-passwort", "#personen-zeilen button[data-kuerzel=mi][data-aktion=passwort]");
