@@ -115,8 +115,9 @@ Als Betreiber der Instanz möchte ich die drei Grenzen in der Konfiguration setz
 - Die abgewiesene Anfrage vermerkt die Nutzung des Keys wie jede Anfrage mit gültigem Key (ADR-0063), höchstens einmal je Key und Minute.
 - Ein Benutzer hält höchstens `benutzer-stroeme` Ereignisströme gesamt und über alle seine Keys zusammen höchstens `benutzer-key-stroeme`; ob ein Strom zum Key oder zur Sitzung zählt, entscheidet der Zugang der Anfrage, nicht der Wer-Kopf (ein Key mit Wer-Kopf ist ein Key). Geltung: `GET /api/ereignisse`.
 - Der Ereignisstrom weist für beide Zugänge gleich ab: 503 `{"fehler":"strom.zu-viele"}`, `Retry-After: 2` (Bestand); eine Grenze je einzelnem Key unterhalb der Reserve gibt es nicht.
-- Einstellungen: `key-anfragen-je-sekunde` (Standard 20, ganze Zahl 1–1000), `benutzer-stroeme` (Standard 10, 1–100), `benutzer-key-stroeme` (Standard 7, 1 bis zum Wert von `benutzer-stroeme`); jeder andere Wert verweigert den Start mit dem Exit-Code für Konfiguration und nennt den Schlüssel; es gibt keinen Wert „aus“.
-- Die API-Beschreibung nennt an jedem Weg, der einen Key annimmt, die Abweisung 503 `anfrage.zu-viele` — neben einem eigenen 503-Code des Wegs, nicht statt seiner.
+- Einstellungen: `key-anfragen-je-sekunde` (Standard 20, ganze Zahl 1–1000), `benutzer-stroeme` (Standard 10, 1–100), `benutzer-key-stroeme` (Standard 7, 1 bis zum Wert von `benutzer-stroeme`); jeder andere Wert verweigert den Start mit dem Exit-Code für Konfiguration und nennt den Schlüssel; es gibt keinen Wert „aus“. `null` und ein unbekannter Schlüsselname gelten wie „nicht angegeben“ (Standard); die Startzeile `flut.grenzen` zeigt die wirksamen Werte und ist die Kontrolle (Matrix-Entscheidung E3). Die Kopplung gilt am zusammengesetzten Wert aus Datei, Umgebung und Kommandozeile.
+- Die Taktgrenze gilt für jede Anfrage mit gültigem Key an jedem Weg außer den anonymen — also auch an Wegen nur mit Sitzung (dort kommt 503 vor 403 `anmeldung.sitzung-erforderlich`) und an `DELETE /api/sitzung`; anonyme Wege werten den Kopf nicht aus und zählen nicht (Angriffsmatrix-Entscheidung E1).
+- Die API-Beschreibung nennt die Abweisung 503 `anfrage.zu-viele` einmal im Block `ausweis` von `/api/endpunkte` und in der OpenAPI-Beschreibung, gültig für jeden Weg außer den anonymen; je Weg steht sie nur an Wegen, die einen Key annehmen — neben einem eigenen 503-Code des Wegs, nicht statt seiner —, nicht an den Wegen nur mit Sitzung (Größenbudget, Matrix-Entscheidung E4).
 - Betriebsdoku: `Auslieferung/LIESMICH.md` nennt die drei Schlüssel mit Standard, Spanne, der Kopplung `benutzer-key-stroeme ≤ benutzer-stroeme` und der Folge (503 mit `Retry-After`).
 - Protokoll: je Abweisung genau eine Zeile `anfrage.abgewiesen` mit `status`, `grund` und `keyId`; die Gründe der Flut (`anfrage.zu-viele`, `strom.zu-viele`) stehen an einer Stelle, die I0008 liest; I0047 verdichtet nichts.
 
@@ -125,10 +126,10 @@ Als Betreiber der Instanz möchte ich die drei Grenzen in der Konfiguration setz
 - Sicherheit: kein Orakel — die 503 entsteht nur für einen gültigen Ausweis, hängt nur vom eigenen Zähler ab und ist für jeden Key byte-gleich; ein ungültiger Key bekommt auch über N hinaus 401.
 - Sicherheit: kein Wachstum — die Zählung enthält nach einem Aufräumlauf (höchstens einmal je Minute) nur Keys mit einer angenommenen Anfrage jünger als 1 s, je Key höchstens N Zeitstempel; ein Strom-Eintrag verschwindet, wenn der Benutzer keinen Strom mehr hält.
 - Sicherheit: Prüfen und Eintragen geschehen atomar (Taktgrenze und Stromplätze), am letzten Platz deterministisch geprüft.
-- Sicherheit: Angriffsmatrix vor dem Bau (Label `sicherheit`, security-reviewer); Kandidaten in der Übergabe des planer-Laufs.
-- Leistung (Messung, kein Gate): Key A mit 1000 Anfragen je Sekunde, Key B mit 5 je Sekunde, p95 von B < 300 ms (Leitplanke 12), gepaart mit und ohne Flut bei vergleichbarer Last.
+- Sicherheit: Abnahme ist die [Angriffsmatrix-I0047](../Dokumentation/Sicherheit/Angriffsmatrix-I0047.md): jede Muss-Zeile (T1–T22, S1–S14, E1–E5) wird als Test zuerst gebaut und war einmal rot, jeder dort genannte Mutant macht die Suite einzeln rot; die Restrisiken R1–R5 sind bekannt und kein Gate.
+- Leistung (Messung, kein Gate): Key A mit 1000 Anfragen je Sekunde, Key B mit 5 je Sekunde, p95 von B < 300 ms (Leitplanke 12), gepaart mit und ohne Flut bei vergleichbarer Last; dazu die Protokollmenge der Abweisungen bei 1000/s (Matrix R5, Hypothese ≈ 0,6 MB/s).
 - Größe der API-Beschreibung: Kurzform ≤ 24 576 Byte, Vollform ≤ 49 152 Byte, gemessen vor und nach dem Bau; über 22 118 Byte (90 %) wird der neue Text gekürzt, die Grenze wird nie angehoben.
-- Zeit nur über die monotone Uhr des Hauses (`TimeProvider`), damit jede Grenze ohne Wanduhr prüfbar ist.
+- Zeit nur über die monotone Uhr des Hauses: `TimeProvider.GetTimestamp`/`GetElapsedTime` wie `Infotakt` (ADR-0115 Festlegung 1), nie `GetUtcNow` — ein Sprung der Wanduhr (NTP, Betreiber) ändert keine Belegung (Matrix T19).
 
 ## Akzeptanzkriterien
 
@@ -136,7 +137,7 @@ Ebene je Kriterium in Klammern (Vorschlag des planer; der entwickler nennt die g
 
 ### Taktgrenze je Key (F0137)
 
-- [ ] Gegeben N = 20 und Key A, wenn bei t = 0, 10, 20, …, 190 ms 20 Anfragen angenommen sind und bei t = 200 ms die 21. kommt, dann wird sie abgewiesen; bei t = 999 ms ist A weiter belegt, bei t = 1000 ms ist die Anfrage von t = 0 hinausgealtert und eine neue wird angenommen (19 + 1 = 20), eine zweite bei t = 1000 ms wird abgewiesen. (Einheit, gestellte Uhr)
+- [ ] Gegeben N = 20 und Key A, wenn bei t = 0, 10, 20, …, 190 ms 20 Anfragen angenommen sind und bei t = 200 ms die 21. kommt, dann wird sie abgewiesen; bei t = 999 ms ist A weiter belegt, bei t = 1000 ms ist die Anfrage von t = 0 hinausgealtert und eine neue wird angenommen (19 + 1 = 20), eine zweite bei t = 1000 ms wird abgewiesen. Gegeben 20 angenommene bei t = 900 ms, wenn bei t = 1000…1100 ms 20 weitere kommen, dann werden alle abgewiesen, frei erst ab t = 1900 ms (kein Kanteneffekt 2N; Mutant „festes Fenster“ rot). (Einheit, gestellte Uhr; Matrix T2, T3)
 - [ ] Gegeben Key A hat 20 angenommene Anfragen bei t = 0, wenn bis t = 900 ms 1000 weitere kommen, dann werden alle 1000 abgewiesen und bei t = 1000 ms sind wieder 20 frei — abgewiesene tragen nichts ein. (Einheit)
 - [ ] Gegeben Key A ist belegt, wenn Key B desselben Benutzers im selben Augenblick anfragt, dann wird B angenommen. (Einheit)
 - [ ] Gegeben 19 Anfragen von A sind angenommen und ein Haken hält den ersten von zwei Aufrufen zwischen Entscheiden und Eintragen fest, wenn der zweite Aufruf kommt, dann wartet er und wird danach abgewiesen (genau einer von zwei angenommen); mit gelöster Sperre (Mutant) sind beide angenommen und der Test ist rot. (Einheit, deterministischer Haken, kein Barrier)
@@ -145,7 +146,7 @@ Ebene je Kriterium in Klammern (Vorschlag des planer; der entwickler nennt die g
 - [ ] Gegeben ein Key, den es nicht gibt, und die Sitzung von `mi`, wenn beide 30 Mal in einer Sekunde rufen, dann bekommt der Key jedes Mal 401 und die Sitzung jedes Mal die normale Antwort. (Integration)
 - [ ] Gegeben Grenze 3 per Konfiguration, Key A und B von `mi`, Key C von `st`, wenn A und C je 4 Mal rufen und B danach einmal, dann bekommen der 4. Aufruf von A und von C je 503 und B 200; die beiden 503 sind byte-gleich, ebenso mit Wer-Kopf `entw` und mit ungültigem Wer-Kopf; der Key des Superadmins bekommt beim 4. Aufruf ebenfalls 503. (Akzeptanz, echtes Programm)
 - [ ] Gegeben dieselbe Flut, wenn das Protokoll gelesen wird, dann steht je 503 genau eine Zeile `anfrage.abgewiesen` mit `status=503`, `grund=anfrage.zu-viele` und der `keyId` von A bzw. C, nie der Key im Wortlaut (Probe: den Key-Text im Protokoll suchen → 0 Treffer). (Akzeptanz)
-- [ ] Gegeben die Liste aller Wege der Beschreibung mit Zugang „auch mit Key“, wenn je Weg ein Aufruf mit gültigem Key kommt, dann zählt die Taktgrenze genau eine Prüfung je Aufruf — lesend wie schreibend und auch bei späterem 400/403/404; die Mutanten „Prüfung nach der Zulassung“ und „Prüfung nur an `GET`“ sind rot. Abgenommen über die Routentabelle, nicht über Beispiele. (Akzeptanz, Allquantor)
+- [ ] Gegeben die Liste aller Wege der Beschreibung (heute 122: 58 „auch mit Key“, 56 „nur Sitzung“, 8 „anonym“), wenn je Weg ein Aufruf mit gültigem Key kommt, dann zählt die Taktgrenze an jedem Weg „auch mit Key“ und jedem Weg „nur Sitzung“ genau eine Prüfung je Aufruf — lesend wie schreibend und auch bei späterem 400/403/404 — und an keinem anonymen Weg (ausgenommen `DELETE /api/sitzung`, das den Kopf prüft); bei erschöpfter Grenze antworten alle gezählten Wege 503; `HEAD`, `OPTIONS`, `/API/WER` und ein unbekannter Weg mit Key zählen je genau eine Prüfung. Die Mutanten „Prüfung nach der Zulassung“, „Prüfung nur an `GET`“ und „Prüfung nur an Wegen auch mit Key“ sind rot. Abgenommen über die Routentabelle, nicht über Beispiele. (Akzeptanz, Allquantor; Matrix T13)
 - [ ] Gegeben der Code der Handler und Integrationen, wenn der Architekturtest läuft, dann ruft nur die Prüfklasse der Anmeldepflicht die Taktgrenze. (Architektur)
 
 ### Ströme je Benutzer mit Reserve (F0138)
@@ -159,17 +160,30 @@ Ebene je Kriterium in Klammern (Vorschlag des planer; der entwickler nennt die g
 - [ ] Gegeben `"benutzer-stroeme": 3`, `"benutzer-key-stroeme": 2`, wenn `mi` 3 Key-Ströme öffnet, dann ist der 3. 503; ein Sitzungsstrom danach ist offen (3 gesamt), ein weiterer 503. (Akzeptanz)
 - [ ] Gegeben das Protokoll nach einer Abweisung am Strom, dann nennt die Zeile `grund=strom.zu-viele`, `zugang=key` bzw. `zugang=sitzung` und `offen=<Zahl>`, nur Zahlen und Kennungen. (Integration)
 
+### Sicherheit (Abnahme: Angriffsmatrix-I0047)
+
+Die [Angriffsmatrix-I0047](../Dokumentation/Sicherheit/Angriffsmatrix-I0047.md) ist die Abnahme dieses Abschnitts: jede Muss-Zeile ist ein Kriterium dieser Anforderung, „je Variante“ ist ein Testfall aus einer Tabelle, und jeder Mutant der Spalte „Bubble · Mutant“ macht die Suite einzeln rot. Die Zeilen unten heben die Muss-Zeilen heraus, die über die Kriterien oben hinausgehen; die Bubble steht in der Matrix.
+- [ ] Gegeben Key A von `mi` hat seine Grenze erreicht, wenn der nächste Aufruf (a) mit Wer-Kopf `xx`, (b) mit `X-KanbanE-Wer: XX!`, (c) mit Müllkörper `{muell` an `POST /api/boards`, (d) an einen Weg nur mit Sitzung (`GET /api/benutzer`), (e) an einen unbekannten Weg, (f) an ein Board ohne Sicht kommt, dann antwortet kanbanE jedes Mal 503 `anfrage.zu-viele` — heute (a) 403, (b) 400, (c) 403, (d) 403, (e) 404; der Weg läuft nicht, kein Körperbyte ist gelesen. (Integration, Wegwerf-Host; Matrix T9, Mutant „Takt nach Zulassung“)
+- [ ] Gegeben Grenze 3 und Key K von `mi`, wenn K in einer Sekunde als `Bearer K`, `bearer K`, `BEARER K` und `Bearer K␠` (Leerzeichen am Ende) ruft, dann bekommt der 4. Aufruf 503 — alle vier sind derselbe Key. (Integration; Matrix T5, Mutant „Schlüssel = Kopftext statt `KeyId`“)
+- [ ] Gegeben Formen, die nicht zu einem Key auflösen (`Bearer␠␠K`, `Bearer<TAB>K`, `K` ohne Schema, `Basic K`, `Bearer ` leer, zwei Köpfe `Authorization`), wenn je 30 Aufrufe in einer Sekunde kommen, dann antwortet kanbanE jedes Mal 401 (Nullbyte: 400), nie 503, und die Zählung enthält 0 Einträge; ebenso Sitzungs-Cookie mit ungültigem Key: 401. (Integration; Matrix T6, T7, Mutant „Takt vor der Auflösung“)
+- [ ] Gegeben Key A, Key C von `st` und der Key des Superadmins, je an ihrer Grenze, wenn jeder ohne Wer-Kopf, mit gültigem und mit ungültigem Wer-Kopf ruft, dann sind alle neun Antworten bis auf `Date` byte-gleich: Status, Köpfe, Körper; `Retry-After` ist fest 1, nie die Restzeit, und der Körper nennt weder Zähler, Grenze noch `keyId`. (Akzeptanz; Matrix T10, T12)
+- [ ] Gegeben 1000 abgewiesene Aufrufe von Key A, dann hält die Zählung für A höchstens 20 Zeitstempel; Gegeben A hat 20 Zeitstempel in der letzten Sekunde und ein Aufräumlauf fällt dazwischen, wenn der 21. Aufruf kommt, dann wird er abgewiesen (der Lauf schenkt keine Grenze). (Einheit; Matrix T17, T18)
+- [ ] Gegeben `mi` hält einen Strom über einen Key und einen über ihre Sitzung, wenn der Key widerrufen bzw. die Sitzung abgemeldet wird, dann endet der jeweilige Strom und der Platz genau dieses Zugangs ist frei (danach 7 Key-Plätze bzw. 3 Sitzungsplätze wie vorher). (Integration; Matrix S14, Mutant „`Gib` mit anderem Zugang“)
+- [ ] Gegeben der Key des Superadmins hält 7 Ströme, wenn er einen 8. öffnet, dann 503 `strom.zu-viele` — keine Ausnahme. (Akzeptanz; Matrix S9)
+- [ ] Gegeben die Taktgrenze mit gestellter Uhr, wenn die Wanduhr 1 h zurück und danach 1 h vor springt, dann ist ein Key nach höchstens 1 s monotoner Zeit wieder frei und kein Eintrag überlebt; Mutant „`GetUtcNow` statt `GetTimestamp`“ rot. (Einheit; Matrix T19, Sollte nach Entscheidung E2)
+
 ### Startkonfiguration (F0137, F0138)
 
 - [ ] Gegeben keine der drei Einstellungen, wenn kanbanE startet, dann gelten 20, 10, 7 und das Protokoll nennt `flut.grenzen key_anfragen_je_sekunde=20 benutzer_stroeme=10 benutzer_key_stroeme=7`. (Einheit und Akzeptanz Start)
-- [ ] Gegeben `key-anfragen-je-sekunde` = `1` bzw. `1000`, dann startet kanbanE; = leer, `0`, `-1`, `20,5`, `1e1`, `1001`, dann verweigert es den Start mit dem Exit-Code für Konfiguration und nennt den Schlüssel; die Mutanten „zu groß“, „zu klein“, „fest 20“ sind rot. (Einheit; ein Fall über den echten Start)
-- [ ] Gegeben `benutzer-stroeme` = `1` bzw. `100`, dann gültig (mit passender Key-Grenze); = leer, `0`, `-1`, `10,5`, `101`, dann Start verweigert. Gegeben Gesamt 10, `benutzer-key-stroeme` = `1` bzw. `10`, dann gültig (10 = keine Reserve); = leer, `0`, `-1`, `7,5`, `11`, dann Start verweigert. Mutanten „zu groß“, „zu klein“, „fest 10/7“, „ignoriert“ rot. (Einheit)
-- [ ] Gegeben `"benutzer-stroeme": 5` ohne `benutzer-key-stroeme`, wenn kanbanE startet, dann verweigert es den Start und die Meldung nennt `benutzer-stroeme` und `benutzer-key-stroeme`. (Einheit)
+- [ ] Gegeben `key-anfragen-je-sekunde` = `1`, `1000`, `"20"` bzw. `"020"`, dann startet kanbanE; = `""`, `0`, `-1`, `20.5`, `1e1`, `true`, `[20]`, `1001`, `2147483648`, `" 20"`, `"+20"`, `"٢٠"`, dann verweigert es den Start mit dem Exit-Code für Konfiguration und nennt den Schlüssel; die Mutanten „zu groß“, „zu klein“, „fest 20“ sind rot. (Einheit; ein Fall über den echten Start)
+- [ ] Gegeben `benutzer-stroeme` = `1` bzw. `100`, dann gültig (mit passender Key-Grenze); = `""`, `0`, `-1`, `10.5`, `true`, `101`, dann Start verweigert. Gegeben Gesamt 10, `benutzer-key-stroeme` = `1` bzw. `10`, dann gültig (10 = keine Reserve); = `""`, `0`, `-1`, `7.5`, `11`, dann Start verweigert. Mutanten „zu groß“, „zu klein“, „fest 10/7“, „ignoriert“ rot. (Einheit)
+- [ ] Gegeben `"benutzer-stroeme": 5` ohne `benutzer-key-stroeme`, wenn kanbanE startet, dann verweigert es den Start und die Meldung nennt `benutzer-stroeme` und `benutzer-key-stroeme`; ebenso bei Datei `benutzer-stroeme: 7` und Umgebung `KANBANE_benutzer-stroeme=5` (Key-Wert Standard 7 > 5) und bei Kommandozeile `--benutzer-key-stroeme=11`; Mutant „Prüfung je Quelle“ rot. (Einheit; Matrix E5)
+- [ ] Gegeben `"key-anfragen-je-sekunde": null` bzw. der Tippfehler `"key-anfragen-je-sekund": 3`, wenn kanbanE startet, dann startet es mit dem Standard 20, und die Startzeile `flut.grenzen` zeigt `key_anfragen_je_sekunde=20`. (Einheit; Matrix E4, Sollte nach Entscheidung E3)
 - [ ] Gegeben `Auslieferung/LIESMICH.md`, wenn der Betreiber den Abschnitt zur Konfiguration liest, dann findet er die drei Schlüssel mit Standard, Spanne, Kopplung und der Folge 503. (Review)
 
 ### Beschreibung (F0137)
 
-- [ ] Gegeben `GET /api/endpunkte`, wenn die Wege mit Zugang „auch mit Key“ gezählt werden, dann führt jeder die Abweisung 503 `anfrage.zu-viele`, kein Weg nur mit Sitzung und kein anonymer führt sie; `GET /api/ereignisse` führt unter 503 beide Codes `strom.zu-viele` und `anfrage.zu-viele`, `PUT` am Info-Weg beide Codes `info.zu-schnell` und `anfrage.zu-viele` (Reihenfolge frei); die Kurzform ist ≤ 24 576 Byte, die Vollform ≤ 49 152 Byte (Werte vor/nach im Bericht). (Akzeptanz)
+- [ ] Gegeben `GET /api/endpunkte`, wenn der Block `ausweis` gelesen wird, dann nennt er die Abweisung 503 `anfrage.zu-viele` mit `Retry-After: 1` genau einmal, gültig für jeden Weg außer den anonymen; die OpenAPI-Beschreibung (`/api/openapi.json`, `info.description`) nennt sie ebenso einmal. Wenn die Wege mit Zugang „auch mit Key“ gezählt werden, dann führt jeder sie auch je Weg, kein Weg nur mit Sitzung und kein anonymer führt sie je Weg; `GET /api/ereignisse` führt unter 503 beide Codes `strom.zu-viele` und `anfrage.zu-viele`, `PUT` am Info-Weg beide Codes `info.zu-schnell` und `anfrage.zu-viele` (Reihenfolge frei); die Kurzform ist ≤ 24 576 Byte, die Vollform ≤ 49 152 Byte (Werte vor/nach im Bericht). (Akzeptanz)
 
 ### Messreihe (kein Gate)
 
@@ -231,18 +245,19 @@ Grundlage: [ADR-0115](../Dokumentation/ADRs/0115-flut-begrenzen-gleitendes-fenst
 
 - Abhängig von: I0031 Mit API-Key aufrufen (gruen), I0070 Änderungen live in allen Sichten (gruen), I0178 (Stromgrenze als Konstante, B0308 gruen); ADR-0063 (Vermerk der Nutzung), ADR-0072 (Reihenfolge), ADR-0073 (Fehlerform)
 - Blockiert: I0008 Flut und lange Transaktionen protokollieren (liest `Flutgruende` und die Zeile `anfrage.abgewiesen`)
-- Merge mit Karte #66 (I0066 Board filtern): beide bauen eine 503 mit `Retry-After` und eine Platzgrenze je Schlüssel (B1681 Textlesung 2/4 ↔ `Stromplaetze`); zusammengeführt wird erst, wenn beide auf `main` stehen (A00173 Offene Fragen); wer als Zweiter nach `main` geht, zieht die Abweisungsreihenfolge in der Anmeldepflicht und die Beschreibung nach.
+- Merge mit Karte #66 (I0066 Board filtern): beide bauen eine 503 mit `Retry-After` und eine Platzgrenze je Schlüssel (B1681 Textlesung 2/4 ↔ `Stromplaetze`); zusammengeführt wird erst, wenn beide auf `main` stehen (A00173 Offene Fragen); wer als Zweiter nach `main` geht, zieht die Abweisungsreihenfolge in der Anmeldepflicht und die Beschreibung nach; danach werden T1, T9, T13 und S11 der Angriffsmatrix-I0047 einmal erneut gefahren (Takt zuerst; `lesen.ueberlastet`/`lesen.filter-zu-teuer` laufen erst im Handler und zählen als angenommene Anfrage) und die Größe der Beschreibung neu gemessen (Matrix-Entscheidung E5).
 
 ## Offene Fragen
 
 - Entschieden durch den Betreiber am 2026-11-28 (WBS „Grenzen der Flut“): 20 Anfragen je Key und Sekunde, 10 Ströme je Benutzer, beide als Einstellung.
 - Entschieden durch den product-owner am 2026-12-15 (`AI-Team/po-entscheidungen.md`, #47 (1)–(4)): Sitzungen ungezählt; keine Summe je Benutzer; keine Grenze für ungültige Keys (Restrisiko in der Angriffsmatrix); Strom-Reserve ja — Keys zusammen höchstens 7 von 10, mindestens 3 für die Sitzung.
 - Offen bis zur Messreihe: die Zahlen 20, 10 und 7 sind Hypothese; geändert wird die Einstellung, nicht der Code.
+- Entschieden durch den Director am 2026-12-15 nach Empfehlung der Angriffsmatrix-I0047 (E1–E6): anonyme Wege zählen nicht; monotone Uhr `GetTimestamp`; `null`/Tippfehler = Standard mit Startzeile als Kontrolle; 503 einmal im Block `ausweis`; Nachlauf nach dem Merge mit #66; Protokollflut nur gemessen, keine Karte.
 
 ## Manuelle Vorbereitungstätigkeiten
 
-- Angriffsmatrix-I0047 vor dem Bau (security-reviewer).
-- Größe der API-Beschreibung (Kurz- und Vollform) auf dem Ausgangsstand messen.
+- Angriffsmatrix-I0047 liegt vor (security-reviewer, Lauf 47-security-reviewer-1, `Dokumentation/Sicherheit/Angriffsmatrix-I0047.md`).
+- Vollform der API-Beschreibung auf dem Ausgangsstand messen (Kurzform 17 712 B laut Matrix).
 
 ## Manuelle Nachbereitungstätigkeiten
 
@@ -255,7 +270,7 @@ Heute kann ein einzelner Agent in einer Endlosschleife beliebig viele Anfragen j
 ## Missing-Docs
 
 - `System.Threading.RateLimiting` wurde nicht erprobt (ADR-0115 Option D als Vermutung verworfen); belegt ist nur, dass der eigene Baustein die gestellte Uhr des Hauses nutzt.
-- Größe der API-Beschreibung heute ungemessen.
+- Größe der API-Beschreibung: Kurzform 17 712 B von 24 576 B laut Angriffsmatrix-I0047 (Entscheidung E4, Stand f92df0fe); Vollform ungemessen.
 
 ## Notizen
 
