@@ -103,6 +103,8 @@ internal sealed partial class AlsAgent
         using var dokument = JsonDocument.Parse(antwort.Inhalt);
         return dokument.RootElement.GetProperty("endpunkte").EnumerateArray()
             .Where(weg => weg.GetProperty("zugangsgrenze").GetString() == "auch-key" && weg.GetProperty("methode").GetString() is "POST" or "PUT" or "PATCH" or "DELETE")
+            // R00147 (I0046): die Einstellungswege (Wirkung board, Stufe administrator) bedient der Key nur als eigene Person; ein Agent bekommt dort 403 und schreibt nie als entw.
+            .Where(weg => !(weg.TryGetProperty("wirkung", out var wirkung) && wirkung.GetString() == "board" && weg.TryGetProperty("mindeststufe", out var stufe) && stufe.GetString() == "administrator"))
             .Select(weg => $"{weg.GetProperty("methode").GetString()} {weg.GetProperty("pfad").GetString()}")
             .ToList();
     }

@@ -229,7 +229,7 @@ internal sealed partial class EigeneKeys(
             "GET /api/anwendungen", "GET /api/anwendungen/{kuerzel}", "GET /api/git-remotes", "* /api/{**rest}",
             // R00098 K1, K4: die Vorgabe „Transkripte erfassen“ und der geltende Wert eines Boards lesen auch Agenten mit Key; das Setzen bleibt Sitzungsweg.
             "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte", "GET /api/boards/{slug}/berichtsbasis",
-            // I0079 R00129 K2: die Termine eines Boards lesen auch Agenten mit Key; Setzen bleibt Sitzungsweg.
+            // I0079 R00129 K2: die Termine eines Boards lesen auch Agenten mit Key; Setzen: seit I0046 auch der Key als eigene Person.
             "GET /api/boards/{slug}/termine",
             // I0081 R00131: die Fever-Einstellung eines Boards lesen auch Agenten mit Key; Setzen (PATCH) bleibt Sitzungsweg.
             "GET /api/boards/{slug}/fever",
@@ -253,7 +253,12 @@ internal sealed partial class EigeneKeys(
             // I0035 R00143: die Aufgabenliste und die Adresse über Kreis und Nummer lesen auch mit Key (ADR-0097); Schreiben gibt es hier nicht.
             "GET /api/aufgaben", "GET /api/aufgaben/{kreis}/{nummer}",
             // I0037 R00145 (ADR-0099): Reservieren und Freigeben einer Aufgabe laufen absichtlich auch mit Key (`.AuchMitKey()`); der Agent reserviert mit seiner Instanzkennung.
-            "POST /api/aufgaben/{guid}/reservierung", "DELETE /api/aufgaben/{guid}/reservierung"
+            "POST /api/aufgaben/{guid}/reservierung", "DELETE /api/aufgaben/{guid}/reservierung",
+            // I0046 R00147 (ADR-0101): die 13 Einstellungswege, die der Key als eigene Person bedient (nie ein Agent: 403 agent.einstellung-gesperrt).
+            "POST /api/boards/{slug}/spalten", "PUT /api/boards/{slug}/spalten/{id}/name", "PUT /api/boards/{slug}/spalten/{id}/stelle", "DELETE /api/boards/{slug}/spalten/{id}",
+            "POST /api/boards/{slug}/klassen", "PUT /api/boards/{slug}/klassen/{schluessel}", "DELETE /api/boards/{slug}/klassen/{schluessel}", "PUT /api/boards/{slug}/klassenquelle",
+            "POST /api/boards/{slug}/termine", "PUT /api/boards/{slug}/termine/{id}", "DELETE /api/boards/{slug}/termine/{id}",
+            "PUT /api/boards/{slug}/rechte/{kuerzel}", "DELETE /api/boards/{slug}/rechte/{kuerzel}"
         }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);
