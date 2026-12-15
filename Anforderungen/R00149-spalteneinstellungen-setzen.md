@@ -12,7 +12,7 @@ Ein Administrator eines Boards (oder der Superadmin) setzt je Spalte fünf Einst
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 2 (Agenten unterliegen WIP-Grenze, Menschen-Spalten und dem Verbot, Board-Einstellungen zu ändern), Zielbild 7 (Kontrast 4,5:1 hell und dunkel), Leitplanke 7 (jede Aktion eine Transaktion, Historie unveränderlich).
 
-Nicht Umfang (ADR-0103, PO #76): das Zeichnen der Werte im Spaltenkopf, im Spaltengrund und als Trenner zwischen Karten (I0059, Artboard D0007); die Regeln, die WIP-Grenze und Eigentümer gegen Agenten durchsetzen (I0044, I0045); das Setzen mit dem Key als eigene Person (F0122, erst nach ADR-0101 auf `main`); freie Farben außerhalb der 16 Palettennamen; eine Version oder ein Schutz vor dem Überschreiben desselben Felds.
+Nicht Umfang (ADR-0103, PO #76): das Zeichnen der Werte im Spaltenkopf, im Spaltengrund und als Trenner zwischen Karten (I0059, Artboard D0007); die Regeln, die WIP-Grenze und Eigentümer gegen Agenten durchsetzen (I0044, I0045); freie Farben außerhalb der 16 Palettennamen; eine Version oder ein Schutz vor dem Überschreiben desselben Felds.
 
 ### Domänenbezug
 - [Board](../Dokumentation/Domaenenwissen/D00001-board.md)
@@ -57,8 +57,13 @@ Als Administratorin eines Boards möchte ich WIP-Grenze, Notiz, Hintergrundfarbe
 
 **Szenario: Kein Recht**
 - **Gegeben** „In Arbeit“ ohne Einstellungen
-- **Wenn** `tk` (bearbeiten) oder der Key von `mi` eine WIP-Grenze setzen will
-- **Dann** antwortet die API 403 `recht.fehlt` bzw. 403 `anmeldung.sitzung-erforderlich`, und „In Arbeit“ hat keine Grenze
+- **Wenn** `tk` (bearbeiten) mit Sitzung oder mit seinem Key eine WIP-Grenze setzen will
+- **Dann** antwortet die API 403 `recht.fehlt`, und „In Arbeit“ hat keine Grenze
+
+**Szenario: Key als eigene Person** (F0122, ADR-0101, R00147)
+- **Gegeben** „In Arbeit“ ohne Einstellungen
+- **Wenn** der Key von `mi` ohne Agentenkopf WIP-Grenze 4 setzt und danach derselbe Key mit dem Kopf eines Agenten WIP-Grenze 7
+- **Dann** antwortet die API zuerst 200 und das Ereignis nennt `mi`, dann 403 `agent.einstellung-gesperrt`, und „In Arbeit“ hat WIP-Grenze 4
 
 **Szenario: Kopie und Entfernen**
 - **Gegeben** „In Arbeit“ mit den fünf Werten und „Blockiert“ leer mit Farbe `red`
@@ -95,7 +100,7 @@ Als Administratorin eines Boards möchte ich die fünf Einstellungen jeder Spalt
 - Jede Spalte hat fünf Einstellungen: WIP-Grenze (ganze Zahl 1–9999 oder keine), Notiz (eine Zeile, 1–200 Codepunkte, oder keine), Hintergrundfarbe (einer der 16 Palettennamen oder keine), Eigentümer (`human` oder keiner), Datums-Trenner (an oder aus, Vorgabe aus).
 - Eine Handlung ändert nur die gesendeten Einstellungen; ein nicht gesendetes Feld bleibt, „keine“ (`null`) setzt zurück; Datums-Trenner kennt kein „keine“.
 - Eine WIP-Grenze unter der heutigen Kartenzahl der Spalte ist erlaubt (PO #76 (4)).
-- Setzen dürfen nur Administratoren des Boards und der Superadmin, nur mit Sitzung; lesen darf jeder, der das Board sieht.
+- Setzen dürfen nur Administratoren des Boards und der Superadmin, mit Sitzung oder mit ihrem Key als eigene Person, nie ein Agent (ADR-0101); lesen darf jeder, der das Board sieht.
 - Das Lesen des Boards trägt die Einstellungen jeder Spalte mit, immer vorhanden.
 - Je geänderter Handlung genau ein Ereignis „Spalte eingestellt“ mit den geänderten Feldern (alt, neu); die Notiz erscheint darin nur als Marke, nie im Wortlaut.
 - Eine Kopie des Boards trägt die Einstellungen an der entsprechenden Spalte; Einstellungen halten eine Spalte nie vom Entfernen ab.
@@ -124,8 +129,8 @@ Fertig-Kriterium (wörtlich): Gegeben „Entwicklung“ mit „Zu erledigen“, 
 - [x] Gegeben jeder der 16 Palettennamen, dann 200; `Green`, `#00aa00` und ein 17. Name 400 `spalte.farbe-ungueltig`; Eigentümer `Human` 400 `spalte.eigentuemer-ungueltig`; Datums-Trenner `null`, `"true"` oder `1` 400 `spalte.datumstrenner-ungueltig`. (Unit, Abtastung über die 16 Namen gegen die Menge der Datenbank)
 - [x] Gegeben ein leerer Körper `{}`, ein unbekanntes Feld `wip` oder ein doppeltes Feld `farbe`, dann 400 `anfrage.ungueltig`, nichts geschrieben. (API-Treiber)
 - [x] **Wettlauf** (Integration, Haken zwischen Lesen und Schreiben): Gegeben „In Arbeit“ ohne Grenze, wenn zwei Sitzungen gleichzeitig 3 und 5 setzen, dann nennen die beiden Ereignisse `[null,3]` und `[3,5]` (oder `[null,5]` und `[5,3]`), nie zweimal `null` als alten Wert; setzen sie verschiedene Felder (Farbe und Notiz), dann stehen beide Werte, in beiden Reihenfolgen. Der Mutant „Lesen ohne Sperre“ macht die Probe rot.
-- [x] Gegeben `tk` (bearbeiten), `jb` (eingeladen), ein Benutzer ohne Recht, der Key von `mi`, eine Spalten-Id eines anderen Boards, eine unbekannte und eine entfernte Id und die Id „abc“, wenn sie eine WIP-Grenze setzen, dann 403 `recht.fehlt`, 403 `recht.fehlt`, 404 `board.nicht-gefunden`, 403 `anmeldung.sitzung-erforderlich`, 404 `spalte.nicht-gefunden` (byte-gleich für fremd, unbekannt und entfernt), 400 `spalte.ungueltig`; die Zeilenzahl aller Tabellen ist vorher und nachher gleich, kein Weckruf. (API-Treiber)
-- [ ] Gegeben der Key von `mi`, wenn er mit einem unbekannten Slug oder mit der Id „abc“ setzt, dann 403 `anmeldung.sitzung-erforderlich` byte-gleich zur Antwort auf „Entwicklung“. (API-Treiber)
+- [x] Gegeben `tk` (bearbeiten), `jb` (eingeladen), ein Benutzer ohne Recht, eine Spalten-Id eines anderen Boards, eine unbekannte und eine entfernte Id und die Id „abc“, wenn sie eine WIP-Grenze setzen, dann 403 `recht.fehlt`, 403 `recht.fehlt`, 404 `board.nicht-gefunden`, 404 `spalte.nicht-gefunden` (byte-gleich für fremd, unbekannt und entfernt), 400 `spalte.ungueltig`; die Zeilenzahl aller Tabellen ist vorher und nachher gleich, kein Weckruf. (API-Treiber)
+- [ ] **Key als eigene Person** (F0122, ADR-0101, R00147): Gegeben der Key von `mi` ohne Agentenkopf, wenn er an „In Arbeit“ WIP-Grenze 4 setzt, dann 200, das Board nennt an „In Arbeit“ WIP-Grenze 4, und das Ereignis „Spalte eingestellt“ nennt `mi`; der Key von `tk` (bearbeiten) bekommt 403 `recht.fehlt`, der Key von `xa` (sieht das Board nicht) 404 `board.nicht-gefunden` byte-gleich zur Antwort an den Key von `tk` auf den unbekannten Slug `gibt-es-nicht`; sendet der Key von `mi` den Kopf eines Agenten, dann 403 `agent.einstellung-gesperrt` byte-gleich für „Entwicklung“, den unbekannten Slug und die Id „abc“, mit gültigem, kaputtem und fehlendem Körper; keine Abweisung schreibt eine Zeile, kein Weckruf. (API-Treiber; die Sperre über alle Einstellungswege prüft die Abtastung aus R00147)
 - [x] Gegeben der Superadmin ohne eigenes Recht, wenn er die Farbe setzt, dann 200. (API-Treiber)
 - [x] Gegeben ein Körper von 4096 Byte (gültig, mit Leerraum aufgefüllt) per Content-Length und per chunked, dann 200 und der Wert gilt; von 4097 Byte auf beiden Wegen 413 `anfrage.zu-gross`, nichts geschrieben; ohne JSON-Inhaltstyp 415. (API-Treiber)
 - [x] Gegeben `jb` (eingeladen) und der Key von `mi`, wenn sie das Board lesen, dann sehen sie die fünf Werte an „In Arbeit“; die Zahl der Datenbankabfragen beim Lesen des Boards bleibt 1, und die Bestandstests des Leseaufwands sind ohne Änderung grün. (Integration)
@@ -133,7 +138,7 @@ Fertig-Kriterium (wörtlich): Gegeben „Entwicklung“ mit „Zu erledigen“, 
 - [x] Gegeben eine neue Spalte der Spaltentabelle, die weder als kopiert noch als ersetzt benannt ist, dann ist der Wächter der Board-Teile rot; mit den fünf Einstellungen als kopiert grün. (Integration gegen die migrierte Testdatenbank)
 - [x] Gegeben „Blockiert“ ohne Karten mit Notiz und Farbe `red`, wenn `mi` sie entfernt, dann 204; das Register der Spaltenverweise ist unverändert. (Integration)
 - [x] Gegeben eine Notiz „Geheimprojekt X“, dann enthalten weder der Weckruf noch die Protokollzeile die Zeichenkette „Geheimprojekt“; der Weckruf trägt die Id der Spalte, die Protokollzeile nennt `felder=notiz`. (Integration)
-- [ ] Gegeben die Abtastungen der Zugangsgrenze und der Wirkung, dann führen sie den neuen Weg als „nur Sitzung“ und „Board-Administrator“, ohne dass der Test geändert wird. (Integration)
+- [ ] Gegeben die Abtastungen der Zugangsgrenze und der Wirkung, dann führen sie den neuen Weg als „auch Key“ und „Board-Administrator“, ohne dass der Test geändert wird. (Integration)
 - [ ] Gegeben die Endpunkte-Beschreibung vor und nach dem Weg, dann liegt die Kurzform bei ≤ 24 576 Byte und die Vollform bei ≤ 49 152 Byte, beide Werte stehen im Bericht. (Integration)
 
 ### Spalteneinstellungen auf der Seite „Einrichten · Spalten“ (F0121)
@@ -158,7 +163,7 @@ Logik im Themenordner `Source/KanbanE.BL/Boards/Spalten/` (neben den vier Spalte
 
 ### Ablauf
 1. **Setzen ist eine Transaktion** (ADR-0103 Entscheidungen 2, 4, 6)
-   - 1.1 Abweisungsfolge: 401 → Key 403 `anmeldung.sitzung-erforderlich` (vor Pfad und Board) → Pfad 400 `spalte.ungueltig` → Board 404 → Recht 403 → 415 → 413 (4096 Byte, vor dem Puffern) → Körper 400 `anfrage.ungueltig` → Werte 400 `spalte.…` in der Reihenfolge `wipGrenze`, `notiz`, `farbe`, `eigentuemer`, `datumstrenner` → Spalte 404 `spalte.nicht-gefunden`
+   - 1.1 Abweisungsfolge: 401 → Agent 403 `agent.einstellung-gesperrt` (vor Pfad, Körper und Board; der Key als eigene Person geht weiter, ADR-0101) → Pfad 400 `spalte.ungueltig` → Board 404 → Recht 403 → 415 → 413 (4096 Byte, vor dem Puffern) → Körper 400 `anfrage.ungueltig` → Werte 400 `spalte.…` in der Reihenfolge `wipGrenze`, `notiz`, `farbe`, `eigentuemer`, `datumstrenner` → Spalte 404 `spalte.nicht-gefunden`
    - 1.2 Boardzeile `UPDLOCK, ROWLOCK` (im vorhandenen Zugang) → Spaltenzeile `UPDLOCK, ROWLOCK` lesen → nichts geändert: 200 ohne Schreiben → `UPDATE` nur der gesendeten Spalten → Ereignis `spalte.eingestellt` → Commit → Weckruf
 2. **Lesen**: die fünf Spalten in derselben Abfrage des Boardlesens wie Name und Zahl
 3. **Kopie**: dieselbe `INSERT … SELECT`-Anweisung der Spalten nimmt die fünf Werte mit
@@ -166,7 +171,7 @@ Logik im Themenordner `Source/KanbanE.BL/Boards/Spalten/` (neben den vier Spalte
 
 ### Grobentwurf
 
-**Wichtige Einstiegsstellen:** Weg `PATCH /api/boards/{slug}/spalten/{id}/einstellungen` (Wirkung `BoardAdministrator`, nur Sitzung); `GET /api/boards/{slug}` (Feld `einstellungen` je Spalte); Migration `0050` nach heutigem Stand (höchste auf `main` und allen `karte/*` ist `0048`, `0049` ist für #39 geplant — beim Bau erneut prüfen); Seite „Einrichten · Spalten“; Strom-Weckruf `spalte.eingestellt`.
+**Wichtige Einstiegsstellen:** Weg `PATCH /api/boards/{slug}/spalten/{id}/einstellungen` (Wirkung `BoardAdministrator`, auch Key, F0122); `GET /api/boards/{slug}` (Feld `einstellungen` je Spalte); Migration `0050` nach heutigem Stand (höchste auf `main` und allen `karte/*` ist `0048`, `0049` ist für #39 geplant — beim Bau erneut prüfen); Seite „Einrichten · Spalten“; Strom-Weckruf `spalte.eingestellt`.
 
 **Vorplanung** (Bubbles der WBS, B1525–B1539 — welche es am Ende werden, entscheidet der entwickler):
 - F0120: Migration fünf Spalten (B1525) · JSON-Körper → Änderung je Feld fehlt/`null`/Wert (B1526) · Änderung → geprüfte Änderung oder Grund (B1527) · Spaltenzeile sperren, nur gesendete Felder schreiben (B1528) · `SpalteEinstellen` mit Ereignis und Wettlauf (B1529) · Endpunkt mit Beschreibung und Grenzprobe (B1530) · Boardlesen mit `einstellungen` (B1531) · Kopie und Entfernen (B1532) · Weckruf und Protokoll ohne Werte (B1533)
@@ -191,7 +196,7 @@ Nach Skill `test-pyramide`: Unit für Körperleser und Wertregeln (Spannen und A
 - Abhängig von: I0075 Spalten anlegen, umbenennen, ordnen und entfernen (grün, R00117: `Spaltenzugang`, `SpaltenRepository`, Seite „Einrichten · Spalten“); I0084 Board duplizieren (grün, R00105: `Boardteile`, Wächter); innerhalb: F0121 braucht F0120.
 - Vor dem Bau von F0121: Artboard D0008 `#spalten-einstellungen-*` mit den Einstellungsfeldern — gezeichnet (f521dd21), freigegeben mit Änderung (PO #76, 077d3919): drei Hinweistexte und die Singular-Meldung gelten ohne neue Zeichnung, der Bau setzt sie um und zieht den Artboard-Text nach.
 - Nach dem Bau: security-reviewer (Label `sicherheit`), ohne Angriffsmatrix vor dem Bau (ADR-0103).
-- Blockiert: I0044 WIP-Grenze für Agenten, I0045 Spalten mit Eigentümer Mensch, I0059 Spaltenkopf und Datums-Trenner zeigen (alle „Braucht I0076“); F0122 Key als eigene Person (braucht zusätzlich I0046, eigene Anforderung).
+- Blockiert: I0044 WIP-Grenze für Agenten, I0045 Spalten mit Eigentümer Mensch, I0059 Spaltenkopf und Datums-Trenner zeigen (alle „Braucht I0076“). F0122 Key als eigene Person braucht I0046 (R00147, auf `main`) und ist mit #76 gebaut.
 
 ## Offene Fragen
 - Alle sechs Fragen des architekt sind entschieden (PO #76, `AI-Team/po-entscheidungen.md`, Zeilen „#76 I0076“): DoD-Zeile 409 entfällt, Lesart „Board zeigt sie“, Notiz 1–200 Codepunkte, WIP 1–9999 auch unter der Kartenzahl, Key erst nach ADR-0101, Farbe nur Palette.
@@ -205,7 +210,7 @@ Nach Skill `test-pyramide`: Unit für Körperleser und Wertregeln (Spannen und A
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
 
-Heute trägt eine Spalte nur Name und Stelle; die Vision verlangt aber, dass Agenten an WIP-Grenzen und Menschen-Spalten gebunden sind, und ohne gespeicherte Grenze und gespeicherten Eigentümer haben I0044 und I0045 nichts, wogegen sie prüfen könnten. Wenn die fünf Werte als Eigenschaften der Spaltenzeile gespeichert und mit dem Board gelesen werden, dann lesen Weboberfläche, Agenten und die späteren Regeln dieselbe Zeile, die die Karten-Schreiber ohnehin sperren — die Regel kann so ohne zweite Abfrage und ohne Wettlauf greifen. Weil nur Administratoren mit Sitzung setzen dürfen und die Wirkung Board-Administrator Agenten ausschließt, kann kein Agent seine eigene Grenze aufheben, und I0044 behält seinen Wert. Gerade diese Änderung ist der Hebel, weil sie die Daten liefert, auf denen drei Folge-Interactions aufbauen, ohne deren Verhalten vorwegzunehmen; das Zeichnen (I0059) und Durchsetzen (I0044, I0045) bleibt dort, wo es geprüft wird.
+Heute trägt eine Spalte nur Name und Stelle; die Vision verlangt aber, dass Agenten an WIP-Grenzen und Menschen-Spalten gebunden sind, und ohne gespeicherte Grenze und gespeicherten Eigentümer haben I0044 und I0045 nichts, wogegen sie prüfen könnten. Wenn die fünf Werte als Eigenschaften der Spaltenzeile gespeichert und mit dem Board gelesen werden, dann lesen Weboberfläche, Agenten und die späteren Regeln dieselbe Zeile, die die Karten-Schreiber ohnehin sperren — die Regel kann so ohne zweite Abfrage und ohne Wettlauf greifen. Weil nur Administratoren (mit Sitzung oder eigenem Key) setzen dürfen und die Wirkung Board-Administrator Agenten ausschließt, kann kein Agent seine eigene Grenze aufheben, und I0044 behält seinen Wert. Gerade diese Änderung ist der Hebel, weil sie die Daten liefert, auf denen drei Folge-Interactions aufbauen, ohne deren Verhalten vorwegzunehmen; das Zeichnen (I0059) und Durchsetzen (I0044, I0045) bleibt dort, wo es geprüft wird.
 
 ## Missing-Docs
 - Ob ein `UPDATE` mit wechselnder Menge gesendeter Spalten ohne dynamisch zusammengesetztes SQL am klarsten als feste Anweisung mit Schaltern (`CASE WHEN @setzeX = 1`) oder als je Feld vorbereitete Anweisung zu bauen ist, belegt der Bestand nicht (unklare Bubble B1528).
@@ -222,3 +227,5 @@ Heute trägt eine Spalte nur Name und Stelle; die Vision verlangt aber, dass Age
 **Eine oder zwei Anforderungen:** eine für F0120 und F0121 — beide tragen dasselbe Fertig-Kriterium von I0076 („liest die API zurück, und das Board zeigt sie“); Entwicklertest und Abnahme hängen am Requirement der Interaction (Vorbild R00117 für F0078–F0081). F0122 bekommt keine Klammer hier: es ist bis zur Antwort auf ADR-0101 nicht herstellbar und bekommt eine eigene Anforderung, wenn I0046 grün ist.
 
 Umfang (Zählung aus der WBS, Untergrenze je Bubble 2): F0120 9 Bubbles (6 mit Aufwand `2`, 3 mit `2-4`), F0121 6 Bubbles (4 mit `2`, 2 mit `2-4`) — 15 Bubbles, Rest 20 h klar + 10–20 h unklar (Richtwerte, ungemessen); F0122 nur bis Feature geplant, nicht enthalten.
+
+**Nachtrag #76 (2026-12-15, Director-Entscheidung):** ADR-0101 und R00147 (#46) stehen auf `main`; F0122 ist mit #76 gebaut, und die Stellen zum Key sind nachgezogen (Szenario „Key als eigene Person“, Kriterium „Key als eigene Person“, Abweisungsfolge, Zugangsgrenze „auch Key“). Das frühere Kriterium „Key → 403 `anmeldung.sitzung-erforderlich`“ ist überholt. Das Fertig-Kriterium von F0120 oben steht wörtlich wie in der WBS und nennt noch den Stand vor F0122; für den Key gilt das Kriterium „Key als eigene Person“. Die Absätze „Eine oder zwei Anforderungen“ und „Umfang“ beschreiben den Stand der Planung vor F0122.
