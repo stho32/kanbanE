@@ -33,6 +33,9 @@
     "spalte.eigentuemer-ungueltig": ["eigentuemer", TEXTE.eigentuemer],
     "spalte.datumstrenner-ungueltig": ["datumstrenner", TEXTE.datumstrenner]
   };
+  // Der Entwurf einer unvollständigen Zahl („3e“, „-“): der Browser nennt sie einen leeren Feldwert mit `validity.badInput`; als Entwurf steht diese Marke, damit ein neu gezeichnetes,
+  // leer wirkendes Feld nicht für ein bewusstes Leeren gehalten wird. Keine Ziffernfolge, also nie eine gültige Grenze.
+  const UNGUELTIG = "unvollständig";
   const zahlformat = new Intl.NumberFormat("de-DE");
 
   function farbname(schluessel) {
@@ -140,11 +143,24 @@
     return fehler;
   }
 
+  // Der Wert, den ein Textfeld meldet: eine unvollständige Zahl ist weder leer noch eine Zahl, sondern „unvollständig“ (auch nach dem Neuzeichnen, solange niemand etwas ändert).
+  function feldwert(eingabe) {
+    return eingabe.validity.badInput || eingabe.dataset.ungueltig === "1" ? UNGUELTIG : eingabe.value;
+  }
+
+  // Alle Felder unter `wurzel` sind abgelöst: der Browser meldet „change“ auch dann, wenn ein bearbeitetes, fokussiertes Feld nur aus dem DOM genommen wird (Neuzeichnen, Escape).
+  // Das ist keine Handlung des Menschen und speichert nichts. Wer die Liste ersetzt, löst vorher.
+  function loese(wurzel) {
+    for (const element of wurzel.querySelectorAll("[data-aktion]")) element.dataset.abgeloest = "1";
+  }
+
   // Text- und Zahlfelder: „input“ führt den Entwurf, Eingabetaste oder Verlassen („change“) sendet, Escape verwirft den Feldentwurf.
   function baueTextfeld(spalte, optionen, feld, art, beschriftung, hinweis) {
     const { huelle, id } = neuesFeld(spalte, feld, beschriftung);
     const wert = optionen.entwurf[feld] ?? optionen.anzeige[feld];
-    const eingabe = neueEingabe(art, id, wert);
+    const unvollstaendig = feld === "wipGrenze" && wert === UNGUELTIG;
+    const eingabe = neueEingabe(art, id, unvollstaendig ? "" : wert);
+    if (unvollstaendig) eingabe.dataset.ungueltig = "1";
     eingabe.dataset.aktion = feld;
     eingabe.autocomplete = "off";
     eingabe.spellcheck = false;
@@ -166,18 +182,34 @@
     huelle.append(fehler);
     eingabe.readOnly = optionen.gesperrt;
     eingabe.addEventListener("input", () => {
-      optionen.beiEntwurf(feld, eingabe.value);
+      delete eingabe.dataset.ungueltig;
+      optionen.beiEntwurf(feld, feldwert(eingabe));
       fehler.textContent = "";
       fehler.removeAttribute("role");
       eingabe.removeAttribute("aria-invalid");
       if (feld === "notiz") huelle.querySelector(".se-zaehler").textContent = zaehlerText(eingabe.value);
     });
-    eingabe.addEventListener("change", () => optionen.beiAenderung(feld, eingabe.value));
+    // Eine unvollständige Zahl wird am Feld gemeldet, ohne die Zeile neu zu zeichnen (die Eingabe bleibt sichtbar) und ohne etwas zu senden.
+    const schliesseAb = () => {
+      if (eingabe.dataset.abgeloest === "1") return;
+
+      const gemeldet = feldwert(eingabe);
+      if (gemeldet !== UNGUELTIG) {
+        optionen.beiAenderung(feld, gemeldet);
+        return;
+      }
+
+      fehler.textContent = TEXTE.wip;
+      fehler.setAttribute("role", "alert");
+      eingabe.setAttribute("aria-invalid", "true");
+      optionen.beiUngueltig(feld, TEXTE.wip);
+    };
+    eingabe.addEventListener("change", schliesseAb);
     eingabe.addEventListener("keydown", ereignis => {
       // Eingabetaste sendet den Entwurf des Felds auch dann, wenn die Zeile inzwischen neu gezeichnet wurde (ein neues Feld kennt kein „change“ für den schon geschriebenen Text).
       if (ereignis.key === "Enter") {
         ereignis.preventDefault();
-        optionen.beiAenderung(feld, eingabe.value);
+        schliesseAb();
         return;
       }
 
@@ -312,7 +344,7 @@
     };
   }
 
-  // optionen: stand (Einstellungen vom Server), entwurf (Text je Feld, nur Geändertes), fehler (Text je Feld), gesperrt, beiEntwurf, beiAenderung, beiVerwerfen.
+  // optionen: stand (Einstellungen vom Server), entwurf (Text je Feld, nur Geändertes), fehler (Text je Feld), gesperrt, beiEntwurf, beiAenderung, beiUngueltig (Feld, Meldung), beiVerwerfen.
   function baue(spalte, optionen) {
     const gruppe = document.createElement("div");
     gruppe.className = "se-felder";
@@ -329,6 +361,6 @@
   }
 
   window.kanbanE.spaltenEinstellungen = {
-    WIP_MIN, WIP_MAX, NOTIZ_MAX, FARBEN, FELDNAMEN, TEXTE, pruefeWip, pruefeNotiz, serverfehler, farbname, beschreibeFremdeAenderung, baue
+    WIP_MIN, WIP_MAX, NOTIZ_MAX, FARBEN, FELDNAMEN, TEXTE, pruefeWip, pruefeNotiz, serverfehler, farbname, beschreibeFremdeAenderung, baue, loese
   };
 }());

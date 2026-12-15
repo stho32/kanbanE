@@ -91,6 +91,7 @@
     element("inhalt").hidden = true;
     element("sperre").hidden = true;
     element("zum-board").hidden = true;
+    kanbanE.spaltenEinstellungen.loese(listeDomElement);
     listeDomElement.replaceChildren();
     schliesseFormular();
     schliesseOrdnung();
@@ -149,6 +150,7 @@
     element("inhalt").hidden = true;
     element("navigation").hidden = true;
     // Die Meldung ersetzt die Einrichtung: weder Zeilen noch Entwürfe bleiben im verborgenen DOM zurück.
+    kanbanE.spaltenEinstellungen.loese(listeDomElement);
     listeDomElement.replaceChildren();
     schliesseFormular();
     schliesseOrdnung();
@@ -252,7 +254,14 @@
     const zeile = aktiv?.closest?.("#spalten-liste [data-spalte]");
     if (!zeile) return null;
 
-    return { spalte: zeile.dataset.spalte, aktion: aktiv.dataset?.aktion ?? "" };
+    return { spalte: zeile.dataset.spalte, aktion: aktiv.dataset?.aktion ?? "", auswahl: leseAuswahl(aktiv) };
+  }
+
+  // Die Textauswahl (oder Schreibposition) eines Textfelds; Zahlfelder und alle anderen Elemente kennen keine.
+  function leseAuswahl(element) {
+    if (!(element instanceof HTMLInputElement) || element.type !== "text") return null;
+
+    return { anfang: element.selectionStart, ende: element.selectionEnd, richtung: element.selectionDirection };
   }
 
   function stelleFokusWieder(fokus) {
@@ -262,6 +271,7 @@
     const ziel = zeile?.querySelector('[data-aktion="' + fokus.aktion + '"]') ?? zeile;
     if (ziel) {
       zeigeFokusziel(ziel);
+      if (fokus.auswahl && ziel instanceof HTMLInputElement && ziel.type === "text") ziel.setSelectionRange(fokus.auswahl.anfang, fokus.auswahl.ende, fokus.auswahl.richtung ?? "none");
       return;
     }
 
@@ -276,6 +286,8 @@
 
   function zeichneListe(kontext) {
     const zeilen = kontext.spalten.map((spalte, index) => baueZeile(kontext, spalte, index));
+    // Die alten Felder lösen beim Entfernen kein „change“ mehr aus: ein Entwurf wird nie von selbst gespeichert.
+    kanbanE.spaltenEinstellungen.loese(listeDomElement);
     listeDomElement.replaceChildren(...zeilen);
   }
 
@@ -328,6 +340,10 @@
         delete (kontext.einstellfehler[spalte.id] ?? {})[feld];
       },
       beiAenderung: (feld, wert) => pruefeUndSendeEinstellung(kontext, spalte, feld, wert),
+      // Die Seite hat eine unvollständige Zahl schon am Feld gemeldet; die Meldung bleibt über ein Neuzeichnen, bis der Mensch das Feld ändert.
+      beiUngueltig: (feld, text) => {
+        kontext.einstellfehler[spalte.id] = { ...(kontext.einstellfehler[spalte.id] ?? {}), [feld]: text };
+      },
       beiVerwerfen: feld => {
         delete (kontext.entwuerfe[spalte.id] ?? {})[feld];
         delete (kontext.einstellfehler[spalte.id] ?? {})[feld];

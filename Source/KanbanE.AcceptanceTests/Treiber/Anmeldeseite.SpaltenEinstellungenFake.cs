@@ -129,10 +129,25 @@ internal sealed partial class Anmeldeseite
         }
         """, hinweis);
 
+    private static bool IstEinstellung(string anfrage) => anfrage.StartsWith("PATCH /api/boards/", StringComparison.Ordinal) && anfrage.EndsWith("/einstellungen", StringComparison.Ordinal);
+
+    // Die Zahl der Einstellungsanfragen (PATCH …/einstellungen), die diese Seite seit dem Öffnen gesendet hat.
+    public int Einstellungsanfragen => ApiAnfragen.Count(IstEinstellung);
+
+    // Die Textauswahl eines Felds: Anfang und Ende der Auswahl; bei gleichen Werten steht dort die Schreibposition.
+    public async Task<(int Anfang, int Ende)> AuswahlImFeldAsync(ILocator feld)
+    {
+        var werte = await feld.EvaluateAsync<int[]>("element => [element.selectionStart, element.selectionEnd]");
+        return (werte[0], werte[1]);
+    }
+
+    // Wählt im Feld die Zeichen von `anfang` bis `ende` aus (bei gleichen Werten: setzt nur die Schreibposition).
+    public Task WaehleImFeldAuswahlAsync(ILocator feld, int anfang, int ende) =>
+        feld.EvaluateAsync("(element, bereich) => element.setSelectionRange(bereich[0], bereich[1])", new[] { anfang, ende });
+
     // Das Urteil der Seite über einen eingegebenen Wert: true, wenn sie ihn sendet; false, wenn sie ihn am Feld meldet und nichts sendet.
     public async Task<bool> SeiteSendetDenWertAsync(string spalte, ILocator feld, int meldungsfeld, string wert)
     {
-        static bool IstEinstellung(string anfrage) => anfrage.StartsWith("PATCH /api/boards/", StringComparison.Ordinal) && anfrage.EndsWith("/einstellungen", StringComparison.Ordinal);
         var vorher = ApiAnfragen.Count(IstEinstellung);
         await feld.FillAsync(wert);
         await feld.PressAsync("Enter");

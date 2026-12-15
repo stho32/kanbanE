@@ -101,3 +101,9 @@ test("eine neue oder umbenannte Spalte ist keine Änderung der Einstellungen", (
   assert.equal(e.beschreibeFremdeAenderung(vorher, [...vorher, spalte(3, "Neu", { farbe: "red" })]), null);
   assert.equal(e.beschreibeFremdeAenderung(vorher, [spalte(1, "Zu erledigen"), spalte(2, "Läuft")]), null);
 });
+
+test("beim Ablösen tragen alle Felder der Liste die Marke, die das „change“ des Entfernens ignoriert", () => {
+  const felder = [{ dataset: {} }, { dataset: { ungueltig: "1" } }];
+  e.loese({ querySelectorAll: auswahl => (auswahl === "[data-aktion]" ? felder : []) });
+  assert.deepEqual(felder.map(feld => feld.dataset.abgeloest), ["1", "1"]);
+});
