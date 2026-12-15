@@ -109,6 +109,38 @@ public sealed class SpalteEinstellenTests
         Assert.That(welt.Verteiler.Meldungen, Is.Empty);
     }
 
+    // Code-Review S1: der Datums-Trenner hat nie null, aber „auf den heutigen Wert setzen“ ist ebenso unverändert (Vorgabe aus, gesetzt an): kein Ereignis, kein Weckruf, gleiche Zeile.
+    [Test]
+    public async Task Wenn_der_Datumstrenner_auf_seinen_heutigen_Wert_gesetzt_wird_dann_ist_es_unveraendert_ohne_Ereignis_ohne_Weckruf_und_mit_gleicher_Aenderungszeit()
+    {
+        await using var welt = await Spaltenwelt.MitBoardAsync();
+        var inArbeit = await welt.IdAsync("In Arbeit");
+        welt.Welt.Uhr.Jetzt = welt.Welt.Uhr.Jetzt.AddMinutes(5);
+        welt.Verteiler.Meldungen.Clear();
+        var tabellen = await welt.ZeilenallerTabellenAsync();
+        var spalten = await welt.SpaltenzeilenAsync();
+
+        var ausAufAus = await welt.StelleEinAsync(inArbeit, """{"datumstrenner":false}""");
+
+        Assert.That(ausAufAus, Is.EqualTo(new Spaltenergebnis.EinstellungUnveraendert(inArbeit, new Spalteneinstellung(null, null, null, null, false))));
+        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(tabellen), "kein Ereignis, keine Zeile");
+        Assert.That(await welt.SpaltenzeilenAsync(), Is.EqualTo(spalten), "GeaendertAm und GeaendertVonBenutzerId bleiben");
+        Assert.That(welt.Verteiler.Meldungen, Is.Empty);
+
+        await welt.StelleEinAsync(inArbeit, """{"datumstrenner":true}""");
+        welt.Welt.Uhr.Jetzt = welt.Welt.Uhr.Jetzt.AddMinutes(5);
+        welt.Verteiler.Meldungen.Clear();
+        tabellen = await welt.ZeilenallerTabellenAsync();
+        spalten = await welt.SpaltenzeilenAsync();
+
+        var anAufAn = await welt.StelleEinAsync(inArbeit, """{"datumstrenner":true}""");
+
+        Assert.That(anAufAn, Is.EqualTo(new Spaltenergebnis.EinstellungUnveraendert(inArbeit, new Spalteneinstellung(null, null, null, null, true))));
+        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(tabellen), "kein Ereignis, keine Zeile");
+        Assert.That(await welt.SpaltenzeilenAsync(), Is.EqualTo(spalten), "GeaendertAm und GeaendertVonBenutzerId bleiben");
+        Assert.That(welt.Verteiler.Meldungen, Is.Empty);
+    }
+
     [Test]
     public async Task Wenn_die_Grenze_unter_der_Kartenzahl_liegt_dann_ist_sie_erlaubt_und_kein_409()
     {
