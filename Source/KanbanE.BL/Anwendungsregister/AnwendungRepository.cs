@@ -107,6 +107,20 @@ public sealed class AnwendungRepository
          WHERE Id = @Id;
         """;
 
+    // Das Nachschlagen der Schnelleingabe (I0095): alle genannten Kürzel in einer Abfrage ohne Sperre. Wer anlegt, hält die gefundenen Anwendungen danach über ihren
+    // Primärschlüssel (Seek wie beim Einzelweg, Sperrreihenfolge Aufgabe → Anwendung) bis zum Commit; das Entfernen wartet und findet danach die Herkunft.
+    private const string NachschlagOhneSperre = """
+        SELECT a.Kuerzel, a.Id
+          FROM OPENJSON(@Kuerzel) WITH (Kuerzel VARCHAR(8) '$') k
+          JOIN dbo.Anwendung a ON k.Kuerzel COLLATE Latin1_General_100_BIN2 = a.Kuerzel;
+        """;
+
+    private const string SperreAnwendungen = """
+        SELECT a.Kuerzel, a.Id
+          FROM OPENJSON(@Ids) WITH (Id INT '$') j
+          JOIN dbo.Anwendung a WITH (UPDLOCK, HOLDLOCK, FORCESEEK) ON a.Id = j.Id;
+        """;
+
     private readonly string _verbindungszeichenfolge;
     private readonly Func<CancellationToken, Task>? _nachDemZaehlen;
     private readonly SqlZugriff _zugriff = new();
@@ -162,6 +176,26 @@ public sealed class AnwendungRepository
         var liste = System.Text.Json.JsonSerializer.Serialize(kuerzel);
         var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.LiesAsync(LiesIdsFuerKuerzel, [new("@Kuerzel", liste)], leser => (Kuerzel: leser.GetString(0), Id: leser.GetInt32(1)), ct), ct);
+        return zeilen.ToDictionary(zeile => zeile.Kuerzel, zeile => zeile.Id, StringComparer.Ordinal);
+    }
+
+    internal static async Task<IReadOnlyDictionary<string, int>> SchlageNachAsync(SqlTransaktion transaktion, IReadOnlyList<string> kuerzel, bool sperren, CancellationToken ct)
+    {
+        var hatKandidaten = kuerzel.Count > 0;
+        if (!hatKandidaten)
+        {
+            return new Dictionary<string, int>();
+        }
+
+        var zeilen = await transaktion.LiesAsync(NachschlagOhneSperre, [new("@Kuerzel", System.Text.Json.JsonSerializer.Serialize(kuerzel))],
+            leser => (Kuerzel: leser.GetString(0), Id: leser.GetInt32(1)), ct);
+        var hatGefunden = zeilen.Count > 0;
+        if (sperren && hatGefunden)
+        {
+            var ids = System.Text.Json.JsonSerializer.Serialize(zeilen.Select(zeile => zeile.Id).Order());
+            zeilen = await transaktion.LiesAsync(SperreAnwendungen, [new("@Ids", ids)], leser => (Kuerzel: leser.GetString(0), Id: leser.GetInt32(1)), ct);
+        }
+
         return zeilen.ToDictionary(zeile => zeile.Kuerzel, zeile => zeile.Id, StringComparer.Ordinal);
     }
 

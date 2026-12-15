@@ -15,4 +15,8 @@ internal sealed record Nachschlag(IReadOnlyDictionary<string, Kuerzeltreffer> Pe
 
 // Das Bild eines Rohtexts nach der Auflösung (ADR-0104 Entscheidung 2): was erkannt wurde, was Text blieb und was ein Fehler ist.
 internal sealed record Schnelleingabebild(string Resttitel, IReadOnlyList<Kuerzeltreffer> Zustaendige, ErkannteKlasse? Klasse, IReadOnlyList<string> Labels,
-    DateOnly? Faellig, IReadOnlyList<ErkannteHerkunft> Herkunft, IReadOnlyList<string> Text, IReadOnlyList<Bildfehler> Fehler);
+    DateOnly? Faellig, IReadOnlyList<ErkannteHerkunft> Herkunft, IReadOnlyList<string> Text, IReadOnlyList<Bildfehler> Fehler)
+{
+    // Das Bild einer Anlage ohne Wörter: nichts erkannt, nichts als Text, kein Fehler.
+    public static readonly Schnelleingabebild OhneWoerter = new(string.Empty, [], null, [], null, [], [], []);
+}

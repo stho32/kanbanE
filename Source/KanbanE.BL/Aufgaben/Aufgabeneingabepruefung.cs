@@ -12,14 +12,26 @@ public static class Aufgabeneingabepruefung
             return new Aufgabeneingabeergebnis.UngueltigerTitel();
         }
 
-        var ohneDoppel = OhneDoppel(zustaendige);
-        var sindEsZuViele = ohneDoppel.Count > HoechsteZustaendige;
-        if (sindEsZuViele)
+        var liste = PruefeZustaendige(zustaendige);
+        if (liste is null)
         {
             return new Aufgabeneingabeergebnis.UngueltigeZustaendige();
         }
 
-        return new Aufgabeneingabeergebnis.Gueltig(new Aufgabeneingabe(gepruefterTitel, new Kuerzelliste(ohneDoppel)));
+        return new Aufgabeneingabeergebnis.Gueltig(new Aufgabeneingabe(gepruefterTitel, liste));
+    }
+
+    // Ohne Doppel, höchstens 20; null bei mehr. Auch die Schnelleingabe prüft die gesendeten Zuständigen hier, ihr Titel ist erst nach der Zerlegung bekannt.
+    internal static Kuerzelliste? PruefeZustaendige(IReadOnlyList<string>? zustaendige)
+    {
+        var ohneDoppel = OhneDoppel(zustaendige);
+        var sindEsZuViele = ohneDoppel.Count > HoechsteZustaendige;
+        if (sindEsZuViele)
+        {
+            return null;
+        }
+
+        return new Kuerzelliste(ohneDoppel);
     }
 
     private static List<string> OhneDoppel(IReadOnlyList<string>? zustaendige)

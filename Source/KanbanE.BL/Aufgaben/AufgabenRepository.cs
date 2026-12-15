@@ -239,6 +239,12 @@ internal sealed class AufgabenRepository
          WHERE Id = @AufgabeId;
         """;
 
+    private const string SetzeFaelligkeitOhneStand = """
+        UPDATE dbo.Aufgabe
+           SET Faellig = @Faellig
+         WHERE Id = @AufgabeId;
+        """;
+
     private const string TrageNummerEin = """
         UPDATE dbo.Aufgabe
            SET NummernkreisId = @KreisId,
@@ -276,6 +282,12 @@ internal sealed class AufgabenRepository
         {
             await SchreibeBeschreibungAsync(transaktion, id, beschreibung, ct);
         }
+    }
+
+    // Die Fälligkeit einer neuen Aufgabe (I0095): der Stand bleibt 1, wie bei der Klasse und den Labels der Übernahme.
+    public async Task SchreibeFaelligkeitDerNeuenAsync(SqlTransaktion transaktion, Guid id, DateOnly faellig, CancellationToken ct)
+    {
+        await transaktion.FuehreAusAsync(SetzeFaelligkeitOhneStand, [new("@AufgabeId", id), new("@Faellig", faellig)], ct);
     }
 
     private static async Task FuegeLabelsEinAsync(SqlTransaktion transaktion, Guid id, Labelliste labels, CancellationToken ct)

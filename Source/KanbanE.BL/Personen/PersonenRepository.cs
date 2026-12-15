@@ -4,6 +4,8 @@ using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Personen;
 
+internal sealed record Personennachschlagtreffer(string Kuerzel, int PersonId, string Name, bool IstStillgelegt);
+
 public sealed partial class PersonenRepository
 {
     private const int Obergrenze = 1000;
@@ -62,6 +64,51 @@ public sealed partial class PersonenRepository
           JOIN dbo.Person         p WITH (HOLDLOCK) ON p.Kuerzel COLLATE Latin1_General_100_BIN2 = j.value COLLATE Latin1_General_100_BIN2
                                                    AND DATALENGTH(p.Kuerzel) = DATALENGTH(j.value);
         """;
+
+    // Das Nachschlagen der Schnelleingabe (I0095): alle genannten Kürzel in einer Abfrage, mit Namen; wer die Anlage vorbereitet, hält die gelesenen Personen mit HOLDLOCK
+    // bis zum Commit (ein Stilllegen wartet), die Vorschau liest ohne Sperre. Kürzel nicht gefunden, kommen nicht zurück.
+    private const string NachschlagMitSperre = """
+        SELECT p.Kuerzel, p.Id, p.Name,
+               CASE
+                   WHEN p.StillgelegtAm IS NULL
+                   THEN 0
+                   ELSE 1
+               END AS Stillgelegt
+          FROM OPENJSON(@Kuerzel) j
+          JOIN dbo.Person         p WITH (HOLDLOCK) ON p.Kuerzel COLLATE Latin1_General_100_BIN2 = j.value COLLATE Latin1_General_100_BIN2
+                                                   AND DATALENGTH(p.Kuerzel) = DATALENGTH(j.value);
+        """;
+
+    private const string NachschlagOhneSperre = """
+        SELECT p.Kuerzel, p.Id, p.Name,
+               CASE
+                   WHEN p.StillgelegtAm IS NULL
+                   THEN 0
+                   ELSE 1
+               END AS Stillgelegt
+          FROM OPENJSON(@Kuerzel) j
+          JOIN dbo.Person         p ON p.Kuerzel COLLATE Latin1_General_100_BIN2 = j.value COLLATE Latin1_General_100_BIN2
+                                   AND DATALENGTH(p.Kuerzel) = DATALENGTH(j.value);
+        """;
+
+    internal async Task<IReadOnlyList<Personennachschlagtreffer>> SchlageNachAsync(SqlTransaktion transaktion, IReadOnlyList<string> kuerzel, bool sperren, CancellationToken ct)
+    {
+        var hatKandidaten = kuerzel.Count > 0;
+        if (!hatKandidaten)
+        {
+            return [];
+        }
+
+        var sql = NachschlagOhneSperre;
+        if (sperren)
+        {
+            sql = NachschlagMitSperre;
+        }
+
+        Abfrageparameter[] parameter = [new("@Kuerzel", JsonSerializer.Serialize(kuerzel))];
+        return await transaktion.LiesAsync(sql, parameter,
+            leser => new Personennachschlagtreffer(leser.GetString(0), leser.GetInt32(1), leser.GetString(2), leser.GetInt32(3) == 1), ct);
+    }
 
     // Die einzige Auflösung Kürzel → Person: Zuständigkeiten und Ereignis verwenden dieselben Ids.
     internal async Task<Kuerzelaufloesung> LoeseKuerzelAufAsync(SqlTransaktion transaktion, IReadOnlyList<string> kuerzel, CancellationToken ct)
