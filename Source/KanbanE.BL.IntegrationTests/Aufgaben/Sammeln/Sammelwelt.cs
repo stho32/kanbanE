@@ -51,11 +51,14 @@ internal sealed class Sammelwelt : IAsyncDisposable
     public static string Titel(string titel) => $"\"titel\":{JsonSerializer.Serialize(titel)}";
 
     // Legt `anzahl` Aufgaben auf „Entwicklung“ (Spalte „In Arbeit“) mit einem Befehl an; die Kennungen kommen in der Reihenfolge ihres Titels „Auf<i>“.
-    public async Task<Guid[]> LegeVieleAnAsync(int anzahl, string vorsilbe = "Auf")
+    public Task<Guid[]> LegeVieleAnAsync(int anzahl, string vorsilbe = "Auf") =>
+        LegeMitKennungenAnAsync(Enumerable.Range(0, anzahl).Select(_ => Guid.NewGuid()).ToArray(), vorsilbe);
+
+    // Wie LegeVieleAnAsync mit vorgegebenen Kennungen (etwa mit gesteuerter Reihenfolge) auf „Entwicklung“, Spalte „In Arbeit“.
+    public async Task<Guid[]> LegeMitKennungenAnAsync(Guid[] kennungen, string vorsilbe = "Auf")
     {
         var board = Felder.Lese.Entwicklung;
         var spalte = Boardwelt.Spalte(board, "In Arbeit").Id;
-        var kennungen = Enumerable.Range(0, anzahl).Select(_ => Guid.NewGuid()).ToArray();
         var json = JsonSerializer.Serialize(kennungen.Select((kennung, stelle) => new { i = stelle, id = kennung }));
         await Datenbank.FuehreAusAsync(Verbindung, $"""
             INSERT INTO dbo.Aufgabe (Id, Titel, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
@@ -67,6 +70,20 @@ internal sealed class Sammelwelt : IAsyncDisposable
                    FROM OPENJSON(N'{json}') WITH (I INT '$.i', Id UNIQUEIDENTIFIER '$.id') j;
             """);
         return kennungen;
+    }
+
+    // Eine Kennung, deren Reihenfolge am Server (uniqueidentifier: zuerst Byte 10–15) dem Zähler folgt und deren Reihenfolge im Programm (Guid.CompareTo: zuerst die ersten vier Byte)
+    // genau umgekehrt ist — so gilt „sortiert“ nur, wo der Server sortiert.
+    public static Guid Kennung(long zaehler)
+    {
+        var bytes = new byte[16];
+        BitConverter.GetBytes(uint.MaxValue - (uint)zaehler).CopyTo(bytes, 0);
+        for (var stelle = 0; stelle < 6; stelle++)
+        {
+            bytes[15 - stelle] = (byte)(zaehler >> (8 * stelle));
+        }
+
+        return new Guid(bytes);
     }
 
     public async Task<string> TitelAsync(Guid aufgabe) =>
