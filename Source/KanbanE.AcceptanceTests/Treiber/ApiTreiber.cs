@@ -277,7 +277,7 @@ internal sealed class ApiTreiber
         catch (Exception fehler) when (fehler is HttpRequestException or OperationCanceledException or IOException)
         {
             // Der Server beendet den Strom (Mindestrate) oder der Client gibt auf: beides ist hier der erwartete Ausgang.
-            TestContext.Out.WriteLine($"HTTP/2 ohne Antwort: {fehler.GetType().Name}: {fehler.Message}");
+            TestContext.Out.WriteLine($"HTTP/2 ohne Antwort: {fehler}");
             return null;
         }
     }

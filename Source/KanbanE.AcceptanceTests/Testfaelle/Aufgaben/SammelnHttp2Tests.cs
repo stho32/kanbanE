@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Agenten;
@@ -106,17 +107,22 @@ public sealed class SammelnHttp2Tests
         Assert.That(fall.Instanz.Konsolenprotokoll().Any(zeile => zeile.Ereignis == "anfrage.beantwortet" && zeile.Zahl("status") >= 500), Is.False, "nie 5xx");
     }
 
-    // Positivkontrolle der Lesedauer: ein Körper, der einige Sekunden braucht (die Karenz der Frist), wird über HTTP/2 nicht abgewiesen — die Frist ist keine Null.
+    // Positivkontrolle der Lesedauer: ein Körper, der einige Sekunden braucht (die Karenz der Frist), wird über HTTP/2 nicht abgewiesen — die Frist ist keine Null. Der Körper kommt
+    // mit etwa 3000 B/s: Kestrels eigene Mindestrate für Körper (240 B/s nach 5 s Karenz, auch unter HTTP/2) bricht die Verbindung ab, wer darunter bleibt — ein Körper von gut 100 Byte
+    // in Fünferschritten (16 B/s) kam so nie über die fünf Sekunden hinaus. Die Polsterung vorne sind JSON-Leerzeichen wie im Langsam-Test.
     [Test]
     public async Task B1_5_Wenn_der_Koerper_ueber_HTTP2_zuegig_ankommt_dann_schlaegt_die_Lesefrist_nicht_zu()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
         var mi = await fall.MiAsync();
-        var koerper = AufgabeLesen.Sammelkoerper((fall.Login, $"\"titel\":\"{Marke}\""));
+        var koerper = new string(' ', 18_000) + AufgabeLesen.Sammelkoerper((fall.Login, $"\"titel\":\"{Marke}\""));
 
-        var status = await fall.Instanz.SendeHttp2TroepfelndAsync(AufgabeLesen.Sammelpfad, Encoding.UTF8.GetBytes(koerper), 5, 300, 0, budgetInSekunden: 30, methode: "PATCH", cookie: mi);
+        var uhr = Stopwatch.StartNew();
+        var status = await fall.Instanz.SendeHttp2TroepfelndAsync(AufgabeLesen.Sammelpfad, Encoding.UTF8.GetBytes(koerper), 300, 100, 0, budgetInSekunden: 30, methode: "PATCH", cookie: mi);
+        uhr.Stop();
 
         Assert.That(status, Is.EqualTo(200));
+        Assert.That(uhr.Elapsed, Is.GreaterThan(TimeSpan.FromSeconds(5)), "der Körper brauchte länger als Kestrels Karenz, sonst beweist die Probe die Frist nicht");
         Assert.That(await fall.FelderbestandVonAsync(fall.Login), Does.Contain(Marke));
     }
 
