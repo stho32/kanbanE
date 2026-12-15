@@ -20,6 +20,7 @@ verwandt:
   - A00144
   - A00146
   - A00147
+  - A00166
 domaene:
   - D00018
 ---
@@ -44,7 +45,7 @@ Der Baustein hält je Aufgabe höchstens ein Schloss für eine Instanz, entschei
 ## Abhaengigkeiten
 
 - [A00031 Aufgaben](A00031-aufgaben.md) (Eltern), [A00005 Datenzugriff](A00005-datenzugriff.md), [A00015 Rechte](A00015-rechte.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00080 Ereignisverteiler](A00080-ereignisverteiler.md), [A00052 Personen](A00052-personen.md) (Art der Person), [A00120 Handelnde Person](A00120-handelnde-person.md) (Person der Handlung), [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md) (Anzeige)
-- Nutzer (geplant): „Nächste Karte ziehen“ (I0038), Filter Reservierung (F0114 in I0035), Reservierungen sehen und freigeben (I0074), Archivieren (I0111)
+- Nutzer (geplant): „Nächste Karte ziehen“ (I0038, [A00166](A00166-aufgabe-ziehen.md), [ADR-0110](../ADRs/0110-naechste-karte-ziehen-board-sperre-zuerst-lock-freier-vorfilter-versuch-je-kandidat-aus-adr-0099-zustaendig-ist-der-aufrufer-204-wenn-nichts-frei-ist-ein-weg-im-topic-aufgaben.md): ruft `VersucheAsync` je Kandidat unter der Boardsperre und `LiesBildAsync`; die Zeile bleibt allein von diesem Baustein beschrieben), Filter Reservierung (F0114 in I0035), Reservierungen sehen und freigeben (I0074), Archivieren (I0111)
 
 ## Entscheidungen
 
