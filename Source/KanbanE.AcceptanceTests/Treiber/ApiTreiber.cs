@@ -73,6 +73,12 @@ internal sealed class ApiTreiber
 
         using var client = ErzeugeClient(verbindungshost);
         using var nachricht = new HttpRequestMessage(anfrage.Methode, unveraenderterPfad);
+        if (anfrage.Http2)
+        {
+            nachricht.Version = HttpVersion.Version20;
+            nachricht.VersionPolicy = HttpVersionPolicy.RequestVersionExact;
+        }
+
         FuegeInhaltHinzu(nachricht, anfrage);
         nachricht.Headers.ExpectContinue = anfrage.Inhalt is not null && !anfrage.Gestueckelt && anfrage.Inhalt.Length > 1024 * 1024 ? true : null;
         FuegeKopfzeilenHinzu(nachricht, anfrage);
@@ -81,6 +87,11 @@ internal sealed class ApiTreiber
         if (antwort is null)
         {
             return new Apiantwort(0, "", [], []);
+        }
+
+        if (anfrage.Http2)
+        {
+            Assert.That(antwort.Version, Is.EqualTo(HttpVersion.Version20), "die Probe lief wirklich über HTTP/2");
         }
 
         var inhalt = await antwort.Content.ReadAsStringAsync();
@@ -236,7 +247,7 @@ internal sealed class ApiTreiber
     // HTTP/2 über ALPN: der Körper kommt mit eigener Rate; nach `abbruchNachMillisekunden` bricht der Client den Strom ab (0 = nie).
     // Liefert den Status der Antwort oder null, wenn der Strom ohne Antwort endete (der Server bricht bei zu niedriger Rate die Verbindung ab).
     public async Task<int?> SendeHttp2TroepfelndAsync(Uri adresse, string pfad, byte[] rumpf, int bytesJeTakt, int taktInMillisekunden,
-        int abbruchNachMillisekunden, int budgetInSekunden)
+        int abbruchNachMillisekunden, int budgetInSekunden, string methode = "POST", string? cookie = null)
     {
         using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(budgetInSekunden));
         if (abbruchNachMillisekunden > 0)
@@ -246,12 +257,17 @@ internal sealed class ApiTreiber
 
         using var client = ErzeugeClient();
         client.Timeout = Timeout.InfiniteTimeSpan;
-        using var anfrage = new HttpRequestMessage(HttpMethod.Post, new Uri(adresse, pfad))
+        using var anfrage = new HttpRequestMessage(new HttpMethod(methode), new Uri(adresse, pfad))
         {
             Version = HttpVersion.Version20,
             VersionPolicy = HttpVersionPolicy.RequestVersionExact,
             Content = new TroepfelInhalt(rumpf, bytesJeTakt, taktInMillisekunden)
         };
+        if (cookie is not null)
+        {
+            anfrage.Headers.TryAddWithoutValidation("Cookie", cookie);
+        }
+
         anfrage.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
         try
         {
@@ -649,7 +665,7 @@ internal sealed class ApiTreiber
 internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null,
     string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false,
     string? Autorisierung = null, int? AbbruchNachMillisekunden = null, string? Host = null, string? Accept = null,
-    bool KoerperbytesLesen = false, IReadOnlyList<KeyValuePair<string, string>>? Zusatzkoepfe = null, byte[]? Inhaltsbytes = null);
+    bool KoerperbytesLesen = false, IReadOnlyList<KeyValuePair<string, string>>? Zusatzkoepfe = null, byte[]? Inhaltsbytes = null, bool Http2 = false);
 
 internal sealed record Stromrahmen(string? Art, string Daten);
 

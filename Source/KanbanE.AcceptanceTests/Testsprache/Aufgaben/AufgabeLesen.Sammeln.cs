@@ -8,9 +8,9 @@ internal sealed partial class AufgabeLesen
     public const string Sammelpfad = "/api/aufgaben";
 
     public Task<Apiantwort> WennSammelGesendetWirdAsync(string? cookie, string inhalt, string? inhaltstyp = "application/json", string? autorisierung = null,
-        string? herkunft = null, bool gestueckelt = false, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
+        string? herkunft = null, bool gestueckelt = false, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool http2 = false) =>
         _welt.Instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, Sammelpfad, inhalt, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt, Autorisierung: autorisierung,
-            KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe));
+            KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe, Http2: http2));
 
     public Task<Apiantwort> WennSammelBytesGesendetWirdAsync(string? cookie, byte[] inhalt, bool gestueckelt = false) =>
         _welt.Instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, Sammelpfad, null, "application/json", cookie, Gestueckelt: gestueckelt, KoerperbytesLesen: true,

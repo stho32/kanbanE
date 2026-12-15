@@ -94,11 +94,11 @@ internal sealed partial class KeyAufrufe : IAsyncDisposable
 
     // C3: nur die 401 der Anmeldepflicht nennt das Schema — jede andere Antwort dieser Tests (200, 403, 404, 405, 413, 415) trägt den Kopf nie.
     public async Task<Apiantwort> RufeAsync(string methode, string pfad, string? bearer = null, string? cookie = null, string? inhalt = null,
-        string? herkunft = null, string typ = Json, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null)
+        string? herkunft = null, string typ = Json, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool http2 = false)
     {
         var inhaltstyp = inhalt is null ? null : typ;
         var antwort = await Instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, inhalt, inhaltstyp, cookie, herkunft, Autorisierung: bearer,
-            KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe));
+            KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe, Http2: http2));
         var nenntSchema = antwort.Kopfzeilen.Any(zeile => zeile.StartsWith("www-authenticate", StringComparison.Ordinal));
         var istAusweisfehler = antwort.Status == 401;
         Assert.That(nenntSchema, Is.EqualTo(istAusweisfehler), $"{methode} {pfad}: WWW-Authenticate nur an der 401 ({antwort.Status})");

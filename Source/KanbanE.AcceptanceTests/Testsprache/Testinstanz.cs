@@ -109,8 +109,8 @@ internal sealed class Testinstanz : IAsyncDisposable
         Koerperliefertreiber.LiefereAsync(_apiTreiber, new Uri(Adresse), lieferung, TimeSpan.FromSeconds(budgetInSekunden));
 
     public Task<int?> SendeHttp2TroepfelndAsync(string pfad, byte[] rumpf, int bytesJeTakt, int taktInMillisekunden, int abbruchNachMillisekunden,
-        int budgetInSekunden = 60) =>
-        _apiTreiber.SendeHttp2TroepfelndAsync(new Uri(Adresse), pfad, rumpf, bytesJeTakt, taktInMillisekunden, abbruchNachMillisekunden, budgetInSekunden);
+        int budgetInSekunden = 60, string methode = "POST", string? cookie = null) =>
+        _apiTreiber.SendeHttp2TroepfelndAsync(new Uri(Adresse), pfad, rumpf, bytesJeTakt, taktInMillisekunden, abbruchNachMillisekunden, budgetInSekunden, methode, cookie);
 
     public Task<string?> SendeNurKopfAsync(string pfad, string cookie, int inhaltslaenge, string methode = "POST") =>
         _apiTreiber.SendeNurKopfAsync(new Uri(Adresse), pfad, cookie, inhaltslaenge, methode);

@@ -46,6 +46,9 @@ internal sealed partial class AlsAgent : IAsyncDisposable
     public Task<Apiantwort> RufeAsync(string methode, string pfad, string? inhalt, params string[] kopfwerte) =>
         _keys.RufeAsync(methode, pfad, Factory, inhalt: inhalt, zusatzkoepfe: Mit(kopfwerte));
 
+    public Task<Apiantwort> RufeUeberHttp2Async(string methode, string pfad, string? inhalt, params string[] kopfwerte) =>
+        _keys.RufeAsync(methode, pfad, Factory, inhalt: inhalt, zusatzkoepfe: Mit(kopfwerte), http2: true);
+
     public Task<Apiantwort> WerAsync(params string[] kopfwerte) => RufeAsync("GET", "/api/wer", null, kopfwerte);
 
     public Task<Apiantwort> LegeAufgabeAnAsync(string titel, params string[] kopfwerte) =>
