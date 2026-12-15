@@ -11,7 +11,7 @@ internal sealed class SchluesselRepository
     private const string Schluesselname = "PK_AufgabeSchluessel";
 
     // Die Karte des Schlüssels mit ihrem gespeicherten Stand: ein Treffer ist per Konstruktion eine Karte dieses Boards (Fremdschlüssel auf dbo.Platz).
-    private const string LiesKarte = """
+    private static readonly string LiesKarte = $$"""
         SELECT a.Id, k.Kennung, a.Nummer, a.Titel, b.Id, b.Slug, s.Id, s.Name, k.Art, sk.Schluessel
           FROM dbo.AufgabeSchluessel sk
           JOIN dbo.Aufgabe           a  ON a.Id = sk.AufgabeId
@@ -21,7 +21,8 @@ internal sealed class SchluesselRepository
                                        AND p.AufgabeId = sk.AufgabeId
           JOIN dbo.Spalte            s  ON s.Id = p.SpalteId
          WHERE sk.BoardId = @BoardId
-           AND sk.Schluessel = @Schluessel;
+           AND sk.Schluessel = @Schluessel
+           AND {{Boardzustand.Aktiv("b")}};
         """;
 
     private const string LiesZustaendige = """

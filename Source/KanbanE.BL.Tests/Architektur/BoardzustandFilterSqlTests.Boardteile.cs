@@ -14,6 +14,8 @@ public sealed partial class BoardzustandFilterSqlTests
 
     private static readonly Dictionary<string, string> KindAusnahmen = new(StringComparer.Ordinal)
     {
+        ["SchluesselRepository.cs/LiesKarte/Platz"] = "Der Platz ist über BoardId und AufgabeId an die Schlüsselzeile gebunden (Fremdschlüssel), und die Anweisung filtert das Board dieser Zeile als aktiv.",
+        ["SchluesselRepository.cs/LiesKarte/Spalte"] = "Die Spalte ist über die Spalte des Platzes dieser Karte gebunden, und die Anweisung filtert das Board der Schlüsselzeile als aktiv.",
         ["Aufgabensichtbarkeit.cs//Platz"] = "Die verwaiste Aufgabe ist eine ohne jede Platzzeile, auch ohne eine auf gelöschtem oder archiviertem Board (LiesVerwaisteAufgabe, A00098): die Frage kennt kein Board.",
         ["ArchivierteBoardsRepository.cs/LiesArchivierteSeite/Platz"] = "Die Zählung ist über platz.BoardId an das archivierte Lesefenster gebunden.",
         ["BoardleseRepository.cs/Kartenprojektion/Platz"] = "Der eingebettete Ausdruck bezieht die Board-ID aus der gefilterten Spalte.",
