@@ -13,7 +13,7 @@ namespace KanbanE.BL.IntegrationTests.Aufgaben.Sammeln;
 [TestFixture]
 public sealed class SammelRechteTests
 {
-    private static readonly string[] Aufgabennamen = ["aE", "aP", "aEP", "aAR", "aGL", "aEAR", "aV", "aX"];
+    private static string Aufgabenname(int stelle) => stelle switch { 0 => "aE", 1 => "aP", 2 => "aEP", 3 => "aAR", 4 => "aGL", 5 => "aEAR", 6 => "aV", _ => "aX" };
 
     // Die Matrix der Angriffsmatrix I0036 (Abschnitt B): Aufgabe → Akteur, 200 / 403 / 404 wie am Einzelweg.
     [TestCase("SA", "200,200,200,404,404,200,200,404")]
@@ -36,12 +36,12 @@ public sealed class SammelRechteTests
             var einzel = Urteil(await welt.Sammel.Felder.AendertAsync(akteur, aufgaben[stelle], Felderwelt.Felder(titel: $"E{profil}{stelle}")));
             var allein = await welt.Sammel.FuehreAusAsync(akteur, Koerper((aufgaben[stelle], Titel($"S{profil}{stelle}"))));
 
-            Assert.That(einzel, Is.EqualTo(urteile[stelle]), $"{profil} {Aufgabennamen[stelle]}: der Einzelweg ist der Maßstab der Matrix");
-            Assert.That(Urteil(allein), Is.EqualTo(urteile[stelle]), $"{profil} {Aufgabennamen[stelle]}: allein");
+            Assert.That(einzel, Is.EqualTo(urteile[stelle]), $"{profil} {Aufgabenname(stelle)}: der Einzelweg ist der Maßstab der Matrix");
+            Assert.That(Urteil(allein), Is.EqualTo(urteile[stelle]), $"{profil} {Aufgabenname(stelle)}: allein");
             if (urteile[stelle] != "200")
             {
-                Assert.That(Index(allein), Is.Zero, $"{profil} {Aufgabennamen[stelle]}: der Index des einzigen Eintrags");
-                await PruefeBeiFehlerAnPositionenAsync(welt, akteur, aufgaben[stelle], erlaubte, urteile[stelle], $"{profil} {Aufgabennamen[stelle]}");
+                Assert.That(Index(allein), Is.Zero, $"{profil} {Aufgabenname(stelle)}: der Index des einzigen Eintrags");
+                await PruefeBeiFehlerAnPositionenAsync(welt, akteur, aufgaben[stelle], erlaubte, urteile[stelle], $"{profil} {Aufgabenname(stelle)}");
             }
         }
     }
