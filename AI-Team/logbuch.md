@@ -2128,3 +2128,5 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-15 | #107 | Detailplanung | security-reviewer | bestanden | 14 min | claude · sonnet · Lauf 107-security-reviewer-1 |
 | 2026-12-15 | #107 | Detailplanung | planer | bestanden | 3 min | claude · opus · Lauf 107-planer-2 |
 | 2026-12-15 | #36 | Merge-Gate | director | bestanden | 2 h | Gate auf main e6b583c8 (Wiederholung nach SQL-Neustart): BL 4747, Integration 401, Akzeptanz 281/284 — 3 rot sind die bekannten Fälle aus #310 (Superadmin-Key, Reservierung in AlsAgentHandlung, Spalteneinordnung AufgabeReservierung) |
+| 2026-12-15 | #36 | Kennzahlen | — | — | 23 h 21 min | Läufe 13 (befund 2, bestanden 11) · Rollenzeit 16 h 5 min · Wartezeit 24 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 23 h 21 min |
+| 2026-12-15 | #310 | Merge-Gate | director | bestanden | 33 min | Gate auf main 1d84fa61: BL 4747, Integration 231, Akzeptanz 174 — alles grün, die drei bekannten Rotfälle sind behoben |
