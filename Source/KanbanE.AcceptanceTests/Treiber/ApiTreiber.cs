@@ -560,7 +560,14 @@ internal sealed class ApiTreiber
         {
             foreach (var kopf in anfrage.Zusatzkoepfe)
             {
-                nachricht.Headers.TryAddWithoutValidation(kopf.Key, kopf.Value);
+                // Kopfzeilen des Inhalts (Content-Encoding, …) gehören an den Inhalt; am Nachrichtenkopf würde sie der Client stumm verwerfen.
+                var gehoertZumInhalt = nachricht.Content is not null && kopf.Key.StartsWith("Content-", StringComparison.OrdinalIgnoreCase);
+                var ziel = gehoertZumInhalt ? nachricht.Content!.Headers : (System.Net.Http.Headers.HttpHeaders)nachricht.Headers;
+                var angenommen = ziel.TryAddWithoutValidation(kopf.Key, kopf.Value);
+                if (gehoertZumInhalt && !angenommen)
+                {
+                    throw new InvalidOperationException($"Kopfzeile {kopf.Key} wurde vom Client nicht angenommen und ginge nie hinaus.");
+                }
             }
         }
     }
