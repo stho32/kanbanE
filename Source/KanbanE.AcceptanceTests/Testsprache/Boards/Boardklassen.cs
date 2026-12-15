@@ -88,18 +88,22 @@ internal sealed class Boardklassen(Rechtevergabe vergabe) : IAsyncDisposable
     // Matrix I0077 (Zugang): je Weg dieselben Abweisungen in derselben Reihenfolge; nach jeder keine geschriebene Zeile.
     public async Task DannWirdDerWegNachAusweisRechtUndFormAbgewiesenAsync()
     {
-        var key = await vergabe.KeyVonAsync("mi");
+        var keyTk = await vergabe.KeyVonAsync("tk");
+        var keyXa = await vergabe.KeyVonAsync("xa");
         var vorher = await Zeilenbestand.AllerTabellenAsync(vergabe.Verbindung);
         const string rumpf = """{"quelle":"eigene"}""";
 
         BoardklassenApi.PruefeFehler(await _api.SetzeQuelleAsync(Slug, null, rumpf), 401, "anmeldung.erforderlich");
         BoardklassenApi.PruefeFehler(await _api.SetzeQuelleAsync(Slug, "kanbanE.sitzung=erfunden", rumpf), 401, "anmeldung.erforderlich");
-        var mitKey = await _api.SetzeQuelleAsync(Slug, null, rumpf, autorisierung: key);
-        BoardklassenApi.PruefeFehler(mitKey, 403, "anmeldung.sitzung-erforderlich");
-        var anderesBoard = await _api.SetzeQuelleAsync("gibt-es-nicht", null, rumpf, autorisierung: key);
-        Assert.That((anderesBoard.Status, anderesBoard.Inhalt), Is.EqualTo((mitKey.Status, mitKey.Inhalt)), "ein Key erfährt nichts über die Existenz");
-        var keyUndCookie = await _api.SetzeQuelleAsync(Slug, Mi, rumpf, autorisierung: key);
-        Assert.That((keyUndCookie.Status, keyUndCookie.Inhalt), Is.EqualTo((mitKey.Status, mitKey.Inhalt)), "Key und Cookie");
+        // I0046 (ADR-0101): ein Key handelt als sein Benutzer selbst — Sicht (404) vor Recht (403) wie mit der Sitzung; der Agent mit Kopf steht in AgentensperreTests.
+        var mitKey = await _api.SetzeQuelleAsync(Slug, null, rumpf, autorisierung: keyTk);
+        BoardklassenApi.PruefeFehler(mitKey, 403, "recht.fehlt");
+        var anderesBoard = await _api.SetzeQuelleAsync("gibt-es-nicht", null, rumpf, autorisierung: keyTk);
+        BoardklassenApi.PruefeFehler(anderesBoard, 404, "board.nicht-gefunden");
+        var keyUnsichtbar = await _api.SetzeQuelleAsync(Slug, null, rumpf, autorisierung: keyXa);
+        Assert.That((keyUnsichtbar.Status, keyUnsichtbar.Inhalt), Is.EqualTo((anderesBoard.Status, anderesBoard.Inhalt)), "ein Key ohne Sicht erfährt nichts über die Existenz");
+        var keyUndCookie = await _api.SetzeQuelleAsync(Slug, Mi, rumpf, autorisierung: keyTk);
+        Assert.That((keyUndCookie.Status, keyUndCookie.Inhalt), Is.EqualTo((mitKey.Status, mitKey.Inhalt)), "Key und Cookie — es gilt der Key");
 
         var unbekannt = await _api.SetzeQuelleAsync("gibt-es-nicht", Mi, rumpf);
         BoardklassenApi.PruefeFehler(unbekannt, 404, "board.nicht-gefunden");
@@ -234,7 +238,8 @@ internal sealed class Boardklassen(Rechtevergabe vergabe) : IAsyncDisposable
     public async Task DannWerdenAlleDreiWegeNachAusweisPfadRechtUndFormAbgewiesenAsync()
     {
         Assert.That((await WaehleAsync("eigene")).Status, Is.EqualTo(200));
-        var key = await vergabe.KeyVonAsync("mi");
+        var keyTk = await vergabe.KeyVonAsync("tk");
+        var keyXa = await vergabe.KeyVonAsync("xa");
         const string rumpf = """{"bezeichnung":"Neu","farbe":"red"}""";
         const string anlage = """{"schluessel":"neu","bezeichnung":"Neu","farbe":"red"}""";
         var wege = new (string Name, Func<string, string?, string?, string?, string, Task<Apiantwort>> Sende)[]
@@ -249,17 +254,26 @@ internal sealed class Boardklassen(Rechtevergabe vergabe) : IAsyncDisposable
         {
             BoardklassenApi.PruefeFehler(await sende(Slug, null, null, null, "bug"), 401, "anmeldung.erforderlich");
             BoardklassenApi.PruefeFehler(await sende(Slug, "kanbanE.sitzung=erfunden", null, null, "bug"), 401, "anmeldung.erforderlich");
-            var mitKey = await sende(Slug, null, key, null, "bug");
-            BoardklassenApi.PruefeFehler(mitKey, 403, "anmeldung.sitzung-erforderlich");
-            foreach (var schluessel in new[] { "BUG", "none", new string('a', 25) })
+            // I0046 (ADR-0101): ein Key handelt als sein Benutzer selbst — jede Abweisung ist die der Sitzung desselben Benutzers (Pfad 400 vor Sicht 404 vor Recht 403).
+            var mitKey = await sende(Slug, null, keyTk, null, "bug");
+            BoardklassenApi.PruefeFehler(mitKey, 403, "recht.fehlt");
+            foreach (var (slug, schluessel) in new[] { (Slug, "bug"), ("gibt-es-nicht", "bug"), ("gibt-es-nicht", "BUG"), ("gibt-es-nicht", "none"), (Slug, new string('a', 25)) })
             {
-                var keyMitSchlechtemSchluessel = await sende("gibt-es-nicht", null, key, null, schluessel);
-                Assert.That((keyMitSchlechtemSchluessel.Status, keyMitSchlechtemSchluessel.Inhalt), Is.EqualTo((mitKey.Status, mitKey.Inhalt)),
-                    $"{name}: ein Key bekommt 403 vor Pfad und Board, auch bei „{schluessel}“");
+                if (name == "POST")
+                {
+                    continue;
+                }
+
+                var keyAntwort = await sende(slug, null, keyTk, null, schluessel);
+                var sitzungAntwort = await sende(slug, vergabe.Cookie("tk"), null, null, schluessel);
+                Assert.That((keyAntwort.Status, keyAntwort.Inhalt), Is.EqualTo((sitzungAntwort.Status, sitzungAntwort.Inhalt)), $"{name}: Key wie Sitzung bei „{slug}“ und „{schluessel}“");
             }
 
-            var keyUndCookie = await sende(Slug, Mi, key, null, "bug");
-            Assert.That((keyUndCookie.Status, keyUndCookie.Inhalt), Is.EqualTo((mitKey.Status, mitKey.Inhalt)), $"{name}: Key und Cookie");
+            var keyUnsichtbar = await sende(Slug, null, keyXa, null, "bug");
+            var keyUnbekannt = await sende("gibt-es-nicht", null, keyTk, null, "bug");
+            Assert.That((keyUnsichtbar.Status, keyUnsichtbar.Inhalt), Is.EqualTo((keyUnbekannt.Status, keyUnbekannt.Inhalt)), $"{name}: ein Key ohne Sicht erfährt nichts über die Existenz");
+            var keyUndCookie = await sende(Slug, Mi, keyTk, null, "bug");
+            Assert.That((keyUndCookie.Status, keyUndCookie.Inhalt), Is.EqualTo((mitKey.Status, mitKey.Inhalt)), $"{name}: Key und Cookie — es gilt der Key");
 
             if (name != "POST")
             {

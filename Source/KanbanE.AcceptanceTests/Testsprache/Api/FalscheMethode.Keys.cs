@@ -30,7 +30,7 @@ internal sealed partial class FalscheMethode
         {
             "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche", "GET /api/git-remotes", "GET /api/anwendungen", "GET /api/anwendungen/{kuerzel}",
             "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte", "GET /api/boards/{slug}/berichtsbasis",
-            // I0079 R00129 K2: die Termine eines Boards lesen auch Agenten mit Key; Setzen bleibt Sitzungsweg.
+            // I0079 R00129 K2: die Termine eines Boards lesen auch Agenten mit Key; Setzen: seit I0046 auch der Key als eigene Person.
             "GET /api/boards/{slug}/termine",
             // I0081 R00131: die Fever-Einstellung eines Boards lesen auch Agenten mit Key; Setzen (PATCH) bleibt Sitzungsweg.
             "GET /api/boards/{slug}/fever",
@@ -54,6 +54,11 @@ internal sealed partial class FalscheMethode
             "GET /api/ereignisse",
             // I0037 R00145 (ADR-0099): Reservieren und Freigeben einer Aufgabe laufen absichtlich auch mit Key (`.AuchMitKey()`); der Agent reserviert mit seiner Instanzkennung.
             "POST /api/aufgaben/{guid}/reservierung", "DELETE /api/aufgaben/{guid}/reservierung",
+            // I0046 R00147 (ADR-0101): die 13 Einstellungswege, die der Key als eigene Person bedient (nie ein Agent: 403 agent.einstellung-gesperrt).
+            "POST /api/boards/{slug}/spalten", "PUT /api/boards/{slug}/spalten/{id}/name", "PUT /api/boards/{slug}/spalten/{id}/stelle", "DELETE /api/boards/{slug}/spalten/{id}",
+            "POST /api/boards/{slug}/klassen", "PUT /api/boards/{slug}/klassen/{schluessel}", "DELETE /api/boards/{slug}/klassen/{schluessel}", "PUT /api/boards/{slug}/klassenquelle",
+            "POST /api/boards/{slug}/termine", "PUT /api/boards/{slug}/termine/{id}", "DELETE /api/boards/{slug}/termine/{id}",
+            "PUT /api/boards/{slug}/rechte/{kuerzel}", "DELETE /api/boards/{slug}/rechte/{kuerzel}",
             "* /api/{**rest}"
         }));
         var jeder = Wege().Where(weg => weg.Text("methode") == "*").Select(weg => weg.Text("pfad"));
@@ -64,7 +69,7 @@ internal sealed partial class FalscheMethode
     public async Task DannNimmtJederKeyWegDenKeyAnAsync()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
-        Assert.That(keyWege, Has.Count.EqualTo(45), "Positivkontrolle: 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) das Hinterlegen von Commit-Verweisen (I0122) sowie die Liste der Aufgaben und der Direktweg über Kreis und Nummer (I0035) sowie Reservieren und Freigeben (I0037)");
+        Assert.That(keyWege, Has.Count.EqualTo(58), "Positivkontrolle: 13 Einstellungswege (I0046), 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) das Hinterlegen von Commit-Verweisen (I0122) sowie die Liste der Aufgaben und der Direktweg über Kreis und Nummer (I0035) sowie Reservieren und Freigeben (I0037)");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

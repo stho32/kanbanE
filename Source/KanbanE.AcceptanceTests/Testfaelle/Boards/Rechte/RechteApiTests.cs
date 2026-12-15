@@ -59,10 +59,20 @@ public sealed class RechteApiTests
 
         foreach (var (name, anfrage) in Je_Weg(Board, "fr", null))
         {
+            // I0046 (ADR-0101): Lesen bleibt Sitzung; Setzen und Entziehen bedient der Key als eigene Person wie die Sitzung (Körper „{“ ⇒ 400, das Ziel „fr“ hat kein Recht ⇒ 204 ohne Wirkung).
             var mitKey = anfrage with { Autorisierung = keyVonMi, Inhalt = anfrage.Inhalt is null ? null : "{" };
-            Rechtevergabe.DannAbgewiesen(await vergabe.SendeAsync(mitKey), 403, "anmeldung.sitzung-erforderlich", "Key " + name);
-            Rechtevergabe.DannAbgewiesen(await vergabe.SendeAsync(mitKey with { Cookie = vergabe.Cookie("mi") }), 403,
-                "anmeldung.sitzung-erforderlich", "Key mit Cookie " + name);
+            var mitSitzung = anfrage with { Cookie = vergabe.Cookie("mi"), Inhalt = mitKey.Inhalt };
+            if (name == "GET")
+            {
+                Rechtevergabe.DannAbgewiesen(await vergabe.SendeAsync(mitKey), 403, "anmeldung.sitzung-erforderlich", "Key " + name);
+                Rechtevergabe.DannAbgewiesen(await vergabe.SendeAsync(mitKey with { Cookie = vergabe.Cookie("mi") }), 403, "anmeldung.sitzung-erforderlich", "Key mit Cookie " + name);
+                continue;
+            }
+
+            var keyAntwort = await vergabe.SendeAsync(mitKey);
+            var sitzungAntwort = await vergabe.SendeAsync(mitSitzung);
+            Assert.That((keyAntwort.Status, keyAntwort.Inhalt), Is.EqualTo((sitzungAntwort.Status, sitzungAntwort.Inhalt)), "Key wie Sitzung " + name);
+            Assert.That(keyAntwort.Status, Is.AnyOf(400, 204), "Key " + name);
         }
 
         foreach (var (name, anfrage) in Je_Weg(Board, "fr", vergabe.Cookie("fr")))
@@ -251,7 +261,7 @@ public sealed class RechteApiTests
     }
 
     [Test]
-    public async Task Wenn_ein_Agent_die_Wege_nachliest_dann_stehen_die_drei_Rechtewege_nur_mit_Sitzung_darin()
+    public async Task Wenn_ein_Agent_die_Wege_nachliest_dann_steht_Lesen_nur_mit_Sitzung_und_Setzen_und_Entziehen_auch_mit_Key_darin()
     {
         await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
 
@@ -259,9 +269,9 @@ public sealed class RechteApiTests
             .Select(zeile => (Weg: $"{zeile.Text("methode")} {zeile.Text("pfad")}", Grenze: zeile.Text("zugangsgrenze"))).ToArray();
 
         Assert.That(wege.Length, Is.GreaterThanOrEqualTo(4), "Positivkontrolle: die Abtastung findet Wege");
-        foreach (var weg in new[] { "GET /api/boards/{slug}/rechte", "PUT /api/boards/{slug}/rechte/{kuerzel}", "DELETE /api/boards/{slug}/rechte/{kuerzel}" })
+        foreach (var (weg, grenze) in new[] { ("GET /api/boards/{slug}/rechte", "sitzung"), ("PUT /api/boards/{slug}/rechte/{kuerzel}", "auch-key"), ("DELETE /api/boards/{slug}/rechte/{kuerzel}", "auch-key") })
         {
-            Assert.That(wege.Where(eintrag => eintrag.Weg == weg).Select(eintrag => eintrag.Grenze), Is.EqualTo(new[] { "sitzung" }), weg);
+            Assert.That(wege.Where(eintrag => eintrag.Weg == weg).Select(eintrag => eintrag.Grenze), Is.EqualTo(new[] { grenze }), weg);
         }
 
         var mi = vergabe.Cookie("mi");
@@ -299,7 +309,8 @@ public sealed class RechteApiTests
         foreach (var (name, anfrage) in Je_Weg(Board, "tk", null))
         {
             var antwort = await vergabe.SendeAsync(anfrage with { Autorisierung = keyVonMi });
-            Rechtevergabe.DannAbgewiesen(antwort, 403, "anmeldung.sitzung-erforderlich", "Key " + name);
+            var code = name == "GET" ? "anmeldung.sitzung-erforderlich" : "passwort.wechsel-erforderlich";
+            Rechtevergabe.DannAbgewiesen(antwort, 403, code, "Key " + name);
         }
 
         Assert.That(await vergabe.ZustandAsync(), Is.EqualTo(vorher));

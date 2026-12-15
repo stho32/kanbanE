@@ -145,7 +145,8 @@ internal sealed class Spalteneinrichten(Rechtevergabe vergabe) : IAsyncDisposabl
     public async Task DannWerdenAlleVierWegeNachRechtUndAusweisAbgewiesenAsync()
     {
         var inArbeit = (await IdAsync("In Arbeit")).ToString();
-        var key = await vergabe.KeyVonAsync("mi");
+        var keyTk = await vergabe.KeyVonAsync("tk");
+        var keyXa = await vergabe.KeyVonAsync("xa");
         var wege = new (string Name, Func<string, string?, string?, string?, Task<Apiantwort>> Sende)[]
         {
             ("POST spalten", (slug, cookie, auth, herkunft) => _api.LegeAnAsync(slug, cookie, """{"name":"Neu"}""", autorisierung: auth, herkunft: herkunft)),
@@ -159,16 +160,15 @@ internal sealed class Spalteneinrichten(Rechtevergabe vergabe) : IAsyncDisposabl
         {
             SpaltenApi.PruefeFehler(await sende(Slug, null, null, null), 401, "anmeldung.erforderlich");
             SpaltenApi.PruefeFehler(await sende(Slug, "kanbanE.sitzung=erfunden", null, null), 401, "anmeldung.erforderlich");
-            var mitKey = await sende(Slug, null, key, null);
-            SpaltenApi.PruefeFehler(mitKey, 403, "anmeldung.sitzung-erforderlich");
-            foreach (var slug in new[] { "gibt-es-nicht", "unbekannt-2" })
-            {
-                var anderer = await sende(slug, null, key, null);
-                Assert.That((anderer.Status, anderer.Inhalt), Is.EqualTo((mitKey.Status, mitKey.Inhalt)), $"{name}: ein Key erfährt nichts über die Existenz");
-            }
-
-            var keyUndCookie = await sende(Slug, Mi, key, null);
-            Assert.That((keyUndCookie.Status, keyUndCookie.Inhalt), Is.EqualTo((mitKey.Status, mitKey.Inhalt)), $"{name}: Key und Cookie");
+            // I0046 (ADR-0101): ein Key handelt als sein Benutzer selbst — Sicht (404) vor Recht (403), genau wie mit der Sitzung; der Agent mit Kopf ist in AgentensperreTests.
+            var mitKey = await sende(Slug, null, keyTk, null);
+            SpaltenApi.PruefeFehler(mitKey, 403, "recht.fehlt");
+            var keyUnbekannt = await sende("gibt-es-nicht", null, keyTk, null);
+            SpaltenApi.PruefeFehler(keyUnbekannt, 404, "board.nicht-gefunden");
+            var keyUnsichtbar = await sende(Slug, null, keyXa, null);
+            Assert.That((keyUnsichtbar.Status, keyUnsichtbar.Inhalt), Is.EqualTo((keyUnbekannt.Status, keyUnbekannt.Inhalt)), $"{name}: ein Key ohne Sicht erfährt nichts über die Existenz");
+            var keyUndCookie = await sende(Slug, Mi, keyTk, null);
+            Assert.That((keyUndCookie.Status, keyUndCookie.Inhalt), Is.EqualTo((mitKey.Status, mitKey.Inhalt)), $"{name}: Key und Cookie — es gilt der Key");
             var unbekannt = await sende("gibt-es-nicht", Mi, null, null);
             SpaltenApi.PruefeFehler(unbekannt, 404, "board.nicht-gefunden");
             foreach (var wer in new[] { "ab", "xa" })
@@ -359,7 +359,7 @@ internal sealed class Spalteneinrichten(Rechtevergabe vergabe) : IAsyncDisposabl
         Assert.That(vergabe.Instanz.Konsolenprotokoll().Select(zeile => zeile.Roh), Has.None.Contain("Markenwort"), "auch nicht nach Abweisungen");
     }
 
-    public void DannFuehrtDieAbtastungDieVierWegeAlsNurSitzung()
+    public void DannFuehrtDieAbtastungDieVierWegeAlsAuchKey()
     {
         var wege = vergabe.Instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.endpunkt").ToArray();
         foreach (var (methode, pfad) in new[]
@@ -369,7 +369,7 @@ internal sealed class Spalteneinrichten(Rechtevergabe vergabe) : IAsyncDisposabl
         })
         {
             var weg = wege.Single(zeile => zeile.Text("methode") == methode && zeile.Text("pfad") == pfad);
-            Assert.That(weg.Text("zugangsgrenze"), Is.EqualTo("sitzung"), $"{methode} {pfad}");
+            Assert.That(weg.Text("zugangsgrenze"), Is.EqualTo("auch-key"), $"{methode} {pfad}: seit I0046 bedient der Key als eigene Person die Spalten");
         }
     }
 

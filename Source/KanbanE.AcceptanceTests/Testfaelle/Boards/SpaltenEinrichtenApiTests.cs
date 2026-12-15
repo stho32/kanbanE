@@ -38,7 +38,7 @@ public sealed class SpaltenEinrichtenApiTests
         await using var welt = await Spalteneinrichten.GegebenEntwicklungAsync();
 
         await welt.DannWerdenAlleVierWegeNachRechtUndAusweisAbgewiesenAsync();
-        welt.DannFuehrtDieAbtastungDieVierWegeAlsNurSitzung();
+        welt.DannFuehrtDieAbtastungDieVierWegeAlsAuchKey();
     }
 
     [Test]
