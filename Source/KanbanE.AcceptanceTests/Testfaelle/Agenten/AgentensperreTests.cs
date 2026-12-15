@@ -187,6 +187,8 @@ public sealed class AgentensperreTests
         var fremd = await fall.Keys.RufeAsync("PUT", pfad, fall.Factory, inhalt: """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit("jb"));
         var unbekannt = await fall.Keys.RufeAsync("PUT", pfad, fall.Factory, inhalt: """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit("xyz"));
         var stillgelegt = await fall.Keys.RufeAsync("PUT", pfad, fall.Factory, inhalt: """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit("zz"));
+        var leer = await fall.Keys.RufeAsync("PUT", pfad, fall.Factory, inhalt: """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit(""));
+        var doppelt = await fall.Keys.RufeAsync("PUT", pfad, fall.Factory, inhalt: """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit("entw", "entw"));
 
         Assert.Multiple(() =>
         {
@@ -194,23 +196,69 @@ public sealed class AgentensperreTests
             Assert.That((fremd.Status, fremd.Inhalt), Is.EqualTo((403, """{"fehler":"wer.keine-vertretung"}""")));
             Assert.That((unbekannt.Status, unbekannt.Inhalt), Is.EqualTo((403, """{"fehler":"wer.unbekannt"}""")));
             Assert.That(stillgelegt.Inhalt, Does.Not.Contain("agent.einstellung-gesperrt").And.Contain("wer."), "ein stillgelegter Agent bleibt ein wer-Fehler");
+            Assert.That((leer.Status, leer.Inhalt), Is.EqualTo((400, """{"fehler":"wer.ungueltig"}""")), "ein leerer Kopf ist kein „kein Kopf“");
+            Assert.That((doppelt.Status, doppelt.Inhalt), Is.EqualTo((400, """{"fehler":"wer.ungueltig"}""")), "zwei Köpfe sind ungültig");
         });
     }
 
     [Test]
-    public async Task Wenn_ein_Agent_gesperrt_wird_dann_steht_im_Protokoll_der_Grund_ohne_Wortlaut_und_zuletzt_als_bleibt_stehen()
+    public async Task Wenn_ein_Agent_mit_einem_frischen_Key_gesperrt_wird_dann_wird_nur_zuletzt_benutzt_vermerkt_und_zuletzt_als_bleibt_leer_und_das_Protokoll_nennt_keinen_Wortlaut()
     {
         await using var fall = await AlsAgent.GegebenAsync();
         await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
-        var vorher = await fall.LiesTextAsync("SELECT COALESCE(CONVERT(varchar(20), ZuletztAlsPersonId), 'null') FROM dbo.ApiKey WHERE Name = 'factory'");
+        var frisch = "Bearer " + System.Text.Json.JsonDocument.Parse((await fall.Keys.LegeKeyAnAsync("frisch", await fall.SitzungVonMiAsync())).Inhalt).RootElement.GetProperty("schluessel").GetString();
+        const string abfrage = "SELECT CONCAT(CASE WHEN ZuletztBenutztAm IS NULL THEN 'ohne' ELSE 'mit' END, '/', COALESCE(CONVERT(varchar(20), ZuletztAlsPersonId), 'null')) FROM dbo.ApiKey WHERE Name = 'frisch'";
+        Assert.That(await fall.LiesTextAsync(abfrage), Is.EqualTo("ohne/null"), "Positivkontrolle: der Key war nie in Benutzung");
 
-        var antwort = await fall.Keys.RufeAsync("PUT", $"/api/boards/entwicklung/spalten/{fall.Keys.Entwicklung.Spalte}/name", fall.Factory,
+        var antwort = await fall.Keys.RufeAsync("PUT", $"/api/boards/entwicklung/spalten/{fall.Keys.Entwicklung.Spalte}/name", frisch,
             inhalt: """{"name":"Geheimer Wortlaut XYZ"}""", zusatzkoepfe: AlsAgent.Mit("entw"));
 
-        Assert.That(antwort.Status, Is.EqualTo(403));
-        var nachher = await fall.LiesTextAsync("SELECT COALESCE(CONVERT(varchar(20), ZuletztAlsPersonId), 'null') FROM dbo.ApiKey WHERE Name = 'factory'");
-        Assert.That(nachher, Is.EqualTo(vorher), "eine Abweisung vermerkt nur „zuletzt benutzt“, nie „zuletzt als“");
+        Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((403, Gesperrt)));
+        Assert.That(await fall.LiesTextAsync(abfrage), Is.EqualTo("mit/null"), "eine Abweisung vermerkt „zuletzt benutzt“, nie „zuletzt als“ (A00110)");
         var protokoll = string.Join('\n', fall.Keys.Instanz.Konsolenprotokoll().Select(zeile => zeile.ToString()));
         Assert.That(protokoll, Does.Not.Contain("Geheimer Wortlaut"));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_der_Key_als_eigene_Person_die_Grenze_der_Koerper_trifft_dann_gilt_2048_bzw_1024_und_ein_Byte_mehr_wird_abgewiesen_ohne_Wirkung(bool gestueckelt)
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+        var vorher = await fall.Keys.ZustandAsync();
+
+        // Termine: ein zu großer Körper ist dort (Bestand, ADR-0084) 400 anfrage.ungueltig; 413 für Termine ist ein Sollte der Matrix (E7), nicht gebaut.
+        foreach (var (methode, pfad, grenze, status, fehler) in new[]
+                 {
+                     ("POST", "/api/boards/entwicklung/spalten", 2048, 413, "anfrage.zu-gross"), ("POST", "/api/boards/entwicklung/klassen", 2048, 413, "anfrage.zu-gross"),
+                     ("POST", "/api/boards/entwicklung/termine", 2048, 400, "anfrage.ungueltig"), ("PUT", "/api/boards/entwicklung/rechte/jb", 1024, 413, "anfrage.zu-gross")
+                 })
+        {
+            var zuGross = new string('x', grenze + 1);
+            var antwort = await fall.Keys.Instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, zuGross, "application/json", Autorisierung: fall.Factory, Gestueckelt: gestueckelt));
+            Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((status, $$"""{"fehler":"{{fehler}}"}""")), $"{methode} {pfad}: {grenze + 1} Byte");
+            var amLimit = await fall.Keys.Instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, new string('x', grenze), "application/json", Autorisierung: fall.Factory, Gestueckelt: gestueckelt));
+            Assert.That(amLimit.Inhalt, Does.Not.Contain("anfrage.zu-gross"), $"{methode} {pfad}: {grenze} Byte gelten (400 für ungültigen Inhalt, nie 413)");
+        }
+
+        Assert.That(await fall.Keys.ZustandAsync(), Is.EqualTo(vorher), "nichts geschrieben");
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_den_Fangweg_trifft_dann_bleibt_es_404_und_405_wie_fuer_den_Key_als_eigene_Person_und_nichts_aendert_sich()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+        var vorher = await fall.Keys.ZustandAsync();
+
+        foreach (var (methode, pfad, status) in new[] { ("PATCH", "/api/boards/entwicklung/spalten", 405), ("GET", "/api/gibt/es/nicht", 404), ("POST", "/api/boards/entwicklung/spalten/1/2/3", 404) })
+        {
+            var agent = await fall.Keys.RufeAsync(methode, pfad, fall.Factory, inhalt: methode == "GET" ? null : """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit("entw"));
+            var ich = await fall.Keys.RufeAsync(methode, pfad, fall.Factory, inhalt: methode == "GET" ? null : """{"name":"X"}""");
+            Assert.That(agent.Status, Is.EqualTo(status), $"{methode} {pfad}: {agent.Inhalt}");
+            Assert.That((agent.Status, agent.Inhalt), Is.EqualTo((ich.Status, ich.Inhalt)), $"{methode} {pfad}: der Fangweg unterscheidet den Agenten nie");
+        }
+
+        Assert.That(await fall.Keys.ZustandAsync(), Is.EqualTo(vorher));
     }
 }
