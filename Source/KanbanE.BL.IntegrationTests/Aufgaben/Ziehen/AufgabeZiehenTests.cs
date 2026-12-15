@@ -64,6 +64,18 @@ public sealed class AufgabeZiehenTests
     }
 
     [Test]
+    public async Task C1_C2_dieselbe_Kennung_eines_anderen_Benutzers_und_eine_andere_Kennung_desselben_Benutzers_sind_fremd()
+    {
+        await using var welt = await Ziehwelt.AnlegenAsync();
+        await welt.Welt.LegeZeileAnAsync(welt.A, welt.Welt.Rev, "lauf-7", Reservierungswelt.Jetzt);
+        await welt.Welt.LegeZeileAnAsync(welt.B, welt.Welt.Entw, "LAUF-7", Reservierungswelt.Jetzt);
+
+        var ergebnis = (Ziehergebnis.Gezogen)await welt.ZiehtAsync(welt.Welt.Entw, "Zu erledigen", null, "lauf-7");
+
+        Assert.That(ergebnis.Aufgabe, Is.EqualTo(welt.C), "A gehört einem anderen Benutzer (gleiche Kennung), B derselben Person mit anderer Schreibweise");
+    }
+
+    [Test]
     public async Task Wenn_die_fremde_Reservierung_genau_24_Stunden_alt_ist_dann_wird_sie_uebernommen()
     {
         await using var welt = await Ziehwelt.AnlegenAsync();
