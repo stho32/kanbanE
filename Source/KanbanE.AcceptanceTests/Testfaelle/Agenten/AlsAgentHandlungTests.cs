@@ -105,7 +105,7 @@ public sealed class AlsAgentHandlungTests
         Assert.That(ohneZeile.Distinct(), Is.EquivalentTo(AlsAgent.WegeOhnePersonenzeile), "Positivkontrolle: jeder andere Weg hat mindestens eine Zeile mit Personenspalte geschrieben");
         Assert.That(folge.Select(schritt => schritt.Weg).Distinct(), Is.EquivalentTo(await fall.SchreibwegeDerInstanzAsync()),
             "Positivkontrolle: gefahrene Wege = Schreibwege der Instanz; ein neuer Weg macht den Test rot, bis er abgetastet ist");
-        Assert.That(AlsAgent.AlleSchreibwege, Has.Count.EqualTo(25));
+        Assert.That(AlsAgent.AlleSchreibwege, Has.Count.EqualTo(26));
     }
 
     // Die Abtastung fängt eine Schreibstelle, die die Person weiter aus dem Benutzer ableitet: ohne Kopf ist sie mi, mit Kopf muss sie entw sein.

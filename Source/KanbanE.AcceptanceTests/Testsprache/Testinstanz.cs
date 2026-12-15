@@ -86,6 +86,13 @@ internal sealed class Testinstanz : IAsyncDisposable
 
     public async Task<Apiantwort> SendeAsync(Apianfrage anfrage)
     {
+        // Der Weg „Ziehen“ verlangt die Instanz im Kopf (R00156); die allgemeinen Proben über alle Wege senden ohne eigene Köpfe und bekommen eine, damit sie den Weg erreichen.
+        var brauchtInstanzkopf = anfrage.Zusatzkoepfe is null && anfrage.Methode == HttpMethod.Post && anfrage.Pfad.EndsWith("/ziehen", StringComparison.Ordinal);
+        if (brauchtInstanzkopf)
+        {
+            anfrage = anfrage with { Zusatzkoepfe = [new KeyValuePair<string, string>("X-KanbanE-Instanz", "wegprobe")] };
+        }
+
         return await _apiTreiber.SendeAsync(Adresse, anfrage);
     }
 

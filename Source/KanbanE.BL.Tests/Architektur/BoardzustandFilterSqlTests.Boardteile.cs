@@ -36,6 +36,7 @@ public sealed partial class BoardzustandFilterSqlTests
         ["Spaltenverweise.cs//Platz"] = "Die Zählung der Plätze einer Spalte läuft unter den Sperren von aktiver Boardzeile und Spaltenzeile.",
         ["PlatzRepository.cs/LiesVerwaisteAufgabe/Platz"] = "Die Frage gilt der Aufgabe ohne jede Platzzeile, auch ohne die auf gelöschten oder archivierten Boards; ein Boardzustandsfilter würde sie falsch beantworten (I0093, PO #93 Zeile 517).",
         ["Zugkandidaten.cs/LiesNaechsten/Platz"] = "AufgabeZiehen hat das aktive Board in derselben Transaktion gesperrt (Sicht und Recht erst danach, Angriffsmatrix I0038 B12); die Lesung ist über BoardId und SpalteId gebunden.",
+        ["PlatzRepository.cs/LiesSpaltenDesBoards/Spalte"] = "AufgabeZiehen hat das aktive Board in derselben Transaktion gesperrt; die Spalten sind über BoardId gebunden.",
         ["PlatzRepository.cs/LiesBisherigenPlatz/Platz"] = "KarteBewegen hat das aktive Board in derselben Transaktion gesperrt.",
         ["PlatzRepository.cs/LiesBisherigenPlatz/Spalte"] = "KarteBewegen hat das aktive Board in derselben Transaktion gesperrt.",
         ["PlatzRepository.cs/LiesHoechstePosition/Platz"] = "Das Rangende wird beim Bewegen unter der Sperre des aktiven Boards gelesen.",
