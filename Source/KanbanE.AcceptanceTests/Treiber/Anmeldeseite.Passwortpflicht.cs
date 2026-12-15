@@ -103,9 +103,10 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(eingabe).ToBeFocusedAsync();
         await Assertions.Expect(eingabe).ToHaveAttributeAsync("aria-invalid", "true");
         await Assertions.Expect(eingabe).ToHaveAccessibleDescriptionAsync(new Regex(Regex.Escape(meldung)));
-        // Die Feldmeldung steht zusätzlich im Zugänglichkeitsbaum als alert; genau eine, keine Doppelansage.
-        var meldungen = _seite.GetByRole(AriaRole.Alert);
+        // Leere Live-Regionen sind keine Ansagen. Eine zweite Meldung zählt auch außerhalb des Formulars.
+        var meldungen = _seite.GetByRole(AriaRole.Alert).Filter(new() { HasTextRegex = new Regex(@"\S") });
         await Assertions.Expect(meldungen).ToHaveCountAsync(1);
+        await Assertions.Expect(meldungen).ToHaveAttributeAsync("id", $"pflicht-{feld}-fehler");
         await Assertions.Expect(meldungen).ToContainTextAsync(meldung);
     }
 
