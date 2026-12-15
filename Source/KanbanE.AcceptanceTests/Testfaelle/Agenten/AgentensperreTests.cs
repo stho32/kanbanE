@@ -66,11 +66,12 @@ public sealed class AgentensperreTests
     {
         await using var fall = await AlsAgent.GegebenAsync();
         await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+        await LegeArchiviertesBoardAnAsync(fall);
 
         foreach (var weg in Wege(fall.Keys.Entwicklung.Spalte))
         {
             var antworten = new List<(int Status, string Inhalt)>();
-            foreach (var slug in new[] { "entwicklung", "personal", "gibtesnicht" })
+            foreach (var slug in new[] { "entwicklung", "personal", "altsystem", "gibtesnicht" })
             {
                 var antwort = await fall.Keys.RufeAsync(weg.Methode, weg.Pfad(slug), fall.Factory, inhalt: weg.Koerper, zusatzkoepfe: AlsAgent.Mit("entw"));
                 antworten.Add((antwort.Status, antwort.Inhalt));
@@ -78,6 +79,14 @@ public sealed class AgentensperreTests
 
             Assert.That(antworten.Distinct().ToList(), Is.EqualTo(new[] { (403, Gesperrt) }), $"{weg.Name}: sichtbar, unsichtbar, unbekannt byte-gleich");
         }
+    }
+
+    // Ein Board „Altsystem“, auf dem mi Administratorin ist und das archiviert wurde (für Nicht-Administratoren verborgen, für den Agenten dieselbe 403).
+    internal static async Task LegeArchiviertesBoardAnAsync(AlsAgent fall)
+    {
+        await fall.Keys.LegeBoardMitStufeVonMiAnAsync("Altsystem", 3);
+        var archiviert = await fall.Keys.RufeAsync("PUT", "/api/boards/altsystem/archivierung", cookie: fall.Keys.Superadmin);
+        Assert.That(archiviert.Status, Is.EqualTo(200), archiviert.Inhalt);
     }
 
     [Test]
@@ -135,7 +144,12 @@ public sealed class AgentensperreTests
         var setzen = await Ruf("PUT", $"/api/boards/{Board}/rechte/jb", """{"stufe":"bearbeiten"}""", "mi");
         Assert.That(setzen.Status, Is.EqualTo(200), setzen.Inhalt);
         Assert.That((await Ruf("DELETE", $"/api/boards/{Board}/rechte/jb", null, null)).Status, Is.EqualTo(204));
-        Assert.That((await Ruf("DELETE", $"/api/boards/{Board}/rechte/mi", null, null)).Status, Is.EqualTo(409), "der letzte Administrator bleibt");
+        var letzter = await Ruf("DELETE", $"/api/boards/{Board}/rechte/mi", null, null);
+        Assert.That((letzter.Status, letzter.Inhalt), Is.EqualTo((409, """{"fehler":"recht.letzter-administrator"}""")), "der letzte Administrator bleibt");
+        var superadmin = await Ruf("PUT", $"/api/boards/{Board}/rechte/sa", """{"stufe":"bearbeiten"}""", null);
+        Assert.That((superadmin.Status, superadmin.Inhalt), Is.EqualTo((409, """{"fehler":"recht.superadmin"}""")));
+        var unbekannt = await Ruf("DELETE", $"/api/boards/{Board}/rechte/zz87zz", null, "mi");
+        Assert.That((unbekannt.Status, unbekannt.Inhalt), Is.EqualTo((404, """{"fehler":"benutzer.unbekannt"}""")));
     }
 
     [Test]
@@ -260,5 +274,61 @@ public sealed class AgentensperreTests
         }
 
         Assert.That(await fall.Keys.ZustandAsync(), Is.EqualTo(vorher));
+    }
+
+    // PO #49: ein Agent legt mit dem Key von mi ein Board an (mi ist Administratorin), ändert aber dessen Einstellungen nie.
+    [Test]
+    public async Task Wenn_der_Agent_ein_Board_anlegt_dann_ist_mi_Administratorin_und_jede_Einstellung_daran_ist_403_agent_einstellung_gesperrt()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+
+        var angelegt = await fall.Keys.RufeAsync("POST", "/api/boards", fall.Factory, inhalt: """{"titel":"Agentenboard"}""", zusatzkoepfe: AlsAgent.Mit("entw"));
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        var lesen = await fall.Keys.RufeAsync("GET", "/api/boards/agentenboard", fall.Factory, zusatzkoepfe: AlsAgent.Mit("entw"));
+        Assert.That(lesen.Status, Is.EqualTo(200), lesen.Inhalt);
+        using var dokument = JsonDocument.Parse(lesen.Inhalt);
+        Assert.That(dokument.RootElement.GetProperty("recht").GetString(), Is.EqualTo("administrator"), "mi ist Administratorin des Boards, das ihr Agent anlegte");
+        var inArbeit = dokument.RootElement.GetProperty("spalten").EnumerateArray().Single(spalte => spalte.GetProperty("name").GetString() == "In Arbeit").GetProperty("id").GetInt32();
+        var vorher = await fall.Keys.ZustandAsync();
+
+        var umbenennen = await fall.Keys.RufeAsync("PUT", $"/api/boards/agentenboard/spalten/{inArbeit}/name", fall.Factory, inhalt: """{"name":"Doing"}""", zusatzkoepfe: AlsAgent.Mit("entw"));
+
+        Assert.That((umbenennen.Status, umbenennen.Inhalt), Is.EqualTo((403, Gesperrt)));
+        Assert.That(await fall.Keys.ZustandAsync(), Is.EqualTo(vorher));
+        var alsMi = await fall.Keys.RufeAsync("PUT", $"/api/boards/agentenboard/spalten/{inArbeit}/name", fall.Factory, inhalt: """{"name":"Doing"}""");
+        Assert.That(alsMi.Status, Is.EqualTo(200), "Kontrolle: mi selbst mit demselben Key ohne Kopf darf");
+    }
+
+    // R00147 Beschreibung: die Wegliste nennt an genau den 13 Wegen die Abweisung; Kurz- und Vollform halten ihre Grenzen (vorher gemessen: 17 612 und 42 765 Byte).
+    [Test]
+    public async Task Wenn_die_Wegliste_gelesen_wird_dann_nennt_sie_die_Sperre_an_genau_den_13_Wegen_und_die_Groessen_halten_die_Grenzen()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        const string satz = "Ein Agent ändert nie Einstellungen eines Boards (403 agent.einstellung-gesperrt).";
+
+        var kurz = await fall.Keys.RufeAsync("GET", "/api/endpunkte", fall.Factory);
+        var voll = await fall.Keys.RufeAsync("GET", "/api/endpunkte?format=voll", fall.Factory);
+        var dokument = await fall.Keys.RufeAsync("GET", "/api/openapi.json", fall.Factory);
+
+        TestContext.Out.WriteLine($"Messung Kurzform {kurz.Koerperbytes.Length} Byte, Vollform {voll.Koerperbytes.Length} Byte (Grenzen 24576 und 49152, Schwelle 22118), Satz {System.Text.Encoding.UTF8.GetByteCount(satz)} Byte");
+        Assert.That(kurz.Koerperbytes.Length, Is.LessThanOrEqualTo(KanbanE.AcceptanceTests.Testsprache.Api.Endpunktgrenzen.Kurzformschwelle));
+        Assert.That(voll.Koerperbytes.Length, Is.LessThanOrEqualTo(KanbanE.AcceptanceTests.Testsprache.Api.Endpunktgrenzen.Vollform));
+        Assert.That(System.Text.Encoding.UTF8.GetByteCount(satz), Is.LessThanOrEqualTo(120));
+        using var dokumentJson = JsonDocument.Parse(dokument.Inhalt);
+        var mitSperre = new List<string>();
+        foreach (var pfad in dokumentJson.RootElement.GetProperty("paths").EnumerateObject())
+        {
+            foreach (var methode in pfad.Value.EnumerateObject())
+            {
+                var antworten = methode.Value.TryGetProperty("responses", out var r) ? r.GetRawText() : "";
+                if (antworten.Contains("agent.einstellung-gesperrt", StringComparison.Ordinal))
+                {
+                    mitSperre.Add($"{methode.Name.ToUpperInvariant()} {pfad.Name}");
+                }
+            }
+        }
+
+        Assert.That(mitSperre, Has.Count.EqualTo(13), string.Join(", ", mitSperre));
+        Assert.That(System.Text.RegularExpressions.Regex.Unescape(voll.Inhalt), Does.Contain(satz), "der Satz zur Regel steht einmal in der Beschreibung des Kopfes (ausweis.wer)");
     }
 }

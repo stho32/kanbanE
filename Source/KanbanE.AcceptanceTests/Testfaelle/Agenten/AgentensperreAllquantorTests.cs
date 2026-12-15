@@ -90,6 +90,7 @@ public sealed class AgentensperreAllquantorTests
     {
         await using var fall = await AlsAgent.GegebenAsync();
         await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+        await AgentensperreTests.LegeArchiviertesBoardAnAsync(fall);
         var einstellungen = (await LiesAsync(fall)).Where(weg => weg.Methode != "GET" && weg.Wirkung == "board" && weg.Mindeststufe == "administrator").ToList();
         Assert.That(einstellungen, Has.Count.EqualTo(25), "Positivkontrolle: die Abtastung findet alle Einstellungswege");
         var vorher = await fall.Keys.ZustandAsync();
@@ -100,7 +101,7 @@ public sealed class AgentensperreAllquantorTests
             for (var variante = 0; variante < 3; variante++)
             {
                 var antworten = new List<(int, string)>();
-                foreach (var slug in new[] { "entwicklung", "personal", "gibtesnicht" })
+                foreach (var slug in new[] { "entwicklung", "personal", "altsystem", "gibtesnicht" })
                 {
                     var antwort = await fall.Keys.RufeAsync(weg.Methode, Beispiel(weg.Pfad, slug), fall.Factory, inhalt: Koerper(weg, variante), zusatzkoepfe: AlsAgent.Mit("entw"));
                     antworten.Add((antwort.Status, antwort.Inhalt));
