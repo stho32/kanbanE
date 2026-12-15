@@ -230,8 +230,8 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
     }
 
     public Task<Apiantwort> WennEinClientAnlegtAsync(string? cookie, string titel, string board = Board, string[]? zustaendige = null,
-        int? spalte = null) =>
-        Api.LegeAnAsync(cookie, titel, board, zustaendige, spalte);
+        int? spalte = null, object? felder = null) =>
+        Api.LegeAnAsync(cookie, titel, board, zustaendige, spalte, felder);
 
     // Der Client gibt nach der Frist auf, während der Server noch auf die Datenbank wartet; die Antwort kommt nie an (Status 0).
     public Task<Apiantwort> WennEinClientAnlegtUndAufgibtAsync(string cookie, string titel, int nachMillisekunden) =>

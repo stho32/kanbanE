@@ -1268,9 +1268,10 @@
 <div class="meldung" id="aufgabe-meldung" role="alert" tabindex="-1" hidden><b id="aufgabe-meldung-titel"></b> <span id="aufgabe-meldung-text"></span>
 <div class="zeile"><button class="btn" id="aufgabe-erneut" type="button">Erneut versuchen</button></div>
 </div>
-<div class="feld"><label for="aufgabe-titel">Titel</label><input class="inp" id="aufgabe-titel" name="titel" type="text" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-titel-hilfe"></div>
+<div class="feld"><label for="aufgabe-titel">Titel</label><textarea class="inp" id="aufgabe-titel" name="titel" rows="1" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-titel-hilfe aufgabe-vorschau"></textarea></div>
 <p class="hilfe" id="aufgabe-titel-hilfe">1 bis 200 Zeichen.</p>
 <p class="fehler-text" id="aufgabe-titel-fehler" role="alert" hidden></p>
+<div class="se-vorschau" id="aufgabe-vorschau" role="status" aria-atomic="true"></div>
 <div class="feld"><label for="aufgabe-zustaendige">Zuständige</label>
 <input class="inp mono-in" id="aufgabe-zustaendige" name="zustaendige" type="text" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-zustaendige-hilfe" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="aufgabe-zustaendige-treffer">
 <div>
@@ -1281,6 +1282,26 @@
 </div>
 <p class="hilfe" id="aufgabe-zustaendige-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
 <p class="fehler-text" id="aufgabe-zustaendige-fehler" role="alert" hidden></p>
+<div class="se-felder">
+<div class="feld"><label for="aufgabe-klasse">Klasse</label>
+<select class="inp" id="aufgabe-klasse" name="klasse" aria-describedby="aufgabe-klasse-hilfe"><option value="">Keine Klasse</option></select>
+<p class="hilfe" id="aufgabe-klasse-hilfe" hidden></p>
+<p class="fehler-text" id="aufgabe-klasse-fehler" role="alert" hidden></p></div>
+<div class="feld"><label for="aufgabe-labels">Labels</label>
+<input class="inp" id="aufgabe-labels" name="labels" type="text" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-labels-liste aufgabe-labels-hilfe">
+<ul class="se-chips" id="aufgabe-labels-liste" aria-label="Gewählte Labels" hidden></ul>
+<p class="hilfe" id="aufgabe-labels-hilfe">Mit Enter übernehmen.</p>
+<p class="fehler-text" id="aufgabe-labels-fehler" role="alert" hidden></p></div>
+<div class="feld"><label for="aufgabe-faellig">Fälligkeit</label>
+<input class="inp" id="aufgabe-faellig" name="faellig" type="date" aria-describedby="aufgabe-faellig-hilfe">
+<p class="hilfe" id="aufgabe-faellig-hilfe" hidden></p>
+<p class="fehler-text" id="aufgabe-faellig-fehler" role="alert" hidden></p></div>
+<div class="feld"><label for="aufgabe-herkunft">Herkunft</label>
+<input class="inp mono-in" id="aufgabe-herkunft" name="herkunft" type="text" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-herkunft-liste aufgabe-herkunft-hilfe">
+<ul class="se-chips" id="aufgabe-herkunft-liste" aria-label="Gewählte Herkünfte" hidden></ul>
+<p class="hilfe" id="aufgabe-herkunft-hilfe">Anwendung und Verweis, zum Beispiel kd:I0007. Mit Enter übernehmen.</p>
+<p class="fehler-text" id="aufgabe-herkunft-fehler" role="alert" hidden></p></div>
+</div>
 <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt</p>
 </div>
 <div class="dlg-fuss">
@@ -1867,6 +1888,8 @@
 <script src="/personen-auswahlsuche.js"></script>
 <script src="/personen-auswahl.js"></script>
 <script src="/aufgabe-zustaendige.js"></script>
+<script src="/aufgabe-neu-chips.js"></script>
+<script src="/aufgabe-neu-vorschau.js"></script>
 <script src="/aufgabe-neu.js"></script>
 <script src="/kuerzelhilfe.js"></script>
 <footer class="fuss"><a href="/LIZENZEN.md" target="_blank" rel="noopener">Lizenzen<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></footer>

@@ -22,3 +22,24 @@
 kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background:var(--kd-sunken);color:var(--kd-text);padding:1px 4px}
 .btn kbd{margin-left:8px;padding:1px 4px;border-color:currentColor;background:none;color:inherit;font-size:10.5px}
 @media (pointer:coarse){.btn kbd,.tastenzeile{display:none}}
+
+/* Schnelleingabe (I0095, Artboard D0010 #schnelleingabe): Titelfeld als weich umbrechende Zeile, Vorschau, Felder, Plaketten. */
+textarea#aufgabe-titel{field-sizing:content;height:auto;min-height:max(32px,var(--kd-ziel));padding-block:6px;resize:vertical;overflow-wrap:anywhere;line-height:20px}
+.se-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.se-felder .feld{min-width:0}
+.se-felder .hilfe,.se-felder .fehler-text{margin:4px 0 0}
+@media (max-width:480px){.se-felder{grid-template-columns:minmax(0,1fr)}.dlg-fuss{display:grid;grid-template-columns:auto 1fr}.dlg-fuss .btn-haupt{grid-column:1/-1}}
+.se-vorschau{display:grid;gap:8px;padding:10px 12px;background:var(--kd-sunken);border-inline-start:3px solid var(--kd-accent-ink);overflow-wrap:anywhere}
+.se-vorschau:empty{display:none}
+.se-vorschau p{margin:0}
+.se-vorschau strong{font-size:14px;font-weight:600}
+.se-plaketten,.se-chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.se-plaketten li{padding:4px 8px;background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-weight:500;max-width:100%}
+.se-chips{margin-top:6px}
+.se-chips li{display:inline-flex;align-items:center;gap:2px;padding:0 0 0 8px;background:var(--kd-accent-weak);color:var(--kd-accent-ink);max-width:100%;overflow-wrap:anywhere}
+.se-chips .textknopf{height:auto;min-block-size:32px;min-inline-size:32px;padding:0 6px}
+.se-klasse::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--klasse-linie,var(--kd-status-error))}
+.se-vorschau mark{background:transparent;color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.se-vorschau.se-fehler{background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);border-color:currentColor}
+.se-vorschau.se-ausfall{border-color:var(--kd-muted)}
+#aufgabe-neu textarea.inp[aria-invalid],#aufgabe-neu select.inp[aria-invalid]{border-color:var(--kd-status-error-ink)}

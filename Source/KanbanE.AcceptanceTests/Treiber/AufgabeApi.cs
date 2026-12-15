@@ -7,20 +7,29 @@ internal sealed class AufgabeApi(Testinstanz instanz)
 {
     private const string Pfad = "/api/aufgaben";
 
-    public Task<Apiantwort> LegeAnAsync(string? cookie, string titel, string board, string[]? zustaendige = null, int? spalte = null)
+    // `felder` sind die Felder der Schnelleingabe (klasse, labels, faellig, herkunft, schnelleingabe) als anonymes Objekt; sie kommen zu den übrigen in den Rumpf.
+    public Task<Apiantwort> LegeAnAsync(string? cookie, string titel, string board, string[]? zustaendige = null, int? spalte = null, object? felder = null)
     {
-        var felder = new Dictionary<string, object> { ["titel"] = titel, ["board"] = board };
+        var zusatz = new Dictionary<string, object> { ["titel"] = titel, ["board"] = board };
         if (zustaendige is not null)
         {
-            felder["zustaendige"] = zustaendige;
+            zusatz["zustaendige"] = zustaendige;
         }
 
         if (spalte is int spalteId)
         {
-            felder["spalte"] = spalteId;
+            zusatz["spalte"] = spalteId;
         }
 
-        return SendeAsync(JsonSerializer.Serialize(felder), cookie);
+        if (felder is not null)
+        {
+            foreach (var eigenschaft in JsonSerializer.SerializeToElement(felder).EnumerateObject())
+            {
+                zusatz[eigenschaft.Name] = eigenschaft.Value.Clone();
+            }
+        }
+
+        return SendeAsync(JsonSerializer.Serialize(zusatz), cookie);
     }
 
     public Task<Apiantwort> SendeAsync(string inhalt, string? cookie, string inhaltstyp = "application/json", bool gestueckelt = false,
