@@ -12,6 +12,7 @@ betrifft:
   - A00083
   - A00100
   - A00138
+  - A00158
 herkunft: dialog
 quellen:
   - Source/KanbanE.Web/wwwroot/
@@ -28,6 +29,7 @@ Keine — der Katalog lässt das je System entscheiden; entschieden ist es in [A
 
 - Fremder Text (Titel, Namen, Info-Text, später Beschreibung und Kommentare) wird mit `textContent` oder `createElement` gesetzt; die Boardsicht tut das heute durchgängig.
 - Markdown läuft ausschließlich durch [A00083](../A00083-markdown-renderer.md): erst maskieren, feste Elementliste, feste Attributliste, Adressen nur `http(s)`, nie `img`.
+- Die Notiz einer Spalte (I0076, [A00158](../A00158-spalteneinstellungen.md), ADR-0103) ist Fremdtext: Tooltip und Einstellungsseite setzen sie mit `textContent`; die Farbe der Spalte kommt als Palettenname über eine feste Tabelle auf `data-farbe`, nie als Wert in `style`.
 - `innerHTML` und seine Verwandten stehen nur an zwei Stellen: in `info-bereich.js` für die Ausgabe des Renderers ([A00082](../A00082-info-bereich-der-oberflaeche.md)) und in der einen festen SVG-Zeile der Boardsicht.
 - Ab ADR-0048 ([Aufgabenfenster](../../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md)) gelangt Renderer-Ausgabe nur über **eine** Senke in die Seite, die Info-Bereich und Aufgabenfenster teilen; der Architekturtest `HtmlSenkenTests` nennt danach diese Stelle statt `info-bereich.js:116`. Beschreibung, Labels, Herkunft und Klassenschlüssel der Aufgabe sind fremder Text.
 

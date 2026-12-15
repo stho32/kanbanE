@@ -23,6 +23,7 @@ verwandt:
   - A00116
   - A00119
   - A00127
+  - A00158
 domaene: []
 ---
 
@@ -51,6 +52,7 @@ Das Topic Boards besitzt Board und Spalten samt Adresse, Reihenfolge und Identit
 ## Entscheidungen
 
 - [ADR-0078: Spalten einrichten](../ADRs/0078-spalten-einrichten-ein-weg-je-handlung-id-bleibt-dichte-position-entfernen-nur-ohne-plaetze-obergrenze-50-nur-administrator-mit-sitzung.md) — Akzeptiert, 2026-12-11 (ein Weg je Handlung, Spalte behält ihre Id, Entfernen nur ohne Plätze und weich, Obergrenze 50, Name eindeutig; Baustein [A00127](A00127-spalten-einrichten.md))
+- [ADR-0103: Spalteneinstellungen](../ADRs/0103-spalteneinstellungen-fuenf-spalten-der-spaltentabelle-ein-teilweg-je-spalte-fehlendes-feld-bleibt-null-setzt-zurueck-farbe-aus-der-palette-eigentuemer-human-gelesen-mit-dem-boardlesen-nur-administrator-mit-sitzung.md) — Akzeptiert, 2026-12-15
 - [ADR-0071: Board löschen](../ADRs/0071-board-loeschen-weich-ueber-geloeschtam-aufgaben-ohne-platz-bleiben-ohne-board-slug-und-kreis-bleiben-belegt-ereignisse-bleiben-nur-administrator-mit-sitzung-bestaetigung-in-der-oberflaeche.md) — Akzeptiert, 2026-12-11 (weich über `GeloeschtAm`, Aufgaben ohne Platz bleiben ohne Board; Baustein [A00119](A00119-board-loeschen.md))
 - [ADR-0069: Board archivieren und zurückholen](../ADRs/0069-board-archivieren-und-zurueckholen-zustand-als-spalte-archiviert-heisst-verborgen-eine-quelle-der-aktivitaet-mit-waechter-nur-administrator-mit-sitzung-eigene-seite-der-archivierten.md) — Akzeptiert, 2026-12-09 (Zustand „archiviert“ als zwei Spalten am Board, verborgen für alle Wege, eine Quelle der Aktivität `Boardzustand` mit Wächtertest; Baustein [A00116](A00116-board-archivieren.md))
 - [ADR-0065: Board umbenennen](../ADRs/0065-board-umbenennen-nur-der-titel-der-slug-bleibt-adresse-und-kennung-des-eigenen-kreises-titel-nicht-eindeutig-sperre-und-letzter-schreiber-gewinnt-ereignis-und-weckruf-ohne-titel-nur-administrator-mit-sitzung-put-an-titel.md) — Akzeptiert, 2026-12-08 (nur der Titel, Slug bleibt Adresse und Kennung; Baustein [A00112](A00112-board-umbenennen.md))
