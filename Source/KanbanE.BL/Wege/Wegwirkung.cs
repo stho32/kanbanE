@@ -23,11 +23,12 @@ public sealed record Wegwirkung
     public static readonly Wegwirkung Anonym = new(Wirkungsart.Anonym, null, null);
     public static readonly Wegwirkung Sichtbare = new(Wirkungsart.Sichtbare, null, null);
 
-    private Wegwirkung(Wirkungsart art, Boardstufe? mindeststufe, Boardstufe? nachtragsstufe)
+    private Wegwirkung(Wirkungsart art, Boardstufe? mindeststufe, Boardstufe? nachtragsstufe, bool istLesend = false)
     {
         Art = art;
         Mindeststufe = mindeststufe;
         Nachtragsstufe = nachtragsstufe;
+        IstLesend = istLesend;
     }
 
     public Wirkungsart Art { get; }
@@ -35,6 +36,12 @@ public sealed record Wegwirkung
     public Boardstufe? Mindeststufe { get; }
 
     public Boardstufe? Nachtragsstufe { get; }
+
+    // Ein lesender Weg (BoardLesend, AufgabeLesend); die Startprüfung entscheidet Lesen und Schreiben am Weg, die Wirkung trägt es mit, damit sie allein genügt.
+    public bool IstLesend { get; }
+
+    // Eine Einstellung eines Boards (ADR-0101 Festlegung 2): ein Schreibweg der Art Board mit der Mindeststufe administrator. Die Agentensperre folgt dieser Definition.
+    public bool IstEinstellung => Art == Wirkungsart.Board && Mindeststufe == Boardstufe.Administrator && !IstLesend;
 
     public string ArtText => Art switch
     {
@@ -71,7 +78,7 @@ public sealed record Wegwirkung
             throw new ArgumentOutOfRangeException(nameof(mindeststufe), mindeststufe, "Ein lesender Weg verlangt eingeladen oder administrator.");
         }
 
-        return new Wegwirkung(art, mindeststufe, null);
+        return new Wegwirkung(art, mindeststufe, null, istLesend: true);
     }
 
     private static Wegwirkung MitStufen(Wirkungsart art, Boardstufe mindeststufe, Boardstufe? nachtragsstufe)
