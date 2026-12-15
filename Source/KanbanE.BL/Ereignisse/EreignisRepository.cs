@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse.Nachtragen;
 
@@ -144,18 +145,13 @@ internal sealed class EreignisRepository
                ) rest;
         """;
 
-    // Der Wert hält Titel, Zuständige (Person-Ids), Board und Spalte fest; die Nummer steht in der Zeile der Aufgabe (ADR-0049).
+    // Der Wert hält Titel, Zuständige (Person-Ids), Board und Spalte fest, mit Schlüssel (Speicherform) nur, wenn die Karte mit `key` angelegt wurde (ADR-0100 Nr. 3);
+    // die Nummer steht in der Zeile der Aufgabe (ADR-0049).
     public async Task<GeschriebenesEreignis> AufgabeAngelegtAnhaengenAsync(SqlTransaktion transaktion, Aufgabenanlage anlage,
         CancellationToken ct)
     {
         const string art = "aufgabe.angelegt";
-        var wert = JsonSerializer.Serialize(new
-        {
-            titel = anlage.Titel,
-            zustaendigeIds = anlage.ZustaendigePersonIds,
-            boardId = anlage.BoardId,
-            spalteId = anlage.SpalteId
-        });
+        var wert = JsonSerializer.Serialize(new AngelegtWert(anlage.Titel, anlage.ZustaendigePersonIds, anlage.BoardId, anlage.SpalteId, anlage.Schluessel));
         Abfrageparameter[] parameter =
         [
             new("@Zeitpunkt", anlage.Zeit.Zeitpunkt), new("@GeschriebenAm", anlage.Zeit.GeschriebenAm), new("@Nachgetragen", anlage.Zeit.Nachgetragen),
@@ -680,6 +676,9 @@ internal sealed class EreignisRepository
         var nummern = await tx.LiesAsync(FuegeBoardereignisAn, parameter, leser => leser.GetInt64(0), ct);
         return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
     }
+
+    private sealed record AngelegtWert(string titel, IReadOnlyList<int> zustaendigeIds, int boardId, int spalteId,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? key);
 }
 
 internal sealed record Wechsel(Guid AufgabeId, int BoardId, int? Von, int Nach, int BenutzerId, int? PersonId, Zeitangabe Zeit);

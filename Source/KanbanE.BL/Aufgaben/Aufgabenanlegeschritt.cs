@@ -17,11 +17,12 @@ internal sealed class Aufgabenanlegeschritt
     private readonly EreignisRepository _ereignisse = new();
     private readonly NummernkreisRepository _nummernkreise = new();
 
-    // Aufgabe, Zuständige, Platz oben, `aufgabe.angelegt` und Zugang; das Ergebnis ist die Meldung, die der Aufrufer nach dem Commit abschickt.
+    // Aufgabe, Zuständige, Platz oben, `aufgabe.angelegt` (mit dem Schlüssel in Speicherform, wenn die Karte mit `key` angelegt wird) und Zugang;
+    // das Ergebnis ist die Meldung, die der Aufrufer nach dem Commit abschickt.
     public async Task<GeschriebenesEreignis> LegeAnAsync(SqlTransaktion tx, Anlageort ort, Guid id, AngemeldeterBenutzer benutzer, string titel,
-        IReadOnlyList<int> zustaendigePersonIds, Zeitangabe zeit, CancellationToken ct)
+        IReadOnlyList<int> zustaendigePersonIds, Zeitangabe zeit, CancellationToken ct, string? schluessel = null)
     {
-        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.HandelndePersonId, titel, zustaendigePersonIds, zeit);
+        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.HandelndePersonId, titel, zustaendigePersonIds, zeit, schluessel);
         await _aufgaben.EinfuegenAsync(tx, id, titel, zustaendigePersonIds, benutzer.Id, zeit.GeschriebenAm, ct);
         await _plaetze.PlatziereObenAsync(tx, ort, id, ct);
         var ereignis = await _ereignisse.AufgabeAngelegtAnhaengenAsync(tx, anlage, ct);
