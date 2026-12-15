@@ -922,6 +922,17 @@ muster = "Werkzeuge/Tests/strom-spalten.test.cjs"
 wirkung = "kern"
 zusatz = ["node --test Werkzeuge/Tests/strom-spalten.test.cjs"]
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/spalten-einstellungen.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["SpalteneinstellungenImBrowserTests", "SpaltenEinrichtenImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/spalten-einstellungen.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/spalten-einstellungen.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/spalten-einstellungen.test.cjs"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-spalten.*"
 wirkung = "thema"
 thema = "Boards"
