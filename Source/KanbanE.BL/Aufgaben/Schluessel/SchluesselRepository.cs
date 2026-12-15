@@ -8,6 +8,9 @@ namespace KanbanE.BL.Aufgaben.Schluessel;
 // Suche und Einfügen vergleichen binär über die Spalte (Latin1_General_100_BIN2) und nehmen nur die Speicherform der Schluesselregel; der Wert ist immer ein Parameter.
 internal sealed class SchluesselRepository
 {
+    // Der Name der Tabelle für die Deklaration der Boardteile (Host): außerhalb dieser Klasse steht er nirgends im Code (Architekturtest I10).
+    internal const string Tabelle = "dbo.AufgabeSchluessel";
+
     private const string Schluesselname = "UQ_AufgabeSchluessel_Schluessel";
 
     // Die Karte des Schlüssels mit ihrem gespeicherten Stand: ein Treffer ist per Konstruktion eine Karte dieses Boards (Fremdschlüssel auf dbo.Platz).
