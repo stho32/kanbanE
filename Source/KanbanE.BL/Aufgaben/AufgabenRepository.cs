@@ -44,6 +44,22 @@ internal sealed class AufgabenRepository
          WHERE a.Id = @AufgabeId;
         """;
 
+    // Die Sperre des Ziehens (ADR-0110 Festlegung 11): nur die Zeile der Aufgabe und ihr Stand. Die erste Sperre eines Zuges wartet, jede weitere läuft mit NOWAIT: der Zug wartet nie
+    // auf eine Aufgabenzeile, während er schon eine hält (kein Zyklus mit dem Sammelweg oder einem zweiten Zug). Fehler 1222 gilt nur für diese eine Anweisung.
+    private const string SperreFuerZug = """
+        SELECT a.Version
+          FROM dbo.Aufgabe a WITH (UPDLOCK, ROWLOCK)
+         WHERE a.Id = @AufgabeId;
+        """;
+
+    private const string SperreFuerZugOhneWarten = """
+        SELECT a.Version
+          FROM dbo.Aufgabe a WITH (UPDLOCK, ROWLOCK, NOWAIT)
+         WHERE a.Id = @AufgabeId;
+        """;
+
+    private const int FehlernummerSperrfrist = 1222;
+
     private const string LiesLabels = """
         SELECT Label, Faltschluessel
           FROM dbo.AufgabeLabel
@@ -318,6 +334,30 @@ internal sealed class AufgabenRepository
         return staende.SingleOrDefault();
     }
 
+    public async Task<Aufgabensperre> SperreFuerZugAsync(SqlTransaktion transaktion, Guid id, bool darfWarten, CancellationToken ct)
+    {
+        var sql = SperreFuerZug;
+        if (!darfWarten)
+        {
+            sql = SperreFuerZugOhneWarten;
+        }
+
+        try
+        {
+            var staende = await transaktion.LiesAsync(sql, [new("@AufgabeId", id)], leser => leser.GetInt32(0), ct);
+            if (staende.Count == 0)
+            {
+                return new Aufgabensperre.Fehlt();
+            }
+
+            return new Aufgabensperre.Gesperrt(staende[0]);
+        }
+        catch (SqlException fehler) when (fehler.Number == FehlernummerSperrfrist)
+        {
+            return new Aufgabensperre.Belegt();
+        }
+    }
+
     // Sammelwege (A00152): die Zeilen einer Scheibe in der Reihenfolge der Liste sperren und lesen. Die Aufrufer geben die Scheiben aufsteigend nach der Ordnung des Servers.
     public async Task<IReadOnlyList<GesperrteAufgabe>> SperreStaendeAsync(SqlTransaktion transaktion, IReadOnlyList<Guid> scheibe, CancellationToken ct)
     {
@@ -587,6 +627,16 @@ internal sealed class AufgabenRepository
 
     private static Abfrageparameter[] HerkunftParameter(Guid id, int anwendungId, string verweis) =>
         [new("@AufgabeId", id), new("@AnwendungId", anwendungId), new("@Verweis", verweis)];
+}
+
+// Ausgang einer Zugsperre: gesperrt mit dem Stand, den die Sperre schützt, von einem anderen gehalten (nur ohne Warten) oder keine solche Aufgabe.
+internal abstract record Aufgabensperre
+{
+    private Aufgabensperre() { }
+
+    public sealed record Gesperrt(int Version) : Aufgabensperre;
+    public sealed record Belegt : Aufgabensperre;
+    public sealed record Fehlt : Aufgabensperre;
 }
 
 internal sealed record GesperrterAufgabenstand(int Version, string Text, string Titel, int? KlasseId, string? Klassenschluessel, DateOnly? Faellig);

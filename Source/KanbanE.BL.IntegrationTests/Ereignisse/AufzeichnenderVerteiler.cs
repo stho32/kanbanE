@@ -18,6 +18,12 @@ internal sealed class AufzeichnenderVerteiler(string verbindung) : IEreignisvert
             tabelle = "dbo.AufgabeEreignis";
         }
 
+        // Der Spaltenwechsel einer Karte steht in seiner eigenen Tabelle.
+        if (ereignis.Art == "aufgabe.bewegt")
+        {
+            tabelle = "dbo.Spaltenwechsel";
+        }
+
         // Die Meldung eines Kommentars trägt seine Id als Nummer, eine Ereigniszeile gibt es nicht.
         if (ereignis.Art == "aufgabe.kommentiert")
         {

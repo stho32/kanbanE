@@ -58,6 +58,22 @@ internal sealed class PlatzRepository
            AND EntferntAm IS NULL;
         """;
 
+    // Alle Spalten des Boards, auch entfernte, unter Lesesperre bis zum Ende der Transaktion (wie LiesZielspalte): kein Entfernen, Umbenennen und Anlegen einer Spalte läuft
+    // zwischen der Wahl der Spalten eines Zuges und seinem Platzwechsel (ADR-0078 Entscheidung 5, Angriffsmatrix D10).
+    private const string LiesSpaltenDesBoards = """
+        SELECT Id, Name, Position, CAST(CASE WHEN EntferntAm IS NULL THEN 0 ELSE 1 END AS BIT)
+          FROM dbo.Spalte WITH (HOLDLOCK)
+         WHERE BoardId = @BoardId
+         ORDER BY Position, Id;
+        """;
+
+    private static readonly string LiesBoardIdZuSlug = $$"""
+        SELECT b.Id
+          FROM dbo.Board b
+         WHERE b.Slug = CONVERT(VARCHAR(40), @Slug)
+           AND {{Boardzustand.Aktiv("b")}};
+        """;
+
     private const string LiesBisherigenPlatz = """
         SELECT s.Id, s.Name, p.Position
           FROM dbo.Platz p WITH (READCOMMITTEDLOCK)
@@ -395,6 +411,22 @@ internal sealed class PlatzRepository
         var boards = await tx.LiesAsync(SperreBoard, [new("@BoardId", board)], leser => leser.GetInt32(0), ct);
         return boards.Count == 1;
     }
+
+    // Nur zum Wählen der Sperre (die Zeile selbst sperrt SperreBoardAsync): lock-frei, ohne Sicht und Recht — die lesen die Aufrufer erst unter der Boardsperre (Angriffsmatrix B12).
+    internal async Task<int?> LiesBoardIdZuSlugAsync(SqlTransaktion tx, string slug, CancellationToken ct)
+    {
+        var boards = await tx.LiesAsync(LiesBoardIdZuSlug, [new("@Slug", slug)], leser => leser.GetInt32(0), ct);
+        if (boards.Count == 0)
+        {
+            return null;
+        }
+
+        return boards[0];
+    }
+
+    internal Task<List<Spaltenzeile>> LiesSpaltenDesBoardsAsync(SqlTransaktion tx, int board, CancellationToken ct) =>
+        tx.LiesAsync(LiesSpaltenDesBoards, [new("@BoardId", board)],
+            leser => new Spaltenzeile(leser.GetInt32(0), leser.GetString(1), leser.GetInt32(2), leser.GetBoolean(3)), ct);
 
     internal async Task<Spaltenort?> LiesZielspalteAsync(SqlTransaktion tx, int board, int spalte, CancellationToken ct)
     {

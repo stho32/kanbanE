@@ -139,6 +139,20 @@ public sealed partial class RechteRepository(string verbindung)
         return boards.SingleOrDefault();
     }
 
+    // Dieselbe Lesung innerhalb einer Transaktion: für Schreibwege, die Sicht und Recht erst unter der Sperre des Boards lesen (Angriffsmatrix I0038 B12).
+    internal async Task<SichtbaresBoard?> FindeSichtbaresAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, string slug, CancellationToken ct)
+    {
+        var kannEinSlugSein = Boardslug.KannEinSlugSein(slug);
+        if (!kannEinSlugSein)
+        {
+            return null;
+        }
+
+        Abfrageparameter[] parameter = [new("@Slug", slug), .. Sichtbarkeitsfilter.Parameter(benutzer)];
+        var boards = await tx.LiesAsync(LiesSichtbaresBoard, parameter, LiesBoard, ct);
+        return boards.SingleOrDefault();
+    }
+
     private static SichtbaresBoard LiesBoard(SqlDataReader leser)
     {
         var recht = Boardstufe.Administrator;
