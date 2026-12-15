@@ -86,7 +86,7 @@ public class HandelndePersonTests
             .Select(fund => $"{fund.Datei}:{fund.Zeile}")
             .ToList();
 
-        Assert.That(verstoesse, Is.Empty, "Rechte, Instanzrecht und Sichtbarkeit lesen HandeltAlsAgent nie (ADR-0101 Festlegung 1); die Schreiber der Rechte rufen den Wächter des Zugangs");
+        Assert.That(verstoesse, Is.Empty, "Rechte, Instanzrecht und Sichtbarkeit lesen HandeltAlsAgent nie (ADR-0101 Festlegung 1); die Schreiber der Rechte rufen den Wächter `VerlangeDarfEinrichten` des Benutzers");
         Assert.That(alle.Select(fund => fund.Datei).Distinct(), Is.EquivalentTo(new[] { Pfad("Benutzer/AngemeldeterBenutzer.cs"), Pfad("Wege/Agentensperre.cs") }),
             "Positivkontrolle: die Abtastung findet das Prädikat an genau seinen zwei Stellen (Definition und Sperre)");
         Assert.That(ErlaubtDasPraedikat, Is.Empty, "die erlaubte Liste ist leer; ein Eintrag braucht eine Begründung und die Entscheidung des architekt");
