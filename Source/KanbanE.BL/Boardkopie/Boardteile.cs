@@ -10,7 +10,7 @@ internal static class Boardteile
             "Titel, Adresse, Nummernkreis und Audit gehören der Kopie. ArchiviertAm und ArchiviertVonBenutzerId fehlen: Die Kopie ist aktiv.",
             "Adresse und Nummernkreis bleiben belegt; die Zeile trägt Löschzeitpunkt und Audit.");
         yield return new KopierterBoardteil("dbo.Spalte", "SpaltenKopierenAsync", "Platzierungen behalten ihren Spaltenbezug.",
-            ["Name", "Position"], ["Id", "BoardId", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId", "EntferntAm"]);
+            ["Name", "Position", "WipGrenze", "Notiz", "Farbe", "Eigentuemer", "Datumstrenner"], ["Id", "BoardId", "AngelegtAm", "AngelegtVonBenutzerId", "GeaendertAm", "GeaendertVonBenutzerId", "EntferntAm"]);
         yield return new KopierterBoardteil("dbo.BoardInfo", "KopierenAsync", "Die Board-Information bleibt erhalten und ist nicht mehr lesbar.",
             ["Text"], ["BoardId", "Version", "GeaendertAm", "GeaendertVonBenutzerId", "GeaendertVonPersonId"]);
         yield return new KopierterBoardteil("dbo.BoardTranskriptwert", "WertKopierenAsync", "Die gespeicherte Vorgabe bleibt erhalten und ist unwirksam.",

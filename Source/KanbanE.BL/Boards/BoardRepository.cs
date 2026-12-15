@@ -142,11 +142,11 @@ internal sealed class BoardRepository
     private const string KopiereAktiveSpalten = """
         DECLARE @Kopie TABLE (Id INT NOT NULL, Name NVARCHAR(200) NOT NULL, Position INT PRIMARY KEY);
 
-        INSERT INTO dbo.Spalte (BoardId, Name, Position, AngelegtAm, AngelegtVonBenutzerId,
+        INSERT INTO dbo.Spalte (BoardId, Name, Position, WipGrenze, Notiz, Farbe, Eigentuemer, Datumstrenner, AngelegtAm, AngelegtVonBenutzerId,
                                 GeaendertAm, GeaendertVonBenutzerId)
              OUTPUT INSERTED.Id, INSERTED.Name, INSERTED.Position
                INTO @Kopie (Id, Name, Position)
-             SELECT @BoardId, Name, Position, @Jetzt, @BenutzerId, @Jetzt, @BenutzerId
+             SELECT @BoardId, Name, Position, WipGrenze, Notiz, Farbe, Eigentuemer, Datumstrenner, @Jetzt, @BenutzerId, @Jetzt, @BenutzerId
                FROM dbo.Spalte
               WHERE BoardId = @VorlageId
                 AND EntferntAm IS NULL;
