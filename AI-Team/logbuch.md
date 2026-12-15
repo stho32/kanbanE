@@ -2130,3 +2130,6 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-15 | #36 | Merge-Gate | director | bestanden | 2 h | Gate auf main e6b583c8 (Wiederholung nach SQL-Neustart): BL 4747, Integration 401, Akzeptanz 281/284 — 3 rot sind die bekannten Fälle aus #310 (Superadmin-Key, Reservierung in AlsAgentHandlung, Spalteneinordnung AufgabeReservierung) |
 | 2026-12-15 | #36 | Kennzahlen | — | — | 23 h 21 min | Läufe 13 (befund 2, bestanden 11) · Rollenzeit 16 h 5 min · Wartezeit 24 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 23 h 21 min |
 | 2026-12-15 | #310 | Merge-Gate | director | bestanden | 33 min | Gate auf main 1d84fa61: BL 4747, Integration 231, Akzeptanz 174 — alles grün, die drei bekannten Rotfälle sind behoben |
+| 2026-12-15 | #310 | Kennzahlen | — | — | 1 h 16 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 16 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 16 min |
+| 2026-12-15 | #311 | Entwicklung | entwickler | bestanden | 1 h 2 min | opencode · openai/gpt-6.3-astra · Lauf 311-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-15 | #39 | Merge-Gate | director | bestanden | 55 min | Gate auf main 5c3dada: BL grün, Integration 363, Akzeptanz 223/224 — 1 rot ist Altlast aus #35 (PfadwertregelnRoutentest: {kreis}/{nummer} ohne Pfadwertregel, Wächter in früheren Gates nicht gewählt) → Befundkarte |
