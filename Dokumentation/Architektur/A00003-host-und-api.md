@@ -56,6 +56,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [A00006 Eingebettete Oberfläche](A00006-eingebettete-oberflaeche.md)
 - [A00023 Start](A00023-start.md) (geplant) — Exit-Codes und Port-Vorprobe
 - [A00036 Protokollzeile](A00036-protokollzeile.md) (geplant) und [A00037 Abweisungsprotokoll](A00037-abweisungsprotokoll.md) (geplant)
+- [A00173 Flutgrenzen](A00173-flutgrenzen.md) (geplant) — Takt je Key in der Anmeldepflicht, Stromplätze je Benutzer
 
 ## Entscheidungen
 
@@ -81,6 +82,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [ADR-0017: Protokollzeile bauen](../ADRs/0017-protokollzeile-ereignisname-abweisung-und-geheimnisse.md) — Akzeptiert, 2026-11-28
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
 - [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Weg `…/info`, Strom-Kern im Host)
+- [ADR-0115: Flut begrenzen — gleitendes Fenster je Key nach dem Ausweis, ein 503 ohne Orakel](../ADRs/0115-flut-begrenzen-gleitendes-fenster-je-key-nach-dem-ausweis-vor-wer-kopf-und-koerper-ein-503-ohne-orakel-grenzen-als-startkonfiguration-stromgrenze-wird-einstellung-sitzungen-ungezaehlt.md) — Akzeptiert, 2026-12-15 ([A00173](A00173-flutgrenzen.md))
 
 ## Offene Fragen
 

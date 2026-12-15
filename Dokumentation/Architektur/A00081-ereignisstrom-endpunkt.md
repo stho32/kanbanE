@@ -47,11 +47,11 @@ Der Endpunkt hält je Anfrage einen Server-Sent-Events-Strom zu einem Board offe
 
 ## Offene Fragen
 
-- Keine; der Strom über alle sichtbaren Boards (ohne `board`) gehört zu I0070/I0159, die Einstellung der Grenzen zu I0047.
+- Keine; der Strom über alle sichtbaren Boards (ohne `board`) gehört zu I0070/I0159, die Einstellung der Grenzen ist mit I0047 entschieden ([ADR-0115](../ADRs/0115-flut-begrenzen-gleitendes-fenster-je-key-nach-dem-ausweis-vor-wer-kopf-und-koerper-ein-503-ohne-orakel-grenzen-als-startkonfiguration-stromgrenze-wird-einstellung-sitzungen-ungezaehlt.md)), gebaut mit der Karte.
 
 ## Notizen / Quellen
 
-Die Sichtbarkeit wird beim Verbinden und beim Herzschlag geprüft, nicht je Ereignis: das Ereignis trägt keinen Inhalt, das Lesen prüft frisch — ein entzogenes Recht beendet den Strom nach bis zu 20 s (verfeinert ADR-0007, ändert es nicht). Höchstens 10 Ströme je Benutzer als Konstante. Kestrel handelt über HTTPS `h2` aus; ein Browser hält eine Verbindung mit höchstens 100 gleichzeitigen Strömen, bei 10 je Benutzer nie erreicht (Probe: 100 von 120 verbinden, 20 warten).
+Die Sichtbarkeit wird beim Verbinden und beim Herzschlag geprüft, nicht je Ereignis: das Ereignis trägt keinen Inhalt, das Lesen prüft frisch — ein entzogenes Recht beendet den Strom nach bis zu 20 s (verfeinert ADR-0007, ändert es nicht). Höchstens 10 Ströme je Benutzer — Standard, seit I0047 Einstellung `benutzer-stroeme` (1–100), Soll nach [ADR-0115](../ADRs/0115-flut-begrenzen-gleitendes-fenster-je-key-nach-dem-ausweis-vor-wer-kopf-und-koerper-ein-503-ohne-orakel-grenzen-als-startkonfiguration-stromgrenze-wird-einstellung-sitzungen-ungezaehlt.md), [A00173](A00173-flutgrenzen.md). Kestrel handelt über HTTPS `h2` aus; ein Browser hält eine Verbindung mit höchstens 100 gleichzeitigen Strömen, bei 10 je Benutzer nie erreicht (Probe: 100 von 120 verbinden, 20 warten).
 
 Probe (ADR-0030): ohne Bindung an `ApplicationStopping` dauert `StopAsync` mit einem offenen Strom 30 002 ms (Abschaltfrist), mit Bindung 1 ms.
 
