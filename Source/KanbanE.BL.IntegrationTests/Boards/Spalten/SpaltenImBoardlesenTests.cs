@@ -52,6 +52,22 @@ public sealed class SpaltenImBoardlesenTests
         Assert.That(await AbschlussAsync(lesen, welt), Is.EqualTo("Fertig"));
     }
 
+    // R00149 F0120 B1531 (ADR-0103 Entscheidung 5): die fünf Einstellungen stehen je Spalte in derselben einen Abfrage; ohne gesetzten Wert die Vorgabe.
+    [Test]
+    public async Task Wenn_Einstellungen_gesetzt_sind_dann_traegt_jede_Spalte_ihre_fuenf_Werte_in_derselben_einen_Abfrage()
+    {
+        await using var welt = await Spaltenwelt.MitBoardAsync();
+        await welt.StelleEinAsync(await welt.IdAsync("In Arbeit"), """{"wipGrenze":3,"notiz":"nur Fertiges","farbe":"green","eigentuemer":"human","datumstrenner":true}""");
+        var lesen = new BoardAnsehen(welt.Verbindung);
+
+        var sicht = ((Boardleseergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Welt.Mi, "entwicklung", new(null, false))).Sicht;
+
+        var werte = Alle(sicht).ToDictionary(spalte => spalte.Name, spalte => spalte.Einstellung);
+        Assert.That(werte["In Arbeit"], Is.EqualTo(new Spalteneinstellung(3, "nur Fertiges", "green", "human", true)));
+        Assert.That(werte["Zu erledigen"], Is.EqualTo(Spalteneinstellung.Vorgabe));
+        Assert.That(werte["Erledigt"], Is.EqualTo(Spalteneinstellung.Vorgabe));
+    }
+
     private static async Task<string[]> NamenAsync(BoardAnsehen lesen, Spaltenwelt welt)
     {
         var sicht = ((Boardleseergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Welt.Mi, "entwicklung", new(null, false))).Sicht;

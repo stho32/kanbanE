@@ -1,3 +1,4 @@
+using KanbanE.BL.Boards.Spalten;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Nummernkreise;
 using Microsoft.Data.SqlClient;
@@ -30,7 +31,7 @@ internal sealed class BoardleseRepository(string verbindung)
                    THEN CAST(1 AS BIT)
                    ELSE CAST(0 AS BIT)
                END AS IstAbschluss,
-               z.Anzahl, {{Kartenspalten}}
+               z.Anzahl, s.WipGrenze, s.Notiz, s.Farbe, s.Eigentuemer, s.Datumstrenner, {{Kartenspalten}}
           FROM dbo.Spalte s
           JOIN dbo.Board b ON b.Id = s.BoardId
          CROSS APPLY
@@ -159,7 +160,12 @@ internal sealed class BoardleseRepository(string verbindung)
     }
 
     private static Spaltenzeile LiesSpaltenzeile(SqlDataReader leser) =>
-        new(leser.GetInt32(0), leser.GetString(1), leser.GetBoolean(2), leser.GetInt32(3), LiesPlatz(leser, 4));
+        new(leser.GetInt32(0), leser.GetString(1), leser.GetBoolean(2), leser.GetInt32(3), LiesEinstellung(leser, 4), LiesPlatz(leser, 9));
+
+    private static Spalteneinstellung LiesEinstellung(SqlDataReader leser, int erstesFeld) => new(
+        leser.IsDBNull(erstesFeld) ? null : leser.GetInt32(erstesFeld), leser.IsDBNull(erstesFeld + 1) ? null : leser.GetString(erstesFeld + 1),
+        leser.IsDBNull(erstesFeld + 2) ? null : leser.GetString(erstesFeld + 2), leser.IsDBNull(erstesFeld + 3) ? null : leser.GetString(erstesFeld + 3),
+        leser.GetBoolean(erstesFeld + 4));
 
     private static Seitenzeile LiesSeitenzeile(SqlDataReader leser) => new(leser.GetInt32(0), LiesPlatz(leser, 1));
 

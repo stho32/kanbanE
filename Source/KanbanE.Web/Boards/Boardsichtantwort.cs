@@ -39,7 +39,7 @@ internal sealed class Boardsichtantwort
         foreach (var spalte in sicht.Spalten)
         {
             var seite = Kartenseitenantwort.Aus(spalte.Seite);
-            spalten.Add(new Spaltenantwort(spalte.Id, spalte.Name, spalte.IstAbschluss, seite.Anzahl, seite.Karten, seite.Weiter));
+            spalten.Add(new Spaltenantwort(spalte.Id, spalte.Name, spalte.IstAbschluss, seite.Anzahl, seite.Karten, seite.Weiter, Spalteneinstellungsantwort.Aus(spalte.Einstellung)));
         }
 
         return new Boardsichtantwort(sicht, spalten, klassen, EingerichteteAus(signale), anwendungen);
@@ -71,5 +71,5 @@ internal sealed class Boardsichtantwort
     public sealed record Signalangabe(string Schluessel, string Bezeichnung, string Farbe);
 
     public sealed record Spaltenantwort(int Id, string Name, bool Abschluss, int Anzahl,
-        ReadOnlyCollection<Kartenseitenantwort.Kartenantwort> Karten, string? Weiter);
+        ReadOnlyCollection<Kartenseitenantwort.Kartenantwort> Karten, string? Weiter, Spalteneinstellungsantwort Einstellungen);
 }

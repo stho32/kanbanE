@@ -11,7 +11,7 @@ internal static class Spaltenbildung
             var erste = spaltenzeilen.First();
             var plaetze = spaltenzeilen.Select(zeile => zeile.Platz).OfType<Platzzeile>().ToList();
             var seite = BildeKartenseite(erste.SpalteId, erste.Anzahl, plaetze, kartenProSpalte);
-            spalten.Add(new Spaltensicht(erste.SpalteId, erste.Name, erste.IstAbschluss, seite));
+            spalten.Add(new Spaltensicht(erste.SpalteId, erste.Name, erste.IstAbschluss, erste.Einstellung, seite));
         }
 
         return new Spaltensichten(spalten);
