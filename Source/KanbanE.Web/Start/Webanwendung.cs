@@ -3,6 +3,7 @@ using KanbanE.BL.Ablage;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Aufgabenherkunft;
+using KanbanE.BL.Aufgaben.Schnelleingabe;
 using KanbanE.BL.Aufgaben.Commits;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
 using KanbanE.BL.Aufgaben.Fortschritt;
@@ -207,6 +208,7 @@ internal static class Webanwendung
         new EreignisstromEndpunkt(info, new Ausweispruefung(sitzung, schluesselaufloesung), new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping,
             TimeSpan.FromSeconds(konfiguration.HerzschlagInSekunden)).Bilde(app);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
+        Schnelleingabeendpunkt.Bilde(app, new SchnelleingabeVorschau(konfiguration.Datenbank, TimeProvider.System));
         Aufgabenleseendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank, TimeProvider.System));
         Aufgabenlisteendpunkt.Bilde(app, new AufgabenSeiteLesen(konfiguration.Datenbank));
         Aufgabennummerendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank, TimeProvider.System));

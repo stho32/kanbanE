@@ -33,7 +33,8 @@ internal static class Aufgabenendpunkt
         app.MapPost(Pfad, handler).Wirkung(Wirkungen.BoardBearbeitenMitNachtrag).AuchMitKey().Beschreibe("Legt eine Aufgabe in einem bearbeitbaren Board an. Mit key (Text, höchstens 128 Zeichen, je Board eindeutig) wiederholt man gefahrlos: Trägt schon eine Karte des Boards diesen Schlüssel, antwortet 200 mit ihrem gespeicherten Stand und nichts wird geschrieben.")
             .BeschreibeKoerper<Aufgabeneingabe>().Produces<Aufgabenantwort>(201).Produces<Aufgabenantwort>(200)
             .Fehler(400, "anfrage.ungueltig | titel.ungueltig | board.fehlt | spalte.ungueltig | zustaendige.ungueltig | zustaendige.unbekannt | zustaendige.stillgelegt"
-                + " | zeitpunkt.ungueltig | zeitpunkt.zukunft | zeitpunkt.zu-frueh | key.ungueltig")
+                + " | zeitpunkt.ungueltig | zeitpunkt.zukunft | zeitpunkt.zu-frueh | key.ungueltig | klasse.unbekannt | labels.ungueltig | faellig.ungueltig | herkunft.ungueltig"
+                + " | herkunft.anwendung-unbekannt | herkunft.zu-viele | schnelleingabe.zu-lang")
             .Fehler(403, "recht.fehlt | zeitpunkt.recht-fehlt").Fehler(404, "board.nicht-gefunden")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
@@ -98,7 +99,8 @@ internal static class Aufgabenendpunkt
         var wunsch = (nachtrag as Nachtragslesung.Gelesen)?.Wunsch;
         var titel = Jsonanfrage.Textfeld(dokument, "titel");
         var board = Jsonanfrage.Textfeld(dokument, "board");
-        return new Lesung(new Aufgabenanfrage(titel, board, zustaendige.Kuerzel, spalte.Id, wunsch, schluessel.Text), null);
+        var felder = Anlagefeldleser.Lies(dokument.RootElement);
+        return new Lesung(new Aufgabenanfrage(titel, board, zustaendige.Kuerzel, spalte.Id, wunsch, schluessel.Text, felder), null);
     }
 
     // `key` fehlt oder ist null: ohne Schlüssel anlegen; ein Text geht an den Interactor (Form nach dem Recht); jeder andere Typ ist ungültig, bevor das Board eine Rolle spielt.
@@ -175,6 +177,7 @@ internal static class Aufgabenendpunkt
         Aufgabenanlageergebnis.UnzulaessigeSpalte spalte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "spalte.ungueltig", spalte.BoardId),
         Aufgabenanlageergebnis.UnbekannteZustaendige unbekannte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "zustaendige.unbekannt", unbekannte.BoardId),
         Aufgabenanlageergebnis.StillgelegteZustaendige stillgelegte => WeiseStillgelegteAb(kontext, benutzer, stillgelegte),
+        Aufgabenanlageergebnis.FeldAbgelehnt feld => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, feld.Code, feld.BoardId),
         Aufgabenanlageergebnis.OhneNachtragsrecht ohneRecht => Weise(kontext, benutzer, StatusCodes.Status403Forbidden, Nachtragscodes.RechtFehlt, ohneRecht.BoardId),
         Aufgabenanlageergebnis.ZeitpunktAbgewiesen abgewiesen => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, abgewiesen.Grund, abgewiesen.BoardId),
         Aufgabenanlageergebnis.OhneBearbeitungsrecht ohneRecht => Weise(kontext, benutzer, StatusCodes.Status403Forbidden, "recht.fehlt", ohneRecht.BoardId),
@@ -263,7 +266,8 @@ internal static class Aufgabenendpunkt
     private sealed record Stillgelegtenantwort(string Fehler, IReadOnlyList<string> Kuerzel);
 
     private sealed record Aufgabeneingabe([property: JsonRequired] string Titel, [property: JsonRequired] string Board,
-        IReadOnlyList<string>? Zustaendige = null, int? Spalte = null, string? Zeitpunkt = null, string? Key = null);
+        IReadOnlyList<string>? Zustaendige = null, int? Spalte = null, string? Zeitpunkt = null, string? Key = null, string? Klasse = null, IReadOnlyList<string>? Labels = null,
+        string? Faellig = null, IReadOnlyList<string>? Herkunft = null, bool? Schnelleingabe = null);
 
     private sealed record Lesung(Aufgabenanfrage? Anfrage, string? Fehler)
     {
