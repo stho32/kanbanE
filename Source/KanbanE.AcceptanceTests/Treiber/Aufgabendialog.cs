@@ -157,6 +157,36 @@ internal sealed class Aufgabendialog(IPage seite)
         await Titel.FillAsync(titel);
     }
 
+    // Die Vorschau der Schnelleingabe (I0095): die Statusregion unter dem Titel nennt, was beim Anlegen entsteht.
+    public Task ZeigtVorschauAsync(params string[] teile)
+    {
+        var region = seite.Locator("#aufgabe-vorschau");
+        return Task.WhenAll(teile.Select(teil => Assertions.Expect(region).ToContainTextAsync(teil)));
+    }
+
+    // Der Vorschauweg fällt aus (Serverfehler); das Anlegen bleibt unberührt.
+    public Task LasseDieVorschauAusfallenAsync() => seite.RouteAsync("**/api/aufgaben/schnelleingabe",
+        route => route.FulfillAsync(new() { Status = 500, ContentType = "application/json", Body = "{\"fehler\":\"server.fehler\"}" }));
+
+    public Task ZeigtKeineVorschauAsync() => Assertions.Expect(seite.Locator("#aufgabe-vorschau")).ToBeEmptyAsync();
+
+    public Task ZeigtVorschauNichtAsync(string text) => Assertions.Expect(seite.Locator("#aufgabe-vorschau")).Not.ToContainTextAsync(text);
+
+    public Task VorschauHatDieRolleStatusAsync() => Assertions.Expect(seite.Locator("#aufgabe-vorschau")).ToHaveAttributeAsync("role", "status");
+
+    public Task KlasseFeldZeigtAsync(string wert) => Assertions.Expect(seite.Locator("#aufgabe-klasse")).ToHaveValueAsync(wert);
+
+    public async Task WaehleKlasseAsync(string schluessel) => await seite.Locator("#aufgabe-klasse").SelectOptionAsync(schluessel);
+
+    public async Task UebernimmLabelAsync(string label)
+    {
+        await seite.Locator("#aufgabe-labels").FillAsync(label);
+        await seite.Keyboard.PressAsync("Enter");
+    }
+
+    public Task LabelPlakettenSindAsync(params string[] labels) =>
+        Assertions.Expect(seite.Locator("#aufgabe-labels-liste li span")).ToHaveTextAsync(labels);
+
     public async Task SetzeZustaendigeAsync(string kuerzel)
     {
         await Zustaendige.FillAsync(kuerzel);
