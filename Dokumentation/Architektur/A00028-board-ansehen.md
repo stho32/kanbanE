@@ -15,6 +15,7 @@ verwandt:
   - A00015
   - A00029
   - A00088
+  - A00177
 domaene: []
 ---
 
@@ -32,6 +33,7 @@ Die Komponente liest ein Board mit Spalten, Kartenzahl und Kartenseiten in Board
 - ausgehend: Lese-Repository im Topic `Boards` über [A00005 Datenzugriff](A00005-datenzugriff.md): `Board`, `Spalte`, `Platz`, `BoardNutzung`; ab I0094 zusätzlich lesender Join auf `Aufgabe`
 - ausgehend (I0023, [ADR-0039](../ADRs/0039-klassen-vorgabe-der-instanz-pflegen-eigene-tabelle-freie-farbe-als-hex-mit-kontrastprobe-gegen-die-abgeleitete-kartenflaeche-vorgabe-gilt-live-fuer-boards-ohne-eigene-klassen-und-entfernen-laesst-karten-unberuehrt.md)): `KlassenAuskunft.WirksamFuerBoardAsync(boardId)` aus [A00088 Klassen-Vorgabe](A00088-klassen-vorgabe.md) für das Feld `klassen` der Antwort von `GET /api/boards/{slug}` (heute die Vorgabe der Instanz; I0077 setzt eigene Klassen des Boards davor); die Auswahl liegt in der Lesestelle, nicht im Endpunkt
 - ausgehend: Sichtbarkeitsfilter und `Darf` aus [A00015 Rechte](A00015-rechte.md)
+- Soll (I0074, [ADR-0119](../ADRs/0119-reservierungen-sehen-und-freigeben-schloss-an-der-karte-aus-demselben-lesen-liste-je-board-als-eigener-leseweg-freigeben-nur-bedingt-auf-die-gesehene-reservierung.md)): `Karte` trägt `Reservierungsbild?` (`reservierung`, null bei abgelaufener oder fehlender Zeile) aus `LEFT JOIN dbo.AufgabeReservierung … FORCESEEK` und dem Personenjoin mit `Reservierungssicht.Lebend`; `BoardAnsehen` und `KartenSeiteLesen` bekommen `TimeProvider`; kein zusätzlicher Datenbankaufruf ([A00177](A00177-board-reservierungen.md))
 
 ## Abhaengigkeiten
 
@@ -42,6 +44,7 @@ Die Komponente liest ein Board mit Spalten, Kartenzahl und Kartenseiten in Board
 
 ## Entscheidungen
 
+- [ADR-0119: Reservierungen sehen und freigeben](../ADRs/0119-reservierungen-sehen-und-freigeben-schloss-an-der-karte-aus-demselben-lesen-liste-je-board-als-eigener-leseweg-freigeben-nur-bedingt-auf-die-gesehene-reservierung.md) — Akzeptiert, 2026-12-15 (Schloss an der Karte)
 - [ADR-0053: Leseform der Abfrageparameter — neutrales Topic `Abfragen`, Suchtext nach der Einzeilerregel, Zahlen ohne führende Null, Zyklenprobe transitiv](../ADRs/0053-leseform-der-abfrageparameter-neutrales-topic-abfragen-suchtext-nach-der-einzeilerregel-ziffernspanne-ohne-fuehrende-null-zyklenprobe-transitiv.md) — Akzeptiert, 2026-12-03
 - [ADR-0031: Lesen ohne Sperren — `READ_COMMITTED_SNAPSHOT` vom Läufer gesetzt, Lesezugriffe schreibender Transaktionen behalten ihre Sperren](../ADRs/0031-lesen-ohne-sperren-read-committed-snapshot-vom-laeufer-gesetzt-schreibende-lesezugriffe-behalten-ihre-sperren.md) — Akzeptiert, 2026-12-01
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
