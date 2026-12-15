@@ -73,6 +73,7 @@ public sealed class AufgabeZiehenTests
         var ergebnis = (Ziehergebnis.Gezogen)await welt.ZiehtAsync(welt.Welt.Entw, "Zu erledigen", null, "lauf-7");
 
         Assert.That(ergebnis.Aufgabe, Is.EqualTo(welt.C), "A gehört einem anderen Benutzer (gleiche Kennung), B derselben Person mit anderer Schreibweise");
+        Assert.That(ergebnis.Kandidaten, Is.EqualTo(1), "der Vorfilter überspringt beide selbst und vergleicht ordinal wie der Versuch (Äquivalenz)");
     }
 
     [Test]
