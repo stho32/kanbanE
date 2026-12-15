@@ -7,7 +7,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 // Nachladen im zweiten Fenster, Fremdtext als Text, 360 px. Die Wortlaute sind die des Artboards D0008 #spalten-einstellungen.
 [TestFixture]
 [Category("Akzeptanz")]
-public sealed class SpalteneinstellungenImBrowserTests
+public sealed partial class SpalteneinstellungenImBrowserTests
 {
     [Test]
     public async Task Wenn_Mi_Einstellungen_setzt_dann_zeigt_die_Seite_den_Stand_sendet_nur_Geaendertes_und_meldet_Fehler_am_Feld_mit_erhaltener_Eingabe()
@@ -90,5 +90,52 @@ public sealed class SpalteneinstellungenImBrowserTests
         }
 
         Assert.That(stand, Is.EqualTo(erwartet));
+    }
+
+    // R00149 F0121, Artboard D0008 #spalten-einstellungen-live: eine fremde Änderung bei offenem Entwurf meldet die Seite höflich in der Statusregion; die eigene Änderung meldet nichts.
+    // Der Entwurf ist hier ein ungültiger Wert (er wird nie gesendet und bleibt), später ein Text im fokussierten Feld (wer das Fenster nicht verlässt, committet ihn nicht).
+    [Test]
+    public async Task Wenn_eine_andere_Person_bei_offenem_Entwurf_etwas_aendert_dann_nennt_die_Seite_Feld_und_Wert_und_der_Entwurf_bleibt_waehrend_die_eigene_Aenderung_schweigt()
+    {
+        await using var welt = await Spalteneinstellen.GegebenEntwicklungAsync();
+        var inArbeit = await welt.Einrichten.IdAsync("In Arbeit");
+        var erledigt = await welt.Einrichten.IdAsync("Erledigt");
+        await using var mi = await welt.Einrichten.ImBrowserAufEntwicklungAsync("mi");
+        await mi.OeffneSpaltenUeberEinrichtenAsync();
+        await mi.WipFeld("Erledigt").FillAsync("0");
+        await mi.WipFeld("Erledigt").PressAsync("Enter");
+        await Expect(mi.Feldmeldungen("Erledigt").First).ToHaveTextAsync("Gib eine ganze Zahl von 1 bis 9999 ein oder lass das Feld leer.");
+
+        var lesungen = mi.Boardlesungen("entwicklung");
+        await mi.WaehleFarbeAsync("In Arbeit", "Grün");
+        await WarteBisEsNachgelesenHatAsync(mi, lesungen + 1);
+        await Expect(mi.Farboption("In Arbeit", "Grün")).ToBeCheckedAsync();
+        await Expect(mi.SpaltenStatus).ToHaveTextAsync("", new() { Timeout = 3000 });
+
+        await welt.Einrichten.Api.StelleEinAsync("entwicklung", inArbeit.ToString(), welt.Einrichten.Mi, """{"farbe":"teal"}""");
+        await Expect(mi.SpaltenStatus).ToHaveTextAsync("Die Farbe von „In Arbeit“ ist jetzt Petrol. Dein Entwurf bleibt erhalten.");
+        await Expect(mi.SpaltenStatus).ToHaveAttributeAsync("role", "status");
+        await Expect(mi.WipFeld("Erledigt")).ToHaveValueAsync("0");
+
+        await mi.NotizFeld("Erledigt").PressSequentiallyAsync("Entwurf bleibt");
+        await welt.Einrichten.Api.StelleEinAsync("entwicklung", inArbeit.ToString(), welt.Einrichten.Mi, """{"wipGrenze":5}""");
+        await Expect(mi.SpaltenStatus).ToHaveTextAsync("Die WIP-Grenze von „In Arbeit“ ist jetzt 5. Dein Entwurf bleibt erhalten.");
+        await Expect(mi.NotizFeld("Erledigt")).ToHaveValueAsync("Entwurf bleibt");
+        await Expect(mi.NotizFeld("Erledigt")).ToBeFocusedAsync();
+
+        // Die Zeile wurde neu gezeichnet: die Eingabetaste sendet den Entwurf trotzdem (das neue Feld kennt für den schon geschriebenen Text kein „change“).
+        await mi.NotizFeld("Erledigt").PressAsync("Enter");
+        await WarteAufAsync(welt, erledigt, "-|Entwurf bleibt|-|-|0");
+    }
+
+    // Die eigene Änderung erzeugt keinen Fremdhinweis: der Nachlesende der Ausgangsseite ist nachweislich durchgelaufen (Positivkontrolle), bevor die Meldung geprüft wird.
+    private static async Task WarteBisEsNachgelesenHatAsync(KanbanE.AcceptanceTests.Treiber.Anmeldeseite seite, int lesungen)
+    {
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        while (seite.Boardlesungen("entwicklung") < lesungen)
+        {
+            Assert.That(frist.IsCancellationRequested, Is.False, "die Seite las nicht nach");
+            await Task.Delay(50, CancellationToken.None);
+        }
     }
 }

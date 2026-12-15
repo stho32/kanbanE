@@ -112,6 +112,32 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
         }
         """, "");
 
+    // I0076 B1537: jede Farbe der Spaltenwahl — Name, Anzeigename, Farbfeld, die Regel `[data-farbe]` (Eigenschaft `--ton`) und das Token `--kd-c-<name>` — und der Kontrast des Texts
+    // und der gedämpften Schrift (`--kd-text`, `--kd-muted`) gegen die Fläche, die aus Ton, `--kd-surface` und `--kd-spalte-anteil` gemischt wird.
+    public Task<Farbflaechenmessung[]> MissFarbwahlAsync(string selektor) => LiesMesswerteAsync<Farbflaechenmessung[]>("""
+        selektor => Array.from(document.querySelectorAll(selektor)).filter(etikett => etikett.dataset.farbe !== undefined).map(etikett => {
+          const stil = getComputedStyle(etikett);
+          const farbe = eigenschaft => {
+            const probe = document.createElement('span');
+            probe.style.color = eigenschaft;
+            etikett.append(probe);
+            const wert = getComputedStyle(probe).color;
+            probe.remove();
+            return wert;
+          };
+          const grund = [...aussenflaeche(etikett), stil.backgroundColor];
+          return {
+            Name: etikett.dataset.farbe,
+            Anzeige: etikett.textContent.trim(),
+            HatFarbfeld: etikett.querySelector('.se-muster') !== null,
+            Ton: stil.getPropertyValue('--ton').trim(),
+            Token: stil.getPropertyValue('--kd-c-' + etikett.dataset.farbe).trim(),
+            KontrastText: kontrast(grund, [farbe('var(--kd-text)')]),
+            KontrastGedaempft: kontrast(grund, [farbe('var(--kd-muted)')])
+          };
+        })
+        """, selektor);
+
     public Task<double[]> MesseBekannteKontrasteAsync() => seite.EvaluateAsync<double[]>(ImBrowser("""
         () => {
           const elternteil = document.createElement('div');
@@ -286,6 +312,8 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
 }
 
 internal sealed record Knotenkontrast(string Text, string Ort, double Kontrast);
+
+internal sealed record Farbflaechenmessung(string Name, string Anzeige, bool HatFarbfeld, string Ton, string Token, double KontrastText, double KontrastGedaempft);
 
 internal sealed record Textkontrastmessung(string Text, bool IstSichtbar, double Kontrast);
 
