@@ -187,7 +187,9 @@ internal sealed class EingeladenerSchreibtNie(Eingeladenenwelt welt)
 
         using var dokument = JsonDocument.Parse(antwort.Inhalt);
         var hatFehler = dokument.RootElement.TryGetProperty("fehler", out var fehler);
-        if (!hatFehler)
+        // Die Vorschau der Schnelleingabe (I0095) trägt in ihrer 200-Antwort eine Liste `fehler`: das sind Befunde im Bild, kein Fehlercode.
+        var istCode = hatFehler && fehler.ValueKind == JsonValueKind.String;
+        if (!istCode)
         {
             return "";
         }

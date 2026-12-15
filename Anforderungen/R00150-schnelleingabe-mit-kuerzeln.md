@@ -114,50 +114,50 @@ Als Betreiber einer Instanz möchte ich, dass die Vorschau nichts verrät, was d
 Ebene je Kriterium: Integrationstest gegen den Interactor, wo nicht anders genannt; Browser-E2E nur für den Hot Path (Dialog: tippen → Plaketten → Strg+Enter).
 
 ### Fertig-Kriterium der Interaction (I0095)
-- [ ] Gegeben `mi` auf „Entwicklung“, heute 15.12.2026, wenn sie `Login reparieren @jb class:bug label:ui due:morgen kd:I0007` im Dialog tippt und anlegt, dann zeigt die Vorschau vorher die erkannten Felder, und die Aufgabe heißt „Login reparieren“ mit `jb` als einzigem Zuständigen, Klasse `bug`, Label `ui`, Fälligkeit 16.12.2026 und Herkunft `kd:I0007` (E2E, Hot Path)
+- [x] Gegeben `mi` auf „Entwicklung“, heute 15.12.2026, wenn sie `Login reparieren @jb class:bug label:ui due:morgen kd:I0007` im Dialog tippt und anlegt, dann zeigt die Vorschau vorher die erkannten Felder, und die Aufgabe heißt „Login reparieren“ mit `jb` als einzigem Zuständigen, Klasse `bug`, Label `ui`, Fälligkeit 16.12.2026 und Herkunft `kd:I0007` (E2E, Hot Path)
 
 ### Felder beim Anlegen (F0123)
-- [ ] Gegeben der Agent von `mi`, wenn er `Login @jb due:morgen` mit `klasse: "bug"`, `labels: ["ui"]`, `faellig: "2026-12-16"`, `herkunft: ["kd:I0007"]` ohne Flag anlegt, dann heißt die Aufgabe wörtlich so und trägt die vier Felder in Stand 1 mit je einer Historienzeile (g)
-- [ ] Gegeben eine Klasse `ops`, die nur auf „Personal“ existiert, wenn `mi` auf „Entwicklung“ mit `klasse: "ops"` anlegt, dann ist die Antwort 400 `klasse.unbekannt`, byte-gleich zu `klasse: "gibtsnicht"`, und es entsteht keine Aufgabe
-- [ ] Gegeben 21 Labels oder 21 Herkünfte, wenn angelegt wird, dann 400 `labels.ungueltig` bzw. `herkunft.zu-viele`; 20 gehen
-- [ ] Gegeben `schnelleingabe: "ja"` oder `1`, wenn angelegt wird, dann 400 `anfrage.ungueltig`
-- [ ] Gegeben ein Fehler in einem Feld, wenn angelegt wird, dann gibt es weder Aufgabe noch Nummer noch Historie (eine Transaktion)
+- [x] Gegeben der Agent von `mi`, wenn er `Login @jb due:morgen` mit `klasse: "bug"`, `labels: ["ui"]`, `faellig: "2026-12-16"`, `herkunft: ["kd:I0007"]` ohne Flag anlegt, dann heißt die Aufgabe wörtlich so und trägt die vier Felder in Stand 1 mit je einer Historienzeile (g)
+- [x] Gegeben eine Klasse `ops`, die nur auf „Personal“ existiert, wenn `mi` auf „Entwicklung“ mit `klasse: "ops"` anlegt, dann ist die Antwort 400 `klasse.unbekannt`, byte-gleich zu `klasse: "gibtsnicht"`, und es entsteht keine Aufgabe
+- [x] Gegeben 21 Labels oder 21 Herkünfte, wenn angelegt wird, dann 400 `labels.ungueltig` bzw. `herkunft.zu-viele`; 20 gehen
+- [x] Gegeben `schnelleingabe: "ja"` oder `1`, wenn angelegt wird, dann 400 `anfrage.ungueltig`
+- [x] Gegeben ein Fehler in einem Feld, wenn angelegt wird, dann gibt es weder Aufgabe noch Nummer noch Historie (eine Transaktion)
 
 ### Deutung des Titels (F0124)
-- [ ] Gegeben `schnelleingabe: true`, wenn `Mail an hans@firma.de @jbb class:xyz due:29.02. Fehler:Login` angelegt wird (heute 15.12.2026, 2027 kein Schaltjahr), dann bleibt der Titel unverändert und die Vorbelegung `mi` gilt (b)
-- [ ] Gegeben heute 15.12.2027, wenn `due:29.02.` angelegt wird, dann ist die Fälligkeit 29.02.2028
-- [ ] Gegeben heute 15.12.2026, wenn `due:20.12.` bzw. `due:10.12.` angelegt wird, dann ist die Fälligkeit 20.12.2026 bzw. 10.12.2027; `due:+3650` ergibt 12.12.2036, `due:+0`, `due:+3651` und `due:31.02.` bleiben Text
-- [ ] Gegeben `pk` stillgelegt, wenn `Login @pk` angelegt wird, dann 400 `zustaendige.stillgelegt` und keine Aufgabe (c)
-- [ ] Gegeben `\@jb erklären` bzw. `\class:bug erklären`, wenn angelegt wird, dann heißt die Aufgabe „@jb erklären“ bzw. „class:bug erklären“ ohne Zuständigen `jb` bzw. ohne Klasse (d)
-- [ ] Gegeben `Login class:bug class:ops due:morgen due:heute`, wenn angelegt wird, dann Klasse `bug`, Fälligkeit morgen, Titel „Login class:ops due:heute“
-- [ ] Gegeben `Login Class:bug DUE:Morgen @JB`, wenn angelegt wird, dann Klasse `bug`, Fälligkeit morgen und `@JB` bleibt Text
-- [ ] Gegeben eine Anwendung mit Kürzel `due` im Register, wenn `Login due:morgen` angelegt wird, dann ist das eine Fälligkeit, keine Herkunft
-- [ ] Gegeben `@jb class:bug` ohne weiteres Wort, wenn angelegt wird, dann 400 `titel.ungueltig`
-- [ ] Gegeben ein Text aus 2 000 Codepunkten, wenn angelegt wird, dann wird er gedeutet; bei 2 001 Codepunkten 400 `schnelleingabe.zu-lang`
-- [ ] Gegeben `label:"zwei Worte"`, wenn angelegt wird, dann trägt die Aufgabe das Label „zwei Worte“
-- [ ] Gegeben `@jb` im Titel und `zustaendige: ["mi", "ka"]`, wenn mit Flag angelegt wird, dann ist `jb` einziger Zuständiger; mit `labels: ["a"]` und `label:b` im Titel trägt sie `a` und `b`
-- [ ] Gegeben eine Datei außerhalb des Bausteins Schnelleingabe (auch unter `wwwroot`) mit `due:`, wenn die Architekturprüfung läuft, dann ist sie rot; ohne diese Datei grün (Positivkontrolle; e)
+- [x] Gegeben `schnelleingabe: true`, wenn `Mail an hans@firma.de @jbb class:xyz due:29.02. Fehler:Login` angelegt wird (heute 15.12.2026, 2027 kein Schaltjahr), dann bleibt der Titel unverändert und die Vorbelegung `mi` gilt (b)
+- [x] Gegeben heute 15.12.2027, wenn `due:29.02.` angelegt wird, dann ist die Fälligkeit 29.02.2028
+- [x] Gegeben heute 15.12.2026, wenn `due:20.12.` bzw. `due:10.12.` angelegt wird, dann ist die Fälligkeit 20.12.2026 bzw. 10.12.2027; `due:+3650` ergibt 12.12.2036, `due:+0`, `due:+3651` und `due:31.02.` bleiben Text
+- [x] Gegeben `pk` stillgelegt, wenn `Login @pk` angelegt wird, dann 400 `zustaendige.stillgelegt` und keine Aufgabe (c)
+- [x] Gegeben `\@jb erklären` bzw. `\class:bug erklären`, wenn angelegt wird, dann heißt die Aufgabe „@jb erklären“ bzw. „class:bug erklären“ ohne Zuständigen `jb` bzw. ohne Klasse (d)
+- [x] Gegeben `Login class:bug class:ops due:morgen due:heute`, wenn angelegt wird, dann Klasse `bug`, Fälligkeit morgen, Titel „Login class:ops due:heute“
+- [x] Gegeben `Login Class:bug DUE:Morgen @JB`, wenn angelegt wird, dann Klasse `bug`, Fälligkeit morgen und `@JB` bleibt Text
+- [x] Gegeben eine Anwendung mit Kürzel `due` im Register, wenn `Login due:morgen` angelegt wird, dann ist das eine Fälligkeit, keine Herkunft
+- [x] Gegeben `@jb class:bug` ohne weiteres Wort, wenn angelegt wird, dann 400 `titel.ungueltig`
+- [x] Gegeben ein Text aus 2 000 Codepunkten, wenn angelegt wird, dann wird er gedeutet; bei 2 001 Codepunkten 400 `schnelleingabe.zu-lang`
+- [x] Gegeben `label:"zwei Worte"`, wenn angelegt wird, dann trägt die Aufgabe das Label „zwei Worte“
+- [x] Gegeben `@jb` im Titel und `zustaendige: ["mi", "ka"]`, wenn mit Flag angelegt wird, dann ist `jb` einziger Zuständiger; mit `labels: ["a"]` und `label:b` im Titel trägt sie `a` und `b`
+- [x] Gegeben eine Datei außerhalb des Bausteins Schnelleingabe (auch unter `wwwroot`) mit `due:`, wenn die Architekturprüfung läuft, dann ist sie rot; ohne diese Datei grün (Positivkontrolle; e)
 
 ### Vorschau (F0125)
-- [ ] Gegeben `mi`, wenn sie die Vorschau mit dem Titel des Fertig-Kriteriums für „Entwicklung“ anfragt, dann nennt das Ergebnis Resttitel, `jb` mit Namen, `bug` mit Bezeichnung, `ui`, 2026-12-16 und `kd:I0007`, und die Zahl der Aufgaben bleibt gleich
-- [ ] Gegeben jeder Fall des Fallbuchs (mindestens alle Titel dieses Abschnitts und von F0124), wenn er als Vorschau und als Anlage läuft, dann sind Resttitel und Felder gleich (a; Differenztest)
-- [ ] Gegeben 1, 10 und 30 Wörter, wenn die Vorschau läuft, dann zählt der Zähler am Abfrageort höchstens vier Abfragen (e); ein Mutant „Abfrage je Wort“ macht den Test rot
-- [ ] Gegeben `ka` ohne Sicht auf „Entwicklung“ bzw. `jb` ohne `bearbeiten`, wenn die Vorschau angefragt wird, dann ist die Antwort Byte für Byte die der Anlage (404 `board.nicht-gefunden` bzw. 403 `recht.fehlt`), und die Zerlegung wird nicht aufgerufen
-- [ ] Gegeben ein Key statt einer Sitzung, wenn die Vorschau angefragt wird, dann 401 bzw. 403, nie 200
-- [ ] Gegeben `@pk` (stillgelegt) oder 21 Labels, wenn die Vorschau angefragt wird, dann ist der Status 200 und der Fehler steht in `fehler` mit Feld und Code
-- [ ] Gegeben ein Text mit einem Markenwort, wenn die Vorschau läuft, dann steht das Markenwort in keiner Protokollzeile
+- [x] Gegeben `mi`, wenn sie die Vorschau mit dem Titel des Fertig-Kriteriums für „Entwicklung“ anfragt, dann nennt das Ergebnis Resttitel, `jb` mit Namen, `bug` mit Bezeichnung, `ui`, 2026-12-16 und `kd:I0007`, und die Zahl der Aufgaben bleibt gleich
+- [x] Gegeben jeder Fall des Fallbuchs (mindestens alle Titel dieses Abschnitts und von F0124), wenn er als Vorschau und als Anlage läuft, dann sind Resttitel und Felder gleich (a; Differenztest)
+- [x] Gegeben 1, 10 und 30 Wörter, wenn die Vorschau läuft, dann zählt der Zähler am Abfrageort höchstens vier Abfragen (e); ein Mutant „Abfrage je Wort“ macht den Test rot
+- [x] Gegeben `ka` ohne Sicht auf „Entwicklung“ bzw. `jb` ohne `bearbeiten`, wenn die Vorschau angefragt wird, dann ist die Antwort Byte für Byte die der Anlage (404 `board.nicht-gefunden` bzw. 403 `recht.fehlt`), und die Zerlegung wird nicht aufgerufen
+- [x] Gegeben ein Key statt einer Sitzung, wenn die Vorschau angefragt wird, dann 401 bzw. 403, nie 200
+- [x] Gegeben `@pk` (stillgelegt) oder 21 Labels, wenn die Vorschau angefragt wird, dann ist der Status 200 und der Fehler steht in `fehler` mit Feld und Code
+- [x] Gegeben ein Text mit einem Markenwort, wenn die Vorschau läuft, dann steht das Markenwort in keiner Protokollzeile
 - [ ] Gegeben 20 Menschen tippen gleichzeitig (Messung im Bau, gepaart vorher/nachher bei vergleichbarer Last), dann ist p95 der Vorschau < 300 ms (Abnahme-Probe, nicht Gate)
 
 ### Grenzen der Wege
-- [ ] Gegeben `Content-Length: 16385` bzw. ein chunked Körper von 1 MiB, wenn `POST /api/aufgaben` bzw. `POST /api/aufgaben/schnelleingabe` gerufen wird, dann 413 `anfrage.zu-gross` vor dem Puffern; 16 384 B gehen bis zur Prüfung des Inhalts
-- [ ] Gegeben die Endpunkte-Beschreibung vor und nach dem Bau, wenn sie gemessen wird, dann ist die Kurzform ≤ 24 576 B und die Vollform ≤ 49 152 B, beide Messzeilen stehen im Bericht
+- [x] Gegeben `Content-Length: 16385` bzw. ein chunked Körper von 1 MiB, wenn `POST /api/aufgaben` bzw. `POST /api/aufgaben/schnelleingabe` gerufen wird, dann 413 `anfrage.zu-gross` vor dem Puffern; 16 384 B gehen bis zur Prüfung des Inhalts
+- [x] Gegeben die Endpunkte-Beschreibung vor und nach dem Bau, wenn sie gemessen wird, dann ist die Kurzform ≤ 24 576 B und die Vollform ≤ 49 152 B, beide Messzeilen stehen im Bericht
 
 ### Dialog (F0126)
-- [ ] Gegeben die Vorschau antwortet erst nach 2 s bzw. gar nicht, wenn `mi` sofort Strg+Enter drückt, dann entsteht genau eine Aufgabe mit den Feldern des Titels (f)
-- [ ] Gegeben `mi` tippt weiter, während eine Vorschau unterwegs ist, wenn die ältere Antwort nach der jüngeren eintrifft, dann zeigt der Dialog die jüngere
-- [ ] Gegeben die Vorschau, wenn eine Fälligkeit erkannt ist, dann steht sie ausgeschrieben mit Wochentag und Jahr da („Fällig Mittwoch, 16.12.2026“)
-- [ ] Gegeben ein Fehler der Anlage (400), wenn angelegt wird, dann steht die Meldung am Titel bzw. am Feld, und der Dialog bleibt mit der Eingabe offen
-- [ ] Gegeben `mi` setzt Klasse, Labels, Fälligkeit und Herkunft über die eigenen Felder des Dialogs (Klasse aus den Klassen des Boards), wenn sie anlegt, dann trägt die Aufgabe diese Felder
+- [x] Gegeben die Vorschau antwortet erst nach 2 s bzw. gar nicht, wenn `mi` sofort Strg+Enter drückt, dann entsteht genau eine Aufgabe mit den Feldern des Titels (f)
+- [x] Gegeben `mi` tippt weiter, während eine Vorschau unterwegs ist, wenn die ältere Antwort nach der jüngeren eintrifft, dann zeigt der Dialog die jüngere
+- [x] Gegeben die Vorschau, wenn eine Fälligkeit erkannt ist, dann steht sie ausgeschrieben mit Wochentag und Jahr da („Fällig Mittwoch, 16.12.2026“)
+- [x] Gegeben ein Fehler der Anlage (400), wenn angelegt wird, dann steht die Meldung am Titel bzw. am Feld, und der Dialog bleibt mit der Eingabe offen
+- [x] Gegeben `mi` setzt Klasse, Labels, Fälligkeit und Herkunft über die eigenen Felder des Dialogs (Klasse aus den Klassen des Boards), wenn sie anlegt, dann trägt die Aufgabe diese Felder
 - [ ] Gegeben 360 px und Desktop, hell und dunkel, wenn die Vorschau mit Plaketten, Text gebliebenen Wörtern und Fehler steht, dann ist alles lesbar und per Tastatur erreichbar (Prüfung gegen Artboard D0010 durch den ux-reviewer)
 
 ## Betroffene Verzeichnisstruktur
