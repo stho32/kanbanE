@@ -7,7 +7,7 @@ namespace KanbanE.BL.Aufgaben.Ziehen;
 // aufgelöst wird nur unter den aktiven Spalten des Boards des Slugs; entfernte Spalten zählen nie, auch nicht als „nächste“. Rückwärts ist erlaubt (Angriffsmatrix D6, E7).
 internal static class Folgespalte
 {
-    public static Spaltenwahl Bestimme(IReadOnlyList<Spaltenzeile> spalten, string von, string? nach)
+    public static Spaltenwahl Bestimme(IReadOnlyList<Spaltenstand> spalten, string von, string? nach)
     {
         var aktive = spalten.Where(spalte => !spalte.Entfernt).OrderBy(spalte => spalte.Position).ToList();
         var vonSpalte = Finde(aktive, von);
@@ -30,7 +30,7 @@ internal static class Folgespalte
         return Zug(vonSpalte, naechste);
     }
 
-    private static Spaltenwahl BestimmeAusdruecklich(List<Spaltenzeile> aktive, Spaltenzeile vonSpalte, string nach)
+    private static Spaltenwahl BestimmeAusdruecklich(List<Spaltenstand> aktive, Spaltenstand vonSpalte, string nach)
     {
         var nachSpalte = Finde(aktive, nach);
         var istGleich = nachSpalte is not null && nachSpalte.Id == vonSpalte.Id;
@@ -42,10 +42,10 @@ internal static class Folgespalte
         return Zug(vonSpalte, nachSpalte);
     }
 
-    private static Spaltenzeile? Finde(List<Spaltenzeile> aktive, string name) =>
+    private static Spaltenstand? Finde(List<Spaltenstand> aktive, string name) =>
         aktive.FirstOrDefault(spalte => Spaltennamenpruefung.SindGleich(spalte.Name, name));
 
-    private static Spaltenwahl.Gewaehlt Zug(Spaltenzeile von, Spaltenzeile nach) =>
+    private static Spaltenwahl.Gewaehlt Zug(Spaltenstand von, Spaltenstand nach) =>
         new(new Spaltenort(von.Id, von.Name), new Spaltenort(nach.Id, nach.Name));
 }
 

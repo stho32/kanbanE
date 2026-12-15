@@ -317,6 +317,7 @@ internal sealed class BoardLoeschApi(Testinstanz instanz, string slug, string ti
     private static string? Boardbeispiel(HttpMethod methode, string pfad) => (methode.Method, pfad) switch
     {
         ("POST", "/api/boards/{slug}/bewegen") => """{"aufgabe":"0d9a3f10-7b6c-4c53-9a1d-2c2f4d0a1b11","spalte":1,"index":0}""",
+        ("POST", "/api/boards/{slug}/ziehen") => """{"von":"Zu erledigen"}""",
         ("POST", "/api/boards/{slug}/kopien") => """{"titel":"Probekopie"}""",
         ("PUT", "/api/boards/{slug}/info") => """{"text":"Probe","version":1}""",
         ("PUT", "/api/boards/{slug}/titel") => """{"titel":"Probetitel"}""",

@@ -712,6 +712,7 @@ internal sealed partial class Beschreibungspruefung
                     $$"""{"board":"{{proben.Boardslug()}}","version":3}"""),
                 [("board", Form)]);
             yield return new(("POST", BeschreibungApi.Bewegungsroute), () => proben.Bewegung(), [("aufgabe", Form), ("zeitpunkt", Form)]);
+            yield return new(("POST", "/api/boards/{slug}/ziehen"), () => ("/api/boards/" + proben.Boardslug() + "/ziehen", """{"von":"Zu erledigen"}"""), [("von", Form)]);
             yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""),
                 [("schluessel", Form), ("bezeichnung", Einzeilig), ("farbe", Form)]);
             yield return new(("PUT", SignalApi.Einzelpfad), () => (SignalApi.Einzelweg("probe"), """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""),

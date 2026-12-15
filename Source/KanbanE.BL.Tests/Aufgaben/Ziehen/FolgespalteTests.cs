@@ -7,7 +7,7 @@ namespace KanbanE.BL.Tests.Aufgaben.Ziehen;
 [TestFixture]
 public sealed class FolgespalteTests
 {
-    private static readonly Spaltenzeile[] Spalten =
+    private static readonly Spaltenstand[] Spalten =
     [
         new(1, "Bereit", 1, false), new(2, "In Arbeit", 2, false), new(3, "Fertig", 3, false)
     ];
@@ -24,7 +24,7 @@ public sealed class FolgespalteTests
     [Test]
     public void Eine_entfernte_Spalte_dazwischen_wird_uebersprungen()
     {
-        Spaltenzeile[] mitLuecke = [Spalten[0], Spalten[1] with { Entfernt = true }, Spalten[2]];
+        Spaltenstand[] mitLuecke = [Spalten[0], Spalten[1] with { Entfernt = true }, Spalten[2]];
 
         var wahl = (Spaltenwahl.Gewaehlt)Folgespalte.Bestimme(mitLuecke, "Bereit", null);
 
@@ -34,7 +34,7 @@ public sealed class FolgespalteTests
     [Test]
     public void Eine_entfernte_Spalte_als_von_oder_nach_ist_ungueltig()
     {
-        Spaltenzeile[] entfernt = [Spalten[0], Spalten[1] with { Entfernt = true }, Spalten[2]];
+        Spaltenstand[] entfernt = [Spalten[0], Spalten[1] with { Entfernt = true }, Spalten[2]];
 
         Assert.That(Folgespalte.Bestimme(entfernt, "In Arbeit", null), Is.TypeOf<Spaltenwahl.Ungueltig>());
         Assert.That(Folgespalte.Bestimme(entfernt, "Bereit", "In Arbeit"), Is.TypeOf<Spaltenwahl.Ungueltig>());
@@ -66,7 +66,7 @@ public sealed class FolgespalteTests
     [Test]
     public void Die_Position_entscheidet_nicht_die_Reihenfolge_der_Liste()
     {
-        Spaltenzeile[] verdreht = [Spalten[2], Spalten[0], Spalten[1]];
+        Spaltenstand[] verdreht = [Spalten[2], Spalten[0], Spalten[1]];
 
         var wahl = (Spaltenwahl.Gewaehlt)Folgespalte.Bestimme(verdreht, "Bereit", null);
 

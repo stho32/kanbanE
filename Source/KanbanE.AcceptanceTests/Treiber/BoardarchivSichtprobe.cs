@@ -18,6 +18,7 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
             new("DELETE", BeschreibungApi.Spaltenentfernenweg),
             new("POST", boardpfad + "/benutzt"),
             new("POST", boardpfad + "/bewegen", """{"aufgabe":"0d9a3f10-7b6c-4c53-9a1d-2c2f4d0a1b11","spalte":1,"index":0}"""),
+            new("POST", boardpfad + "/ziehen", """{"von":"Zu erledigen"}"""),
             new("GET", boardpfad + "/info"),
             new("PUT", boardpfad + "/info", """{"text":"Probe","version":1}"""),
             new("PUT", boardpfad + "/titel", """{"titel":"Probe"}"""),

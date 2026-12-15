@@ -424,9 +424,9 @@ internal sealed class PlatzRepository
         return boards[0];
     }
 
-    internal Task<List<Spaltenzeile>> LiesSpaltenDesBoardsAsync(SqlTransaktion tx, int board, CancellationToken ct) =>
+    internal Task<List<Spaltenstand>> LiesSpaltenDesBoardsAsync(SqlTransaktion tx, int board, CancellationToken ct) =>
         tx.LiesAsync(LiesSpaltenDesBoards, [new("@BoardId", board)],
-            leser => new Spaltenzeile(leser.GetInt32(0), leser.GetString(1), leser.GetInt32(2), leser.GetBoolean(3)), ct);
+            leser => new Spaltenstand(leser.GetInt32(0), leser.GetString(1), leser.GetInt32(2), leser.GetBoolean(3)), ct);
 
     internal async Task<Spaltenort?> LiesZielspalteAsync(SqlTransaktion tx, int board, int spalte, CancellationToken ct)
     {

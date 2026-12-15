@@ -18,6 +18,7 @@ internal sealed partial class AlsAgent
     private const string SammelWeg = "PATCH /api/aufgaben";
     private const string ReservierenWeg = "POST /api/aufgaben/{guid}/reservierung";
     private const string FreigebenWeg = "DELETE /api/aufgaben/{guid}/reservierung";
+    private const string ZiehenWeg = "POST /api/boards/{slug}/ziehen";
 
     // Tabelle, Schlüsselspalte, Personenspalte (null: nur ein Benutzer), Benutzerspalte.
     public static readonly ImmutableArray<Handlungsspalte> Handlungsspalten =
@@ -45,7 +46,7 @@ internal sealed partial class AlsAgent
     public static readonly ImmutableArray<string> WegeOhnePersonenzeile = ["POST /api/personen", "DELETE /api/aufgaben/{guid}/fortschritt"];
 
     public static IReadOnlyList<string> AlleSchreibwege =>
-        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ReservierenWeg, FreigebenWeg];
+        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg];
 
     // Spielt die Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
     public async Task<IReadOnlyList<(string Weg, int Status, string Code)>> SpieleAlleSchreibwegeAsync(Ziel ziel, string? bearer, string? cookie,
@@ -57,7 +58,7 @@ internal sealed partial class AlsAgent
         async Task<Apiantwort> Schritt(string weg, string methode, string pfad, string? inhalt)
         {
             var koepfe = wer;
-            var brauchtInstanz = weg is ReservierenWeg or FreigebenWeg;
+            var brauchtInstanz = weg is ReservierenWeg or FreigebenWeg or ZiehenWeg;
             if (brauchtInstanz)
             {
                 koepfe = [.. wer, new(Instanzkopf, "handlungsprobe")];
@@ -109,6 +110,7 @@ internal sealed partial class AlsAgent
         await Schritt(FortschrittEntfernenWeg, "DELETE", a + "/fortschritt", null);
         await Schritt(ReservierenWeg, "POST", ReservierungsPfad(aufgabe), null);
         await Schritt(FreigebenWeg, "DELETE", ReservierungsPfad(aufgabe), null);
+        await Schritt(ZiehenWeg, "POST", $"/api/boards/{ziel.Slug}/ziehen", Koerper(new { von = ErsteSpalte }));
         await Schritt(w[18], "POST", "/api/personen", Koerper(new { kuerzel, name = "Agent " + kuerzel, art = "agent" }));
         Assert.That(folge.Select(schritt => schritt.Item1).Distinct(), Is.EquivalentTo(AlleSchreibwege), "jeder Weg der Liste wurde gespielt");
         return folge;

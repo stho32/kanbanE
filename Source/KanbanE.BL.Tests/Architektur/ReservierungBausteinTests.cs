@@ -73,8 +73,9 @@ public sealed class ReservierungBausteinTests
         Assert.That(nennerAusserhalb, Is.EquivalentTo(new[]
         {
             Path.Combine("Aufgaben", "Reservierung", "ReservierungRepository.cs"),
-            Path.Combine("Aufgaben", "Lesen", "AufgabenleseRepository.cs")
-        }), "das Lesen darf die Tabelle nur über den Verbund im Kopf-Lesen nennen; geschrieben wird allein im ReservierungRepository");
+            Path.Combine("Aufgaben", "Lesen", "AufgabenleseRepository.cs"),
+            Path.Combine("Aufgaben", "Ziehen", "Zugkandidaten.cs")
+        }), "das Lesen (und der Vorfilter des Ziehens, nur lesend, I0038) darf die Tabelle nur über den Verbund im Kopf-Lesen nennen; geschrieben wird allein im ReservierungRepository");
     }
 
     private IEnumerable<string> Dateien()
