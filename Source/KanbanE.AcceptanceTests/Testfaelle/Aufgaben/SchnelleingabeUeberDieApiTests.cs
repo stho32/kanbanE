@@ -250,7 +250,7 @@ public sealed class SchnelleingabeUeberDieApiTests
         Assert.That(voll.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.Vollform));
     }
 
-    private static async Task GegebenKlasseUndAnwendungAsync(AufgabeAnlegen fall)
+    internal static async Task GegebenKlasseUndAnwendungAsync(AufgabeAnlegen fall)
     {
         var klasse = await new KlassenApi(fall.Instanz).LegeAnAsync(fall.Superadmin, new Klassenzeile("bug", "Fehler", "red"));
         Assert.That(klasse.Status, Is.EqualTo(201), klasse.Inhalt);
@@ -269,6 +269,6 @@ public sealed class SchnelleingabeUeberDieApiTests
     private static Task<Apiantwort> SendeVorschauAsync(AufgabeAnlegen fall, string cookie, string text) =>
         fall.Instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Weg, JsonSerializer.Serialize(new { text, board = "entwicklung" }), "application/json", cookie));
 
-    private static Task<int> ZaehleAufgabenAsync(AufgabeAnlegen fall) =>
+    internal static Task<int> ZaehleAufgabenAsync(AufgabeAnlegen fall) =>
         Datenbankleser.LiesIntAsync(fall.Testdatenbank, "SELECT COUNT(*) FROM dbo.Aufgabe;");
 }

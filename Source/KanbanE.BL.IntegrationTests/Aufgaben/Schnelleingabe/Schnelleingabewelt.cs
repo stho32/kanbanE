@@ -85,15 +85,16 @@ internal sealed class Schnelleingabewelt : IAsyncDisposable
 
     public SchnelleingabeVorschau Vorschau() => new(Verbindung, Lese.Welt.Uhr);
 
-    public Aufgabenanfrage Anfrage(string titel, Anlagefelder? felder = null, string[]? zustaendige = null, string? board = null) =>
-        new(titel, board ?? Entwicklung.Slug, zustaendige ?? ["mi"], null, null, felder);
+    public Aufgabenanfrage Anfrage(string titel, Anlagefelder? felder = null, string[]? zustaendige = null, string? board = null, string? schluessel = null) =>
+        new(titel, board ?? Entwicklung.Slug, zustaendige ?? ["mi"], null, null, schluessel, felder);
 
     public Task<Aufgabenanlageergebnis> LegeAnAsync(string titel, Anlagefelder? felder = null, string[]? zustaendige = null, AngemeldeterBenutzer? wer = null,
-        Func<Task>? nachDemNachschlag = null) =>
-        Anleger(nachDemNachschlag).AusfuehrenAsync(wer ?? Mi, Anfrage(titel, felder, zustaendige));
+        Func<Task>? nachDemNachschlag = null, string? schluessel = null) =>
+        Anleger(nachDemNachschlag).AusfuehrenAsync(wer ?? Mi, Anfrage(titel, felder, zustaendige, null, schluessel));
 
-    public Task<Aufgabenanlageergebnis> SchnellAsync(string rohtext, string[]? zustaendige = null, AngemeldeterBenutzer? wer = null, Func<Task>? nachDemNachschlag = null) =>
-        LegeAnAsync(rohtext, new Anlagefelder(Schnelleingabe: true), zustaendige, wer, nachDemNachschlag);
+    public Task<Aufgabenanlageergebnis> SchnellAsync(string rohtext, string[]? zustaendige = null, AngemeldeterBenutzer? wer = null, Func<Task>? nachDemNachschlag = null,
+        string? schluessel = null) =>
+        LegeAnAsync(rohtext, new Anlagefelder(Schnelleingabe: true), zustaendige, wer, nachDemNachschlag, schluessel);
 
     public Task<Vorschauergebnis> VorschauAsync(string text, AngemeldeterBenutzer? wer = null, string? board = null) =>
         Vorschau().AusfuehrenAsync(wer ?? Mi, new Vorschauanfrage(text, board ?? Entwicklung.Slug));
