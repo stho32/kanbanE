@@ -13,7 +13,7 @@ namespace KanbanE.BL.Aufgaben;
 // Interactor der Interaction I0094: Aufgabe, Zuständige, Platz oben, Historie und Nummer entstehen in einer Transaktion;
 // die Nummer kommt zuletzt, damit die Sperre auf dem Zähler nur bis zum Commit über einer einzigen Anweisung liegt.
 // Mit `key` (R00146, ADR-0100) sucht der Weg zuerst den Schlüssel auf dem Board: ein Treffer ist ein Lesen und schreibt nichts; ohne Treffer entscheidet
-// PK_AufgabeSchluessel gleichzeitige Anlagen (der Schlüssel entsteht nach dem Platz und vor der Nummer), der Verlierer rollt zurück und liest.
+// UQ_AufgabeSchluessel_Schluessel gleichzeitige Anlagen (der Schlüssel entsteht nach dem Platz und vor der Nummer), der Verlierer rollt zurück und liest.
 public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreignisverteiler verteiler, Func<Guid> neueKennung)
 {
     private readonly SqlZugriff _sql = new();

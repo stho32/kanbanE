@@ -6,7 +6,8 @@ using static KanbanE.BL.IntegrationTests.Aufgaben.Schluessel.SchluesselWelt;
 
 namespace KanbanE.BL.IntegrationTests.Aufgaben.Schluessel;
 
-// R00146 B1495 (Migration 0049, ADR-0100), Angriffsmatrix I0039 I: die Tabelle hält genau einen Schlüssel je Board und genau eine Karte je Schlüssel, binär verglichen, ohne Kaskade.
+// R00146 B1495 (Migration 0049, ADR-0100), Angriffsmatrix I0039 I: die Tabelle hält genau einen Schlüssel je Karte und Board und genau eine Karte je Schlüssel, binär verglichen, ohne Kaskade;
+// Primärschlüssel, Fremdschlüssel und fachlicher Schlüssel folgen der Schemaregel (ADR-0049 Festlegung 4).
 [TestFixture]
 public sealed class SchluesselSchemaTests
 {
@@ -49,13 +50,13 @@ public sealed class SchluesselSchemaTests
         var kollation = await ZeileAsync(welt,
             "SELECT collation_name FROM sys.columns WHERE object_id = OBJECT_ID('dbo.AufgabeSchluessel') AND name = 'Schluessel';");
 
-        Assert.That(spalten, Is.EqualTo("BoardId,Schluessel,AufgabeId"));
-        Assert.That(constraints, Is.EqualTo("CK_AufgabeSchluessel_Laenge,FK_AufgabeSchluessel_Platz,PK_AufgabeSchluessel,UQ_AufgabeSchluessel_Karte"));
+        Assert.That(spalten, Is.EqualTo("BoardId,AufgabeId,Schluessel"));
+        Assert.That(constraints, Is.EqualTo("CK_AufgabeSchluessel_Laenge,FK_AufgabeSchluessel_Aufgabe,FK_AufgabeSchluessel_Board,PK_AufgabeSchluessel,UQ_AufgabeSchluessel_Schluessel"));
         Assert.That(kollation, Is.EqualTo("Latin1_General_100_BIN2"));
     }
 
     [Test]
-    public async Task Wenn_derselbe_Schluessel_im_selben_Board_ein_zweites_Mal_eingefuegt_wird_dann_scheitert_es_am_PK_mit_2627_und_der_Name_steht_in_der_Meldung()
+    public async Task Wenn_derselbe_Schluessel_im_selben_Board_ein_zweites_Mal_eingefuegt_wird_dann_scheitert_es_an_UQ_Schluessel_mit_2627_und_der_Name_steht_in_der_Meldung()
     {
         var (welt, erste, boardId) = await MitKarteAsync();
         await using var _ = welt;
@@ -66,12 +67,12 @@ public sealed class SchluesselSchemaTests
         Assert.DoesNotThrowAsync(() => FuegeEinAsync(welt, boardId, "K4", zweite));
 
         Assert.That(fehler!.Number, Is.EqualTo(2627));
-        Assert.That(fehler.Message, Does.Contain("PK_AufgabeSchluessel"));
+        Assert.That(fehler.Message, Does.Contain("UQ_AufgabeSchluessel_Schluessel"));
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeSchluessel;"), Is.EqualTo(2), "k4 und K4 sind verschieden");
     }
 
     [Test]
-    public async Task Wenn_eine_Karte_einen_zweiten_Schluessel_bekommt_dann_scheitert_es_an_UQ_Karte_mit_2627()
+    public async Task Wenn_eine_Karte_einen_zweiten_Schluessel_bekommt_dann_scheitert_es_am_PK_mit_2627()
     {
         var (welt, erste, boardId) = await MitKarteAsync();
         await using var _ = welt;
@@ -79,19 +80,19 @@ public sealed class SchluesselSchemaTests
 
         var fehler = Assert.ThrowsAsync<SqlException>(() => FuegeEinAsync(welt, boardId, "k5", erste));
 
-        Assert.That((fehler!.Number, fehler.Message.Contains("UQ_AufgabeSchluessel_Karte")), Is.EqualTo((2627, true)));
+        Assert.That((fehler!.Number, fehler.Message.Contains("PK_AufgabeSchluessel")), Is.EqualTo((2627, true)));
     }
 
     [Test]
-    public async Task Wenn_die_Karte_nicht_auf_dem_Board_liegt_oder_nicht_existiert_dann_scheitert_der_Fremdschluessel_mit_547()
+    public async Task Wenn_das_Board_oder_die_Karte_nicht_existiert_dann_scheitert_der_Fremdschluessel_mit_547()
     {
         var (welt, erste, boardId) = await MitKarteAsync();
         await using var _ = welt;
 
-        var fremdeKarte = Assert.ThrowsAsync<SqlException>(() => FuegeEinAsync(welt, boardId + 999, "k4", erste));
+        var gibtsKeinBoard = Assert.ThrowsAsync<SqlException>(() => FuegeEinAsync(welt, boardId + 999, "k4", erste));
         var gibtsNicht = Assert.ThrowsAsync<SqlException>(() => FuegeEinAsync(welt, boardId, "k4", Guid.NewGuid()));
 
-        Assert.That(fremdeKarte!.Number, Is.EqualTo(547));
+        Assert.That(gibtsKeinBoard!.Number, Is.EqualTo(547));
         Assert.That(gibtsNicht!.Number, Is.EqualTo(547));
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeSchluessel;"), Is.Zero);
     }
@@ -118,19 +119,6 @@ public sealed class SchluesselSchemaTests
         var fehler = Assert.CatchAsync<SqlException>(() => FuegeEinAsync(welt, boardId, new string('y', 257), zweite));
 
         Assert.That(fehler!.Number, Is.AnyOf(547, 2628, 8152));
-        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeSchluessel;"), Is.EqualTo(1));
-    }
-
-    [Test]
-    public async Task Wenn_die_Karte_samt_Platz_geloescht_werden_soll_dann_verhindert_der_Fremdschluessel_es_und_es_kaskadiert_nichts()
-    {
-        var (welt, erste, boardId) = await MitKarteAsync();
-        await using var _ = welt;
-        await FuegeEinAsync(welt, boardId, "k4", erste);
-
-        var fehler = Assert.CatchAsync<SqlException>(() => Datenbank.FuehreAusAsync(welt.Verbindung, $"DELETE FROM dbo.Platz WHERE AufgabeId = '{erste}';"));
-
-        Assert.That(fehler!.Number, Is.EqualTo(547));
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeSchluessel;"), Is.EqualTo(1));
     }
 }

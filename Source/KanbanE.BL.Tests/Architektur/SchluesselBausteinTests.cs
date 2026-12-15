@@ -34,7 +34,7 @@ public sealed class SchluesselBausteinTests
         Assert.That(text, Does.Contain("SqlEindeutigkeitsverletzung.NenntSchluessel(fehler.Number, fehler.Message, Schluesselname)"));
         Assert.That(text, Does.Not.Contain("SqlEindeutigkeit.WurdeVerletzt"), "die Contains-Prüfung über den Meldungstext verwechselt Schlüsselwerte mit Namen");
         Assert.That(Regex.IsMatch(text, @"Message\s*\.\s*Contains"), Is.False);
-        Assert.That(text, Does.Contain("\"PK_AufgabeSchluessel\""));
+        Assert.That(text, Does.Contain("\"UQ_AufgabeSchluessel_Schluessel\""));
     }
 
     [Test]

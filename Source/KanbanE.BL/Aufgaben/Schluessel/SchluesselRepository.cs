@@ -8,7 +8,7 @@ namespace KanbanE.BL.Aufgaben.Schluessel;
 // Suche und Einfügen vergleichen binär über die Spalte (Latin1_General_100_BIN2) und nehmen nur die Speicherform der Schluesselregel; der Wert ist immer ein Parameter.
 internal sealed class SchluesselRepository
 {
-    private const string Schluesselname = "PK_AufgabeSchluessel";
+    private const string Schluesselname = "UQ_AufgabeSchluessel_Schluessel";
 
     // Die Karte des Schlüssels mit ihrem gespeicherten Stand: ein Treffer ist per Konstruktion eine Karte dieses Boards (Fremdschlüssel auf dbo.Platz).
     private static readonly string LiesKarte = $$"""
@@ -52,7 +52,7 @@ internal sealed class SchluesselRepository
         return karte with { Zustaendige = new Kuerzelliste(kuerzel) };
     }
 
-    // Fängt allein die Verletzung von PK_AufgabeSchluessel (Fehlernummer und Name des Schlüssels ohne den Wert in der Meldung); jede andere Verletzung bleibt ein Fehler.
+    // Fängt allein die Verletzung von UQ_AufgabeSchluessel_Schluessel (Fehlernummer und Name des Schlüssels ohne den Wert in der Meldung); jede andere Verletzung bleibt ein Fehler.
     public async Task FuegeEinAsync(SqlTransaktion tx, int boardId, Guid aufgabeId, string schluessel, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@Schluessel", schluessel), new("@AufgabeId", aufgabeId)];

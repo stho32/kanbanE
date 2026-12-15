@@ -6,7 +6,7 @@ using static KanbanE.BL.IntegrationTests.Aufgaben.Schluessel.SchluesselWelt;
 
 namespace KanbanE.BL.IntegrationTests.Aufgaben.Schluessel;
 
-// R00146 B1497 (I0039), Angriffsmatrix I0039 B, C11: Suche und Einfügen des Repositorys gegen SQL Server; der Fang gilt allein PK_AufgabeSchluessel und liest den Schlüsselwert nie als Namen.
+// R00146 B1497 (I0039), Angriffsmatrix I0039 B, C11: Suche und Einfügen des Repositorys gegen SQL Server; der Fang gilt allein UQ_AufgabeSchluessel_Schluessel und liest den Schlüsselwert nie als Namen.
 [TestFixture]
 public sealed class SchluesselRepositoryTests
 {
@@ -57,11 +57,11 @@ public sealed class SchluesselRepositoryTests
         Assert.That(fehler.ToString(), Does.Not.Contain(wert));
     }
 
-    // Matrix C11: ein anderer Eindeutigkeitsfehler (zweiter Schlüssel für dieselbe Karte, UQ) bleibt eine SqlException; der Fang verwechselt ihn nicht mit dem Wettlauf,
-    // auch dann nicht, wenn der Schlüsselwert wie der Name des Primärschlüssels lautet.
+    // Matrix C11: ein anderer Eindeutigkeitsfehler (zweiter Schlüssel für dieselbe Karte, PK) bleibt eine SqlException; der Fang verwechselt ihn nicht mit dem Wettlauf,
+    // auch dann nicht, wenn der Schlüsselwert wie der Name der Beschränkung des Wettlaufs lautet.
     [TestCase("k5")]
-    [TestCase("PK_AufgabeSchluessel")]
-    public async Task Wenn_die_Karte_schon_einen_Schluessel_hat_dann_bleibt_die_Verletzung_von_UQ_eine_SqlException_und_ist_kein_Wettlauf(string zweiterSchluessel)
+    [TestCase("UQ_AufgabeSchluessel_Schluessel")]
+    public async Task Wenn_die_Karte_schon_einen_Schluessel_hat_dann_bleibt_die_Verletzung_von_PK_eine_SqlException_und_ist_kein_Wettlauf(string zweiterSchluessel)
     {
         var (welt, boardId, erste, _) = await ZweiKartenAsync();
         await using var _ = welt;
@@ -72,7 +72,7 @@ public sealed class SchluesselRepositoryTests
             InTransaktionAsync(welt, async tx => { await repository.FuegeEinAsync(tx, boardId, erste, zweiterSchluessel, CancellationToken.None); return 0; }));
 
         Assert.That(fehler!.Number, Is.EqualTo(2627));
-        Assert.That(fehler.Message, Does.Contain("UQ_AufgabeSchluessel_Karte"));
+        Assert.That(fehler.Message, Does.Contain("PK_AufgabeSchluessel"));
     }
 
     [Test]
@@ -82,8 +82,8 @@ public sealed class SchluesselRepositoryTests
         await using var _ = welt;
         var repository = new SchluesselRepository();
 
-        await InTransaktionAsync(welt, async tx => { await repository.FuegeEinAsync(tx, boardId, erste, "PK_AufgabeSchluessel", CancellationToken.None); return 0; });
-        var treffer = await InTransaktionAsync(welt, tx => repository.SucheAsync(tx, boardId, "PK_AufgabeSchluessel", CancellationToken.None));
+        await InTransaktionAsync(welt, async tx => { await repository.FuegeEinAsync(tx, boardId, erste, "UQ_AufgabeSchluessel_Schluessel", CancellationToken.None); return 0; });
+        var treffer = await InTransaktionAsync(welt, tx => repository.SucheAsync(tx, boardId, "UQ_AufgabeSchluessel_Schluessel", CancellationToken.None));
 
         Assert.That(treffer!.Id, Is.EqualTo(erste));
     }
