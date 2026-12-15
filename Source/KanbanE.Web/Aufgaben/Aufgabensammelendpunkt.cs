@@ -30,7 +30,7 @@ internal static class Aufgabensammelendpunkt
             .BeschreibeKoerper<Sammeleingabe>().Produces<Sammelantwort>()
             .FehlerMitEintrag(400, "sammel.doppelt | aufgabe.ungueltig | beschreibung.ungueltig | beschreibung.zu-lang | version.ungueltig | titel.ungueltig | klasse.unbekannt "
                 + "| labels.ungueltig | faellig.ungueltig", "sammel.leer | sammel.zu-gross | anfrage.ungueltig")
-            .FehlerMitEintrag(403, "recht.fehlt").FehlerMitEintrag(404, "aufgabe.nicht-gefunden").FehlerMitEintrag(409, "aufgabe.veraltet")
+            .FehlerMitEintrag(403, "recht.fehlt").FehlerMitEintrag(404, "aufgabe.nicht-gefunden").FehlerMitEintrag(409, "aufgabe.veraltet", "sammel.konflikt")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
@@ -110,6 +110,7 @@ internal static class Aufgabensammelendpunkt
         Sammelaenderungsergebnis.EintragNichtGefunden fehlt => WeiseAb(kontext, 404, "aufgabe.nicht-gefunden", fehlt.Eintrag),
         Sammelaenderungsergebnis.EintragOhneRecht verboten => WeiseAb(kontext, 403, "recht.fehlt", verboten.Eintrag),
         Sammelaenderungsergebnis.EintragVeraltet veraltet => WeiseAb(kontext, 409, "aufgabe.veraltet", veraltet.Eintrag),
+        Sammelaenderungsergebnis.Konflikt => WeiseAb(kontext, 409, "sammel.konflikt"),
         _ => throw new InvalidOperationException("Unbekannter Ausgang beim Ändern vieler Aufgaben.")
     };
 

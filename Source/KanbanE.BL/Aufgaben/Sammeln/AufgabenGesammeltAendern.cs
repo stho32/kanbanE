@@ -5,6 +5,8 @@ using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Fremdtext;
 using KanbanE.BL.Klassenvorgabe;
+using Microsoft.Data.SqlClient;
+using Serilog;
 
 namespace KanbanE.BL.Aufgaben.Sammeln;
 
@@ -14,6 +16,7 @@ namespace KanbanE.BL.Aufgaben.Sammeln;
 public sealed class AufgabenGesammeltAendern
 {
     private const string Meldungsart = "aufgaben.geaendert";
+    private const int VerklemmungsOpfer = 1205;
 
     private readonly string _verbindung;
     private readonly TimeProvider _uhr;
@@ -57,8 +60,7 @@ public sealed class AufgabenGesammeltAendern
 
         var eintraege = ((Sammelformergebnis.Geprueft)form!).Eintraege;
         var jetzt = _uhr.GetUtcNow();
-        var schreibung = await _sql.MitVerbindungAsync(_verbindung,
-            sql => sql.InTransaktionAsync(tx => SchreibeAsync(tx, benutzer, eintraege, jetzt, ct), ct), ct);
+        var schreibung = await SchreibeMitWiederholungAsync(benutzer, eintraege, jetzt, ct);
         foreach (var meldung in schreibung.Meldungen)
         {
             await _verteiler.MeldenAsync(meldung);
@@ -66,6 +68,34 @@ public sealed class AufgabenGesammeltAendern
 
         return schreibung.Ergebnis;
     }
+
+    // Wird der Aufruf Opfer einer Verklemmung der Datenbank (1205), ist nichts geschrieben: er läuft genau einmal von vorn, mit neuer Verbindung und neuer Transaktion und nach einer
+    // kurzen, zufälligen Pause, damit die beiden Gegner nicht im Gleichschritt wieder aufeinandertreffen. Wird auch er Opfer, ist das Ergebnis Konflikt (409), nie eine Ausnahme.
+    private async Task<Sammelschreibung> SchreibeMitWiederholungAsync(AngemeldeterBenutzer benutzer, IReadOnlyList<Sammeleintrag> eintraege, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        try
+        {
+            return await VersuchAsync(benutzer, eintraege, jetzt, ct);
+        }
+        catch (SqlException fehler) when (fehler.Number == VerklemmungsOpfer)
+        {
+            Log.Warning("sammel.verklemmt versuch={Versuch} eintraege={Eintraege}", 1, eintraege.Count);
+        }
+
+        await Task.Delay(Random.Shared.Next(10, 60), ct);
+        try
+        {
+            return await VersuchAsync(benutzer, eintraege, jetzt, ct);
+        }
+        catch (SqlException fehler) when (fehler.Number == VerklemmungsOpfer)
+        {
+            Log.Warning("sammel.verklemmt versuch={Versuch} eintraege={Eintraege}", 2, eintraege.Count);
+            return Sammelschreibung.Ohne(new Sammelaenderungsergebnis.Konflikt());
+        }
+    }
+
+    private Task<Sammelschreibung> VersuchAsync(AngemeldeterBenutzer benutzer, IReadOnlyList<Sammeleintrag> eintraege, DateTimeOffset jetzt, CancellationToken ct) =>
+        _sql.MitVerbindungAsync(_verbindung, sql => sql.InTransaktionAsync(tx => SchreibeAsync(tx, benutzer, eintraege, jetzt, ct), ct), ct);
 
     // Was ohne Datenbank feststeht: null heißt „weiter zur Transaktion“.
     private static Sammelaenderungsergebnis? Abweisung(Sammelzaehlergebnis gezaehlt, Sammelformergebnis? form) => (gezaehlt, form) switch
