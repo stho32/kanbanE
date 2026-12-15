@@ -22,6 +22,7 @@
     laedt: "Spalten werden geladen …",
     anlegen: "Spalte wird angelegt …",
     benennen: "Spaltenname wird gespeichert …",
+    einstellen: "Die Einstellungen werden gespeichert …",
     ordnen: "Spalte wird geordnet …",
     entfernen: "Spalte wird entfernt …",
     live: "Spalten geändert. Liste wird aktualisiert …",
@@ -69,7 +70,7 @@
 
     verwirf();
     ansicht = { slug: liesSlug(treffer[1]), hash: window.location.hash, spalten: null, sendet: null, lesung: 0, formular: null, ordnung: null,
-      zeilenmeldung: null, schliesseStrom: null, mussNachlesen: false };
+      zeilenmeldung: null, schliesseStrom: null, mussNachlesen: false, entwuerfe: {}, einstellfehler: {} };
     seite.zeigeNur(["spalten"]);
     seite.setzeZustand("angemeldet");
     seite.setzeTitel("Spalten");
@@ -202,11 +203,31 @@
   }
 
   function uebernimmSpalten(kontext, spalten, fokus) {
-    kontext.spalten = spalten.map(spalte => ({ id: spalte.id, name: spalte.name, anzahl: spalte.anzahl, abschluss: spalte.abschluss === true }));
+    kontext.spalten = spalten.map(spalte => ({ id: spalte.id, name: spalte.name, anzahl: spalte.anzahl, abschluss: spalte.abschluss === true,
+      einstellungen: liesEinstellungen(spalte.einstellungen) }));
+    // Ein Entwurf oder Fehler gehört zur Spalte über ihre Id; fehlt die Spalte nach dem Nachlesen, entfallen beide.
+    for (const verzeichnis of [kontext.entwuerfe, kontext.einstellfehler]) {
+      for (const schluessel of Object.keys(verzeichnis)) {
+        if (!kontext.spalten.some(spalte => String(spalte.id) === schluessel)) delete verzeichnis[schluessel];
+      }
+    }
+
     const fokusVorher = fokus ?? merkeFokus();
     zeichneListe(kontext);
     stelleFokusWieder(fokusVorher);
     if (kontext.formular?.art === "anlegen") baueStellenauswahl(kontext);
+  }
+
+  // Der Stand der fünf Einstellungen, wie der Server ihn nennt; eine fehlende oder kaputte Angabe gilt als Vorgabe.
+  function liesEinstellungen(roh) {
+    const wert = roh && typeof roh === "object" ? roh : {};
+    return {
+      wipGrenze: Number.isInteger(wert.wipGrenze) ? wert.wipGrenze : null,
+      notiz: typeof wert.notiz === "string" ? wert.notiz : null,
+      farbe: typeof wert.farbe === "string" ? wert.farbe : null,
+      eigentuemer: typeof wert.eigentuemer === "string" ? wert.eigentuemer : null,
+      datumstrenner: wert.datumstrenner === true
+    };
   }
 
   function merkeFokus() {
@@ -274,9 +295,98 @@
       baueOrdnen(spalte, "runter", "↓", " nach unten", istLetzte, 1),
       baueKnopf(spalte, "umbenennen", "Umbenennen", " umbenennen", ereignis => oeffneUmbenennen(kontext, spalte, ereignis.currentTarget)),
       baueKnopf(spalte, "entfernen", "Entfernen", " entfernen", ereignis => oeffneEntfernen(kontext, spalte, ereignis.currentTarget)));
-    zeile.append(position, daten, aktionen);
+    zeile.append(position, daten, aktionen, baueEinstellungen(kontext, spalte));
     if (kontext.zeilenmeldung?.spalte === spalte.id) zeile.append(baueZeilenmeldung(kontext.zeilenmeldung.text));
     return zeile;
+  }
+
+  function baueEinstellungen(kontext, spalte) {
+    return kanbanE.spaltenEinstellungen.baue(spalte, {
+      stand: spalte.einstellungen,
+      entwurf: kontext.entwuerfe[spalte.id] ?? {},
+      fehler: kontext.einstellfehler[spalte.id] ?? {},
+      gesperrt: kontext.sendet !== null && kontext.sendet !== undefined,
+      beiEntwurf: (feld, text) => {
+        kontext.entwuerfe[spalte.id] = { ...(kontext.entwuerfe[spalte.id] ?? {}), [feld]: text };
+        delete (kontext.einstellfehler[spalte.id] ?? {})[feld];
+      },
+      beiAenderung: (feld, wert) => pruefeUndSendeEinstellung(kontext, spalte, feld, wert),
+      beiVerwerfen: feld => {
+        delete (kontext.entwuerfe[spalte.id] ?? {})[feld];
+        delete (kontext.einstellfehler[spalte.id] ?? {})[feld];
+        zeichneListeMitFokus(kontext, { spalte: String(spalte.id), aktion: feld });
+      }
+    });
+  }
+
+  function zeichneListeMitFokus(kontext, fokus) {
+    zeichneListe(kontext);
+    stelleFokusWieder(fokus);
+  }
+
+  // ---- Einstellungen: nur Geändertes senden; leer, „keine“ und „–“ setzen mit null zurück; Bereichs- und Längenfehler stehen vor dem Senden am Feld, die Eingabe bleibt.
+
+  function pruefeUndSendeEinstellung(kontext, spalte, feld, wert) {
+    if (!gilt(kontext) || kontext.spalten === null) return;
+
+    const fokus = { spalte: String(spalte.id), aktion: feld };
+    const einstellungen = kanbanE.spaltenEinstellungen;
+    const stand = spalte.einstellungen;
+    let neu;
+    if (feld === "wipGrenze" || feld === "notiz") {
+      const pruefung = feld === "wipGrenze" ? einstellungen.pruefeWip(wert) : einstellungen.pruefeNotiz(wert);
+      if (pruefung.fehler) {
+        kontext.einstellfehler[spalte.id] = { ...(kontext.einstellfehler[spalte.id] ?? {}), [feld]: pruefung.fehler };
+        zeichneListeMitFokus(kontext, fokus);
+        return;
+      }
+
+      neu = pruefung.wert;
+    } else if (feld === "datumstrenner") {
+      neu = wert === true;
+    } else {
+      neu = wert === "" ? null : wert;
+    }
+
+    delete (kontext.einstellfehler[spalte.id] ?? {})[feld];
+    const unveraendert = (stand[feld] ?? null) === neu;
+    if (unveraendert) {
+      delete (kontext.entwuerfe[spalte.id] ?? {})[feld];
+      zeichneListeMitFokus(kontext, fokus);
+      return;
+    }
+
+    if (kontext.sendet) {
+      zeichneListeMitFokus(kontext, fokus);
+      return;
+    }
+
+    sendeEinstellung(kontext, spalte.id, feld, neu);
+  }
+
+  async function sendeEinstellung(kontext, spalteId, feld, neu) {
+    const fokus = { spalte: String(spalteId), aktion: feld };
+    const antwort = await sende(kontext, "einstellen", spalteId, "PATCH", "/einstellungen", { [feld]: neu });
+    if (!antwort) return;
+
+    if (antwort.status === 200) {
+      const eintrag = kontext.spalten.find(spalte => spalte.id === spalteId);
+      if (eintrag) eintrag.einstellungen = liesEinstellungen(antwort.inhalt?.einstellungen);
+      delete (kontext.entwuerfe[spalteId] ?? {})[feld];
+      delete (kontext.einstellfehler[spalteId] ?? {})[feld];
+      zeichneListeMitFokus(kontext, fokus);
+      return;
+    }
+
+    const zuordnung = antwort.status === 400 ? kanbanE.spaltenEinstellungen.serverfehler(antwort.inhalt?.fehler) : null;
+    if (zuordnung) {
+      kontext.einstellfehler[spalteId] = { ...(kontext.einstellfehler[spalteId] ?? {}), [zuordnung[0]]: zuordnung[1] };
+      zeichneListeMitFokus(kontext, { spalte: String(spalteId), aktion: zuordnung[0] });
+      return;
+    }
+
+    zeichneListeMitFokus(kontext, fokus);
+    await behandleFehlerAmZeilenort(kontext, antwort, spalteId);
   }
 
   function baueKnopf(spalte, aktion, text, beschriftung, beiKlick) {
@@ -729,6 +839,7 @@
     }
 
     nameDomElement.readOnly = sperren;
+    for (const feld of document.querySelectorAll("#spalten-liste .se-felder :is(input[type=text], input[type=number])")) feld.readOnly = sperren;
   }
 
   element("ordnung-abbrechen").addEventListener("click", () => schliesseOrdnung(true));

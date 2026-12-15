@@ -1,0 +1,100 @@
+/* Einrichten · Spalten, Einstellungen je Spalte (I0076, Artboard D0008 #spalten-einstellungen): aus dem Artboard übernommen, Selektoren unter #spalten. */
+#spalten{--kd-spalte-anteil:100%;
+  --kd-c-yellow:light-dark(oklch(0.97 0.06 98),oklch(0.31 0.045 98));
+  --kd-c-yellow-line:light-dark(oklch(0.8 0.14 95),oklch(0.72 0.14 98));
+  --kd-c-amber:light-dark(oklch(0.955 0.05 80),oklch(0.31 0.045 75));
+  --kd-c-amber-line:light-dark(oklch(0.72 0.14 70),oklch(0.72 0.14 75));
+  --kd-c-orange:light-dark(oklch(0.95 0.045 55),oklch(0.31 0.045 52));
+  --kd-c-orange-line:light-dark(oklch(0.66 0.16 50),oklch(0.72 0.14 52));
+  --kd-c-red:light-dark(oklch(0.95 0.04 25),oklch(0.31 0.045 27));
+  --kd-c-red-line:light-dark(oklch(0.58 0.19 27),oklch(0.72 0.14 27));
+  --kd-c-rose:light-dark(oklch(0.95 0.035 5),oklch(0.31 0.045 5));
+  --kd-c-rose-line:light-dark(oklch(0.6 0.17 5),oklch(0.72 0.14 5));
+  --kd-c-pink:light-dark(oklch(0.95 0.035 345),oklch(0.31 0.045 345));
+  --kd-c-pink-line:light-dark(oklch(0.64 0.18 345),oklch(0.72 0.14 345));
+  --kd-c-magenta:light-dark(oklch(0.95 0.035 325),oklch(0.31 0.045 325));
+  --kd-c-magenta-line:light-dark(oklch(0.56 0.18 325),oklch(0.72 0.14 325));
+  --kd-c-violet:light-dark(oklch(0.95 0.03 300),oklch(0.31 0.045 300));
+  --kd-c-violet-line:light-dark(oklch(0.54 0.15 300),oklch(0.72 0.14 300));
+  --kd-c-indigo:light-dark(oklch(0.95 0.03 275),oklch(0.31 0.045 275));
+  --kd-c-indigo-line:light-dark(oklch(0.5 0.15 275),oklch(0.72 0.14 275));
+  --kd-c-blue:light-dark(oklch(0.95 0.03 250),oklch(0.31 0.045 250));
+  --kd-c-blue-line:light-dark(oklch(0.56 0.14 250),oklch(0.72 0.14 250));
+  --kd-c-sky:light-dark(oklch(0.955 0.03 230),oklch(0.31 0.045 230));
+  --kd-c-sky-line:light-dark(oklch(0.66 0.12 230),oklch(0.72 0.14 230));
+  --kd-c-cyan:light-dark(oklch(0.955 0.03 205),oklch(0.31 0.045 205));
+  --kd-c-cyan-line:light-dark(oklch(0.66 0.11 205),oklch(0.72 0.14 205));
+  --kd-c-teal:light-dark(oklch(0.955 0.03 180),oklch(0.31 0.045 180));
+  --kd-c-teal-line:light-dark(oklch(0.6 0.1 180),oklch(0.72 0.14 180));
+  --kd-c-green:light-dark(oklch(0.955 0.04 150),oklch(0.31 0.045 150));
+  --kd-c-green-line:light-dark(oklch(0.6 0.13 150),oklch(0.72 0.14 150));
+  --kd-c-lime:light-dark(oklch(0.96 0.05 125),oklch(0.31 0.045 125));
+  --kd-c-lime-line:light-dark(oklch(0.7 0.16 125),oklch(0.72 0.14 125));
+  --kd-c-grey:light-dark(oklch(0.935 0.006 250),oklch(0.3 0.006 250));
+  --kd-c-grey-line:light-dark(oklch(0.58 0.012 250),oklch(0.66 0.012 250));
+}
+.se-felder{grid-column:1/-1;display:grid;align-items:start;gap:12px;
+  grid-template-columns:144px minmax(0,1fr) 144px 120px 112px}
+.se-felder .feld{align-content:start}
+.se-felder .hin,.se-felder .fehler{font-size:12px}
+.se-zaehler{justify-self:end;font:12px/1.5 var(--kd-mono)}
+.se-wahl{display:grid;gap:4px;min-width:0}
+.se-wahl summary{cursor:pointer;list-style:none}
+.se-wert{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.se-wahl .se-wert::after{content:"";margin-left:auto;width:6px;height:6px;border:solid currentColor;
+  border-width:0 1px 1px 0;transform:rotate(45deg) translateY(-2px)}
+.se-wahl[open] .se-wert::after{transform:rotate(225deg)}
+.se-wahl summary::-webkit-details-marker{display:none}
+.se-palette{display:grid;gap:8px;padding:8px;background:var(--kd-bg);border:1px solid var(--kd-line)}
+.se-palette label{display:flex;align-items:center;gap:6px;min-height:var(--kd-ziel);padding:4px;
+  background:var(--kd-surface);cursor:pointer}
+.se-palette input{margin:0;accent-color:var(--kd-accent-ink)}
+.se-palette label:has(:checked){outline:2px solid var(--kd-accent-ink);outline-offset:-2px;font-weight:600}
+.se-palette label:focus-within{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.se-muster{width:18px;height:18px;flex:none;border:1px solid var(--kd-feld-rand);background:var(--kd-surface)}
+#spalten [data-farbe]>.se-muster{background:var(--strich)}
+#spalten .se-palette [data-farbe]{background:color-mix(in oklab,var(--ton) var(--kd-spalte-anteil),var(--kd-surface))}
+#spalten [data-farbe="yellow"]{--ton:var(--kd-c-yellow);--strich:var(--kd-c-yellow-line)}
+#spalten [data-farbe="amber"]{--ton:var(--kd-c-amber);--strich:var(--kd-c-amber-line)}
+#spalten [data-farbe="orange"]{--ton:var(--kd-c-orange);--strich:var(--kd-c-orange-line)}
+#spalten [data-farbe="red"]{--ton:var(--kd-c-red);--strich:var(--kd-c-red-line)}
+#spalten [data-farbe="rose"]{--ton:var(--kd-c-rose);--strich:var(--kd-c-rose-line)}
+#spalten [data-farbe="pink"]{--ton:var(--kd-c-pink);--strich:var(--kd-c-pink-line)}
+#spalten [data-farbe="magenta"]{--ton:var(--kd-c-magenta);--strich:var(--kd-c-magenta-line)}
+#spalten [data-farbe="violet"]{--ton:var(--kd-c-violet);--strich:var(--kd-c-violet-line)}
+#spalten [data-farbe="indigo"]{--ton:var(--kd-c-indigo);--strich:var(--kd-c-indigo-line)}
+#spalten [data-farbe="blue"]{--ton:var(--kd-c-blue);--strich:var(--kd-c-blue-line)}
+#spalten [data-farbe="sky"]{--ton:var(--kd-c-sky);--strich:var(--kd-c-sky-line)}
+#spalten [data-farbe="cyan"]{--ton:var(--kd-c-cyan);--strich:var(--kd-c-cyan-line)}
+#spalten [data-farbe="teal"]{--ton:var(--kd-c-teal);--strich:var(--kd-c-teal-line)}
+#spalten [data-farbe="green"]{--ton:var(--kd-c-green);--strich:var(--kd-c-green-line)}
+#spalten [data-farbe="lime"]{--ton:var(--kd-c-lime);--strich:var(--kd-c-lime-line)}
+#spalten [data-farbe="grey"]{--ton:var(--kd-c-grey);--strich:var(--kd-c-grey-line)}
+@supports selector(details::details-content){
+  .se-wahl{display:contents}
+  .se-wahl::details-content{grid-column:1/-1;order:1}
+  .se-wahl:not([open])::details-content{display:none}
+  .se-palette{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+}
+.se-schalter{display:flex;align-items:center;gap:8px;min-height:var(--kd-ziel);cursor:pointer}
+.se-schalter input{appearance:none;display:grid;align-items:center;margin:0;width:52px;height:32px;
+  padding:0 6px;border:2px solid var(--kd-muted);border-radius:16px;background:var(--kd-sunken)}
+.se-schalter input::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--kd-muted)}
+.se-schalter input:checked{background:var(--kd-accent-ink);border-color:transparent;padding:0 2px}
+.se-schalter input:checked::before{justify-self:end;width:24px;height:24px;background:var(--kd-surface)}
+.se-schalter input:checked~.se-aus,.se-schalter input:not(:checked)~.se-an{display:none}
+#spalten .meldung{grid-column:1/-1}
+#spalten [aria-busy] :is(.inp,summary){background:var(--kd-sunken);color:var(--kd-muted);opacity:1}
+@media (max-width: 800px){
+  .se-felder{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .se-felder>:is(.feld:nth-child(-n+2),.se-trenner){grid-column:1/-1}
+  .se-trenner{display:flex;align-items:center;justify-content:space-between}
+  #spalten .spalten-aktionen{grid-column:1/-1}
+}
+@media (max-width: 340px){
+  .se-felder{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #spalten { --kd-spalte-anteil: 28%; }
+}
+:root[data-theme="dark"] #spalten { --kd-spalte-anteil: 28%; }

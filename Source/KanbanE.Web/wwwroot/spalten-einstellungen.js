@@ -1,0 +1,292 @@
+(function () {
+  "use strict";
+
+  // Einrichten · Spalten, Einstellungen je Spalte (I0076, R00149 F0121, Artboard D0008 #spalten-einstellungen): WIP-Grenze, Notiz, Farbe, Eigentümer und Datums-Trenner
+  // unter den Aktionen einer Zeile. Die Regeln (Bereich, Länge, Palette) stehen hier einmal; der Server entscheidet endgültig, die Seite zeigt vorab nur Bereichs- und Längenfehler.
+  // Namen und Notizen stehen nur als Text im DOM. Dieses Modul kennt kein Netz: es baut die Felder und meldet die Absicht über `beiAenderung(feld, wert)`.
+  const WIP_MIN = 1;
+  const WIP_MAX = 9999;
+  const NOTIZ_MAX = 200;
+  const FARBEN = [
+    ["yellow", "Gelb"], ["amber", "Bernstein"], ["orange", "Orange"], ["red", "Rot"], ["rose", "Rosé"], ["pink", "Pink"], ["magenta", "Magenta"], ["violet", "Violett"],
+    ["indigo", "Indigo"], ["blue", "Blau"], ["sky", "Himmelblau"], ["cyan", "Türkis"], ["teal", "Petrol"], ["green", "Grün"], ["lime", "Limette"], ["grey", "Grau"]
+  ];
+  const FELDNAMEN = { wipGrenze: "WIP-Grenze", notiz: "Notiz", farbe: "Farbe", eigentuemer: "Eigentümer", datumstrenner: "Datums-Trenner" };
+  const TEXTE = {
+    wip: "Gib eine ganze Zahl von 1 bis 9999 ein oder lass das Feld leer.",
+    notizLeer: "Gib mehr als Leerzeichen ein oder leere das Feld.",
+    notizUngueltig: "Verwende nur eine Zeile ohne Steuerzeichen.",
+    notizZuLang: "Kürze die Notiz auf höchstens 200 Zeichen.",
+    farbe: "Wähle eine Farbe aus der Liste.",
+    eigentuemer: "Wähle „Mensch“ oder „–“.",
+    datumstrenner: "Schalte den Datums-Trenner ein oder aus.",
+    hinweisWip: "So viele Karten sollen höchstens in der Spalte liegen. Leer = keine Grenze.",
+    hinweisEigentuemer: "Mensch: Agenten nehmen keine Karten aus dieser Spalte. – = kein Eigentümer.",
+    hinweisTrenner: "An: zwischen den Karten stehen Heute, Gestern oder das Datum."
+  };
+  const SERVERFEHLER = {
+    "spalte.wip-ungueltig": ["wipGrenze", TEXTE.wip],
+    "spalte.notiz-leer": ["notiz", TEXTE.notizLeer],
+    "spalte.notiz-ungueltig": ["notiz", TEXTE.notizUngueltig],
+    "spalte.notiz-zu-lang": ["notiz", TEXTE.notizZuLang],
+    "spalte.farbe-ungueltig": ["farbe", TEXTE.farbe],
+    "spalte.eigentuemer-ungueltig": ["eigentuemer", TEXTE.eigentuemer],
+    "spalte.datumstrenner-ungueltig": ["datumstrenner", TEXTE.datumstrenner]
+  };
+  const zahlformat = new Intl.NumberFormat("de-DE");
+
+  function farbname(schluessel) {
+    const treffer = FARBEN.find(eintrag => eintrag[0] === schluessel);
+    return treffer ? treffer[1] : "keine";
+  }
+
+  // Leer heißt zurücksetzen (null); sonst eine ganze Zahl von 1 bis 9999 ohne Vorzeichen, Dezimalstelle und Exponent.
+  function pruefeWip(text) {
+    const roh = text.trim();
+    if (roh === "") return { wert: null };
+    if (!/^[0-9]{1,9}$/.test(roh)) return { fehler: TEXTE.wip };
+
+    const zahl = Number(roh);
+    if (zahl < WIP_MIN || zahl > WIP_MAX) return { fehler: TEXTE.wip };
+
+    return { wert: zahl };
+  }
+
+  // Leer heißt zurücksetzen; nur Leerzeichen ist ein Fehler; Zeichen werden als Unicode-Codepunkte gezählt (kein UTF-16-maxlength).
+  function pruefeNotiz(text) {
+    if (text === "") return { wert: null };
+
+    const speicherform = window.kanbanE.fremdtext.pruefeEinzeiler(text);
+    if (speicherform === null) return { fehler: text.trim() === "" ? TEXTE.notizLeer : TEXTE.notizUngueltig };
+    if (Array.from(speicherform).length > NOTIZ_MAX) return { fehler: TEXTE.notizZuLang };
+
+    return { wert: speicherform };
+  }
+
+  function zaehlerText(text) {
+    return zahlformat.format(Array.from(text.normalize("NFC")).length) + " / " + NOTIZ_MAX;
+  }
+
+  function serverfehler(code) {
+    return SERVERFEHLER[code] ?? null;
+  }
+
+  function neueEingabe(art, id, wert) {
+    const eingabe = document.createElement("input");
+    eingabe.id = id;
+    eingabe.className = "inp";
+    eingabe.type = art;
+    eingabe.value = wert;
+    return eingabe;
+  }
+
+  function neuesFeld(spalte, feld, beschriftung) {
+    const huelle = document.createElement("div");
+    huelle.className = "feld";
+    const etikett = document.createElement("label");
+    const id = "spalten-einstellungen-" + spalte.id + "-" + feld;
+    etikett.htmlFor = id;
+    etikett.textContent = beschriftung;
+    huelle.append(etikett);
+    return { huelle, id };
+  }
+
+  function neuerHinweis(id, text, klasse = "hin") {
+    const hinweis = document.createElement("span");
+    hinweis.id = id;
+    hinweis.className = klasse;
+    hinweis.textContent = text;
+    return hinweis;
+  }
+
+  // Die Meldung am Feld ist erst dann ein „alert“, wenn sie Text trägt: die Seite wird nach jedem Fehler neu gezeichnet, die frische Meldung wird angesagt,
+  // und die leeren Platzhalter stehen nicht als fünf Alarme in der Zeile.
+  function neuerFehler(id, text) {
+    const fehler = neuerHinweis(id, text ?? "", "fehler");
+    if (fehler.textContent !== "") fehler.setAttribute("role", "alert");
+    return fehler;
+  }
+
+  // Text- und Zahlfelder: „input“ führt den Entwurf, Eingabetaste oder Verlassen („change“) sendet, Escape verwirft den Feldentwurf.
+  function baueTextfeld(spalte, optionen, feld, art, beschriftung, hinweis) {
+    const { huelle, id } = neuesFeld(spalte, feld, beschriftung);
+    const wert = optionen.entwurf[feld] ?? optionen.anzeige[feld];
+    const eingabe = neueEingabe(art, id, wert);
+    eingabe.dataset.aktion = feld;
+    eingabe.autocomplete = "off";
+    eingabe.spellcheck = false;
+    if (feld === "wipGrenze") {
+      eingabe.min = String(WIP_MIN);
+      eingabe.max = String(WIP_MAX);
+      eingabe.step = "1";
+      eingabe.inputMode = "numeric";
+    }
+
+    const hilfeId = id + "-hilfe";
+    const fehlerId = id + "-fehler";
+    const beschreibt = [hilfeId];
+    huelle.append(eingabe, neuerHinweis(hilfeId, hinweis));
+    const fehler = neuerFehler(fehlerId, optionen.fehler[feld]);
+    beschreibt.push(fehlerId);
+    eingabe.setAttribute("aria-describedby", beschreibt.join(" "));
+    if (fehler.textContent !== "") eingabe.setAttribute("aria-invalid", "true");
+    huelle.append(fehler);
+    eingabe.readOnly = optionen.gesperrt;
+    eingabe.addEventListener("input", () => {
+      optionen.beiEntwurf(feld, eingabe.value);
+      fehler.textContent = "";
+      fehler.removeAttribute("role");
+      eingabe.removeAttribute("aria-invalid");
+      if (feld === "notiz") huelle.querySelector(".se-zaehler").textContent = zaehlerText(eingabe.value);
+    });
+    eingabe.addEventListener("change", () => optionen.beiAenderung(feld, eingabe.value));
+    eingabe.addEventListener("keydown", ereignis => {
+      if (ereignis.key !== "Escape") return;
+
+      ereignis.preventDefault();
+      optionen.beiVerwerfen(feld);
+    });
+    if (feld === "notiz") {
+      const zaehler = neuerHinweis(id + "-zahl", zaehlerText(eingabe.value), "se-zaehler hin");
+      huelle.append(zaehler);
+    }
+
+    return huelle;
+  }
+
+  // Die Farbe: aufklappbare Radiogruppe mit den 16 Namen und einem Farbfeld; Auswahl sendet sofort, Escape schließt und führt zur Auswahl zurück.
+  function baueFarbwahl(spalte, optionen) {
+    const wahl = document.createElement("details");
+    wahl.className = "se-wahl";
+    const kopf = document.createElement("summary");
+    kopf.dataset.aktion = "farbe";
+    const aktuell = optionen.anzeige.farbe;
+    const feld = document.createElement("span");
+    feld.className = "feld";
+    const titel = document.createElement("b");
+    titel.textContent = FELDNAMEN.farbe;
+    const wert = document.createElement("span");
+    wert.className = "inp se-wert";
+    if (aktuell !== "") wert.dataset.farbe = aktuell;
+    const muster = document.createElement("span");
+    muster.className = "se-muster";
+    muster.setAttribute("aria-hidden", "true");
+    wert.append(muster, document.createTextNode(farbname(aktuell)));
+    feld.append(titel, wert);
+    kopf.append(feld);
+    const gruppe = document.createElement("div");
+    gruppe.className = "se-palette";
+    gruppe.setAttribute("role", "radiogroup");
+    gruppe.setAttribute("aria-label", "Farbe für " + spalte.name);
+    for (const [schluessel, name] of [["", "keine"], ...FARBEN]) {
+      gruppe.append(baueFarboption(spalte, optionen, schluessel, name, schluessel === aktuell));
+    }
+
+    const fehler = neuerFehler("spalten-einstellungen-" + spalte.id + "-farbe-fehler", optionen.fehler.farbe);
+    wahl.append(kopf, gruppe, fehler);
+    wahl.addEventListener("keydown", ereignis => {
+      if (ereignis.key !== "Escape" || !wahl.open) return;
+
+      ereignis.preventDefault();
+      wahl.open = false;
+      kopf.focus();
+    });
+    return wahl;
+  }
+
+  function baueFarboption(spalte, optionen, schluessel, name, gewaehlt) {
+    const etikett = document.createElement("label");
+    if (schluessel !== "") etikett.dataset.farbe = schluessel;
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "spalten-einstellungen-" + spalte.id + "-farbe";
+    radio.value = schluessel;
+    radio.checked = gewaehlt;
+    radio.dataset.aktion = "farbe";
+    radio.addEventListener("change", () => optionen.beiAenderung("farbe", radio.value));
+    const muster = document.createElement("span");
+    muster.className = "se-muster";
+    muster.setAttribute("aria-hidden", "true");
+    etikett.append(radio, muster, document.createTextNode(name));
+    return etikett;
+  }
+
+  function baueEigentuemer(spalte, optionen) {
+    const { huelle, id } = neuesFeld(spalte, "eigentuemer", FELDNAMEN.eigentuemer);
+    const auswahl = document.createElement("select");
+    auswahl.id = id;
+    auswahl.className = "inp";
+    auswahl.dataset.aktion = "eigentuemer";
+    for (const [schluessel, text] of [["", "–"], ["human", "Mensch"]]) {
+      const option = document.createElement("option");
+      option.value = schluessel;
+      option.textContent = text;
+      auswahl.append(option);
+    }
+
+    auswahl.value = optionen.anzeige.eigentuemer;
+    auswahl.setAttribute("aria-describedby", id + "-hilfe " + id + "-fehler");
+    const fehler = neuerFehler(id + "-fehler", optionen.fehler.eigentuemer);
+    auswahl.addEventListener("change", () => optionen.beiAenderung("eigentuemer", auswahl.value));
+    huelle.append(auswahl, neuerHinweis(id + "-hilfe", TEXTE.hinweisEigentuemer), fehler);
+    return huelle;
+  }
+
+  function baueTrenner(spalte, optionen) {
+    const { huelle, id } = neuesFeld(spalte, "datumstrenner", FELDNAMEN.datumstrenner);
+    huelle.classList.add("se-trenner");
+    const schalter = document.createElement("label");
+    schalter.className = "se-schalter";
+    const kasten = document.createElement("input");
+    kasten.type = "checkbox";
+    kasten.id = id;
+    kasten.setAttribute("role", "switch");
+    kasten.checked = optionen.anzeige.datumstrenner;
+    kasten.dataset.aktion = "datumstrenner";
+    kasten.setAttribute("aria-describedby", id + "-hilfe " + id + "-fehler");
+    kasten.addEventListener("change", () => optionen.beiAenderung("datumstrenner", kasten.checked));
+    const aus = document.createElement("span");
+    aus.className = "se-aus";
+    aus.setAttribute("aria-hidden", "true");
+    aus.textContent = "Aus";
+    const an = document.createElement("span");
+    an.className = "se-an";
+    an.setAttribute("aria-hidden", "true");
+    an.textContent = "An";
+    schalter.append(kasten, aus, an);
+    const fehler = neuerFehler(id + "-fehler", optionen.fehler.datumstrenner);
+    huelle.append(schalter, neuerHinweis(id + "-hilfe", TEXTE.hinweisTrenner), fehler);
+    return huelle;
+  }
+
+  // Die Anzeige je Feld als Text: Entwurf vor Stand (der Stand ist der letzte bestätigte Wert des Servers).
+  function anzeigeAus(stand, entwurf) {
+    return {
+      wipGrenze: entwurf.wipGrenze ?? (stand.wipGrenze === null ? "" : String(stand.wipGrenze)),
+      notiz: entwurf.notiz ?? (stand.notiz ?? ""),
+      farbe: stand.farbe ?? "",
+      eigentuemer: stand.eigentuemer ?? "",
+      datumstrenner: stand.datumstrenner === true
+    };
+  }
+
+  // optionen: stand (Einstellungen vom Server), entwurf (Text je Feld, nur Geändertes), fehler (Text je Feld), gesperrt, beiEntwurf, beiAenderung, beiVerwerfen.
+  function baue(spalte, optionen) {
+    const gruppe = document.createElement("div");
+    gruppe.className = "se-felder";
+    gruppe.setAttribute("role", "group");
+    gruppe.setAttribute("aria-label", "Einstellungen für " + spalte.name);
+    const eigene = { ...optionen, anzeige: anzeigeAus(optionen.stand, optionen.entwurf) };
+    gruppe.append(
+      baueTextfeld(spalte, eigene, "wipGrenze", "number", FELDNAMEN.wipGrenze, TEXTE.hinweisWip),
+      baueTextfeld(spalte, eigene, "notiz", "text", FELDNAMEN.notiz, "Eine Zeile, kein Zeilenumbruch."),
+      baueFarbwahl(spalte, eigene),
+      baueEigentuemer(spalte, eigene),
+      baueTrenner(spalte, eigene));
+    return gruppe;
+  }
+
+  window.kanbanE.spaltenEinstellungen = {
+    WIP_MIN, WIP_MAX, NOTIZ_MAX, FARBEN, FELDNAMEN, TEXTE, pruefeWip, pruefeNotiz, serverfehler, farbname, baue
+  };
+}());

@@ -203,4 +203,34 @@ internal sealed partial class Anmeldeseite
             """, mindestgroesse);
         Assert.That(zuKlein, Is.Empty, $"Ziele mindestens {mindestgroesse} px");
     }
+
+    // I0076 R00149 F0121: die Einstellungen je Spalte (Artboard D0008 #spalten-einstellungen).
+    private ILocator Einstellungen(string spalte) =>
+        Spaltenzeilen.Filter(new() { Has = _seite.Locator(".spalten-daten b", new() { HasTextRegex = new Regex("^" + Regex.Escape(spalte) + "$") }) }).Locator(".se-felder");
+
+    public ILocator WipFeld(string spalte) => Einstellungen(spalte).Locator("[data-aktion='wipGrenze']");
+
+    public ILocator NotizFeld(string spalte) => Einstellungen(spalte).Locator("[data-aktion='notiz']");
+
+    public ILocator EigentuemerFeld(string spalte) => Einstellungen(spalte).Locator("select[data-aktion='eigentuemer']");
+
+    public ILocator TrennerSchalter(string spalte) => Einstellungen(spalte).Locator("input[data-aktion='datumstrenner']");
+
+    public ILocator FarbwahlOeffner(string spalte) => Einstellungen(spalte).Locator("summary");
+
+    public ILocator Farboption(string spalte, string name) => Einstellungen(spalte).GetByLabel(name, new() { Exact = true });
+
+    public ILocator Feldmeldungen(string spalte) => Einstellungen(spalte).Locator(".fehler");
+
+    public async Task WaehleFarbeAsync(string spalte, string name)
+    {
+        await FarbwahlOeffner(spalte).ClickAsync();
+        await Farboption(spalte, name).CheckAsync();
+    }
+
+    public async Task PruefeKeinMarkupAusEinstellungenAsync()
+    {
+        Assert.That(await _seite.EvaluateAsync<int>("() => document.querySelectorAll('#spalten-liste img, #spalten-liste script').length"), Is.Zero);
+        Assert.That(await _seite.EvaluateAsync<bool>("() => window.__x === undefined"), Is.True);
+    }
 }

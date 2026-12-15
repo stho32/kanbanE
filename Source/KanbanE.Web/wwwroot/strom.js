@@ -2,7 +2,7 @@
   "use strict";
 
   const RECHTEEREIGNISSE = ["recht.gewaehrt", "recht.geaendert", "recht.entzogen"];
-  const SPALTENEREIGNISSE = ["spalte.angelegt", "spalte.umbenannt", "spalte.geordnet", "spalte.entfernt"];
+  const SPALTENEREIGNISSE = ["spalte.angelegt", "spalte.umbenannt", "spalte.geordnet", "spalte.entfernt", "spalte.eingestellt"];
   const KLASSENEREIGNISSE = ["klassen.quelle-gesetzt", "klasse.angelegt", "klasse.geaendert", "klasse.entfernt"];
   const BERICHTSEREIGNIS = "board.berichtsbasis-geaendert";
   const TERMINEREIGNISSE = ["board.termin-gesetzt", "board.termin-geaendert", "board.termin-entfernt"];
@@ -87,7 +87,7 @@
     if (weitere.beiPlatzentfernung) hoere("board.platz-entfernt", weitere.beiPlatzentfernung);
     // Der Weckruf eines Sammelaufrufs (I0036): Board und Zahl, nie eine Kennung. Die Zahl wird nicht gebraucht; der Weckruf heißt „lies das Board einmal neu“, auch bei kaputten Daten.
     if (weitere.beiAufgabenmenge) hoere("aufgaben.geaendert", () => weitere.beiAufgabenmenge());
-    // Nur die vier Arten der Spalten laden die Spaltenstruktur nach; „spalte.archiviert“ (I0058) ist ein anderer Vorgang. Der Rahmen trägt nie einen Namen.
+    // Nur diese fünf Arten der Spalten laden die Spaltenstruktur nach; „spalte.archiviert“ (I0058) ist ein anderer Vorgang. Der Rahmen trägt nie einen Namen.
     for (const art of SPALTENEREIGNISSE) {
       hoere(art, function () {
         if (weitere.beiSpalten) weitere.beiSpalten();
