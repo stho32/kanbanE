@@ -1,6 +1,7 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Handelnde;
 using KanbanE.BL.Benutzer.Keys;
+using KanbanE.BL.Wege;
 using KanbanE.Web.Protokoll;
 using Microsoft.Extensions.Primitives;
 using Serilog;
@@ -73,7 +74,25 @@ internal static class Anmeldepflicht
             return Zulassung.Zugelassen(benutzer);
         }
 
-        return await LoeseHandelndeAufAsync(kontext, benutzer, handelnde);
+        var aufgeloest = await LoeseHandelndeAufAsync(kontext, benutzer, handelnde);
+        return PruefeAgentensperre(aufgeloest, endpunkt);
+    }
+
+    // Die letzte Stufe vor dem Weg (ADR-0101 Festlegung 2): ein Agent ändert nie die Einstellungen eines Boards — nach dem Routing (die Herkunftsprüfung läuft davor), aber vor Handler, Körper und Board-Sicht, ohne Orakel.
+    private static Zulassung PruefeAgentensperre(Zulassung aufgeloest, Endpoint? endpunkt)
+    {
+        if (!aufgeloest.IstZugelassen)
+        {
+            return aufgeloest;
+        }
+
+        var code = Agentensperre.Pruefe(aufgeloest.Benutzer, endpunkt?.Metadata.GetMetadata<Wegwirkung>());
+        if (code is null)
+        {
+            return aufgeloest;
+        }
+
+        return Zulassung.Abgewiesen(aufgeloest.Benutzer, StatusCodes.Status403Forbidden, code);
     }
 
     private static Zulassung? PruefeFreigabeUndPasswortpflicht(AngemeldeterBenutzer benutzer, Endpoint? endpunkt)

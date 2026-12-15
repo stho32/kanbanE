@@ -279,6 +279,22 @@ internal sealed class ApiTreiber
         return await antwort.ReadLineAsync(ende.Token);
     }
 
+    // Sendet nur den Kopf mit den gegebenen Kopfzeilen (etwa Authorization und X-KanbanE-Wer) und kündigt einen Rumpf an, den er nie liefert (Content-Length oder chunked);
+    // liefert die Statuszeile der Antwort — der Beweis, dass der Server antwortet, bevor das erste Körperbyte da ist (I0046).
+    public async Task<string?> SendeNurKopfMitKopfzeilenAsync(Uri adresse, string methode, string pfad, IReadOnlyList<string> kopfzeilen, int inhaltslaenge, bool gestueckelt)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        using var tcp = new TcpClient();
+        await using var tls = await VerbindeTlsAsync(tcp, adresse, ende.Token);
+        var laenge = gestueckelt ? "Transfer-Encoding: chunked" : $"Content-Length: {inhaltslaenge}";
+        var kopf = $"{methode} {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\n{string.Concat(kopfzeilen.Select(zeile => zeile + "\r\n"))}" +
+            $"Content-Type: application/json\r\n{laenge}\r\nConnection: close\r\n\r\n";
+        await tls.WriteAsync(Encoding.ASCII.GetBytes(kopf), ende.Token);
+        await tls.FlushAsync(ende.Token);
+        using var antwort = new StreamReader(tls);
+        return await antwort.ReadLineAsync(ende.Token);
+    }
+
     // Sendet den Kopf in zwei Teilen; `beiOffenemKopf` läuft, solange der Kopf noch nicht vollständig ist. Liefert die Statuszeile der Antwort.
     public async Task<string?> SendeKopfInZweiTeilenAsync(Uri adresse, string pfad, Func<Task> beiOffenemKopf)
     {

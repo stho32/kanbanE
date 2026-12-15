@@ -11,8 +11,8 @@ using Serilog;
 
 namespace KanbanE.Web.Boards;
 
-// Dünner Adapter der Handlungen an den Klassen eines Boards (A00133, ADR-0082): nur Administrator des Boards und Superadmin, nur mit Sitzung — kein .AuchMitKey(), ein Key bekommt
-// 403 vor Pfad und Board (Angriffsmatrix I0077). Reihenfolge der Abweisung wie bei den Spalten: 401 → 403 Sitzung → 400 Pfad → 404 Board → 403 Recht → 415 → 413 → 400 → 404 Klasse → 409.
+// Dünner Adapter der Handlungen an den Klassen eines Boards (A00133, ADR-0082): nur Administrator des Boards und Superadmin, mit Sitzung oder Key als eigene Person (ADR-0101, I0046) — ein Agent bekommt
+// 403 agent.einstellung-gesperrt vom Host, vor Pfad, Körper und Board. Reihenfolge der Abweisung wie bei den Spalten: 401 → 403 Sitzung → 403 Agent → 400 Pfad → 404 Board → 403 Recht → 415 → 413 → 400 → 404 Klasse → 409.
 // Körper höchstens 2 KiB, vor dem Puffern geprüft; Bezeichnungen stehen nie im Protokoll und nie in einer Meldung.
 internal static class Boardklassenendpunkt
 {
@@ -24,7 +24,7 @@ internal static class Boardklassenendpunkt
     private const string SitzungErforderlich = "anmeldung.sitzung-erforderlich";
     private const string BoardUnbekannt = "board.nicht-gefunden";
     private const string UngueltigeForm = "anfrage.ungueltig";
-    private const string Verboten = KeinRecht + " | " + SitzungErforderlich;
+    private const string Verboten = KeinRecht;
     private const string Schluesselfehler = "klasse.schluessel-ungueltig | klasse.schluessel-reserviert";
     private const string Werte = UngueltigeForm + " | " + Schluesselfehler + " | klasse.bezeichnung-ungueltig | klasse.farbe-ungueltig | klasse.farbe-kontrast";
     private const string KlasseUnbekannt = "klasse.unbekannt";
@@ -35,25 +35,25 @@ internal static class Boardklassenendpunkt
     public static void Bilde(IEndpointRouteBuilder app, Boardklassenzugang zugang, KlassenquelleSetzen quelle, BoardklasseAnlegen anlegen, BoardklasseAendern aendern,
         BoardklasseEntfernen entfernen)
     {
-        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Legt eine eigene Klasse am Ende der Liste des Boards an, als Administrator mit Sitzung. Unter „keine“ beginnt dabei die eigene Liste; unter „vorgabe“ gilt die Vorgabe.")
+        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Legt eine eigene Klasse am Ende der Liste des Boards an, als Administrator (auch mit Key). Unter „keine“ beginnt dabei die eigene Liste; unter „vorgabe“ gilt die Vorgabe.")
             .BeschreibeKoerper<Anlageeingabe>().Produces<Klasse>(201)
             .Fehler(400, Werte).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt)
             .Fehler(409, "klasse.schluessel-vergeben | klasse.bezeichnung-vergeben | klasse.zu-viele | klasse.schluessel-erschoepft | " + VorgabeGilt)
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapPut(Einzeln, (HttpContext kontext, string slug, string schluessel) => AendereAsync(kontext, slug, schluessel, zugang, aendern)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Ändert Bezeichnung und Farbe einer eigenen Klasse des Boards, als Administrator mit Sitzung. Der Schlüssel bleibt fest.")
+        app.MapPut(Einzeln, (HttpContext kontext, string slug, string schluessel) => AendereAsync(kontext, slug, schluessel, zugang, aendern)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Ändert Bezeichnung und Farbe einer eigenen Klasse des Boards, als Administrator (auch mit Key). Der Schlüssel bleibt fest.")
             .BeschreibeKoerper<Aenderungseingabe>().Produces<Klasse>()
             .Fehler(400, Werte).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt + " | " + KlasseUnbekannt)
             .Fehler(409, "klasse.bezeichnung-vergeben | " + VorgabeGilt + " | " + KlasseGeaendert).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string schluessel) => EntferneAsync(kontext, slug, schluessel, zugang, entfernen)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Entfernt eine eigene Klasse aus der Liste des Boards, als Administrator mit Sitzung. Karten behalten ihren Schlüssel. Der Weg liest keinen Körper.")
+        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string schluessel) => EntferneAsync(kontext, slug, schluessel, zugang, entfernen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Entfernt eine eigene Klasse aus der Liste des Boards, als Administrator (auch mit Key). Karten behalten ihren Schlüssel. Der Weg liest keinen Körper.")
             .Abfrage("bezeichnung", "Bezeichnung, wie gesehen.")
             .Abfrage("farbe", "Farbe, wie gesehen.")
             .Produces(204).Fehler(400, Schluesselfehler + " | " + UngueltigeForm).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt + " | " + KlasseUnbekannt)
             .Fehler(409, VorgabeGilt + " | " + KlasseGeaendert);
-        app.MapPut(Quellenpfad, (HttpContext kontext, string slug) => SetzeQuelleAsync(kontext, slug, zugang, quelle)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Wählt die Quelle der Klassen eines Boards (vorgabe, eigene, keine) als Administrator mit Sitzung; die Antwort nennt Quelle und wirksame Klassen.")
+        app.MapPut(Quellenpfad, (HttpContext kontext, string slug) => SetzeQuelleAsync(kontext, slug, zugang, quelle)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Wählt die Quelle der Klassen eines Boards (vorgabe, eigene, keine) als Administrator (auch mit Key); die Antwort nennt Quelle und wirksame Klassen.")
             .BeschreibeKoerper<Quelleneingabe>().Produces<Quellenantwort>()
             .Fehler(400, UngueltigeForm + " | klasse.quelle-ungueltig").Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
             .Fehler(404, BoardUnbekannt).Fehler(409, ListeGeaendert).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
@@ -115,7 +115,7 @@ internal static class Boardklassenendpunkt
     private static async Task<IResult> AendereAsync(HttpContext kontext, string slug, string schluessel, Boardklassenzugang zugang, BoardklasseAendern aendern)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        if (!Boardklassenzugang.HatSitzung(benutzer))
+        if (!Boardklassenzugang.DarfEinrichten(benutzer))
         {
             return WeiseAb(kontext, 403, SitzungErforderlich);
         }
@@ -153,7 +153,7 @@ internal static class Boardklassenendpunkt
     private static async Task<IResult> EntferneAsync(HttpContext kontext, string slug, string schluessel, Boardklassenzugang zugang, BoardklasseEntfernen entfernen)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        if (!Boardklassenzugang.HatSitzung(benutzer))
+        if (!Boardklassenzugang.DarfEinrichten(benutzer))
         {
             return WeiseAb(kontext, 403, SitzungErforderlich);
         }

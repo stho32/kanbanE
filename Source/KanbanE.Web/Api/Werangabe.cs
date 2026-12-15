@@ -9,7 +9,8 @@ internal sealed record Werangabe(string Kopf, string Form, string Regeln, IReadO
         Kopf: "X-KanbanE-Wer",
         Form: "Kürzel der handelnden Person: 1–8 Zeichen aus a–z und 0–9, genau so geschrieben, ohne Leerraum",
         Regeln: "Nur mit Key, bei jedem Aufruf; höchstens einmal und nie leer (400 wer.ungueltig). Erlaubt sind die eigene Person des Key-Eigentümers und jeder "
-            + "aktive Agent, nie ein anderer Mensch (403). Ein umbenanntes Kürzel wird nie umgeleitet. Rechte und Sichtbarkeit bleiben beim Eigentümer des Keys.",
+            + "aktive Agent, nie ein anderer Mensch (403). Ein umbenanntes Kürzel wird nie umgeleitet. Rechte und Sichtbarkeit bleiben beim Eigentümer des Keys. "
+            + "Ein Agent ändert nie Einstellungen eines Boards (403 agent.einstellung-gesperrt).",
         Codes: Wercodes.Alle,
         Beispiel: "GET /api/wer mit Authorization: Bearer kbe_<43 Zeichen> und X-KanbanE-Wer: entw nennt person entw und ueberKey true");
 

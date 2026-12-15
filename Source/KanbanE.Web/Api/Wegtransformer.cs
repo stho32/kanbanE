@@ -42,7 +42,8 @@ internal static class Wegtransformer
         }
 
         ErgaenzeAbweisungen(operation, dokument, kontext.Description.HttpMethod ?? "", "/" + kontext.Description.RelativePath,
-            anonymitaet, zugangsgrenze, metadaten.OfType<Fehlerangabe>(), Passwortpflicht.GiltFuer(metadaten), koerper is not null);
+            anonymitaet, zugangsgrenze, metadaten.OfType<Fehlerangabe>(), Passwortpflicht.GiltFuer(metadaten), koerper is not null,
+            zugangsgrenze == Zugangsgrenze.AuchKey && metadaten.OfType<Wegwirkung>().LastOrDefault() is { IstEinstellung: true });
         Statustexte.ErsetzeStandardtexte(operation.Responses ?? []);
     }
 
@@ -149,7 +150,8 @@ internal static class Wegtransformer
     }
 
     private static void ErgaenzeAbweisungen(OpenApiOperation operation, OpenApiDocument dokument, string methode, string pfad,
-        Anonymitaet anonymitaet, string zugangsgrenze, IEnumerable<Fehlerangabe> fehler, bool istFreiUnterPasswortpflicht, bool hatKoerper)
+        Anonymitaet anonymitaet, string zugangsgrenze, IEnumerable<Fehlerangabe> fehler, bool istFreiUnterPasswortpflicht, bool hatKoerper,
+        bool sperrtAgenten)
     {
         var antworten = operation.Responses ??= new OpenApiResponses();
         foreach (var angabe in fehler)
@@ -172,6 +174,12 @@ internal static class Wegtransformer
         if (verlangtSitzung)
         {
             SetzeFehler(antworten, dokument, new(403, "anmeldung.sitzung-erforderlich"));
+        }
+
+        if (sperrtAgenten)
+        {
+            // ADR-0101: ein Weg, der Einstellungen eines Boards ändert und einen Key annimmt, weist einen Agenten ab — der Host, vor Körper und Board-Sicht.
+            SetzeFehler(antworten, dokument, new(403, Agentensperre.Fehlercode));
         }
 
         if (!Einrichtungssperre.IstFreigegeben(methode, pfad))

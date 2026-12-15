@@ -9,9 +9,9 @@ namespace KanbanE.BL.Boardklassen;
 // Abweisungen auf Boardklassenergebnis. Kein eigener Zugangscode, keine eigene Sperre der Boardzeile.
 public sealed class Boardklassenzugang(string verbindung)
 {
-    private readonly Boardeinstellungszugang _zugang = new(verbindung);
+    private readonly Boardeinstellungszugang _zugang = new(verbindung, Einstellungszugangsart.SitzungOderKeyAlsEigenePerson);
 
-    public static bool HatSitzung(AngemeldeterBenutzer benutzer) => Boardeinstellungszugang.HatSitzung(benutzer);
+    public static bool DarfEinrichten(AngemeldeterBenutzer benutzer) => Boardeinstellungszugang.DarfEinrichten(benutzer);
 
     public Task<Einstellungszugriff> PruefeAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct) => _zugang.PruefeAsync(benutzer, slug, ct);
 

@@ -8,8 +8,8 @@ using Serilog;
 
 namespace KanbanE.Web.Boards;
 
-// Dünner Adapter der Handlungen an den Terminen eines Boards (A00137, ADR-0084): Schreiben nur Administrator des Boards und Superadmin, nur mit Sitzung — kein .AuchMitKey(), ein Key
-// bekommt 403 vor Pfad und Board (Angriffsmatrix I0079 A2); Lesen für jeden, der das aktive Board sieht, auch mit Key. Reihenfolge der Abweisung: 401 → 403 Sitzung → 400 Id → 404 Board
+// Dünner Adapter der Handlungen an den Terminen eines Boards (A00137, ADR-0084): Schreiben nur Administrator des Boards und Superadmin, mit Sitzung oder Key als eigene Person (ADR-0101, I0046); ein Agent bekommt
+// 403 agent.einstellung-gesperrt vom Host, vor Pfad, Körper und Board; Lesen für jeden, der das aktive Board sieht, auch mit Key. Reihenfolge der Abweisung: 401 → 403 Agent → 400 Id → 404 Board
 // → 403 Recht → 415 → 400 Körper → 400 Werte → 404 Termin → 409. Der Körper hat höchstens 2 KiB und wird vor dem Puffern geprüft; Namen stehen nie im Protokoll und nie in einer Meldung.
 internal static class Termineendpunkt
 {
@@ -23,7 +23,7 @@ internal static class Termineendpunkt
     private const string IdUngueltig = "termin.id-ungueltig";
     private const string VersionUngueltig = "termin.version-ungueltig";
     private const string TerminUnbekannt = "termin.nicht-gefunden";
-    private const string Verboten = KeinRecht + " | " + SitzungErforderlich;
+    private const string Verboten = KeinRecht;
     private const string Werte = UngueltigeForm + " | termin.name-leer | termin.name-ungueltig | termin.name-zu-lang | termin.datum-ungueltig | termin.farbe-ungueltig | termin.linie-ungueltig | termin.staerke-ungueltig";
     private static readonly string[] Felder = ["name", "datum", "farbe", "linie", "staerke"];
 
@@ -32,18 +32,18 @@ internal static class Termineendpunkt
         app.MapGet(Sammlung, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).Wirkung(Wirkungen.BoardLesen).AuchMitKey()
             .Beschreibe("Liest die Termine eines sichtbaren Boards nach Datum, Name, Id (auch mit Key).")
             .Produces<Terminantwort>().Fehler(401, "anmeldung.erforderlich").Fehler(404, BoardUnbekannt);
-        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Setzt einen Termin (Name, Datum, Farbe, Linie, Stärke), höchstens 20 je Board; Administrator mit Sitzung.")
+        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Setzt einen Termin (Name, Datum, Farbe, Linie, Stärke), höchstens 20 je Board; Administrator (auch mit Key).")
             .BeschreibeKoerper<Termineingabekoerper>().Produces<Termin>(201)
             .Fehler(400, Werte).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt)
             .Fehler(409, "termin.name-vergeben | termin.zu-viele").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapPut(Einzeln, (HttpContext kontext, string slug, string id) => AendereAsync(kontext, slug, id, zugang, aendern)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Ändert einen Termin mit dem gesehenen Stand (version); Administrator mit Sitzung.")
+        app.MapPut(Einzeln, (HttpContext kontext, string slug, string id) => AendereAsync(kontext, slug, id, zugang, aendern)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Ändert einen Termin mit dem gesehenen Stand (version); Administrator (auch mit Key).")
             .BeschreibeKoerper<Terminaenderungskoerper>().Produces<Termin>()
             .Fehler(400, Werte + " | " + IdUngueltig + " | termin.version-ungueltig").Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
             .Fehler(404, BoardUnbekannt + " | " + TerminUnbekannt).Fehler(409, "termin.veraltet | termin.name-vergeben").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string id) => EntferneAsync(kontext, slug, id, zugang, entfernen)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Entfernt einen Termin ohne Körper, nur solange sein Stand der gesehene ist (?version=n); Administrator mit Sitzung.")
+        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string id) => EntferneAsync(kontext, slug, id, zugang, entfernen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Entfernt einen Termin ohne Körper, nur solange sein Stand der gesehene ist (?version=n); Administrator (auch mit Key).")
             .Abfragezahl("version", "Stand des Termins, wie gelesen (ganze Zahl ab 1); Pflicht — ein veralteter Stand entfernt nichts (409).")
             .Produces(204).Fehler(400, IdUngueltig + " | " + UngueltigeForm + " | " + VersionUngueltig).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
             .Fehler(404, BoardUnbekannt + " | " + TerminUnbekannt).Fehler(409, "termin.veraltet");
@@ -65,7 +65,7 @@ internal static class Termineendpunkt
     private static async Task<IResult> LegeAnAsync(HttpContext kontext, string slug, Terminzugang zugang, TerminAnlegen anlegen)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        if (!Terminzugang.HatSitzung(benutzer))
+        if (!Terminzugang.DarfEinrichten(benutzer))
         {
             return WeiseAb(kontext, 403, SitzungErforderlich);
         }
@@ -90,7 +90,7 @@ internal static class Termineendpunkt
     private static async Task<IResult> AendereAsync(HttpContext kontext, string slug, string id, Terminzugang zugang, TerminAendern aendern)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        if (!Terminzugang.HatSitzung(benutzer))
+        if (!Terminzugang.DarfEinrichten(benutzer))
         {
             return WeiseAb(kontext, 403, SitzungErforderlich);
         }
@@ -120,7 +120,7 @@ internal static class Termineendpunkt
     private static async Task<IResult> EntferneAsync(HttpContext kontext, string slug, string id, Terminzugang zugang, TerminEntfernen entfernen)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        if (!Terminzugang.HatSitzung(benutzer))
+        if (!Terminzugang.DarfEinrichten(benutzer))
         {
             return WeiseAb(kontext, 403, SitzungErforderlich);
         }

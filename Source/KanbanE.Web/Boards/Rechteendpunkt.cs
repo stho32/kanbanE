@@ -8,7 +8,7 @@ using Serilog;
 
 namespace KanbanE.Web.Boards;
 
-// Nur mit Sitzung (ADR-0046, PO 2026-12-02): kein .AuchMitKey(), auch nicht zum Lesen.
+// Lesen nur mit Sitzung (ADR-0046, PO 2026-12-02: kein .AuchMitKey() zum Lesen); Setzen und Entziehen mit Sitzung oder Key als eigene Person, nie als Agent (ADR-0101, I0046, PO #46 (1)).
 internal sealed class Rechteendpunkt(RechteLesen lesen, RechtSetzen setzen, RechtEntziehen entziehen)
 {
     public const string Route = "/api/boards/{slug}/rechte";
@@ -23,13 +23,13 @@ internal sealed class Rechteendpunkt(RechteLesen lesen, RechtSetzen setzen, Rech
         app.MapGet(Route, LiesAsync).Wirkung(Wirkungen.BoardLesenAlsAdministrator)
             .Beschreibe("Listet als Administrator des Boards die Berechtigten mit Stufe und Zeitpunkt seit dieser Stufe; Administratoren zuerst.")
             .Produces<Rechtelistenantwort>().Fehler(403, KeinRecht).Fehler(404, BoardNichtGefunden);
-        app.MapPut(Einzelroute, SetzeAsync).Wirkung(Wirkungen.BoardAdministrator)
+        app.MapPut(Einzelroute, SetzeAsync).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
             .Beschreibe("Gibt als Administrator des Boards einem Benutzer eine Stufe oder ändert sie; eine gleiche Stufe ändert nichts.")
             .BeschreibeKoerper<Stufenangabe>().Produces<Rechtantwort>()
             .Fehler(400, "anfrage.ungueltig | stufe.ungueltig").Fehler(403, KeinRecht).Fehler(404, BoardNichtGefunden + " | " + ZielUnbekannt)
             .Fehler(409, "recht.superadmin | recht.letzter-administrator")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapDelete(Einzelroute, EntzieheAsync).Wirkung(Wirkungen.BoardAdministrator)
+        app.MapDelete(Einzelroute, EntzieheAsync).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
             .Beschreibe("Entzieht als Administrator des Boards einem Benutzer das Recht; ohne Recht bleibt es still.")
             .Produces(204).Fehler(403, KeinRecht).Fehler(404, BoardNichtGefunden + " | " + ZielUnbekannt)
             .Fehler(409, "recht.superadmin | recht.letzter-administrator");

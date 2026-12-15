@@ -8,8 +8,8 @@ using Serilog;
 
 namespace KanbanE.Web.Boards;
 
-// Dünner Adapter der vier Handlungen an den Spalten (A00127, ADR-0078): nur Administrator des Boards und Superadmin, nur mit Sitzung — kein .AuchMitKey(), ein Key
-// bekommt 403 vor Pfad und Board (Angriffsmatrix I0075 A2). Reihenfolge der Abweisung: 401 → 403 Sitzung → 400 Pfad → 404 Board → 403 Recht → 415 → 413 → 400 → 404 Spalte → 409.
+// Dünner Adapter der vier Handlungen an den Spalten (A00127, ADR-0078): nur Administrator des Boards und Superadmin, mit Sitzung oder Key als eigene Person (ADR-0101, I0046) — ein Agent (Key mit Kopf X-KanbanE-Wer) bekommt 403
+// agent.einstellung-gesperrt vom Host, vor Pfad, Körper und Board. Reihenfolge der Abweisung: 401 → 403 Sitzung (Key an einem Sitzungsweg) → 403 Agent → 400 Pfad → 400 Pfad → 404 Board → 403 Recht → 415 → 413 → 400 → 404 Spalte → 409.
 // Körper höchstens 2 KiB, vor dem Puffern geprüft; Namen stehen nie im Protokoll und nie in einer Meldung.
 internal static class Spaltenendpunkt
 {
@@ -24,28 +24,28 @@ internal static class Spaltenendpunkt
     private const string UngueltigeId = "spalte.ungueltig";
     private const string UngueltigerIndex = "spalte.index-ungueltig";
     private const string Namensfehler = "spalte.name-leer | spalte.name-zu-lang | spalte.name-ungueltig";
-    private const string Verboten = KeinRecht + " | " + SitzungErforderlich;
+    private const string Verboten = KeinRecht;
 
     public static void Bilde(IEndpointRouteBuilder app, Spaltenzugang zugang, SpalteAnlegen anlegen, SpalteUmbenennen umbenennen, SpalteOrdnen ordnen,
         SpalteEntfernen entfernen)
     {
-        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Legt eine Spalte an, am Ende oder an der genannten Stelle, als Administrator mit Sitzung.")
+        app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Legt eine Spalte an, am Ende oder an der genannten Stelle, als Administrator (auch mit Key).")
             .BeschreibeKoerper<Anlageeingabe>().Produces<Anlageantwort>(201)
             .Fehler(400, UngueltigeForm + " | " + Namensfehler + " | " + UngueltigerIndex).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
             .Fehler(404, BoardUnbekannt).Fehler(409, "spalte.name-vergeben | spalte.zu-viele").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapPut(Einzeln + "/name", (HttpContext kontext, string slug, string id) => BenenneUmAsync(kontext, slug, id, zugang, umbenennen)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Benennt eine Spalte um, als Administrator mit Sitzung. Die Spalte behält ihre Kennung.")
+        app.MapPut(Einzeln + "/name", (HttpContext kontext, string slug, string id) => BenenneUmAsync(kontext, slug, id, zugang, umbenennen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Benennt eine Spalte um, als Administrator (auch mit Key). Die Spalte behält ihre Kennung.")
             .BeschreibeKoerper<Nameneingabe>().Produces<Namensantwort>()
             .Fehler(400, UngueltigeForm + " | " + UngueltigeId + " | " + Namensfehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
             .Fehler(404, BoardUnbekannt + " | " + SpalteUnbekannt).Fehler(409, "spalte.name-vergeben").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapPut(Einzeln + "/stelle", (HttpContext kontext, string slug, string id) => OrdneAsync(kontext, slug, id, zugang, ordnen)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Ordnet eine Spalte an eine Stelle (ab 0, ohne die bewegte Spalte gezählt; mehr als die Zahl der übrigen heißt ans Ende), als Administrator mit Sitzung.")
+        app.MapPut(Einzeln + "/stelle", (HttpContext kontext, string slug, string id) => OrdneAsync(kontext, slug, id, zugang, ordnen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Ordnet eine Spalte an eine Stelle (ab 0, ohne die bewegte Spalte gezählt; mehr als die Zahl der übrigen heißt ans Ende), als Administrator (auch mit Key).")
             .BeschreibeKoerper<Stelleneingabe>().Produces<Stellenantwort>()
             .Fehler(400, UngueltigeForm + " | " + UngueltigeId + " | " + UngueltigerIndex).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
             .Fehler(404, BoardUnbekannt + " | " + SpalteUnbekannt).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string id) => EntferneAsync(kontext, slug, id, zugang, entfernen)).Wirkung(Wirkungen.BoardAdministrator)
-            .Beschreibe("Entfernt eine Spalte ohne Karten (archivierte zählen mit) weich, als Administrator mit Sitzung. Der Weg liest keinen Körper.")
+        app.MapDelete(Einzeln, (HttpContext kontext, string slug, string id) => EntferneAsync(kontext, slug, id, zugang, entfernen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Entfernt eine Spalte ohne Karten (archivierte zählen mit) weich, als Administrator (auch mit Key). Der Weg liest keinen Körper.")
             .Produces(204).Produces<Spaltenkonflikt>(409)
             .Fehler(400, UngueltigeId).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten).Fehler(404, BoardUnbekannt + " | " + SpalteUnbekannt)
             .Fehler(409, "spalte.nicht-leer | spalte.letzte | spalte.in-verwendung");

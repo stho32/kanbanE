@@ -115,6 +115,9 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task<string?> SendeNurKopfAsync(string pfad, string cookie, int inhaltslaenge, string methode = "POST") =>
         _apiTreiber.SendeNurKopfAsync(new Uri(Adresse), pfad, cookie, inhaltslaenge, methode);
 
+    public Task<string?> SendeNurKopfMitKopfzeilenAsync(string methode, string pfad, IReadOnlyList<string> kopfzeilen, int inhaltslaenge, bool gestueckelt = false) =>
+        _apiTreiber.SendeNurKopfMitKopfzeilenAsync(new Uri(Adresse), methode, pfad, kopfzeilen, inhaltslaenge, gestueckelt);
+
     public Task<string?> SendeKopfInZweiTeilenAsync(string pfad, Func<Task> beiOffenemKopf) =>
         _apiTreiber.SendeKopfInZweiTeilenAsync(new Uri(Adresse), pfad, beiOffenemKopf);
 

@@ -9,7 +9,7 @@ namespace KanbanE.BL.Boards.Spalten;
 // Hier steht nur noch die Abbildung auf Spaltenzugriff und Spaltenergebnis; die Sperrfolge Board → Spalte → Platz bleibt (X00007).
 public sealed class Spaltenzugang(string verbindung)
 {
-    private readonly Boardeinstellungszugang _zugang = new(verbindung);
+    private readonly Boardeinstellungszugang _zugang = new(verbindung, Einstellungszugangsart.SitzungOderKeyAlsEigenePerson);
 
     public async Task<Spaltenzugriff> PruefeAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct)
     {

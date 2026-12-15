@@ -1,0 +1,216 @@
+using System.Diagnostics;
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Agenten;
+using KanbanE.AcceptanceTests.Testsprache.Keys;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
+
+// R00147 (I0046, ADR-0101, Angriffsmatrix I0046): ein Agent (Key mit dem Kopf X-KanbanE-Wer eines Agenten) ändert nie die Einstellungen eines Boards. Die 13 Wege, die der Key als
+// eigene Person bedient (Spalten, Klassen, Termine, Rechte), weisen ihn mit 403 agent.einstellung-gesperrt ab — vor Pfad, Körper und Sicht des Boards, ohne Orakel.
+[TestFixture]
+[Category("Akzeptanz")]
+public sealed class AgentensperreTests
+{
+    private const string Gesperrt = """{"fehler":"agent.einstellung-gesperrt"}""";
+
+    private sealed record Weg(string Name, string Methode, Func<string, string> Pfad, string? Koerper);
+
+    private static string Koerper(string json) => json;
+
+    private static Weg[] Wege(int spalte) =>
+    [
+        new("spalte-anlegen", "POST", s => $"/api/boards/{s}/spalten", """{"name":"Neu"}"""),
+        new("spalte-umbenennen", "PUT", s => $"/api/boards/{s}/spalten/{spalte}/name", """{"name":"Anders"}"""),
+        new("spalte-ordnen", "PUT", s => $"/api/boards/{s}/spalten/{spalte}/stelle", """{"index":0}"""),
+        new("spalte-entfernen", "DELETE", s => $"/api/boards/{s}/spalten/{spalte}", null),
+        new("klasse-anlegen", "POST", s => $"/api/boards/{s}/klassen", """{"schluessel":"risiko","bezeichnung":"Risiko","farbe":"orange"}"""),
+        new("klasse-aendern", "PUT", s => $"/api/boards/{s}/klassen/risiko", """{"bezeichnung":"Anders","farbe":"teal"}"""),
+        new("klasse-entfernen", "DELETE", s => $"/api/boards/{s}/klassen/risiko", null),
+        new("klassenquelle", "PUT", s => $"/api/boards/{s}/klassenquelle", """{"quelle":"eigene"}"""),
+        new("termin-setzen", "POST", s => $"/api/boards/{s}/termine", """{"name":"Release","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick"}"""),
+        new("termin-aendern", "PUT", s => $"/api/boards/{s}/termine/1", """{"name":"Release","datum":"2026-12-16","farbe":"red","linie":"gestrichelt","staerke":"dick","version":1}"""),
+        new("termin-entfernen", "DELETE", s => $"/api/boards/{s}/termine/1?version=1", null),
+        new("recht-setzen", "PUT", s => $"/api/boards/{s}/rechte/jb", """{"stufe":"bearbeiten"}"""),
+        new("recht-entziehen", "DELETE", s => $"/api/boards/{s}/rechte/jb", null)
+    ];
+
+    // Dreizehn Wege: die 4 Spalten, 4 Klassen (inkl. Quelle), 3 Termine, 2 Rechte; hier 13 Einträge.
+    [Test]
+    public void Wenn_die_Wege_der_Einstellungen_gezaehlt_werden_dann_sind_es_dreizehn()
+    {
+        Assert.That(Wege(1), Has.Length.EqualTo(13));
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_einen_der_dreizehn_Wege_ruft_dann_ist_es_403_agent_einstellung_gesperrt_und_nichts_aendert_sich()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+        var vorher = await fall.Keys.ZustandAsync();
+
+        foreach (var weg in Wege(fall.Keys.Entwicklung.Spalte))
+        {
+            foreach (var koerper in new[] { weg.Koerper, weg.Koerper is null ? null : "kein json {{{", weg.Koerper is null ? null : "" })
+            {
+                var antwort = await fall.Keys.RufeAsync(weg.Methode, weg.Pfad("entwicklung"), fall.Factory, inhalt: koerper, zusatzkoepfe: AlsAgent.Mit("entw"));
+                Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((403, Gesperrt)), $"{weg.Name} mit Körper {koerper}");
+            }
+        }
+
+        Assert.That(await fall.Keys.ZustandAsync(), Is.EqualTo(vorher), "kein Agent hat etwas geändert");
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_ein_unsichtbares_oder_unbekanntes_Board_trifft_dann_ist_die_Antwort_dieselbe_wie_am_sichtbaren_ohne_Orakel()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+
+        foreach (var weg in Wege(fall.Keys.Entwicklung.Spalte))
+        {
+            var antworten = new List<(int Status, string Inhalt)>();
+            foreach (var slug in new[] { "entwicklung", "personal", "gibtesnicht" })
+            {
+                var antwort = await fall.Keys.RufeAsync(weg.Methode, weg.Pfad(slug), fall.Factory, inhalt: weg.Koerper, zusatzkoepfe: AlsAgent.Mit("entw"));
+                antworten.Add((antwort.Status, antwort.Inhalt));
+            }
+
+            Assert.That(antworten.Distinct().ToList(), Is.EqualTo(new[] { (403, Gesperrt) }), $"{weg.Name}: sichtbar, unsichtbar, unbekannt byte-gleich");
+        }
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_einen_Rumpf_ankuendigt_und_nie_liefert_dann_antwortet_der_Host_sofort_mit_403_und_nie_mit_408()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+
+        foreach (var weg in Wege(fall.Keys.Entwicklung.Spalte).Where(weg => weg.Koerper is not null))
+        {
+            foreach (var gestueckelt in new[] { false, true })
+            {
+                var uhr = Stopwatch.StartNew();
+                var statuszeile = await fall.Keys.Instanz.SendeNurKopfMitKopfzeilenAsync(weg.Methode, weg.Pfad("entwicklung"),
+                    [$"Authorization: {fall.Factory}", "X-KanbanE-Wer: entw"], 100000, gestueckelt);
+                uhr.Stop();
+
+                Assert.That(statuszeile, Does.StartWith("HTTP/1.1 403 "), $"{weg.Name} (chunked: {gestueckelt}): vor dem ersten Körperbyte, nie 408");
+                Assert.That(uhr.Elapsed, Is.LessThan(TimeSpan.FromSeconds(4)), $"{weg.Name}: kein Warten auf den Körper");
+            }
+        }
+    }
+
+    [Test]
+    public async Task Wenn_mi_mit_ihrem_Key_ohne_Kopf_oder_mit_dem_Kopf_mi_einrichtet_dann_gelingt_jeder_Weg_wie_mit_der_Sitzung()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+        var keys = fall.Keys;
+        const string Board = "entwicklung";
+
+        async Task<Apiantwort> Ruf(string methode, string pfad, string? inhalt, string? kopf) =>
+            await keys.RufeAsync(methode, pfad, fall.Factory, inhalt: inhalt, zusatzkoepfe: kopf is null ? null : AlsAgent.Mit(kopf));
+
+        var angelegt = await Ruf("POST", $"/api/boards/{Board}/spalten", """{"name":"Neu"}""", null);
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        var neu = JsonDocument.Parse(angelegt.Inhalt).RootElement.GetProperty("id").GetInt32();
+        Assert.That((await Ruf("PUT", $"/api/boards/{Board}/spalten/{neu}/name", """{"name":"Anders"}""", "mi")).Status, Is.EqualTo(200));
+        Assert.That((await Ruf("PUT", $"/api/boards/{Board}/spalten/{neu}/stelle", """{"index":0}""", null)).Status, Is.EqualTo(200));
+        Assert.That((await Ruf("DELETE", $"/api/boards/{Board}/spalten/{neu}", null, "mi")).Status, Is.EqualTo(204));
+
+        Assert.That((await Ruf("PUT", $"/api/boards/{Board}/klassenquelle", """{"quelle":"eigene"}""", null)).Status, Is.EqualTo(200));
+        Assert.That((await Ruf("POST", $"/api/boards/{Board}/klassen", """{"schluessel":"risiko","bezeichnung":"Risiko","farbe":"orange"}""", "mi")).Status, Is.EqualTo(201));
+        Assert.That((await Ruf("PUT", $"/api/boards/{Board}/klassen/risiko", """{"bezeichnung":"Anders","farbe":"teal"}""", null)).Status, Is.EqualTo(200));
+        Assert.That((await Ruf("DELETE", $"/api/boards/{Board}/klassen/risiko", null, "mi")).Status, Is.EqualTo(204));
+
+        var termin = await Ruf("POST", $"/api/boards/{Board}/termine", """{"name":"Release","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick"}""", null);
+        Assert.That(termin.Status, Is.EqualTo(201), termin.Inhalt);
+        var id = JsonDocument.Parse(termin.Inhalt).RootElement.GetProperty("id").GetInt32();
+        var geaendert = await Ruf("PUT", $"/api/boards/{Board}/termine/{id}",
+            """{"name":"Release","datum":"2026-12-16","farbe":"red","linie":"gestrichelt","staerke":"dick","version":1}""", "mi");
+        Assert.That(geaendert.Status, Is.EqualTo(200), geaendert.Inhalt);
+        Assert.That((await Ruf("DELETE", $"/api/boards/{Board}/termine/{id}?version=2", null, null)).Status, Is.EqualTo(204));
+
+        var setzen = await Ruf("PUT", $"/api/boards/{Board}/rechte/jb", """{"stufe":"bearbeiten"}""", "mi");
+        Assert.That(setzen.Status, Is.EqualTo(200), setzen.Inhalt);
+        Assert.That((await Ruf("DELETE", $"/api/boards/{Board}/rechte/jb", null, null)).Status, Is.EqualTo(204));
+        Assert.That((await Ruf("DELETE", $"/api/boards/{Board}/rechte/mi", null, null)).Status, Is.EqualTo(409), "der letzte Administrator bleibt");
+    }
+
+    [Test]
+    public async Task Wenn_ein_Key_als_eigene_Person_ohne_Recht_oder_ohne_Sicht_einrichtet_dann_ist_es_403_recht_fehlt_und_404_wie_bei_der_Sitzung()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(2);
+        var bearbeitenNur = await fall.Keys.RufeAsync("PUT", $"/api/boards/entwicklung/spalten/{fall.Keys.Entwicklung.Spalte}/name", fall.Factory, inhalt: """{"name":"X"}""");
+        var sitzung = await fall.Keys.RufeAsync("PUT", $"/api/boards/entwicklung/spalten/{fall.Keys.Entwicklung.Spalte}/name", cookie: await fall.SitzungVonMiAsync(),
+            inhalt: """{"name":"X"}""");
+        Assert.That((bearbeitenNur.Status, bearbeitenNur.Inhalt), Is.EqualTo((403, """{"fehler":"recht.fehlt"}""")));
+        Assert.That((bearbeitenNur.Status, bearbeitenNur.Inhalt), Is.EqualTo((sitzung.Status, sitzung.Inhalt)));
+
+        var unsichtbar = await fall.Keys.RufeAsync("PUT", "/api/boards/personal/spalten/1/name", fall.Factory, inhalt: """{"name":"X"}""");
+        var unbekannt = await fall.Keys.RufeAsync("PUT", "/api/boards/gibtesnicht/spalten/1/name", fall.Factory, inhalt: """{"name":"X"}""");
+        Assert.That((unsichtbar.Status, unsichtbar.Inhalt), Is.EqualTo((404, """{"fehler":"board.nicht-gefunden"}""")).Or.EqualTo((404, unbekannt.Inhalt)));
+        Assert.That(unsichtbar.Inhalt, Is.EqualTo(unbekannt.Inhalt), "kein Orakel zwischen unsichtbar und unbekannt");
+    }
+
+    [Test]
+    public async Task Wenn_ein_Key_einen_Sitzungsweg_der_Einstellungen_ruft_dann_bleibt_es_403_sitzung_erforderlich_auch_fuer_einen_Agenten()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+
+        foreach (var (methode, pfad, koerper) in new[]
+                 {
+                     ("GET", "/api/boards/entwicklung/rechte", (string?)null),
+                     ("PUT", "/api/boards/entwicklung/titel", """{"titel":"Neu"}"""),
+                     ("PUT", "/api/boards/entwicklung/archivierung", null)
+                 })
+        {
+            foreach (var kopf in new[] { Array.Empty<string>(), ["entw"] })
+            {
+                var antwort = await fall.Keys.RufeAsync(methode, pfad, fall.Factory, inhalt: koerper, zusatzkoepfe: AlsAgent.Mit(kopf));
+                Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((403, """{"fehler":"anmeldung.sitzung-erforderlich"}""")), $"{methode} {pfad} {string.Join(',', kopf)}");
+            }
+        }
+    }
+
+    [Test]
+    public async Task Wenn_der_Kopf_ungueltig_oder_fremd_ist_dann_kommt_der_wer_Fehler_vor_der_Sperre_und_ohne_Kopf_erreicht_der_Key_den_Weg()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+        var pfad = $"/api/boards/entwicklung/spalten/{fall.Keys.Entwicklung.Spalte}/name";
+
+        var ungueltig = await fall.Keys.RufeAsync("PUT", pfad, fall.Factory, inhalt: """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit("ABCDEFGHI"));
+        var fremd = await fall.Keys.RufeAsync("PUT", pfad, fall.Factory, inhalt: """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit("jb"));
+        var unbekannt = await fall.Keys.RufeAsync("PUT", pfad, fall.Factory, inhalt: """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit("xyz"));
+        var stillgelegt = await fall.Keys.RufeAsync("PUT", pfad, fall.Factory, inhalt: """{"name":"X"}""", zusatzkoepfe: AlsAgent.Mit("zz"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((ungueltig.Status, ungueltig.Inhalt), Is.EqualTo((400, """{"fehler":"wer.ungueltig"}""")));
+            Assert.That((fremd.Status, fremd.Inhalt), Is.EqualTo((403, """{"fehler":"wer.keine-vertretung"}""")));
+            Assert.That((unbekannt.Status, unbekannt.Inhalt), Is.EqualTo((403, """{"fehler":"wer.unbekannt"}""")));
+            Assert.That(stillgelegt.Inhalt, Does.Not.Contain("agent.einstellung-gesperrt").And.Contain("wer."), "ein stillgelegter Agent bleibt ein wer-Fehler");
+        });
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_gesperrt_wird_dann_steht_im_Protokoll_der_Grund_ohne_Wortlaut_und_zuletzt_als_bleibt_stehen()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+        var vorher = await fall.LiesTextAsync("SELECT COALESCE(CONVERT(varchar(20), ZuletztAlsPersonId), 'null') FROM dbo.ApiKey WHERE Name = 'factory'");
+
+        var antwort = await fall.Keys.RufeAsync("PUT", $"/api/boards/entwicklung/spalten/{fall.Keys.Entwicklung.Spalte}/name", fall.Factory,
+            inhalt: """{"name":"Geheimer Wortlaut XYZ"}""", zusatzkoepfe: AlsAgent.Mit("entw"));
+
+        Assert.That(antwort.Status, Is.EqualTo(403));
+        var nachher = await fall.LiesTextAsync("SELECT COALESCE(CONVERT(varchar(20), ZuletztAlsPersonId), 'null') FROM dbo.ApiKey WHERE Name = 'factory'");
+        Assert.That(nachher, Is.EqualTo(vorher), "eine Abweisung vermerkt nur „zuletzt benutzt“, nie „zuletzt als“");
+        var protokoll = string.Join('\n', fall.Keys.Instanz.Konsolenprotokoll().Select(zeile => zeile.ToString()));
+        Assert.That(protokoll, Does.Not.Contain("Geheimer Wortlaut"));
+    }
+}
