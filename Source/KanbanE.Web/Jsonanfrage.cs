@@ -41,7 +41,7 @@ internal static class Jsonanfrage
     }
 
     // Für große Höchstgrößen (Sammelwege, Angriffsmatrix I0036 F5): der Puffer wächst mit den gelesenen Bytes, nie mit der Angabe des Clients — ein Aufruf, der 8 MiB verspricht
-    // und nichts sendet, hält nur den ersten Block. Die Mindestrate der Anfrage setzt der Weg vorher (Sammelkoerper.VerlangeMindestrate).
+    // und nichts sendet, hält nur den ersten Block. Die Mindestrate (HTTP/1.x) bzw. die Lesefrist (HTTP/2) der Anfrage setzt der Weg vorher (Aufgabensammelendpunkt).
     public static async Task<byte[]?> LiesWachsendAsync(HttpRequest anfrage, CancellationToken ct, int hoechstgroesseInByte)
     {
         var istZuGross = BegrenzeInhalt(anfrage, hoechstgroesseInByte);

@@ -106,7 +106,7 @@ public sealed class SammelnHttp2Tests
         Assert.That(fall.Instanz.Konsolenprotokoll().Any(zeile => zeile.Ereignis == "anfrage.beantwortet" && zeile.Zahl("status") >= 500), Is.False, "nie 5xx");
     }
 
-    // Positivkontrolle der Lesedauer: ein zügiger Körper über HTTP/2 wird durch die Frist nicht abgewiesen.
+    // Positivkontrolle der Lesedauer: ein Körper, der einige Sekunden braucht (die Karenz der Frist), wird über HTTP/2 nicht abgewiesen — die Frist ist keine Null.
     [Test]
     public async Task B1_5_Wenn_der_Koerper_ueber_HTTP2_zuegig_ankommt_dann_schlaegt_die_Lesefrist_nicht_zu()
     {
@@ -114,7 +114,7 @@ public sealed class SammelnHttp2Tests
         var mi = await fall.MiAsync();
         var koerper = AufgabeLesen.Sammelkoerper((fall.Login, $"\"titel\":\"{Marke}\""));
 
-        var status = await fall.Instanz.SendeHttp2TroepfelndAsync(AufgabeLesen.Sammelpfad, Encoding.UTF8.GetBytes(koerper), 20, 20, 0, budgetInSekunden: 20, methode: "PATCH", cookie: mi);
+        var status = await fall.Instanz.SendeHttp2TroepfelndAsync(AufgabeLesen.Sammelpfad, Encoding.UTF8.GetBytes(koerper), 5, 300, 0, budgetInSekunden: 30, methode: "PATCH", cookie: mi);
 
         Assert.That(status, Is.EqualTo(200));
         Assert.That(await fall.FelderbestandVonAsync(fall.Login), Does.Contain(Marke));
