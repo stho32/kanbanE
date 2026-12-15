@@ -2133,3 +2133,8 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-15 | #310 | Kennzahlen | — | — | 1 h 16 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 16 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 16 min |
 | 2026-12-15 | #311 | Entwicklung | entwickler | bestanden | 1 h 2 min | opencode · openai/gpt-6.3-astra · Lauf 311-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-15 | #39 | Merge-Gate | director | bestanden | 55 min | Gate auf main 5c3dada: BL grün, Integration 363, Akzeptanz 223/224 — 1 rot ist Altlast aus #35 (PfadwertregelnRoutentest: {kreis}/{nummer} ohne Pfadwertregel, Wächter in früheren Gates nicht gewählt) → Befundkarte |
+| 2026-12-15 | #39 | Kennzahlen | — | — | 12 h 17 min | Läufe 7 (bestanden 7) · Rollenzeit 4 h 16 min · Wartezeit 12 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 12 h 17 min |
+| 2026-12-15 | #311 | Auto-Reviews | code-reviewer | bestanden | 39 min | opencode · openai/gpt-6.3-astra · Lauf 311-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-15 | #76 | Entwicklung | entwickler | befund | 2 h 30 min | claude · sonnet · Lauf 76-entwickler-1 |
+| 2026-12-15 | #76 | Entwicklung | planer | bestanden | 3 min | claude · opus · Lauf 76-planer-3 |
+| 2026-12-15 | #311 | Merge-Gate | director | bestanden | 1 h 10 min | Gate auf main 211bdad: BL 4795, Integration 85/87 (2 rot = #313, seit #46), Akzeptanz 215; KarteZiehenTests nicht gewählt → gezielt nachgefahren: 128/128 grün bei Last 10–12 |
