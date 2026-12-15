@@ -116,34 +116,34 @@ Als Administrator von „Personal“ möchte ich, dass niemand ohne Recht über 
 ## Akzeptanzkriterien
 
 ### Kriterium des Features (F0118)
-- [ ] Gegeben Board „Entwicklung“ ohne Schlüssel `k4`, wenn ein Bearbeiter eine Aufgabe mit `key: "k4"` anlegt, dann kommt 201.
-- [ ] Gegeben die so angelegte Karte, wenn erneut mit `key: "k4"` angelegt wird, dann kommt 200 mit derselben GUID und Nummer, und die Zahl der Aufgaben, Plätze und Historieneinträge sowie der Nummernzähler sind vor und nach dem Aufruf gleich.
-- [ ] Gegeben die Karte „Login reparieren“ mit `k4` in „Offen“ ohne Zuständige, wenn mit `k4`, Titel „Anders“, Spalte „In Arbeit“ und einer Zuständigen angelegt wird, dann kommt 200 mit „Login reparieren“, „Offen“ und ohne Zuständige, und die Karte ist unverändert.
-- [ ] Gegeben eine Karte mit `k4`, wenn mit ` k4 ` angelegt wird, dann kommt 200 mit derselben GUID und `key: "k4"`; mit `K4` kommt 201 mit einer neuen GUID.
-- [ ] Gegeben eine Karte mit `k4` auf „Entwicklung“, wenn auf „Personal“ mit `k4` angelegt wird, dann kommt 201 mit einer neuen GUID.
-- [ ] Gegeben eine Karte mit `k4` in der Abschlussspalte „Erledigt“, wenn mit `k4` angelegt wird, dann kommt 200, und die Karte liegt weiter in „Erledigt“.
+- [x] Gegeben Board „Entwicklung“ ohne Schlüssel `k4`, wenn ein Bearbeiter eine Aufgabe mit `key: "k4"` anlegt, dann kommt 201.
+- [x] Gegeben die so angelegte Karte, wenn erneut mit `key: "k4"` angelegt wird, dann kommt 200 mit derselben GUID und Nummer, und die Zahl der Aufgaben, Plätze und Historieneinträge sowie der Nummernzähler sind vor und nach dem Aufruf gleich.
+- [x] Gegeben die Karte „Login reparieren“ mit `k4` in „Offen“ ohne Zuständige, wenn mit `k4`, Titel „Anders“, Spalte „In Arbeit“ und einer Zuständigen angelegt wird, dann kommt 200 mit „Login reparieren“, „Offen“ und ohne Zuständige, und die Karte ist unverändert.
+- [x] Gegeben eine Karte mit `k4`, wenn mit ` k4 ` angelegt wird, dann kommt 200 mit derselben GUID und `key: "k4"`; mit `K4` kommt 201 mit einer neuen GUID.
+- [x] Gegeben eine Karte mit `k4` auf „Entwicklung“, wenn auf „Personal“ mit `k4` angelegt wird, dann kommt 201 mit einer neuen GUID.
+- [x] Gegeben eine Karte mit `k4` in der Abschlussspalte „Erledigt“, wenn mit `k4` angelegt wird, dann kommt 200, und die Karte liegt weiter in „Erledigt“.
 
 ### Form des Schlüssels
-- [ ] Gegeben ein Bearbeiter, wenn er mit einem Schlüssel aus 128 Codepunkten anlegt, dann kommt 201; mit 129 Codepunkten kommt 400 `key.ungueltig`.
-- [ ] Gegeben ein Bearbeiter, wenn er mit `key` leer, nur aus Leerzeichen, mit Zeilenumbruch, mit U+202E, mit einem einzelnen Surrogat, als Zahl oder als Liste anlegt, dann kommt jeweils 400 `key.ungueltig`, und es entsteht keine Aufgabe.
-- [ ] Gegeben eine Karte mit Schlüssel `ä` (U+00E4), wenn mit `ä` in zerlegter Form (a + U+0308) angelegt wird, dann kommt 200 mit derselben GUID.
-- [ ] Gegeben `key` ohne `board`, wenn angelegt wird, dann kommt 400 `board.fehlt`.
+- [x] Gegeben ein Bearbeiter, wenn er mit einem Schlüssel aus 128 Codepunkten anlegt, dann kommt 201; mit 129 Codepunkten kommt 400 `key.ungueltig`.
+- [x] Gegeben ein Bearbeiter, wenn er mit `key` leer, nur aus Leerzeichen, mit Zeilenumbruch, mit U+202E, als Zahl oder als Liste anlegt, dann kommt jeweils 400 `key.ungueltig`; mit einem einzelnen Surrogat kommt 400 `anfrage.ungueltig` (die Tür der Fremdtexte weist es vor dem Feld ab, Festlegung E1 der Angriffsmatrix I0039), und es entsteht keine Aufgabe.
+- [x] Gegeben eine Karte mit Schlüssel `ä` (U+00E4), wenn mit `ä` in zerlegter Form (a + U+0308) angelegt wird, dann kommt 200 mit derselben GUID.
+- [x] Gegeben `key` ohne `board`, wenn angelegt wird, dann kommt 400 `board.fehlt`.
 
 ### Gleichzeitige Anlagen
-- [ ] Gegeben Board „Entwicklung“ ohne `k4` und Nummernzähler 41, wenn 20 Aufrufe mit `k4` gleichzeitig ankommen, dann kommt genau eine 201 und 19 mal 200, alle mit derselben GUID und Nummer 42, keine 500, und die nächste Anlage bekommt 43.
-- [ ] Gegeben zwei Anlagen mit demselben Schlüssel, die sich zwischen Suche und Speichern überholen, wenn die zweite zuerst speichert, dann antwortet die erste mit 200 und der GUID der zweiten (deterministisch geprüft, nicht nur durch Threads).
+- [x] Gegeben Board „Entwicklung“ ohne `k4` und Nummernzähler 41, wenn 20 Aufrufe mit `k4` gleichzeitig ankommen, dann kommt genau eine 201 und 19 mal 200, alle mit derselben GUID und Nummer 42, keine 500, und die nächste Anlage bekommt 43.
+- [x] Gegeben zwei Anlagen mit demselben Schlüssel, die sich zwischen Suche und Speichern überholen, wenn die zweite zuerst speichert, dann antwortet die erste mit 200 und der GUID der zweiten (deterministisch geprüft, nicht nur durch Threads).
 
 ### Kein Orakel
-- [ ] Gegeben eine Karte mit `k4` auf „Personal“, wenn ein Benutzer ohne Sicht auf „Personal“ mit vergebenem, freiem, ungültigem und ohne `key` anlegt, dann sind alle vier Antworten byte-gleich (404).
-- [ ] Gegeben dieselbe Karte, wenn ein nur Eingeladener mit `key: "k4"` und ohne `key` anlegt, dann sind beide Antworten byte-gleich (403).
-- [ ] Gegeben `k4` auf einem für den Aufrufer unsichtbaren Board, wenn er auf „Entwicklung“ mit `k4` anlegt, dann kommt 201 wie ohne den fremden Schlüssel.
+- [x] Gegeben eine Karte mit `k4` auf „Personal“, wenn ein Benutzer ohne Sicht auf „Personal“ mit vergebenem, freiem, ungültigem und ohne `key` anlegt, dann sind alle vier Antworten byte-gleich (404).
+- [x] Gegeben dieselbe Karte, wenn ein nur Eingeladener mit `key: "k4"` und ohne `key` anlegt, dann sind beide Antworten byte-gleich (403).
+- [x] Gegeben `k4` auf einem für den Aufrufer unsichtbaren Board, wenn er auf „Entwicklung“ mit `k4` anlegt, dann kommt 201 wie ohne den fremden Schlüssel.
 
 ### Unveränderlich, Historie, Protokoll, Beschreibung
-- [ ] Gegeben eine Karte mit `k4`, wenn sie per `PATCH` mit `key: "k5"` geändert wird, dann trifft eine folgende Anlage mit `k4` weiter diese Karte und eine mit `k5` legt neu an.
-- [ ] Gegeben eine Anlage mit `k4`, wenn die Historie der Karte gelesen wird, dann nennt der Eintrag der Anlage `k4`.
-- [ ] Gegeben ein Markenwort als Schlüssel, wenn angelegt, wiederholt und gleichzeitig angelegt wird, dann steht das Markenwort in keiner Protokollzeile.
-- [ ] Gegeben die API-Beschreibung, wenn sie gelesen wird, dann nennt sie `key`, die Antwort 200 und `key.ungueltig`, und gemessen bleiben Kurzform ≤ 24 576 B und Vollform ≤ 49 152 B.
-- [ ] Gegeben ein Körper mit 16 385 Byte, wenn angelegt wird, dann kommt 413 `anfrage.zu-gross`; ein Schlüssel aus 128 Vier-Byte-Zeichen (512 Byte) bleibt darunter und ergibt 201.
+- [x] Gegeben eine Karte mit `k4`, wenn sie per `PATCH` mit `key: "k5"` geändert wird, dann trifft eine folgende Anlage mit `k4` weiter diese Karte und eine mit `k5` legt neu an.
+- [x] Gegeben eine Anlage mit `k4`, wenn die Historie der Karte gelesen wird, dann nennt der Eintrag der Anlage `k4`.
+- [x] Gegeben ein Markenwort als Schlüssel, wenn angelegt, wiederholt und gleichzeitig angelegt wird, dann steht das Markenwort in keiner Protokollzeile.
+- [x] Gegeben die API-Beschreibung, wenn sie gelesen wird, dann nennt sie `key`, die Antwort 200 und `key.ungueltig`, und gemessen bleiben Kurzform ≤ 24 576 B und Vollform ≤ 49 152 B.
+- [x] Gegeben ein Körper mit 16 385 Byte, wenn angelegt wird, dann kommt 413 `anfrage.zu-gross`; ein Schlüssel aus 128 Vier-Byte-Zeichen (512 Byte) bleibt darunter und ergibt 201.
 
 ### Auffindbar (abgenommen mit F0113)
 - [ ] Gegeben auf „Entwicklung“ eine Karte mit `k4` und auf „Personal“ eine mit `k4`, wenn ein Benutzer, der nur „Entwicklung“ sieht, `GET /api/aufgaben?schluessel=k4` ruft, dann kommt nur die Karte auf „Entwicklung“ (PO #35 (1)). Gebaut und abgehakt mit F0113 unter I0035; mit F0118 allein nicht prüfbar, weil der Lesefilter dort entsteht.
