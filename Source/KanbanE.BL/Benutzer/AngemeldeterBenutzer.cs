@@ -12,6 +12,20 @@ public sealed record AngemeldeterBenutzer(int Id, string Anmeldename, string Kue
     // Kürzel ist Handelnde null, und der Benutzer des Keys handelt selbst. Rechte, Sichtbarkeit und Instanzrecht lesen es nie (A00120 Invariante 3).
     public bool HandeltAlsAgent => Zugang == Zugangsart.Key && Handelnde is not null;
 
+    // Wer die Einstellungen eines Boards einrichten darf (ADR-0101 Festlegung 6, zweites Schloss): eine Sitzung oder ein Key als eigene Person, nie ein Key als Agent.
+    // Hier und nicht im Einstellungszugang, weil die Rechte-Schreiber es brauchen und der Einstellungszugang die Rechte schon liest (kein Ring im Topic Boards).
+    public bool DarfEinrichten => Zugang == Zugangsart.Sitzung || (Zugang == Zugangsart.Key && !HandeltAlsAgent);
+
+    // Der Wächter der Schreiber, die keinen Zugang durchlaufen (Rechte setzen und entziehen): ein Agent erreicht sie nur, wenn der Host ihn nicht abgewiesen hat — ein
+    // Programmierfehler, darum ein Wurf vor jeder Abfrage statt einer Antwort an den Aufrufer.
+    public void VerlangeDarfEinrichten()
+    {
+        if (!DarfEinrichten)
+        {
+            throw new InvalidOperationException("Ein Agent richtet keine Einstellung eines Boards ein; der Host hätte ihn vorher abweisen müssen.");
+        }
+    }
+
     public int HandelndePersonIdPflicht =>
         HandelndePersonId ?? throw new InvalidOperationException("Der angemeldete Benutzer hat keine Person.");
 

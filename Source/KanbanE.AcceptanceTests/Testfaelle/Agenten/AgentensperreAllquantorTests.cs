@@ -22,7 +22,7 @@ public sealed class AgentensperreAllquantorTests
     }
 
     // Die feste Liste der 13 Wege, die der Key als eigene Person bedient (X00002: eine neue Zeile ist ein sichtbarer Diff; ein 14. Weg mit `.AuchMitKey()` bricht den Test, bis er hier steht).
-    private static readonly string[] EinstellungsWege =
+    private static readonly System.Collections.Immutable.ImmutableArray<string> EinstellungsWege =
     [
         "POST /api/boards/{slug}/spalten", "PUT /api/boards/{slug}/spalten/{id}/name", "PUT /api/boards/{slug}/spalten/{id}/stelle", "DELETE /api/boards/{slug}/spalten/{id}",
         "POST /api/boards/{slug}/klassen", "PUT /api/boards/{slug}/klassen/{schluessel}", "DELETE /api/boards/{slug}/klassen/{schluessel}", "PUT /api/boards/{slug}/klassenquelle",

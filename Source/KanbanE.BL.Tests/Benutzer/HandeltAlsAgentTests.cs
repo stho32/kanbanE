@@ -36,4 +36,21 @@ public class HandeltAlsAgentTests
     {
         Assert.That(Mi(Zugangsart.Sitzung, Entw).HandeltAlsAgent, Is.False, "der Kopf wird bei einer Sitzung nie gelesen; ein künstlich gesetzter Wert wirkt nicht");
     }
+
+    // ADR-0101 Festlegung 6 (zweites Schloss): eine Sitzung und ein Key als eigene Person richten ein, ein Key mit Agentenkopf nie.
+    [Test]
+    public void Wenn_die_Einrichtung_gefragt_wird_dann_darf_sie_eine_Sitzung_und_ein_Key_als_eigene_Person_nie_ein_Agent_und_der_Waechter_wirft_fuer_ihn()
+    {
+        var sitzung = Mi(Zugangsart.Sitzung, null);
+        var eigenerKey = Mi(Zugangsart.Key, null);
+        var agentenKey = Mi(Zugangsart.Key, Entw);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((sitzung.DarfEinrichten, eigenerKey.DarfEinrichten, agentenKey.DarfEinrichten), Is.EqualTo((true, true, false)));
+            Assert.That(sitzung.VerlangeDarfEinrichten, Throws.Nothing);
+            Assert.That(eigenerKey.VerlangeDarfEinrichten, Throws.Nothing);
+            Assert.That(agentenKey.VerlangeDarfEinrichten, Throws.InvalidOperationException);
+        });
+    }
 }

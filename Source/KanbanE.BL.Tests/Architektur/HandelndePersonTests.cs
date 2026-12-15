@@ -87,8 +87,8 @@ public class HandelndePersonTests
             .ToList();
 
         Assert.That(verstoesse, Is.Empty, "Rechte, Instanzrecht und Sichtbarkeit lesen HandeltAlsAgent nie (ADR-0101 Festlegung 1); die Schreiber der Rechte rufen den Wächter des Zugangs");
-        Assert.That(alle.Select(fund => fund.Datei).Distinct(), Is.EquivalentTo(new[] { Pfad("Benutzer/AngemeldeterBenutzer.cs"), Pfad("Boards/Einstellungen/Boardeinstellungszugang.cs"),
-            Pfad("Wege/Agentensperre.cs") }), "Positivkontrolle: die Abtastung findet das Prädikat an genau seinen drei Stellen");
+        Assert.That(alle.Select(fund => fund.Datei).Distinct(), Is.EquivalentTo(new[] { Pfad("Benutzer/AngemeldeterBenutzer.cs"), Pfad("Wege/Agentensperre.cs") }),
+            "Positivkontrolle: die Abtastung findet das Prädikat an genau seinen zwei Stellen (Definition und Sperre)");
         Assert.That(ErlaubtDasPraedikat, Is.Empty, "die erlaubte Liste ist leer; ein Eintrag braucht eine Begründung und die Entscheidung des architekt");
     }
 

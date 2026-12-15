@@ -1,6 +1,5 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anzeige;
-using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Personen;
@@ -37,7 +36,7 @@ public sealed class RechtSetzen
     public async Task<Rechtergebnis> AusfuehrenAsync(AngemeldeterBenutzer aufrufer, string slug, string kuerzel,
         Func<CancellationToken, Task<Rohkoerper>> liesKoerper, CancellationToken ct)
     {
-        Boardeinstellungszugang.VerlangeDarfEinrichten(aufrufer);
+        aufrufer.VerlangeDarfEinrichten();
         var board = await _rechte.FindeSichtbaresAsync(aufrufer, slug, ct);
         if (board is null)
         {
