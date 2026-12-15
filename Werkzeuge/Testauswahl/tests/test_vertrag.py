@@ -66,6 +66,19 @@ class FallbuchTests(unittest.TestCase):
                 pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
                 self.assertIn("BoardteileTests", pflicht)
 
+    def test_schemawaechter_laufen_bei_jeder_migration_auf_rang_0(self):
+        # #39: dbo.AufgabeSchluessel fehlte in Boardteile, das Gate hatte BoardteileTests nicht gewählt; jede Klasse, die das ganze Schema
+        # nach einer Eigenschaft ihrer Tabellen absucht (sys.tables, sys.foreign_keys), gehört unkappbar zu jeder Migration.
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        erwartet = {"BoardteileTests", "SchemaregelTests", "SpaltenverweiseTests"}
+        for pfad in ["Source/KanbanE.BL/Migrationen/9999_neue_tabelle.sql", "Source/KanbanE.BL/Migrationen/0049_aufgabe_schluessel.sql"]:
+            with self.subTest(pfad=pfad):
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertEqual(erwartet - pflicht, set())
+
     def test_feldinventar_bleibt_fuer_alle_markup_und_skriptquellen_im_budget(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())

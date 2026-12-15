@@ -106,10 +106,19 @@ BoardzustandFilterSqlTests = [
 # #288: die Schemaregel prüft das Ergebnis aller Migrationen; ein Bruch fiel nur in der Gesamtlaufzeit auf (FK_BoardKlasse_Wahl aus 0039).
 SchemaregelTests = [
     "Source/KanbanE.BL/Migrationen/**",
+    "Source/**/Migrationen/*.sql",
 ]
+# #39: jede Migration, die eine Tabelle anlegt, muss die Wächter über das ganze Schema erreichen: BoardteileTests (Boardkopie: kopieren oder Grund nennen),
+# SchemaregelTests, SpaltenverweiseTests (jede Tabelle mit Verweis auf eine Spalte). Das Gate hatte BoardteileTests für dbo.AufgabeSchluessel nicht gewählt.
+# `Source/**/Migrationen/*.sql` deckt auch Migrationsordner, die später in einem anderen Projekt entstehen.
 BoardteileTests = [
     "Source/KanbanE.BL/Migrationen/**",
+    "Source/**/Migrationen/*.sql",
     "Source/KanbanE.BL/Boardkopie/Boardteile.cs",
+]
+SpaltenverweiseTests = [
+    "Source/KanbanE.BL/Migrationen/**",
+    "Source/**/Migrationen/*.sql",
 ]
 GeloeschteBoardteileTests = [
     "Source/KanbanE.BL/Datenzugriff/Boardzustand.cs",
