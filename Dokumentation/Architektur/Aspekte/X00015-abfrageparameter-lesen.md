@@ -13,6 +13,7 @@ betrifft:
   - A00003
   - A00093
   - A00151
+  - A00167
 herkunft: code
 quellen:
   - Source/KanbanE.BL/Benutzerverwaltung/Suchtextregel.cs
@@ -35,6 +36,7 @@ Keine — die Vorlage legt nur die Fehlerform fest ([X00004](X00004-fehlerbehand
 - Suchtexte über `Suchtext`: Rand-Leerraum gekürzt, Zeichen nach der Einzeilerregel, NFC, Länge in UTF-16 nach NFC, leer = „kein Filter“ (Liste) bzw. 400 (Suchweg).
 - Rangfolge der Abweisungen je Liste: `q` → Filter → `seite` → `proSeite`; Codes `lesen.*` gehören dem Weg.
 - Listen mit mehreren Filtern ([A00151](../A00151-aufgabenliste-lesen.md), Soll ADR-0097): Namen nur aus einer Positivliste, ein unbekannter Name ist 400 `lesen.filter-ungueltig` (nie ignoriert, damit ein Tippfehler nicht still die ungefilterte Liste liefert); Cursor `nach` und `limit` 1–200 wie die Kartenseiten; Rangfolge Form der Filter → `nach` → `limit` → Existenz.
+- Spaltenwechsel eines Boards ([A00167](../A00167-spaltenwechsel-lesen.md), Soll ADR-0111): dieselbe Form (Positivliste `aufgabe`, `ab`, `bis`, `nachSpalte`, `nach`, `limit`; Zeitangaben nur mit Versatz); ein Filterwert ohne Treffer oder nur auf einem unsichtbaren Bestand ist eine leere Seite, nie ein 404; die Spaltenfilter heißen `nachSpalte`, damit `nach` der Cursor bleibt.
 - Im Browser liest **eine** Hilfe in `maske-bausteine.js` Adresswerte mit denselben Spannen; ungültige fallen auf die Vorgabe zurück (PO 2026-12-01).
 
 ## Abweichungen

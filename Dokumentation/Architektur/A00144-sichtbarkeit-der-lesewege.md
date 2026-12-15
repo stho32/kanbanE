@@ -20,6 +20,7 @@ verwandt:
   - A00053
   - A00081
   - A00131
+  - A00167
 domaene: []
 ---
 
@@ -69,6 +70,7 @@ Der Baustein macht die Reichweite jedes Lesewegs der API (Board, Aufgabe, Menge 
 | aufgabe | `GET /api/aufgaben/{guid}` | `AufgabeLesen.cs:50` → `PlatzRepository.LiesSichtbareDerAufgabeAsync`; Rückverweis `:75-82` | 404 `aufgabe.nicht-gefunden` (auch Adresse im eigenen Kreis) |
 | aufgabe (Soll, I0035, [ADR-0097](../ADRs/0097-aufgaben-seitenweise-lesen-und-filtern-schluessel-cursor-ueber-eine-unveraenderliche-anlagefolge-eingang-eine-sichtbarkeitsregel-an-einer-stelle-gleichheitsfilter-mit-positivliste-direktweg-ueber-kreis-und-nummer.md)) | `GET /api/aufgaben/{kreis}/{nummer}` | `AufgabeLesen` mit Kreis und Nummer, Prädikat `Aufgabensichtbarkeit` | 404 `aufgabe.nicht-gefunden`, byte-gleich für unbekannt, falschen Kreis und nicht sichtbar |
 | sichtbare (Soll, I0035) | `GET /api/aufgaben` (Seite, sechs Filter) | `Aufgabensichtbarkeit` (dieselbe Regel wie `SiehtDieAufgabe`, [A00151](A00151-aufgabenliste-lesen.md)); `board` und `spalte` fragen die Sichtbarkeit des Boards | nicht in der Menge; `board`/`spalte` unbekannt oder unsichtbar: 404, byte-gleich |
+| board (Soll, I0043, [ADR-0111](../ADRs/0111-spaltenwechsel-lesen-ein-weg-je-board-zeitliche-folge-mit-ereignisnummer-als-tie-break-cursor-aus-zeitpunkt-und-nummer-aufloesung-je-besitzer-board-ereignisse-und-oberflaeche-als-eigene-schritte.md)) | `GET /api/boards/{slug}/spaltenwechsel` | zuerst `RechteRepository.FindeSichtbaresAsync` (nur aktive Boards, [A00167](A00167-spaltenwechsel-lesen.md)); Titel und Nummer der Aufgabe nur bei `Aufgabensichtbarkeit`, jeder Filterwert eines unsichtbaren Bestands ergibt eine leere Seite | 404 `board.nicht-gefunden`, byte-gleich |
 | aufgabe | `GET /api/aufgaben/{guid}/kommentare` | `KommentareLesen.cs:45` | 404 `aufgabe.nicht-gefunden` |
 | sichtbare | `GET /api/boards` (Liste, `q`, Sortierung, Seite) | `Sichtbarkeitsfilter.QuelleFuerSuperadmin` / `QuelleMitBoardrecht` (`BoardsuchRepository.cs:32-33`); „zuletzt benutzt“ `BoardnutzungRepository.cs:29` | nicht in der Menge, `gesamt` zählt nur Sichtbare |
 | sichtbare | `GET /api/board-uebersicht` (Rolle, Kartenzahl, Archivzahl) | `BoarduebersichtRepository.cs:82-84`, `BoardarchivAnzahlRepository.cs:10` | nicht in der Menge |
@@ -94,6 +96,8 @@ Klassen des Boards (#77) sind kein neuer Weg: ihre Bezeichnungen stehen in `GET 
 | 8 | `Eingang` als Zahl: nur in den Feldern `weiter` und `nach` von `GET /api/aufgaben` (Cursor der Seite) | `Eingang` ist eine globale Anlagefolge; Lücken zwischen Cursorwerten zeigen nur, dass irgendwo eine Aufgabe angelegt wurde; nur die Zahl, nie Titel, Text, Board oder Person; **Muss:** `Eingang` steht in keinem anderen Feld (nicht im Element, nicht in `boards`, nicht im Direktweg); der Differenztest nimmt genau `weiter` und `nach` aus, sonst nichts (PO #35, Matrix F5) |
 
 Zeile 2 deckt nur **globale** Kreise: der Kreis eines eigenen Kreises ist der Slug eines Boards und wird keinem Leser genannt, der dieses Board nicht sieht ([ADR-0112](../ADRs/0112-kreis-eines-nicht-sichtbaren-boards-wird-nie-genannt-die-nummer-fehlt-fuer-diesen-leser-der-direktweg-antwortet-404-eine-sichtbarkeitsregel-fuer-den-kreis-in-sql.md), Soll; Bestand bis zum Bau: `nummer.kreis` einer auf „Personal“ angelegten, mit „Entwicklung“ geteilten Aufgabe nennt `personal`, auch der Direktweg ist ein Orakel für Slugs — Angriffsmatrix-I0043 C3, Karte #309). Es gibt keine neunte Zeile.
+
+**Vorgeschlagen, Zeile 9 (ADR-0111, Frage 1 an den product-owner; gilt erst mit seiner Zeile, die Liste bleibt bis dahin geschlossen bei acht):** `nr`, `weiter` und `nach` von `GET /api/boards/{slug}/spaltenwechsel` — die globale Ereignisnummer wie in Zeile 1 und 8; nur die Zahl, nie Aufgabe, Board oder Person; `nr` steht in keinem anderen Feld und keinem anderen Lese-Weg.
 
 Jede Zeile ist im Differenztest an Weg **und** Feld gebunden; dieselbe Abweichung an einem anderen Feld oder Weg macht den Test rot (Gegenprobe je Zeile, Matrix F13).
 

@@ -17,6 +17,7 @@ betrifft:
   - A00146
   - A00156
   - A00151
+  - A00167
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Boards/Rechte/
@@ -42,6 +43,7 @@ Ein benannter Berechtigungskontext, kein verstreutes `if (benutzer.IstAdmin)`; g
 - Durchsetzung „Test je Route“ ([ADR-0088](../../ADRs/0088-eingeladen-heisst-nur-sehen-jeder-schreibweg-nennt-seine-wirkung-als-pflichtangabe-der-start-verweigert-wege-ohne-sie-ein-allquantor-test-faehrt-jeden-board-und-aufgabenweg-als-eingeladener-mit-sitzung-und-key.md), I0089): jeder Schreibweg nennt seine Wirkung als Pflichtangabe ([A00143](../A00143-wirkung-der-schreibwege.md)), der Start verweigert Wege ohne sie, und ein Allquantor-Test fährt alle Board- und Aufgabenwege als Eingeladener mit Sitzung und Key (403, Zustand unverändert).
 - Sichtbarkeit des Lesens ([ADR-0089](../../ADRs/0089-nur-sichtbares-ueberall-jeder-weg-auch-jeder-lesende-nennt-seine-wirkung-nicht-sichtbar-heisst-404-wie-nicht-vorhanden-ein-sichtbarkeitstest-liest-jede-ausgabe-mit-marker-und-differenz.md), [A00144](../A00144-sichtbarkeit-der-lesewege.md)): jeder Weg, auch jeder lesende, nennt seine Wirkung; nicht sichtbar heißt 404 wie nicht vorhanden, 403 nur für das, was der Benutzer sieht; ein Sichtbarkeitstest liest jede Ausgabe mit Marker und Differenz (Durchsetzung „Test je Route“ für das Lesen).
 - Listen über alle Boards ([A00151](../A00151-aufgabenliste-lesen.md), Soll ADR-0097): die Sichtbarkeit einer Aufgabe hat genau eine Regel, einmal als `SiehtDieAufgabe` für Einzelwege und einmal als SQL-Prädikat `Aufgabensichtbarkeit` für Mengen; ein Äquivalenztest hält beide gleich, wer die Regel erweitert, ändert beide an ihrer Stelle.
+- Verlauf eines Boards ([A00167](../A00167-spaltenwechsel-lesen.md), Soll ADR-0111): das Board wird einmal entschieden (404 byte-gleich); Titel und Nummer einer Aufgabe der Zeilen nennt der Weg nur, wenn der Aufrufer die Aufgabe nach `Aufgabensichtbarkeit` heute sieht — eine Aufgabe, die das Board verlassen hat, erscheint nur mit ihrer Id.
 - Verfeinerung durch [ADR-0030](../../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md): der Ereignisstrom prüft die Sichtbarkeit beim Verbinden und bei jedem Herzschlag (20 s), nicht je Ereignis, weil ein Ereignis keinen Inhalt trägt und das Lesen frisch prüft; der Info-Text eines Boards ist keine Board-Einstellung — Lesen ab `eingeladen`, Setzen ab `bearbeiten`, auch für Agenten ([A00079](../A00079-board-info.md)).
 
 - Ergänzung durch [ADR-0091](../../ADRs/0091-durchgriff-des-superadmin-ein-konto-merkmal-ohne-rechtezeilen-gilt-fuer-sitzung-und-key-auf-boards-nie-auf-der-instanzverwaltung-der-bestand-erfuellt-das-kriterium-eine-geschlossene-abtastung-und-ein-waechter-halten-es.md): die Ausnahme „Superadmin“ ist ein Konto-Merkmal ohne Rechtezeilen und steht nur an den benannten Stellen von A00015; ein Wächter (Architekturtest mit fester Dateimenge) und eine Abtastung über alle Wege halten sie ([A00146](../A00146-durchgriff-des-superadmin.md)).

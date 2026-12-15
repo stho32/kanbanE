@@ -15,6 +15,7 @@ verwandt:
   - A00085
   - A00112
   - A00122
+  - A00167
 domaene: []
 ---
 
@@ -37,6 +38,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - eingehend (I0083, ADR-0065): `BoardUmbenanntAnhaengenAsync(tx, …)` schreibt `board.umbenannt` in `BoardEreignis` (`AlterWert`/`NeuerWert` `{titel}`, Titel als Wert, nie ein Verweis); der Verteiler reicht sie als Weckruf ohne Titel in den Strom des Boards ([A00112](A00112-board-umbenennen.md))
 - eingehend (I0075, ADR-0078): `EreignisRepository` schreibt `spalte.angelegt`, `spalte.umbenannt`, `spalte.geordnet` (volle Folge der Spalten-Ids alt und neu) `spalte.entfernt` und `spalte.eingestellt` (I0076, ADR-0103: geänderte Felder als `[alt, neu]`, die Notiz nur als Marke) in `BoardEreignis` (Werte per Id, Namen nur als Wert, eine Zeile je Handlung, nichts bei unveränderter Handlung); der Verteiler reicht jede Art als Weckruf mit dem Feld `spalte` und ohne Namen in den Strom des Boards ([A00127](A00127-spalten-einrichten.md))
 - Lesen für Verlauf und Berichte: `Verlauf` und `Wechsel` (I0043, I0113) mit dem Sichtbarkeitsfilter von [A00015 Rechte](A00015-rechte.md)
+- ausgehend (Soll, I0043, ADR-0111): **`Wechsel` ist [A00167 Spaltenwechsel lesen](A00167-spaltenwechsel-lesen.md)** — `GET /api/boards/{slug}/spaltenwechsel`, Folge `(Zeitpunkt, Nr)`, ein Weg je Board, keine Migration; die Leser der Tabellen `BoardEreignis` und `AufgabeEreignis` (Folge `Nr`, Alt- und Neuform, `recht.*` nur für Administratoren) sind eigene Karten im selben Schnitt der Hülle (Cursor-Text, Personen- und Spaltenauflösung, Sichtbarkeit zuerst)
 - eingehend (geplant, ADR-0048): `AufgabeGeaendertAnhaengenAsync(tx, …)` — je geändertem Feld eine Zeile `AufgabeEreignis` (`aufgabe.titel`, `aufgabe.beschreibung`, `aufgabe.klasse`, `aufgabe.labels`, `aufgabe.faellig`; `BoardId NULL`), Werte als JSON mit Primärschlüsseln, bei der Beschreibung nur der neue Text; Meldung `aufgabe.geaendert` je Board der Aufgabe ohne Historienzeile darüber hinaus
 - eingehend (geplant, ADR-0067): Meldungsart `aufgabe.fortschritt` (Feld `aufgabe`) ohne Historienzeile, Nr aus `EreignisNr`, wie `aufgabe.umgeordnet`; schreibt [A00114](A00114-aufgabe-fortschritt.md) nach dem Commit je Board der Aufgabe
 
@@ -49,6 +51,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 
 ## Entscheidungen
 
+- [ADR-0111: Spaltenwechsel lesen](../ADRs/0111-spaltenwechsel-lesen-ein-weg-je-board-zeitliche-folge-mit-ereignisnummer-als-tie-break-cursor-aus-zeitpunkt-und-nummer-aufloesung-je-besitzer-board-ereignisse-und-oberflaeche-als-eigene-schritte.md) — Akzeptiert, 2026-12-15 (Leser der Tabelle `Spaltenwechsel`; [A00167](A00167-spaltenwechsel-lesen.md))
 - [ADR-0035: Superadmin-Passwort per Befehl neu setzen](../ADRs/0035-superadmin-passwort-per-befehl-neu-setzen-eingabe-ohne-echo-alle-sitzungen-enden-benutzerereignis-notweg.md) — Akzeptiert, 2026-12-01 (Tabelle `BenutzerEreignis`)
 - [ADR-0022: Karte bewegen — Platz zwischen zwei Karten, Sperre je Board, Historie nur für den Spaltenwechsel, API mit Index, Ziehen per Zeiger](../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md) — Akzeptiert, 2026-11-29
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
