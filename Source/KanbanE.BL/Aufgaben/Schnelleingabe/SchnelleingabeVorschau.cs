@@ -4,7 +4,7 @@ using KanbanE.BL.Datenzugriff;
 
 namespace KanbanE.BL.Aufgaben.Schnelleingabe;
 
-// Interactor des Trockenlaufs der Schnelleingabe (I0095, ADR-0104 Entscheidung 6): dieselbe Zerlegung, dieselbe Auflösung und dieselbe Zusammenführung wie die Anlage,
+// Interactor des Trockenlaufs der Schnelleingabe (I0095, ADR-0104 Entscheidung 6): dieselbe Rohtextzerlegung, dieselbe Auflösung und dieselbe Zusammenführung wie die Anlage,
 // aber ohne Sperre und ohne zu schreiben. Reihenfolge wie die Anlage: Recht vor Wert — wer das Board nicht bearbeiten darf, erfährt über den Text nichts.
 public sealed class SchnelleingabeVorschau(string verbindung, TimeProvider uhr)
 {
@@ -12,7 +12,7 @@ public sealed class SchnelleingabeVorschau(string verbindung, TimeProvider uhr)
     private readonly RechteRepository _rechte = new(verbindung);
     private readonly Schnelleingabenachschlag _nachschlag = new();
 
-    // Haltepunkt für Proben: wird vor jeder Zerlegung gerufen, nie davor (Recht vor Wert).
+    // Haltepunkt für Proben: wird vor jeder Rohtextzerlegung gerufen, nie davor (Recht vor Wert).
     internal Action VorDerZerlegung { get; init; } = () => { };
 
     public async Task<Vorschauergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Vorschauanfrage anfrage, CancellationToken ct = default)
@@ -66,12 +66,12 @@ public sealed class SchnelleingabeVorschau(string verbindung, TimeProvider uhr)
         {
             var nachschlag = await _nachschlag.LiesAsync(tx, board.Id, zerlegung, Gesendetefelder.Keine, false, ct);
             var bild = Schnelleingabebildner.Bilde(zerlegung, nachschlag, heute);
-            return Aufgabenfelder.Fuehre(bild, Gesendetefelder.Keine, nachschlag, true, null);
+            return Anlagezusammenfuehrung.Fuehre(bild, Gesendetefelder.Keine, nachschlag, true, null);
         }, ct), ct);
         return new Vorschauergebnis.Bild(Abbilden(felder), board.Id);
     }
 
-    private static Vorschaubild Abbilden(Aufgabenfelder felder)
+    private static Vorschaubild Abbilden(Anlagezusammenfuehrung felder)
     {
         var labels = new List<string>();
         foreach (var label in felder.Labels)
@@ -87,7 +87,7 @@ public sealed class SchnelleingabeVorschau(string verbindung, TimeProvider uhr)
 
         return new Vorschaubild(felder.Titel,
             felder.Zustaendige.Select(treffer => new Vorschauperson(treffer.Kuerzel, treffer.Name)).ToList(),
-            klasse, labels, Aendern.Historienwerte.Faelligkeit(felder.Faellig),
+            klasse, labels, felder.FaelligkeitText,
             felder.Herkunft.Select(herkunft => new Vorschauherkunft(herkunft.Anwendung, herkunft.Verweis)).ToList(),
             felder.Text, felder.Fehler.Select(fehler => new Vorschaufehler(fehler.Feld, fehler.Code, fehler.Kuerzel)).ToList());
     }

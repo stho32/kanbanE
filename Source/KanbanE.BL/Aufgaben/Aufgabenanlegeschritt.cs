@@ -1,3 +1,5 @@
+using KanbanE.BL.Aufgaben.Aendern;
+using KanbanE.BL.Aufgaben.Schnelleingabe;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Datenzugriff;
@@ -16,6 +18,7 @@ internal sealed class Aufgabenanlegeschritt
     private readonly AufgabenRepository _aufgaben = new();
     private readonly EreignisRepository _ereignisse = new();
     private readonly NummernkreisRepository _nummernkreise = new();
+    private readonly Feldhistorie _historie = new();
 
     // Aufgabe, Zuständige, Platz oben, `aufgabe.angelegt` (mit dem Schlüssel in Speicherform, wenn die Karte mit `key` angelegt wird) und Zugang;
     // das Ergebnis ist die Meldung, die der Aufrufer nach dem Commit abschickt.
@@ -28,6 +31,25 @@ internal sealed class Aufgabenanlegeschritt
         var ereignis = await _ereignisse.AufgabeAngelegtAnhaengenAsync(tx, anlage, ct);
         await _ereignisse.ZugangAnhaengenAsync(tx, anlage, ct);
         return ereignis;
+    }
+
+    // Klasse und Labels wie das Ausgliedern, danach Fälligkeit und Herkunft; je gesetztem Feld eine Zeile in der Reihenfolge des Änderungsweges, der Stand bleibt 1 (I0095).
+    public async Task SchreibeFelderAsync(SqlTransaktion tx, Guid id, AngemeldeterBenutzer benutzer, Anlagezusammenfuehrung felder, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        int? klasseId = felder.Klasse?.KlasseId;
+        await _aufgaben.SchreibeUebernahmeAsync(tx, id, klasseId, felder.Labels, null, ct);
+        await _historie.HaengeUebernahmeAnAsync(tx, id, benutzer, klasseId, felder.Labels, null, jetzt, ct);
+        if (felder.Faellig is DateOnly faellig)
+        {
+            await _aufgaben.SchreibeFaelligkeitDerNeuenAsync(tx, id, faellig, ct);
+            await _ereignisse.AufgabeFeldAnhaengenAsync(tx, id, benutzer, "aufgabe.faellig", null, Historienwerte.Faelligkeit(faellig), jetzt, ct);
+        }
+
+        foreach (var herkunft in felder.Herkunft)
+        {
+            await _aufgaben.FuegeHerkunftEinAsync(tx, id, herkunft.AnwendungId, herkunft.Verweis, ct);
+            await _ereignisse.AufgabeHerkunftAnhaengenAsync(tx, id, benutzer, herkunft.AnwendungId, herkunft.Verweis, true, jetzt, ct);
+        }
     }
 
     public async Task<long> NummeriereAsync(SqlTransaktion tx, Anlageort ort, Guid id, CancellationToken ct)

@@ -58,7 +58,7 @@ public sealed class SchnelleingaberohtextTests
         Assert.DoesNotThrow(() => Schnelleingaberohtext.Pruefe("Login \uFFFE @jb"));
     }
 
-    // Matrix L4: die Zerlegung ist linear. Verhältnis der Laufzeiten bei doppelter Länge (Median aus 15), nie eine Wanduhr.
+    // Matrix L4: die Rohtextzerlegung ist linear. Verhältnis der Laufzeiten bei doppelter Länge (kleinste von 15, damit eine belastete Maschine das Ergebnis nicht verfälscht), nie eine Wanduhr.
     [TestCase("@a ")]
     [TestCase("label:\"")]
     [TestCase("a:")]
@@ -69,10 +69,10 @@ public sealed class SchnelleingaberohtextTests
     [TestCase("\u0301")]
     public void Wenn_der_Text_pathologisch_ist_dann_waechst_die_Laufzeit_hoechstens_etwa_linear(string baustein)
     {
-        var klein = Wiederhole(baustein, 1000);
-        var gross = Wiederhole(baustein, 2000);
+        var klein = Wiederhole(baustein, 4000);
+        var gross = Wiederhole(baustein, 8000);
 
-        var verhaeltnis = Median(gross) / Math.Max(Median(klein), 0.01);
+        var verhaeltnis = Kleinste(gross) / Math.Max(Kleinste(klein), 0.01);
 
         Assert.That(verhaeltnis, Is.LessThan(3.5));
     }
@@ -83,7 +83,7 @@ public sealed class SchnelleingaberohtextTests
         return text[..Math.Min(text.Length, codepunkte)];
     }
 
-    private static double Median(string text)
+    private static double Kleinste(string text)
     {
         var zeiten = new List<double>();
         for (var lauf = 0; lauf < 15; lauf++)
@@ -97,7 +97,6 @@ public sealed class SchnelleingaberohtextTests
             zeiten.Add(uhr.Elapsed.TotalMilliseconds);
         }
 
-        zeiten.Sort();
-        return zeiten[zeiten.Count / 2];
+        return zeiten.Min();
     }
 }

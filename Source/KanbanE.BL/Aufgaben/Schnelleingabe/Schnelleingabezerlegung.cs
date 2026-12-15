@@ -6,7 +6,7 @@ using KanbanE.BL.Klassenvorgabe;
 
 namespace KanbanE.BL.Aufgaben.Schnelleingabe;
 
-// Die eine Zerlegung des Rohtexts (ADR-0104 Entscheidung 2), rein und ohne Infrastruktur: ein linearer Scanner über die Wörter, nie ein Regex mit Rückverfolgung über
+// Die eine Rohtextzerlegung des Rohtexts (ADR-0104 Entscheidung 2), rein und ohne Infrastruktur: ein linearer Scanner über die Wörter, nie ein Regex mit Rückverfolgung über
 // den Text. Sie kennt nur die Form; ob eine Person, Klasse oder Anwendung besteht, fragt erst die Auflösung. Die Schlüsselwörter `class:`, `label:`, `due:` stehen nur hier
 // (Architekturprüfung). Der Rohtext ist schon durch die Einzeilerregel gegangen (NFC, getrimmt); das ist Sache von `Schnelleingaberohtext`.
 internal static class Schnelleingabezerlegung
@@ -16,9 +16,9 @@ internal static class Schnelleingabezerlegung
     private const string LabelWort = "label:";
     private const string FaelligWort = "due:";
 
-    public static Zerlegung Zerlege(string rohtext)
+    public static Rohtextzerlegung Zerlege(string rohtext)
     {
-        var woerter = new List<Wort>();
+        var woerter = new List<Zerlegungswort>();
         var position = 0;
         while (position < rohtext.Length)
         {
@@ -35,10 +35,10 @@ internal static class Schnelleingabezerlegung
             position = wortEnde;
         }
 
-        return new Zerlegung(woerter, PruefeKandidaten(woerter));
+        return new Rohtextzerlegung(woerter, PruefeKandidaten(woerter));
     }
 
-    private static List<Bildfehler> PruefeKandidaten(List<Wort> woerter)
+    private static List<Bildfehler> PruefeKandidaten(List<Zerlegungswort> woerter)
     {
         var fehler = new List<Bildfehler>();
         var personen = woerter.Where(wort => wort.Art == Wortart.Person).Select(wort => wort.Wert).Distinct(StringComparer.Ordinal).Count();
@@ -90,7 +90,7 @@ internal static class Schnelleingabezerlegung
         return stelle;
     }
 
-    private static Wort LiesWort(string text, int anfang, string vorlauf, out int ende)
+    private static Zerlegungswort LiesWort(string text, int anfang, string vorlauf, out int ende)
     {
         var mitAnfuehrung = LiesLabelInAnfuehrung(text, anfang, vorlauf, out ende);
         if (mitAnfuehrung is not null)
@@ -103,8 +103,8 @@ internal static class Schnelleingabezerlegung
         return Klassifiziere(wort, vorlauf);
     }
 
-    // `label:"zwei Worte"`: das schließende Anführungszeichen muss am Ende des Textes oder vor Leerraum stehen, sonst ist es ein gewöhnliches Wort.
-    private static Wort? LiesLabelInAnfuehrung(string text, int anfang, string vorlauf, out int ende)
+    // `label:"zwei Worte"`: das schließende Anführungszeichen muss am Ende des Textes oder vor Leerraum stehen, sonst ist es ein gewöhnliches Zerlegungswort.
+    private static Zerlegungswort? LiesLabelInAnfuehrung(string text, int anfang, string vorlauf, out int ende)
     {
         ende = anfang;
         var beginntMitLabelUndAnfuehrung = BeginntMit(text.AsSpan(anfang), LabelWort) && text.Length > anfang + LabelWort.Length && text[anfang + LabelWort.Length] == '"';
@@ -128,10 +128,10 @@ internal static class Schnelleingabezerlegung
         var istLeer = inhalt.Trim().Length == 0;
         if (istLeer)
         {
-            return new Wort(Wortart.Unlesbar, string.Empty, anzeige, vorlauf);
+            return new Zerlegungswort(Wortart.Unlesbar, string.Empty, anzeige, vorlauf);
         }
 
-        return new Wort(Wortart.Label, inhalt, anzeige, vorlauf);
+        return new Zerlegungswort(Wortart.Label, inhalt, anzeige, vorlauf);
     }
 
     private static bool IstLeerraumAn(string text, int stelle)
@@ -140,7 +140,7 @@ internal static class Schnelleingabezerlegung
         return Rune.IsWhiteSpace(zeichen);
     }
 
-    private static Wort Klassifiziere(string wort, string vorlauf)
+    private static Zerlegungswort Klassifiziere(string wort, string vorlauf)
     {
         var rueckstriche = ZaehleFuehrendeRueckstriche(wort);
         var hatRest = rueckstriche > 0 && rueckstriche < wort.Length;
@@ -150,7 +150,7 @@ internal static class Schnelleingabezerlegung
             var istEscape = IstTokenform(KlassifiziereOhneEscape(rest, vorlauf).Art);
             if (istEscape)
             {
-                return new Wort(Wortart.Text, wort[1..], wort[1..], vorlauf);
+                return new Zerlegungswort(Wortart.Text, wort[1..], wort[1..], vorlauf);
             }
         }
 
@@ -170,7 +170,7 @@ internal static class Schnelleingabezerlegung
         return anzahl;
     }
 
-    private static Wort KlassifiziereOhneEscape(string wort, string vorlauf)
+    private static Zerlegungswort KlassifiziereOhneEscape(string wort, string vorlauf)
     {
         var istPerson = wort.Length >= 2 && wort[0] == '@';
         if (istPerson)
@@ -196,70 +196,70 @@ internal static class Schnelleingabezerlegung
         return Herkunft(wort, vorlauf);
     }
 
-    private static Wort Person(string wort, string vorlauf)
+    private static Zerlegungswort Person(string wort, string vorlauf)
     {
         var kuerzel = wort[1..];
         var hatFormDesKuerzels = Anwendungskuerzel.Pruefe(kuerzel) is null;
         if (!hatFormDesKuerzels)
         {
-            return new Wort(Wortart.Unlesbar, kuerzel, wort, vorlauf);
+            return new Zerlegungswort(Wortart.Unlesbar, kuerzel, wort, vorlauf);
         }
 
-        return new Wort(Wortart.Person, kuerzel, wort, vorlauf);
+        return new Zerlegungswort(Wortart.Person, kuerzel, wort, vorlauf);
     }
 
-    private static Wort Klasse(string wort, string vorlauf)
+    private static Zerlegungswort Klasse(string wort, string vorlauf)
     {
         var schluessel = wort[KlasseWort.Length..];
         var hatFormDesSchluessels = Klassenschluessel.Pruefe(schluessel) is null;
         if (!hatFormDesSchluessels)
         {
-            return new Wort(Wortart.Unlesbar, schluessel, wort, vorlauf);
+            return new Zerlegungswort(Wortart.Unlesbar, schluessel, wort, vorlauf);
         }
 
-        return new Wort(Wortart.Klasse, schluessel, wort, vorlauf);
+        return new Zerlegungswort(Wortart.Klasse, schluessel, wort, vorlauf);
     }
 
-    private static Wort Label(string wort, string vorlauf)
+    private static Zerlegungswort Label(string wort, string vorlauf)
     {
         var text = wort[LabelWort.Length..];
         var hatBrauchbarenText = text.Length > 0 && !text.Contains('"', StringComparison.Ordinal) && !text.Contains(',', StringComparison.Ordinal);
         if (!hatBrauchbarenText)
         {
-            return new Wort(Wortart.Unlesbar, text, wort, vorlauf);
+            return new Zerlegungswort(Wortart.Unlesbar, text, wort, vorlauf);
         }
 
-        return new Wort(Wortart.Label, text, wort, vorlauf);
+        return new Zerlegungswort(Wortart.Label, text, wort, vorlauf);
     }
 
-    private static Wort Faelligkeit(string wort, string vorlauf)
+    private static Zerlegungswort Faelligkeit(string wort, string vorlauf)
     {
         var text = wort[FaelligWort.Length..];
         if (text.Length == 0)
         {
-            return new Wort(Wortart.Unlesbar, text, wort, vorlauf);
+            return new Zerlegungswort(Wortart.Unlesbar, text, wort, vorlauf);
         }
 
-        return new Wort(Wortart.Faelligkeit, text, wort, vorlauf);
+        return new Zerlegungswort(Wortart.Faelligkeit, text, wort, vorlauf);
     }
 
     // `<kürzel>:<verweis>`: das Kürzel nach der Regel des Registers (klein, binär), der Verweis nicht leer; ob die Anwendung besteht und der Verweis gilt, entscheidet die Auflösung.
-    private static Wort Herkunft(string wort, string vorlauf)
+    private static Zerlegungswort Herkunft(string wort, string vorlauf)
     {
         var trenner = wort.IndexOf(':', StringComparison.Ordinal);
         var hatTrenner = trenner > 0 && trenner < wort.Length - 1;
         if (!hatTrenner)
         {
-            return new Wort(Wortart.Text, wort, wort, vorlauf);
+            return new Zerlegungswort(Wortart.Text, wort, wort, vorlauf);
         }
 
         var hatFormDesKuerzels = Anwendungskuerzel.Pruefe(wort[..trenner]) is null;
         if (!hatFormDesKuerzels)
         {
-            return new Wort(Wortart.Text, wort, wort, vorlauf);
+            return new Zerlegungswort(Wortart.Text, wort, wort, vorlauf);
         }
 
-        return new Wort(Wortart.Herkunft, wort, wort, vorlauf);
+        return new Zerlegungswort(Wortart.Herkunft, wort, wort, vorlauf);
     }
 
     // Schlüsselwörter ohne Unterscheidung von Groß- und Kleinschreibung, aber nur in ASCII: nie `ToUpperInvariant` oder eine Faltung, die `ſ` zu `S` oder das Kelvinzeichen zu `k` macht.

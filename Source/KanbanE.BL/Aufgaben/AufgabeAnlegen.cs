@@ -1,7 +1,6 @@
 using KanbanE.BL.Aufgaben.Schluessel;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Platzierung;
-using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Schnelleingabe;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
@@ -25,9 +24,6 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
     private readonly Aufgabenanlegeschritt _schritt = new();
     private readonly SchluesselRepository _schluessel = new();
     private readonly Schnelleingabenachschlag _nachschlag = new();
-    private readonly AufgabenRepository _aufgaben = new();
-    private readonly EreignisRepository _ereignisse = new();
-    private readonly Feldhistorie _historie = new();
 
     // Haltepunkt für Wettlaufproben: nach der Auflösung der Zuständigen, vor dem Schreiben ihrer Zuständigkeit (Angriffsmatrix I0134 W1).
     internal Func<Task> NachDerAufloesung { get; init; } = () => Task.CompletedTask;
@@ -257,10 +253,10 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         var heute = new Serverkalendertag(uhr).Heute();
         var nachschlag = Nachschlag.Leer;
         var bild = Schnelleingabebild.OhneWoerter;
-        if (plan.Zerlegung is not null)
+        if (plan.Rohtextzerlegung is not null)
         {
-            nachschlag = await _nachschlag.LiesAsync(tx, boardId, plan.Zerlegung, plan.Gesendet, true, ct);
-            bild = Schnelleingabebildner.Bilde(plan.Zerlegung, nachschlag, heute);
+            nachschlag = await _nachschlag.LiesAsync(tx, boardId, plan.Rohtextzerlegung, plan.Gesendet, true, ct);
+            bild = Schnelleingabebildner.Bilde(plan.Rohtextzerlegung, nachschlag, heute);
         }
         else
         {
@@ -268,7 +264,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         }
 
         await NachDemNachschlag();
-        var felder = Aufgabenfelder.Fuehre(bild, plan.Gesendet, nachschlag, plan.Zerlegung is not null, eingabe.Titel);
+        var felder = Anlagezusammenfuehrung.Fuehre(bild, plan.Gesendet, nachschlag, plan.Rohtextzerlegung is not null, eingabe.Titel);
         var abgewiesen = Abweisung(felder, boardId);
         if (abgewiesen is not null)
         {
@@ -304,7 +300,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
             await _schluessel.FuegeEinAsync(tx, boardId, id, wunsch.Schluessel, ct);
         }
 
-        await SchreibeFelderAsync(tx, id, wunsch.Benutzer, felder, wunsch.Zeit.GeschriebenAm, ct);
+        await _schritt.SchreibeFelderAsync(tx, id, wunsch.Benutzer, felder, wunsch.Zeit.GeschriebenAm, ct);
         var nummer = await _schritt.NummeriereAsync(tx, ort, id, ct);
         var aufgabe = new AngelegteAufgabe(id, ort.Kreis, nummer, titel, ort.BoardId, ort.Slug, ort.SpalteId, ort.Spaltenname, kuerzelDerEingabe,
             ort.KreisArt, wunsch.Zeit.Nachgetragen, wunsch.Schluessel, AngelegteFelderVon(felder));
@@ -312,7 +308,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
     }
 
     // Der erste Fehler der Zusammenführung entscheidet; eine stillgelegte Person nennt ihre Kürzel wie der Einzelweg.
-    private static Aufgabenanlageergebnis? Abweisung(Aufgabenfelder felder, int boardId)
+    private static Aufgabenanlageergebnis? Abweisung(Anlagezusammenfuehrung felder, int boardId)
     {
         var hatFehler = felder.Fehler.Count > 0;
         if (!hatFehler)
@@ -329,26 +325,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         };
     }
 
-    // Klasse und Labels wie das Ausgliedern, danach Fälligkeit und Herkunft; je gesetztem Feld eine Zeile in der Reihenfolge des Änderungsweges, der Stand bleibt 1.
-    private async Task SchreibeFelderAsync(SqlTransaktion tx, Guid id, AngemeldeterBenutzer benutzer, Aufgabenfelder felder, DateTimeOffset jetzt, CancellationToken ct)
-    {
-        int? klasseId = felder.Klasse?.KlasseId;
-        await _aufgaben.SchreibeUebernahmeAsync(tx, id, klasseId, felder.Labels, null, ct);
-        await _historie.HaengeUebernahmeAnAsync(tx, id, benutzer, klasseId, felder.Labels, null, jetzt, ct);
-        if (felder.Faellig is DateOnly faellig)
-        {
-            await _aufgaben.SchreibeFaelligkeitDerNeuenAsync(tx, id, faellig, ct);
-            await _ereignisse.AufgabeFeldAnhaengenAsync(tx, id, benutzer, "aufgabe.faellig", null, Historienwerte.Faelligkeit(faellig), jetzt, ct);
-        }
-
-        foreach (var herkunft in felder.Herkunft)
-        {
-            await _aufgaben.FuegeHerkunftEinAsync(tx, id, herkunft.AnwendungId, herkunft.Verweis, ct);
-            await _ereignisse.AufgabeHerkunftAnhaengenAsync(tx, id, benutzer, herkunft.AnwendungId, herkunft.Verweis, true, jetzt, ct);
-        }
-    }
-
-    private static AngelegteFelder? AngelegteFelderVon(Aufgabenfelder felder)
+    private static AngelegteFelder? AngelegteFelderVon(Anlagezusammenfuehrung felder)
     {
         var labels = new List<string>();
         foreach (var label in felder.Labels)
@@ -362,7 +339,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
             return null;
         }
 
-        return new AngelegteFelder(felder.Klasse?.Schluessel, labels, Historienwerte.Faelligkeit(felder.Faellig), felder.Herkunft.Select(herkunft => herkunft.Anwendung + ":" + herkunft.Verweis).ToList());
+        return new AngelegteFelder(felder.Klasse?.Schluessel, labels, felder.FaelligkeitText, felder.Herkunft.Select(herkunft => herkunft.Anwendung + ":" + herkunft.Verweis).ToList());
     }
 
     // Ist das Board am Anlageort noch aktiv? Dann sucht der Schlüssel; ein Treffer ist die Antwort, ohne einen Treffer läuft der Weg weiter (null).
@@ -386,7 +363,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
 
     private sealed record Anlegewunsch(AngemeldeterBenutzer Benutzer, int BoardId, int? Spalte, Anlageplan Plan, string? Schluessel, Zeitangabe Zeit);
 
-    private sealed record Anlageplan(Aufgabenanlageergebnis? Abweisung, Aufgabeneingabe Eingabe, Gesendetefelder Gesendet, Zerlegung? Zerlegung)
+    private sealed record Anlageplan(Aufgabenanlageergebnis? Abweisung, Aufgabeneingabe Eingabe, Gesendetefelder Gesendet, Rohtextzerlegung? Rohtextzerlegung)
     {
         public static Anlageplan Abgewiesen(Aufgabenanlageergebnis abweisung) => new(abweisung, null!, Gesendetefelder.Keine, null);
     }

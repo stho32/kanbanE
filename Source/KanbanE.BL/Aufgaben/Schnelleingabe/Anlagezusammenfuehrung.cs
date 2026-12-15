@@ -4,11 +4,14 @@ namespace KanbanE.BL.Aufgaben.Schnelleingabe;
 
 // Was beim Anlegen entsteht, nachdem Wörter und gesendete Felder zusammengeführt sind (ADR-0104 Entscheidung 5). Vorschau und Anlage führen hier dieselbe Regel aus:
 // die Vorschau zeigt, was die Anlage täte, und die Anlage nimmt den ersten Fehler der Liste.
-internal sealed record Aufgabenfelder(string Titel, IReadOnlyList<Kuerzeltreffer> Zustaendige, ErkannteKlasse? Klasse, Labelliste Labels, DateOnly? Faellig,
+internal sealed record Anlagezusammenfuehrung(string Titel, IReadOnlyList<Kuerzeltreffer> Zustaendige, ErkannteKlasse? Klasse, Labelliste Labels, DateOnly? Faellig,
     IReadOnlyList<ErkannteHerkunft> Herkunft, IReadOnlyList<string> Text, IReadOnlyList<Bildfehler> Fehler)
 {
+    // Die Fälligkeit als JJJJ-MM-TT, wie Vorschau und Antwort sie nennen.
+    public string? FaelligkeitText => Faellig?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
     // Das Bild kommt aus den Wörtern (bei einer Anlage ohne Schnelleingabe leer), `titel` ist dann der gesendete Titel; mit Schnelleingabe ist es der Resttitel.
-    public static Aufgabenfelder Fuehre(Schnelleingabebild bild, Gesendetefelder gesendet, Nachschlag nachschlag, bool istSchnelleingabe, string? titel)
+    public static Anlagezusammenfuehrung Fuehre(Schnelleingabebild bild, Gesendetefelder gesendet, Nachschlag nachschlag, bool istSchnelleingabe, string? titel)
     {
         var fehler = bild.Fehler.ToList();
         var klasse = bild.Klasse ?? SendeKlasse(gesendet, nachschlag, fehler);
@@ -30,7 +33,7 @@ internal sealed record Aufgabenfelder(string Titel, IReadOnlyList<Kuerzeltreffer
             fehler.Add(new Bildfehler("titel", "titel.ungueltig"));
         }
 
-        return new Aufgabenfelder(geprueft ?? bild.Resttitel, bild.Zustaendige, klasse, labels, faellig, herkunft, bild.Text, fehler);
+        return new Anlagezusammenfuehrung(geprueft ?? bild.Resttitel, bild.Zustaendige, klasse, labels, faellig, herkunft, bild.Text, fehler);
     }
 
     private static ErkannteKlasse? SendeKlasse(Gesendetefelder gesendet, Nachschlag nachschlag, List<Bildfehler> fehler)

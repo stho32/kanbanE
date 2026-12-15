@@ -57,7 +57,7 @@ public sealed class SchnelleingabebildnerTests
         Assert.That(bild.Resttitel, Is.EqualTo(titel));
         Assert.That(bild.Zustaendige, Is.Empty);
         Assert.That(bild.Klasse, Is.Null);
-        Assert.That(bild.Text, Is.Empty, "ein ausdrücklich zu Text gemachtes Wort steht nicht unter „Bleibt Text“ (PO #95 (4))");
+        Assert.That(bild.Text, Is.Empty, "ein ausdrücklich zu Text gemachtes Zerlegungswort steht nicht unter „Bleibt Text“ (PO #95 (4))");
     }
 
     [Test]

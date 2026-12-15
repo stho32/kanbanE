@@ -4,7 +4,7 @@ using KanbanE.BL.IntegrationTests.Testhilfen;
 
 namespace KanbanE.BL.IntegrationTests.Aufgaben.Schnelleingabe;
 
-// F0125 (R00150 US-3): die Vorschau ist der Trockenlauf derselben Zerlegung und Auflösung; sie prüft Recht vor Wert, schreibt nichts und kostet höchstens vier Abfragen.
+// F0125 (R00150 US-3): die Vorschau ist der Trockenlauf derselben Rohtextzerlegung und Auflösung; sie prüft Recht vor Wert, schreibt nichts und kostet höchstens vier Abfragen.
 [TestFixture]
 public sealed class SchnelleingabeVorschauTests
 {
@@ -83,7 +83,7 @@ public sealed class SchnelleingabeVorschauTests
         Assert.That(nurLeser.Select(e => e.Ergebnis).Distinct().Count(), Is.EqualTo(1));
         Assert.That(nurLeser[0].Ergebnis, Is.EqualTo(new Vorschauergebnis.OhneBearbeitungsrecht(welt.Entwicklung.Id)));
         Assert.That(ohneSicht.Select(e => e.Befehle).Concat(nurLeser.Select(e => e.Befehle)).Distinct().Count(), Is.EqualTo(1), "nach dem Recht keine weitere Abfrage, unabhängig vom Text");
-        Assert.That(zerlegungen, Is.Zero, "die Zerlegung wurde nie gerufen");
+        Assert.That(zerlegungen, Is.Zero, "die Rohtextzerlegung wurde nie gerufen");
         var angelegt = await welt.Anleger().AusfuehrenAsync(welt.Jb, welt.Anfrage("x"));
         Assert.That(angelegt, Is.TypeOf<Aufgabenanlageergebnis.OhneBearbeitungsrecht>(), "dieselbe Antwort wie die Anlage");
         Assert.That(await vorschau.AusfuehrenAsync(welt.Mi, new Vorschauanfrage("Login", welt.Entwicklung.Slug)), Is.TypeOf<Vorschauergebnis.Bild>());
@@ -171,7 +171,7 @@ public sealed class SchnelleingabeVorschauTests
 
         Assert.That(ops.Klasse, Is.Null);
         Assert.That(ops.Text, Is.EqualTo(new[] { "class:ops" }));
-        Assert.That(ops with { Text = ["x"], Titel = "t" }, Is.EqualTo(gibtsnicht with { Text = ["x"], Titel = "t" }).Using<Vorschaubild>(GleichesBild), "kein Unterschied außer dem Wort selbst");
+        Assert.That(ops with { Text = ["x"], Titel = "t" }, Is.EqualTo(gibtsnicht with { Text = ["x"], Titel = "t" }).Using<Vorschaubild>(GleichesBild), "kein Unterschied außer dem Zerlegungswort selbst");
         Assert.That(bug.Klasse!.Bezeichnung, Is.EqualTo("Fehler"));
         Assert.That(personal.Klasse!.Bezeichnung, Is.EqualTo("Fehler (Personal)"), "die Klassen des Anlageboards, nicht die Summe der sichtbaren Boards");
     }

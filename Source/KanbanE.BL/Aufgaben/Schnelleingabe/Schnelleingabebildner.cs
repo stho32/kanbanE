@@ -4,12 +4,12 @@ using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 
 namespace KanbanE.BL.Aufgaben.Schnelleingabe;
 
-// Aus einer Zerlegung und dem Nachschlag ein Bild (ADR-0104 Entscheidung 3): rein, ohne Datenbank. Form passt, Bezug besteht nicht (unbekannte Person, Klasse des Boards,
-// Anwendung, unlesbares Datum) → das Wort bleibt Text; Bezug besteht, ist aber unzulässig (stillgelegte Person, Verweis ungültig, Labelgrenze) → Fehler. Ein zweites
+// Aus einer Rohtextzerlegung und dem Nachschlag ein Bild (ADR-0104 Entscheidung 3): rein, ohne Datenbank. Form passt, Bezug besteht nicht (unbekannte Person, Klasse des Boards,
+// Anwendung, unlesbares Datum) → das Zerlegungswort bleibt Text; Bezug besteht, ist aber unzulässig (stillgelegte Person, Verweis ungültig, Labelgrenze) → Fehler. Ein zweites
 // `class:` oder `due:` bleibt Text, das erste lesbare gilt (PO #95 (4)).
 internal static class Schnelleingabebildner
 {
-    public static Schnelleingabebild Bilde(Zerlegung zerlegung, Nachschlag nachschlag, DateOnly heute)
+    public static Schnelleingabebild Bilde(Rohtextzerlegung zerlegung, Nachschlag nachschlag, DateOnly heute)
     {
         var hatKandidatenfehler = zerlegung.Kandidatenfehler.Count > 0;
         if (hatKandidatenfehler)
@@ -23,8 +23,8 @@ internal static class Schnelleingabebildner
         var fehler = werte.Fehler();
         var labelfehler = werte.LabelTexte.Count > 0 && Labelregel.Pruefe(werte.LabelTexte) is null;
         var labels = LabelsOderLeer(werte.LabelTexte, labelfehler, fehler);
-        var text = entscheidungen.Where(entscheidung => !entscheidung.Gedeutet && entscheidung.Wort.Art != Wortart.Text)
-            .Select(entscheidung => entscheidung.Wort.Anzeige).ToList();
+        var text = entscheidungen.Where(entscheidung => !entscheidung.Gedeutet && entscheidung.Zerlegungswort.Art != Wortart.Text)
+            .Select(entscheidung => entscheidung.Zerlegungswort.Anzeige).ToList();
         return new Schnelleingabebild(Resttitel(entscheidungen), werte.Zustaendige, werte.Klasse, labels, werte.Faellig, werte.Herkunft, text, fehler);
     }
 
@@ -51,8 +51,8 @@ internal static class Schnelleingabebildner
         return ergebnis;
     }
 
-    // Wahr, wenn das Wort gedeutet und damit aus dem Titel entfernt ist.
-    private static bool Deute(Wort wort, Nachschlag nachschlag, DateOnly heute, Sammlung werte) => wort.Art switch
+    // Wahr, wenn das Zerlegungswort gedeutet und damit aus dem Titel entfernt ist.
+    private static bool Deute(Zerlegungswort wort, Nachschlag nachschlag, DateOnly heute, Sammlung werte) => wort.Art switch
     {
         Wortart.Person => DeutePerson(wort, nachschlag, werte),
         Wortart.Klasse => DeuteKlasse(wort, nachschlag, werte),
@@ -62,7 +62,7 @@ internal static class Schnelleingabebildner
         _ => false
     };
 
-    private static bool DeutePerson(Wort wort, Nachschlag nachschlag, Sammlung werte)
+    private static bool DeutePerson(Zerlegungswort wort, Nachschlag nachschlag, Sammlung werte)
     {
         var istBekannt = nachschlag.Personen.TryGetValue(wort.Wert, out var treffer);
         if (!istBekannt || treffer is null)
@@ -74,7 +74,7 @@ internal static class Schnelleingabebildner
         return true;
     }
 
-    private static bool DeuteKlasse(Wort wort, Nachschlag nachschlag, Sammlung werte)
+    private static bool DeuteKlasse(Zerlegungswort wort, Nachschlag nachschlag, Sammlung werte)
     {
         var hatSchonEine = werte.Klasse is not null;
         var istBekannt = nachschlag.Klassen.TryGetValue(wort.Wert, out var klasse);
@@ -87,7 +87,7 @@ internal static class Schnelleingabebildner
         return true;
     }
 
-    private static bool DeuteFaelligkeit(Wort wort, DateOnly heute, Sammlung werte)
+    private static bool DeuteFaelligkeit(Zerlegungswort wort, DateOnly heute, Sammlung werte)
     {
         var hatSchonEine = werte.Faellig is not null;
         var tag = Faelligkeitswort.Lies(wort.Wert, heute);
@@ -100,7 +100,7 @@ internal static class Schnelleingabebildner
         return true;
     }
 
-    private static bool DeuteHerkunft(Wort wort, Nachschlag nachschlag, Sammlung werte)
+    private static bool DeuteHerkunft(Zerlegungswort wort, Nachschlag nachschlag, Sammlung werte)
     {
         var trenner = wort.Wert.IndexOf(':', StringComparison.Ordinal);
         var anwendung = wort.Wert[..trenner];
@@ -138,17 +138,17 @@ internal static class Schnelleingabebildner
             var istErstes = titel.Length == 0;
             if (!istErstes)
             {
-                titel.Append(TrennerVor(entscheidung.Wort, wurdeEntfernt));
+                titel.Append(TrennerVor(entscheidung.Zerlegungswort, wurdeEntfernt));
             }
 
-            titel.Append(entscheidung.Wort.Anzeige);
+            titel.Append(entscheidung.Zerlegungswort.Anzeige);
             wurdeEntfernt = false;
         }
 
         return titel.ToString();
     }
 
-    private static string TrennerVor(Wort wort, bool wurdeEntfernt)
+    private static string TrennerVor(Zerlegungswort wort, bool wurdeEntfernt)
     {
         if (wurdeEntfernt)
         {
@@ -158,7 +158,7 @@ internal static class Schnelleingabebildner
         return wort.Vorlauf;
     }
 
-    private sealed record Entscheidung(Wort Wort, bool Gedeutet);
+    private sealed record Entscheidung(Zerlegungswort Zerlegungswort, bool Gedeutet);
 
     private sealed class Sammlung
     {

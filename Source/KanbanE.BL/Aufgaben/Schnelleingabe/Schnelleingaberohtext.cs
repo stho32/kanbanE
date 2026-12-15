@@ -10,7 +10,7 @@ public enum Rohtextausgang
 }
 
 // Die Tür für den Rohtext (ADR-0104 Entscheidung 2, E-4/E-5): zuerst die Einzeilerregel (NFC, getrimmt, verbotene Zeichen), danach die Länge der Speicherform in
-// Codepunkten — höchstens 2 000. Beides vor jeder Abfrage und vor der Zerlegung, für Vorschau und Anlage gleich.
+// Codepunkten — höchstens 2 000. Beides vor jeder Abfrage und vor der Rohtextzerlegung, für Vorschau und Anlage gleich.
 internal static class Schnelleingaberohtext
 {
     public const int HoechstensCodepunkte = 2000;

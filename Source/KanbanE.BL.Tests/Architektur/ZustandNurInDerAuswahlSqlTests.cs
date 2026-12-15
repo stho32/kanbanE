@@ -21,6 +21,9 @@ public class ZustandNurInDerAuswahlSqlTests
     {
         ["PersonenverzeichnisRepository.cs/SucheKuerzelOderName"] = Verwendung.AuswahlMitFilter,
         ["PersonenRepository.cs/LiesPersonenZuKuerzeln"] = Verwendung.AuswahlLiefertStillgelegteAlsListe,
+        // I0095: das Nachschlagen der Schnelleingabe liefert den Zustand je Kürzel mit, die Zusammenführung entscheidet (stillgelegt → Fehler); gefiltert wird nie.
+        ["PersonenRepository.cs/NachschlagMitSperre"] = Verwendung.AuswahlLiefertStillgelegteAlsListe,
+        ["PersonenRepository.cs/NachschlagOhneSperre"] = Verwendung.AuswahlLiefertStillgelegteAlsListe,
         ["PersonenverzeichnisRepository.cs/Listenkopf"] = Verwendung.NenntNurDenZustand,
         ["PersonenRepository.Zustand.cs/SperrePersonNachKuerzel"] = Verwendung.NenntNurDenZustand,
         // R00059: Anmeldung einrichten liest den Zustand, um eine stillgelegte Person abzuweisen (409 person.stillgelegt).
@@ -42,7 +45,7 @@ public class ZustandNurInDerAuswahlSqlTests
         var gefunden = SqlTexteUeberStillgelegtAm().Select(text => text.Schluessel).ToList();
 
         Assert.That(gefunden, Is.EquivalentTo(Fundstellen.Keys), "neuer Text über StillgelegtAm ohne Eintrag, oder Eintrag ohne Text");
-        Assert.That(gefunden, Has.Count.EqualTo(11), "Positivkontrolle: die Abtastung findet die bekannten Fundstellen");
+        Assert.That(gefunden, Has.Count.EqualTo(13), "Positivkontrolle: die Abtastung findet die bekannten Fundstellen");
     }
 
     [Test]

@@ -12,7 +12,7 @@ internal sealed class Schnelleingabenachschlag
     private readonly PersonenRepository _personen = new();
     private readonly KlassenwahlRepository _klassen = new();
 
-    public async Task<Nachschlag> LiesAsync(SqlTransaktion tx, int boardId, Zerlegung zerlegung, Gesendetefelder gesendet, bool sperren, CancellationToken ct)
+    public async Task<Nachschlag> LiesAsync(SqlTransaktion tx, int boardId, Rohtextzerlegung zerlegung, Gesendetefelder gesendet, bool sperren, CancellationToken ct)
     {
         var personen = zerlegung.Personen;
         var schluessel = zerlegung.Klassenschluessel.ToList();
