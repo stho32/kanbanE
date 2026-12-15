@@ -47,8 +47,8 @@ Der Baustein deutet den Rohtext einer Anlage (`@kürzel`, `class:`, `label:`, `d
 
 ## Offene Fragen
 
-- Zeitzone von `due:morgen` bis I0141: Empfehlung Server-Zone, Frage an den product-owner (ADR-0104, Offene Frage 1).
-- Beschreibung im Dialog: eigener Knoten wegen der Körpergrenze (ADR-0104, Offene Frage 2).
+- Zeitzone von `due:morgen` bis I0141: Server-Zone, vom product-owner bestätigt (PO #95 (1)).
+- Beschreibung im Dialog: eigener Knoten I0256 (Karte #304), vom product-owner bestätigt (PO #95). Körpergrenze dort zu entscheiden; Vorschlag 256 KiB nur für den Weg mit Beschreibung, Bestandsweg bleibt bei 16 KiB (ADR-0104, Körpergrenze).
 
 ## Notizen / Quellen
 
