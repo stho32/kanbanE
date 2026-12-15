@@ -10,13 +10,19 @@ public class HandelndePersonTests
 {
     private static readonly ImmutableArray<string> OrdnerDerPersonenableitung = ["Benutzer", "Benutzerverwaltung", "Personen"];
 
-    // Datei → Grund. Die Rechteverwaltung läuft nur mit Sitzung: dort ist die eigene Person die handelnde (ADR-0072 Festlegung 5).
+    // Datei → Grund. Die Rechteverwaltung läuft mit Sitzung oder mit einem Key als eigene Person, nie als Agent (der Wächter wirft): dort ist die eigene Person die handelnde
+    // (ADR-0072 Festlegung 5, ADR-0101 Festlegung 6).
     private static readonly Dictionary<string, string> AusnahmenDerEigenenPerson = new()
     {
-        [Pfad("Boards/Rechte/Verwaltung/RechtSetzen.cs")] = "Rechte setzen verlangt die Sitzung; der Handelnde ist der Benutzer selbst",
-        [Pfad("Boards/Rechte/Verwaltung/RechtEntziehen.cs")] = "Rechte entziehen verlangt die Sitzung; der Handelnde ist der Benutzer selbst",
-        [Pfad("Boards/Rechte/Verwaltung/AlleRechteEntziehen.cs")] = "Rechte entziehen verlangt die Sitzung; der Handelnde ist der Benutzer selbst"
+        [Pfad("Boards/Rechte/Verwaltung/RechtSetzen.cs")] = "Rechte setzen läuft nie als Agent (Wächter); der Handelnde ist der Benutzer selbst",
+        [Pfad("Boards/Rechte/Verwaltung/RechtEntziehen.cs")] = "Rechte entziehen läuft nie als Agent (Wächter); der Handelnde ist der Benutzer selbst",
+        [Pfad("Boards/Rechte/Verwaltung/AlleRechteEntziehen.cs")] = "Rechte entziehen läuft nie als Agent (Wächter); der Handelnde ist der Benutzer selbst"
     };
+
+    // ADR-0101 Festlegung 1: das Prädikat der Agentenregeln. Rechte, Sichtbarkeit und Instanzrecht lesen es nie; die erlaubte Liste ist leer — #44 und #45 tragen ihre Stelle mit Begründung ein.
+    private static readonly Dictionary<string, string> ErlaubtDasPraedikat = [];
+
+    private static readonly Regex PraedikatLesen = new(@"^(?!\s*(using|namespace)\b).*\bHandeltAlsAgent\b", RegexOptions.Multiline);
 
     private static readonly Regex HandelndeLesen = new(@"^(?!\s*(using|namespace)\b).*(\bHandelnde\b|\bHandelnder\b|\bHandelndePersonId\b|\bHandelndePersonIdPflicht\b)", RegexOptions.Multiline);
 
@@ -61,15 +67,48 @@ public class HandelndePersonTests
         Assert.That(LeitetPersonAusBenutzerAb(sql), Is.EqualTo(erwartet));
     }
 
+    private static readonly string[] RechteUndSichtbarkeit =
+    [
+        Pfad("Boards/Rechte/"), Pfad("Boards/Platzierung/"), Pfad("Benutzer/Instanzrecht.cs"), Pfad("Aufgaben/Bearbeitungsrecht.cs"),
+        Pfad("Boards/Ansicht/SichtbareBoardsLesen.cs")
+    ];
+
+    // B1515 (I0046): das Prädikat HandeltAlsAgent steht in keiner Rechte- oder Sichtbarkeitsdatei; Handelnde wird für Agentenregeln nur über das Prädikat gelesen.
+    [Test]
+    public void Wenn_der_Quelltext_abgetastet_wird_dann_liest_keine_Rechte_oder_Sichtbarkeitsdatei_das_Praedikat_HandeltAlsAgent()
+    {
+        var quelltext = Quelltext.Finde();
+
+        var alle = quelltext.Fundstellen("KanbanE.BL", PraedikatLesen).ToList();
+        var verstoesse = alle
+            .Where(fund => RechteUndSichtbarkeit.Any(teil => fund.Datei.StartsWith(teil, StringComparison.Ordinal)))
+            .Where(fund => !ErlaubtDasPraedikat.ContainsKey(fund.Datei))
+            .Select(fund => $"{fund.Datei}:{fund.Zeile}")
+            .ToList();
+
+        Assert.That(verstoesse, Is.Empty, "Rechte, Instanzrecht und Sichtbarkeit lesen HandeltAlsAgent nie (ADR-0101 Festlegung 1); die Schreiber der Rechte rufen den Wächter des Zugangs");
+        Assert.That(alle.Select(fund => fund.Datei).Distinct(), Is.EquivalentTo(new[] { Pfad("Benutzer/AngemeldeterBenutzer.cs"), Pfad("Boards/Einstellungen/Boardeinstellungszugang.cs"),
+            Pfad("Wege/Agentensperre.cs") }), "Positivkontrolle: die Abtastung findet das Prädikat an genau seinen drei Stellen");
+        Assert.That(ErlaubtDasPraedikat, Is.Empty, "die erlaubte Liste ist leer; ein Eintrag braucht eine Begründung und die Entscheidung des architekt");
+    }
+
+    [Test]
+    public void Wenn_die_Pruefung_einen_Text_mit_HandeltAlsAgent_sieht_dann_erkennt_sie_ihn()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PraedikatLesen.IsMatch("var istAgent = aufrufer.HandeltAlsAgent;"), Is.True);
+            Assert.That(PraedikatLesen.IsMatch("if (benutzer.HandeltAlsAgent) { }"), Is.True);
+            Assert.That(PraedikatLesen.IsMatch("benutzer.HandeltAlsAgentX"), Is.False);
+            Assert.That(PraedikatLesen.IsMatch("using KanbanE.BL.Boards.Einstellungen;"), Is.False);
+        });
+    }
+
     [Test]
     public void Wenn_der_Quelltext_abgetastet_wird_dann_liest_keine_Rechte_oder_Sichtbarkeitsdatei_die_handelnde_Person()
     {
         var quelltext = Quelltext.Finde();
-        string[] rechteUndSichtbarkeit =
-        [
-            Pfad("Boards/Rechte/"), Pfad("Boards/Platzierung/"), Pfad("Benutzer/Instanzrecht.cs"), Pfad("Aufgaben/Bearbeitungsrecht.cs"),
-            Pfad("Boards/Ansicht/SichtbareBoardsLesen.cs")
-        ];
+        var rechteUndSichtbarkeit = RechteUndSichtbarkeit;
 
         var verstoesse = quelltext.Fundstellen("KanbanE.BL", HandelndeLesen)
             .Where(fund => rechteUndSichtbarkeit.Any(teil => fund.Datei.StartsWith(teil, StringComparison.Ordinal)))
