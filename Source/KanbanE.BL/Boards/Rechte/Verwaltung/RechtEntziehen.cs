@@ -1,5 +1,6 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anzeige;
+using KanbanE.BL.Boards.Einstellungen;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Personen;
@@ -34,6 +35,7 @@ public sealed class RechtEntziehen
 
     public async Task<Entzugsergebnis> AusfuehrenAsync(AngemeldeterBenutzer aufrufer, string slug, string kuerzel, CancellationToken ct)
     {
+        Boardeinstellungszugang.VerlangeDarfEinrichten(aufrufer);
         var board = await _rechte.FindeSichtbaresAsync(aufrufer, slug, ct);
         if (board is null)
         {

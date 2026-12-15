@@ -36,6 +36,17 @@ public sealed class Boardeinstellungszugang(string verbindung, Einstellungszugan
     public static bool DarfEinrichten(AngemeldeterBenutzer benutzer) =>
         HatSitzung(benutzer) || (benutzer.Zugang == Zugangsart.Key && !benutzer.HandeltAlsAgent);
 
+    // Der Wächter der Schreiber, die keinen Zugang durchlaufen (Rechte setzen und entziehen): ein Agent erreicht sie nur, wenn der Host ihn nicht abgewiesen hat — ein Programmierfehler,
+    // darum ein Wurf vor jeder Abfrage statt einer Antwort an den Aufrufer (ADR-0101 Festlegung 6).
+    public static void VerlangeDarfEinrichten(AngemeldeterBenutzer benutzer)
+    {
+        var darfEinrichten = DarfEinrichten(benutzer);
+        if (!darfEinrichten)
+        {
+            throw new InvalidOperationException("Ein Agent richtet keine Einstellung eines Boards ein; der Host hätte ihn vorher abweisen müssen.");
+        }
+    }
+
     private bool DarfEinrichtenHier(AngemeldeterBenutzer benutzer)
     {
         if (art == Einstellungszugangsart.SitzungOderKeyAlsEigenePerson)
