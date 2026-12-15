@@ -58,3 +58,46 @@ test("jeder Fehlercode des Servers gehört zu seinem Feld", () => {
   assert.deepEqual(e.serverfehler("spalte.datumstrenner-ungueltig")[0], "datumstrenner");
   assert.equal(e.serverfehler("anfrage.ungueltig"), null);
 });
+
+// Fremde Änderung (Weckruf, Artboard D0008 #spalten-einstellungen-live): genau ein Feld an genau einer Spalte nennt Feld und neuen Wert, mehr ist der allgemeine Satz, nichts ist null.
+const standard = { wipGrenze: null, notiz: null, farbe: null, eigentuemer: null, datumstrenner: false };
+const spalte = (id, name, aenderung = {}) => ({ id, name, einstellungen: { ...standard, ...aenderung } });
+const vorher = [spalte(1, "Zu erledigen"), spalte(2, "In Arbeit")];
+
+test("keine Änderung gibt null, auch bei gleichem Stand in neuer Hülle", () => {
+  assert.equal(e.beschreibeFremdeAenderung(vorher, [spalte(1, "Zu erledigen"), spalte(2, "In Arbeit")]), null);
+});
+
+for (const [aenderung, erwartet] of [
+  [{ farbe: "green" }, "Die Farbe von „In Arbeit“ ist jetzt Grün."],
+  [{ farbe: "teal" }, "Die Farbe von „In Arbeit“ ist jetzt Petrol."],
+  [{ wipGrenze: 3 }, "Die WIP-Grenze von „In Arbeit“ ist jetzt 3."],
+  [{ notiz: "Geheimprojekt X" }, "Die Notiz von „In Arbeit“ wurde geändert."],
+  [{ eigentuemer: "human" }, "Der Eigentümer von „In Arbeit“ ist jetzt Mensch."],
+  [{ datumstrenner: true }, "Der Datums-Trenner von „In Arbeit“ ist jetzt an."]
+]) {
+  test(`eine Änderung ${JSON.stringify(aenderung)} heißt „${erwartet}“`, () => {
+    const text = e.beschreibeFremdeAenderung(vorher, [spalte(1, "Zu erledigen"), spalte(2, "In Arbeit", aenderung)]);
+    assert.equal(text, erwartet);
+    assert.ok(!text.includes("Geheimprojekt"), "die Notiz steht nie im Wortlaut");
+  });
+}
+
+test("das Zurücksetzen nennt „aufgehoben“ bzw. „entfernt“, der Schalter „aus“", () => {
+  const alt = [spalte(2, "In Arbeit", { wipGrenze: 3, farbe: "red", eigentuemer: "human", datumstrenner: true })];
+  assert.equal(e.beschreibeFremdeAenderung(alt, [spalte(2, "In Arbeit", { farbe: "red", eigentuemer: "human", datumstrenner: true })]), "Die WIP-Grenze von „In Arbeit“ wurde aufgehoben.");
+  assert.equal(e.beschreibeFremdeAenderung(alt, [spalte(2, "In Arbeit", { wipGrenze: 3, eigentuemer: "human", datumstrenner: true })]), "Die Farbe von „In Arbeit“ wurde entfernt.");
+  assert.equal(e.beschreibeFremdeAenderung(alt, [spalte(2, "In Arbeit", { wipGrenze: 3, farbe: "red", datumstrenner: true })]), "Der Eigentümer von „In Arbeit“ wurde entfernt.");
+  assert.equal(e.beschreibeFremdeAenderung(alt, [spalte(2, "In Arbeit", { wipGrenze: 3, farbe: "red", eigentuemer: "human" })]), "Der Datums-Trenner von „In Arbeit“ ist jetzt aus.");
+});
+
+test("mehrere Felder oder mehrere Spalten sind der allgemeine Satz", () => {
+  const allgemein = "Einstellungen wurden in einer anderen Sitzung geändert.";
+  assert.equal(e.beschreibeFremdeAenderung(vorher, [spalte(1, "Zu erledigen"), spalte(2, "In Arbeit", { farbe: "red", wipGrenze: 2 })]), allgemein);
+  assert.equal(e.beschreibeFremdeAenderung(vorher, [spalte(1, "Zu erledigen", { farbe: "red" }), spalte(2, "In Arbeit", { farbe: "red" })]), allgemein);
+});
+
+test("eine neue oder umbenannte Spalte ist keine Änderung der Einstellungen", () => {
+  assert.equal(e.beschreibeFremdeAenderung(vorher, [...vorher, spalte(3, "Neu", { farbe: "red" })]), null);
+  assert.equal(e.beschreibeFremdeAenderung(vorher, [spalte(1, "Zu erledigen"), spalte(2, "Läuft")]), null);
+});

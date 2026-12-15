@@ -70,7 +70,7 @@
 
     verwirf();
     ansicht = { slug: liesSlug(treffer[1]), hash: window.location.hash, spalten: null, sendet: null, lesung: 0, formular: null, ordnung: null,
-      zeilenmeldung: null, schliesseStrom: null, mussNachlesen: false, entwuerfe: {}, einstellfehler: {} };
+      zeilenmeldung: null, schliesseStrom: null, mussNachlesen: false, entwuerfe: {}, einstellfehler: {}, fremdhinweis: null };
     seite.zeigeNur(["spalten"]);
     seite.setzeZustand("angemeldet");
     seite.setzeTitel("Spalten");
@@ -148,6 +148,8 @@
     kontext.schliesseStrom = null;
     element("inhalt").hidden = true;
     element("navigation").hidden = true;
+    // Die Meldung ersetzt die Einrichtung: weder Zeilen noch Entwürfe bleiben im verborgenen DOM zurück.
+    listeDomElement.replaceChildren();
     schliesseFormular();
     schliesseOrdnung();
     if (dialogDomElement.open) dialogDomElement.close();
@@ -198,13 +200,28 @@
 
     if (!boardTitel.istBoardstand(antwort, kontext.slug) || !Array.isArray(antwort.inhalt.spalten)) return;
 
+    // Eine fremde Änderung der Einstellungen (Weckruf, nicht die eigene Antwort) wird mit offenem Entwurf einmal genannt; eigene Änderungen zeigen keinen Hinweis (die Antwort hat den Stand
+    // schon übernommen, oder die Anfrage läuft noch).
+    const fremd = optionen.live && !kontext.sendet ? kanbanE.spaltenEinstellungen.beschreibeFremdeAenderung(kontext.spalten ?? [], leseSpalten(antwort.inhalt.spalten)) : null;
     uebernimmSpalten(kontext, antwort.inhalt.spalten, optionen.fokus);
+    // Mehrere Weckrufe führen zu mehreren Lesungen; der Hinweis bleibt, bis der Entwurf weg ist oder die nächste eigene Handlung beginnt.
+    if (fremd !== null) kontext.fremdhinweis = fremd + " Dein Entwurf bleibt erhalten.";
+    if (kontext.fremdhinweis && hatEinstellungsentwurf(kontext)) setzeStatus(kontext.fremdhinweis);
+    else kontext.fremdhinweis = null;
     optionen.danach?.();
   }
 
-  function uebernimmSpalten(kontext, spalten, fokus) {
-    kontext.spalten = spalten.map(spalte => ({ id: spalte.id, name: spalte.name, anzahl: spalte.anzahl, abschluss: spalte.abschluss === true,
+  function hatEinstellungsentwurf(kontext) {
+    return Object.values(kontext.entwuerfe).some(entwurf => Object.keys(entwurf).length > 0);
+  }
+
+  function leseSpalten(spalten) {
+    return spalten.map(spalte => ({ id: spalte.id, name: spalte.name, anzahl: spalte.anzahl, abschluss: spalte.abschluss === true,
       einstellungen: liesEinstellungen(spalte.einstellungen) }));
+  }
+
+  function uebernimmSpalten(kontext, spalten, fokus) {
+    kontext.spalten = leseSpalten(spalten);
     // Ein Entwurf oder Fehler gehört zur Spalte über ihre Id; fehlt die Spalte nach dem Nachlesen, entfallen beide.
     for (const verzeichnis of [kontext.entwuerfe, kontext.einstellfehler]) {
       for (const schluessel of Object.keys(verzeichnis)) {
@@ -805,6 +822,7 @@
     if (kontext.sendet) return null;
 
     kontext.zeilenmeldung = null;
+    kontext.fremdhinweis = null;
     element("fehler").textContent = "";
     kontext.sendet = art;
     setzeSendesperre(true);

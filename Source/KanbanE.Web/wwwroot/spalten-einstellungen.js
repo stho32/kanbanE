@@ -71,6 +71,39 @@
     return SERVERFEHLER[code] ?? null;
   }
 
+  // Fremde Änderung (ein Weckruf bringt neue Werte einer Spalte, die diese Sitzung nicht selbst geschickt hat): eine Zeile für die Statusregion. Genau ein Feld an genau einer Spalte
+  // heißt „Die Farbe von „In Arbeit“ ist jetzt Grün.“, mehr heißt der allgemeine Satz; keine Änderung heißt null. Die Notiz steht nie im Wortlaut (Fremdtext, lang).
+  // Namen der Spalte werden nur als Text eingesetzt; die Zeile ist für textContent bestimmt.
+  const FELDARTIKEL = { wipGrenze: "Die", notiz: "Die", farbe: "Die", eigentuemer: "Der", datumstrenner: "Der" };
+  const FELDREIHENFOLGE = ["wipGrenze", "notiz", "farbe", "eigentuemer", "datumstrenner"];
+
+  function neuerWertText(feld, wert) {
+    if (feld === "datumstrenner") return "ist jetzt " + (wert ? "an" : "aus") + ".";
+    if (feld === "notiz") return "wurde geändert.";
+    if (wert === null || wert === "") return feld === "wipGrenze" ? "wurde aufgehoben." : "wurde entfernt.";
+    if (feld === "wipGrenze") return "ist jetzt " + String(wert) + ".";
+    if (feld === "farbe") return "ist jetzt " + farbname(wert) + ".";
+    return "ist jetzt " + (wert === "human" ? "Mensch" : String(wert)) + ".";
+  }
+
+  function beschreibeFremdeAenderung(alt, neu) {
+    const aenderungen = [];
+    for (const spalte of neu) {
+      const vorher = alt.find(eintrag => eintrag.id === spalte.id);
+      if (!vorher) continue;
+
+      for (const feld of FELDREIHENFOLGE) {
+        if ((vorher.einstellungen[feld] ?? null) !== (spalte.einstellungen[feld] ?? null)) aenderungen.push({ name: spalte.name, feld, wert: spalte.einstellungen[feld] ?? null });
+      }
+    }
+
+    if (aenderungen.length === 0) return null;
+    if (aenderungen.length > 1) return "Einstellungen wurden in einer anderen Sitzung geändert.";
+
+    const { name, feld, wert } = aenderungen[0];
+    return FELDARTIKEL[feld] + " " + FELDNAMEN[feld] + " von „" + name + "“ " + neuerWertText(feld, wert);
+  }
+
   function neueEingabe(art, id, wert) {
     const eingabe = document.createElement("input");
     eingabe.id = id;
@@ -141,6 +174,13 @@
     });
     eingabe.addEventListener("change", () => optionen.beiAenderung(feld, eingabe.value));
     eingabe.addEventListener("keydown", ereignis => {
+      // Eingabetaste sendet den Entwurf des Felds auch dann, wenn die Zeile inzwischen neu gezeichnet wurde (ein neues Feld kennt kein „change“ für den schon geschriebenen Text).
+      if (ereignis.key === "Enter") {
+        ereignis.preventDefault();
+        optionen.beiAenderung(feld, eingabe.value);
+        return;
+      }
+
       if (ereignis.key !== "Escape") return;
 
       ereignis.preventDefault();
@@ -183,6 +223,8 @@
     }
 
     const fehler = neuerFehler("spalten-einstellungen-" + spalte.id + "-farbe-fehler", optionen.fehler.farbe);
+    // Die Meldung steht im aufklappbaren Teil: mit einer Meldung bleibt die Wahl offen, sonst wäre sie nach dem Neuzeichnen unsichtbar.
+    if (fehler.textContent !== "") wahl.open = true;
     wahl.append(kopf, gruppe, fehler);
     wahl.addEventListener("keydown", ereignis => {
       if (ereignis.key !== "Escape" || !wahl.open) return;
@@ -287,6 +329,6 @@
   }
 
   window.kanbanE.spaltenEinstellungen = {
-    WIP_MIN, WIP_MAX, NOTIZ_MAX, FARBEN, FELDNAMEN, TEXTE, pruefeWip, pruefeNotiz, serverfehler, farbname, baue
+    WIP_MIN, WIP_MAX, NOTIZ_MAX, FARBEN, FELDNAMEN, TEXTE, pruefeWip, pruefeNotiz, serverfehler, farbname, beschreibeFremdeAenderung, baue
   };
 }());
