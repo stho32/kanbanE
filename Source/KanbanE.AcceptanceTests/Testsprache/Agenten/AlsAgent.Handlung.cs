@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 using System.Collections.Immutable;
 using System.Text.Json;
@@ -14,6 +15,7 @@ internal sealed partial class AlsAgent
     private const string FortschrittWeg = "PUT /api/aufgaben/{guid}/fortschritt";
     private const string FortschrittEntfernenWeg = "DELETE /api/aufgaben/{guid}/fortschritt";
     private const string CommitsWeg = "POST /api/aufgaben/{guid}/commits";
+    private const string SammelWeg = "PATCH /api/aufgaben";
 
     // Tabelle, Schlüsselspalte, Personenspalte (null: nur ein Benutzer), Benutzerspalte.
     public static readonly ImmutableArray<Handlungsspalte> Handlungsspalten =
@@ -39,9 +41,9 @@ internal sealed partial class AlsAgent
     // DELETE …/fortschritt löscht die Zeile und hinterlässt keine.
     public static readonly ImmutableArray<string> WegeOhnePersonenzeile = ["POST /api/personen", "DELETE /api/aufgaben/{guid}/fortschritt"];
 
-    public static IReadOnlyList<string> AlleSchreibwege => [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg];
+    public static IReadOnlyList<string> AlleSchreibwege => [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg];
 
-    // Spielt alle 22 Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
+    // Spielt alle 23 Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
     public async Task<IReadOnlyList<(string Weg, int Status, string Code)>> SpieleAlleSchreibwegeAsync(Ziel ziel, string? bearer, string? cookie,
         string kuerzel, string[] kopf, Func<string, Apiantwort, Task>? nachSchritt = null)
     {
@@ -71,6 +73,8 @@ internal sealed partial class AlsAgent
 
         var a = $"/api/aufgaben/{aufgabe}";
         await Schritt(w[4], "PATCH", a, Koerper(new { beschreibung = "## Probe" }));
+        // I0036: die Sammeländerung trägt dieselbe handelnde Person in jede Zeile wie der Einzelweg.
+        await Schritt(SammelWeg, "PATCH", "/api/aufgaben", AufgabeLesen.Sammelkoerper((aufgabe, $"\"titel\":\"Sammel {kuerzel}\"")));
         await Schritt(w[11], "POST", a + "/kommentare", Koerper(new { text = "Läuft" }));
         var teil = await Schritt(w[12], "POST", a + "/teilaufgaben", Koerper(new { text = "Probe" }));
         var zweite = await Schritt(w[12], "POST", a + "/teilaufgaben", Koerper(new { text = "Zweite" }));
