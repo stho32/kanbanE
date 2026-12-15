@@ -2138,3 +2138,7 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-15 | #76 | Entwicklung | entwickler | befund | 2 h 30 min | claude · sonnet · Lauf 76-entwickler-1 |
 | 2026-12-15 | #76 | Entwicklung | planer | bestanden | 3 min | claude · opus · Lauf 76-planer-3 |
 | 2026-12-15 | #311 | Merge-Gate | director | bestanden | 1 h 10 min | Gate auf main 211bdad: BL 4795, Integration 85/87 (2 rot = #313, seit #46), Akzeptanz 215; KarteZiehenTests nicht gewählt → gezielt nachgefahren: 128/128 grün bei Last 10–12 |
+| 2026-12-15 | #311 | Kennzahlen | — | — | 1 h 43 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 42 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 43 min |
+| 2026-12-15 | #95 | Entwicklertest | entwickler | bestanden | 1 h 33 min | claude · sonnet · Lauf 95-entwickler-3 |
+| 2026-12-15 | #95 | Entwicklertest | security-reviewer | bestanden | 13 min | claude · sonnet · Lauf 95-security-reviewer-3 |
+| 2026-12-15 | #95 | Merge-Gate | director | bestanden | 1 h 30 min | Gate auf main 63f3cea9: BL 4936, Integration 237, Akzeptanz 455 — alles grün |
