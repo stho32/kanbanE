@@ -48,7 +48,7 @@ internal static class Spaltenendpunkt
             .Fehler(404, BoardUnbekannt + " | " + SpalteUnbekannt).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapPatch(Einzeln + "/einstellungen", (HttpContext kontext, string slug, string id) => StelleEinAsync(kontext, slug, id, zugang, einstellen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
             .Beschreibe("Ändert die genannten Einstellungen einer Spalte (wipGrenze 1 bis 9999, notiz bis 200 Zeichen, farbe aus der Palette, eigentuemer human, datumstrenner; mindestens ein Feld); "
-                + "ein fehlendes Feld bleibt, null setzt zurück (nicht datumstrenner), als Administrator mit Sitzung. Antwortet mit dem ganzen Stand.")
+                + "ein fehlendes Feld bleibt, null setzt zurück (nicht datumstrenner), als Administrator (auch mit Key). Antwortet mit dem ganzen Stand.")
             .BeschreibeKoerper<Einstellungseingabe>().Produces<Einstellungsantwort>()
             .Fehler(400, UngueltigeForm + " | " + UngueltigeId + " | " + Einstellungsfehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten + " | " + SitzungErforderlich)
             .Fehler(404, BoardUnbekannt + " | " + SpalteUnbekannt).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
