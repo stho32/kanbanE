@@ -27,6 +27,27 @@ internal static class Aufgabenausgangsklasse
     };
 }
 
+// Die zwei Plakettenlisten des Fensters (I0095): Labels und Herkünfte teilen Bauweise und Grenze.
+public enum Plakettenliste
+{
+    Labels,
+    Herkuenfte
+}
+
+public enum Absendeweg
+{
+    StrgEnter,
+    AnlegenKnopf,
+    AnlegenUndNaechsteKnopf
+}
+
+// Ein Datum, das im Feld sichtbar steht, aber kein Tag ist (validity.badInput): voll ausgefüllt, aber nicht im Kalender, oder nur zum Teil.
+public enum UngueltigesDatum
+{
+    TagGibtEsNicht,
+    NurEinTeil
+}
+
 public enum Schliessversuch
 {
     Escape,
@@ -190,6 +211,79 @@ internal sealed class Aufgabendialog(IPage seite)
         await seite.Locator("#aufgabe-labels").FillAsync(label);
         await seite.Keyboard.PressAsync("Enter");
     }
+
+    private static string Praefix(Plakettenliste liste) => liste == Plakettenliste.Labels ? "#aufgabe-labels" : "#aufgabe-herkunft";
+
+    public static string WertNr(Plakettenliste liste, int nummer) => liste == Plakettenliste.Labels ? $"L{nummer}" : $"kd:H{nummer}";
+
+    public async Task UebernimmAsync(Plakettenliste liste, string wert)
+    {
+        await TippeOhneEnterAsync(liste, wert);
+        await seite.Keyboard.PressAsync("Enter");
+    }
+
+    public Task TippeOhneEnterAsync(Plakettenliste liste, string wert) => seite.Locator(Praefix(liste)).FillAsync(wert);
+
+    public Task PlakettenSindAsync(Plakettenliste liste, params string[] werte) =>
+        Assertions.Expect(seite.Locator(Praefix(liste) + "-liste li span")).ToHaveTextAsync(werte);
+
+    public Task FeldHatWertAsync(Plakettenliste liste, string wert) => Assertions.Expect(seite.Locator(Praefix(liste))).ToHaveValueAsync(wert);
+
+    public Task EntfernePlakettAsync(Plakettenliste liste, string wert) =>
+        seite.Locator(Praefix(liste) + "-liste button").And(seite.GetByLabel(
+            (liste == Plakettenliste.Labels ? "Label " : "Herkunft ") + wert + " entfernen", new() { Exact = true })).ClickAsync();
+
+    // Die Meldung steht am Feld, das Feld trägt den Fokus und die Ungültig-Markierung, das Fenster bleibt mit der Eingabe offen.
+    public async Task ZeigtFeldmeldungAsync(Plakettenliste liste, string text)
+    {
+        await Assertions.Expect(Fenster).ToBeVisibleAsync();
+        var feld = seite.Locator(Praefix(liste));
+        await Assertions.Expect(seite.Locator(Praefix(liste) + "-fehler")).ToHaveTextAsync(text);
+        await Assertions.Expect(feld).ToHaveAttributeAsync("aria-invalid", "true");
+        await Assertions.Expect(feld).ToBeFocusedAsync();
+    }
+
+    public Task ZeigtKeineFeldmeldungAsync(Plakettenliste liste) => Assertions.Expect(seite.Locator(Praefix(liste) + "-fehler")).ToBeHiddenAsync();
+
+    public Task SendeAsync(Absendeweg weg) => weg switch
+    {
+        Absendeweg.StrgEnter => LegeAnAsync(),
+        Absendeweg.AnlegenKnopf => Anlegen.ClickAsync(),
+        _ => Naechste.ClickAsync()
+    };
+
+    // Tippt das Datum über die Segmente des Feldes; die Reihenfolge der Segmente richtet sich nach der Sprache des Browsers.
+    public async Task TippeUngueltigesDatumAsync(UngueltigesDatum art)
+    {
+        var feld = seite.Locator("#aufgabe-faellig");
+        await feld.FocusAsync();
+        if (art == UngueltigesDatum.NurEinTeil)
+        {
+            await seite.Keyboard.PressAsync("ArrowUp");
+        }
+        else
+        {
+            var reihenfolge = await seite.EvaluateAsync<string[]>(
+                "() => new Intl.DateTimeFormat(navigator.language).formatToParts(new Date(2027, 1, 28)).map(t => t.type).filter(t => t === 'day' || t === 'month' || t === 'year')");
+            foreach (var teil in reihenfolge)
+            {
+                await seite.Keyboard.TypeAsync(teil switch { "day" => "31", "month" => "02", _ => "2027" });
+            }
+        }
+
+        Assert.That(await feld.EvaluateAsync<bool>("e => e.validity.badInput && e.value === ''"), Is.True, "die Probe muss ein sichtbar ausgefülltes, ungültiges Datum erzeugen");
+    }
+
+    public async Task ZeigtFaelligkeitsfehlerAsync(string text)
+    {
+        await Assertions.Expect(Fenster).ToBeVisibleAsync();
+        var feld = seite.Locator("#aufgabe-faellig");
+        await Assertions.Expect(seite.Locator("#aufgabe-faellig-fehler")).ToHaveTextAsync(text);
+        await Assertions.Expect(feld).ToHaveAttributeAsync("aria-invalid", "true");
+        await Assertions.Expect(feld).ToBeFocusedAsync();
+    }
+
+    public Task ZeigtKeinenFaelligkeitsfehlerAsync() => Assertions.Expect(seite.Locator("#aufgabe-faellig-fehler")).ToBeHiddenAsync();
 
     public Task LabelPlakettenSindAsync(params string[] labels) =>
         Assertions.Expect(seite.Locator("#aufgabe-labels-liste li span")).ToHaveTextAsync(labels);
