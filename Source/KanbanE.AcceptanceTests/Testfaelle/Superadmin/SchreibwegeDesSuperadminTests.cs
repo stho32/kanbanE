@@ -53,14 +53,14 @@ public class SchreibwegeDesSuperadminTests
     }
 
     [Test]
-    public async Task Wenn_sa_mit_seinem_Key_Rechte_vergeben_oder_Keys_anlegen_will_dann_bekommt_er_403_Sitzung_erforderlich_und_nichts_aendert_sich()
+    public async Task Wenn_sa_mit_seinem_Key_als_eigene_Person_handelt_dann_kann_er_Rechte_vergeben_und_entziehen_aber_keinen_Key_anlegen()
     {
         await using var welt = await Eingeladenenwelt.GegebenAsync();
         var sa = await new Superadminzugang(welt).BereiteAsync();
 
-        var abweichungen = await new Schreibwegeabtastung(sa).PruefeRechteUndKeysMitKeyAsync();
-
-        Assert.That(abweichungen, Is.Empty, string.Join('\n', abweichungen.Select(abweichung => $"{abweichung.Weg}: {abweichung.Text}")));
+        var abtastung = new Schreibwegeabtastung(sa);
+        await abtastung.PruefeRechteMitEigenemKeyAsync();
+        await abtastung.PruefeKeyanlageNurMitSitzungAsync();
     }
 
     // Kontrolle K4: derselbe Vergleich mit jb (nur eingeladen) findet an jedem Weg eine Abweichung — er misst also Unterschiede, und ein grüner Lauf für sa heißt etwas.

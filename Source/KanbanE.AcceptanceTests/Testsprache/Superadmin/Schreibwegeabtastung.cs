@@ -142,36 +142,47 @@ internal sealed class Schreibwegeabtastung(Superadminzugang sa)
         return new Abtastergebnis(abweichungen, wege.Count, 0);
     }
 
-    // S2.5: Rechte vergeben und Keys anlegen mit dem Key bleiben der Sitzung vorbehalten.
-    public async Task<IReadOnlyList<Abweichung>> PruefeRechteUndKeysMitKeyAsync()
+    // ADR-0101: Der Key als eigene Person darf Rechte ändern, die Liste liest weiterhin die Sitzung.
+    public async Task PruefeRechteMitEigenemKeyAsync()
     {
-        var abweichungen = new List<Abweichung>();
         var ziel = await Welt.NeuesZielAsync();
+        var pfad = RechteApi.Einzelweg(ziel.Slug, "jb");
+        Assert.That(await StufenVonJbAsync(ziel.Slug), Is.EqualTo(new[] { "eingeladen" }));
+
+        var erteilt = await sa.MitKeyAsync("PUT", pfad, RechteApi.Stufe("bearbeiten"));
+        Assert.That(erteilt.Status, Is.EqualTo(200), erteilt.Inhalt);
+        Assert.That(await StufenVonJbAsync(ziel.Slug), Is.EqualTo(new[] { "bearbeiten" }));
+
+        var entzogen = await sa.MitKeyAsync("DELETE", pfad, null);
+        Assert.That(entzogen.Status, Is.EqualTo(204), entzogen.Inhalt);
+        Assert.That(await StufenVonJbAsync(ziel.Slug), Is.Empty);
+    }
+
+    private async Task<string[]> StufenVonJbAsync(string slug)
+    {
+        var liste = await sa.MitSitzungAsync("GET", RechteApi.Listenweg(slug), null);
+        Assert.That(liste.Status, Is.EqualTo(200), liste.Inhalt);
+        var rechteVonJb = RechteApi.Rechte(liste).Where(recht => recht["kuerzel"] == "jb");
+        return rechteVonJb.Select(recht => recht["stufe"]).ToArray();
+    }
+
+    public async Task PruefeKeyanlageNurMitSitzungAsync()
+    {
+        // Der Fachstand spart dbo.ApiKey wegen des Nutzungsvermerks aus.
+        const string zaehleKeys = """
+            SELECT COUNT(*)
+              FROM dbo.ApiKey;
+            """;
         var vorher = await Datenbankstand.LiesAsync(Welt.Verbindung);
-        var aufrufe = new (string Methode, string Pfad, string? Koerper)[]
-        {
-            ("PUT", $"/api/boards/{ziel.Slug}/rechte/jb", Koerper(new { stufe = "bearbeiten" })),
-            ("DELETE", $"/api/boards/{ziel.Slug}/rechte/jb", null),
-            ("POST", ApiKeyApi.Keys, Koerper(new { name = "zweiter-key" }))
-        };
-        foreach (var (methode, pfad, koerper) in aufrufe)
-        {
-            var antwort = await sa.MitKeyAsync(methode, pfad, koerper);
-            var istRichtig = antwort.Status == 403 && EingeladenerSchreibtNie.Fehlercode(antwort) == SitzungErforderlich;
-            if (!istRichtig)
-            {
-                abweichungen.Add(new($"{methode} {pfad}", $"erwartet 403 {SitzungErforderlich}, war {antwort.Status} {antwort.Inhalt}"));
-            }
-        }
+        var keys = await Datenbankleser.LiesIntAsync(Welt.Verbindung, zaehleKeys);
 
+        var antwort = await sa.MitKeyAsync("POST", ApiKeyApi.Keys, Koerper(new { name = "zweiter-key" }));
+
+        Assert.That(antwort.Status, Is.EqualTo(403));
+        Assert.That(EingeladenerSchreibtNie.Fehlercode(antwort), Is.EqualTo(SitzungErforderlich));
+        Assert.That(await Datenbankleser.LiesIntAsync(Welt.Verbindung, zaehleKeys), Is.EqualTo(keys));
         var nachher = await Datenbankstand.LiesAsync(Welt.Verbindung);
-        var verandert = vorher.Abweichungen(nachher);
-        if (verandert.Count > 0)
-        {
-            abweichungen.Add(new("Rechte und Keys", $"der Fachstand hat sich geändert ({string.Join(", ", verandert)})"));
-        }
-
-        return abweichungen;
+        Assert.That(vorher.Abweichungen(nachher), Is.Empty);
     }
 
     private async Task<IReadOnlyList<Abweichung>> PruefeSitzungswegMitKeyAsync(Pruefling pruefling, Schreibweg weg)
