@@ -16,6 +16,8 @@ internal sealed partial class AlsAgent
     private const string FortschrittEntfernenWeg = "DELETE /api/aufgaben/{guid}/fortschritt";
     private const string CommitsWeg = "POST /api/aufgaben/{guid}/commits";
     private const string SammelWeg = "PATCH /api/aufgaben";
+    private const string ReservierenWeg = "POST /api/aufgaben/{guid}/reservierung";
+    private const string FreigebenWeg = "DELETE /api/aufgaben/{guid}/reservierung";
 
     // Tabelle, Schlüsselspalte, Personenspalte (null: nur ein Benutzer), Benutzerspalte.
     public static readonly ImmutableArray<Handlungsspalte> Handlungsspalten =
@@ -28,6 +30,7 @@ internal sealed partial class AlsAgent
         new("dbo.AufgabeTeilaufgabe", "Id", "GeaendertVonPersonId", "GeaendertVonBenutzerId"),
         new("dbo.BoardInfo", "BoardId", "GeaendertVonPersonId", "GeaendertVonBenutzerId"),
         new("dbo.AufgabeFortschritt", "AufgabeId", "GesetztVonPersonId", "GesetztVonBenutzerId"),
+        new("dbo.AufgabeReservierung", "AufgabeId", "PersonId", "BenutzerId"),
         new("dbo.Aufgabe", "Id", null, "AngelegtVonBenutzerId"),
         new("dbo.Aufgabe", "Id", null, "GeaendertVonBenutzerId"),
         new("dbo.AufgabeAusgliederung", "AufgabeId", null, "BenutzerId"),
@@ -41,17 +44,25 @@ internal sealed partial class AlsAgent
     // DELETE …/fortschritt löscht die Zeile und hinterlässt keine.
     public static readonly ImmutableArray<string> WegeOhnePersonenzeile = ["POST /api/personen", "DELETE /api/aufgaben/{guid}/fortschritt"];
 
-    public static IReadOnlyList<string> AlleSchreibwege => [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg];
+    public static IReadOnlyList<string> AlleSchreibwege =>
+        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ReservierenWeg, FreigebenWeg];
 
-    // Spielt alle 23 Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
+    // Spielt die Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
     public async Task<IReadOnlyList<(string Weg, int Status, string Code)>> SpieleAlleSchreibwegeAsync(Ziel ziel, string? bearer, string? cookie,
         string kuerzel, string[] kopf, Func<string, Apiantwort, Task>? nachSchritt = null)
     {
         var folge = new List<(string, int, string)>();
-        var koepfe = Mit(kopf);
+        var wer = Mit(kopf);
 
         async Task<Apiantwort> Schritt(string weg, string methode, string pfad, string? inhalt)
         {
+            var koepfe = wer;
+            var brauchtInstanz = weg is ReservierenWeg or FreigebenWeg;
+            if (brauchtInstanz)
+            {
+                koepfe = [.. wer, new(Instanzkopf, "handlungsprobe")];
+            }
+
             var antwort = await _keys.RufeAsync(methode, pfad, bearer, cookie, inhalt, zusatzkoepfe: koepfe);
             folge.Add((weg, antwort.Status, FehlercodeOderLeer(antwort)));
             if (nachSchritt is not null)
@@ -96,8 +107,10 @@ internal sealed partial class AlsAgent
         await Schritt(w[10], "DELETE", a + "/zustaendige/mi", null);
         await Schritt(FortschrittWeg, "PUT", a + "/fortschritt", Koerper(new { prozent = 50, kurzstatus = "Tests laufen" }));
         await Schritt(FortschrittEntfernenWeg, "DELETE", a + "/fortschritt", null);
+        await Schritt(ReservierenWeg, "POST", ReservierungsPfad(aufgabe), null);
+        await Schritt(FreigebenWeg, "DELETE", ReservierungsPfad(aufgabe), null);
         await Schritt(w[18], "POST", "/api/personen", Koerper(new { kuerzel, name = "Agent " + kuerzel, art = "agent" }));
-        Assert.That(folge.Select(schritt => schritt.Item1).Distinct().Count(), Is.EqualTo(AlleSchreibwege.Count), "jeder Weg der Liste wurde gespielt");
+        Assert.That(folge.Select(schritt => schritt.Item1).Distinct(), Is.EquivalentTo(AlleSchreibwege), "jeder Weg der Liste wurde gespielt");
         return folge;
     }
 
