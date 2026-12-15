@@ -45,5 +45,12 @@ internal static class SchluesselWelt
         return bestand;
     }
 
+    // Jedes Feld jeder Karte und jedes Platzes (Titel, Version, Änderungszeit, Spalte, Position): ein Treffer ändert keine Zeile.
+    public static async Task<string?> PruefsummeAsync(Boardwelt welt) =>
+        await ZeileAsync(welt, """
+            SELECT CONCAT((SELECT CHECKSUM_AGG(CHECKSUM(*)) FROM dbo.Aufgabe), '|', (SELECT CHECKSUM_AGG(CHECKSUM(*)) FROM dbo.Platz), '|',
+                          (SELECT CHECKSUM_AGG(CHECKSUM(*)) FROM dbo.AufgabeZustaendige));
+            """);
+
     public static async Task<string?> ZeileAsync(Boardwelt welt, string sql) => (string?)await Datenbank.LiesWertAsync(welt.Verbindung, sql);
 }

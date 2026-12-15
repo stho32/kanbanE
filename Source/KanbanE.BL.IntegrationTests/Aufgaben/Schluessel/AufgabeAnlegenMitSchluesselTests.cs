@@ -48,6 +48,7 @@ public sealed class AufgabeAnlegenMitSchluesselTests
         var anlegen = Anlegen(welt);
         var erste = Angelegt(await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("Login reparieren", "k4", zustaendige: ["mi", "jb"])));
         var vorher = await BestandAsync(welt);
+        var summeVorher = await PruefsummeAsync(welt);
         var inArbeit = Boardwelt.Spalte(board, "In Arbeit").Id;
 
         var gleich = await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("Login reparieren", "k4", zustaendige: ["mi", "jb"]));
@@ -59,6 +60,8 @@ public sealed class AufgabeAnlegenMitSchluesselTests
         Assert.That(Getroffen(anders).Aufgabe.Spaltenname, Is.EqualTo("Zu erledigen"));
         Assert.That(Getroffen(anders).Aufgabe.Zustaendige.AlsListe(), Is.EqualTo(new[] { "jb", "mi" }), "Zuständige des gespeicherten Stands, nach Kürzel geordnet");
         Assert.That(Getroffen(anders).NachWettlauf, Is.False);
+        Assert.That(await PruefsummeAsync(welt), Is.EqualTo(summeVorher), "keine Zeile von Aufgabe, Platz und Zuständigen hat sich geändert");
+        Assert.That(summeVorher, Is.Not.Null.And.Not.EqualTo("||"), "Positivkontrolle: die Prüfsumme sieht Zeilen");
         Assert.That(await BestandAsync(welt), Is.EqualTo(vorher), "Aufgabe, Zuständige, Platz, Ereignis, Wechsel, Nummernzähler und Schlüssel unverändert");
         Assert.That(vorher, Is.EqualTo(new long[] { 1, 2, 1, 1, 1, 1, 1 }), "Positivkontrolle: das Erstanlegen hat alle Zähler bewegt");
     }

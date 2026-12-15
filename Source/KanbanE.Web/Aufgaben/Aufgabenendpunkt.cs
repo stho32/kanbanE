@@ -20,7 +20,9 @@ internal static class Aufgabenendpunkt
     private const string NachgetragenZeile = "aufgabe.nachgetragen benutzerId={BenutzerId} boardId={BoardId} aufgabeId={AufgabeId} art={Art}";
     private const string AngelegtZeile = "aufgabe.angelegt benutzerId={BenutzerId} aufgabeId={AufgabeId} boardId={BoardId} spalteId={SpalteId} nummer={Nummer}";
     private const string AngelegtMitSchluesselZeile = AngelegtZeile + " schluesselLaenge={SchluesselLaenge}";
-    private const string SchluesselGetroffenZeile = "aufgabe.schluessel-getroffen benutzerId={BenutzerId} boardId={BoardId} aufgabeId={AufgabeId} wiedergeoeffnet=nein";
+    private const string SchluesselGetroffenZeile = "aufgabe.schluessel-getroffen benutzerId={BenutzerId} boardId={BoardId} aufgabeId={AufgabeId} wiedergeoeffnet={Wiedergeoeffnet}";
+    // Das Wiederöffnen archivierter Karten gehört zu F0119; bis dahin trifft ein Schlüssel nie eine archivierte Karte.
+    private const string NichtWiedergeoeffnet = "nein";
     private const string SchluesselWettlaufZeile = "aufgabe.schluessel-wettlauf benutzerId={BenutzerId} boardId={BoardId}";
     private const string KeinBoard = "keines";
     private const string KeineAufgabe = "keine";
@@ -196,7 +198,7 @@ internal static class Aufgabenendpunkt
     private static IResult AntworteMitKarteDesSchluessels(AngemeldeterBenutzer benutzer, Aufgabenanlageergebnis.SchluesselGetroffen getroffen)
     {
         var aufgabe = getroffen.Aufgabe;
-        Log.Information(SchluesselGetroffenZeile, benutzer.Id, aufgabe.BoardId, aufgabe.Id);
+        Log.Information(SchluesselGetroffenZeile, benutzer.Id, aufgabe.BoardId, aufgabe.Id, NichtWiedergeoeffnet);
         if (getroffen.NachWettlauf)
         {
             Log.Information(SchluesselWettlaufZeile, benutzer.Id, aufgabe.BoardId);
