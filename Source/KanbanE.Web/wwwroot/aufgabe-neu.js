@@ -24,12 +24,16 @@
   const labelsWahl = kanbanE.aufgabeNeuChips.binde({
     eingabeDomElement: labelsDomElement,
     listeDomElement: document.getElementById("aufgabe-labels-liste"),
-    entfernenText: wert => "Label " + wert + " entfernen"
+    entfernenText: wert => "Label " + wert + " entfernen",
+    meldeGrenze: () => zeigeFeldfehler(labelsDomElement, "aufgabe-labels-fehler", "Höchstens 20 Labels sind möglich. Entferne mindestens ein Label."),
+    loescheMeldung: () => loescheFeldfehler(labelsDomElement, "aufgabe-labels-fehler", "aufgabe-labels-liste aufgabe-labels-hilfe")
   });
   const herkunftWahl = kanbanE.aufgabeNeuChips.binde({
     eingabeDomElement: herkunftDomElement,
     listeDomElement: document.getElementById("aufgabe-herkunft-liste"),
-    entfernenText: wert => "Herkunft " + wert + " entfernen"
+    entfernenText: wert => "Herkunft " + wert + " entfernen",
+    meldeGrenze: () => zeigeFeldfehler(herkunftDomElement, "aufgabe-herkunft-fehler", "Höchstens 20 Herkünfte sind möglich. Entferne mindestens eine Herkunft."),
+    loescheMeldung: () => loescheFeldfehler(herkunftDomElement, "aufgabe-herkunft-fehler", "aufgabe-herkunft-liste aufgabe-herkunft-hilfe")
   });
   const zustaendigeStandardHilfe = document.getElementById("aufgabe-zustaendige-hilfe").textContent;
   // Die Vorschau: Tipp-Pause, eine Anfrage zugleich, nur die Antwort zum aktuellen Text. Sie liest nie ein Schlüsselwort, sie zeigt, was der Server deutet.
@@ -159,6 +163,10 @@
       return;
     }
 
+    if (!sindDieFelderSendbar()) {
+      return;
+    }
+
     laeuft = true;
     letzterWunschIstOffenLassen = offenLassen;
     zeigeSenden(true);
@@ -186,6 +194,17 @@
     laeuft = false;
     zeigeSenden(false);
     zeigeAusgang(antwort, offenLassen);
+  }
+
+  // Was im Fenster sichtbar steht, geht vollständig hinaus oder gar nicht: ein ungültiges Datum und ein Wert ohne Platz in der Liste halten das Senden an ihrem Feld auf (der Fokus liegt auf dem ersten).
+  function sindDieFelderSendbar() {
+    loescheFeldfehler(faelligDomElement, "aufgabe-faellig-fehler", "aufgabe-faellig-hilfe");
+    const hatUngueltigesDatum = faelligDomElement.validity.badInput;
+    if (hatUngueltigesDatum) {
+      zeigeFeldfehler(faelligDomElement, "aufgabe-faellig-fehler", "Gib ein gültiges Datum ein.");
+    }
+
+    return !hatUngueltigesDatum && herkunftWahl.passtDerOffeneWert() && labelsWahl.passtDerOffeneWert();
   }
 
   // Die Klassen des Boards als Auswahl; die Felder und die Vorschau beginnen leer.
@@ -445,6 +464,13 @@
     feldDomElement.focus();
   }
 
+  // Nimmt die Meldung eines Feldes zurück, sobald sein Wert sich ändert.
+  function loescheFeldfehler(feldDomElement, fehlerId, beschreibtVon) {
+    document.getElementById(fehlerId).hidden = true;
+    feldDomElement.removeAttribute("aria-invalid");
+    feldDomElement.setAttribute("aria-describedby", beschreibtVon);
+  }
+
   function zeigeMeldung(titel, text, fokusDomElement) {
     document.getElementById("aufgabe-meldung-titel").textContent = titel;
     document.getElementById("aufgabe-meldung-text").textContent = text;
@@ -540,6 +566,9 @@
       sende(letzterWunschIstOffenLassen);
     });
     zustaendigeDomElement.addEventListener("input", markiereZustaendigeBeruehrt);
+    faelligDomElement.addEventListener("input", function () {
+      loescheFeldfehler(faelligDomElement, "aufgabe-faellig-fehler", "aufgabe-faellig-hilfe");
+    });
     titelDomElement.addEventListener("input", titelGeaendert);
     titelDomElement.addEventListener("keydown", titelTaste);
   }
