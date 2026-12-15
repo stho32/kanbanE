@@ -1,4 +1,5 @@
 using KanbanE.BL.Boards.Spalten;
+using KanbanE.BL.Boards.Spalteneinstellungen;
 
 namespace KanbanE.Web.Boards;
 

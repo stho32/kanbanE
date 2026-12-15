@@ -32,6 +32,7 @@ public sealed partial class BoardzustandFilterSqlTests
         ["SpaltenRepository.cs/LiesAktive/Spalte"] = "Die Spalten werden unter der UPDLOCK-Sperre der aktiven Boardzeile gelesen (Spaltenzugang).",
         ["SpaltenRepository.cs/FuegeAmEndeEin/Spalte"] = "Die Position des Endes wird unter der UPDLOCK-Sperre der aktiven Boardzeile gelesen.",
         ["SpaltenRepository.cs/SetzeFolge/Spalte"] = "Die Folge wird unter der UPDLOCK-Sperre der aktiven Boardzeile geschrieben, die Zeilen sind über BoardId gebunden.",
+        ["SpaltenRepository.cs/LiesEinstellungGesperrt/Spalte"] = "Die Spaltenzeile wird unter der UPDLOCK-Sperre der aktiven Boardzeile gelesen und über BoardId gebunden (Board vor Spalte).",
         ["SpaltenRepository.cs/SperreSpalteZumEntfernen/Spalte"] = "Die Spaltenzeile wird unter der UPDLOCK-Sperre der aktiven Boardzeile gesperrt (Board vor Spalte).",
         ["Spaltenverweise.cs//Platz"] = "Die Zählung der Plätze einer Spalte läuft unter den Sperren von aktiver Boardzeile und Spaltenzeile.",
         ["PlatzRepository.cs/LiesVerwaisteAufgabe/Platz"] = "Die Frage gilt der Aufgabe ohne jede Platzzeile, auch ohne die auf gelöschten oder archivierten Boards; ein Boardzustandsfilter würde sie falsch beantworten (I0093, PO #93 Zeile 517).",

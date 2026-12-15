@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Spalten;
+using KanbanE.BL.Boards.Spalteneinstellungen;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using Microsoft.Data.SqlClient;

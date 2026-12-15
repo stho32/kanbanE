@@ -1,4 +1,4 @@
-using KanbanE.BL.Boards.Spalten;
+using KanbanE.BL.Boards.Spalteneinstellungen;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Nummernkreise;
 using Microsoft.Data.SqlClient;

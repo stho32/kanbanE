@@ -1,3 +1,5 @@
+using KanbanE.BL.Boards.Spalteneinstellungen;
+
 namespace KanbanE.BL.Boards.Spalten;
 
 // Der Stand nach einer Änderung (ADR-0103 Entscheidungen 2 und 8): ein fehlendes Feld bleibt, null setzt zurück, ein Wert setzt. Nur Felder, deren Wert sich wirklich ändert, zählen als geändert —

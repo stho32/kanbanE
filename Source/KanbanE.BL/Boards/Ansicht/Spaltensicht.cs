@@ -1,4 +1,4 @@
-using KanbanE.BL.Boards.Spalten;
+using KanbanE.BL.Boards.Spalteneinstellungen;
 
 namespace KanbanE.BL.Boards.Ansicht;
 

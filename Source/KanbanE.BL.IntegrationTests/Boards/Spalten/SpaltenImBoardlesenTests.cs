@@ -1,5 +1,6 @@
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Spalten;
+using KanbanE.BL.Boards.Spalteneinstellungen;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 
 namespace KanbanE.BL.IntegrationTests.Boards.Spalten;

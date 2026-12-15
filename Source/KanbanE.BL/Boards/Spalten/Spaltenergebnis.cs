@@ -1,3 +1,5 @@
+using KanbanE.BL.Boards.Spalteneinstellungen;
+
 namespace KanbanE.BL.Boards.Spalten;
 
 // Der Ausgang jeder der fünf Handlungen als geschlossene Menge; die Abweisungen stehen in der Reihenfolge der Prüfung (ADR-0078 Entscheidung 8).

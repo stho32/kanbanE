@@ -7,7 +7,7 @@ namespace KanbanE.BL.IntegrationTests.Boards.Spalten;
 [TestFixture]
 public sealed class SpalteneinstellungenSchemaTests
 {
-    private static readonly string[] Palette =
+    private static readonly System.Collections.Immutable.ImmutableArray<string> Palette =
         ["yellow", "amber", "orange", "red", "rose", "pink", "magenta", "violet", "indigo", "blue", "sky", "cyan", "teal", "green", "lime", "grey"];
 
     [Test]

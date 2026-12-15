@@ -2,6 +2,7 @@ using KanbanE.BL.Boardkopie;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Spalten;
+using KanbanE.BL.Boards.Spalteneinstellungen;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 
