@@ -102,6 +102,8 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", BeschreibungApi.Spaltennameweg, $"{boards}/unbekannt/spalten/abc/name", """{"name":"Bau"}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Spaltenstelleweg, $"{boards}/unbekannt/spalten/1/stelle", """{"index":0}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Spaltenstelleweg, $"{boards}/unbekannt/spalten/abc/stelle", """{"index":0}""", _sitzung);
+        yield return new("PATCH", BeschreibungApi.Spalteneinstellungenweg, $"{boards}/unbekannt/spalten/1/einstellungen", """{"farbe":"teal"}""", _sitzung);
+        yield return new("PATCH", BeschreibungApi.Spalteneinstellungenweg, $"{boards}/unbekannt/spalten/abc/einstellungen", """{"farbe":"teal"}""", _sitzung);
         yield return new("DELETE", BeschreibungApi.Spaltenentfernenweg, $"{boards}/unbekannt/spalten/1", null, _sitzung);
         yield return new("DELETE", BeschreibungApi.Spaltenentfernenweg, $"{boards}/unbekannt/spalten/abc", null, _sitzung);
         yield return new("PUT", BeschreibungApi.Klassenquelleweg, $"{boards}/unbekannt/klassenquelle", """{"quelle":"eigene"}""", _sitzung);

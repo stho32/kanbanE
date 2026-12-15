@@ -198,7 +198,7 @@ internal sealed partial class Beschreibungspruefung
             {
                 Assert.That(pflichtfelder, Is.Empty, $"{methode} {pfad}: eine Teiländerung hat keine Pflichtfelder");
                 var leer = await SendeAsync(methode, pfad, "{}", beispiel.Anonym);
-                if (IstTeilaufgabenaenderung(beispiel) || IstVorliebenaenderung(beispiel) || IstFeveraenderung(beispiel))
+                if (IstTeilaufgabenaenderung(beispiel) || IstVorliebenaenderung(beispiel) || IstFeveraenderung(beispiel) || IstSpalteneinstellung(beispiel))
                 {
                     // R00051 K2 und Angriffsmatrix I0104 T5, E6: an einer Teilaufgabe nennt eine Änderung mindestens ein Feld; „nichts genannt“ ist ein Fehler der Anfrage.
                     // Ebenso bei den Vorlieben (Angriffsmatrix I0163 E2) und den Fever-Einstellungen (Angriffsmatrix I0081 B2): eine leere Änderung ist 400 anfrage.ungueltig, nie 200 — ein leerer Körper
@@ -297,6 +297,10 @@ internal sealed partial class Beschreibungspruefung
 
         private static bool IstVorliebenaenderung(Koerperbeispiel beispiel) =>
             beispiel.Weg.Methode == "PATCH" && beispiel.Weg.Pfad == Vorlieben.ThemaJeBenutzer.Pfad;
+
+        // Angriffsmatrix I0076 C2: eine leere Änderung der Spalteneinstellungen ist 400 anfrage.ungueltig, nie 200.
+        private static bool IstSpalteneinstellung(Koerperbeispiel beispiel) =>
+            beispiel.Weg.Methode == "PATCH" && beispiel.Weg.Pfad == BeschreibungApi.Spalteneinstellungenweg;
 
         private static bool IstFeveraenderung(Koerperbeispiel beispiel) =>
             beispiel.Weg.Methode == "PATCH" && beispiel.Weg.Pfad == BeschreibungApi.Feverweg;
@@ -625,6 +629,8 @@ internal sealed partial class Beschreibungspruefung
                 () => (proben.Spaltenweg(BeschreibungApi.Spaltennameweg), """{"name":"Vertragsspalte"}"""), [("name", Einzeilig)]);
             yield return new(("PUT", BeschreibungApi.Spaltenstelleweg),
                 () => (proben.Spaltenweg(BeschreibungApi.Spaltenstelleweg), """{"index":0}"""), []);
+            yield return new(("PATCH", BeschreibungApi.Spalteneinstellungenweg),
+                () => (proben.Spaltenweg(BeschreibungApi.Spalteneinstellungenweg), """{"farbe":"teal"}"""), [("notiz", Einzeilig), ("farbe", Form), ("eigentuemer", Form)]);
             yield return new(("PUT", BeschreibungApi.Klassenquelleweg),
                 () => (BeschreibungApi.Klassenquelleweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"quelle":"eigene"}"""), [("quelle", Form), ("erwartet", Form)]);
             // I0080: beide Wege nehmen null an (zurücksetzen); damit ist das Beispiel in jedem Zustand gültig.

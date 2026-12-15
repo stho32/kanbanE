@@ -256,8 +256,8 @@ internal sealed partial class EigeneKeys(
             "POST /api/aufgaben/{guid}/reservierung", "DELETE /api/aufgaben/{guid}/reservierung",
             // I0038 R00156 (ADR-0110): die nächste freie Karte ziehen läuft absichtlich auch mit Key; der Agent zieht mit seiner Instanzkennung.
             "POST /api/boards/{slug}/ziehen",
-            // I0046 R00147 (ADR-0101): die 13 Einstellungswege, die der Key als eigene Person bedient (nie ein Agent: 403 agent.einstellung-gesperrt).
-            "POST /api/boards/{slug}/spalten", "PUT /api/boards/{slug}/spalten/{id}/name", "PUT /api/boards/{slug}/spalten/{id}/stelle", "DELETE /api/boards/{slug}/spalten/{id}",
+            // I0046 R00147 (ADR-0101): die 14 Einstellungswege, die der Key als eigene Person bedient (nie ein Agent: 403 agent.einstellung-gesperrt).
+            "POST /api/boards/{slug}/spalten", "PUT /api/boards/{slug}/spalten/{id}/name", "PUT /api/boards/{slug}/spalten/{id}/stelle", "PATCH /api/boards/{slug}/spalten/{id}/einstellungen", "DELETE /api/boards/{slug}/spalten/{id}",
             "POST /api/boards/{slug}/klassen", "PUT /api/boards/{slug}/klassen/{schluessel}", "DELETE /api/boards/{slug}/klassen/{schluessel}", "PUT /api/boards/{slug}/klassenquelle",
             "POST /api/boards/{slug}/termine", "PUT /api/boards/{slug}/termine/{id}", "DELETE /api/boards/{slug}/termine/{id}",
             "PUT /api/boards/{slug}/rechte/{kuerzel}", "DELETE /api/boards/{slug}/rechte/{kuerzel}",

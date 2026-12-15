@@ -15,6 +15,7 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
             new("POST", BeschreibungApi.Spaltenweg, """{"name":"Probe"}"""),
             new("PUT", BeschreibungApi.Spaltennameweg, """{"name":"Probe"}"""),
             new("PUT", BeschreibungApi.Spaltenstelleweg, """{"index":0}"""),
+            new("PATCH", BeschreibungApi.Spalteneinstellungenweg, """{"farbe":"teal"}"""),
             new("DELETE", BeschreibungApi.Spaltenentfernenweg),
             new("POST", boardpfad + "/benutzt"),
             new("POST", boardpfad + "/bewegen", """{"aufgabe":"0d9a3f10-7b6c-4c53-9a1d-2c2f4d0a1b11","spalte":1,"index":0}"""),

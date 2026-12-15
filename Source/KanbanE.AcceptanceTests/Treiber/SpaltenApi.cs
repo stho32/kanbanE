@@ -22,6 +22,11 @@ internal sealed class SpaltenApi(Testinstanz instanz)
         instanz.SendeAsync(new Apianfrage(HttpMethod.Put, Einzeln(slug, id) + "/stelle", rumpf, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt,
             Autorisierung: autorisierung));
 
+    public Task<Apiantwort> StelleEinAsync(string slug, string id, string? cookie, string rumpf, string inhaltstyp = Json, bool gestueckelt = false,
+        string? autorisierung = null, string? herkunft = null) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, Einzeln(slug, id) + "/einstellungen", rumpf, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt,
+            Autorisierung: autorisierung));
+
     public Task<Apiantwort> EntferneAsync(string slug, string id, string? cookie, string? autorisierung = null, string? herkunft = null) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, Einzeln(slug, id), Cookie: cookie, Herkunft: herkunft, Autorisierung: autorisierung));
 
@@ -34,6 +39,18 @@ internal sealed class SpaltenApi(Testinstanz instanz)
         return [.. dokument.RootElement.GetProperty("spalten").EnumerateArray().Select(spalte => new Spaltenzeile(
             spalte.GetProperty("id").GetInt32(), spalte.GetProperty("name").GetString()!, spalte.GetProperty("abschluss").GetBoolean(),
             spalte.GetProperty("anzahl").GetInt32()))];
+    }
+
+    // Die Einstellungen einer Spalte, wie das Lesen des Boards sie nennt: „wip|notiz|farbe|eigentuemer|trenner“, „-“ ohne Wert.
+    public async Task<string> LiesEinstellungenAsync(string slug, string cookie, int spalteId)
+    {
+        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{slug}", Cookie: cookie));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        var spalte = dokument.RootElement.GetProperty("spalten").EnumerateArray().Single(eintrag => eintrag.GetProperty("id").GetInt32() == spalteId);
+        var werte = spalte.GetProperty("einstellungen");
+        string Text(string feld) => werte.GetProperty(feld).ValueKind == JsonValueKind.Null ? "-" : werte.GetProperty(feld).ToString();
+        return string.Join('|', Text("wipGrenze"), Text("notiz"), Text("farbe"), Text("eigentuemer"), werte.GetProperty("datumstrenner").GetBoolean() ? "1" : "0");
     }
 
     public static void PruefeFehler(Apiantwort antwort, int status, string fehler)

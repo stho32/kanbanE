@@ -29,6 +29,8 @@ internal static class Wegfaelle
             new Aufruf($"/api/boards/{ziel.Slug}/spalten/{await ziel.SpalteAsync(2)}/name", Koerper(new { name = "Umbenannt" })),
         ["PUT /api/boards/{slug}/spalten/{id}/stelle"] = async ziel =>
             new Aufruf($"/api/boards/{ziel.Slug}/spalten/{await ziel.SpalteAsync(2)}/stelle", Koerper(new { index = 0 })),
+        ["PATCH /api/boards/{slug}/spalten/{id}/einstellungen"] = async ziel =>
+            new Aufruf($"/api/boards/{ziel.Slug}/spalten/{await ziel.SpalteAsync(2)}/einstellungen", Koerper(new { farbe = "teal" })),
         ["DELETE /api/boards/{slug}/spalten/{id}"] = async ziel =>
         {
             var neu = await ziel.ReicheAsync("POST", $"/api/boards/{ziel.Slug}/spalten", Koerper(new { name = "Überflüssig" }));

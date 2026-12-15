@@ -21,10 +21,10 @@ public sealed class AgentensperreAllquantorTests
         public string Name => $"{Methode} {Pfad}";
     }
 
-    // Die feste Liste der 13 Wege, die der Key als eigene Person bedient (X00002: eine neue Zeile ist ein sichtbarer Diff; ein 14. Weg mit `.AuchMitKey()` bricht den Test, bis er hier steht).
+    // Die feste Liste der 14 Wege, die der Key als eigene Person bedient (X00002: eine neue Zeile ist ein sichtbarer Diff; ein 15. Weg mit `.AuchMitKey()` bricht den Test, bis er hier steht).
     private static readonly System.Collections.Immutable.ImmutableArray<string> EinstellungsWege =
     [
-        "POST /api/boards/{slug}/spalten", "PUT /api/boards/{slug}/spalten/{id}/name", "PUT /api/boards/{slug}/spalten/{id}/stelle", "DELETE /api/boards/{slug}/spalten/{id}",
+        "POST /api/boards/{slug}/spalten", "PUT /api/boards/{slug}/spalten/{id}/name", "PUT /api/boards/{slug}/spalten/{id}/stelle", "PATCH /api/boards/{slug}/spalten/{id}/einstellungen", "DELETE /api/boards/{slug}/spalten/{id}",
         "POST /api/boards/{slug}/klassen", "PUT /api/boards/{slug}/klassen/{schluessel}", "DELETE /api/boards/{slug}/klassen/{schluessel}", "PUT /api/boards/{slug}/klassenquelle",
         "POST /api/boards/{slug}/termine", "PUT /api/boards/{slug}/termine/{id}", "DELETE /api/boards/{slug}/termine/{id}",
         "PUT /api/boards/{slug}/rechte/{kuerzel}", "DELETE /api/boards/{slug}/rechte/{kuerzel}"
@@ -69,7 +69,7 @@ public sealed class AgentensperreAllquantorTests
     }
 
     [Test]
-    public async Task Wenn_die_Einstellungswege_der_Beschreibung_gezaehlt_werden_dann_sind_es_genau_die_festen_und_nur_die_13_nehmen_den_Key_an()
+    public async Task Wenn_die_Einstellungswege_der_Beschreibung_gezaehlt_werden_dann_sind_es_genau_die_festen_und_nur_die_14_nehmen_den_Key_an()
     {
         await using var fall = await AlsAgent.GegebenAsync();
         var wege = await LiesAsync(fall);
@@ -77,8 +77,8 @@ public sealed class AgentensperreAllquantorTests
         var einstellungen = wege.Where(weg => weg.Methode != "GET" && weg.Wirkung == "board" && weg.Mindeststufe == "administrator").ToList();
         var mitKey = einstellungen.Where(weg => weg.Grenze == "auch-key").Select(weg => weg.Name).ToList();
 
-        Assert.That(mitKey, Is.EquivalentTo(EinstellungsWege), "genau die 13 geöffneten Wege nehmen den Key an");
-        Assert.That(einstellungen, Has.Count.EqualTo(25), string.Join('\n', einstellungen.Select(weg => $"{weg.Name} {weg.Grenze}")));
+        Assert.That(mitKey, Is.EquivalentTo(EinstellungsWege), "genau die 14 geöffneten Wege nehmen den Key an");
+        Assert.That(einstellungen, Has.Count.EqualTo(26), string.Join('\n', einstellungen.Select(weg => $"{weg.Name} {weg.Grenze}")));
         Assert.That(einstellungen.Where(weg => weg.Grenze != "auch-key" && weg.Grenze != "sitzung"), Is.Empty);
         // A2: an Wegen mit Wirkung board, Key-Zugang und Stufe bearbeiten gilt die Sperre nie (der Agent arbeitet an Karten).
         var arbeitswege = wege.Where(weg => weg.Methode != "GET" && weg.Wirkung == "board" && weg.Grenze == "auch-key" && weg.Mindeststufe == "bearbeiten").Select(weg => weg.Name);
@@ -86,13 +86,13 @@ public sealed class AgentensperreAllquantorTests
     }
 
     [Test]
-    public async Task Wenn_ein_Agent_jeden_der_25_Einstellungswege_mit_jedem_Board_und_jedem_Koerper_ruft_dann_ist_die_Antwort_die_seiner_Zugangsgrenze_und_nichts_aendert_sich()
+    public async Task Wenn_ein_Agent_jeden_der_26_Einstellungswege_mit_jedem_Board_und_jedem_Koerper_ruft_dann_ist_die_Antwort_die_seiner_Zugangsgrenze_und_nichts_aendert_sich()
     {
         await using var fall = await AlsAgent.GegebenAsync();
         await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
         await AgentensperreTests.LegeArchiviertesBoardAnAsync(fall);
         var einstellungen = (await LiesAsync(fall)).Where(weg => weg.Methode != "GET" && weg.Wirkung == "board" && weg.Mindeststufe == "administrator").ToList();
-        Assert.That(einstellungen, Has.Count.EqualTo(25), "Positivkontrolle: die Abtastung findet alle Einstellungswege");
+        Assert.That(einstellungen, Has.Count.EqualTo(26), "Positivkontrolle: die Abtastung findet alle Einstellungswege");
         var vorher = await fall.Keys.ZustandAsync();
 
         foreach (var weg in einstellungen)

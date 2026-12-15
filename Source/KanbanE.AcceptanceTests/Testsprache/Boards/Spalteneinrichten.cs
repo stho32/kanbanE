@@ -365,7 +365,7 @@ internal sealed class Spalteneinrichten(Rechtevergabe vergabe) : IAsyncDisposabl
         foreach (var (methode, pfad) in new[]
         {
             ("POST", BeschreibungApi.Spaltenweg), ("PUT", BeschreibungApi.Spaltennameweg), ("PUT", BeschreibungApi.Spaltenstelleweg),
-            ("DELETE", BeschreibungApi.Spaltenentfernenweg)
+            ("PATCH", BeschreibungApi.Spalteneinstellungenweg), ("DELETE", BeschreibungApi.Spaltenentfernenweg)
         })
         {
             var weg = wege.Single(zeile => zeile.Text("methode") == methode && zeile.Text("pfad") == pfad);

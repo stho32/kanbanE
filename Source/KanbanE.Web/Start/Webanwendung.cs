@@ -201,7 +201,7 @@ internal static class Webanwendung
         var spaltenzugang = new Spaltenzugang(konfiguration.Datenbank);
         Spaltenendpunkt.Bilde(app, spaltenzugang, new SpalteAnlegen(spaltenzugang, TimeProvider.System, verteiler),
             new SpalteUmbenennen(spaltenzugang, TimeProvider.System, verteiler), new SpalteOrdnen(spaltenzugang, TimeProvider.System, verteiler),
-            new SpalteEntfernen(spaltenzugang, TimeProvider.System, verteiler));
+            new SpalteEntfernen(spaltenzugang, TimeProvider.System, verteiler), new SpalteEinstellen(spaltenzugang, TimeProvider.System, verteiler));
         Loeschendpunkt.Bilde(app, new BoardLoeschen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new LoeschfolgenLesen(konfiguration.Datenbank));
         new Rechteendpunkt(new RechteLesen(konfiguration.Datenbank), new RechtSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),

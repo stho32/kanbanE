@@ -58,6 +58,8 @@ internal sealed partial class Beschreibungspruefung
             await _api.SendeJsonAsync("PUT", $"{spaltenweg}/{spaltenkennung}/name", """{"name":"Schemaspalte 2"}""", _sitzung));
         antworten.Add(("PUT", BeschreibungApi.Spaltenstelleweg),
             await _api.SendeJsonAsync("PUT", $"{spaltenweg}/{spaltenkennung}/stelle", """{"index":0}""", _sitzung));
+        antworten.Add(("PATCH", BeschreibungApi.Spalteneinstellungenweg),
+            await _api.SendeJsonAsync("PATCH", $"{spaltenweg}/{spaltenkennung}/einstellungen", """{"farbe":"teal","wipGrenze":3}""", _sitzung));
         var quellenweg = BeschreibungApi.Klassenquelleweg.Replace("{slug}", slug, StringComparison.Ordinal);
         var quelle = await _api.SendeJsonAsync("PUT", quellenweg, """{"quelle":"eigene"}""", _sitzung);
         Assert.That(quelle.Status, Is.EqualTo(200), quelle.Inhalt);

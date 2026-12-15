@@ -8,12 +8,13 @@ using Serilog;
 
 namespace KanbanE.Web.Boards;
 
-// Dünner Adapter der vier Handlungen an den Spalten (A00127, ADR-0078): nur Administrator des Boards und Superadmin, mit Sitzung oder Key als eigene Person (ADR-0101, I0046) — ein Agent (Key mit Kopf X-KanbanE-Wer) bekommt 403
+// Dünner Adapter der fünf Handlungen an den Spalten (A00127, ADR-0078; Einstellungen: A00158, ADR-0103): nur Administrator des Boards und Superadmin, mit Sitzung oder Key als eigene Person (ADR-0101, I0046) — ein Agent (Key mit Kopf X-KanbanE-Wer) bekommt 403
 // agent.einstellung-gesperrt vom Host, vor Pfad, Körper und Board. Reihenfolge der Abweisung: 401 → 403 Sitzung (Key an einem Sitzungsweg) → 403 Agent → 400 Pfad → 400 Pfad → 404 Board → 403 Recht → 415 → 413 → 400 → 404 Spalte → 409.
-// Körper höchstens 2 KiB, vor dem Puffern geprüft; Namen stehen nie im Protokoll und nie in einer Meldung.
+// Körper höchstens 2 KiB (Einstellungen: 4 KiB, eine Notiz aus 200 Codepunkten außerhalb der BMP allein sind 2400 Byte), vor dem Puffern geprüft; Namen und Notizen stehen nie im Protokoll und nie in einer Meldung.
 internal static class Spaltenendpunkt
 {
     private const int HoechstgroesseInByte = 2048;
+    private const int HoechstgroesseDerEinstellungenInByte = 4096;
     private const string Sammlung = "/api/boards/{slug}/spalten";
     private const string Einzeln = Sammlung + "/{id}";
     private const string KeinRecht = "recht.fehlt";
@@ -24,10 +25,11 @@ internal static class Spaltenendpunkt
     private const string UngueltigeId = "spalte.ungueltig";
     private const string UngueltigerIndex = "spalte.index-ungueltig";
     private const string Namensfehler = "spalte.name-leer | spalte.name-zu-lang | spalte.name-ungueltig";
+    private const string Einstellungsfehler = "spalte.wip-ungueltig | spalte.notiz-leer | spalte.notiz-zu-lang | spalte.notiz-ungueltig | spalte.farbe-ungueltig | spalte.eigentuemer-ungueltig | spalte.datumstrenner-ungueltig";
     private const string Verboten = KeinRecht;
 
     public static void Bilde(IEndpointRouteBuilder app, Spaltenzugang zugang, SpalteAnlegen anlegen, SpalteUmbenennen umbenennen, SpalteOrdnen ordnen,
-        SpalteEntfernen entfernen)
+        SpalteEntfernen entfernen, SpalteEinstellen einstellen)
     {
         app.MapPost(Sammlung, (HttpContext kontext, string slug) => LegeAnAsync(kontext, slug, zugang, anlegen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
             .Beschreibe("Legt eine Spalte an, am Ende oder an der genannten Stelle, als Administrator (auch mit Key).")
@@ -43,6 +45,12 @@ internal static class Spaltenendpunkt
             .Beschreibe("Ordnet eine Spalte an eine Stelle (ab 0, ohne die bewegte Spalte gezählt; mehr als die Zahl der übrigen heißt ans Ende), als Administrator (auch mit Key).")
             .BeschreibeKoerper<Stelleneingabe>().Produces<Stellenantwort>()
             .Fehler(400, UngueltigeForm + " | " + UngueltigeId + " | " + UngueltigerIndex).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten)
+            .Fehler(404, BoardUnbekannt + " | " + SpalteUnbekannt).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
+        app.MapPatch(Einzeln + "/einstellungen", (HttpContext kontext, string slug, string id) => StelleEinAsync(kontext, slug, id, zugang, einstellen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
+            .Beschreibe("Ändert die genannten Einstellungen einer Spalte (wipGrenze 1 bis 9999, notiz bis 200 Zeichen, farbe aus der Palette, eigentuemer human, datumstrenner; mindestens ein Feld); "
+                + "ein fehlendes Feld bleibt, null setzt zurück (nicht datumstrenner), als Administrator mit Sitzung. Antwortet mit dem ganzen Stand.")
+            .BeschreibeKoerper<Einstellungseingabe>().Produces<Einstellungsantwort>()
+            .Fehler(400, UngueltigeForm + " | " + UngueltigeId + " | " + Einstellungsfehler).Fehler(401, "anmeldung.erforderlich").Fehler(403, Verboten + " | " + SitzungErforderlich)
             .Fehler(404, BoardUnbekannt + " | " + SpalteUnbekannt).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapDelete(Einzeln, (HttpContext kontext, string slug, string id) => EntferneAsync(kontext, slug, id, zugang, entfernen)).Wirkung(Wirkungen.BoardAdministrator).AuchMitKey()
             .Beschreibe("Entfernt eine Spalte ohne Karten (archivierte zählen mit) weich, als Administrator (auch mit Key). Der Weg liest keinen Körper.")
@@ -172,8 +180,40 @@ internal static class Spaltenendpunkt
         return Beantworte(kontext, benutzer.Id, ergebnis);
     }
 
+    private static async Task<IResult> StelleEinAsync(HttpContext kontext, string slug, string id, Spaltenzugang zugang, SpalteEinstellen einstellen)
+    {
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var spalte = Spaltennummer.Lies(id);
+        if (spalte is null)
+        {
+            return WeiseAb(kontext, 400, UngueltigeId);
+        }
+
+        var zugriff = await zugang.PruefeAsync(benutzer, slug, kontext.RequestAborted);
+        if (zugriff is not Spaltenzugriff.Erlaubt erlaubt)
+        {
+            return WeiseAbNachZugriff(kontext, zugriff);
+        }
+
+        var koerper = await LiesKoerperAsync(kontext, erlaubt.BoardId, HoechstgroesseDerEinstellungenInByte);
+        if (koerper.Abweisung is not null)
+        {
+            return koerper.Abweisung;
+        }
+
+        using var dokument = koerper.Dokument!;
+        var eingabe = Spalteneinstellungseingabe.Lies(dokument.RootElement);
+        if (eingabe is Spalteneinstellungseingabe.Abgewiesen abgewiesen)
+        {
+            return WeiseAb(kontext, 400, abgewiesen.Fehlercode, erlaubt.BoardId);
+        }
+
+        var ergebnis = await einstellen.AusfuehrenAsync(benutzer, erlaubt, spalte.Value, ((Spalteneinstellungseingabe.Aenderung)eingabe).Wert, kontext.RequestAborted);
+        return Beantworte(kontext, benutzer.Id, ergebnis);
+    }
+
     // Typ, Größe und Form des Körpers in dieser Reihenfolge, erst nach dem Recht.
-    private static async Task<Koerper> LiesKoerperAsync(HttpContext kontext, int boardId)
+    private static async Task<Koerper> LiesKoerperAsync(HttpContext kontext, int boardId, int hoechstgroesseInByte = HoechstgroesseInByte)
     {
         var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
         if (!istJson)
@@ -181,7 +221,7 @@ internal static class Spaltenendpunkt
             return Koerper.Mit(WeiseAb(kontext, 415, "anfrage.kein-json", boardId));
         }
 
-        var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted, HoechstgroesseInByte);
+        var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted, hoechstgroesseInByte);
         if (inhalt is null)
         {
             return Koerper.Mit(WeiseAb(kontext, 413, "anfrage.zu-gross", boardId));
@@ -225,6 +265,12 @@ internal static class Spaltenendpunkt
                 return Results.Ok(new Stellenantwort(geordnet.SpalteId, geordnet.Index));
             case Spaltenergebnis.StelleUnveraendert unveraendert:
                 return Results.Ok(new Stellenantwort(unveraendert.SpalteId, unveraendert.Index));
+            case Spaltenergebnis.Eingestellt eingestellt:
+                Log.Information("spalte.eingestellt boardId={BoardId} spalteId={SpalteId} benutzerId={BenutzerId} felder={Felder}", eingestellt.BoardId, eingestellt.SpalteId, benutzerId,
+                    string.Join(',', eingestellt.Felder));
+                return Results.Ok(new Einstellungsantwort(eingestellt.SpalteId, Spalteneinstellungsantwort.Aus(eingestellt.Stand)));
+            case Spaltenergebnis.EinstellungUnveraendert unveraendert:
+                return Results.Ok(new Einstellungsantwort(unveraendert.SpalteId, Spalteneinstellungsantwort.Aus(unveraendert.Stand)));
             case Spaltenergebnis.Entfernt entfernt:
                 Log.Information("spalte.entfernt boardId={BoardId} spalteId={SpalteId} benutzerId={BenutzerId}", entfernt.BoardId, entfernt.SpalteId, benutzerId);
                 return Results.NoContent();
@@ -315,6 +361,11 @@ internal static class Spaltenendpunkt
     internal sealed record Nameneingabe([property: System.Text.Json.Serialization.JsonRequired] string Name);
 
     internal sealed record Stelleneingabe([property: System.Text.Json.Serialization.JsonRequired] int Index);
+
+    // Die Beschreibung des Körpers für die Wegliste: kein Feld ist Pflicht (mindestens eines gehört dazu), jedes außer datumstrenner darf null sein (zurücksetzen).
+    internal sealed record Einstellungseingabe(int? WipGrenze = null, string? Notiz = null, string? Farbe = null, string? Eigentuemer = null, bool? Datumstrenner = null);
+
+    internal sealed record Einstellungsantwort(int Id, Spalteneinstellungsantwort Einstellungen);
 
     internal sealed record Anlageantwort(int Id, string Name, int Index);
 
