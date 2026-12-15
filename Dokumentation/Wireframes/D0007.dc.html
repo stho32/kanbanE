@@ -905,6 +905,25 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   .bindungskopf .titelzeile{padding:6px 8px;gap:6px}
   .kopf-chips{order:1;flex-basis:100%}
 }
+
+/* I0109 · F0155 · R00167 — isolierte Vergleichsreihe; Warnpaar aus kd-tokens.css. */
+.abh109[data-theme=light]{--kd-status-warn-bg:oklch(0.955 0.05 80);--kd-status-warn-ink:oklch(0.42 0.11 65)}
+.abh109[data-theme=dark]{--kd-status-warn-bg:oklch(0.31 0.045 75);--kd-status-warn-ink:oklch(0.87 0.11 75)}
+.bild.abh109{width:1120px;max-width:100%;height:auto;overflow-wrap:anywhere;container-type:inline-size}
+.bild.abh109.touch{width:320px;--kd-ziel:48px;border:0}
+.abh109 .wartehinweis{display:flex;align-items:flex-start;gap:6px;padding:4px 8px;
+  background:var(--kd-status-warn-bg);color:var(--kd-status-warn-ink);font-weight:500}
+.abh109 svg{flex:none}
+.abh109 :focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.abh109-blatt .fall{min-width:0;max-width:100%}
+
+.abh109.aufgabe-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(256px,100%),1fr));
+  gap:8px;padding:8px;align-items:start;background:var(--kd-sunken)}
+.abh109 .anzahl{flex:none;align-self:start;margin-left:auto;background:var(--kd-status-warn-ink);color:var(--kd-status-warn-bg);padding:0 4px}
+.abh109 .merkmale{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.abh109 .reservierung{display:flex;gap:4px;align-items:center}
+.abh109 .ka .titel{min-width:0}
+.abh109 .wartehinweis>span:first-of-type{min-width:0}
 </style>
 </helmet>
 </head>
@@ -918,6 +937,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     sieben der Board-Sicht, sechs des Board-Wechsels (I0051, R00013) und fünf des Ziehens einer Karte
     (I0062, R00014), je hell und dunkel sowie in Handy-Breite. Maße, Verhalten und offene Punkte stehen in der Notiz am Ende.</p>
   <ol class="verz">
+    <li><a href="#abhaengigkeiten-karte">Abhängigkeiten</a></li>
     <li><a href="#zustand-kein-board">kein Board</a></li>
     <li><a href="#zustand-eingabe">Eingabe</a></li>
     <li><a href="#zustand-sendet">wird gesendet</a></li>
@@ -14352,6 +14372,136 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       </figure>
     </div>
   </section>
+</section>
+
+<section class="bst abh109-blatt" id="abhaengigkeiten-karte">
+  <header class="bst-kopf"><h2>Karte · wartet auf <span class="id">I0109 · F0155 · R00167</span></h2><p>Vergleich derselben Karte: kein offener sichtbarer Vorgänger (auch bei nur unsichtbaren), einer, drei, fünf, kombiniert und mit langen Nummern. Nur sichtbare offene Vorgänger zählen, aufsteigend, nie Titel. Titel der Karte zuerst, dann Signal und Schloss mit Umbruch, Wartehinweis in eigener Zeile vor dem Fortschritt. +2 bleibt am Rand. Vorschlag: „Reserviert: mi“.</p></header>
+  <div class="buehne">
+    <figure class="fall"><figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild abh109 aufgabe-board signal-board" data-theme="light" data-zustand="abhaengigkeiten-karte-1120-light">
+        <article class="ka" data-fall="ohne">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+        </article>
+        <article class="ka" data-fall="eins">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-light-eins"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-light-eins" role="img" aria-label="wartet auf #3"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3</span></div>
+        </article>
+        <article class="ka" data-fall="drei">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-light-drei"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-light-drei" role="img" aria-label="wartet auf #3, #5, #8"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span></div>
+        </article>
+        <article class="ka" data-fall="fuenf">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-light-fuenf"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-light-fuenf" role="img" aria-label="wartet auf #3, #5, #8 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span><span class="anzahl mono">+2</span></div>
+        </article>
+        <article class="ka" data-fall="kombiniert">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-light-kombiniert"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="merkmale"><p class="signal-zeichen signal-violett"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg><bdi>Ich habe Fragen</bdi></p><span class="reservierung"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>Reserviert: mi</span></div>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-light-kombiniert" role="img" aria-label="wartet auf #3, #5, #8 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span><span class="anzahl mono">+2</span></div>
+          <div class="fortschritt-balkenzeile"><div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuenow="40"><span class="fortschritt-fuellung" style="--fortschritt-wert:40%"></span></div><span class="mono" aria-hidden="true">40 %</span></div>
+        </article>
+        <article class="ka" data-fall="umbruch">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-light-umbruch"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="merkmale"><p class="signal-zeichen signal-violett"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg><bdi>Ich habe Fragen</bdi></p><span class="reservierung"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>Reserviert: mi</span></div>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-light-umbruch" role="img" aria-label="wartet auf #12345678, #23456789, #34567890 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #12345678, #23456789, #34567890</span><span class="anzahl mono">+2</span></div>
+          <div class="fortschritt-balkenzeile"><div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuenow="40"><span class="fortschritt-fuellung" style="--fortschritt-wert:40%"></span></div><span class="mono" aria-hidden="true">40 %</span></div>
+        </article>
+      </div>
+    </figure>
+    <figure class="fall"><figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild abh109 aufgabe-board signal-board" data-theme="dark" data-zustand="abhaengigkeiten-karte-1120-dark">
+        <article class="ka" data-fall="ohne">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+        </article>
+        <article class="ka" data-fall="eins">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-dark-eins"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-dark-eins" role="img" aria-label="wartet auf #3"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3</span></div>
+        </article>
+        <article class="ka" data-fall="drei">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-dark-drei"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-dark-drei" role="img" aria-label="wartet auf #3, #5, #8"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span></div>
+        </article>
+        <article class="ka" data-fall="fuenf">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-dark-fuenf"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-dark-fuenf" role="img" aria-label="wartet auf #3, #5, #8 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span><span class="anzahl mono">+2</span></div>
+        </article>
+        <article class="ka" data-fall="kombiniert">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-dark-kombiniert"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="merkmale"><p class="signal-zeichen signal-violett"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg><bdi>Ich habe Fragen</bdi></p><span class="reservierung"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>Reserviert: mi</span></div>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-dark-kombiniert" role="img" aria-label="wartet auf #3, #5, #8 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span><span class="anzahl mono">+2</span></div>
+          <div class="fortschritt-balkenzeile"><div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuenow="40"><span class="fortschritt-fuellung" style="--fortschritt-wert:40%"></span></div><span class="mono" aria-hidden="true">40 %</span></div>
+        </article>
+        <article class="ka" data-fall="umbruch">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-1120-dark-umbruch"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="merkmale"><p class="signal-zeichen signal-violett"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg><bdi>Ich habe Fragen</bdi></p><span class="reservierung"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>Reserviert: mi</span></div>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-1120-dark-umbruch" role="img" aria-label="wartet auf #12345678, #23456789, #34567890 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #12345678, #23456789, #34567890</span><span class="anzahl mono">+2</span></div>
+          <div class="fortschritt-balkenzeile"><div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuenow="40"><span class="fortschritt-fuellung" style="--fortschritt-wert:40%"></span></div><span class="mono" aria-hidden="true">40 %</span></div>
+        </article>
+      </div>
+    </figure>
+    <figure class="fall"><figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild abh109 aufgabe-board signal-board touch" data-theme="light" data-zustand="abhaengigkeiten-karte-320-light">
+        <article class="ka" data-fall="ohne">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+        </article>
+        <article class="ka" data-fall="eins">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-light-eins"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-light-eins" role="img" aria-label="wartet auf #3"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3</span></div>
+        </article>
+        <article class="ka" data-fall="drei">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-light-drei"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-light-drei" role="img" aria-label="wartet auf #3, #5, #8"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span></div>
+        </article>
+        <article class="ka" data-fall="fuenf">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-light-fuenf"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-light-fuenf" role="img" aria-label="wartet auf #3, #5, #8 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span><span class="anzahl mono">+2</span></div>
+        </article>
+        <article class="ka" data-fall="kombiniert">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-light-kombiniert"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="merkmale"><p class="signal-zeichen signal-violett"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg><bdi>Ich habe Fragen</bdi></p><span class="reservierung"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>Reserviert: mi</span></div>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-light-kombiniert" role="img" aria-label="wartet auf #3, #5, #8 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span><span class="anzahl mono">+2</span></div>
+          <div class="fortschritt-balkenzeile"><div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuenow="40"><span class="fortschritt-fuellung" style="--fortschritt-wert:40%"></span></div><span class="mono" aria-hidden="true">40 %</span></div>
+        </article>
+        <article class="ka" data-fall="umbruch">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-light-umbruch"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="merkmale"><p class="signal-zeichen signal-violett"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg><bdi>Ich habe Fragen</bdi></p><span class="reservierung"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>Reserviert: mi</span></div>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-light-umbruch" role="img" aria-label="wartet auf #12345678, #23456789, #34567890 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #12345678, #23456789, #34567890</span><span class="anzahl mono">+2</span></div>
+          <div class="fortschritt-balkenzeile"><div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuenow="40"><span class="fortschritt-fuellung" style="--fortschritt-wert:40%"></span></div><span class="mono" aria-hidden="true">40 %</span></div>
+        </article>
+      </div>
+    </figure>
+    <figure class="fall"><figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild abh109 aufgabe-board signal-board touch" data-theme="dark" data-zustand="abhaengigkeiten-karte-320-dark">
+        <article class="ka" data-fall="ohne">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+        </article>
+        <article class="ka" data-fall="eins">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-dark-eins"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-dark-eins" role="img" aria-label="wartet auf #3"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3</span></div>
+        </article>
+        <article class="ka" data-fall="drei">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-dark-drei"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-dark-drei" role="img" aria-label="wartet auf #3, #5, #8"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span></div>
+        </article>
+        <article class="ka" data-fall="fuenf">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-dark-fuenf"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-dark-fuenf" role="img" aria-label="wartet auf #3, #5, #8 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span><span class="anzahl mono">+2</span></div>
+        </article>
+        <article class="ka" data-fall="kombiniert">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-dark-kombiniert"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="merkmale"><p class="signal-zeichen signal-violett"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg><bdi>Ich habe Fragen</bdi></p><span class="reservierung"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>Reserviert: mi</span></div>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-dark-kombiniert" role="img" aria-label="wartet auf #3, #5, #8 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #3, #5, #8</span><span class="anzahl mono">+2</span></div>
+          <div class="fortschritt-balkenzeile"><div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuenow="40"><span class="fortschritt-fuellung" style="--fortschritt-wert:40%"></span></div><span class="mono" aria-hidden="true">40 %</span></div>
+        </article>
+        <article class="ka" data-fall="umbruch">
+          <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="abhaengigkeiten-karte-320-dark-umbruch"><span class="nr">#1</span><span class="titel">Anmeldung testen</span></a>
+          <div class="merkmale"><p class="signal-zeichen signal-violett"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg><bdi>Ich habe Fragen</bdi></p><span class="reservierung"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>Reserviert: mi</span></div>
+          <div class="wartehinweis" id="abhaengigkeiten-karte-320-dark-umbruch" role="img" aria-label="wartet auf #12345678, #23456789, #34567890 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #12345678, #23456789, #34567890</span><span class="anzahl mono">+2</span></div>
+          <div class="fortschritt-balkenzeile"><div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuenow="40"><span class="fortschritt-fuellung" style="--fortschritt-wert:40%"></span></div><span class="mono" aria-hidden="true">40 %</span></div>
+        </article>
+      </div>
+    </figure>
+  </div>
 </section>
 
 </div>
