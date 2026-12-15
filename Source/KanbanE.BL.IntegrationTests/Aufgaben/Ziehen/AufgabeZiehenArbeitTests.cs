@@ -109,6 +109,7 @@ public sealed class AufgabeZiehenArbeitTests
         var drittes = (Ziehergebnis.Gezogen)await dritte.ZiehtAsync(dritte.Welt.Entw, Spalte, null, "lauf-7");
 
         Assert.That(drittes.Aufgabe, Is.EqualTo(naechste), "20 ohne den Aufrufer: übersprungen, nie 400 oder 500");
+        Assert.That(drittes.Kandidaten, Is.EqualTo(1), "die unziehbare Karte ist nie Kandidat: schon der Vorfilter überspringt sie, nicht erst die zweite Linie hinter der Sperre");
         Assert.That(await dritte.ZustaendigeAsync(ohneAufrufer), Is.EqualTo(20), "nie 21 Zuständige");
         Assert.That(await dritte.Welt.ZeilenAsync(), Is.EqualTo(1), "die übersprungene Karte ist nicht reserviert");
     }
@@ -146,6 +147,31 @@ public sealed class AufgabeZiehenArbeitTests
         Assert.That(ergebnis.Aufgabe, Is.EqualTo(welt.A));
         Assert.That(ergebnis.Reservierung.Beginn, Is.EqualTo(spaeter), "der Beginn ist der Wert der Uhr dieses Aufrufs, nie eine Systemzeit");
         Assert.That(ergebnis.Reservierung.LaeuftAb, Is.EqualTo(spaeter.AddHours(24)));
+    }
+
+    [Test]
+    public async Task B1_Zwei_Zuege_desselben_Boards_laufen_nicht_ineinander_die_Boardsperre_haelt_den_zweiten_bis_der_erste_fertig_ist()
+    {
+        await using var welt = await Ziehwelt.AnlegenAsync();
+        var eigene = (Ziehergebnis.Gezogen)await welt.ZiehtAsync(welt.Welt.Entw, Spalte, "In Arbeit", "lauf-8");
+        Task<Ziehergebnis>? zweiter = null;
+        var zweiterWarFertig = true;
+        var haken = new Zughaken(NachDemPlatz: async _ =>
+        {
+            zweiter = Task.Run(() => welt.ZiehtAsync(welt.Welt.Entw, "In Arbeit", "Erledigt", "lauf-8"));
+            await Task.Delay(1500);
+            zweiterWarFertig = zweiter.IsCompleted;
+        });
+
+        var erster = (Ziehergebnis.Gezogen)await welt.ZiehtAsync(welt.Welt.Entw, Spalte, null, "lauf-7", haken: haken);
+        var danach = (Ziehergebnis.Gezogen)await zweiter!.WaitAsync(TimeSpan.FromSeconds(20));
+
+        Assert.That(zweiterWarFertig, Is.False, "der zweite Zug wartet an der Boardsperre, solange der erste Platz und Historie schreibt");
+        Assert.That(erster.Aufgabe, Is.Not.EqualTo(eigene.Aufgabe));
+        Assert.That(danach.Aufgabe, Is.EqualTo(eigene.Aufgabe), "der zweite Zug verlängert seine eigene Karte");
+        Assert.That(await welt.SpalteAsync(erster.Aufgabe), Is.EqualTo("In Arbeit"));
+        Assert.That(await welt.SpalteAsync(eigene.Aufgabe), Is.EqualTo("Erledigt"));
+        Assert.That(await welt.Welt.ZeilenAsync(), Is.EqualTo(2));
     }
 
     private static async Task<Messung> MissAsync(int davor, int frei, Func<Ziehwelt, Task<Guid[]>> legeDavorAn)
