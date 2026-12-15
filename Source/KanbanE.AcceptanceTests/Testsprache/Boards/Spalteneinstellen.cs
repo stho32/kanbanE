@@ -1,4 +1,5 @@
 using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Api;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -180,7 +181,64 @@ internal sealed class Spalteneinstellen(Spalteneinrichten einrichten)
         Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
         Assert.That(await Api.LiesEinstellungenAsync(Slug, Mi, int.Parse(inArbeit)), Is.EqualTo("4|-|-|-|0"));
         Assert.That(await Zeilenbestand.AllerTabellenAsync(einrichten.Vergabe.Verbindung), Is.Not.EqualTo(vorher), "Positivkontrolle: der Key schrieb");
+        var miId = await Datenbankleser.BenutzerIdAsync(einrichten.Vergabe.Verbindung, "mira");
+        var urheber = await Datenbankleser.TextAsync(einrichten.Vergabe.Verbindung,
+            "SELECT STRING_AGG(CAST(BenutzerId AS VARCHAR(20)), ',') FROM dbo.BoardEreignis WHERE Art = 'spalte.eingestellt'");
+        Assert.That(urheber, Is.EqualTo(miId.ToString(System.Globalization.CultureInfo.InvariantCulture)), "genau ein Ereignis „Spalte eingestellt“, und es nennt mi (ADR-0101: der Key handelt als eigene Person)");
     }
+
+    // R00149 Nicht-funktional: die Lesung des Boards bei 50 Spalten mit 200-Codepunkte-Notizen wird beobachtet und berichtet, nicht im Gate geprüft (nur die Messung selbst wird geprüft:
+    // jede Spalte trägt ihre volle Notiz in der Antwort). Die Zahlen stehen in der Testausgabe.
+    public async Task DannMisstDieLesungBeiFuenfzigSpaltenMitVollenNotizenAsync()
+    {
+        var leer = await LiesRohAsync();
+        var vorhanden = (await Api.LiesAsync(Slug, Mi)).Count;
+        for (var nr = vorhanden; nr < 50; nr++)
+        {
+            Assert.That((await Api.LegeAnAsync(Slug, Mi, $$"""{"name":"Spalte {{nr}}"}""")).Status, Is.EqualTo(201));
+        }
+
+        var spalten = await Api.LiesAsync(Slug, Mi);
+        Assert.That(spalten, Has.Count.EqualTo(50));
+        var ohneNotizen = await LiesRohAsync();
+        var messungen = new List<string>();
+        foreach (var (name, notiz) in new[] { ("ASCII", new string('a', 200)), ("Emoji", string.Concat(Enumerable.Repeat("😀", 200))) })
+        {
+            foreach (var spalte in spalten)
+            {
+                var antwort = await Api.StelleEinAsync(Slug, spalte.Id.ToString(), Mi, JsonSerializer.Serialize(new { notiz }));
+                Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+            }
+
+            var gelesen = await LiesRohAsync();
+            using var dokument = JsonDocument.Parse(gelesen.Koerperbytes);
+            var notizen = dokument.RootElement.GetProperty("spalten").EnumerateArray()
+                .Select(eintrag => eintrag.GetProperty("einstellungen").GetProperty("notiz").GetString()!).ToList();
+            Assert.That(notizen, Has.Count.EqualTo(50));
+            Assert.That(notizen.Select(text => text.EnumerateRunes().Count()), Has.All.EqualTo(200), $"{name}: jede Spalte trägt ihre 200 Zeichen");
+            Assert.That(gelesen.Koerperbytes.Length, Is.GreaterThan(ohneNotizen.Koerperbytes.Length), $"{name}: die Notizen stehen in der Antwort");
+            messungen.Add($"{name}: {gelesen.Koerperbytes.Length} Byte");
+        }
+
+        TestContext.Out.WriteLine($"MESSUNG Lesung des Boards bei 50 Spalten: ohne Notizen {ohneNotizen.Koerperbytes.Length} Byte (vorher mit 4 Spalten: {leer.Koerperbytes.Length} Byte); mit 200-Zeichen-Notizen {string.Join(", ", messungen)}");
+    }
+
+    // R00149 Nicht-funktional: Kurzform ≤ 24 576 Byte, Vollform ≤ 49 152 Byte — die Grenzen stehen in Endpunktgrenzen und werden nie angehoben; die Werte stehen in der Testausgabe.
+    public async Task DannHaeltDieEndpunktbeschreibungIhreGrenzenAsync()
+    {
+        var kurz = await einrichten.Vergabe.SendeAsync(new Apianfrage(HttpMethod.Get, Endpunktgrenzen.Pfad, Cookie: Mi, KoerperbytesLesen: true));
+        var voll = await einrichten.Vergabe.SendeAsync(new Apianfrage(HttpMethod.Get, Endpunktgrenzen.Pfad + Endpunktgrenzen.Voll, Cookie: Mi, KoerperbytesLesen: true));
+
+        TestContext.Out.WriteLine($"MESSUNG Endpunktbeschreibung: Kurzform {kurz.Koerperbytes.Length} Byte (Grenze {Endpunktgrenzen.Kurzform}), Vollform {voll.Koerperbytes.Length} Byte (Grenze {Endpunktgrenzen.Vollform})");
+        Assert.That((kurz.Status, voll.Status), Is.EqualTo((200, 200)));
+        Assert.That(voll.Inhalt, Does.Contain("/einstellungen").And.Contain("wipGrenze"), "Positivkontrolle: der Weg steht in der Beschreibung");
+        Assert.That(kurz.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.Kurzform));
+        Assert.That(voll.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.Vollform));
+        Assert.That((Endpunktgrenzen.Kurzform, Endpunktgrenzen.Vollform), Is.EqualTo((24_576, 49_152)), "die Grenzen sind nie angehoben");
+    }
+
+    private Task<Apiantwort> LiesRohAsync() =>
+        einrichten.Vergabe.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{Slug}", Cookie: Mi, KoerperbytesLesen: true));
 
     // E: der Weckruf trägt nur die Id der Spalte, nie eine Einstellung; das Protokoll nennt die Felder, nie Werte.
     public async Task DannTraegtDerWeckrufNurDieIdUndDasProtokollKeineWerteAsync()

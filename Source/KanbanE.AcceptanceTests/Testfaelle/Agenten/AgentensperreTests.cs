@@ -82,6 +82,30 @@ public sealed class AgentensperreTests
         }
     }
 
+    // R00149 F0122 (I0076): der Key von mi mit Agentenkopf an den Spalteneinstellungen — Id „abc“ (400 `spalte.ungueltig` nach der Sperre), die Id der Spalte, ein unbekannter Slug und
+    // jede Körperform (gültig, kaputt, fehlend): byte-gleich 403, nichts geschrieben; ohne Kopf kommt derselbe Key an die Spalte (Kontrolle).
+    [Test]
+    public async Task Wenn_ein_Agent_die_Einstellungen_einer_Spalte_mit_jeder_Id_und_jedem_Koerper_ruft_dann_ist_es_dieselbe_403_vor_Pfad_und_Koerper()
+    {
+        await using var fall = await AlsAgent.GegebenAsync();
+        await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
+        var vorher = await fall.Keys.ZustandAsync();
+        var spalte = fall.Keys.Entwicklung.Spalte;
+
+        foreach (var (slug, id) in new[] { ("entwicklung", spalte.ToString()), ("entwicklung", "abc"), ("gibtesnicht", spalte.ToString()), ("gibtesnicht", "abc") })
+        {
+            foreach (var koerper in new string?[] { """{"wipGrenze":3}""", "kein json {{{", "", null })
+            {
+                var antwort = await fall.Keys.RufeAsync("PATCH", $"/api/boards/{slug}/spalten/{id}/einstellungen", fall.Factory, inhalt: koerper, zusatzkoepfe: AlsAgent.Mit("entw"));
+                Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((403, Gesperrt)), $"{slug}/{id} mit Körper {koerper ?? "(fehlt)"}");
+            }
+        }
+
+        Assert.That(await fall.Keys.ZustandAsync(), Is.EqualTo(vorher), "kein Agent hat etwas geändert");
+        var alsMi = await fall.Keys.RufeAsync("PATCH", $"/api/boards/entwicklung/spalten/{spalte}/einstellungen", fall.Factory, inhalt: """{"wipGrenze":3}""");
+        Assert.That(alsMi.Status, Is.EqualTo(200), "Kontrolle: mi selbst mit demselben Key ohne Kopf darf: " + alsMi.Inhalt);
+    }
+
     // Ein Board „Altsystem“, auf dem mi Administratorin ist und das archiviert wurde (für Nicht-Administratoren verborgen, für den Agenten dieselbe 403).
     internal static async Task LegeArchiviertesBoardAnAsync(AlsAgent fall)
     {

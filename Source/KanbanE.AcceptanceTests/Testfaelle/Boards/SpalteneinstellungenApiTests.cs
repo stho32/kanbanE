@@ -55,4 +55,20 @@ public sealed class SpalteneinstellungenApiTests
 
         await welt.DannTraegtDerWeckrufNurDieIdUndDasProtokollKeineWerteAsync();
     }
+
+    [Test]
+    public async Task Wenn_das_Board_50_Spalten_mit_vollen_Notizen_traegt_dann_wird_die_Groesse_der_Lesung_beobachtet()
+    {
+        await using var welt = await Spalteneinstellen.GegebenEntwicklungAsync();
+
+        await welt.DannMisstDieLesungBeiFuenfzigSpaltenMitVollenNotizenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_der_Weg_beschrieben_ist_dann_halten_Kurzform_und_Vollform_der_Endpunkte_ihre_Grenzen()
+    {
+        await using var welt = await Spalteneinstellen.GegebenEntwicklungAsync();
+
+        await welt.DannHaeltDieEndpunktbeschreibungIhreGrenzenAsync();
+    }
 }
