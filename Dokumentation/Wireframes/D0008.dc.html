@@ -562,6 +562,103 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
   .tr-buehne figcaption{padding-inline:8px}
   .tr-buehne .bild{outline-offset:-1px}
 }
+/* I0076 · Einstellungen unter den Aktionen derselben Spaltenzeile. */
+.spalten-tafel:has(#spalten-dunkel:checked) .se-bild{--kd-spalte-anteil:28%}
+.se-bild{--kd-spalte-anteil:100%;
+  --kd-c-yellow:light-dark(oklch(0.97 0.06 98),oklch(0.31 0.045 98));
+  --kd-c-yellow-line:light-dark(oklch(0.8 0.14 95),oklch(0.72 0.14 98));
+  --kd-c-amber:light-dark(oklch(0.955 0.05 80),oklch(0.31 0.045 75));
+  --kd-c-amber-line:light-dark(oklch(0.72 0.14 70),oklch(0.72 0.14 75));
+  --kd-c-orange:light-dark(oklch(0.95 0.045 55),oklch(0.31 0.045 52));
+  --kd-c-orange-line:light-dark(oklch(0.66 0.16 50),oklch(0.72 0.14 52));
+  --kd-c-red:light-dark(oklch(0.95 0.04 25),oklch(0.31 0.045 27));
+  --kd-c-red-line:light-dark(oklch(0.58 0.19 27),oklch(0.72 0.14 27));
+  --kd-c-rose:light-dark(oklch(0.95 0.035 5),oklch(0.31 0.045 5));
+  --kd-c-rose-line:light-dark(oklch(0.6 0.17 5),oklch(0.72 0.14 5));
+  --kd-c-pink:light-dark(oklch(0.95 0.035 345),oklch(0.31 0.045 345));
+  --kd-c-pink-line:light-dark(oklch(0.64 0.18 345),oklch(0.72 0.14 345));
+  --kd-c-magenta:light-dark(oklch(0.95 0.035 325),oklch(0.31 0.045 325));
+  --kd-c-magenta-line:light-dark(oklch(0.56 0.18 325),oklch(0.72 0.14 325));
+  --kd-c-violet:light-dark(oklch(0.95 0.03 300),oklch(0.31 0.045 300));
+  --kd-c-violet-line:light-dark(oklch(0.54 0.15 300),oklch(0.72 0.14 300));
+  --kd-c-indigo:light-dark(oklch(0.95 0.03 275),oklch(0.31 0.045 275));
+  --kd-c-indigo-line:light-dark(oklch(0.5 0.15 275),oklch(0.72 0.14 275));
+  --kd-c-blue:light-dark(oklch(0.95 0.03 250),oklch(0.31 0.045 250));
+  --kd-c-blue-line:light-dark(oklch(0.56 0.14 250),oklch(0.72 0.14 250));
+  --kd-c-sky:light-dark(oklch(0.955 0.03 230),oklch(0.31 0.045 230));
+  --kd-c-sky-line:light-dark(oklch(0.66 0.12 230),oklch(0.72 0.14 230));
+  --kd-c-cyan:light-dark(oklch(0.955 0.03 205),oklch(0.31 0.045 205));
+  --kd-c-cyan-line:light-dark(oklch(0.66 0.11 205),oklch(0.72 0.14 205));
+  --kd-c-teal:light-dark(oklch(0.955 0.03 180),oklch(0.31 0.045 180));
+  --kd-c-teal-line:light-dark(oklch(0.6 0.1 180),oklch(0.72 0.14 180));
+  --kd-c-green:light-dark(oklch(0.955 0.04 150),oklch(0.31 0.045 150));
+  --kd-c-green-line:light-dark(oklch(0.6 0.13 150),oklch(0.72 0.14 150));
+  --kd-c-lime:light-dark(oklch(0.96 0.05 125),oklch(0.31 0.045 125));
+  --kd-c-lime-line:light-dark(oklch(0.7 0.16 125),oklch(0.72 0.14 125));
+  --kd-c-grey:light-dark(oklch(0.935 0.006 250),oklch(0.3 0.006 250));
+  --kd-c-grey-line:light-dark(oklch(0.58 0.012 250),oklch(0.66 0.012 250));
+}
+.se-felder{grid-column:1/-1;display:grid;align-items:start;gap:12px;
+  grid-template-columns:144px minmax(0,1fr) 144px 120px 112px}
+.se-felder .feld{align-content:start}
+.se-felder .hin,.se-felder .fehler{font-size:12px}
+.se-zaehler{justify-self:end;font:12px/1.5 var(--kd-mono)}
+.se-wahl{display:grid;gap:4px;min-width:0}
+.se-wahl summary{cursor:pointer;list-style:none}
+.se-wert{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.se-wahl .se-wert::after{content:"";margin-left:auto;width:6px;height:6px;border:solid currentColor;
+  border-width:0 1px 1px 0;transform:rotate(45deg) translateY(-2px)}
+.se-wahl[open] .se-wert::after{transform:rotate(225deg)}
+.se-wahl summary::-webkit-details-marker{display:none}
+.se-palette{display:grid;gap:8px;padding:8px;background:var(--kd-bg);border:1px solid var(--kd-line)}
+.se-palette label{display:flex;align-items:center;gap:6px;min-height:var(--kd-ziel);padding:4px;
+  background:var(--kd-surface);cursor:pointer}
+.se-palette input{margin:0;accent-color:var(--kd-accent-ink)}
+.se-palette label:has(:checked){outline:2px solid var(--kd-accent-ink);outline-offset:-2px;font-weight:600}
+.se-palette label:focus-within{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.se-muster{width:18px;height:18px;flex:none;border:1px solid var(--kd-feld-rand);background:var(--kd-surface)}
+[data-farbe]>.se-muster{background:var(--strich)}
+.se-bild .se-palette [data-farbe]{background:color-mix(in oklab,var(--ton) var(--kd-spalte-anteil),var(--kd-surface))}
+.se-bild [data-farbe="yellow"]{--ton:var(--kd-c-yellow);--strich:var(--kd-c-yellow-line)}
+.se-bild [data-farbe="amber"]{--ton:var(--kd-c-amber);--strich:var(--kd-c-amber-line)}
+.se-bild [data-farbe="orange"]{--ton:var(--kd-c-orange);--strich:var(--kd-c-orange-line)}
+.se-bild [data-farbe="red"]{--ton:var(--kd-c-red);--strich:var(--kd-c-red-line)}
+.se-bild [data-farbe="rose"]{--ton:var(--kd-c-rose);--strich:var(--kd-c-rose-line)}
+.se-bild [data-farbe="pink"]{--ton:var(--kd-c-pink);--strich:var(--kd-c-pink-line)}
+.se-bild [data-farbe="magenta"]{--ton:var(--kd-c-magenta);--strich:var(--kd-c-magenta-line)}
+.se-bild [data-farbe="violet"]{--ton:var(--kd-c-violet);--strich:var(--kd-c-violet-line)}
+.se-bild [data-farbe="indigo"]{--ton:var(--kd-c-indigo);--strich:var(--kd-c-indigo-line)}
+.se-bild [data-farbe="blue"]{--ton:var(--kd-c-blue);--strich:var(--kd-c-blue-line)}
+.se-bild [data-farbe="sky"]{--ton:var(--kd-c-sky);--strich:var(--kd-c-sky-line)}
+.se-bild [data-farbe="cyan"]{--ton:var(--kd-c-cyan);--strich:var(--kd-c-cyan-line)}
+.se-bild [data-farbe="teal"]{--ton:var(--kd-c-teal);--strich:var(--kd-c-teal-line)}
+.se-bild [data-farbe="green"]{--ton:var(--kd-c-green);--strich:var(--kd-c-green-line)}
+.se-bild [data-farbe="lime"]{--ton:var(--kd-c-lime);--strich:var(--kd-c-lime-line)}
+.se-bild [data-farbe="grey"]{--ton:var(--kd-c-grey);--strich:var(--kd-c-grey-line)}
+@supports selector(details::details-content){
+  .se-wahl{display:contents}
+  .se-wahl::details-content{grid-column:1/-1;order:1}
+  .se-wahl:not([open])::details-content{display:none}
+  .se-palette{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+}
+.se-schalter{display:flex;align-items:center;gap:8px;min-height:var(--kd-ziel);cursor:pointer}
+.se-schalter input{appearance:none;display:grid;align-items:center;margin:0;width:52px;height:32px;
+  padding:0 6px;border:2px solid var(--kd-muted);border-radius:16px;background:var(--kd-sunken)}
+.se-schalter input::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--kd-muted)}
+.se-schalter input:checked{background:var(--kd-accent-ink);border-color:transparent;padding:0 2px}
+.se-schalter input:checked::before{justify-self:end;width:24px;height:24px;background:var(--kd-surface)}
+.se-schalter input:checked~.se-aus,.se-schalter input:not(:checked)~.se-an{display:none}
+.se-bild .meldung{grid-column:1/-1}
+.se-bild [aria-busy] :is(.inp,summary){background:var(--kd-sunken);color:var(--kd-muted);opacity:1}
+@container (width < 800px){
+  .se-felder{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .se-felder>:is(.feld:nth-child(-n+2),.se-trenner){grid-column:1/-1}
+  .se-trenner{display:flex;align-items:center;justify-content:space-between}
+  .se-bild .spalten-aktionen{grid-column:1/-1}
+}
+@container (width < 340px){
+  .se-felder{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </helmet>
 </head>
@@ -3402,6 +3499,7 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
   <p class="unter">I0075 · Spalten anlegen, umbenennen, ordnen und entfernen · Statische Vorschau für „Entwicklung“</p>
   <nav class="verz" aria-label="Zustände der Spalten-Einrichtung">
     <a href="#spalten-liste">Liste</a>
+    <a href="#spalten-einstellungen">Spalteneinstellungen</a>
     <a href="#spalten-laedt">Lädt</a>
     <a href="#spalten-anlegen">Anlegen</a>
     <a href="#spalten-umbenennen">Umbenennen</a>
@@ -3717,6 +3815,820 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
         </ol>
       </div>
     </figure>
+    <h3 id="spalten-einstellungen">I0076 · Spalteneinstellungen setzen</h3>
+    <p class="unter">Ausschnitte der Spaltenliste · Alle Wortlaute sind Vorschläge zur Freigabe durch den product-owner.</p>
+    <nav class="verz" aria-label="Zustände der Spalteneinstellungen">
+      <a href="#spalten-einstellungen-leer">Leer</a>
+      <a href="#spalten-einstellungen-gesetzt">Gesetzt</a>
+      <a href="#spalten-einstellungen-farbe">Farbwahl</a>
+      <a href="#spalten-einstellungen-wip">WIP außerhalb des Bereichs</a>
+      <a href="#spalten-einstellungen-notiz">Notiz zu lang</a>
+      <a href="#spalten-einstellungen-sendet">Sendet</a>
+      <a href="#spalten-einstellungen-403">Kein Recht</a>
+      <a href="#spalten-einstellungen-404">Spalte inzwischen entfernt</a>
+      <a href="#spalten-einstellungen-live">Live-Änderung mit Entwurf</a>
+      <a href="#spalten-einstellungen-bau">Notiz für den Bau</a>
+    </nav>
+    <figure id="spalten-einstellungen-leer">
+      <figcaption>Leer · Ausschnitt</figcaption>
+      <div class="bild se-bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <ol class="spalten-liste" aria-label="Spaltenreihenfolge">
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 2">02</span>
+                <div class="spalten-daten"><b>In Arbeit</b><span class="hin">3 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="In Arbeit umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="In Arbeit entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für In Arbeit">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-leer-2-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-leer-2-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="" aria-describedby="spalten-einstellungen-leer-2-grenze">
+                    <span id="spalten-einstellungen-leer-2-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-leer-2-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-leer-2-notiz" class="inp" type="text" value="" aria-describedby="spalten-einstellungen-leer-2-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-leer-2-zahl">0 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert"><span class="se-muster" aria-hidden="true"></span>keine</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für In Arbeit">
+                      <label><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="" checked><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="green"><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-leer-2-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-leer-2-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-leer-2-wer"><option value="">–</option><option value="human">Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-leer-2-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-leer-2-datum"><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+        </ol>
+      </div>
+    </figure>
+
+    <figure id="spalten-einstellungen-gesetzt">
+      <figcaption>Gesetzt · Spaltenliste</figcaption>
+      <div class="bild se-bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <ol class="spalten-liste" aria-label="Spaltenreihenfolge">
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 1">01</span>
+                <div class="spalten-daten"><b>Zu erledigen</b><span class="hin">0 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="Zu erledigen nach oben" aria-disabled="true" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="Zu erledigen nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="Zu erledigen umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="Zu erledigen entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für Zu erledigen">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-gesetzt-1-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-gesetzt-1-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="" aria-describedby="spalten-einstellungen-gesetzt-1-grenze">
+                    <span id="spalten-einstellungen-gesetzt-1-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-gesetzt-1-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-gesetzt-1-notiz" class="inp" type="text" value="" aria-describedby="spalten-einstellungen-gesetzt-1-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-gesetzt-1-zahl">0 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert"><span class="se-muster" aria-hidden="true"></span>keine</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für Zu erledigen">
+                      <label><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="" checked><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="green"><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-gesetzt-1-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-gesetzt-1-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-gesetzt-1-wer"><option value="">–</option><option value="human">Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-gesetzt-1-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-gesetzt-1-datum"><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 2">02</span>
+                <div class="spalten-daten"><b>In Arbeit</b><span class="hin">3 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="In Arbeit umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="In Arbeit entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für In Arbeit">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-gesetzt-2-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-gesetzt-2-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="3" aria-describedby="spalten-einstellungen-gesetzt-2-grenze">
+                    <span id="spalten-einstellungen-gesetzt-2-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-gesetzt-2-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-gesetzt-2-notiz" class="inp" type="text" value="nur Fertiges" aria-describedby="spalten-einstellungen-gesetzt-2-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-gesetzt-2-zahl">12 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert" data-farbe="green"><span class="se-muster" aria-hidden="true"></span>Grün</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für In Arbeit">
+                      <label><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value=""><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="green" checked><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-gesetzt-2-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-gesetzt-2-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-gesetzt-2-wer"><option value="">–</option><option value="human" selected>Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-gesetzt-2-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-gesetzt-2-datum" checked><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 3">03</span>
+                <div class="spalten-daten"><b>Erledigt</b><span class="hin">0 Karten</span><span class="spalten-abschluss">Abschlussspalte</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="Erledigt nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="Erledigt nach unten" aria-disabled="true" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="Erledigt umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="Erledigt entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für Erledigt">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-gesetzt-3-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-gesetzt-3-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="" aria-describedby="spalten-einstellungen-gesetzt-3-grenze">
+                    <span id="spalten-einstellungen-gesetzt-3-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-gesetzt-3-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-gesetzt-3-notiz" class="inp" type="text" value="" aria-describedby="spalten-einstellungen-gesetzt-3-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-gesetzt-3-zahl">0 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert"><span class="se-muster" aria-hidden="true"></span>keine</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für Erledigt">
+                      <label><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="" checked><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="green"><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-gesetzt-3-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-gesetzt-3-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-gesetzt-3-wer"><option value="">–</option><option value="human">Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-gesetzt-3-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-gesetzt-3-datum"><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+        </ol>
+      </div>
+    </figure>
+
+    <figure id="spalten-einstellungen-farbe">
+      <figcaption>Farbwahl · Ausschnitt</figcaption>
+      <div class="bild se-bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <ol class="spalten-liste" aria-label="Spaltenreihenfolge">
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 2">02</span>
+                <div class="spalten-daten"><b>In Arbeit</b><span class="hin">3 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="In Arbeit umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="In Arbeit entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für In Arbeit">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-farbe-2-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-farbe-2-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="3" aria-describedby="spalten-einstellungen-farbe-2-grenze">
+                    <span id="spalten-einstellungen-farbe-2-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-farbe-2-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-farbe-2-notiz" class="inp" type="text" value="nur Fertiges" aria-describedby="spalten-einstellungen-farbe-2-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-farbe-2-zahl">12 / 200</span>
+                  </div>
+                  <details class="se-wahl" open>
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert" data-farbe="green"><span class="se-muster" aria-hidden="true"></span>Grün</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für In Arbeit">
+                      <label><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value=""><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="green" checked><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-farbe-2-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-farbe-2-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-farbe-2-wer"><option value="">–</option><option value="human" selected>Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-farbe-2-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-farbe-2-datum" checked><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+        </ol>
+      </div>
+    </figure>
+
+    <figure id="spalten-einstellungen-wip">
+      <figcaption>WIP außerhalb des Bereichs · Ausschnitt</figcaption>
+      <div class="bild se-bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <ol class="spalten-liste" aria-label="Spaltenreihenfolge">
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 2">02</span>
+                <div class="spalten-daten"><b>In Arbeit</b><span class="hin">3 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="In Arbeit umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="In Arbeit entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für In Arbeit">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-wip-2-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-wip-2-wip" class="inp fokus" type="number" min="1" max="9999" step="1" inputmode="numeric" value="10000" aria-describedby="spalten-einstellungen-wip-2-grenze" aria-invalid="true">
+                    <span id="spalten-einstellungen-wip-2-grenze" class="fehler" role="alert">Gib eine ganze Zahl von 1 bis 9999 ein oder lass das Feld leer.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-wip-2-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-wip-2-notiz" class="inp" type="text" value="nur Fertiges" aria-describedby="spalten-einstellungen-wip-2-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-wip-2-zahl">12 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert" data-farbe="green"><span class="se-muster" aria-hidden="true"></span>Grün</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für In Arbeit">
+                      <label><input type="radio" name="spalten-einstellungen-wip-2-farbe" value=""><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="green" checked><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-wip-2-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-wip-2-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-wip-2-wer"><option value="">–</option><option value="human" selected>Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-wip-2-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-wip-2-datum" checked><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+        </ol>
+      </div>
+    </figure>
+
+    <figure id="spalten-einstellungen-notiz">
+      <figcaption>Notiz zu lang · Ausschnitt</figcaption>
+      <div class="bild se-bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <ol class="spalten-liste" aria-label="Spaltenreihenfolge">
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 2">02</span>
+                <div class="spalten-daten"><b>In Arbeit</b><span class="hin">3 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="In Arbeit umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="In Arbeit entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für In Arbeit">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-notiz-2-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-notiz-2-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="3" aria-describedby="spalten-einstellungen-notiz-2-grenze">
+                    <span id="spalten-einstellungen-notiz-2-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-notiz-2-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-notiz-2-notiz" class="inp fokus" type="text" value="nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur Fertiges, nur F" aria-describedby="spalten-einstellungen-notiz-2-zahl spalten-einstellungen-notiz-2-fehler" aria-invalid="true">
+                    <span class="se-zaehler fehler" id="spalten-einstellungen-notiz-2-zahl">201 / 200</span>
+                    <span class="fehler" role="alert" id="spalten-einstellungen-notiz-2-fehler">Kürze die Notiz auf höchstens 200 Zeichen.</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert" data-farbe="green"><span class="se-muster" aria-hidden="true"></span>Grün</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für In Arbeit">
+                      <label><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value=""><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="green" checked><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-notiz-2-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-notiz-2-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-notiz-2-wer"><option value="">–</option><option value="human" selected>Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-notiz-2-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-notiz-2-datum" checked><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+        </ol>
+      </div>
+    </figure>
+
+    <figure id="spalten-einstellungen-sendet">
+      <figcaption>Sendet · Ausschnitt</figcaption>
+      <div class="bild se-bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <ol class="spalten-liste" aria-label="Spaltenreihenfolge">
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 2">02</span>
+                <div class="spalten-daten"><b>In Arbeit</b><span class="hin">3 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button disabled type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button disabled type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button disabled type="button" class="btn" aria-label="In Arbeit umbenennen">Umbenennen</button>
+                  <button disabled type="button" class="btn" aria-label="In Arbeit entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für In Arbeit" aria-busy="true">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-sendet-2-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-sendet-2-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="3" aria-describedby="spalten-einstellungen-sendet-2-grenze" readonly>
+                    <span id="spalten-einstellungen-sendet-2-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-sendet-2-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-sendet-2-notiz" class="inp" type="text" value="nur Fertiges" aria-describedby="spalten-einstellungen-sendet-2-zahl" readonly>
+                    <span class="se-zaehler hin" id="spalten-einstellungen-sendet-2-zahl">12 / 200</span>
+                  </div>
+                  <details class="se-wahl" inert>
+                    <summary class="fokus">
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert" data-farbe="green"><span class="se-muster" aria-hidden="true"></span>Grün</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für In Arbeit">
+                      <label><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="" disabled><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="yellow" disabled><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="amber" disabled><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="orange" disabled><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="red" disabled><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="rose" disabled><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="pink" disabled><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="magenta" disabled><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="violet" disabled><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="indigo" disabled><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="blue" disabled><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="sky" disabled><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="cyan" disabled><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="teal" disabled><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="green" checked disabled><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="lime" disabled><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-sendet-2-farbe" value="grey" disabled><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-sendet-2-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-sendet-2-wer" disabled><option value="">–</option><option value="human" selected>Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-sendet-2-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-sendet-2-datum" checked disabled><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+                <p class="meldung hinweis" role="status">Die Einstellungen werden gespeichert …</p>
+              </li>
+        </ol>
+      </div>
+    </figure>
+
+    <figure id="spalten-einstellungen-403">
+      <figcaption>Kein Recht · Seite</figcaption>
+      <div class="bild se-bild spalten-ausschnitt">
+        <div class="karte">
+          <h3 class="fokus" tabindex="-1">Kein Recht</h3>
+          <p class="meldung fehler">Du darfst die Spalten dieses Boards nicht einrichten.</p>
+          <a href="D0007.dc.html#zustand-board-aufgaben" class="textlink">Zurück zum Board</a>
+        </div>
+      </div>
+    </figure>
+
+    <figure id="spalten-einstellungen-404">
+      <figcaption>Spalte inzwischen entfernt · Spaltenliste</figcaption>
+      <div class="bild se-bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <p role="alert" tabindex="-1" class="meldung fehler fokus">Spalte inzwischen entfernt. Die Liste wurde aktualisiert.</p>
+        <ol class="spalten-liste" aria-label="Spaltenreihenfolge">
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 1">01</span>
+                <div class="spalten-daten"><b>Zu erledigen</b><span class="hin">0 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="Zu erledigen nach oben" aria-disabled="true" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="Zu erledigen nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="Zu erledigen umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="Zu erledigen entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für Zu erledigen">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-404-1-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-404-1-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="" aria-describedby="spalten-einstellungen-404-1-grenze">
+                    <span id="spalten-einstellungen-404-1-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-404-1-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-404-1-notiz" class="inp" type="text" value="" aria-describedby="spalten-einstellungen-404-1-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-404-1-zahl">0 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert"><span class="se-muster" aria-hidden="true"></span>keine</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für Zu erledigen">
+                      <label><input type="radio" name="spalten-einstellungen-404-1-farbe" value="" checked><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="green"><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-404-1-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-404-1-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-404-1-wer"><option value="">–</option><option value="human">Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-404-1-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-404-1-datum"><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 2">02</span>
+                <div class="spalten-daten"><b>In Arbeit</b><span class="hin">3 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="In Arbeit umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="In Arbeit entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für In Arbeit">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-404-2-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-404-2-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="" aria-describedby="spalten-einstellungen-404-2-grenze">
+                    <span id="spalten-einstellungen-404-2-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-404-2-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-404-2-notiz" class="inp" type="text" value="" aria-describedby="spalten-einstellungen-404-2-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-404-2-zahl">0 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert"><span class="se-muster" aria-hidden="true"></span>keine</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für In Arbeit">
+                      <label><input type="radio" name="spalten-einstellungen-404-2-farbe" value="" checked><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="green"><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-404-2-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-404-2-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-404-2-wer"><option value="">–</option><option value="human">Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-404-2-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-404-2-datum"><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 3">03</span>
+                <div class="spalten-daten"><b>Erledigt</b><span class="hin">0 Karten</span><span class="spalten-abschluss">Abschlussspalte</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="Erledigt nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="Erledigt nach unten" aria-disabled="true" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="Erledigt umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="Erledigt entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für Erledigt">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-404-3-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-404-3-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="" aria-describedby="spalten-einstellungen-404-3-grenze">
+                    <span id="spalten-einstellungen-404-3-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-404-3-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-404-3-notiz" class="inp" type="text" value="" aria-describedby="spalten-einstellungen-404-3-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-404-3-zahl">0 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert"><span class="se-muster" aria-hidden="true"></span>keine</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für Erledigt">
+                      <label><input type="radio" name="spalten-einstellungen-404-3-farbe" value="" checked><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="green"><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-404-3-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-404-3-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-404-3-wer"><option value="">–</option><option value="human">Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-404-3-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-404-3-datum"><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+        </ol>
+      </div>
+    </figure>
+
+    <figure id="spalten-einstellungen-live">
+      <figcaption>Live-Änderung mit Entwurf · Ausschnitt</figcaption>
+      <div class="bild se-bild spalten-ausschnitt">
+        <h3>Spalten</h3>
+        <p role="status" class="meldung hinweis">Die Farbe von „In Arbeit“ ist jetzt Grün. Dein Entwurf bleibt erhalten.</p>
+        <ol class="spalten-liste" aria-label="Spaltenreihenfolge">
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 2">02</span>
+                <div class="spalten-daten"><b>In Arbeit</b><span class="hin">3 Karten</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="In Arbeit nach unten" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="In Arbeit umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="In Arbeit entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für In Arbeit">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-live-2-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-live-2-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="" aria-describedby="spalten-einstellungen-live-2-grenze">
+                    <span id="spalten-einstellungen-live-2-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-live-2-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-live-2-notiz" class="inp" type="text" value="" aria-describedby="spalten-einstellungen-live-2-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-live-2-zahl">0 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert" data-farbe="green"><span class="se-muster" aria-hidden="true"></span>Grün</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für In Arbeit">
+                      <label><input type="radio" name="spalten-einstellungen-live-2-farbe" value=""><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="green" checked><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-live-2-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-live-2-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-live-2-wer"><option value="">–</option><option value="human">Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-live-2-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-live-2-datum"><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+              <li class="spalten-zeile">
+                <span class="spalten-position" aria-label="Stelle 3">03</span>
+                <div class="spalten-daten"><b>Erledigt</b><span class="hin">0 Karten</span><span class="spalten-abschluss">Abschlussspalte</span></div>
+                <div class="spalten-aktionen">
+                  <button type="button" class="btn spalten-ordnen" aria-label="Erledigt nach oben" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↑</button>
+                  <button type="button" class="btn spalten-ordnen" aria-label="Erledigt nach unten" aria-disabled="true" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-describedby="spalten-tasten">↓</button>
+                  <button type="button" class="btn" aria-label="Erledigt umbenennen">Umbenennen</button>
+                  <button type="button" class="btn" aria-label="Erledigt entfernen">Entfernen</button>
+                </div>
+                <div class="se-felder" role="group" aria-label="Einstellungen für Erledigt">
+                  <div class="feld">
+                    <label for="spalten-einstellungen-live-3-wip">WIP-Grenze</label>
+                    <input id="spalten-einstellungen-live-3-wip" class="inp" type="number" min="1" max="9999" step="1" inputmode="numeric" value="" aria-describedby="spalten-einstellungen-live-3-grenze">
+                    <span id="spalten-einstellungen-live-3-grenze" class="hin">Leer = keine Grenze.</span>
+                  </div>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-live-3-notiz">Notiz</label>
+                    <input id="spalten-einstellungen-live-3-notiz" class="inp fokus" type="text" value="nur Fertig" aria-describedby="spalten-einstellungen-live-3-zahl">
+                    <span class="se-zaehler hin" id="spalten-einstellungen-live-3-zahl">10 / 200</span>
+                  </div>
+                  <details class="se-wahl">
+                    <summary>
+                      <span class="feld"><b>Farbe</b><span class="inp se-wert"><span class="se-muster" aria-hidden="true"></span>keine</span></span>
+                    </summary>
+                    <div class="se-palette" role="radiogroup" aria-label="Farbe für Erledigt">
+                      <label><input type="radio" name="spalten-einstellungen-live-3-farbe" value="" checked><span class="se-muster" aria-hidden="true"></span>keine</label>
+                      <label data-farbe="yellow"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="yellow"><span class="se-muster" aria-hidden="true"></span>Gelb</label>
+                      <label data-farbe="amber"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="amber"><span class="se-muster" aria-hidden="true"></span>Bernstein</label>
+                      <label data-farbe="orange"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="orange"><span class="se-muster" aria-hidden="true"></span>Orange</label>
+                      <label data-farbe="red"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="red"><span class="se-muster" aria-hidden="true"></span>Rot</label>
+                      <label data-farbe="rose"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="rose"><span class="se-muster" aria-hidden="true"></span>Rosé</label>
+                      <label data-farbe="pink"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="pink"><span class="se-muster" aria-hidden="true"></span>Pink</label>
+                      <label data-farbe="magenta"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="magenta"><span class="se-muster" aria-hidden="true"></span>Magenta</label>
+                      <label data-farbe="violet"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="violet"><span class="se-muster" aria-hidden="true"></span>Violett</label>
+                      <label data-farbe="indigo"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="indigo"><span class="se-muster" aria-hidden="true"></span>Indigo</label>
+                      <label data-farbe="blue"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="blue"><span class="se-muster" aria-hidden="true"></span>Blau</label>
+                      <label data-farbe="sky"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="sky"><span class="se-muster" aria-hidden="true"></span>Himmelblau</label>
+                      <label data-farbe="cyan"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="cyan"><span class="se-muster" aria-hidden="true"></span>Türkis</label>
+                      <label data-farbe="teal"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="teal"><span class="se-muster" aria-hidden="true"></span>Petrol</label>
+                      <label data-farbe="green"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="green"><span class="se-muster" aria-hidden="true"></span>Grün</label>
+                      <label data-farbe="lime"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="lime"><span class="se-muster" aria-hidden="true"></span>Limette</label>
+                      <label data-farbe="grey"><input type="radio" name="spalten-einstellungen-live-3-farbe" value="grey"><span class="se-muster" aria-hidden="true"></span>Grau</label>
+                    </div>
+                  </details>
+                  <div class="feld">
+                    <label for="spalten-einstellungen-live-3-wer">Eigentümer</label>
+                    <select class="inp" id="spalten-einstellungen-live-3-wer"><option value="">–</option><option value="human">Mensch</option></select>
+                  </div>
+                  <div class="feld se-trenner">
+                    <label for="spalten-einstellungen-live-3-datum">Datums-Trenner</label>
+                    <label class="se-schalter"><input type="checkbox" role="switch" id="spalten-einstellungen-live-3-datum"><span class="se-aus" aria-hidden="true">Aus</span><span class="se-an" aria-hidden="true">An</span></label>
+                  </div>
+                </div>
+              </li>
+        </ol>
+      </div>
+    </figure>
+
+    <aside class="notiz" id="spalten-einstellungen-bau">
+      <h3>Notiz für den Bau · Vorschlag zur PO-Freigabe</h3>
+      <ul>
+        <li>Unter den bisherigen Aktionen jeder Spalte folgen WIP-Grenze, Notiz, Farbe, Eigentümer und Datums-Trenner in Tab-Reihenfolge. Der Rahmen bleibt wie in der <a href="#spalten-liste">Liste</a>. Die Vorschau zeigt feste Momentaufnahmen, keine Speicherung.</li>
+        <li>Zahl und Text mit Eingabetaste oder beim Verlassen übernehmen, Escape verwirft den Feldentwurf. Auswahl und Schalter sofort übernehmen. Nur Geändertes senden; leere Eingabe, „keine“ und „–“ setzen per <code>null</code> zurück, „Mensch“ steht für <code>human</code>, der Schalter für an/aus.</li>
+        <li>Ganze Zahl 1–9999, auch unter der Kartenzahl. Die einzeilige Notiz wie auf dem Server normalisieren und trimmen, Unicode-Codepunkte zählen, kein <code>maxlength</code>. Fremdtext nur als Text. Bereichs- und Längenfehler vor dem Senden zeigen, Eingabe erhalten, Fehler mit dem Feld verknüpfen, auch bei 400.</li>
+        <li>Weitere Feldmeldungen: „Gib mehr als Leerzeichen ein oder leere das Feld.“ · „Verwende nur eine Zeile ohne Steuerzeichen.“ · „Wähle eine Farbe aus der Liste.“ · „Wähle ‚Mensch‘ oder ‚–‘.“ · „Schalte die Datums-Trenner ein oder aus.“</li>
+        <li>Farbwahl mit Eingabe- oder Leertaste öffnen, Pfeiltasten in der Radiogruppe, Escape schließt und führt zur Auswahl zurück. Name und Farbfeld bleiben zusammen sichtbar. Nur die festen Palettennamen auf <code>data-farbe</code> abbilden. Schalter mit Leertaste bedienen.</li>
+        <li>Beim Senden Fokus und Werte erhalten, erneute Änderung der Zeile sperren, Status außerhalb der beschäftigten Gruppe ansagen. Danach gilt die Antwort. Bei 403 die Einrichtung ersetzen, bei 404 der Spalte die Liste neu lesen, Meldung fokussieren. Bei Live-Änderung unberührte Felder nachführen, Entwurf, Auswahl und Fokus über die Spalten-ID erhalten.</li>
+      </ul>
+    </aside>
   </div>
 
   <aside class="notiz" id="spalten-notiz">
