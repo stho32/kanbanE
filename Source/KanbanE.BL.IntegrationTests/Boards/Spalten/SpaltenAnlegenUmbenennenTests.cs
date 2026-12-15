@@ -185,7 +185,7 @@ public sealed class SpaltenAnlegenUmbenennenTests
     }
 
     [Test]
-    public async Task Wenn_Bearbeiter_Eingeladene_oder_Fremde_einrichten_wollen_dann_wird_abgewiesen_und_ein_Key_von_mi_gilt_als_mi_selbst()
+    public async Task Wenn_Bearbeiter_Eingeladene_Fremde_oder_ein_Key_einrichten_wollen_dann_wird_abgewiesen_und_nichts_geschrieben()
     {
         await using var welt = await Spaltenwelt.MitBoardAsync();
         await welt.Welt.GewaehreAsync(welt.Board, welt.Welt.Jb, 1);
@@ -200,22 +200,26 @@ public sealed class SpaltenAnlegenUmbenennenTests
         var unbekannt = await welt.Zugang.PruefeAsync(welt.Welt.Mi, "gibt-es-nicht", default);
 
         Assert.That(eingeladen, Is.EqualTo(new Spaltenzugriff.KeinRecht(welt.Board.Id)));
-        Assert.That(key, Is.TypeOf<Spaltenzugriff.Erlaubt>(), "seit ADR-0101 (I0046) bedient der Key die Spalten als eigene Person");
-        Assert.That(keyOhneBoard, Is.TypeOf<Spaltenzugriff.BoardUnbekannt>(), "ein Key erfährt nichts über die Existenz");
+        Assert.That(key, Is.TypeOf<Spaltenzugriff.SitzungErforderlich>());
+        Assert.That(keyOhneBoard, Is.TypeOf<Spaltenzugriff.SitzungErforderlich>(), "ein Key erfährt nichts über die Existenz");
         Assert.That(fremd, Is.TypeOf<Spaltenzugriff.BoardUnbekannt>());
         Assert.That(unbekannt, Is.TypeOf<Spaltenzugriff.BoardUnbekannt>());
         Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher));
         Assert.That(welt.Verteiler.Meldungen, Is.Empty);
     }
 
-    // Matrix I0075 A3, seit ADR-0101 (I0046) überholt: ein Key als eigene Person richtet die Spalten ein wie die Sitzung desselben Benutzers (die Agentensperre steht im Host).
+    // Matrix I0075 A3: ein Key wird auch im Interactor abgewiesen, ohne dbo.Board zu lesen (Tiefenverteidigung neben der Middleware).
     [Test]
-    public async Task Wenn_ein_Key_als_eigene_Person_in_die_Interactors_kommt_dann_richtet_er_ein_wie_die_Sitzung_und_nichts_ist_SitzungErforderlich()
+    public async Task Wenn_ein_Key_bis_in_die_Interactors_kommt_dann_wird_er_vor_jeder_Abfrage_abgewiesen_in_allen_vier()
     {
         await using var welt = await Spaltenwelt.MitBoardAsync();
         var key = welt.Welt.Mi with { Zugang = Zugangsart.Key };
         var erlaubt = await welt.ErlaubtAsync(welt.Welt.Mi);
         var inArbeit = await welt.IdAsync("In Arbeit");
+        var vorher = await welt.ZeilenallerTabellenAsync();
+        using var befehle = new Befehlszaehler(welt.Verbindung);
+        var start = befehle.Stand;
+
         var ergebnisse = new[]
         {
             await welt.Anlegen.AusfuehrenAsync(key, erlaubt, "Neu", null, default),
@@ -224,8 +228,9 @@ public sealed class SpaltenAnlegenUmbenennenTests
             await welt.Entfernen.AusfuehrenAsync(key, erlaubt, inArbeit, default)
         };
 
-        Assert.That(ergebnisse, Has.None.TypeOf<Spaltenergebnis.SitzungErforderlich>());
-        Assert.That(ergebnisse[0], Is.TypeOf<Spaltenergebnis.Angelegt>(), "Positivkontrolle: der Key schrieb");
+        Assert.That(ergebnisse, Is.All.TypeOf<Spaltenergebnis.SitzungErforderlich>());
+        Assert.That(befehle.Stand, Is.EqualTo(start), "keine Abfrage auf dbo.Board");
+        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher));
     }
 
     [Test]
