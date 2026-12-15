@@ -1997,3 +1997,6 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-14 | #36 | Detailplanung | entwickler | befund | 2 h 19 min | claude · sonnet · Lauf 36-entwickler-1 |
 | 2026-12-14 | #35 | Nacharbeit | entwickler | bestanden | 2 h 6 min | claude · sonnet · Lauf 35-entwickler-2 |
 - 2026-12-15 Gate #35 auf main a4372a9c grün (BL 4527, Int 460, Akz 187)
+| 2026-12-15 | #35 | Kennzahlen | — | — | 10 h 4 min | Läufe 11 (bestanden 11) · Rollenzeit 7 h 8 min · Wartezeit 6 min · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 10 h 4 min |
+| 2026-12-15 | #37 | Nacharbeit | entwickler | bestanden | 1 h 8 min | claude · sonnet · Lauf 37-entwickler-3 |
+- 2026-12-15 Gate #37 auf main 0412ac46 grün (BL 4576, Int 417, Akz 144)
