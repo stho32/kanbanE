@@ -75,6 +75,52 @@ internal sealed class SpaltenRepository
            AND EntferntAm IS NULL;
         """;
 
+    // U auf der Spaltenzeile, bevor etwas entschieden wird: zwei gleichzeitige Setzungen desselben Felds melden sonst zweimal denselben alten Wert (ADR-0103 Entscheidung 6). U und nicht X: die Einstellung hat
+    // keinen Zusammenhang mit den Karten der Spalte, der gegen einen laufenden Karten-Schreiber (HOLDLOCK) gesichert werden müsste.
+    private const string LiesEinstellungGesperrt = """
+        SELECT WipGrenze, Notiz, Farbe, Eigentuemer, Datumstrenner
+          FROM dbo.Spalte WITH (UPDLOCK, ROWLOCK)
+         WHERE Id = @SpalteId
+           AND BoardId = @BoardId
+           AND EntferntAm IS NULL;
+        """;
+
+    // Eine feste Anweisung mit Schaltern statt je Feld eine eigene: kein SQL aus dem Körper zusammengesetzt, die Zahl der Anweisungen hängt nicht von den gesendeten Feldern ab. Ein nicht
+    // gesendetes Feld behält seinen Wert (ELSE-Zweig), und nur die Zeile dieser einen Spalte wird angefasst.
+    private const string SetzeEinstellung = """
+        UPDATE dbo.Spalte
+           SET WipGrenze = CASE
+                               WHEN @SetzeWip = 1
+                               THEN CAST(@Wip AS INT)
+                               ELSE WipGrenze
+                           END,
+               Notiz = CASE
+                           WHEN @SetzeNotiz = 1
+                           THEN CAST(@Notiz AS NVARCHAR(400))
+                           ELSE Notiz
+                       END,
+               Farbe = CASE
+                           WHEN @SetzeFarbe = 1
+                           THEN CAST(@Farbe AS VARCHAR(16))
+                           ELSE Farbe
+                       END,
+               Eigentuemer = CASE
+                                 WHEN @SetzeEigentuemer = 1
+                                 THEN CAST(@Eigentuemer AS VARCHAR(16))
+                                 ELSE Eigentuemer
+                             END,
+               Datumstrenner = CASE
+                                   WHEN @SetzeTrenner = 1
+                                   THEN CAST(@Trenner AS BIT)
+                                   ELSE Datumstrenner
+                               END,
+               GeaendertAm = @Jetzt,
+               GeaendertVonBenutzerId = @BenutzerId
+         WHERE Id = @SpalteId
+           AND BoardId = @BoardId
+           AND EntferntAm IS NULL;
+        """;
+
     internal async Task<IReadOnlyList<Aktivespalte>> LiesAktiveAsync(SqlTransaktion tx, int boardId, CancellationToken ct) =>
         await tx.LiesAsync(LiesAktive, [new("@BoardId", boardId)], LiesSpalte, ct);
 
@@ -117,6 +163,32 @@ internal sealed class SpaltenRepository
         Erwarte(geaendert, "Das Entfernen");
     }
 
+    // null: keine aktive Spalte dieses Boards mit dieser Id (unbekannt, fremd oder entfernt — nicht zu unterscheiden).
+    internal async Task<Spalteneinstellung?> LiesEinstellungGesperrtAsync(SqlTransaktion tx, int boardId, int spalteId, CancellationToken ct)
+    {
+        var zeilen = await tx.LiesAsync(LiesEinstellungGesperrt, [new("@BoardId", boardId), new("@SpalteId", spalteId)], LiesEinstellung, ct);
+        return zeilen.SingleOrDefault();
+    }
+
+    // Schreibt genau die genannten Felder (die Wechsel einer Mischung) in die Zeile dieser Spalte; Wert null setzt zurück.
+    internal async Task SetzeEinstellungAsync(SqlTransaktion tx, int boardId, int spalteId, Spalteneinstellung neu, IReadOnlyList<Spalteneinstellungswechsel> wechsel,
+        int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        bool Setzt(string feld) => wechsel.Any(eintrag => eintrag.Feld == feld);
+        object Wert(object? wert) => wert ?? DBNull.Value;
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@SpalteId", spalteId), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt),
+            new("@SetzeWip", Setzt(Spalteneinstellungsfelder.WipGrenze)), new("@Wip", Wert(neu.WipGrenze)),
+            new("@SetzeNotiz", Setzt(Spalteneinstellungsfelder.Notiz)), new("@Notiz", Wert(neu.Notiz)),
+            new("@SetzeFarbe", Setzt(Spalteneinstellungsfelder.Farbe)), new("@Farbe", Wert(neu.Farbe)),
+            new("@SetzeEigentuemer", Setzt(Spalteneinstellungsfelder.Eigentuemer)), new("@Eigentuemer", Wert(neu.Eigentuemer)),
+            new("@SetzeTrenner", Setzt(Spalteneinstellungsfelder.Datumstrenner)), new("@Trenner", neu.Datumstrenner)
+        ];
+        var geaendert = await tx.FuehreAusAsync(SetzeEinstellung, parameter, ct);
+        Erwarte(geaendert, "Das Einstellen");
+    }
+
     internal async Task<int> ZaehleAsync(SqlTransaktion tx, Spaltenverweis verweis, int spalteId, CancellationToken ct)
     {
         var zahlen = await tx.LiesAsync(verweis.Zaehlanweisung, [new("@SpalteId", spalteId)], leser => leser.GetInt32(0), ct);
@@ -130,6 +202,10 @@ internal sealed class SpaltenRepository
             throw new InvalidOperationException($"{handlung} sollte genau eine Spalte ändern, es waren {geaendert}.");
         }
     }
+
+    private static Spalteneinstellung LiesEinstellung(SqlDataReader leser) => new(
+        leser.IsDBNull(0) ? null : leser.GetInt32(0), leser.IsDBNull(1) ? null : leser.GetString(1), leser.IsDBNull(2) ? null : leser.GetString(2),
+        leser.IsDBNull(3) ? null : leser.GetString(3), leser.GetBoolean(4));
 
     private static Aktivespalte LiesSpalte(SqlDataReader leser) => new(leser.GetInt32(0), leser.GetString(1), leser.GetInt32(2));
 }

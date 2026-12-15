@@ -30,6 +30,7 @@ public sealed class StrommeldungTests
         ("spalte.umbenannt", ["id", "art", "board", "zeit", "spalte"]),
         ("spalte.geordnet", ["id", "art", "board", "zeit", "spalte"]),
         ("spalte.entfernt", ["id", "art", "board", "zeit", "spalte"]),
+        ("spalte.eingestellt", ["id", "art", "board", "zeit", "spalte"]),
         ("klassen.quelle-gesetzt", ["id", "art", "board", "zeit"]),
         ("klasse.angelegt", ["id", "art", "board", "zeit"]),
         ("klasse.geaendert", ["id", "art", "board", "zeit"]),

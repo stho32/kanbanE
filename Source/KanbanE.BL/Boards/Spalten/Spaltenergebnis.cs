@@ -1,6 +1,6 @@
 namespace KanbanE.BL.Boards.Spalten;
 
-// Der Ausgang jeder der vier Handlungen als geschlossene Menge; die Abweisungen stehen in der Reihenfolge der Prüfung (ADR-0078 Entscheidung 8).
+// Der Ausgang jeder der fünf Handlungen als geschlossene Menge; die Abweisungen stehen in der Reihenfolge der Prüfung (ADR-0078 Entscheidung 8).
 public abstract record Spaltenergebnis
 {
     private Spaltenergebnis() { }
@@ -11,6 +11,9 @@ public abstract record Spaltenergebnis
     public sealed record Geordnet(int BoardId, int SpalteId, int Index) : Spaltenergebnis;
     public sealed record StelleUnveraendert(int SpalteId, int Index) : Spaltenergebnis;
     public sealed record Entfernt(int BoardId, int SpalteId) : Spaltenergebnis;
+    // Felder: die Namen der geänderten Felder aus der festen Liste (fürs Protokoll, nie ein Wert).
+    public sealed record Eingestellt(int BoardId, int SpalteId, Spalteneinstellung Stand, IReadOnlyList<string> Felder) : Spaltenergebnis;
+    public sealed record EinstellungUnveraendert(int SpalteId, Spalteneinstellung Stand) : Spaltenergebnis;
 
     public sealed record SitzungErforderlich : Spaltenergebnis;
     public sealed record SitzungUngueltig : Spaltenergebnis;

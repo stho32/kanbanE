@@ -20,6 +20,7 @@ internal sealed class Spaltenwelt : IAsyncDisposable
         Umbenennen = new SpalteUmbenennen(Zugang, welt.Uhr, Verteiler);
         Ordnen = new SpalteOrdnen(Zugang, welt.Uhr, Verteiler);
         Entfernen = new SpalteEntfernen(Zugang, welt.Uhr, Verteiler);
+        Einstellen = new SpalteEinstellen(Zugang, welt.Uhr, Verteiler);
     }
 
     public Boardwelt Welt { get; }
@@ -39,6 +40,8 @@ internal sealed class Spaltenwelt : IAsyncDisposable
     public SpalteOrdnen Ordnen { get; }
 
     public SpalteEntfernen Entfernen { get; }
+
+    public SpalteEinstellen Einstellen { get; }
 
     public static async Task<Spaltenwelt> MitBoardAsync()
     {
@@ -86,6 +89,24 @@ internal sealed class Spaltenwelt : IAsyncDisposable
         var wer = benutzer ?? Welt.Mi;
         return await Entfernen.AusfuehrenAsync(wer, await ErlaubtAsync(wer), spalte, default);
     }
+
+    // Der Körper des Wegs als Text, gelesen wie im Adapter (Form und Werte vor jeder Abfrage); ein ungültiger Körper ist ein Testfehler, nicht der Gegenstand.
+    public static Spalteneinstellungsaenderung Aenderung(string json) =>
+        ((Spalteneinstellungseingabe.Aenderung)Spalteneinstellungseingabe.Lies(System.Text.Json.JsonDocument.Parse(json).RootElement.Clone())).Wert;
+
+    public async Task<Spaltenergebnis> StelleEinAsync(int spalte, string json, AngemeldeterBenutzer? benutzer = null)
+    {
+        var wer = benutzer ?? Welt.Mi;
+        return await Einstellen.AusfuehrenAsync(wer, await ErlaubtAsync(wer), spalte, Aenderung(json), default);
+    }
+
+    // Die fünf Werte der Spaltenzeile als „wip|notiz|farbe|eigentuemer|trenner“ („-“ für keinen Wert).
+    public async Task<string> EinstellungAsync(int spalte) =>
+        (string)(await Datenbank.LiesWertAsync(Verbindung, $"""
+            SELECT CONCAT(ISNULL(CONVERT(NVARCHAR(10), WipGrenze), N'-'), N'|', ISNULL(Notiz, N'-'), N'|', ISNULL(Farbe, N'-'), N'|', ISNULL(Eigentuemer, N'-'), N'|', Datumstrenner)
+              FROM dbo.Spalte
+             WHERE Id = {spalte};
+            """))!;
 
     // „Zu erledigen|Prüfung|Erledigt“ in der Reihenfolge der Position der aktiven Spalten.
     public async Task<string> FolgeAsync() =>

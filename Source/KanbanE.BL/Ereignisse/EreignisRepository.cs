@@ -495,6 +495,22 @@ internal sealed class EreignisRepository
         return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt, SpalteId: spalteId);
     }
 
+    internal const string SpalteEingestellt = "spalte.eingestellt";
+
+    // Je wirksame Handlung an den Einstellungen einer Spalte genau eine Zeile (ADR-0103 Entscheidung 8): {spalteId, geaendert} mit [alt, neu] nur der geänderten Felder; die Notiz nur als Marke `true`,
+    // nie im Wortlaut — sie ist frei und lang, und die Historie ist nur anhängend (ein Text ließe sich dort nie berichtigen).
+    internal Task<GeschriebenesEreignis> SpalteEingestelltAnhaengenAsync(SqlTransaktion tx, int boardId, Benutzer.AngemeldeterBenutzer benutzer, int spalteId,
+        IReadOnlyList<Boards.Spalten.Spalteneinstellungswechsel> wechsel, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        var geaendert = new Dictionary<string, object?>();
+        foreach (var eintrag in wechsel)
+        {
+            geaendert[eintrag.Feld] = eintrag.Feld == Boards.Spalten.Spalteneinstellungsfelder.Notiz ? true : new[] { eintrag.Alt, eintrag.Neu };
+        }
+
+        return SpalteAnhaengenAsync(tx, boardId, benutzer, SpalteEingestellt, spalteId, null, new { spalteId, geaendert }, jetzt, ct);
+    }
+
     internal const string KlassenQuelleGesetzt = "klassen.quelle-gesetzt";
     internal const string KlasseAngelegt = "klasse.angelegt";
     internal const string KlasseGeaendert = "klasse.geaendert";
