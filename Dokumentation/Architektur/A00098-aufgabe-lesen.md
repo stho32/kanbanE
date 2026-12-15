@@ -14,6 +14,7 @@ verwandt:
   - A00015
   - A00088
   - A00100
+  - A00179
 domaene: []
 ---
 
@@ -33,6 +34,7 @@ Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in e
 - Soll (ADR-0067, Fortschritt): `fortschritt: null | {prozent, kurzstatus, gesetztAm, von: {kuerzel, name}}` — ein `LEFT JOIN` auf `dbo.AufgabeFortschritt` ([A00114](A00114-aufgabe-fortschritt.md)); additiv, die Version der Aufgabe ändert sich durch den Fortschritt nie
 - Soll (ADR-0092, Commit-Verweise): `commits: [{anwendung, hash}]` nach `Nr` (Aufnahmereihenfolge) mit dem heutigen Kürzel über `JOIN dbo.Anwendung` ([A00147](A00147-aufgabe-commit-verweise.md)); eine Abfrage mit fester Zahl, eigener Lesewert `Commiteintrag(Kuerzel, Hash)` ohne Abhängigkeit zur Schreibkomponente; additiv
 - Soll (ADR-0099, Reservierung): `reservierung: null | {person: {kuerzel, name}, instanz, beginn, laeuftAb}` — ein `LEFT JOIN` auf `dbo.AufgabeReservierung` im Kopf-Lesen, ohne zusätzlichen Datenbankaufruf; eine abgelaufene Zeile (24 h) ergibt `null`, byte-gleich zu nie reserviert; `AufgabeLesen` bekommt dafür `TimeProvider`; additiv, die Version ändert sich durch die Reservierung nie ([A00154](A00154-aufgabe-reservierung.md))
+- Soll (ADR-0120, Abhängigkeiten): `abhaengigkeiten: {braucht: [{aufgabe, kreis, nummer, titel, wartet}], gebrauchtVon: […], verwandt: […]}` — nur Gegenstücke, die der Leser sehen darf (Ausgabe sonst byte-gleich zu einer Welt ohne die Kante); eine Anweisung über `Abhaengigkeitensicht` ([A00179](A00179-aufgabe-abhaengigkeiten.md)), `wartet` abgeleitet aus Platzstand und Erledigt-Spalte; additiv, die Version ändert sich durch Abhängigkeiten nie
 - ausgehend: `ansichten` als Rechenregel im Interactor (immer `inhalt`, `zeiten`, `details`, `verlauf`; `kosten`, `commits`, `laeufe` erst mit ihren Daten und ihren Karten; ab ADR-0092 nimmt `Ansichtenliste.Rechne` einen Befund `{hatKosten, hatCommits, hatLaeufe}`, Reihenfolge Inhalt, Zeiten, Details, Kosten, Commits, Läufe, Verlauf; das Menü zeigt höchstens diese Liste und nur Namen mit angemeldetem Modul, B0547)
 
 ## Abhaengigkeiten

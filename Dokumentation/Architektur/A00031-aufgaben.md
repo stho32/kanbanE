@@ -25,6 +25,7 @@ verwandt:
   - A00164
   - A00166
   - A00182
+  - A00179
 domaene: []
 ---
 
@@ -49,7 +50,7 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
 - [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00052 Personen](A00052-personen.md) (Zuständige); vom Topic Benutzer kommt nur der angemeldete Benutzer als Eingabe ([A00021](A00021-benutzer.md))
-- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00180 Aufgabe Verlauf](A00180-aufgabe-verlauf.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md), [A00152 Sammelrahmen](A00152-sammelrahmen.md), [A00153 Aufgaben gesammelt ändern](A00153-aufgaben-gesammelt-aendern.md), [A00155 Schlüssel](A00155-aufgabe-schluessel.md), [A00159 Schnelleingabe](A00159-schnelleingabe.md), [A00164 Aufgabe ohne Board anlegen](A00164-aufgabe-ohne-board-anlegen.md), [A00166 Aufgabe Ziehen](A00166-aufgabe-ziehen.md), [A00182 Aufgaben gesammelt anlegen](A00182-aufgaben-gesammelt-anlegen.md)
+- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00180 Aufgabe Verlauf](A00180-aufgabe-verlauf.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md), [A00152 Sammelrahmen](A00152-sammelrahmen.md), [A00153 Aufgaben gesammelt ändern](A00153-aufgaben-gesammelt-aendern.md), [A00155 Schlüssel](A00155-aufgabe-schluessel.md), [A00159 Schnelleingabe](A00159-schnelleingabe.md), [A00164 Aufgabe ohne Board anlegen](A00164-aufgabe-ohne-board-anlegen.md), [A00166 Aufgabe Ziehen](A00166-aufgabe-ziehen.md), [A00182 Aufgaben gesammelt anlegen](A00182-aufgaben-gesammelt-anlegen.md), [A00179 Abhängigkeiten](A00179-aufgabe-abhaengigkeiten.md)
 
 ## Entscheidungen
 
@@ -70,6 +71,7 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 
 - [ADR-0104: Schnelleingabe mit Kürzeln](../ADRs/0104-schnelleingabe-mit-kuerzeln-eine-regel-auf-dem-server-vorschau-als-trockenlauf-desselben-interactors-flag-und-strukturierte-felder-an-der-api-unbekanntes-bleibt-text-folgezeilen-je-feld.md) — Akzeptiert, 2026-12-15 (eine Regel auf dem Server, Vorschau als Trockenlauf, Flag und strukturierte Felder, Folgezeilen je Feld)
 - [ADR-0108: Aufgabe ohne Board — eigener Weg ohne Nummer, Nummer beim ersten Platz unter der Sperre der Aufgabenzeile, Zählerzeile bleibt, Sichtbarkeit und Maske gehören I0128](../ADRs/0108-aufgabe-ohne-board-eigener-weg-ohne-nummer-nummer-beim-ersten-platz-unter-der-sperre-der-aufgabenzeile-zaehlerzeile-bleibt-sichtbarkeit-und-maske-gehoeren-i0128.md) — Akzeptiert, 2026-12-15 (Anlegen ohne Board, Nummer beim ersten Platz; [A00164](A00164-aufgabe-ohne-board-anlegen.md))
+- [ADR-0120: Abhängigkeiten zwischen Aufgaben](../ADRs/0120-abhaengigkeiten-zwei-tabellen-braucht-und-verwandt-kreispruefung-ebenenweise-mit-deckel-unter-einem-schloss-wartet-auf-beim-lesen-abgeleitet.md) — Akzeptiert, 2026-12-15 (zwei Tabellen `AufgabeBraucht`/`AufgabeVerwandt`, Kreisprüfung mit Deckel unter einem Schloss, „wartet auf“ beim Lesen abgeleitet)
 
 ## Offene Fragen
 
