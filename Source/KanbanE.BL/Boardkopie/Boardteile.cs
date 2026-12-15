@@ -38,6 +38,8 @@ internal static class Boardteile
             "Bisherige Nutzung bleibt erhalten; das Board fällt aus der Anzeige.");
         yield return new NichtKopiert("dbo.Platz", "Die Kopie beginnt ohne Aufgaben.",
             "Die Zuordnung bleibt gespeichert, erscheint aber nicht mehr als Platz der Aufgabe.");
+        yield return new NichtKopiert("dbo.AufgabeSchluessel", "Der Schlüssel ist das Versprechen eines Aufrufers gegen das Ursprungsboard; eine Kopie mit demselben Schlüssel würde eine Wiederholung auf das neue Board als Treffer werten (ADR-0100).",
+            "Die Schlüsselzeile bleibt bei ihrer Karte; die Suche liest nur aktive Boards, ein gelöschtes Board trifft nie.");
         yield return new NichtKopiert("dbo.BoardEreignis", "Die Historie der Kopie beginnt mit ihrem eigenen Ereignis.",
             "Der Boardverlauf bleibt unverändert; das Löschen wird angehängt.");
         yield return new NichtKopiert("dbo.AufgabeEreignis", "Die Kopie beginnt ohne Aufgabenverlauf.",
