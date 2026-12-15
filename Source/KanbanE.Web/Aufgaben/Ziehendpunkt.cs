@@ -27,6 +27,22 @@ internal static class Ziehendpunkt
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
+    // HTTP/1.x: Kestrel erzwingt die Mindestrate je Anfrage. HTTP/2 kennt sie nicht: dort ist die Gesamtfrist die Karenz plus die Zeit, die die Mindestrate des Transports
+    // für den Körper erlaubt; ein tröpfelnder Körper hält so weder Lesestrecke noch Worker länger als zwölf Sekunden (Angriffsmatrix I0038 E8).
+    private static async Task<byte[]?> LiesKoerperAsync(HttpContext kontext)
+    {
+        var anfrage = kontext.Request;
+        var istHttp1 = HttpProtocol.IsHttp10(anfrage.Protocol) || HttpProtocol.IsHttp11(anfrage.Protocol);
+        if (istHttp1)
+        {
+            return await Jsonanfrage.LiesBegrenztAsync(anfrage, kontext.RequestAborted);
+        }
+
+        return await Jsonanfrage.LiesWachsendAsync(anfrage, kontext.RequestAborted, Jsonanfrage.HoechstgroesseInByte, Lesefrist);
+    }
+
+    private static readonly TimeSpan Lesefrist = TimeSpan.FromSeconds(12);
+
     private static async Task<IResult> ZieheAsync(HttpContext kontext, string slug, AufgabeZiehen ziehen)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
@@ -36,7 +52,7 @@ internal static class Ziehendpunkt
             return WeiseAb(kontext, 415, "anfrage.kein-json");
         }
 
-        var bytes = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
+        var bytes = await LiesKoerperAsync(kontext);
         if (bytes is null)
         {
             return WeiseAb(kontext, 413, "anfrage.zu-gross");

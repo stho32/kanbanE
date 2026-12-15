@@ -10,7 +10,7 @@ internal static class Jsonanfrage
 {
     private const string Json = "application/json";
     private const string Utf8 = "utf-8";
-    private const int HoechstgroesseInByte = 16 * 1024;
+    public const int HoechstgroesseInByte = 16 * 1024;
     private const int TransportrahmenInByte = 112 * 1024;
     private const int WachstumsblockInByte = 64 * 1024;
 
