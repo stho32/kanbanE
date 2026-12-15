@@ -6,7 +6,7 @@ using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
 
-// R00147 (I0046, ADR-0101, Angriffsmatrix I0046): ein Agent (Key mit dem Kopf X-KanbanE-Wer eines Agenten) ändert nie die Einstellungen eines Boards. Die 13 Wege, die der Key als
+// R00147 (I0046, ADR-0101, Angriffsmatrix I0046): ein Agent (Key mit dem Kopf X-KanbanE-Wer eines Agenten) ändert nie die Einstellungen eines Boards. Die 14 Wege, die der Key als
 // eigene Person bedient (Spalten, Klassen, Termine, Rechte), weisen ihn mit 403 agent.einstellung-gesperrt ab — vor Pfad, Körper und Sicht des Boards, ohne Orakel.
 [TestFixture]
 [Category("Akzeptanz")]
@@ -23,6 +23,7 @@ public sealed class AgentensperreTests
         new("spalte-anlegen", "POST", s => $"/api/boards/{s}/spalten", """{"name":"Neu"}"""),
         new("spalte-umbenennen", "PUT", s => $"/api/boards/{s}/spalten/{spalte}/name", """{"name":"Anders"}"""),
         new("spalte-ordnen", "PUT", s => $"/api/boards/{s}/spalten/{spalte}/stelle", """{"index":0}"""),
+        new("spalte-einstellen", "PATCH", s => $"/api/boards/{s}/spalten/{spalte}/einstellungen", """{"farbe":"teal"}"""),
         new("spalte-entfernen", "DELETE", s => $"/api/boards/{s}/spalten/{spalte}", null),
         new("klasse-anlegen", "POST", s => $"/api/boards/{s}/klassen", """{"schluessel":"risiko","bezeichnung":"Risiko","farbe":"orange"}"""),
         new("klasse-aendern", "PUT", s => $"/api/boards/{s}/klassen/risiko", """{"bezeichnung":"Anders","farbe":"teal"}"""),
@@ -35,15 +36,15 @@ public sealed class AgentensperreTests
         new("recht-entziehen", "DELETE", s => $"/api/boards/{s}/rechte/jb", null)
     ];
 
-    // Dreizehn Wege: die 4 Spalten, 4 Klassen (inkl. Quelle), 3 Termine, 2 Rechte; hier 13 Einträge.
+    // Vierzehn Wege: die 5 Spalten (inkl. Einstellungen, I0076), 4 Klassen (inkl. Quelle), 3 Termine, 2 Rechte; hier 14 Einträge.
     [Test]
-    public void Wenn_die_Wege_der_Einstellungen_gezaehlt_werden_dann_sind_es_dreizehn()
+    public void Wenn_die_Wege_der_Einstellungen_gezaehlt_werden_dann_sind_es_vierzehn()
     {
-        Assert.That(Wege(1), Has.Length.EqualTo(13));
+        Assert.That(Wege(1), Has.Length.EqualTo(14));
     }
 
     [Test]
-    public async Task Wenn_ein_Agent_einen_der_dreizehn_Wege_ruft_dann_ist_es_403_agent_einstellung_gesperrt_und_nichts_aendert_sich()
+    public async Task Wenn_ein_Agent_einen_der_vierzehn_Wege_ruft_dann_ist_es_403_agent_einstellung_gesperrt_und_nichts_aendert_sich()
     {
         await using var fall = await AlsAgent.GegebenAsync();
         await fall.Keys.SetzeStufeVonMiAufEntwicklungAsync(3);
@@ -299,9 +300,9 @@ public sealed class AgentensperreTests
         Assert.That(alsMi.Status, Is.EqualTo(200), "Kontrolle: mi selbst mit demselben Key ohne Kopf darf");
     }
 
-    // R00147 Beschreibung: die Wegliste nennt an genau den 13 Wegen die Abweisung; Kurz- und Vollform halten ihre Grenzen (vorher gemessen: 17 612 und 42 765 Byte).
+    // R00147 Beschreibung: die Wegliste nennt an genau den 14 Wegen die Abweisung; Kurz- und Vollform halten ihre Grenzen (vorher gemessen: 17 612 und 42 765 Byte).
     [Test]
-    public async Task Wenn_die_Wegliste_gelesen_wird_dann_nennt_sie_die_Sperre_an_genau_den_13_Wegen_und_die_Groessen_halten_die_Grenzen()
+    public async Task Wenn_die_Wegliste_gelesen_wird_dann_nennt_sie_die_Sperre_an_genau_den_14_Wegen_und_die_Groessen_halten_die_Grenzen()
     {
         await using var fall = await AlsAgent.GegebenAsync();
         const string satz = "Ein Agent ändert nie Einstellungen eines Boards (403 agent.einstellung-gesperrt).";
@@ -328,7 +329,7 @@ public sealed class AgentensperreTests
             }
         }
 
-        Assert.That(mitSperre, Has.Count.EqualTo(13), string.Join(", ", mitSperre));
+        Assert.That(mitSperre, Has.Count.EqualTo(14), string.Join(", ", mitSperre));
         Assert.That(System.Text.RegularExpressions.Regex.Unescape(voll.Inhalt), Does.Contain(satz), "der Satz zur Regel steht einmal in der Beschreibung des Kopfes (ausweis.wer)");
     }
 }
