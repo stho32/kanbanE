@@ -12,22 +12,26 @@ using Serilog.Events;
 namespace KanbanE.Web.Aufgaben;
 
 // Dünner Adapter: liest den Rumpf in eine Aufgabenanfrage, ruft den Interactor und bildet sein Ergebnis auf Status und Rumpf ab.
-// Das Protokoll nennt Board, Aufgabe und Ergebnis, nie den Titel.
+// Das Protokoll nennt Board, Aufgabe und Ergebnis, nie den Titel und nie den Schlüssel `key` (nur seine Länge).
 internal static class Aufgabenendpunkt
 {
     private const string Pfad = "/api/aufgaben";
     private const string Abgewiesen = "aufgabe.abgewiesen benutzerId={BenutzerId} grund={Grund} boardId={BoardId} aufgabeId={AufgabeId}";
     private const string NachgetragenZeile = "aufgabe.nachgetragen benutzerId={BenutzerId} boardId={BoardId} aufgabeId={AufgabeId} art={Art}";
+    private const string AngelegtZeile = "aufgabe.angelegt benutzerId={BenutzerId} aufgabeId={AufgabeId} boardId={BoardId} spalteId={SpalteId} nummer={Nummer}";
+    private const string AngelegtMitSchluesselZeile = AngelegtZeile + " schluesselLaenge={SchluesselLaenge}";
+    private const string SchluesselGetroffenZeile = "aufgabe.schluessel-getroffen benutzerId={BenutzerId} boardId={BoardId} aufgabeId={AufgabeId} wiedergeoeffnet=nein";
+    private const string SchluesselWettlaufZeile = "aufgabe.schluessel-wettlauf benutzerId={BenutzerId} boardId={BoardId}";
     private const string KeinBoard = "keines";
     private const string KeineAufgabe = "keine";
 
     public static void Bilde(IEndpointRouteBuilder app, AufgabeAnlegen aufgabeAnlegen)
     {
         Func<HttpContext, Task<IResult>> handler = kontext => LegeAnAsync(kontext, aufgabeAnlegen);
-        app.MapPost(Pfad, handler).Wirkung(Wirkungen.BoardBearbeitenMitNachtrag).AuchMitKey().Beschreibe("Legt eine Aufgabe in einem bearbeitbaren Board an.")
-            .BeschreibeKoerper<Aufgabeneingabe>().Produces<Aufgabenantwort>(201)
+        app.MapPost(Pfad, handler).Wirkung(Wirkungen.BoardBearbeitenMitNachtrag).AuchMitKey().Beschreibe("Legt eine Aufgabe in einem bearbeitbaren Board an. Mit key (Text, höchstens 128 Zeichen, je Board eindeutig) wiederholt man gefahrlos: Trägt schon eine Karte des Boards diesen Schlüssel, antwortet 200 mit ihrem gespeicherten Stand und nichts wird geschrieben.")
+            .BeschreibeKoerper<Aufgabeneingabe>().Produces<Aufgabenantwort>(201).Produces<Aufgabenantwort>(200)
             .Fehler(400, "anfrage.ungueltig | titel.ungueltig | board.fehlt | spalte.ungueltig | zustaendige.ungueltig | zustaendige.unbekannt | zustaendige.stillgelegt"
-                + " | zeitpunkt.ungueltig | zeitpunkt.zukunft | zeitpunkt.zu-frueh")
+                + " | zeitpunkt.ungueltig | zeitpunkt.zukunft | zeitpunkt.zu-frueh | key.ungueltig")
             .Fehler(403, "recht.fehlt | zeitpunkt.recht-fehlt").Fehler(404, "board.nicht-gefunden")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
@@ -77,6 +81,12 @@ internal static class Aufgabenendpunkt
             return Lesung.Mit("spalte.ungueltig");
         }
 
+        var schluessel = LiesSchluessel(dokument.RootElement);
+        if (schluessel.IstUnlesbar)
+        {
+            return Lesung.Mit("key.ungueltig");
+        }
+
         var nachtrag = Nachtragswunsch.Lies(dokument.RootElement);
         if (nachtrag is Nachtragslesung.Ungueltig)
         {
@@ -86,7 +96,25 @@ internal static class Aufgabenendpunkt
         var wunsch = (nachtrag as Nachtragslesung.Gelesen)?.Wunsch;
         var titel = Jsonanfrage.Textfeld(dokument, "titel");
         var board = Jsonanfrage.Textfeld(dokument, "board");
-        return new Lesung(new Aufgabenanfrage(titel, board, zustaendige.Kuerzel, spalte.Id, wunsch), null);
+        return new Lesung(new Aufgabenanfrage(titel, board, zustaendige.Kuerzel, spalte.Id, wunsch, schluessel.Text), null);
+    }
+
+    // `key` fehlt oder ist null: ohne Schlüssel anlegen; ein Text geht an den Interactor (Form nach dem Recht); jeder andere Typ ist ungültig, bevor das Board eine Rolle spielt.
+    private static (bool IstUnlesbar, string? Text) LiesSchluessel(JsonElement wurzel)
+    {
+        var fehlt = !wurzel.TryGetProperty("key", out var feld) || feld.ValueKind == JsonValueKind.Null;
+        if (fehlt)
+        {
+            return (false, null);
+        }
+
+        var istText = feld.ValueKind == JsonValueKind.String;
+        if (!istText)
+        {
+            return (true, null);
+        }
+
+        return (false, feld.GetString());
     }
 
     private static (bool IstUnlesbar, IReadOnlyList<string>? Kuerzel) LiesZustaendige(JsonElement wurzel)
@@ -137,6 +165,8 @@ internal static class Aufgabenendpunkt
     private static IResult Beantworte(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenanlageergebnis ergebnis) => ergebnis switch
     {
         Aufgabenanlageergebnis.AufgabeAngelegt angelegt => AntworteMitAufgabe(benutzer, angelegt.Aufgabe),
+        Aufgabenanlageergebnis.SchluesselGetroffen getroffen => AntworteMitKarteDesSchluessels(benutzer, getroffen),
+        Aufgabenanlageergebnis.SchluesselAbgelehnt => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "key.ungueltig"),
         Aufgabenanlageergebnis.TitelAbgelehnt => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "titel.ungueltig"),
         Aufgabenanlageergebnis.ZustaendigeAbgelehnt => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "zustaendige.ungueltig"),
         Aufgabenanlageergebnis.OhneBoard => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "board.fehlt"),
@@ -152,8 +182,7 @@ internal static class Aufgabenendpunkt
 
     private static IResult AntworteMitAufgabe(AngemeldeterBenutzer benutzer, AngelegteAufgabe aufgabe)
     {
-        Log.Information("aufgabe.angelegt benutzerId={BenutzerId} aufgabeId={AufgabeId} boardId={BoardId} spalteId={SpalteId} nummer={Nummer}",
-            benutzer.Id, aufgabe.Id, aufgabe.BoardId, aufgabe.SpalteId, aufgabe.Nummer);
+        ProtokolliereAnlage(benutzer, aufgabe);
         if (aufgabe.Nachgetragen)
         {
             // Nie der Zeitwert (Angriffsmatrix I0041 H1): er ist Benutzereingabe.
@@ -161,6 +190,32 @@ internal static class Aufgabenendpunkt
         }
 
         return Results.Json(Aufgabenantwort.Aus(aufgabe), statusCode: StatusCodes.Status201Created);
+    }
+
+    // Ein Treffer ist ein Lesen: 200 mit dem gespeicherten Stand der Karte, nichts geschrieben; die Zeile nennt Benutzer, Board und Aufgabe, nie den Schlüssel.
+    private static IResult AntworteMitKarteDesSchluessels(AngemeldeterBenutzer benutzer, Aufgabenanlageergebnis.SchluesselGetroffen getroffen)
+    {
+        var aufgabe = getroffen.Aufgabe;
+        Log.Information(SchluesselGetroffenZeile, benutzer.Id, aufgabe.BoardId, aufgabe.Id);
+        if (getroffen.NachWettlauf)
+        {
+            Log.Information(SchluesselWettlaufZeile, benutzer.Id, aufgabe.BoardId);
+        }
+
+        return Results.Json(Aufgabenantwort.Aus(aufgabe), statusCode: StatusCodes.Status200OK);
+    }
+
+    private static void ProtokolliereAnlage(AngemeldeterBenutzer benutzer, AngelegteAufgabe aufgabe)
+    {
+        if (aufgabe.Schluessel is null)
+        {
+            Log.Information(AngelegtZeile, benutzer.Id, aufgabe.Id, aufgabe.BoardId, aufgabe.SpalteId, aufgabe.Nummer);
+            return;
+        }
+
+        // Nur die Länge in Codepunkten, nie der Wortlaut (Angriffsmatrix I0039 H1).
+        var laenge = aufgabe.Schluessel.EnumerateRunes().Count();
+        Log.Information(AngelegtMitSchluesselZeile, benutzer.Id, aufgabe.Id, aufgabe.BoardId, aufgabe.SpalteId, aufgabe.Nummer, laenge);
     }
 
     // Die Zeile nennt den Benutzer, das Board nur, wenn der Interactor es dem Menschen zugestanden hat (ID, nie Slug oder Titel), und die fehlende Aufgabe.
@@ -206,7 +261,7 @@ internal static class Aufgabenendpunkt
     private sealed record Stillgelegtenantwort(string Fehler, IReadOnlyList<string> Kuerzel);
 
     private sealed record Aufgabeneingabe([property: JsonRequired] string Titel, [property: JsonRequired] string Board,
-        IReadOnlyList<string>? Zustaendige = null, int? Spalte = null, string? Zeitpunkt = null);
+        IReadOnlyList<string>? Zustaendige = null, int? Spalte = null, string? Zeitpunkt = null, string? Key = null);
 
     private sealed record Lesung(Aufgabenanfrage? Anfrage, string? Fehler)
     {
