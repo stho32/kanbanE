@@ -78,6 +78,7 @@ public sealed class AufgabeZiehenMatrixTests
 
         Assert.That(keyVonSt, Is.TypeOf<Ziehergebnis.NichtsFrei>(), "die Karte in „In Arbeit“ trägt das Schloss von hu: (st, lauf-7) ist ein anderes Paar");
         Assert.That(superadmin, Is.TypeOf<Ziehergebnis.NichtsFrei>(), "der Durchgriff gilt für Sicht und Recht, nie für den Besitz");
+        Assert.That(((Ziehergebnis.NichtsFrei)keyVonSt).Kandidaten, Is.Zero, "der Vorfilter vergleicht das Paar wie der Versuch: die fremde Karte ist nie ein Kandidat");
         var ausErsterSpalte = (Ziehergebnis.Gezogen)await welt.ZiehtAsync(welt.Welt.Entw, Spalte, null, "lauf-7");
         Assert.That(ausErsterSpalte.Aufgabe, Is.EqualTo(welt.B), "die Karte A übernimmt keiner, auch wenn die Kennung gleich ist");
         Assert.That(await welt.Welt.ZeilenAsync(), Is.EqualTo(2));
