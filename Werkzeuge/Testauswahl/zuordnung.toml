@@ -235,6 +235,11 @@ zieht = ["Ablage", "Zertifikate"]
 leit = ["ReservierenUndFreigebenUeberDieApiTests"]
 zieht = ["Aufgaben", "Agenten"]
 
+# I0038 R00156 (ADR-0110): das Ziehen der nächsten Karte ist ein Schreibweg mit Besitz und Wettlauf; jede Änderung an seinen Bausteinen wählt die Abnahme über die API.
+[themen.Ziehen]
+leit = ["ZiehenApiTests"]
+zieht = ["Reservierung"]
+
 [themen.Aufgaben]
 leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests", "FortschrittUeberDieApiTests", "FortschrittImBrowserTests",
     "FortschrittSchreibenTests", "FortschrittspruefungTests", "EigeneAufgabenadresseTests", "AufgabenlisteUeberDieApiTests"]

@@ -8,6 +8,7 @@ using KanbanE.BL.Aufgaben.Commits;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
 using KanbanE.BL.Aufgaben.Fortschritt;
 using KanbanE.BL.Aufgaben.Reservierung;
+using KanbanE.BL.Aufgaben.Ziehen;
 using KanbanE.BL.Aufgaben.Zustaendige;
 using KanbanE.BL.Aufgaben.Kommentare;
 using KanbanE.BL.Aufgaben.Lesen;
@@ -230,6 +231,7 @@ internal static class Webanwendung
             new TeilaufgabenWiederherstellen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Teilaufgabenausgliederungsendpunkt.Bilde(app, new TeilaufgabeAusgliedern(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
         Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        Ziehendpunkt.Bilde(app, new AufgabeZiehen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         var verzeichnis = new BenutzerverzeichnisRepository(konfiguration.Datenbank);
         new Benutzerverwaltungsendpunkt(new BenutzerAuflisten(verzeichnis, new VerwaisteBoardsRepository(konfiguration.Datenbank)), new Benutzersuche(verzeichnis),

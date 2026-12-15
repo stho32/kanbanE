@@ -83,7 +83,7 @@ internal sealed class Eingeladenenwelt : IAsyncDisposable
     // Die Reservierungswege verlangen die Instanz im Kopf (R00145); jeder Aufruf dieser Pfade trägt sie, damit die Abtastungen den Weg wirklich erreichen.
     private static List<KeyValuePair<string, string>>? Instanzkopf(string pfad)
     {
-        var istReservierung = pfad.EndsWith("/reservierung", StringComparison.Ordinal);
+        var istReservierung = pfad.EndsWith("/reservierung", StringComparison.Ordinal) || pfad.EndsWith("/ziehen", StringComparison.Ordinal);
         if (!istReservierung)
         {
             return null;

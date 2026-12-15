@@ -21,6 +21,7 @@ internal static class Wegfaelle
         ["PUT /api/boards/{slug}/info"] = ziel => Fertig($"/api/boards/{ziel.Slug}/info", new { text = "Neuer Infotext" }),
         ["POST /api/boards/{slug}/bewegen"] = async ziel =>
             new Aufruf($"/api/boards/{ziel.Slug}/bewegen", Koerper(new { aufgabe = ziel.Aufgabe, spalte = await ziel.SpalteAsync(2) })),
+        ["POST /api/boards/{slug}/ziehen"] = ziel => Fertig($"/api/boards/{ziel.Slug}/ziehen", new { von = "Zu erledigen" }),
         ["POST /api/aufgaben"] = ziel => Fertig("/api/aufgaben", new { titel = "Neue Aufgabe", board = ziel.Slug }),
         ["POST /api/aufgaben/schnelleingabe"] = ziel => Fertig("/api/aufgaben/schnelleingabe", new { text = "Neue Aufgabe @jb", board = ziel.Slug }),
         ["POST /api/boards/{slug}/spalten"] = ziel => Fertig($"/api/boards/{ziel.Slug}/spalten", new { name = "Neue Spalte" }),

@@ -304,6 +304,8 @@
     "KanbanE.BL.Tests.Migrationen.MigrationenVorpruefenTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.0073, "tests": 5},
     "KanbanE.BL.Tests.Migrationen.TransaktionssteuerungTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.000945, "tests": 12},
     "KanbanE.BL.Tests.Personen.KuerzelregelTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.000575, "tests": 15},
+    "KanbanE.BL.Tests.Aufgaben.Ziehen.FolgespalteTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.0006, "tests": 7},
+    "KanbanE.BL.Tests.Architektur.ZiehenBausteinTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.0125, "tests": 4},
     "KanbanE.BL.Tests.Architektur.AnmeldeangabenNurImZweigDesSuperadminSqlTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.0241, "tests": 3},
     "KanbanE.BL.Tests.Benutzer.InstanzrechtAnmeldungenTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.0016, "tests": 7},
     "KanbanE.BL.Tests.Benutzerverwaltung.Anmeldungen.PersonenlisteLesenTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.0179, "tests": 9},

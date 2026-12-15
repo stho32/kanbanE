@@ -5,6 +5,7 @@ namespace KanbanE.Web.Protokoll;
 internal static class Pfadfeld
 {
     public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
+    public const string Ziehroute = "/api/boards/{slug}/ziehen";
     public const string Benutzerunterweg = "/api/benutzer/{kuerzel}";
     private const int Hoechstlaenge = 200;
     private const string Personenunterweg = "/api/personen/{kuerzel}";
@@ -91,6 +92,13 @@ internal static class Pfadfeld
         if (istKartenzug)
         {
             return Bewegungsroute;
+        }
+
+        var istZiehen = anfrage.Path.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var ziehrest)
+            && ziehrest.Value?.TrimEnd('/').EndsWith("/ziehen", StringComparison.OrdinalIgnoreCase) == true;
+        if (istZiehen)
+        {
+            return Ziehroute;
         }
 
         var istInfo = anfrage.Path.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var boardrest)

@@ -140,7 +140,7 @@ class FallbuchTests(unittest.TestCase):
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
         klassen = gate.index(PROJEKT)
         for pfad in ["Source/KanbanE.Web/Aufgaben/Aufgabenlisteendpunkt.cs", "Source/KanbanE.Web/Aufgaben/Aufgabennummerendpunkt.cs",
-                     "Source/KanbanE.Web/Aufgaben/Aufgabenreservierungsendpunkt.cs"]:
+                     "Source/KanbanE.Web/Aufgaben/Aufgabenreservierungsendpunkt.cs", "Source/KanbanE.Web/Aufgaben/Ziehendpunkt.cs"]:
             with self.subTest(pfad=pfad):
                 plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
                 pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}

@@ -53,12 +53,20 @@ internal sealed class Ziehwelt : IAsyncDisposable
     public Task<Ziehergebnis> ZiehtAsync(AngemeldeterBenutzer benutzer, string von, string? nach, string? instanz, string? slug = null, Zughaken? haken = null) =>
         Ziehen(haken).AusfuehrenAsync(benutzer, slug ?? Slug, new Ziehanfrage(von, nach), Reservierungswelt.Kennung(instanz));
 
-    // Legt die Karten in der angegebenen Folge von oben in „Zu erledigen“.
+    // Legt die Karten in der angegebenen Folge von oben in „Zu erledigen“ (zuerst aus dem Weg, damit keine Zwischenstellung einen Platz doppelt belegt).
     public async Task OrdneAsync(params Guid[] karten)
     {
+        var board = Welt.Lese.Entwicklung.Id;
+        var liste = string.Join(", ", karten.Select(karte => $"'{karte}'"));
+        await Datenbank.FuehreAusAsync(Welt.Verbindung, $"UPDATE dbo.Platz SET Position = Position + 1000000000000 WHERE BoardId = {board} AND AufgabeId IN ({liste});");
         for (var i = 0; i < karten.Length; i++)
         {
-            await Datenbank.FuehreAusAsync(Welt.Verbindung, $"UPDATE dbo.Platz SET Position = {(i + 1) * 1024L} WHERE AufgabeId = '{karten[i]}' AND BoardId = {Welt.Lese.Entwicklung.Id};");
+            await Datenbank.FuehreAusAsync(Welt.Verbindung, $"""
+                UPDATE dbo.Platz
+                   SET Position = {(i + 1) * 1024L},
+                       SpalteId = (SELECT Id FROM dbo.Spalte WHERE BoardId = {board} AND Name = N'Zu erledigen' AND EntferntAm IS NULL)
+                 WHERE AufgabeId = '{karten[i]}' AND BoardId = {board};
+                """);
         }
     }
 
