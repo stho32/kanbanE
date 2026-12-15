@@ -170,6 +170,7 @@ public sealed class SammelRechteTests
         var erstPersonalDannEntwicklung = await lese.LegeAnAsync(lese.Personal, "P zuerst", "Zu erledigen");
         await lese.LegeAuchAufAsync(lese.Entwicklung, "In Arbeit", erstPersonalDannEntwicklung);
         await welt.Sammel.Welt.GewaehreAsync(lese.Personal, welt.Sammel.Mi, 1);
+        await Datenbank.FuehreAusAsync(welt.Sammel.Verbindung, $"UPDATE dbo.Board SET Titel = N'Aaa nur lesen' WHERE Id = {lese.Personal.Id};");
 
         var ergebnis = await welt.Sammel.FuehreAusAsync(welt.Sammel.Mi, Koerper((erstPersonalDannEntwicklung, Titel("ok"))));
         var einzel = await welt.Sammel.Felder.AendertAsync(welt.Sammel.Mi, erstPersonalDannEntwicklung, Felderwelt.Felder(titel: "ok2"));
