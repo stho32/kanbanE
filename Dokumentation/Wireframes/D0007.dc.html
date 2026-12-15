@@ -924,6 +924,62 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .abh109 .reservierung{display:flex;gap:4px;align-items:center}
 .abh109 .ka .titel{min-width:0}
 .abh109 .wartehinweis>span:first-of-type{min-width:0}
+/* I0074 · Reservierungen: Board und BoardHandy */
+#board-reservierungen .bild{width:1120px;container-type:inline-size}
+#board-reservierungen .handy-bild{width:320px;--kd-ziel:48px;font-size:14px}
+#board-reservierungen .titelzeile{padding:8px 12px;flex-wrap:wrap}
+#board-reservierungen .bordtitel{margin:0 auto 0 0}
+#board-reservierungen .btn:not(.btn-haupt):enabled{border-color:var(--kd-muted)}
+#board-reservierungen .titelzeile .btn{min-height:max(44px,var(--kd-ziel))}
+#board-reservierungen .btn-haupt{background:var(--kd-accent-hover)}
+#board-reservierungen .btn:disabled{opacity:1}
+#board-reservierungen a:not(.kz-nav a){display:flex;align-items:center;min-height:var(--kd-ziel);font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--kd-accent-ink)}
+#board-reservierungen :is(a,button):focus-visible,#board-reservierungen .rv-fokus{outline:2px solid currentColor;outline-offset:-2px}
+.rv-bahn{margin:0 12px 12px;max-width:320px;border:1px solid var(--kd-line);background:var(--kd-sunken);padding:8px}
+.rv-karte{align-items:flex-start;gap:4px;padding:8px;background:var(--kd-surface);border:1px solid var(--kd-line-strong)}
+.rv-karte a{gap:8px;width:100%}
+.rv-karte :is(code,time){color:var(--kd-muted)}
+.rv-karte .rv-schloss{display:inline-flex;align-items:center;gap:6px;padding:2px 6px;
+  background:var(--kd-accent-weak);color:var(--kd-accent-ink);font:500 13px/20px var(--kd-mono)}
+.rv-tipp{max-width:100%;padding:8px;background:var(--kd-head);color:var(--kd-head-text);overflow-wrap:anywhere;box-shadow:var(--kd-shadow)}
+.rv-fenster .rv-fokus{padding-inline:6px}
+.rv-rahmen{padding:24px;background:var(--kd-sunken)}
+.rv-fenster{margin:auto;max-width:960px;background:var(--kd-surface);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow-mod);overflow-wrap:anywhere}
+.rv-kopf,.rv-seite{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:8px;border-bottom:1px solid var(--kd-line)}
+.rv-kopf strong{font-size:16px;font-weight:600}
+.rv-fuss,.rv-text{padding:12px 16px;margin:0}
+.rv-fuss{background:var(--kd-bg);color:var(--kd-muted);border-top:1px solid var(--kd-line)}
+.rv-text[role=alert]{background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);border-inline-start:4px solid currentColor;font-weight:500}
+.rv-fenster table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:left}
+.rv-fenster :is(th,td){padding:8px;border-bottom:1px solid var(--kd-line);vertical-align:middle}
+.rv-fenster tbody tr:last-child td,.rv-liste li:last-child{border-bottom:0}
+.rv-fenster th{background:var(--kd-bg);font-weight:600}
+.rv-fenster :is(th,td):first-child{padding-left:16px}
+.rv-fenster th:nth-child(4){width:10%}
+.rv-fenster th:nth-child(5){width:17%}
+.rv-fenster th:nth-child(6){width:124px}
+.rv-fenster td:has(button){text-align:end;padding-right:16px}
+.rv-fenster :is(time,bdi){font-family:var(--kd-mono);font-size:12px}
+.rv-kurz{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-kurz:hover,.rv-fenster tr:focus-within .rv-kurz{white-space:normal}
+.rv-liste{list-style:none;padding:0;margin:0}
+.rv-liste li{padding:4px 16px 12px;border-bottom:1px solid var(--kd-line-strong)}
+.rv-liste dl{display:grid;grid-template-columns:68px minmax(0,1fr);margin:0;gap:4px 8px}
+.rv-liste dt{color:var(--kd-muted)}
+.rv-liste dd{margin:0}
+.rv-liste button{margin-top:8px;width:100%}
+@container (width < 600px){
+  #board-reservierungen .titelzeile{padding:8px}
+  #board-reservierungen .titelzeile .btn{padding-inline:8px}
+  .rv-bahn{margin:8px}
+  #board-reservierungen .bordtitel{flex-basis:100%}
+  .rv-rahmen{padding:0}
+  .rv-fenster{border:0;box-shadow:none;display:flex;flex-direction:column;min-height:568px}
+  .rv-kopf{min-height:56px;padding-block:4px}
+  .rv-fuss{margin-top:auto}
+  .rv-kurz{white-space:normal}
+  .rv-fenster :is(time,bdi){font-size:13px}
+}
 </style>
 </helmet>
 </head>
@@ -985,6 +1041,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#rechte-zugriff-verloren">Zugriff verloren</a></li>
     <li><a href="#signale-karte">Signalzeichen auf der Karte (I0110)</a></li>
     <li><a href="#spalte-zugeklappt">Spalte zugeklappt (I0060)</a></li>
+    <li><a href="#board-reservierungen">Reservierungen (I0074)</a></li>
   </ol>
 </header>
 
@@ -14499,6 +14556,1762 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <div class="wartehinweis" id="abhaengigkeiten-karte-320-dark-umbruch" role="img" aria-label="wartet auf #12345678, #23456789, #34567890 und 2 weitere"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v5l10 8v5M17 3v5L7 16v5"/></svg><span>wartet auf #12345678, #23456789, #34567890</span><span class="anzahl mono">+2</span></div>
           <div class="fortschritt-balkenzeile"><div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuenow="40"><span class="fortschritt-fuellung" style="--fortschritt-wert:40%"></span></div><span class="mono" aria-hidden="true">40 %</span></div>
         </article>
+<section class="bst" id="board-reservierungen">
+  <div class="bst-kopf">
+    <h2>Reservierungen sehen und freigeben <span class="id">I0074 · F0153 · Board und BoardHandy</span></h2>
+    <p>Vorschlag zur Freigabe durch den Product Owner · R00165 · PO #74, Zeile 580. Ortszeit am 15.12.2026.
+    Neu vorgeschlagene Bedientexte: „Schließen“, „50 von 53“, „Weitere laden“. Überschriften über den Bildern sind Notizen, keine Oberfläche.</p>
+    <p>Schloss direkt nach dem Signal, vor der Klasse: Die Reservierung ist keine Zuständigkeit. Ohne Reservierung entfällt die Zeile.
+    Tooltip bei Fokus der Karte oder Zeiger über dem Schloss, mit Escape ausblendbar. Volltext auch in der Liste:
+    Name und Kennung nur als Text, bei Kürzung im zugänglichen Zellnamen vollständig, bei Zeilenfokus, Zeigerkontakt und auf dem Handy umgebrochen.</p>
+    <p>Fenster: älteste zuerst, mobil als Vollbild mit scrollbarer Liste. Escape oder Schließen führt zum Zugang zurück.
+    Freigeben ohne Rückfrage, nur ab bearbeiten, mit dem gesehenen Beginn. 401 führt ohne Meldung zur Anmeldung.</p>
+  </div>
+  <h3 id="rv-frei">Ohne Schloss · Zugang bleibt sichtbar</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-frei-1120-light">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (0)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-frei-1120-dark">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (0)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-frei-320-light">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (0)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-frei-320-dark">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (0)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-reserviert">Mit Schloss · Tooltip offen · drei Reservierungen auf dem Board</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-reserviert-1120-light">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (3)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-reserviert-1120-light-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-reserviert-1120-light-schloss" class="rv-schloss" role="img" title="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00" aria-label="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>entw</span>
+            <div class="rv-tipp" aria-hidden="true">Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00</div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-reserviert-1120-dark">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (3)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-reserviert-1120-dark-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-reserviert-1120-dark-schloss" class="rv-schloss" role="img" title="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00" aria-label="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>entw</span>
+            <div class="rv-tipp" aria-hidden="true">Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00</div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-reserviert-320-light">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (3)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-reserviert-320-light-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-reserviert-320-light-schloss" class="rv-schloss" role="img" title="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00" aria-label="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>entw</span>
+            <div class="rv-tipp" aria-hidden="true">Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00</div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-reserviert-320-dark">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (3)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-reserviert-320-dark-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-reserviert-320-dark-schloss" class="rv-schloss" role="img" title="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00" aria-label="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>entw</span>
+            <div class="rv-tipp" aria-hidden="true">Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00</div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-lang">Überlänge · Tooltip mit vollständigem Namen und vollständiger Kennung</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-lang-1120-light">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (3)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-lang-1120-light-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-lang-1120-light-schloss" class="rv-schloss" role="img" title="Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45" aria-label="Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>rev</span>
+            <div class="rv-tipp" aria-hidden="true">Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45</div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-lang-1120-dark">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (3)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-lang-1120-dark-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-lang-1120-dark-schloss" class="rv-schloss" role="img" title="Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45" aria-label="Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>rev</span>
+            <div class="rv-tipp" aria-hidden="true">Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45</div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-lang-320-light">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (3)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-lang-320-light-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-lang-320-light-schloss" class="rv-schloss" role="img" title="Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45" aria-label="Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>rev</span>
+            <div class="rv-tipp" aria-hidden="true">Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45</div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-lang-320-dark">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (3)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-lang-320-dark-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-lang-320-dark-schloss" class="rv-schloss" role="img" title="Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45" aria-label="Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>rev</span>
+            <div class="rv-tipp" aria-hidden="true">Reserviert von Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev) · Instanz pruefung-12345678901234567890123456789012345678901234567890abcde · seit 10:45 · läuft ab 16.12.2026 10:45</div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-liste">Mira Imhof · bearbeiten · langer Name und 64 Zeichen Instanz</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-liste-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:30</time></td><td><time>16.12.2026 10:30</time></td><td><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></td></tr>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a></td><td><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></td><td><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></td><td><time>10:45</time></td><td><time>16.12.2026 10:45</time></td><td><button class="btn" type="button" aria-label="Reservierung an #83 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-liste-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:30</time></td><td><time>16.12.2026 10:30</time></td><td><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></td></tr>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a></td><td><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></td><td><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></td><td><time>10:45</time></td><td><time>16.12.2026 10:45</time></td><td><button class="btn" type="button" aria-label="Reservierung an #83 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-liste-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:30</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:30</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></li>
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></dd><dt>Seit</dt><dd><time>10:45</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:45</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #83 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-liste-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:30</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:30</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></li>
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></dd><dt>Seit</dt><dd><time>10:45</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:45</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #83 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-eingeladen">Jonas Bauer · eingeladen</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-eingeladen-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td></tr>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:30</time></td><td><time>16.12.2026 10:30</time></td></tr>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a></td><td><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></td><td><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></td><td><time>10:45</time></td><td><time>16.12.2026 10:45</time></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-eingeladen-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td></tr>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:30</time></td><td><time>16.12.2026 10:30</time></td></tr>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a></td><td><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></td><td><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></td><td><time>10:45</time></td><td><time>16.12.2026 10:45</time></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-eingeladen-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl></li>
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:30</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:30</time></dd></dl></li>
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></dd><dt>Seit</dt><dd><time>10:45</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:45</time></dd></dl></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-eingeladen-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl></li>
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:30</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:30</time></dd></dl></li>
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></dd><dt>Seit</dt><dd><time>10:45</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:45</time></dd></dl></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-seite">Mehr als 50 · Ausschnitt am Ende der ersten Seite</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-seite-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a></td><td><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></td><td><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></td><td><time>10:45</time></td><td><time>16.12.2026 10:45</time></td><td><button class="btn" type="button" aria-label="Reservierung an #83 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <div class="rv-seite">50 von 53<button type="button" class="btn">Weitere laden</button></div>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-seite-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a></td><td><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></td><td><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></td><td><time>10:45</time></td><td><time>16.12.2026 10:45</time></td><td><button class="btn" type="button" aria-label="Reservierung an #83 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <div class="rv-seite">50 von 53<button type="button" class="btn">Weitere laden</button></div>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-seite-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></dd><dt>Seit</dt><dd><time>10:45</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:45</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #83 freigeben">Freigeben</button></li>
+          </ol>
+          <div class="rv-seite">50 von 53<button type="button" class="btn">Weitere laden</button></div>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-seite-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000083">#83 Kontrast messen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)">Qualitätssicherung &lt;Team&gt; für barrierefreie Webanwendungen (rev)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="pruefung-12345678901234567890123456789012345678901234567890abcde">pruefung-12345678901234567890123456789012345678901234567890abcde</bdi></dd><dt>Seit</dt><dd><time>10:45</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:45</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #83 freigeben">Freigeben</button></li>
+          </ol>
+          <div class="rv-seite">50 von 53<button type="button" class="btn">Weitere laden</button></div>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-laedt">Liste wird abgerufen</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-laedt-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="status">Reservierungen werden geladen …</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-laedt-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="status">Reservierungen werden geladen …</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-laedt-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="status">Reservierungen werden geladen …</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-laedt-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="status">Reservierungen werden geladen …</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-ladefehler">Laden fehlgeschlagen</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-ladefehler-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierungen konnten nicht geladen werden.</p>
+          <div class="rv-text"><button type="button" class="btn">Erneut versuchen</button></div>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-ladefehler-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierungen konnten nicht geladen werden.</p>
+          <div class="rv-text"><button type="button" class="btn">Erneut versuchen</button></div>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-ladefehler-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierungen konnten nicht geladen werden.</p>
+          <div class="rv-text"><button type="button" class="btn">Erneut versuchen</button></div>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-ladefehler-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierungen konnten nicht geladen werden.</p>
+          <div class="rv-text"><button type="button" class="btn">Erneut versuchen</button></div>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-einzeln">Nur eine Reservierung · vor der letzten Freigabe</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-einzeln-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-einzeln-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-einzeln-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-einzeln-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-sendet">Freigabe läuft · Zeile bleibt bis zur Antwort</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-sendet-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" disabled>Gibt frei …</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-sendet-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" disabled>Gibt frei …</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-sendet-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" disabled>Gibt frei …</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-sendet-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" disabled>Gibt frei …</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-erfolg">204 · Zähler 2 → 1 · nur Ansage „Reservierung an #1 „Login reparieren“ freigegeben.“ · Fokus auf nächster Zeile</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-erfolg-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <span class="nur-screen" role="status">Reservierung an #1 „Login reparieren“ freigegeben.</span>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:30</time></td><td><time>16.12.2026 10:30</time></td><td><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-erfolg-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <span class="nur-screen" role="status">Reservierung an #1 „Login reparieren“ freigegeben.</span>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:30</time></td><td><time>16.12.2026 10:30</time></td><td><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-erfolg-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <span class="nur-screen" role="status">Reservierung an #1 „Login reparieren“ freigegeben.</span>
+          <ol class="rv-liste">
+            <li><a class="rv-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:30</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:30</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-erfolg-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <span class="nur-screen" role="status">Reservierung an #1 „Login reparieren“ freigegeben.</span>
+          <ol class="rv-liste">
+            <li><a class="rv-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:30</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:30</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-leer">Letzte Freigabe · auch 204 ohne Schloss · Zähler 1 → 0 · Fokus zurück zum Zugang, wenn keine nächste Zeile folgt</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-leer-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="status">Keine Reservierungen auf diesem Board.</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-leer-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="status">Keine Reservierungen auf diesem Board.</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-leer-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="status">Keine Reservierungen auf diesem Board.</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-leer-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="status">Keine Reservierungen auf diesem Board.</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-403">403 · Recht entzogen</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-403-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Du darfst auf diesem Board keine Reservierungen freigeben.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-403-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Du darfst auf diesem Board keine Reservierungen freigeben.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-403-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Du darfst auf diesem Board keine Reservierungen freigeben.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-403-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Du darfst auf diesem Board keine Reservierungen freigeben.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-vergeben">409 · vergeben · für Menschen mit bearbeiten nicht erreichbar</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-vergeben-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Karte ist inzwischen an eine andere Instanz vergeben. Die Liste ist aktualisiert.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:00</time></td><td><time>16.12.2026 10:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-vergeben-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Karte ist inzwischen an eine andere Instanz vergeben. Die Liste ist aktualisiert.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:00</time></td><td><time>16.12.2026 10:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-vergeben-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Karte ist inzwischen an eine andere Instanz vergeben. Die Liste ist aktualisiert.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-vergeben-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Karte ist inzwischen an eine andere Instanz vergeben. Die Liste ist aktualisiert.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-geaendert">409 · geändert · nach Übernahme neu gelesen, lauf-8 statt lauf-7</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-geaendert-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierung hat sich inzwischen geändert. Es wurde nichts freigegeben, die Liste ist aktualisiert.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:00</time></td><td><time>16.12.2026 10:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-geaendert-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierung hat sich inzwischen geändert. Es wurde nichts freigegeben, die Liste ist aktualisiert.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:00</time></td><td><time>16.12.2026 10:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-geaendert-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierung hat sich inzwischen geändert. Es wurde nichts freigegeben, die Liste ist aktualisiert.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-geaendert-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierung hat sich inzwischen geändert. Es wurde nichts freigegeben, die Liste ist aktualisiert.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-404">404 · nach erneutem Laden fehlt #1</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-404-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Diese Karte gibt es auf dem Board nicht mehr.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:30</time></td><td><time>16.12.2026 10:30</time></td><td><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-404-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Diese Karte gibt es auf dem Board nicht mehr.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></td><td><time>10:30</time></td><td><time>16.12.2026 10:30</time></td><td><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-404-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Diese Karte gibt es auf dem Board nicht mehr.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:30</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:30</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-404-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Diese Karte gibt es auf dem Board nicht mehr.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000077">#77 Anmeldung prüfen</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-8">lauf-8</bdi></dd><dt>Seit</dt><dd><time>10:30</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 10:30</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #77 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-netz">Netzfehler oder nach 15 Sekunden noch keine Antwort</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-netz-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Das Freigeben konnte nicht bestätigt werden. Die Reservierung kann trotzdem freigegeben sein.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-netz-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Das Freigeben konnte nicht bestätigt werden. Die Reservierung kann trotzdem freigegeben sein.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-netz-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Das Freigeben konnte nicht bestätigt werden. Die Reservierung kann trotzdem freigegeben sein.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-netz-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Das Freigeben konnte nicht bestätigt werden. Die Reservierung kann trotzdem freigegeben sein.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-fehler">Sonstiger Fehler beim Freigeben</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-fehler-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierung konnte nicht freigegeben werden.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-fehler-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierung konnte nicht freigegeben werden.</p>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-fehler-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierung konnte nicht freigegeben werden.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-fehler-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text" role="alert">Die Reservierung konnte nicht freigegeben werden.</p>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-vorher">Ablauf · vorher · letzte Reservierung</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-vorher-1120-light">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (1)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-vorher-1120-light-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-vorher-1120-light-schloss" class="rv-schloss" role="img" title="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00" aria-label="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>entw</span>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-vorher-1120-dark">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (1)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-vorher-1120-dark-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-vorher-1120-dark-schloss" class="rv-schloss" role="img" title="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00" aria-label="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>entw</span>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-vorher-320-light">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (1)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-vorher-320-light-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-vorher-320-light-schloss" class="rv-schloss" role="img" title="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00" aria-label="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>entw</span>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-vorher-320-dark">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (1)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" aria-describedby="rv-vorher-320-dark-schloss" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <span id="rv-vorher-320-dark-schloss" class="rv-schloss" role="img" title="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00" aria-label="Reserviert von Entwickler (entw) · Instanz lauf-7 · seit 09:00 · läuft ab 16.12.2026 09:00"><svg width="16" height="16" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M4 6V4a3 3 0 0 1 6 0v2M2 6h10v6H2z"/></svg>entw</span>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-vorher-liste">Ablauf · vorher · Fenster</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-vorher-liste-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-vorher-liste-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <table><thead><tr><th scope="col">Karte</th><th scope="col">Person</th><th scope="col">Instanz</th><th scope="col">Seit</th><th scope="col">Läuft ab</th><th scope="col"><span class="nur-screen">Freigeben</span></th></tr></thead><tbody>
+            <tr><td><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a></td><td><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></td><td><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></td><td><time>09:00</time></td><td><time>16.12.2026 09:00</time></td><td><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></td></tr>
+          </tbody></table>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-vorher-liste-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-vorher-liste-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <ol class="rv-liste">
+            <li><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a><dl><dt>Person</dt><dd><span class="rv-kurz" title="Entwickler (entw)">Entwickler (entw)</span></dd><dt>Instanz</dt><dd><bdi class="rv-kurz" title="lauf-7">lauf-7</bdi></dd><dt>Seit</dt><dd><time>09:00</time></dd><dt>Läuft ab</dt><dd><time>16.12.2026 09:00</time></dd></dl><button class="btn" type="button" aria-label="Reservierung an #1 freigeben">Freigeben</button></li>
+          </ol>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-nachher">Ablauf · nach dem Nachlesen am 16.12.2026 um 09:00 · keine Meldung</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-nachher-1120-light">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (0)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-nachher-1120-dark">
+              <header class="kz">
+                <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+                <div class="wahl">
+                  <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+                </div>
+                <nav class="kz-nav" aria-label="Hauptnavigation">
+                  <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+                </nav>
+                <div class="rechts">
+                  <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+                </div>
+              </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (0)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-nachher-320-light">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (0)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-nachher-320-dark">
+                <header class="kz handy-kopf">
+                  <div class="z1">kanbanE</div>
+                  <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+
+                  <button class="handy-kopfziel" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span></button>
+                  <button class="kontoknopf handy-kopfziel" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg></button>
+
+                </header>
+        <div class="titelzeile"><h4 class="bordtitel">Entwicklung</h4>
+          <button type="button" class="btn" aria-haspopup="dialog">Reservierungen (0)</button>
+          <button type="button" class="btn btn-haupt">+ Neue Aufgabe</button></div>
+                <div class="handy-waehler" role="group" aria-label="Spalten">
+                  <button type="button" class="handy-waehler-knopf" aria-label="Vorige Spalte"><span aria-hidden="true">◀</span></button>
+                  <button class="handy-waehler-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="In Arbeit, 2 von 4, 3 Karten">
+                    <span class="name">In Arbeit</span><span class="mono" aria-hidden="true">3</span><span class="position mono" aria-hidden="true">2/4</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <button type="button" class="handy-waehler-knopf" aria-label="Nächste Spalte"><span aria-hidden="true">▶</span></button>
+
+                </div>
+        <div class="rv-bahn aufgabe-board">
+          <div class="ka rv-karte"><a class="rv-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001">#1 Login reparieren</a>
+            <p class="signal-zeichen" role="img" aria-label="Signal: Ich habe Fragen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+            <bdi>Ich habe Fragen</bdi>
+            </p>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>Fehler</span></div>
+            <div class="r1 aufgabe-meta"><span class="zust"><span class="nur-screen">Zuständig: </span>mi</span></div>
+            <div class="r1 aufgabe-meta"><span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span></div>
+            <time>Fällig: 24.12.2026</time><code>kd:I0007</code>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <h3 id="rv-nachher-liste">Ablauf · nachher · Fenster ohne Ansage</h3>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild" data-theme="light" data-zustand="rv-nachher-liste-1120-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text">Keine Reservierungen auf diesem Board.</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild" data-theme="dark" data-zustand="rv-nachher-liste-1120-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text">Keine Reservierungen auf diesem Board.</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="light" data-zustand="rv-nachher-liste-320-light">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text">Keine Reservierungen auf diesem Board.</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild touch handy-bild" data-theme="dark" data-zustand="rv-nachher-liste-320-dark">
+        <div class="rv-rahmen">
+        <div class="rv-fenster" role="dialog" aria-label="Reservierungen">
+          <div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn">Schließen</button></div>
+          <p class="rv-text">Keine Reservierungen auf diesem Board.</p>
+          <p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+        </div>
+        </div>
       </div>
     </figure>
   </div>
