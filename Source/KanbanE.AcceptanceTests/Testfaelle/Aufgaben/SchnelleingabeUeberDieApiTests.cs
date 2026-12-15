@@ -1,5 +1,6 @@
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Testsprache.Api;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -178,6 +179,75 @@ public sealed class SchnelleingabeUeberDieApiTests
         Assert.That(zeilen.Any(zeile => zeile.Ereignis == "schnelleingabe.vorschau"), Is.True, "Positivkontrolle: die Vorschau ist protokolliert");
         Assert.That(zeilen.Select(zeile => zeile.Roh), Has.None.Contain(marke));
         Assert.That(zeilen.Select(zeile => zeile.Roh), Has.None.Contain("@mi class:bug"));
+    }
+
+    [TestCase("/api/aufgaben")]
+    [TestCase(Weg)]
+    public async Task Wenn_der_Koerper_16385_Byte_hat_oder_gestueckelt_1_MiB_dann_ist_es_413_vor_dem_Puffern_und_16384_Byte_gehen_bis_zur_Pruefung(string pfad)
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+        var kern = pfad == Weg ? """{"text":"x","board":"entwicklung"}""" : """{"titel":"x","board":"entwicklung","zustaendige":["mi"]}""";
+        string Aufgefuellt(int bytes) => kern + new string(' ', bytes - System.Text.Encoding.UTF8.GetByteCount(kern));
+        Task<Apiantwort> Sende(string inhalt, bool gestueckelt) =>
+            fall.Instanz.SendeAsync(new Apianfrage(HttpMethod.Post, pfad, inhalt, "application/json", mi, Gestueckelt: gestueckelt));
+        var vorher = await ZaehleAufgabenAsync(fall);
+
+        var anDerGrenze = await Sende(Aufgefuellt(16384), false);
+        var gestueckeltAnDerGrenze = await Sende(Aufgefuellt(16384), true);
+        var eineMehr = await Sende(Aufgefuellt(16385), false);
+        var eineMiB = await Sende(Aufgefuellt(1024 * 1024), true);
+        var gestueckeltEineMehr = await Sende(Aufgefuellt(16385), true);
+
+        Assert.That(new[] { anDerGrenze.Status, gestueckeltAnDerGrenze.Status }, Is.All.EqualTo(pfad == Weg ? 200 : 201), "16 384 Byte werden gelesen");
+        Assert.That(new[] { eineMehr, eineMiB, gestueckeltEineMehr }.Select(antwort => (antwort.Status, antwort.Inhalt)), Is.All.EqualTo((413, """{"fehler":"anfrage.zu-gross"}""")));
+        Assert.That(await ZaehleAufgabenAsync(fall), Is.EqualTo(vorher + (pfad == Weg ? 0 : 2)));
+    }
+
+    // Abnahme-Probe, nicht Gate (R00150): 20 Menschen tippen gleichzeitig; die Messzeile steht im Bericht, hart geprüft wird nur eine grobe Schranke.
+    [Test]
+    public async Task Wenn_20_Menschen_gleichzeitig_die_Vorschau_rufen_dann_wird_p95_gemessen_und_bleibt_unter_der_groben_Schranke()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await GegebenKlasseUndAnwendungAsync(fall);
+        var mi = await fall.MiAsync();
+        await SendeVorschauAsync(fall, mi, Fertigkriterium);
+        var dauern = new System.Collections.Concurrent.ConcurrentBag<double>();
+
+        await Task.WhenAll(Enumerable.Range(0, 20).Select(async _ =>
+        {
+            for (var runde = 0; runde < 5; runde++)
+            {
+                var uhr = System.Diagnostics.Stopwatch.StartNew();
+                var antwort = await SendeVorschauAsync(fall, mi, Fertigkriterium);
+                dauern.Add(uhr.Elapsed.TotalMilliseconds);
+                Assert.That(antwort.Status, Is.EqualTo(200));
+            }
+        }));
+
+        var geordnet = dauern.Order().ToArray();
+        var p95 = geordnet[(int)Math.Ceiling(geordnet.Length * 0.95) - 1];
+        TestContext.Out.WriteLine($"Messung Vorschau 20 gleichzeitig x 5: n={geordnet.Length}, Median {geordnet[geordnet.Length / 2]:F0} ms, p95 {p95:F0} ms, Höchstwert {geordnet[^1]:F0} ms (Ziel p95 < 300 ms)");
+        Assert.That(p95, Is.LessThan(3000), "grobe Schranke; das Ziel von 300 ms ist eine Messzeile im Bericht, kein Gate");
+    }
+
+    [Test]
+    public async Task Wenn_die_Wegliste_gelesen_wird_dann_nennt_sie_den_Vorschauweg_nur_fuer_Sitzungen_und_die_Groessen_halten_die_Grenzen()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+
+        var kurz = await fall.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/endpunkte", KoerperbytesLesen: true));
+        var voll = await fall.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/endpunkte?format=voll", KoerperbytesLesen: true));
+
+        Assert.That(kurz.Status, Is.EqualTo(200), kurz.Inhalt);
+        using var kurzJson = JsonDocument.Parse(kurz.Inhalt);
+        var meiner = kurzJson.RootElement.GetProperty("endpunkte").EnumerateArray().Single(eintrag => eintrag.GetProperty("pfad").GetString() == Weg);
+        Assert.That(meiner.GetProperty("methode").GetString(), Is.EqualTo("POST"));
+        Assert.That(meiner.GetProperty("zugangsgrenze").GetString(), Is.Not.EqualTo("auch-key"), "die Vorschau ist nur für Sitzungen");
+        TestContext.Out.WriteLine($"Messung Kurzform {kurz.Koerperbytes.Length} Byte, Vollform {voll.Koerperbytes.Length} Byte (Grenzen {Endpunktgrenzen.Kurzform} und {Endpunktgrenzen.Vollform}, Schwelle {Endpunktgrenzen.Kurzformschwelle}); "
+            + $"mein Eintrag {meiner.GetRawText().Length} Byte");
+        Assert.That(kurz.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.Kurzformschwelle));
+        Assert.That(voll.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.Vollform));
     }
 
     private static async Task GegebenKlasseUndAnwendungAsync(AufgabeAnlegen fall)

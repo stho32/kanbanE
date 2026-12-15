@@ -671,7 +671,12 @@ internal sealed partial class Beschreibungspruefung
                 [("neu", Form)]);
             yield return new(("POST", BeschreibungApi.Aufgabenweg),
                 () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{proben.Boardslug()}}"}"""),
-                [("titel", Einzeilig), ("board", Form), ("zustaendige", Form), ("zeitpunkt", Form), ("key", Einzeilig)]);
+                [("titel", Einzeilig), ("board", Form), ("zustaendige", Form), ("zeitpunkt", Form), ("key", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form),
+                    ("herkunft", Einzeilig)]);
+            // I0095: die Vorschau deutet den Text und legt nichts an; ein Zeilenumbruch oder Füllzeichen ist hier ein Befund im Bild (200), kein Statusfehler.
+            yield return new(("POST", "/api/aufgaben/schnelleingabe"),
+                () => ("/api/aufgaben/schnelleingabe", $$"""{"text":"Probe","board":"{{proben.Boardslug()}}"}"""),
+                [("text", Mehrzeilig), ("board", Form)]);
             yield return new(("PATCH", "/api/aufgaben/{guid}"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""),
                 [("beschreibung", Mehrzeilig), ("titel", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form)]);

@@ -168,6 +168,13 @@ internal sealed class Aufgabendialog(IPage seite)
     public Task LasseDieVorschauAusfallenAsync() => seite.RouteAsync("**/api/aufgaben/schnelleingabe",
         route => route.FulfillAsync(new() { Status = 500, ContentType = "application/json", Body = "{\"fehler\":\"server.fehler\"}" }));
 
+    // Die Vorschau antwortet nie (der Browser wartet): Anlegen darf trotzdem nicht warten.
+    public Task HalteDieVorschauFestAsync() => seite.RouteAsync("**/api/aufgaben/schnelleingabe", _ => Task.CompletedTask);
+
+    public Task SetzeFaelligAsync(string tag) => seite.Locator("#aufgabe-faellig").FillAsync(tag);
+
+    public Task ZeigtKlassenfehlerAsync(string text) => Assertions.Expect(seite.Locator("#aufgabe-klasse-fehler")).ToHaveTextAsync(text);
+
     public Task ZeigtKeineVorschauAsync() => Assertions.Expect(seite.Locator("#aufgabe-vorschau")).ToBeEmptyAsync();
 
     public Task ZeigtVorschauNichtAsync(string text) => Assertions.Expect(seite.Locator("#aufgabe-vorschau")).Not.ToContainTextAsync(text);
