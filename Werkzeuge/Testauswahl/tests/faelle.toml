@@ -109,7 +109,8 @@ zusatz = ["vertrag.sh", "actionlint"]
 [[fall]]
 name = "#51"
 pfaddatei = "diff-I0051.txt"
-muss = ["AblageordnerImBrowserTests", "AufgabeAnlegenImBrowserTests", "BoardAnsehenImBrowserTests", "BoardWechselnApiTests", "BoardWechselnImBrowserTests", "BoardsucheTests"]
+muss = ["AblageordnerImBrowserTests", "AufgabeAnlegenImBrowserTests", "BoardAnsehenImBrowserTests", "BoardWechselnApiTests", "BoardWechselnImBrowserTests", "BoardsucheTests",
+        "AlsAgentHandlungTests", "SchreibwegeDesSuperadminTests", "VergebenesPasswortBrowserTests"]
 # Karte #262: die Diff-Liste berührt Endpunkt-Dateien, daher laufen ApiKeyAnlegenTests (50 s) und VergebenesPasswortApiTests (154 s) als Wegwächter
 # mit, dazu die Zuschläge der Muss-Menge: 1907,75 + 285,29 s.
 ausgang = 11
@@ -117,7 +118,8 @@ ausgang = 11
 # #282: drei weitere Browserwächter und die Archivprobe (+803,03 s einschließlich Zuschlägen).
 # #286: Anlegen (380,28 s) und schmale Kopfzeile (P90: 254,73 s); Ansehen und Wechseln schon im Diff.
 # #292: BoardLoeschenApiTests wacht über die Boardwege und steht damit auch in dieser Diff-Liste (P90 der Vorlage: 254,73 s).
-soll = 4140.54
+# #310: Endpunkte und index.html ziehen drei Wächter hinzu (4140,54 + 3 × 254,731766 s).
+soll = 4904.74
 
 [[fall]]
 name = "#11"
@@ -148,12 +150,18 @@ soll = 1793.52
 
 [[fall]]
 name = "I0028 – eigene API-Keys"
+# #310: Beide Schreibwegwächter am Keyendpunkt erhöhen die ungekappte Auswahl auf 2302 s.
+muss = ["AlsAgentHandlungTests", "SchreibwegeDesSuperadminTests"]
+ausgang = 10
 pfade = ["Source/KanbanE.BL/Benutzer/Keys/ApiKeyRepository.cs", "Source/KanbanE.Web/Benutzer/Keyendpunkt.cs"]
 erwartet = ["ApiKeyAnlegenTests", "ApiKeyGrenzenTests"]
 direkt = ["ApiKeyMigrationTests", "ApiKeyRepositoryTests", "ApiKeyInteractorTests"]
 
 [[fall]]
 name = "I0030 – letzte Nutzung je API-Key"
+# #310: gleicher Keyendpunkt und dieselbe Kappung wie I0028.
+muss = ["AlsAgentHandlungTests", "SchreibwegeDesSuperadminTests"]
+ausgang = 10
 pfade = ["Source/KanbanE.BL/Benutzer/Keys/ApiKeyRepository.cs",
          "Source/KanbanE.Web/Benutzer/Keyendpunkt.cs",
          "Source/KanbanE.Web/wwwroot/api-keys.js"]

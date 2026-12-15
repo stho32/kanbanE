@@ -97,7 +97,30 @@ class FallbuchTests(unittest.TestCase):
             with self.subTest(pfad=pfad):
                 plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
                 pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
-                self.assertLessEqual({"ApiKeyAnlegenTests", "VergebenesPasswortApiTests"}, pflicht)
+                self.assertLessEqual({"ApiKeyAnlegenTests", "VergebenesPasswortApiTests",
+                                      "AlsAgentHandlungTests", "SchreibwegeDesSuperadminTests"}, pflicht)
+
+    def test_spalten_keywege_und_pflichtmeldungen_bleiben_auch_bei_knappem_budget_gewaehlt(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        keywege = {"AlsAgentHandlungTests", "SchreibwegeDesSuperadminTests"}
+        browser = {"VergebenesPasswortBrowserTests"}
+        dateien = {
+            "KanbanE.BL/Migrationen/9999_neue_tabelle.sql": {"AlsAgentHandlungTests"},
+            "KanbanE.Web/Anmeldung/Anmeldepflicht.cs": keywege | browser,
+            "KanbanE.Web/Anmeldung/Keyfreigabe.cs": keywege,
+            "KanbanE.AcceptanceTests/Testsprache/Api/FalscheMethode.Keys.cs": keywege,
+            "KanbanE.AcceptanceTests/Testsprache/Keys/EigeneKeys.cs": keywege,
+            "KanbanE.Web/wwwroot/index.html": browser,
+            "KanbanE.Web/wwwroot/passwortpflicht.js": browser,
+            "KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Passwortpflicht.cs": browser,
+        }
+        for datei, erwartet in dateien.items():
+            with self.subTest(datei=datei):
+                plan = gate.auswahl(["Source/" + datei], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertLessEqual(erwartet, pflicht)
 
     def test_neue_aufgabenwege_waehlen_die_wegabtastungen_und_die_boardloeschung(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")

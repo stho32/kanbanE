@@ -125,7 +125,7 @@ FeldansichtenInventarTests = [
     "Source/KanbanE.Web/wwwroot/**/*.mjs",
 ]
 # Allquantor-Wächter über alle registrierten Wege (Karte #262): jede Änderung an Endpunkt-Registrierung oder Freigabe
-# (`.AuchMitKey()`, `.AuchBeiPasswortpflicht()`, Anmeldepflicht, Fangweg) wählt beide, unkappbar; sonst bleibt ein neuer Key-Weg unbemerkt.
+# (`.AuchMitKey()`, `.AuchBeiPasswortpflicht()`, Anmeldepflicht, Fangweg) wählt sie unkappbar; sonst bleibt ein neuer Key-Weg unbemerkt.
 # Eine Datei mit `Map…`/`AuchMitKey` außerhalb dieser Muster meldet `test_wegwaechter_…` in Werkzeuge/Testauswahl/tests.
 ApiKeyAnlegenTests = [
     "Source/KanbanE.Web/**/*ndpunkt.cs",
@@ -134,6 +134,26 @@ ApiKeyAnlegenTests = [
     "Source/KanbanE.Web/Start/Webanwendung.cs",
     "Source/KanbanE.Web/ApiBeschreibung.cs",
     "Source/KanbanE.Web/ApiWege.cs",
+]
+# #310: Die Agentenprobe gleicht die handelnden Personen mit dem Schema und die Schreibwege mit der laufenden Instanz ab.
+AlsAgentHandlungTests = [
+    "Source/KanbanE.BL/Migrationen/**",
+    "Source/KanbanE.Web/**/*ndpunkt.cs",
+    "Source/KanbanE.Web/Anmeldung/*.cs",
+    "Source/KanbanE.Web/Wege/*.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiBeschreibung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+    "Source/KanbanE.AcceptanceTests/Testsprache/Api/FalscheMethode.Keys.cs",
+    "Source/KanbanE.AcceptanceTests/Testsprache/Keys/EigeneKeys.cs",
+    "Source/KanbanE.AcceptanceTests/Testsprache/Agenten/AlsAgent.Handlung.cs",
+]
+VergebenesPasswortBrowserTests = [
+    "Source/KanbanE.Web/Anmeldung/Anmeldepflicht.cs",
+    "Source/KanbanE.Web/Anmeldung/Passwortpflicht.cs",
+    "Source/KanbanE.Web/wwwroot/index.html",
+    "Source/KanbanE.Web/wwwroot/passwortpflicht.js",
+    "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Passwortpflicht.cs",
 ]
 # #37: FalscheMethodeTests tastet die Key-Wege samt Positivkontrolle ab (zweiter roter Test der Karte #37); als Themenklasse (Rang 2, 152 s) blieb sie unbemerkt zurückgestellt.
 # Nur die Orte, an denen Aufgabenwege entstehen oder freigegeben werden (wie bei den Superadmin-Abtastungen); jede Keyendpunkt-Änderung zöge sonst 152 s in kleine Diffs.
@@ -172,9 +192,15 @@ LesewegeDesSuperadminTests = [
     "Source/KanbanE.Web/ApiWege.cs",
 ]
 SchreibwegeDesSuperadminTests = [
-    "Source/KanbanE.Web/Aufgaben/*ndpunkt.cs",
+    "Source/KanbanE.Web/**/*ndpunkt.cs",
+    "Source/KanbanE.Web/Anmeldung/*.cs",
+    "Source/KanbanE.Web/Wege/*.cs",
     "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiBeschreibung.cs",
     "Source/KanbanE.Web/ApiWege.cs",
+    "Source/KanbanE.AcceptanceTests/Testsprache/Api/FalscheMethode.Keys.cs",
+    "Source/KanbanE.AcceptanceTests/Testsprache/Keys/EigeneKeys.cs",
+    "Source/KanbanE.AcceptanceTests/Testsprache/Superadmin/Schreibwegeabtastung.cs",
 ]
 # #303: PersonZustandApiTests liest die Karte (Zuständige samt Zustand) und das Board; I0106 (R00096) ergänzte `stillgelegt` im Leseweg
 # der Zuständigen, ohne dass die Klasse mitlief. Jede Änderung am Leseweg der Karte oder an den Zuständigen wählt sie, unkappbar.
