@@ -1,0 +1,107 @@
+# ADR-0101: Board-Einstellungen für Agenten gesperrt — die Sperre folgt der Wirkung (Board, schreiben, administrator) und sitzt in der Anmeldepflicht nach dem Wer-Kopf, der Key als eigene Person richtet Spalten, Klassen, Termine und Rechte ein, ein Prädikat `HandeltAlsAgent`, zweites Schloss im Zugang
+
+**Status**: Akzeptiert — die Fragen an den PO unten gelten nach Empfehlung bis zur Antwort
+**Datum**: 2026-12-15
+**Entscheider**: Claude (autonom, architekt, Auftrag Director, Karte #46 I0046, Lauf 46-architekt-1)
+**Kontext-Anforderung**: — (WBS I0046; Vision Leitplanken 2 und 6, Zielbild 2; R00006 Notiz „Agent legt Board an, ändert aber dessen Einstellungen nie“; PO #49, #83–#87, #176)
+**Erprobt durch**: — (Bestand per Lesen belegt; jede Festlegung ist am Bau je Test prüfbar, keine Annahme braucht eine Wegwerf-Probe)
+**Ergänzt**: ADR-0072 (die Invariante „`Handelnde` fließt nie in Rechte“ bleibt, die Agentenregeln lesen sie über genau ein Prädikat), ADR-0088 (die Wirkung eines Wegs trägt jetzt auch die Agentensperre), ADR-0064 (Bedingung 3 der Regel für `.AuchMitKey()`, die „Nur Sitzung“-Liste). **Überholt für den Key als eigene Person**: ADR-0046 (Rechte nur Sitzung; PO #87 „mit dem Wer-Kopf neu bewerten“), ADR-0078 (Spalten), ADR-0082 (Klassen), ADR-0084 (Termine) — jeweils nur der Satz „nur mit Sitzung“.
+
+## Kontext
+
+**Bestand (`main` 77e730e6, gelesen 2026-12-15)**:
+
+- **Key als Agent oder als Benutzer** unterscheidet heute allein `AngemeldeterBenutzer.Handelnde`: `Anmeldepflicht.LoeseHandelndeAufAsync` löst den Kopf `X-KanbanE-Wer` auf; ohne Kopf oder mit dem eigenen Kürzel ist `Handelnde` `null` (Person des Benutzers, `Handelndenergebnis.Eigene`), mit einem aktiven Agenten ist es ein `Handelnder` der Art `Agent`, jeder andere Mensch ist 403 `wer.keine-vertretung` (`Handelndenaufloesung.cs`). Benutzer haben nur Personen der Art Mensch (A00052, ADR-0041: Agenten sind Personen ohne Benutzer). Ein Key handelt also genau dann „als Agent“, wenn `Zugang == Key` und `Handelnde != null`.
+- **Alle 25 Schreibwege der Einstellungen sind heute für jeden Key zu**: sie tragen die Wirkung `Wirkungen.BoardAdministrator` (`Board(administrator)`) und kein `.AuchMitKey()`; `Anmeldepflicht.PruefeFreigabeUndPasswortpflicht` antwortet 403 `anmeldung.sitzung-erforderlich`, vor Pfad, Board und Körper. Das sind: Spalten 4 (`Spaltenendpunkt`), Klassen 4 (`Boardklassenendpunkt`, mit `klassenquelle`), Termine 3, Rechte 2 (PUT, DELETE), Anwendungen binden und lösen 2, Berichtsbasis 2, Transkripte wählen und zurücksetzen 2, Titel 1, Archivieren und Zurückholen 2, Löschen 1, Duplizieren 1, Fever 1. Dazu zwei lesende Wege mit `BoardLesenAlsAdministrator` (Rechte lesen, Löschfolgen). Die Instanzvorgaben (Klassen- und Signalvorgabe, Register, Remotes, Nummernkreise) sind `Wirkungen.Instanz`: Superadmin mit Sitzung, die Startprüfung verbietet ihnen jeden Key (`Wirkungspruefung.cs`, „ein Instanzweg nimmt nie einen Key an“).
+- **Das Fertig-Kriterium von I0046 hat zwei Hälften**: (1) ein Agent mit dem Key eines Administrators bekommt 403 vor dem Körper — das erfüllt der Bestand zufällig, weil *jeder* Key 403 bekommt; (2) „handelt derselbe Key als sein Benutzer selbst, gelingt es“ — das erfüllt der Bestand **nicht**. Die PO-Entscheidungen #83, #84, #85, #87 haben die Wege für Keys zu gelassen und „Öffnen später = eine Zeile am Weg und ein Eintrag in der festen Liste von ADR-0064“ vorgemerkt; #87 sagt für die Rechte „mit dem Wer-Kopf (I0032) neu bewerten“. Die Aufzählung des Kriteriums (Spalten, Klassen, Termine, Rechte) gilt nach PO #176 „weiter wörtlich“.
+- Die Vision legt es fest: Agenten „unterliegen … dem Verbot, Board-Einstellungen zu ändern“ (Leitplanke 2); „ein Agent darf nie mehr als sein Benutzer“ (Leitplanke 6); ein Benutzer mit eigenem Key ist kein Agent.
+- Die Wirkung eines Wegs (`Wegwirkung`, ADR-0088) ist Pflichtangabe: `PruefeWirkungen` verweigert den Start bei einem Weg ohne genau eine Wirkung. `Mindeststufe == administrator` an einem Schreibweg der Art Board ist genau die Menge der Einstellungen (Liste oben); `BoardBearbeitenMitNachtrag` hat Mindeststufe `bearbeiten` und gehört nicht dazu. Das Stufenraster, das die Deklaration gegen das wirkliche Verhalten prüft (ADR-0088 Festlegung 7), ist die Interaction I0253 und noch nicht gebaut.
+- `Boardeinstellungszugang` (`Boards/Einstellungen/`) ist der gemeinsame Zugang von Spalten, Klassen, Termine, Fever, Berichtsbasis, Anwendungen und Transkripten; seine Vorprüfung `HatSitzung` läuft vor Adresse und Körper, jeder Zugang bildet den Ausgang `SitzungErforderlich` auf seinen eigenen Typ ab. Die Rechte-Schreiber (`RechtSetzen`, `RechtEntziehen`) haben keine eigene Prüfung des Zugangs; sie lesen `EigenePersonId` und setzen „nur Sitzung“ voraus (`HandelndePersonTests.AusnahmenDerEigenenPerson`).
+- Die 403 vor dem Körper trägt: Matrix I0075 C3 (401/403 sofort ohne Lesen, `Connection: close`), Matrix I0221 (408 `anfrage.zu-langsam` nur an Wegen, die den Körper lesen).
+
+**Qualitätsziele mit Szenario**
+
+| Ziel | Szenario |
+|---|---|
+| Sicherheit (Leitplanken 2, 6) | Ein Agent (Key von `st`, Kopf `entw`) ruft jeden der 25 Einstellungswege mit einem Müllrumpf und mit einem Körper von 5 B/s auf; die Antwort kommt vor dem ersten gelesenen Körperbyte, 403 `{"fehler":"agent.einstellung-gesperrt"}` (an Wegen ohne Key-Zugang 403 `anmeldung.sitzung-erforderlich`), byte-gleich für ein sichtbares, ein unsichtbares, ein archiviertes und ein unbekanntes Board, der Zustand bleibt gleich, nie 408, nie 404. |
+| Änderbarkeit („nicht vergessen“) | Ein Entwickler baut einen neuen Weg `PUT /api/boards/{slug}/foo` mit der Wirkung `BoardAdministrator`: ohne weitere Zeile ist er für jeden Key zu; mit `.AuchMitKey()` ist er für Agenten gesperrt, ohne dass er die Sperre erwähnt; fehlt die Wirkung, startet das Programm nicht. Maß: 0 Zeilen für die Sperre, ein roter Allquantor-Test bei einem Mutanten, der sie abschaltet. |
+| Nachvollziehbarkeit | Jede Abweisung ist eine Zeile `anfrage.abgewiesen` mit Grund und `KeyId`; die „zuletzt benutzt“-Zeit des Keys wird vermerkt, die „zuletzt als“-Person nicht (Abweisung). |
+
+## Optionen
+
+| | A Status quo + Test | B Sperre aus der Wirkung im Host (+ zweites Schloss) | C Metadatum `.NichtFuerAgenten()` je Weg | D Nur im Baustein (`Zusatzregeln(agent)` je Interactor) | E wie B, Key als eigene Person nur mit ausdrücklichem Kopf |
+|---|---|---|---|---|---|
+| Hälfte 1 (Agent 403 vor Körper) | ja, zufällig (jeder Key) | ja, gewollt | ja | nein: erst nach dem Körper, nach Sicht | ja |
+| Hälfte 2 (Key als Benutzer gelingt) | **nein** | ja | ja | ja | ja, nur mit Kopf |
+| Vergessen möglich | nein, solange nichts geöffnet wird; jede Öffnung bringt die Frage neu | nein: Wirkung ist Pflicht, die Sperre folgt ihr | ja: neuer Weg mit `.AuchMitKey()` ohne Zeile ist offen für Agenten (nur die feste Liste mahnt) | ja, 25 Stellen | wie B |
+| Orakel | keines | keines (hängt nur an Kopf und Wirkung, nie am Board) | keines | ja: Sicht (404) vor Sperre (403) im Interactor | keines |
+| Preis | null | ein Wert, eine Prüfzeile, 13 Wege geöffnet | je Weg eine Zeile | 25 Prüfungen, Körper schon gelesen | zusätzlicher Sonderfall im Kopf-Vertrag von ADR-0072 |
+| Benannte Schwäche | verfehlt das Kriterium; die „Sperre“ ist ein Nebeneffekt, nicht geprüft | die Wirkung muss stimmen (Unterdeklaration, bis I0253 steht); `Handelnde` fließt in eine Zulassung | Vergessen ist möglich | Körper und Sicht vor der Sperre | schützt nur gegen einen vergessenen Kopf, nicht gegen einen böswilligen Agenten |
+
+Keine Variante ist ein Strohmann: A ist die Linie der PO-Entscheidungen #83–#87 und die billigste; D ist die Absicht von ADR-0007 (`Zusatzregeln(agent)` in `Rechte`); C folgt dem Muster von `.AuchMitKey()`; E ist die vorsichtige Lesart des Kriteriums.
+
+## Entscheidung
+
+**Gewählt: Variante B** — mit dem zweiten Schloss im Baustein, das ADR-0064 für jede Ausnahme verlangt. Die Festlegungen:
+
+1. **Ein Prädikat.** `AngemeldeterBenutzer.HandeltAlsAgent` = `Zugang == Key && Handelnde is not null`, die einzige Lesestelle der Art der handelnden Person für Agentenregeln. Rechte, Sichtbarkeit und `Instanzrecht` lesen es nie (A00120 Invariante 3 und ADR-0072 Festlegung 5 bleiben); die Agentenregeln der Nachbarn #44 und #45 lesen dasselbe Prädikat, nie `Handelnde` selbst. Der Architekturtest `HandelndePersonTests` tastet zusätzlich `\bHandeltAlsAgent\b` in den Rechte- und Sichtbarkeitsordnern ab (die Liste der erlaubten Dateien ist leer; #44 und #45 tragen ihre Stelle mit Begründung ein).
+2. **Einstellung ist eine Eigenschaft der Wirkung.** `Wegwirkung.IstEinstellung` = Art `Board`, Mindeststufe `administrator`, Schreibweg (die lesenden `BoardLesenAlsAdministrator` zählen nicht). Eine Definition, an der Wirkung; kein zweites Metadatum.
+3. **Die Sperre sitzt in `Anmeldepflicht.PruefeZulassungAsync`, nach der Auflösung des Kopfes**: Hat der Weg `IstEinstellung` und `HandeltAlsAgent`, ist die Zulassung abgewiesen, 403 `{"fehler":"agent.einstellung-gesperrt"}`. Reihenfolge: 401 → 403 `anmeldung.sitzung-erforderlich` (Weg nimmt keinen Key) → 403 Passwortpflicht → 400/403 `wer.*` (Kopf) → **403 `agent.einstellung-gesperrt`** → erst dann der Weg: Herkunft, Pfad 400, Sicht 404, Recht 403, 415, 413, 400. Die Sperre hängt nur an Kopf und Wirkung, nie am Board: dieselbe Antwort für sichtbar, unsichtbar, archiviert und unbekannt — **kein Existenz-Orakel, 403 darf vor 404 stehen**; für den Key als eigene Person bleibt die Reihenfolge Sicht (404) vor Recht (403) des Wegs. Weil die Zulassung abweist, vermerkt `VermerkeNutzungAsync` den Zeitpunkt und lässt „zuletzt als“ unverändert (ADR-0072 Frage 8). Die Mindestrate (Kestrel 240 B/s nach 5 s Schonfrist, I0221) kommt nie ins Spiel: die Sperre antwortet vor dem Lesen, `Connection: close` wie bei 403 Sitzung; ein Agent mit tröpfelndem Körper sieht sofort 403, nie 408.
+4. **Der Fehlercode** `agent.einstellung-gesperrt` (Muster `<thema>.<grund>` aus ADR-0073), Status 403, nicht in `Wercodes.Alle` (das sind die Auflösungsfehler des Kopfes). Ein Code für alle Einstellungswege; er nennt nie Board, Weg oder Kopfwert.
+5. **Öffnung für den Key als eigene Person: die vier Gruppen des Kriteriums**, 13 Wege: Spalten (POST Sammlung, PUT `…/name`, PUT `…/stelle`, DELETE), Klassen (POST, PUT, DELETE, PUT `klassenquelle`), Termine (POST, PUT, DELETE), Rechte (PUT, DELETE). Sie tragen `.AuchMitKey()` und stehen in der festen Liste von `FalscheMethode.Keys.cs`. **Zu bleiben** für jeden Key, weil kein Kriterium sie nennt und PO #83–#85 sie zu hielten: Titel, Archivieren und Zurückholen, Löschen, Duplizieren, Fever, Berichtsbasis, Transkripte, Anwendungen binden und lösen, Rechte lesen, Löschfolgen. Öffnen später = eine Zeile am Weg und ein Eintrag in der Liste; die Agentensperre gilt dort ohne Zutun.
+6. **Zweites Schloss im Baustein.** `Boardeinstellungszugang.HatSitzung` wird `DarfEinrichten(benutzer)` = Sitzung **oder** (Key und nicht `HandeltAlsAgent`); die Zugänge, die es weiterreichen (`Spaltenzugang`, `Terminzugang`, `Boardklassenzugang`, `Feverzugang`, `Berichtsbasiszugang`, `Anwendungsbindungszugang`, `Transkriptzugang`), erben es. Der Ausgang für einen Agenten ist der bestehende `SitzungErforderlich` (kein neuer Typ je Topic): ist der Host in Ordnung, sieht ein Agent ihn nie, weil der Host zuerst mit 403 `agent.einstellung-gesperrt` antwortet; fiele der Host aus, wäre der Agent trotzdem 403 (`anmeldung.sitzung-erforderlich`), und der Allquantor-Test erkennt den Unterschied am Code. `RechtSetzen` und `RechtEntziehen` bekommen vor jeder Abfrage einen Wächter mit demselben Prädikat, der **wirft** (Programmierfehler, kein Benutzerpfad, nichts geschrieben): ihre Annahme „der Handelnde ist der Benutzer selbst“ (`EigenePersonId`) wird damit auch ohne den Host wahr. `Boardarchivierung`, `Boardloeschzugang` und `BoardDuplizieren` bleiben bei „nur Sitzung“.
+7. **Die Beschreibung zeigt es ohne neues Feld.** `Wegtransformer.ErgaenzeAbweisungen` ergänzt an jedem Weg mit Key-Zugang und `IstEinstellung` die Zeile 403 `agent.einstellung-gesperrt`; ein Satz im Feld `Regeln` der `Werangabe` nennt die Regel einmal (Kopf `ausweis.wer`). Die Felder der Kurzform bleiben, `zugangsgrenze` wechselt an 13 Wegen von `sitzung` zu `auch-key` (+13 Byte). Die Grenzen 24 576 B (Kurzform) und 49 152 B (Vollform) bleiben; der Satz ist höchstens 120 Byte lang, der Bau misst vorher und nachher, und überschreitet die Kurzform die Schwelle von 22 118 B, wird der Satz gekürzt, nie die Grenze angehoben.
+8. **Durchsetzung (Makro, X00002):** (a) die Startprüfung der Wirkungen (Bestand); (b) ein Allquantor-Test `Agentensperre`: über die Wege der Beschreibung mit `wirkung = board`, `mindeststufe = administrator`, nicht lesend, mal {Agent mit Kopf, Key als eigene Person, Sitzung} mal {sichtbares, unsichtbares, archiviertes, unbekanntes Board} mal {gültiger Körper, Müllrumpf, 5 B/s}; der Agent bekommt an `auch-key`-Wegen 403 `agent.einstellung-gesperrt`, an `sitzung`-Wegen 403 `anmeldung.sitzung-erforderlich`, byte-gleich über die Boards, der Zustand bleibt, der Key als eigene Person erreicht an den 13 Wegen den Weg (nie die Sperre), die Sitzung gelingt wie bisher; (c) die feste Liste (13 neue Einträge, sichtbarer Diff); (d) der Architekturtest zu Festlegung 1; (e) je ein Test der beiden Schlösser einzeln (siehe „Erster Test“).
+
+## Konsequenzen
+
+**Positiv:**
+
+- Hälfte 1 des Kriteriums ist bewiesen statt zufällig; Hälfte 2 gilt für die vier genannten Gruppen.
+- Ein neuer Einstellungsweg ist für Agenten gesperrt, sobald er die Wirkung `BoardAdministrator` trägt — und die Wirkung ist Pflicht. Wer ihn für Keys öffnet, ändert zwei sichtbare Stellen (Weg, Liste).
+- Die Nachbarn bekommen ein Prädikat statt eines eigenen Kopf-Lesers: #44 (WIP-Grenze, 409 mit Zustand, im Baustein) und #45 (Menschen-Spalten, 403 beim Bewegen, Archivieren, Vom-Board-Nehmen) lesen `HandeltAlsAgent`; die Einstellungen Eigentümer und WIP-Grenze selbst (I0076) sind `BoardAdministrator`-Wege und damit gesperrt.
+- Kein Datenmodell, keine Migration, keine Konfiguration, keine Abfrage mehr je Aufruf (der Kopf ist schon aufgelöst).
+
+**Negativ / in Kauf zu nehmen:**
+
+- **`Handelnde` fließt jetzt in eine Zulassung.** Das ist verengend (ein Kopf erweitert nie etwas, ein Agentenkopf verengt) und liegt an einer benannten Stelle; ADR-0072 Schutzziel 1 „gleicher Key ⇒ gleiche Rechteentscheidung“ gilt weiter für Rechte und Sicht, nicht für die Agentenregeln. Die Matrix I0032 Schutzziel 1 wird um diesen Satz ergänzt.
+- **Ein Client, der den Kopf vergisst, handelt als Mensch** und kann nun Spalten, Klassen, Termine und Rechte ändern (vorher 403). Das ist die Linie von ADR-0072 („ohne Kopf handelt der Benutzer“); die Beschreibung nennt es im `ausweis.wer`-Satz. Variante E schlösse es, kostet einen Sonderfall im Kopf-Vertrag und schützt nicht gegen einen böswilligen Agenten (er sendet das eigene Kürzel); sie ist eine Zeile in Festlegung 3, falls der Betreiber es will.
+- **Ein gestohlener Key eines Administrators** ändert nun Spalten, Klassen und Termine und kann Rechte vergeben — ADR-0064 Bedingung 3 („der Weg ändert weder Ausweis noch Rechte noch Instanz“) gilt für diese Wege nicht mehr. Mildernd: Widerruf wirkt sofort (ADR-0062), die Protokollzeile nennt `zugang=key` und `KeyId`, Passwort, Keys und Instanz bleiben Sitzung. Das Ereignis der Einstellung nennt den Zugang nicht (Sollte im Bericht).
+- **Die Wirkung ist die Quelle der Sperre.** Ein Einstellungsweg, der fälschlich `bearbeiten` trägt, wäre für Agenten offen; fangen kann das erst das Stufenraster I0253 (ADR-0088 Festlegung 7). Bis dahin trägt das zweite Schloss die Wege im `Boardeinstellungszugang` und die Rechte.
+- ADR-0046, -0078, -0082, -0084 und die Kommentare an den vier Endpunktdateien („nur mit Sitzung — kein `.AuchMitKey()`“) werden für die 13 Wege falsch und im Bau nachgezogen.
+
+**Betroffene Bestandstests (kippen, nicht löschen):** `Testsprache/Boards/Spalteneinrichten.cs:163`, `Boardklassen.cs:98` und `:253`, `Boardtermine.cs:116`, `Testfaelle/Boards/Rechte/RechteApiTests.cs:63`, `:65`, `:302`, `Treiber/BoarduebersichtApi.cs:206` und `:213` (je „Key ⇒ 403 `anmeldung.sitzung-erforderlich`“ wird „Key als eigene Person gelingt, Key mit Agentenkopf 403 `agent.einstellung-gesperrt`“); `FalscheMethode.Keys.cs` (feste Liste +13; die Pfadvarianten `…/RECHTE` bleiben Sitzungswege, weil `GET` zu bleibt); die an der `zugangsgrenze` ausgerichteten Abtastungen `EingeladenerSchreibtNie`, `Schreibwegeabtastung`, `Sichtbarkeitsprobe`, `Beschreibungspruefung` sind auf die neuen Erwartungen zu prüfen. Die Matrizen der Karten #75, #77, #79 und #87 nennen „Key ⇒ 403 Sitzung“ als `trägt`.
+
+**Body-Grenzen (`AI-Team/architekt.md`, „Body-Grenze vor dem Bau“):** kein Weg liest einen neuen Körper; die 13 Wege behalten ihre Grenzen — Spalten, Klassen und Termine 2048 Byte (`HoechstgroesseInByte` in den drei Endpunktdateien), Rechte 1024 Byte (`Rechteendpunkt.cs`) —, Ablehnung 413 `anfrage.zu-gross`. Neu ist nur, dass ein Key sie erreicht: die Grenzprobe (Content-Length und chunked) läuft für diese Wege auch mit Key als eigene Person; ein Agent erreicht sie nie (403 vor dem Körper).
+
+**Folgeentscheidungen / Aufgaben** (als Vorschlag für Anforderungen im Bericht, nicht von mir gebaut):
+
+- [ ] Anforderung I0046: Prädikat, `IstEinstellung`, Sperre in der Anmeldepflicht, Öffnung der 13 Wege, zweites Schloss, Beschreibung, Allquantor-Test, Bestandstests kippen.
+- [ ] I0253 (Stufenraster) vorziehen oder zusammen bauen: es schließt die Unterdeklaration.
+- [ ] #44 und #45: `HandeltAlsAgent` verwenden; die erlaubte Liste des Architekturtests erweitern.
+
+## Pre-Mortem
+
+*Es ist ein Monat später, und die Sperre hat versagt, weil …*
+
+1. … ein Einstellungsweg mit Wirkung `bearbeiten` angelegt wurde. Früh-Indikator: Stufenraster I0253 fehlt oder rot; ein Weg im `Boardeinstellungszugang` ohne `BoardAdministrator`. Gegenmittel: das zweite Schloss im Zugang; I0253 vor der nächsten Einstellungskarte (I0076 Spalteneinstellungen).
+2. … ein Agent den Kopf vergaß und als Mensch Spalten entfernte. Früh-Indikator: Protokollzeilen `zugang=key` an Einstellungswegen ohne `handelnde`. Gegenmittel: Satz in `ausweis.wer`; Variante E als eine Zeile.
+3. … die Beschreibung die Kurzform-Grenze riss. Früh-Indikator: Messung vor und nach dem Bau über der Schwelle 22 118 B. Gegenmittel: Satz kürzen; nie die Grenze anheben.
+4. … ein Mutant „Host-Sperre aus“ überlebte, weil das zweite Schloss dieselbe Antwort gab. Früh-Indikator: kein Einzeltest je Schloss. Gegenmittel: das zweite Schloss antwortet mit einem anderen Code (`anmeldung.sitzung-erforderlich`), der Allquantor-Test fordert den Code der Sperre.
+
+## Erster Test
+
+- **Host (Einheit/Integration, ohne Datenbank):** ein Wegwerf-Host mit `Anmeldepflicht` und einem Weg `PUT /x/{slug}` mit Wirkung `BoardAdministrator` und `.AuchMitKey()`, dessen Handler und dessen Körperleser zählen; ersetzte Provider: `Schluesselaufloesung` (Naht: Key von `st`) und `Handelndenaufloesung` (Naht: aktiver Agent `entw`). Eingabe: Key, `X-KanbanE-Wer: entw`, Müllrumpf. Ausgabe: 403 `{"fehler":"agent.einstellung-gesperrt"}`, Handlerzähler 0, gelesene Körperbytes 0; derselbe Aufruf ohne Kopf erreicht den Handler (Zähler 1); ohne `.AuchMitKey()`: 403 `anmeldung.sitzung-erforderlich`.
+- **Zugang (Einheit):** `Boardeinstellungszugang.PruefeAsync` mit Benutzer {Key, Handelnde = Agent} ⇒ `SitzungErforderlich` ohne Datenbankzugriff (zählende Naht); {Key, Handelnde = null} ⇒ weiter zu Sicht und Recht; {Sitzung} ⇒ wie bisher. `RechtSetzen` mit {Key, Handelnde = Agent} wirft, ohne zu schreiben.
+- **Allquantor (Akzeptanz, echtes Programm):** Festlegung 8 b; Mutanten: Host-Sperre aus, Zugang-Sperre aus, Wirkung eines Wegs von `administrator` auf `bearbeiten`, `.AuchMitKey()` an einem 14. Weg (feste Liste rot), Sperre nach der Sicht (Orakel-Probe rot).
+
+## Fragen an den PO (Empfehlung gilt bis zur Antwort)
+
+1. **Rechte öffnen?** Das Kriterium nennt sie wörtlich, PO #87 wollte sie „mit dem Wer-Kopf neu bewerten“. Empfehlung: **ja, wie das Kriterium** (der Key als eigene Person setzt und entzieht Rechte, ein Agent nie); die Schwäche steht oben (ein gestohlener Administrator-Key vergibt Rechte). Antwort „nein“ nimmt `PUT` und `DELETE …/rechte` aus der Öffnung (Festlegung 5: 11 Wege), und das Kriterium wäre ohne „oder Rechte“ zu lesen.
+2. **Den Rest öffnen (Titel, Archiv, Löschen, Duplizieren, Fever, Berichtsbasis, Transkripte, Anwendungen)?** Empfehlung: **nein in dieser Karte** — kein Kriterium verlangt es, jede Öffnung weitet den Schaden eines gestohlenen Keys; später je eine Zeile.
+
+## Quellen
+
+- Code (`main` 77e730e6): `Anmeldung/Anmeldepflicht.cs`, `Keyfreigabe.cs`, `Zugangsgrenze.cs`; `Api/Wirkungen.cs`, `Wegtransformer.cs`, `Werangabe.cs`; `KanbanE.BL/Wege/Wegwirkung.cs`, `Wirkungspruefung.cs`; `Benutzer/Handelnde/*`, `AngemeldeterBenutzer.cs`; `Boards/Einstellungen/Boardeinstellungszugang.cs`, `Boards/Spalten/Spaltenzugang.cs`; die Endpunktdateien unter `Boards/` (Spalten, Klassen, Termine, Rechte, …); `KanbanE.BL.Tests/Architektur/HandelndePersonTests.cs`; `AcceptanceTests/Testsprache/Api/FalscheMethode.Keys.cs`.
+- Entscheidungen: `AI-Team/po-entscheidungen.md` (#49, #83, #84, #85, #87, #176); Vision Leitplanken 2, 6; Matrix I0075 C3, I0221, I0032.
+- Modell: [A00156](../Architektur/A00156-agentensperre-der-board-einstellungen.md), A00022, A00111, A00120, A00143, A00015, X00002.

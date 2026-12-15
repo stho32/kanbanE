@@ -5,7 +5,7 @@
 **Entscheider**: Claude (autonom, architekt, Karte #32 I0032, Lauf 32-architekt-1)
 **Kontext-Anforderung**: — (WBS I0032 Als Agent handeln, Zusatz aus #202 I0199; Auftrag Abschnitte „Identität“, „Regeln für Agenten“, „Agenten“; Vision Leitplanken 2, 6, 7, 11)
 **Erprobt durch**: — (Bestand per Lesen belegt; jede Festlegung ist am Bau je Test prüfbar, keine Annahme braucht eine Wegwerf-Probe)
-**Ergänzt**: ADR-0064 (Key-Wege, „bis I0032 wird der Kopf nicht ausgewertet“), ADR-0063 (Person der Handlung, Vermerk), ADR-0049 (altes Kürzel abweisen statt umleiten), ADR-0067 (Fortschritt: wer hat gesetzt)
+**Ergänzt**: ADR-0064 (Key-Wege, „bis I0032 wird der Kopf nicht ausgewertet“), ADR-0063 (Person der Handlung, Vermerk), ADR-0049 (altes Kürzel abweisen statt umleiten), ADR-0067 (Fortschritt: wer hat gesetzt) Festlegung 5 („Rechte lesen `Handelnde` nie“) bleibt; ADR-0101 (I0046) fügt die Agentensperre der Board-Einstellungen als erste Agentenregel über das Prädikat `HandeltAlsAgent` hinzu.
 
 ## Kontext
 

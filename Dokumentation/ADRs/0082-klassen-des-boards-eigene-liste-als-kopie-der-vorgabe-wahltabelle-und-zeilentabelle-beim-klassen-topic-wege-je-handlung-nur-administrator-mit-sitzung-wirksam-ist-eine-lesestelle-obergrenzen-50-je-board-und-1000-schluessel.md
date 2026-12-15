@@ -1,6 +1,6 @@
 # ADR-0082: Klassen des Boards — eigene Liste als Kopie der Vorgabe, Wahltabelle und Zeilentabelle beim Klassen-Topic, ein Weg je Handlung, nur Administrator mit Sitzung, eine Lesestelle „wirksam“, Obergrenzen 50 je Board und 1000 Schlüssel
 
-**Status**: Akzeptiert — die Fragen 1–3 unten gelten nach Empfehlung bis zur Antwort des PO
+**Status**: Akzeptiert — die Fragen 1–3 unten gelten nach Empfehlung bis zur Antwort des PO **Teilweise überholt durch ADR-0101**: „nur mit Sitzung“ gilt seit ADR-0101 (I0046) für den Key als eigene Person nicht mehr, ein Agent bleibt gesperrt.
 **Datum**: 2026-12-11
 **Entscheider**: Claude (autonom, architekt, Auftrag Director, Karte #77 I0077, Lauf 77-architekt-1)
 **Kontext-Anforderung**: — (WBS I0077 „Klassen des Boards“, D0008; DoD aus ADR-0066 Entscheidung 4; Vision Leitplanken 3, 4, 12)

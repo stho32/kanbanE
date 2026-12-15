@@ -1,6 +1,6 @@
 # ADR-0046: Rechte vergeben und entziehen — ein Weg je Berechtigtem (`PUT`/`DELETE …/rechte/{kuerzel}`), nur mit Sitzung, „letzter Administrator“ unter der Boardsperre, Ereignisse `recht.*`, der Strom des Entzogenen endet sofort, eigenes Artboard D0009
 
-**Status**: Akzeptiert
+**Status**: Akzeptiert **Teilweise überholt durch ADR-0101**: Rechte setzen und entziehen: der Key als eigene Person (ohne Agentenkopf) darf seit ADR-0101 (I0046), ein Agent nie.
 **Datum**: 2026-12-02
 **Entscheider**: Claude (autonom, architekt, Auftrag Director, Karte #87)
 **Kontext-Anforderung**: — (WBS I0087, I0088, I0089, I0090; Auftrag Abschnitt „Rechte“, „Regeln für Agenten“; Vision Zielbild 2, Leitplanken 3, 6, 7, 11, 12; Planlücke der PO-Suche 2026-12-01, Fund 2; Betreiber: „vollständige und nutzbare GUI“)

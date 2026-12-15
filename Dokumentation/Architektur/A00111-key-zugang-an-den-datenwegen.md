@@ -42,7 +42,7 @@ Der Baustein legt fest und zeigt, welche Wege der API einen Key annehmen: ein Me
 
 ## Regel für `.AuchMitKey()`
 
-Ein Weg bekommt sie, wenn **alle** gelten: (1) er arbeitet an Fachdaten, über die ein Boardrecht oder „jeder Angemeldete“ entscheidet; (2) ein Agent braucht ihn für die Arbeit an Karten oder zum Nachschlagen von Personen und Anwendungen; (3) der größte Schaden eines gestohlenen Keys bleibt, was die Boardrechte des Meisters erlauben — Ausweis, Rechte und Instanz ändert er nie. Nur Sitzung bleiben: Ausweis (Passwort, Keys, Anmelden, Vorlieben), `benutzt`, Rechte (PO 2026-12-02), Instanzverwaltung des Superadmin, Pflege der Menschen. Die feste Liste im Abtasttest `FalscheMethode.Keys.cs` ist die Durchsetzung; jede Änderung ist ein sichtbarer Diff.
+Ein Weg bekommt sie, wenn **alle** gelten: (1) er arbeitet an Fachdaten, über die ein Boardrecht oder „jeder Angemeldete“ entscheidet; (2) ein Agent braucht ihn für die Arbeit an Karten oder zum Nachschlagen von Personen und Anwendungen; (3) der größte Schaden eines gestohlenen Keys bleibt, was die Boardrechte des Meisters erlauben — Ausweis, Rechte und Instanz ändert er nie. Nur Sitzung bleiben: Ausweis (Passwort, Keys, Anmelden, Vorlieben), `benutzt`, Rechte (PO 2026-12-02), Instanzverwaltung des Superadmin, Pflege der Menschen. Die feste Liste im Abtasttest `FalscheMethode.Keys.cs` ist die Durchsetzung; jede Änderung ist ein sichtbarer Diff. **Seit I0046 ([ADR-0101](../ADRs/0101-board-einstellungen-fuer-agenten-gesperrt-sperre-folgt-der-wirkung-in-der-anmeldepflicht-key-als-eigene-person-richtet-spalten-klassen-termine-und-rechte-ein-ein-praedikat-zweites-schloss.md), [A00156](A00156-agentensperre-der-board-einstellungen.md))**: Bedingung 3 gilt nicht mehr für Spalten, Klassen, Termine und Rechte — dort richtet ein Key als eigene Person ein, ein Agent (Kopf `X-KanbanE-Wer`) nie (403 `agent.einstellung-gesperrt` vor dem Körper); „Rechte“ in der Aufzählung der Nur-Sitzung-Wege meint seitdem nur Rechte lesen.
 
 ## Abhaengigkeiten
 
@@ -52,6 +52,7 @@ Ein Weg bekommt sie, wenn **alle** gelten: (1) er arbeitet an Fachdaten, über d
 
 ## Entscheidungen
 
+- [ADR-0101: Board-Einstellungen für Agenten gesperrt](../ADRs/0101-board-einstellungen-fuer-agenten-gesperrt-sperre-folgt-der-wirkung-in-der-anmeldepflicht-key-als-eigene-person-richtet-spalten-klassen-termine-und-rechte-ein-ein-praedikat-zweites-schloss.md) — Akzeptiert, 2026-12-15 (I0046)
 - [ADR-0064: Mit API-Key aufrufen](../ADRs/0064-mit-api-key-aufrufen-datenwege-einzeln-per-auchmitkey-nach-regel-rechte-des-eigentuemers-key-schema-und-zugangsgrenze-in-der-beschreibung-strom-eigene-interaction.md) — Akzeptiert, 2026-12-08
 - [ADR-0042: API-Key anlegen](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md) — Akzeptiert, 2026-12-01 (Vorgabe Sitzung)
 

@@ -1,6 +1,6 @@
 # ADR-0078: Spalten einrichten — ein Weg je Handlung unter der Sperre der Boardzeile, die Spalte behält ihre Id, Ordnen per Stelle mit dichter Position, Entfernen nur ohne Plätze und weich, Obergrenze 50, Name eindeutig, nur Administrator mit Sitzung
 
-**Status**: Akzeptiert — Fragen 1–5 an den PO unten gelten nach Empfehlung bis zur Antwort. **Revidiert 2026-12-11 (Lauf 75-architekt-2)**: Entscheidung 5 (Sperre der Spaltenzeile) und die Abweisungsfolge in Entscheidung 8 geändert, Index-Form in Entscheidung 3 geschärft — Anlass Muss 1 der Angriffsmatrix I0075 (Lauf 75-security-reviewer-1); Abschnitt „Revision“ unten
+**Status**: Akzeptiert — Fragen 1–5 an den PO unten gelten nach Empfehlung bis zur Antwort. **Revidiert 2026-12-11 (Lauf 75-architekt-2)**: Entscheidung 5 (Sperre der Spaltenzeile) und die Abweisungsfolge in Entscheidung 8 geändert, Index-Form in Entscheidung 3 geschärft — Anlass Muss 1 der Angriffsmatrix I0075 (Lauf 75-security-reviewer-1); Abschnitt „Revision“ unten **Teilweise überholt durch ADR-0101**: „nur mit Sitzung“ gilt seit ADR-0101 (I0046) für den Key als eigene Person nicht mehr, ein Agent bleibt gesperrt.
 **Datum**: 2026-12-11
 **Entscheider**: Claude (autonom, architekt, Auftrag Director, Karte #75, Lauf 75-architekt-1)
 **Kontext-Anforderung**: — (WBS I0075 „Spalten anlegen, umbenennen, ordnen und entfernen“, D0008 Board einrichten; Vision Leitplanken 3, 4, 12; ADR-0066 Entscheidung 3 Regel für Schreiber von Spalten; I0243 Ziele der Menüeinträge)

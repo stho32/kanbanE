@@ -1,6 +1,6 @@
 # ADR-0064: Mit API-Key aufrufen — Datenwege einzeln mit `.AuchMitKey()` nach einer Regel statt einer Aufzählung, Rechte des Eigentümers bei jedem Aufruf, Key-Schema und Zugangsgrenze in der API-Beschreibung, `WWW-Authenticate: Bearer` an jedem 401, Ereignisstrom mit Key als eigene Interaction
 
-**Status**: Akzeptiert — Fragen an den PO unten mit Empfehlung (ohne Antwort gilt die Empfehlung)
+**Status**: Akzeptiert — Fragen an den PO unten mit Empfehlung (ohne Antwort gilt die Empfehlung) **Teilweise überholt durch ADR-0101**: Bedingung 3 und die „Nur Sitzung“-Liste: Spalten, Klassen, Termine und Rechte (setzen, entziehen) sind seit ADR-0101 (I0046) für den Key als eigene Person offen.
 **Datum**: 2026-12-08
 **Entscheider**: Claude (autonom, architekt, Karte #31 I0031, Lauf 31-architekt-1)
 **Kontext-Anforderung**: — (WBS I0031 Mit API-Key aufrufen; Auftrag Abschnitte „API-Keys“, „Agenten“, „Regeln für Agenten“; Vision Leitplanken 2, 6, 11, 12; Kartenkommentar des Entwicklertests #28)

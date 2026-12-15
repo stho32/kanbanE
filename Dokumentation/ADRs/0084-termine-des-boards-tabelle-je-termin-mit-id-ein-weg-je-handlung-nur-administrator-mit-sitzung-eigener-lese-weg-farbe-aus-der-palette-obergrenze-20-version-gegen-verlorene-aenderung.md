@@ -1,6 +1,6 @@
 # ADR-0084: Termine des Boards — Tabelle je Termin mit Id, ein Weg je Handlung, nur Administrator mit Sitzung, eigener Lese-Weg für jeden, der das Board sieht, Farbe aus der Palette, Linie und Stärke als festes Wort, Obergrenze 20, Version gegen verlorene Änderung
 
-**Status**: Akzeptiert — die Fragen 1 bis 3 unten gelten nach Empfehlung bis zur Antwort des PO
+**Status**: Akzeptiert — die Fragen 1 bis 3 unten gelten nach Empfehlung bis zur Antwort des PO **Teilweise überholt durch ADR-0101**: „nur mit Sitzung“ gilt für Schreiben seit ADR-0101 (I0046) für den Key als eigene Person nicht mehr, ein Agent bleibt gesperrt.
 **Datum**: 2026-12-12
 **Entscheider**: Claude (autonom, architekt, Auftrag Director, Karte #79 I0079, Lauf 79-architekt-1)
 **Kontext-Anforderung**: — (WBS I0079 „Termine setzen“, D0008; DoD aus ADR-0066 Entscheidung 4; Vision/Auftrag: Termine als Linien in „Wie lange noch“)

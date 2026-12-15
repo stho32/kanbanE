@@ -44,6 +44,7 @@ Der Baustein macht die Wirkung jedes Schreibwegs der API (Board mit Stufe, Aufga
 
 ## Entscheidungen
 
+- [ADR-0101: Board-Einstellungen für Agenten gesperrt](../ADRs/0101-board-einstellungen-fuer-agenten-gesperrt-sperre-folgt-der-wirkung-in-der-anmeldepflicht-key-als-eigene-person-richtet-spalten-klassen-termine-und-rechte-ein-ein-praedikat-zweites-schloss.md) — Akzeptiert, 2026-12-15 (I0046)
 - [ADR-0088: Eingeladen heißt nur sehen](../ADRs/0088-eingeladen-heisst-nur-sehen-jeder-schreibweg-nennt-seine-wirkung-als-pflichtangabe-der-start-verweigert-wege-ohne-sie-ein-allquantor-test-faehrt-jeden-board-und-aufgabenweg-als-eingeladener-mit-sitzung-und-key.md) — Akzeptiert, 2026-12-12
 
 ## Offene Fragen
@@ -111,3 +112,5 @@ Der Baustein macht die Wirkung jedes Schreibwegs der API (Board mit Stufe, Aufga
 **Noch nicht auf `main`** (tragen die Angabe mit ihrem Merge nach): `karte/77` Klassen des Boards (`POST|PUT|DELETE …/klassen`, `PUT …/klassenquelle`, `board`/administrator, Sitzung, `Boardeinstellungszugang`), `karte/78` Anwendungen am Board, `karte/79` Termine, `karte/80` Rechnen ab/erledigt, `karte/81` Fever-Einstellungen, `karte/82` Transkripte je Board.
 
 Betriebsfragen: kein Start- oder Gesundheitsschritt über die Startprüfung hinaus (ein falsch angegebener Weg verweigert den Start mit `Startcode.Unerwartet` und benennt den Weg), keine Konfiguration, Fehlerpfad Datenbank nicht erreichbar unverändert 503. Erster Test: eine Welt mit `jb` (eingeladen), `mi` (Administratorin), einer Aufgabe und einem Key von `jb`; die Menge der Wege kommt aus `GET /api/endpunkte`.
+
+Seit I0046 trägt die Wirkung auch die Agentensperre: `Wegwirkung.IstEinstellung` (Art `Board`, Mindeststufe `administrator`, Schreibweg) ist die eine Definition einer Board-Einstellung ([A00156](A00156-agentensperre-der-board-einstellungen.md), ADR-0101); die Unterdeklaration (Einstellung mit `bearbeiten`) fängt erst das Stufenraster I0253.
