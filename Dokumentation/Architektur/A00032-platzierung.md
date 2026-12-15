@@ -24,7 +24,7 @@ Die Komponente vergibt und schreibt den Platz einer Aufgabe in einer Spalte; die
 
 ## Schnittstellen
 
-- eingehend: `PlatzRepository.LiesAnlageortAsync(tx, board, spalte?)` (liefert den Anlageort samt Kreis und Spaltennamen oder nichts) und `PlatziereObenAsync(tx, ort, aufgabeId)` aus `Aufgaben` (I0094); `Verlegen(tx, board, aufgabe, spalte, index)` mit `Platzvergabe` ([A00056](A00056-platzvergabe.md)) und `Neuordnen(tx, board, spalte)` aus `Boards/Bewegen` ([A00055](A00055-karte-bewegen.md), I0062, ADR-0022); später das Auflegen und Entfernen eines Platzes (I0129)
+- eingehend: `PlatzRepository.LiesAnlageortAsync(tx, board, spalte?)` (liefert den Anlageort samt Kreis und Spaltennamen oder nichts) und `PlatziereObenAsync(tx, ort, aufgabeId)` aus `Aufgaben` (I0094); `Verlegen(tx, board, aufgabe, spalte, index)` mit `Platzvergabe` ([A00056](A00056-platzvergabe.md)) und `Neuordnen(tx, board, spalte)` aus `Boards/Bewegen` ([A00055](A00055-karte-bewegen.md), I0062, ADR-0022); später das Auflegen und Entfernen eines Platzes (I0129; das Auflegen auf eine boardlose Aufgabe ruft danach `Aufgabenanlegeschritt.NummeriereWennNochKeineAsync` als letzten Schreibvorgang, [A00164](A00164-aufgabe-ohne-board-anlegen.md), ADR-0108)
 - ausgehend: `dbo.Platz` und `SEQUENCE dbo.PlatzOben` über [A00005 Datenzugriff](A00005-datenzugriff.md)
 
 ## Abhaengigkeiten
@@ -38,6 +38,7 @@ Die Komponente vergibt und schreibt den Platz einer Aufgabe in einer Spalte; die
 - [ADR-0022: Karte bewegen — Platz zwischen zwei Karten, Sperre je Board, Historie nur für den Spaltenwechsel, API mit Index, Ziehen per Zeiger](../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md) — Akzeptiert, 2026-11-29
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
+- [ADR-0108: Aufgabe ohne Board — eigener Weg ohne Nummer, Nummer beim ersten Platz unter der Sperre der Aufgabenzeile, Zählerzeile bleibt, Sichtbarkeit und Maske gehören I0128](../ADRs/0108-aufgabe-ohne-board-eigener-weg-ohne-nummer-nummer-beim-ersten-platz-unter-der-sperre-der-aufgabenzeile-zaehlerzeile-bleibt-sichtbarkeit-und-maske-gehoeren-i0128.md) — Akzeptiert, 2026-12-15 (jeder Weg, der einer bestehenden Aufgabe einen Platz gibt, ruft den Nummernschritt; Abtasttest)
 
 ## Offene Fragen
 
