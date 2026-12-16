@@ -33,5 +33,18 @@ internal sealed partial class AufgabeLesen
         await Verlaufsbestand.FuegeWechselAsync(_welt.Testdatenbank, Rechnung, "personal", "In Arbeit", "Zu erledigen", 3, benutzer, person);
     }
 
+    // `anzahl` sichtbare Bewegungen auf „Entwicklung“, abwechselnd zwischen „In Arbeit“ und „Erledigt“, im Abstand einer Sekunde, eine Stunde vor der Gegenwart (spätere Änderungen stehen darüber); die neueste ist nachgetragen, wenn verlangt.
+    public async Task GegebenDieAufgabeWurdeOftBewegtAsync(Guid aufgabe, int anzahl, bool neuesteNachgetragen = false)
+    {
+        var benutzer = await BenutzerIdAsync(AnmeldenUndAbmelden.Mi);
+        var person = await PersonIdAsync(AnmeldenUndAbmelden.Mi);
+        for (var i = 0; i < anzahl; i++)
+        {
+            var gerade = i % 2 == 0;
+            await Verlaufsbestand.FuegeWechselAsync(_welt.Testdatenbank, aufgabe, "entwicklung", gerade ? "In Arbeit" : "Erledigt", gerade ? "Erledigt" : "In Arbeit",
+                i - 3600, benutzer, person, nachgetragen: neuesteNachgetragen && i == anzahl - 1);
+        }
+    }
+
     public static IReadOnlyList<JsonElement> Eintraege(JsonElement antwort) => antwort.GetProperty("eintraege").EnumerateArray().ToList();
 }

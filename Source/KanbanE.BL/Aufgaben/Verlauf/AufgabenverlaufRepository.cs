@@ -16,28 +16,18 @@ internal sealed class AufgabenverlaufRepository
     private const int Anonym = (int)Verlaufssichtart.Anonym;
     private const int Verborgen = (int)Verlaufssichtart.Verborgen;
 
+    // Kopf: nur die leichten Spalten beider Tabellen (aus dem abdeckenden Index IX_*_Aufgabe_Verlauf), nie ein JSON-Wert. Sicht, Faltung und Zählung rechnen auf dem Kopf.
     private static readonly string Rumpf = $$"""
         WITH Zeilen AS
         (
             SELECT e.Nr, e.Zeitpunkt, e.GeschriebenAm, e.Nachgetragen, e.BenutzerId, e.PersonId, 0 AS Herkunft, e.Art, e.BoardId,
-                   CAST(NULL AS INT) AS VonSpalteId, CAST(NULL AS INT) AS NachSpalteId,
-                   CASE e.Art
-                       WHEN N'aufgabe.beschreibung' THEN CAST(ISNULL(DATALENGTH(e.NeuerWert) / 2, 0) AS NVARCHAR(20))
-                       WHEN N'aufgabe.commits'      THEN CAST((SELECT COUNT(*) FROM OPENJSON(e.NeuerWert, '$.commits')) AS NVARCHAR(20))
-                       WHEN N'aufgabe.angelegt'     THEN JSON_MODIFY(e.NeuerWert, '$.key', NULL)
-                       ELSE e.NeuerWert
-                   END AS NeuerWert,
-                   CASE e.Art
-                       WHEN N'aufgabe.beschreibung' THEN NULL
-                       WHEN N'aufgabe.commits'      THEN NULL
-                       ELSE e.AlterWert
-                   END AS AlterWert
+                   CAST(NULL AS INT) AS VonSpalteId, CAST(NULL AS INT) AS NachSpalteId
               FROM dbo.AufgabeEreignis e
              WHERE e.AufgabeId = @AufgabeId
              UNION ALL
             SELECT w.Nr, w.Zeitpunkt, w.GeschriebenAm, w.Nachgetragen, w.BenutzerId, w.PersonId, 1,
                    CASE WHEN w.VonSpalteId IS NULL THEN N'aufgabe.zugang' ELSE N'aufgabe.bewegt' END, w.BoardId,
-                   w.VonSpalteId, w.NachSpalteId, CAST(NULL AS NVARCHAR(MAX)), CAST(NULL AS NVARCHAR(MAX))
+                   w.VonSpalteId, w.NachSpalteId
               FROM dbo.Spaltenwechsel w
              WHERE w.AufgabeId = @AufgabeId
         ),
@@ -49,19 +39,29 @@ internal sealed class AufgabenverlaufRepository
                AND {{Boardzustand.Aktiv("b")}}
                AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}
         ),
+        JeBoard AS
+        (
+            SELECT ISNULL(z.BoardId, 0) AS Boardschluessel,
+                   MIN(CASE WHEN z.Herkunft = 1 THEN z.Nr END) AS ErsterZugang,
+                   MAX(CASE WHEN z.Herkunft = 0 AND z.Art = N'aufgabe.angelegt' THEN 1 ELSE 0 END) AS HatAngelegt
+              FROM Zeilen z
+             GROUP BY ISNULL(z.BoardId, 0)
+        ),
         Beurteilt AS
         (
             SELECT z.*,
-                   CASE WHEN z.BoardId IS NOT NULL AND EXISTS (SELECT 1 FROM SichtbareBoards s WHERE s.Id = z.BoardId) THEN 1 ELSE 0 END AS BoardIstSichtbar,
+                   CASE WHEN s.Id IS NOT NULL THEN 1 ELSE 0 END AS BoardIstSichtbar,
                    CASE
                        WHEN z.Herkunft = 1
                         AND z.VonSpalteId IS NULL
-                        AND z.Nr = MIN(CASE WHEN z.Herkunft = 1 THEN z.Nr END) OVER (PARTITION BY z.BoardId)
-                        AND 1 = MAX(CASE WHEN z.Herkunft = 0 AND z.Art = N'aufgabe.angelegt' THEN 1 ELSE 0 END) OVER (PARTITION BY z.BoardId)
+                        AND z.Nr = j.ErsterZugang
+                        AND j.HatAngelegt = 1
                        THEN 1
                        ELSE 0
                    END AS IstAnlegezugang
               FROM Zeilen z
+              LEFT JOIN SichtbareBoards s ON s.Id = z.BoardId
+              JOIN JeBoard j ON j.Boardschluessel = ISNULL(z.BoardId, 0)
         ),
         Eingeordnet AS
         (
@@ -84,14 +84,34 @@ internal sealed class AufgabenverlaufRepository
          WHERE Sicht <> {{Verborgen}};
         """;
 
+    // Seite zuerst (TOP über die Reihenfolge der Anzeige), erst danach die Werte der Seitenzeilen: nur diese lesen JSON, Länge, Zahl und den Idempotenzschlüssel.
     private static readonly string Seite = $$"""
-        {{Rumpf}}
-        SELECT TOP (@LimitMitFortsetzung)
-               Nr, Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId, Herkunft, Art, BoardId, BoardIstSichtbar, VonSpalteId, NachSpalteId, AlterWert, NeuerWert, Sicht
-          FROM Eingeordnet
-         WHERE Sicht <> {{Verborgen}}
-           AND (@HatSchranke = 0 OR Zeitpunkt < @NachZeitpunkt OR (Zeitpunkt = @NachZeitpunkt AND Nr < @NachNr))
-         ORDER BY Zeitpunkt DESC, Nr DESC;
+        {{Rumpf}},
+        Seitenkopf AS
+        (
+            SELECT TOP (@LimitMitFortsetzung)
+                   Nr, Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId, Herkunft, Art, BoardId, BoardIstSichtbar, VonSpalteId, NachSpalteId, Sicht
+              FROM Eingeordnet
+             WHERE Sicht <> {{Verborgen}}
+               AND (@HatSchranke = 0 OR Zeitpunkt < @NachZeitpunkt OR (Zeitpunkt = @NachZeitpunkt AND Nr < @NachNr))
+             ORDER BY Zeitpunkt DESC, Nr DESC
+        )
+        SELECT k.Nr, k.Zeitpunkt, k.GeschriebenAm, k.Nachgetragen, k.BenutzerId, k.PersonId, k.Herkunft, k.Art, k.BoardId, k.BoardIstSichtbar, k.VonSpalteId, k.NachSpalteId,
+               CASE
+                   WHEN k.Herkunft = 1 OR k.Art IN (N'aufgabe.beschreibung', N'aufgabe.commits') THEN CAST(NULL AS NVARCHAR(MAX))
+                   ELSE e.AlterWert
+               END AS AlterWert,
+               CASE
+                   WHEN k.Herkunft = 1 THEN CAST(NULL AS NVARCHAR(MAX))
+                   WHEN k.Art = N'aufgabe.beschreibung' THEN CAST(ISNULL(DATALENGTH(e.NeuerWert) / 2, 0) AS NVARCHAR(20))
+                   WHEN k.Art = N'aufgabe.commits'      THEN CAST((SELECT COUNT(*) FROM OPENJSON(e.NeuerWert, '$.commits')) AS NVARCHAR(20))
+                   WHEN k.Art = N'aufgabe.angelegt'     THEN JSON_MODIFY(e.NeuerWert, '$.key', NULL)
+                   ELSE e.NeuerWert
+               END AS NeuerWert,
+               k.Sicht
+          FROM Seitenkopf k
+          LEFT JOIN dbo.AufgabeEreignis e ON k.Herkunft = 0 AND e.Nr = k.Nr
+         ORDER BY k.Zeitpunkt DESC, k.Nr DESC;
         """;
 
     public async Task<Verlauflesung> LiesAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Guid aufgabe, Verlaufswahl wahl, CancellationToken ct)

@@ -344,6 +344,7 @@
 
   function uebernimmErsteSeite(inhalt) {
     element("fehler").hidden = true;
+    element("ansage").textContent = "";
     zustand.weiter = typeof inhalt.weiter === "string" ? inhalt.weiter : null;
     element("liste").replaceChildren(...inhalt.eintraege.map(baueEintrag));
     zeichneWeiter();

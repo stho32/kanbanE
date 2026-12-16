@@ -102,19 +102,20 @@ internal sealed class Verlaufswelt : IAsyncDisposable
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
         befehl.CommandText = """
-            SELECT TOP (1) qs.execution_count, qs.total_logical_reads, qs.last_logical_reads, qs.max_logical_reads
+            SELECT CASE WHEN t.text LIKE N'%Seitenkopf%' THEN N'Seite' ELSE N'Zählung' END, qs.execution_count, qs.last_logical_reads, qs.max_logical_reads
               FROM sys.dm_exec_query_stats qs
              CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) t
              WHERE t.text LIKE N'%SichtbareBoards%' AND t.text LIKE N'%Spaltenwechsel%' AND t.text NOT LIKE N'%dm_exec_query_stats%'
-             ORDER BY qs.last_execution_time DESC;
+             ORDER BY 1;
             """;
-        await using var leser = await befehl.ExecuteReaderAsync();
-        if (!await leser.ReadAsync())
+        var zeilen = new List<string>();
+        await using (var leser = await befehl.ExecuteReaderAsync())
+        while (await leser.ReadAsync())
         {
-            return "kein Eintrag im Abfragespeicher";
+            zeilen.Add($"{leser.GetString(0)}: Ausführungen {leser.GetInt64(1)}, logische Lesezugriffe zuletzt {leser.GetInt64(2)}, höchstens {leser.GetInt64(3)}");
         }
 
-        return $"Ausführungen {leser.GetInt64(0)}, logische Lesezugriffe gesamt {leser.GetInt64(1)}, zuletzt {leser.GetInt64(2)}, höchstens {leser.GetInt64(3)}";
+        return zeilen.Count == 0 ? "kein Eintrag im Abfragespeicher" : string.Join("; ", zeilen);
     }
 
     private static string Ganzzahl(int? wert) => wert is int zahl ? zahl.ToString(CultureInfo.InvariantCulture) : "NULL";
