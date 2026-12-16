@@ -1,27 +1,92 @@
 using System.Text.Json;
 using static KanbanE.AcceptanceTests.Testsprache.Eingeladener.Eingeladenenwelt;
+using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testsprache.Eingeladener;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Superadmin;
 
-// R00137 US-2, Kriterium „Aufgabe nur auf gelöschtem oder archiviertem Board“ (Angriffsmatrix I0093 S6; PO #93, `AI-Team/po-entscheidungen.md` Zeile 517): `sa` und mi
-// bekommen auf einem gelöschten oder archivierten Board und auf einer Aufgabe, die nur dort liegt, dieselbe Antwort; nur die verwaiste Aufgabe ohne jede Platzzeile
-// ändert `sa` weiter. Alles, was ein Weg als Ziel braucht, legt mi an, bevor das Board gelöscht oder archiviert wird.
+// R00137 US-2, Kriterium „Aufgabe nur auf gelöschtem oder archiviertem Board“ (Angriffsmatrix I0093 S6), nachgeführt durch ADR-0123 Nachtrag (PO #128, `AI-Team/po-entscheidungen.md`
+// Zeilen 591 bis 593; Angriffsmatrix I0128 B1861): Boardwege auf einem gelöschten oder archivierten Board antworten für `sa` wie für mi (404 oder 409). Eine Aufgabe, die nur auf
+// einem gelöschten Board liegt, ist „ohne Board“: ihr Anleger (mit verbliebener Rechtezeile) und `sa` ändern und lesen sie, eine dritte Person bekommt für sie dieselbe 404 wie für eine
+// unbekannte GUID und ändert nichts. Die Aufgabe nur auf einem archivierten Board bleibt für alle unsichtbar. Alles, was ein Weg als Ziel braucht, legt mi an, bevor das Board
+// gelöscht oder archiviert wird.
 internal sealed class AufgabenOhneAktivesBoard(Superadminzugang sa)
 {
     private Eingeladenenwelt Welt => sa.Welt;
 
     private sealed record Fall(string Slug, Guid Aufgabe, Guid Teilaufgabe, int Teilversion);
 
-    // S6.1, S6.2: „Altakte“ von mi gelöscht.
-    public Task<IReadOnlyList<Abweichung>> PruefeGeloeschtesBoardAsync() => PruefeVerborgenesBoardAsync("Altakte", loeschen: true);
+    // Die ersten Aufrufe von Aufrufe(fall) sind Wege der Aufgabe (bis einschließlich „GET …/kommentare“), danach folgen Wege des Boards.
+    private const int Aufgabenwege = 17;
+
+    // S6.1, S6.2: „Altakte“ von mi gelöscht. Boardwege: sa wie mi. Aufgabenwege: der Anleger mi und sa lesen und ändern, jb (Recht bleibt) bekommt für die Aufgabe dieselbe 404 wie für
+    // eine unbekannte GUID und ändert nichts. Die Zahl der 404- und 409-Zellen für Dritte ist nachher nicht kleiner als vorher (alle Wege dieses Falls).
+    public async Task<IReadOnlyList<Abweichung>> PruefeGeloeschtesBoardAsync()
+    {
+        var abweichungen = (await PruefeVerborgenesBoardAsync("Altakte", loeschen: true, vonWeg: Aufgabenwege)).ToList();
+        var fall = await BaueFallAsync("Altakte-Aufgabe");
+        await Aufgabenbestand.GewaehreAsync(Welt.Verbindung, fall.Slug, AufgabeAnlegen.Jb, 1);
+        var geloescht = await Welt.RufeAlsMiAsync("DELETE", $"/api/boards/{fall.Slug}", null);
+        Assert.That(geloescht.Status, Is.InRange(200, 299), geloescht.Inhalt);
+        var unbekannt = Aufrufe(fall with { Aufgabe = Guid.NewGuid() });
+        var aufrufe = Aufrufe(fall);
+
+        var vorher = await Datenbankstand.LiesAsync(Welt.Verbindung);
+        var dritteZellen = 0;
+        for (var index = 0; index < Aufgabenwege; index++)
+        {
+            var alsJb = Antwortbild.Von(await Welt.RufeAlsJbMitSitzungAsync(aufrufe[index].Methode, aufrufe[index].Pfad, aufrufe[index].Koerper));
+            var alsJbUnbekannt = Antwortbild.Von(await Welt.RufeAlsJbMitSitzungAsync(unbekannt[index].Methode, unbekannt[index].Pfad, unbekannt[index].Koerper));
+            if (alsJb.Status is 404 or 409)
+            {
+                dritteZellen++;
+            }
+
+            if (alsJb != alsJbUnbekannt)
+            {
+                abweichungen.Add(new($"{aufrufe[index].Methode} {aufrufe[index].Name}", $"Altakte-Aufgabe: jb (Recht bleibt) bekommt {alsJb}, für eine unbekannte GUID {alsJbUnbekannt}"));
+            }
+        }
+
+        var nachJb = await Datenbankstand.LiesAsync(Welt.Verbindung);
+        if (vorher.Abweichungen(nachJb).Count > 0)
+        {
+            abweichungen.Add(new("Altakte-Aufgabe", $"jb hat die Aufgabe auf dem gelöschten Board geändert ({string.Join(", ", vorher.Abweichungen(nachJb))})"));
+        }
+
+        Assert.That(dritteZellen, Is.EqualTo(Aufgabenwege), "Positivkontrolle: jb bekommt auf allen Aufgabenwegen 404 oder 409 (vorher gaben alle 17 Zellen für mi 404 oder 409)");
+
+        var fortschritt = Koerper(new { prozent = 40, kurzstatus = "Anleger" });
+        var alsMi = await Welt.RufeAlsMiAsync("PUT", $"/api/aufgaben/{fall.Aufgabe}/fortschritt", fortschritt);
+        var alsSa = await sa.MitSitzungAsync("PUT", $"/api/aufgaben/{fall.Aufgabe}/fortschritt", Koerper(new { prozent = 50, kurzstatus = "Superadmin" }));
+        var leseMi = await Welt.RufeAlsMiAsync("GET", $"/api/aufgaben/{fall.Aufgabe}", null);
+        var leseSa = await sa.MitSitzungAsync("GET", $"/api/aufgaben/{fall.Aufgabe}", null);
+        var leseJb = await Welt.RufeAlsJbMitSitzungAsync("GET", $"/api/aufgaben/{fall.Aufgabe}", null);
+        if (alsMi.Status is < 200 or >= 300 || alsSa.Status is < 200 or >= 300)
+        {
+            abweichungen.Add(new("PUT …/fortschritt", $"Aufgabe nur auf gelöschtem Board: mi (Anleger) {alsMi.Status}, sa {alsSa.Status} — erwartet Erfolg"));
+        }
+
+        if (leseMi.Status != 200 || leseSa.Status != 200 || leseJb.Status != 404)
+        {
+            abweichungen.Add(new("GET /api/aufgaben/{guid}", $"Aufgabe nur auf gelöschtem Board: mi {leseMi.Status}, sa {leseSa.Status} (erwartet 200), jb {leseJb.Status} (erwartet 404)"));
+        }
+
+        var stand = await Datenbankleser.LiesIntAsync(Welt.Verbindung, $"SELECT COUNT(*) FROM dbo.AufgabeFortschritt WHERE AufgabeId = '{fall.Aufgabe}' AND Prozent = 50;");
+        if (stand != 1)
+        {
+            abweichungen.Add(new("PUT …/fortschritt", "Aufgabe nur auf gelöschtem Board: der Fachstand trägt nicht den Fortschritt, den sa zuletzt gesetzt hat"));
+        }
+
+        return abweichungen;
+    }
 
     // S6.5–S6.7: „Altsystem“ archiviert; S6.3: nicht im Umschalter, wohl in der Archivliste.
     public async Task<IReadOnlyList<Abweichung>> PruefeArchiviertesBoardAsync()
     {
-        var abweichungen = (await PruefeVerborgenesBoardAsync("Altsystem", loeschen: false)).ToList();
+        var abweichungen = (await PruefeVerborgenesBoardAsync("Altsystem", loeschen: false, vonWeg: 0)).ToList();
         abweichungen.AddRange(await PruefeUmschalterUndArchivlisteAsync());
         return abweichungen;
     }
@@ -47,39 +112,58 @@ internal sealed class AufgabenOhneAktivesBoard(Superadminzugang sa)
         return abweichungen;
     }
 
-    // S6.2/S6.6 mit der Ausnahme: eine Aufgabe ohne jede Platzzeile ändert `sa` weiter (Fortschritt gelingt), mi bekommt 404; `sa` liest sie auch.
+    // Eine Aufgabe auf gar keinem Board: ihr Anleger und `sa` ändern und lesen sie; eine dritte Person (mi, wenn jb die Aufgabe angelegt hat) bekommt 404 und ändert nichts.
+    // Der Anleger-Fall: mi hat sie angelegt (R00172).
     public async Task<IReadOnlyList<Abweichung>> PruefeVerwaisteAufgabeAsync()
     {
         var abweichungen = new List<Abweichung>();
-        var fall = await BaueFallAsync("Waise");
-        await Superadminzugang.FuehreAusAsync(Welt.Verbindung, $"DELETE FROM dbo.Platz WHERE AufgabeId = '{fall.Aufgabe}';");
-        var plaetze = await Datenbankleser.LiesIntAsync(Welt.Verbindung, $"SELECT COUNT(*) FROM dbo.Platz WHERE AufgabeId = '{fall.Aufgabe}';");
-        Assert.That(plaetze, Is.Zero, "Vorbedingung: die Aufgabe liegt auf gar keinem Board");
+        var fremde = await BaueFallAsync("Waise");
+        await EntferneAllePlatzzeilenAsync(fremde.Aufgabe);
+        var jb = await Datenbankleser.BenutzerIdAsync(Welt.Verbindung, AufgabeAnlegen.Jb);
+        await Superadminzugang.FuehreAusAsync(Welt.Verbindung, $"UPDATE dbo.Aufgabe SET AngelegtVonBenutzerId = {jb} WHERE Id = '{fremde.Aufgabe}';");
 
         var fortschritt = Koerper(new { prozent = 40, kurzstatus = "Waise" });
-        var alsMi = await Welt.RufeAlsMiAsync("PUT", $"/api/aufgaben/{fall.Aufgabe}/fortschritt", fortschritt);
-        var alsSa = await sa.MitSitzungAsync("PUT", $"/api/aufgaben/{fall.Aufgabe}/fortschritt", fortschritt);
+        var alsMi = await Welt.RufeAlsMiAsync("PUT", $"/api/aufgaben/{fremde.Aufgabe}/fortschritt", fortschritt);
+        var alsSa = await sa.MitSitzungAsync("PUT", $"/api/aufgaben/{fremde.Aufgabe}/fortschritt", fortschritt);
         if (alsMi.Status != 404)
         {
-            abweichungen.Add(new("PUT …/fortschritt", $"mi bekommt für die verwaiste Aufgabe {alsMi.Status} statt 404: {alsMi.Inhalt}"));
+            abweichungen.Add(new("PUT …/fortschritt", $"mi bekommt für die Aufgabe ohne Board eines anderen {alsMi.Status} statt 404: {alsMi.Inhalt}"));
         }
 
         if (alsSa.Status is < 200 or >= 300)
         {
-            abweichungen.Add(new("PUT …/fortschritt", $"sa ändert die verwaiste Aufgabe nicht: {alsSa.Status} {alsSa.Inhalt}"));
+            abweichungen.Add(new("PUT …/fortschritt", $"sa ändert die Aufgabe ohne Board nicht: {alsSa.Status} {alsSa.Inhalt}"));
         }
 
-        var leseMi = await Welt.RufeAlsMiAsync("GET", $"/api/aufgaben/{fall.Aufgabe}", null);
-        var leseSa = await sa.MitSitzungAsync("GET", $"/api/aufgaben/{fall.Aufgabe}", null);
+        var leseMi = await Welt.RufeAlsMiAsync("GET", $"/api/aufgaben/{fremde.Aufgabe}", null);
+        var leseSa = await sa.MitSitzungAsync("GET", $"/api/aufgaben/{fremde.Aufgabe}", null);
         if (leseMi.Status != 404 || leseSa.Status != 200)
         {
-            abweichungen.Add(new("GET /api/aufgaben/{guid}", $"verwaiste Aufgabe: mi {leseMi.Status} (erwartet 404), sa {leseSa.Status} (erwartet 200)"));
+            abweichungen.Add(new("GET /api/aufgaben/{guid}", $"Aufgabe ohne Board eines anderen: mi {leseMi.Status} (erwartet 404), sa {leseSa.Status} (erwartet 200)"));
+        }
+
+        var eigene = await BaueFallAsync("Waise-eigen");
+        await EntferneAllePlatzzeilenAsync(eigene.Aufgabe);
+        var eigenAlsMi = await Welt.RufeAlsMiAsync("PUT", $"/api/aufgaben/{eigene.Aufgabe}/fortschritt", fortschritt);
+        var eigenLeseMi = await Welt.RufeAlsMiAsync("GET", $"/api/aufgaben/{eigene.Aufgabe}", null);
+        var eigenLeseJb = await Welt.RufeAlsJbMitSitzungAsync("GET", $"/api/aufgaben/{eigene.Aufgabe}", null);
+        if (eigenAlsMi.Status is < 200 or >= 300 || eigenLeseMi.Status != 200 || eigenLeseJb.Status != 404)
+        {
+            abweichungen.Add(new("Aufgabe ohne Board von mi", $"mi ändert {eigenAlsMi.Status} und liest {eigenLeseMi.Status} (erwartet Erfolg), jb liest {eigenLeseJb.Status} (erwartet 404)"));
         }
 
         return abweichungen;
     }
 
-    private async Task<IReadOnlyList<Abweichung>> PruefeVerborgenesBoardAsync(string titel, bool loeschen)
+    private async Task EntferneAllePlatzzeilenAsync(Guid aufgabe)
+    {
+        await Superadminzugang.FuehreAusAsync(Welt.Verbindung, $"DELETE FROM dbo.Platz WHERE AufgabeId = '{aufgabe}';");
+        var plaetze = await Datenbankleser.LiesIntAsync(Welt.Verbindung, $"SELECT COUNT(*) FROM dbo.Platz WHERE AufgabeId = '{aufgabe}';");
+        Assert.That(plaetze, Is.Zero, "Vorbedingung: die Aufgabe liegt auf gar keinem Board");
+    }
+
+    // Die Aufrufe ab `vonWeg` (Aufgabenwege davor entfallen, wenn die Aufgabe auf dem gelöschten Board für ihren Anleger gilt).
+    private async Task<IReadOnlyList<Abweichung>> PruefeVerborgenesBoardAsync(string titel, bool loeschen, int vonWeg)
     {
         var abweichungen = new List<Abweichung>();
         var fall = await BaueFallAsync(titel);
@@ -88,7 +172,7 @@ internal sealed class AufgabenOhneAktivesBoard(Superadminzugang sa)
         Assert.That(verborgen.Status, Is.InRange(200, 299), verborgen.Inhalt);
 
         var vorher = await Datenbankstand.LiesAsync(Welt.Verbindung);
-        var aufrufe = Aufrufe(fall);
+        var aufrufe = Aufrufe(fall).Skip(vonWeg).ToList();
         var bildMi = new List<Antwortbild>();
         foreach (var aufruf in aufrufe)
         {

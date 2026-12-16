@@ -24,13 +24,15 @@ internal static class Aufgabenlisteendpunkt
     {
         Func<HttpContext, Task<IResult>> liesListe = kontext => LiesAsync(kontext, lesen);
         app.MapGet(Pfad, liesListe).Wirkung(Wirkungen.Sichtbare).AuchMitKey()
-            .Beschreibe("Liest die Aufgaben, die der Aufrufer sieht, neueste zuerst, seitenweise und gefiltert; jeder Name höchstens einmal.")
+            .Beschreibe("Liest die Aufgaben, die der Aufrufer sieht, neueste zuerst, seitenweise und gefiltert; jeder Name höchstens einmal. Aufgaben ohne Board siehst du nur, wenn du sie angelegt hast.")
             .Abfrage("board", "Kennung eines Boards, das der Aufrufer sieht.")
             .Abfragezahl("spalte", "Id einer Spalte dieses Boards; nur zusammen mit board.")
             .Abfrage("klasse", "Schlüssel einer Klasse oder none für Aufgaben ohne Klasse.")
             .Abfrage("signal", "Schlüssel eines Signals oder any für Aufgaben mit mindestens einem Signal.")
             .Abfrage("zustaendige", "Kürzel einer Person, die zuständig ist.")
             .Abfrage("label", "Label, höchstens 100 Codepunkte, Groß und klein gleich.")
+            .Abfrage("ohneboard", "Nur der Wert ja: nur Aufgaben ohne Board, die du angelegt hast; nicht zusammen mit board oder spalte. Beispiel: ohneboard=ja.")
+            .Abfrage("gesamt", "Nur der Wert ja: die erste Seite nennt zusätzlich die Zahl aller passenden Aufgaben (gesamt); nicht zusammen mit nach. Beispiel: gesamt=ja.")
             .Abfrage("nach", "Cursor aus weiter der vorigen Seite.")
             .Abfragezahl("limit", "1 bis 200 Aufgaben je Seite (Vorgabe 50).")
             .Produces<Aufgabenlisteantwort>()

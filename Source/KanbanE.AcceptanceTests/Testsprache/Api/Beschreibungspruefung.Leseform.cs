@@ -137,7 +137,8 @@ internal sealed partial class Beschreibungspruefung
             // I0035: eine doppelte Angabe gehört zur Form der Anfrage (Namen vor Werten), auch bei limit und nach; die Wertprüfungen stehen in AufgabenlisteUeberDieApiTests.
             new("/api/aufgaben", "/api/aufgaben", "?limit=1",
                 [.. new[] { "board", "spalte", "klasse", "signal", "zustaendige", "label", "nach", "limit" }
-                    .Select(name => new Einzelparameter(name, "lesen.filter-ungueltig", "1", "1"))]),
+                    .Select(name => new Einzelparameter(name, "lesen.filter-ungueltig", "1", "1")),
+                    .. new[] { "ohneboard", "gesamt" }.Select(name => new Einzelparameter(name, "lesen.filter-ungueltig", "ja", "ja"))]),
             // I0043: wie die Liste der Aufgaben — eine doppelte Angabe gehört zur Form (Namen vor Werten); die Wertprüfungen stehen in SpaltenwechselUeberDieApiTests.
             new("/api/boards/{slug}/spaltenwechsel", "/api/boards/vertrag/spaltenwechsel", "?limit=1",
                 [.. new[] { "aufgabe", "ab", "bis", "nachSpalte", "nach", "limit" }

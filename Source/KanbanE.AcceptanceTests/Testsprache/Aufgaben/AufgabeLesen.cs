@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testsprache.Superadmin;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -53,6 +54,17 @@ internal sealed partial class AufgabeLesen : IAsyncDisposable
             await welt.DisposeAsync();
             throw;
         }
+    }
+
+    // „Gegeben <anleger> hat eine Aufgabe ohne Board angelegt“ (I0128 B1846, ADR-0123): angelegt über den Weg der Anwendung, danach nimmt die Welt die Platzzeile über die Datenbank weg
+    // (kein Weg der API tut das, „Von Board nehmen“ ist I0129). Der Anleger ist der Benutzer des Cookies; `zustaendige` sind Kürzel von Personen (sehen darf sie keiner von ihnen).
+    public async Task<Guid> GegebenHatEineAufgabeOhneBoardAngelegtAsync(string cookie, string titel, params string[] zustaendige)
+    {
+        var aufgabe = await LegeAnAsync(cookie, titel, AufgabeAnlegen.Board, "Zu erledigen", zustaendige);
+        await Superadminzugang.FuehreAusAsync(_welt.Testdatenbank, $"DELETE FROM dbo.Platz WHERE AufgabeId = '{aufgabe}';");
+        var plaetze = await Datenbankleser.LiesIntAsync(_welt.Testdatenbank, $"SELECT COUNT(*) FROM dbo.Platz WHERE AufgabeId = '{aufgabe}';");
+        Assert.That(plaetze, Is.Zero, "Vorbedingung: die Aufgabe liegt auf gar keinem Board");
+        return aufgabe;
     }
 
     public Task<string> MiAsync() => _welt.MiAsync();

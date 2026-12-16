@@ -91,6 +91,20 @@ public sealed class AufgabenlisteUeberDieApiTests
     [TestCase("?board=personal", 404, "board.nicht-gefunden")]
     [TestCase("?board=gibt-es-nicht", 404, "board.nicht-gefunden")]
     [TestCase("?board=entwicklung&spalte=999999", 404, "spalte.nicht-gefunden")]
+    [TestCase("?ohneboard=nein", 400, "lesen.filter-ungueltig")]
+    [TestCase("?ohneboard=", 400, "lesen.filter-ungueltig")]
+    [TestCase("?ohneboard", 400, "lesen.filter-ungueltig")]
+    [TestCase("?ohneboard=JA", 400, "lesen.filter-ungueltig")]
+    [TestCase("?ohneboard=ja&ohneboard=ja", 400, "lesen.filter-ungueltig")]
+    [TestCase("?gesamt=1", 400, "lesen.filter-ungueltig")]
+    [TestCase("?gesamt=true", 400, "lesen.filter-ungueltig")]
+    [TestCase("?gesamt=ja&gesamt=ja", 400, "lesen.filter-ungueltig")]
+    [TestCase("?ohneboard=ja&board=entwicklung", 400, "lesen.filter-ungueltig")]
+    [TestCase("?ohneboard=ja&board=gibt-es-nicht", 400, "lesen.filter-ungueltig")]
+    [TestCase("?ohneboard=ja&spalte=1", 400, "lesen.filter-ungueltig")]
+    [TestCase("?ohneboard=ja&board=entwicklung&spalte=1", 400, "lesen.filter-ungueltig")]
+    [TestCase("?gesamt=ja&nach=!!!", 400, "lesen.filter-ungueltig")]
+    [TestCase("?gesamt=ja&nach=", 400, "lesen.filter-ungueltig")]
     [TestCase("?klasse=gibt-es-nicht", 400, "lesen.filter-ungueltig")]
     [TestCase("?zustaendige=nie", 400, "lesen.filter-ungueltig")]
     public async Task A6_E_Wenn_die_Abfrage_falsch_ist_dann_antwortet_die_Liste_mit_dem_Code_der_Matrix(string abfrage, int status, string fehler)
@@ -232,6 +246,109 @@ public sealed class AufgabenlisteUeberDieApiTests
         Assert.That((guidAlsKreis.Status, guidAlsKreis.Inhalt), Is.EqualTo((404, AufgabeLesen.NichtGefunden)), "ein Guid-Text ist ein gültiger Slug, aber kein Kreis");
     }
 
+    // B1850 (R00172, ADR-0123 Entscheidung 4): `gesamt=ja` nennt die Zahl auf der ersten Seite, sonst fehlt das Feld; Sitzung und Key lesen dasselbe.
+    [Test]
+    public async Task K1_Wenn_gesamt_ja_gesetzt_wird_dann_nennt_die_erste_Seite_die_Zahl_mit_Sitzung_und_Key_und_sonst_fehlt_das_Feld()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var key = await fall.GegebenMiHatEinenKeyAsync();
+        await fall.GegebenHatEineAufgabeOhneBoardAngelegtAsync(mi, "Ohne Board 1");
+
+        var ohne = AufgabeLesen.DannIstGelesen(await fall.WennDieListeGelesenWirdAsync(mi));
+        var mitSitzung = await fall.WennDieListeGelesenWirdAsync(mi, "?gesamt=ja");
+        var mitKey = await fall.WennDieListeGelesenWirdAsync(null, "?gesamt=ja", autorisierung: key);
+        var erste = AufgabeLesen.DannIstGelesen(await fall.WennDieListeGelesenWirdAsync(mi, "?gesamt=ja&limit=1"));
+        var zweite = AufgabeLesen.DannIstGelesen(await fall.WennDieListeGelesenWirdAsync(mi, "?limit=1&nach=" + Uri.EscapeDataString(erste.GetProperty("weiter").GetString()!)));
+
+        var liste = AufgabeLesen.DannIstGelesen(mitSitzung);
+        Assert.That(AufgabeLesen.Felder(ohne), Is.EqualTo(new[] { "aufgaben", "weiter" }), "ohne gesamt=ja fehlt das Feld ganz");
+        Assert.That(AufgabeLesen.Felder(liste), Is.EqualTo(new[] { "aufgaben", "gesamt", "weiter" }));
+        Assert.That(liste.GetProperty("gesamt").GetInt32(), Is.EqualTo(3), "Rechnung, Login und die eigene Aufgabe ohne Board");
+        Assert.That(mitKey.Inhalt, Is.EqualTo(mitSitzung.Inhalt), "Sitzung und Key lesen dasselbe");
+        Assert.That(erste.GetProperty("aufgaben").GetArrayLength(), Is.EqualTo(1));
+        Assert.That(erste.GetProperty("gesamt").GetInt32(), Is.EqualTo(3), "die Zahl hängt nicht vom limit ab");
+        Assert.That(erste.GetProperty("weiter").ValueKind, Is.EqualTo(JsonValueKind.String));
+        Assert.That(AufgabeLesen.Felder(zweite), Is.EqualTo(new[] { "aufgaben", "weiter" }), "die Folgeseite trägt keine Zahl");
+    }
+
+    // B1846, B1850 (Angriffsmatrix I0128 B, E, G): die eigene Aufgabe ohne Board steht in der Liste, mit `ohneboard=ja` allein; Dritte sehen sie nicht, auch nicht der Zuständige;
+    // der Superadmin sieht jede.
+    [Test]
+    public async Task E4_Wenn_mi_eine_Aufgabe_ohne_Board_angelegt_hat_dann_sehen_sie_mi_und_der_Superadmin_aber_nicht_jb_auch_nicht_als_Zustaendiger()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var jb = await fall.JbAsync();
+        await fall.GegebenHatEineAufgabeOhneBoardAngelegtAsync(mi, "Ohne Board 1", "jb");
+
+        var miAlle = AufgabeLesen.DannIstGelesen(await fall.WennDieListeGelesenWirdAsync(mi));
+        var miNur = AufgabeLesen.DannIstGelesen(await fall.WennDieListeGelesenWirdAsync(mi, "?ohneboard=ja&gesamt=ja"));
+        var jbNur = AufgabeLesen.DannIstGelesen(await fall.WennDieListeGelesenWirdAsync(jb, "?ohneboard=ja&gesamt=ja"));
+        var jbAlle = AufgabeLesen.DannIstGelesen(await fall.WennDieListeGelesenWirdAsync(jb, "?gesamt=ja"));
+        var saNur = AufgabeLesen.DannIstGelesen(await fall.WennDieListeGelesenWirdAsync(fall.Superadmin, "?ohneboard=ja&gesamt=ja"));
+
+        Assert.That(miAlle.GetProperty("aufgaben").EnumerateArray().Select(element => element.GetProperty("titel").GetString()),
+            Is.EqualTo(new[] { "Ohne Board 1", "Rechnung prüfen", "Login reparieren" }), "neueste zuerst, die Aufgabe ohne Board zuletzt angelegt");
+        Assert.That(miAlle.GetProperty("aufgaben")[0].GetProperty("boards").GetArrayLength(), Is.Zero);
+        Assert.That(miNur.GetProperty("aufgaben").GetArrayLength(), Is.EqualTo(1));
+        Assert.That(miNur.GetProperty("gesamt").GetInt32(), Is.EqualTo(1));
+        Assert.That(jbNur.GetProperty("aufgaben").GetArrayLength(), Is.Zero);
+        Assert.That(jbNur.GetProperty("gesamt").GetInt32(), Is.Zero);
+        Assert.That(jbAlle.GetProperty("aufgaben").EnumerateArray().Select(element => element.GetProperty("titel").GetString()), Does.Not.Contain("Ohne Board 1"));
+        Assert.That(saNur.GetProperty("gesamt").GetInt32(), Is.EqualTo(1));
+    }
+
+    // B1851 (Differenztest, Matrix G5): die Aufgabe ohne Board von mi ändert für jb weder Seite noch weiter noch Zahl — Byte für Byte, mit Sitzung.
+    [Test]
+    public async Task D1_Wenn_mi_eine_Aufgabe_ohne_Board_anlegt_dann_ist_die_Antwort_fuer_jb_byte_gleich()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var jb = await fall.JbAsync();
+        string[] abfragen = ["", "?gesamt=ja", "?limit=1", "?limit=1&gesamt=ja", "?ohneboard=ja", "?ohneboard=ja&gesamt=ja", "?zustaendige=mi&gesamt=ja"];
+        var vorher = new List<string>();
+        foreach (var abfrage in abfragen)
+        {
+            vorher.Add((await fall.WennDieListeGelesenWirdAsync(jb, abfrage)).Inhalt);
+        }
+
+        await fall.GegebenHatEineAufgabeOhneBoardAngelegtAsync(mi, "Ohne Board 1", "jb");
+        var nachher = new List<string>();
+        foreach (var abfrage in abfragen)
+        {
+            nachher.Add((await fall.WennDieListeGelesenWirdAsync(jb, abfrage)).Inhalt);
+        }
+
+        Assert.That(nachher, Is.EqualTo(vorher));
+        Assert.That(nachher.All(inhalt => !inhalt.Contains("Ohne Board 1", StringComparison.Ordinal)), Is.True);
+    }
+
+    // B1850 (Matrix J4): das Protokoll der Liste nennt von `ohneboard` und `gesamt` nur die Namen, nie einen Wert.
+    [Test]
+    public async Task J4_Wenn_ohneboard_und_gesamt_gesetzt_sind_dann_nennt_das_Protokoll_nur_die_Namen()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync(logStufe: "Debug");
+        var mi = await fall.MiAsync();
+
+        var antwort = await fall.WennDieListeGelesenWirdAsync(mi, "?ohneboard=ja&gesamt=ja&limit=4");
+
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        var frist = DateTime.UtcNow.AddSeconds(15);
+        var protokoll = fall.GanzesProtokoll();
+        while (!protokoll.Any(zeile => zeile.Contains("aufgaben.liste", StringComparison.Ordinal) && zeile.Contains("limit=4", StringComparison.Ordinal)) && DateTime.UtcNow < frist)
+        {
+            await Task.Delay(200);
+            protokoll = fall.GanzesProtokoll();
+        }
+
+        var zeilen = protokoll.Where(zeile => zeile.Contains("aufgaben.liste", StringComparison.Ordinal) && zeile.Contains("limit=4", StringComparison.Ordinal)).ToList();
+        Assert.That(zeilen, Is.Not.Empty, "Positivkontrolle: die Zeile der Liste ist da");
+        Assert.That(zeilen.Any(zeile => zeile.Contains("ohneboard", StringComparison.Ordinal) && zeile.Contains("gesamt", StringComparison.Ordinal)), Is.True, "die Filternamen stehen da");
+        Assert.That(zeilen, Is.All.Matches<string>(zeile => !zeile.Contains("ohneboard=", StringComparison.Ordinal) && !zeile.Contains("gesamt=", StringComparison.Ordinal)
+            && !zeile.Contains("=ja", StringComparison.Ordinal)), "nur die Namen, kein Wert");
+    }
+
     // G3: kein Wert des Aufrufers im Protokoll — nicht in der Liste, nicht im Kreis oder in der Nummer des Direktwegs.
     [Test]
     public async Task G3_G4_Wenn_Marken_in_Filtern_Cursor_Kreis_und_Nummer_stehen_dann_steht_keine_im_Protokoll_aber_die_Liste_nennt_die_Filternamen()
@@ -239,7 +356,7 @@ public sealed class AufgabenlisteUeberDieApiTests
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync(logStufe: "Debug");
         var mi = await fall.MiAsync();
 
-        foreach (var abfrage in new[] { $"?board={Marke}", $"?label={Marke}", $"?zustaendige={Marke}", $"?klasse={Marke}", $"?signal={Marke}", $"?nach={Marke}", $"?spalte={Marke}&board=entwicklung", $"?{Marke}=1" })
+        foreach (var abfrage in new[] { $"?ohneboard={Marke}", $"?gesamt={Marke}", $"?ohneboard=ja&board={Marke}", $"?gesamt=ja&nach={Marke}", $"?board={Marke}", $"?label={Marke}", $"?zustaendige={Marke}", $"?klasse={Marke}", $"?signal={Marke}", $"?nach={Marke}", $"?spalte={Marke}&board=entwicklung", $"?{Marke}=1" })
         {
             await fall.WennDieListeGelesenWirdAsync(mi, abfrage);
         }

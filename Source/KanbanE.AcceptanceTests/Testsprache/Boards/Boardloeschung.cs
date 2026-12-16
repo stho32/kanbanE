@@ -67,23 +67,31 @@ internal sealed class Boardloeschung(Rechtevergabe welt, BoardLoeschApi api, Gui
             await api.PruefeVerborgenAsync(cookie, null);
             await api.PruefeBeschriebeneBoardwegeAsync(cookie, null, wer == "sa");
             await api.PruefeStromUndAnlegenWieUnbekanntAsync(cookie, null);
-            // PO #93 (Zeile 517): eine Aufgabe nur auf einem gelöschten Board ist für jeden verborgen, auch für `sa`; nur die Aufgabe ohne jede Platzzeile liest `sa` weiter.
-            await api.PruefeNurHierAufgabeVerborgenAsync(karten[0], "altsystem#1", cookie, null);
+            // ADR-0123 Nachtrag (PO #128, löst PO #93 Zeile 517 ab): eine Aufgabe nur auf einem gelöschten Board ist „ohne Board“ — mi (Anleger, Rechtezeile bleibt) und `sa` lesen sie
+            // über die GUID, den Kreis des gelöschten Boards nur `sa`; für tk, jb und ab (Dritte, auch mit verbliebenem Recht) ist sie verborgen.
+            if (wer is "mi" or "sa")
+            {
+                await api.PruefeAufgabeOhneBoardLesbarAsync(karten[0], "altsystem#1", nummernwegOffen: wer == "sa", cookie, null);
+            }
+            else
+            {
+                await api.PruefeNurHierAufgabeVerborgenAsync(karten[0], "altsystem#1", cookie, null);
+            }
         }
 
         var key = await welt.KeyVonAsync("mi");
         await api.PruefeVerborgenAsync(null, key);
         await api.PruefeBeschriebeneBoardwegeAsync(null, key, false);
         await api.PruefeStromUndAnlegenWieUnbekanntAsync(null, key);
-        await api.PruefeNurHierAufgabeVerborgenAsync(karten[0], "altsystem#1", null, key);
+        await api.PruefeAufgabeOhneBoardLesbarAsync(karten[0], "altsystem#1", nummernwegOffen: false, null, key);
         await api.PruefeBeschriebeneBoardwegeAsync(null, await welt.KeyVonAsync("sa"), true);
         await api.PruefeZweitesLoeschenAsync(welt.Cookie("mi"));
     }
 
     public async Task DannBestehenAlleAufgabenWeiterAsync()
     {
-        // Die Aufgaben bleiben: die Zeilen stehen weiter in der Datenbank, die auf dem zweiten Board liegende bleibt lesbar; die nur auf dem gelöschten Board liegenden
-        // liest niemand mehr (PO #93, Zeile 517) — auch `sa` nicht, denn sie sind nicht verwaist (ihre Platzzeile steht noch).
+        // Die Aufgaben bleiben: die Zeilen stehen weiter in der Datenbank, die auf dem zweiten Board liegende bleibt lesbar; die nur auf dem gelöschten Board liegenden sind „ohne Board“
+        // (ADR-0123 Nachtrag, PO #128): `sa` liest sie, auch über den Kreis des gelöschten Boards, Dritte nicht.
         foreach (var karte in karten)
         {
             var zeilen = await Datenbankleser.LiesIntAsync(welt.Verbindung, $"SELECT COUNT(*) FROM dbo.Aufgabe WHERE Id = '{karte}';");
@@ -91,8 +99,9 @@ internal sealed class Boardloeschung(Rechtevergabe welt, BoardLoeschApi api, Gui
         }
 
         await api.PruefeAufgabeOhneKreisAsync(welt.Cookie("tk"), welt.Cookie("sa"), karten[1], "altsystem#2", ["bau"]);
-        await api.PruefeNurHierAufgabeVerborgenAsync(karten[0], "altsystem#1", welt.Cookie("sa"), null);
-        await api.PruefeNurHierAufgabeVerborgenAsync(karten[2], "altsystem#3", welt.Cookie("sa"), null);
+        await api.PruefeAufgabeOhneBoardLesbarAsync(karten[0], "altsystem#1", nummernwegOffen: true, welt.Cookie("sa"), null);
+        await api.PruefeAufgabeOhneBoardLesbarAsync(karten[2], "altsystem#3", nummernwegOffen: true, welt.Cookie("sa"), null);
+        await api.PruefeNurHierAufgabeVerborgenAsync(karten[0], "altsystem#1", welt.Cookie("jb"), null);
     }
 
     public async Task DannHiesseDieNaechsteAufgabeImKreisAltsystemNummerVierAsync()
@@ -210,13 +219,15 @@ internal sealed class Boardloeschung(Rechtevergabe welt, BoardLoeschApi api, Gui
         var tom = welt.Cookie("tk");
         var key = await welt.KeyVonAsync("mi");
         await api.PruefeSchreibenOhneBoardAsync(karten[0], tom, null);
-        await api.PruefeSchreibenOhneBoardAsync(karten[0], null, key);
         await api.PruefeBewegenAufGeloeschtesBoardAsync(karten[1], tom, null);
         await api.PruefeBewegenAufGeloeschtesBoardAsync(karten[1], null, key);
         await api.PruefeAusgliedernAufGeloeschtesBoardAsync(karten[1], teilaufgabe, version, tom, null);
         await api.PruefeAusgliedernAufGeloeschtesBoardAsync(karten[1], teilaufgabe, version, null, key);
         Assert.That(await Loeschbestand.BestandOhneLoeschauditAsync(welt.Verbindung), Is.EqualTo(bevorGeschriebenWird));
         Assert.That(await Loeschbestand.HistorieAsync(welt.Verbindung), Is.EqualTo(historienstand));
+
+        // Der Anleger (Key von mi, seine Rechtezeile bleibt) ändert die Aufgabe ohne Board — nach den Proben der Dritten, die nichts ändern durften.
+        await api.PruefeAnlegerSchreibtAufgabeOhneBoardAsync(karten[0], null, key);
     }
 
     public async Task PruefeHerkunftsgrenzeAsync()

@@ -3,15 +3,16 @@ using KanbanE.AcceptanceTests.Testsprache.Superadmin;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Superadmin;
 
-// I0093 B1393 (R00137 US-2, Angriffsmatrix I0093 S6, PO #93 Zeile 517): gelöschte und archivierte Boards und Aufgaben, die nur dort liegen — `sa` bekommt dieselbe
-// Antwort wie mi; nur die verwaiste Aufgabe ohne jede Platzzeile ändert `sa` weiter. Eine verwaiste Aufgabe lässt sich über die API nicht herstellen (kein Weg
-// nimmt eine Platzzeile weg), die Welt legt sie über die Datenbank an wie die Testwelten der Zweitplätze.
+// I0093 B1393 (R00137 US-2, Angriffsmatrix I0093 S6), nachgeführt in I0128 B1861 (ADR-0123 Nachtrag, PO #128 Zeilen 591 bis 593): gelöschte und archivierte Boards — `sa` bekommt auf
+// den Wegen des Boards dieselbe Antwort wie mi. Eine Aufgabe nur auf einem gelöschten Board oder auf gar keinem Board ist „ohne Board“: ihr Anleger und `sa` ändern und lesen sie, eine
+// dritte Person bekommt 404 wie für eine unbekannte GUID. Eine Aufgabe auf gar keinem Board lässt sich über die API nicht herstellen (kein Weg nimmt eine Platzzeile weg), die Welt legt
+// sie über die Datenbank an wie die Testwelten der Zweitplätze.
 [TestFixture]
 [Category("Akzeptanz")]
 public class GeloeschteUndArchivierteBoardsTests
 {
     [Test]
-    public async Task Wenn_mi_ein_Board_geloescht_hat_dann_bekommt_sa_auf_dem_Board_und_auf_der_Aufgabe_nur_dort_dieselbe_404_wie_mi_und_nichts_aendert_sich()
+    public async Task Wenn_mi_ein_Board_geloescht_hat_dann_bekommt_sa_auf_dem_Board_dieselbe_404_wie_mi_und_die_Aufgabe_nur_dort_lesen_und_aendern_Anleger_und_sa_nicht_aber_Dritte()
     {
         await using var welt = await Eingeladenenwelt.GegebenAsync();
         var sa = await new Superadminzugang(welt).BereiteAsync();
@@ -44,7 +45,7 @@ public class GeloeschteUndArchivierteBoardsTests
     }
 
     [Test]
-    public async Task Wenn_eine_Aufgabe_auf_gar_keinem_Board_liegt_dann_aendert_sa_ihren_Fortschritt_und_mi_bekommt_404()
+    public async Task Wenn_eine_Aufgabe_auf_gar_keinem_Board_liegt_dann_aendern_ihr_Anleger_und_sa_den_Fortschritt_und_eine_dritte_Person_bekommt_404()
     {
         await using var welt = await Eingeladenenwelt.GegebenAsync();
         var sa = await new Superadminzugang(welt).BereiteAsync();

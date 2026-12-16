@@ -115,6 +115,38 @@ internal sealed class BoardLoeschApi(Testinstanz instanz, string slug, string ti
         }
     }
 
+    // ADR-0123 Nachtrag (PO #128): eine Aufgabe nur auf gelöschtem Board ist „ohne Board“. Ihr Anleger (seine Rechtezeile bleibt) und der Superadmin lesen sie über die GUID, `boards`
+    // ist leer. Die Adresse über Kreis und Nummer folgt der Kreissichtbarkeit (ADR-0112): der Kreis eines gelöschten Boards ist nur dem Superadmin sichtbar, dem Anleger bleibt sie 404.
+    public async Task PruefeAufgabeOhneBoardLesbarAsync(Guid aufgabe, string nummer, bool nummernwegOffen, string? cookie, string? key)
+    {
+        var bezug = await LiesAufgabeAsync($"{slug}#99", cookie, key);
+        var ueberGuid = await LiesAufgabeAsync(aufgabe.ToString("D"), cookie, key);
+        Assert.That(ueberGuid.Status, Is.EqualTo(200), ueberGuid.Inhalt);
+        using (var bild = JsonDocument.Parse(ueberGuid.Inhalt))
+        {
+            Assert.That(bild.RootElement.GetProperty("boards").GetArrayLength(), Is.Zero, "die Antwort nennt das gelöschte Board nicht");
+        }
+
+        var ueberNummer = await LiesAufgabeAsync(nummer, cookie, key);
+        if (nummernwegOffen)
+        {
+            Assert.That(ueberNummer.Status, Is.EqualTo(200), ueberNummer.Inhalt);
+        }
+        else
+        {
+            PruefeGleicheAntwort(ueberNummer, bezug, 404, "Aufgabe ohne Board über Kreis und Nummer des gelöschten Boards");
+        }
+    }
+
+    // Der Anleger ändert seine Aufgabe ohne Board (Titel, Fortschritt); jeder Weg gelingt.
+    public async Task PruefeAnlegerSchreibtAufgabeOhneBoardAsync(Guid aufgabe, string? cookie, string? key)
+    {
+        var titel = await SendeAufgabenwegAsync(HttpMethod.Patch, aufgabe, "", """{"titel":"Vom Anleger geändert"}""", cookie, key);
+        Assert.That(titel.Status, Is.EqualTo(200), titel.Inhalt);
+        var fortschritt = await SendeAufgabenwegAsync(HttpMethod.Put, aufgabe, "/fortschritt", """{"prozent":42}""", cookie, key);
+        Assert.That(fortschritt.Status, Is.InRange(200, 299), fortschritt.Inhalt);
+    }
+
     public async Task PruefeStromUndAnlegenWieUnbekanntAsync(string? cookie, string? key)
     {
         var erwartet = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/ereignisse?board={Unbekannt}",

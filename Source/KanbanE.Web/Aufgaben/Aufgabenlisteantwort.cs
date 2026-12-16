@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 using KanbanE.BL.Aufgaben.Liste;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Platzierung;
@@ -8,7 +9,8 @@ namespace KanbanE.Web.Aufgaben;
 
 // Die Antwort der Liste: die Elemente sind die Karte der Boardsicht plus die Boards, die der Aufrufer sieht (nur Slug, Titel und Spalte). Weder Beschreibung noch Kommentare noch
 // Teilaufgaben, kein Eingang und keine Rechte: die Feldliste ist in einem Test festgeschrieben, ein neues Feld macht ihn rot. `weiter` ist der Cursor oder null.
-internal sealed record Aufgabenlisteantwort(ReadOnlyCollection<Aufgabenlisteantwort.Element> Aufgaben, string? Weiter)
+internal sealed record Aufgabenlisteantwort(ReadOnlyCollection<Aufgabenlisteantwort.Element> Aufgaben, string? Weiter,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Gesamt = null)
 {
     public static Aufgabenlisteantwort Aus(Aufgabenseite seite)
     {
@@ -19,7 +21,7 @@ internal sealed record Aufgabenlisteantwort(ReadOnlyCollection<Aufgabenlisteantw
             weiter = seite.Weiter.AlsText();
         }
 
-        return new Aufgabenlisteantwort(elemente.AsReadOnly(), weiter);
+        return new Aufgabenlisteantwort(elemente.AsReadOnly(), weiter, seite.Gesamt);
     }
 
     public sealed record Element(Guid Aufgabe, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<string> Zustaendige, ReadOnlyCollection<string> Signale,
