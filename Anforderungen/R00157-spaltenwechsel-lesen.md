@@ -1,6 +1,6 @@
 ---
 id: R00157
-status: Neu
+status: In Arbeit
 datum: 2026-12-15
 ---
 
@@ -100,24 +100,24 @@ Als Agent, der nur einen Ausschnitt braucht, möchte ich nach Aufgabe, Zeitraum 
 Ebene je Kriterium in Klammern: Integration = gegen den Interactor in-process mit SQL Server; Akzeptanz = über den echten Einstieg (B1635), bzw. die Allquantor-Abtastungen, die den Weg aus der Beschreibung nehmen. Kein Browser.
 
 ### Inhalt und Folge
-- [ ] Gegeben drei Bewegungen von #1 auf „Entwicklung“, wenn ein Agent die Spaltenwechsel des Boards seitenweise liest, dann bekommt er je Wechsel Aufgabe, von, nach, Zeitpunkt und Person in zeitlicher Folge. (Integration)
-- [ ] Gegeben #1 wurde auf „Entwicklung“ angelegt, wenn die Wechsel gelesen werden, dann steht der Zugang als erster Wechsel mit `von: null`; eine inzwischen entfernte Spalte steht mit ihrem Namen und `entfernt: true`. (Integration)
-- [ ] Gegeben ein nachgetragener Wechsel mit Zeitpunkt vor allen anderen, wenn die Wechsel gelesen werden, dann trägt er `zeitpunkt` (fachlich), `geschriebenAm`, `nachgetragen: true` und Person und steht in der zeitlichen Folge an seinem fachlichen Platz. (Integration)
-- [ ] Gegeben `entw` bewegt #1 über den Key von `st`, wenn die Wechsel gelesen werden, dann ist `person` `entw` und `ueber` `st`; kein Element nennt einen Anmeldenamen oder eine Benutzer-Id. (Integration)
+- [x] Gegeben drei Bewegungen von #1 auf „Entwicklung“, wenn ein Agent die Spaltenwechsel des Boards seitenweise liest, dann bekommt er je Wechsel Aufgabe, von, nach, Zeitpunkt und Person in zeitlicher Folge. (Integration)
+- [x] Gegeben #1 wurde auf „Entwicklung“ angelegt, wenn die Wechsel gelesen werden, dann steht der Zugang als erster Wechsel mit `von: null`; eine inzwischen entfernte Spalte steht mit ihrem Namen und `entfernt: true`. (Integration)
+- [x] Gegeben ein nachgetragener Wechsel mit Zeitpunkt vor allen anderen, wenn die Wechsel gelesen werden, dann trägt er `zeitpunkt` (fachlich), `geschriebenAm`, `nachgetragen: true` und Person und steht in der zeitlichen Folge an seinem fachlichen Platz. (Integration)
+- [x] Gegeben `entw` bewegt #1 über den Key von `st`, wenn die Wechsel gelesen werden, dann ist `person` `entw` und `ueber` `st`; kein Element nennt einen Anmeldenamen oder eine Benutzer-Id. (Integration)
 
 ### Seiten
-- [ ] Gegeben 120 Wechsel und eine Gruppe von 20 000 Wechseln mit demselben Zeitpunkt, wenn alle Seiten mit `limit` 1, 50 und 200 gelesen werden, dann kommt jeder Wechsel genau einmal in der Folge (bei 120 und `limit=50`: 50 + 50 + 20, `weiter` auf der dritten Seite `null`), und der Lese-Ort zählt je Seite dieselbe Zahl Abfragen. (Integration)
-- [ ] Gegeben ein unbekannter Name (`lmit`, `Aufgabe`, `vonSpalte`), ein doppelter Name, `limit` 0, 201 oder `01`, ein unlesbarer Cursor oder einer mit 65 Zeichen, eine Zeit ohne Versatz oder `bis` ≤ `ab`, wenn der Weg gerufen wird, dann 400 mit `lesen.filter-ungueltig`, `lesen.limit-ungueltig` bzw. `lesen.cursor-ungueltig`, in der Rangfolge Form → `nach` → `limit` → Board. (Integration)
+- [x] Gegeben 120 Wechsel und eine Gruppe von 20 000 Wechseln mit demselben Zeitpunkt, wenn alle Seiten mit `limit` 1, 50 und 200 gelesen werden, dann kommt jeder Wechsel genau einmal in der Folge (bei 120 und `limit=50`: 50 + 50 + 20, `weiter` auf der dritten Seite `null`), und der Lese-Ort zählt je Seite dieselbe Zahl Abfragen. (Integration)
+- [x] Gegeben ein unbekannter Name (`lmit`, `Aufgabe`, `vonSpalte`), ein doppelter Name, `limit` 0, 201 oder `01`, ein unlesbarer Cursor oder einer mit 65 Zeichen, eine Zeit ohne Versatz oder `bis` ≤ `ab`, wenn der Weg gerufen wird, dann 400 mit `lesen.filter-ungueltig`, `lesen.limit-ungueltig` bzw. `lesen.cursor-ungueltig`, in der Rangfolge Form → `nach` → `limit` → Board. (Integration)
 
 ### Filter
-- [ ] Gegeben Wechsel am 1., 2. und 3. Dezember, zwei davon nach „Prüfung“, wenn `ab=2026-12-02T00:00:00+01:00&bis=2026-12-03T00:00:00+01:00`, `nachSpalte` oder `aufgabe` gesetzt wird, dann kommen genau die passenden Wechsel; eine Aufgabe oder Spalte, die es nur auf einem unsichtbaren Board gibt, ergibt dieselbe leere Seite wie ein Wert, den es nirgends gibt. (Integration)
+- [x] Gegeben Wechsel am 1., 2. und 3. Dezember, zwei davon nach „Prüfung“, wenn `ab=2026-12-02T00:00:00+01:00&bis=2026-12-03T00:00:00+01:00`, `nachSpalte` oder `aufgabe` gesetzt wird, dann kommen genau die passenden Wechsel; eine Aufgabe oder Spalte, die es nur auf einem unsichtbaren Board gibt, ergibt dieselbe leere Seite wie ein Wert, den es nirgends gibt. (Integration)
 
 ### Nur Sichtbares
-- [ ] Gegeben `jb` sieht „Personal“ nicht, wenn er die Wechsel von „Personal“, eines unbekannten, eines archivierten und eines gelöschten Boards liest, dann viermal dieselbe 404 `board.nicht-gefunden`, byte-gleich; und die Antwort für „Entwicklung“ ist mit und ohne Wechsel auf „Personal“ byte-gleich bis auf genau `nr`, `weiter` und `nach` (Ausnahme 9). (Akzeptanz)
-- [ ] Gegeben #3 hat „Entwicklung“ verlassen und liegt nur auf „Personal“, wenn `jb` die Wechsel von „Entwicklung“ liest, dann nennt `aufgabe` für #3 nur die Kennung, ohne Nummer und Titel. (Integration)
+- [x] Gegeben `jb` sieht „Personal“ nicht, wenn er die Wechsel von „Personal“, eines unbekannten, eines archivierten und eines gelöschten Boards liest, dann viermal dieselbe 404 `board.nicht-gefunden`, byte-gleich; und die Antwort für „Entwicklung“ ist mit und ohne Wechsel auf „Personal“ byte-gleich bis auf genau `nr`, `weiter` und `nach` (Ausnahme 9). (Akzeptanz)
+- [x] Gegeben #3 hat „Entwicklung“ verlassen und liegt nur auf „Personal“, wenn `jb` die Wechsel von „Entwicklung“ liest, dann nennt `aufgabe` für #3 nur die Kennung, ohne Nummer und Titel. (Integration)
 
 ### Zugang und Beschreibung
-- [ ] Gegeben der Key von `mi`, wenn er den Weg ruft, dann dieselbe Antwort wie mit ihrer Sitzung, mit `Cache-Control: no-store`; der Weg steht in der festen Liste des Key-Zugangs und in `GET /api/endpunkte`, `?weg=` und `openapi.json` mit jedem Parameter und Fehlercode; Kurzform ≤ 24 576 B und Vollform ≤ 49 152 B, gemessen. (Akzeptanz)
+- [x] Gegeben der Key von `mi`, wenn er den Weg ruft, dann dieselbe Antwort wie mit ihrer Sitzung, mit `Cache-Control: no-store`; der Weg steht in der festen Liste des Key-Zugangs und in `GET /api/endpunkte`, `?weg=` und `openapi.json` mit jedem Parameter und Fehlercode; Kurzform ≤ 24 576 B und Vollform ≤ 49 152 B, gemessen. (Akzeptanz)
 
 ## Betroffene Verzeichnisstruktur
 Logik in `Source/KanbanE.BL/Ereignisse/Wechsel/` (Interactor `SpaltenwechselLesen`, `Wechselabfrage`, `Wechselcursor`, Lese-Repository, A00167); Cursor-Hülle `Cursortext` im Topic Abfragen (A00102); je ein Lesezugang in den Topics Boards (Spaltennamen), Aufgaben (Köpfe und Sichtbarkeit) und Personen (Namen); dünner Adapter `Source/KanbanE.Web/Boards/Spaltenwechselendpunkt.cs`; Tests spiegeln die Themenordner (`KanbanE.BL.Tests`, `KanbanE.BL.IntegrationTests`, `KanbanE.AcceptanceTests`).
