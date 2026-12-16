@@ -48,23 +48,26 @@ Als Agent mit Key „factory“, der am Ereignisstrom von „Personal“ hört, 
 
 - Nach jedem committeten Bewegen einer Aufgabe mit Nachfolgern meldet kanbanE je Board jedes Nachfolgers einmal `aufgabe.geaendert` zu diesem Nachfolger.
 - Wählt ein Board eine andere Erledigt-Spalte („Erledigt heißt“), werden die Nachfolger der Karten beider Spalten ebenso gemeldet.
-- Eine Meldung nennt nur die Aufgabe und das Board, nie den Vorgänger.
-- Ein Fehler beim Wecken stört weder die Bewegung noch die übrigen Meldungen.
+- Eine Meldung nennt nur die Aufgabe und das Board, nie den Vorgänger; sie hat genau die Feldliste jeder `aufgabe.geaendert` dieser Aufgabe.
+- Ein Fehler oder Hängen beim Wecken stört weder die Bewegung noch die übrigen Meldungen; die Antwort des Bewegens wartet nicht auf das Wecken.
 
 ## Nicht-funktionale Anforderungen
 
 - Performance: Zustellung an offene Sichten in unter 1 s nach dem Commit (Leitplanke 12) — abgenommen in der Messung, nicht als Wanduhr-Assert im Gate; das Gate prüft Mechanismus und Endzustand.
-- Last: höchstens 200 Nachfolger je Aufgabe (R00166), ein Nachschlagen je Wechsel.
-- Sicherheit: keine Meldung verrät ein Gegenstück; der Leser liest danach nur, was er sieht.
+- Last: höchstens 200 Nachfolger je Aufgabe (R00166), ein Nachschlagen je Wechsel, höchstens 200 × Boards Weckmeldungen je Bewegung.
+- Sicherheit: keine Meldung verrät ein Gegenstück; der Leser liest danach nur, was er sieht. Hingenommen ist genau Bit 4 der Liste ADR-0120 N4 (PO #109 (15)): ein Leser, der den Vorgänger nicht sieht, erfährt nur, dass sich an der Aufgabe etwas geändert hat; R00166 K8 („byte-gleich zu einer Welt ohne die Kante“) gilt für Leseantwort und Board-Antwort, nicht für diese Meldung.
 
 ## Akzeptanzkriterien
+
+**Abnahme aus der Angriffsmatrix** (`Dokumentation/Sicherheit/Angriffsmatrix-I0109.md`, Gruppe G9): jede Muss-Zeile gehört mit ihrer Abnahme-Probe im Wortlaut der Matrix zur Abnahme; die Matrix bleibt der eine Ort der Probe. Zuordnung: K6 — Z100 · K5, K7 — Z101 · K7 — Z102, Z103 (Bit 4 vom PO bestätigt, damit Muss nur noch für alles über das Bit hinaus). Sollte: Z104 (Archivieren und Löschen gehören F0157 und I0112).
 
 - [ ] **K1** Gegeben `#1` und `#4` brauchen `#2`, `#1` liegt auf „Entwicklung“ und „Personal“, `#4` nur auf „Entwicklung“, wenn `#2` in die Erledigt-Spalte von „Entwicklung“ bewegt wird, dann kommen nach dem Commit am Strom von „Entwicklung“ genau je eine Meldung `aufgabe.geaendert` zu `#1` und `#4` und am Strom von „Personal“ genau eine zu `#1` (Rechnung: 2 + 1 = 3 Weckmeldungen, zusätzlich zu den Meldungen des Bewegens selbst); keine nennt `#2` (Interactor, Akzeptanz)
 - [ ] **K2** Gegeben `#2` ohne Nachfolger, wenn `#2` bewegt wird, dann kommen genau die Meldungen des Bewegens und keine weitere (Zähler mit Positivkontrolle aus K1) (Interactor)
 - [ ] **K3** Gegeben `#1` braucht `#2`, Fenster und Board bei `mi` offen, wenn ein Agent `#2` in die Erledigt-Spalte bewegt, dann zeigen Kopf des Fensters und Karte `#1` kein „wartet auf #2“ mehr ohne Neuladen; zurück bewegt erscheint es wieder (Browser)
 - [ ] **K4** Gegeben `#2` liegt in „Fertig“ auf einem Board, dessen Erledigt-Spalte „Abgenommen“ ist, und `#1` braucht `#2`, wenn der Administrator „Erledigt heißt“ auf „Fertig“ stellt, dann kommt eine Meldung `aufgabe.geaendert` zu `#1`, und das nächste Lesen von `#1` zeigt `wartet: false` (Akzeptanz)
 - [ ] **K5** Gegeben `#2` mit 200 Nachfolgern auf einem Board, wenn `#2` erledigt wird, dann kommen genau 200 Weckmeldungen, jede Aufgabe einmal, aus einem Nachschlagen (Zähler) (Interactor)
-- [ ] **K6** Gegeben ein Weckvorgang, der mit einem Fehler abbricht, wenn `#2` bewegt wird, dann bleibt die Bewegung gespeichert, die Sichten bekommen die Meldung des Bewegens, und das Protokoll hat eine Zeile ohne Titel und Nummer (Interactor)
+- [ ] **K6** Gegeben ein Weckvorgang, der mit einem Fehler abbricht oder 5 s hängt, wenn `#2` bewegt wird, dann antwortet das Bewegen 200, ohne auf das Wecken zu warten, die Bewegung bleibt gespeichert, die Sichten und die übrigen Abonnenten bekommen die Meldung des Bewegens, und das Protokoll hat eine Zeile ohne Titel und Nummer (Interactor)
+- [ ] **K7** Gegeben `#1` liegt auf „Entwicklung“ und „Personal“, braucht `#2`, das nur auf „Entwicklung“ liegt, wenn `#2` in die Erledigt-Spalte bewegt wird, dann hat die Weckmeldung zu `#1` am Strom von „Personal“ genau die Feldliste jeder `aufgabe.geaendert` von `#1` und nennt nie GUID, Nummer, Titel, Spalte oder Richtung von `#2`; und je Bewegung kommen höchstens 200 × Boards Weckmeldungen (Rechnung: 200 Nachfolger auf je 3 Boards ergeben höchstens 600, jede Aufgabe je Board einmal) (Interactor)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -87,7 +90,7 @@ Ereignisverteiler (Abonnenten anmelden, nach dem Commit benachrichtigen, Fehler 
 
 ## Tests
 
-Integration mit aufzeichnendem Verteiler (K1, K2, K5, K6), Akzeptanz über den Ereignisstrom (K1, K4), ein Browser-Test mit zwei Sitzungen (K3), ereignisgenau gewartet.
+Integration mit aufzeichnendem Verteiler (K1, K2, K5, K6, K7; werfender und hängender Abonnent als Haken), Akzeptanz über den Ereignisstrom (K1, K4), ein Browser-Test mit zwei Sitzungen (K3), ereignisgenau gewartet.
 
 ## Abhängigkeiten
 - Abhängig von: R00166 (F0154), R00167 (F0155), I0070 Änderungen live in allen Sichten (gruen)
@@ -115,3 +118,5 @@ Weil „wartet auf“ beim Lesen abgeleitet wird, bleibt ein offenes Fenster nac
 ## Notizen
 
 Verworfen: gespeichertes Flag „wartet“ (zweite Wahrheit, ADR-0120 Entscheidung 5 B); `KarteBewegen` liest Nachfolger (falsche Abhängigkeitsrichtung, 5 C). Nicht Umfang: archiviert (F0157), gelöscht (I0112 meldet die Gegenstücke aus `LoeseAlleAsync`).
+
+Nachtrag 2026-12-16 (planer, Lauf 109-planer-2) nach der Angriffsmatrix I0109 (Muss-Zeilen Z100–Z103 als Abnahme, Zuordnung oben) und PO #109 (15): K7 neu (Feldliste der Weckmeldung wie `aufgabe.geaendert`, nie Angaben zum Vorgänger, Deckel 200 × Boards), K6 um den hängenden Abonnenten erweitert, Funktionale und Nicht-funktionale Anforderungen nachgezogen (hingenommenes Bit 4). Umfang unverändert (F0156: 3 Bubbles).

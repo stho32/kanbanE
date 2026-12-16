@@ -68,13 +68,17 @@ Als `jb`, eingeladen auf „Entwicklung“, möchte ich die Abhängigkeiten eine
 - Abschnitt „Abhängigkeiten“ in „Details“ mit drei Gruppen, Hilfesatz, Eingeben (Suche nach Nummer oder Titel, nur Sichtbares) und Entfernen.
 - Eingeben unter „Wird gebraucht von“ setzt, dass die gewählte Aufgabe die offene braucht; das Recht gilt an der gewählten.
 - Jede Abweisung erscheint als Meldung an der Eingabe, die Eingabe bleibt.
+- Wortlaute zusätzlich zu PO #109 (6)–(9): fehlendes Recht an der gewählten Aufgabe „Du darfst Aufgabe #<n> nicht bearbeiten.“ (PO (10)); verwandt mit sich selbst „Eine Aufgabe kann nicht mit sich selbst verwandt sein.“ (PO (12)); Überlast (503) „Gerade zu viel los, versuche es gleich noch einmal. Nichts wurde geändert.“ (PO (13)).
+- Ort und Form (PO (12), (13)): jede Meldung als `role="alert"` an der Eingabe der Gruppe (Braucht, Wird gebraucht von, Verwandt mit), beim Entfernen in der Meldungsstelle der Gruppe; die Eingabe bleibt stehen und ist sofort wieder bedienbar, der Fokus wird nicht verschoben; nach einer Überlast kein selbsttätiges Wiederholen, kein Zähler, keine Zahl im Text.
 
 ## Nicht-funktionale Anforderungen
 
 - Benutzerfreundlichkeit: Tastatur, 320 px bis Desktop, hell und dunkel, Kontrast nach A0001; Meldungen als `role="alert"`.
-- Sicherheit: Titel fremder Aufgaben nur als Text; unsichtbare Aufgaben erscheinen weder in der Suche noch an Karte oder Fenster.
+- Sicherheit: Titel fremder Aufgaben nur als Text, an jeder Stelle (Kopf, Gruppen, Trefferliste, Meldungen); Meldungen nur aus festen Texten und den Nummern, die der Nutzer gewählt hat, nie aus dem Antwortkörper des Servers; unsichtbare Aufgaben erscheinen weder in der Suche noch an Karte oder Fenster.
 
 ## Akzeptanzkriterien
+
+**Abnahme aus der Angriffsmatrix** (`Dokumentation/Sicherheit/Angriffsmatrix-I0109.md`, Gruppe G8): jede Muss-Zeile gehört mit ihrer Abnahme-Probe im Wortlaut der Matrix zur Abnahme; die Matrix bleibt der eine Ort der Probe. Zuordnung: K1, K3, K4, K5 — Z90 (Titel als Text, gezählt mit Positivkontrolle) · K7 — Z91 (Meldung nie aus dem Antwortkörper) · K5 — Z92 (Suche nur Sichtbares) · K8 — Z93 (Eingeladener; der direkte API-Aufruf bleibt 403) · K4 — Z95 (Hilfesatz fest). Sollte: Z94.
 
 ### Karte
 - [ ] **K1** Gegeben `#1` braucht die offenen `#8`, `#3`, `#5`, wenn das Board angesehen wird, dann trägt die Karte „wartet auf #3, #5, #8“; mit fünf offenen Vorgängern „wartet auf #3, #5, #8“ und sichtbar „+2“ mit dem zugänglichen Namen „wartet auf #3, #5, #8 und 2 weitere“; ohne offenen Vorgänger kein Zeichen; nie ein Titel (Browser)
@@ -86,8 +90,8 @@ Als `jb`, eingeladen auf „Entwicklung“, möchte ich die Abhängigkeiten eine
 
 ### Pflegen
 - [ ] **K5** Gegeben das Fenster von `#1`, wenn `mi` unter „Braucht“ nach „Login“ oder „3“ sucht, dann bietet die Auswahl nur Aufgaben, die `mi` sieht, und nie `#1` selbst; die Wahl von `#3` setzt die Kante, Entfernen löst sie; Abschnitt, Kopf und Karte zeigen den neuen Stand ohne Neuladen (Browser)
-- [ ] **K6** Gegeben das Fenster von `#3`, wenn `mi` unter „Wird gebraucht von“ `#1` wählt, dann braucht danach `#1` `#3`; hat `mi` an `#1` kein `bearbeiten`, steht an der Eingabe eine Meldung, dass ihr dort das Recht fehlt, und nichts ist geändert (Browser)
-- [ ] **K7** Gegeben eine Abweisung (Kreis, 21. Vorgänger, Nachfolger voll, zu verzweigt, nicht gefunden), wenn `mi` die Aufgabe wählt, dann steht die Meldung im Wortlaut von R00166 (K1, K4, K8, K9) an der Eingabe, die Eingabe bleibt stehen und nichts ist geändert (Browser)
+- [ ] **K6** Gegeben das Fenster von `#3`, wenn `mi` unter „Wird gebraucht von“ `#1` wählt, dann braucht danach `#1` `#3`; hat `mi` an `#1` kein `bearbeiten`, steht an der Eingabe „Du darfst Aufgabe #1 nicht bearbeiten.“ (die Nummer aus ihrer Wahl, nie aus der Antwort des Servers), und nichts ist geändert (Browser)
+- [ ] **K7** Gegeben eine Abweisung (Kreis, 21. Vorgänger, Nachfolger voll, zu verzweigt, nicht gefunden, mit sich selbst verwandt), wenn `mi` die Aufgabe wählt, dann steht die Meldung im Wortlaut von R00166 (K1, K4, K8, K9) an der Eingabe, die Eingabe bleibt stehen und nichts ist geändert; antwortet der Server 503 `abhaengigkeit.beschaeftigt`, steht beim Eingeben an der Eingabe der Gruppe und beim Entfernen in der Meldungsstelle der Gruppe „Gerade zu viel los, versuche es gleich noch einmal. Nichts wurde geändert.“, und das Fenster sendet keinen weiteren Aufruf von selbst (Zähler gesendeter Aufrufe = 1) (Browser)
 
 ### Rechte und fremde Änderung
 - [ ] **K8** Gegeben `jb` eingeladen und `mi` mit offenem Fenster von `#1`, wenn `jb` das Fenster öffnet, dann sieht er den Abschnitt ohne Eingabe und ohne Entfernen; wenn ein Agent mit Key „factory“ `#1` braucht `#3` setzt, zeigt das offene Fenster von `mi` und die Karte `#1` den neuen Stand ohne Neuladen, und ein ungespeicherter Titelentwurf im Fenster bleibt gültig (Browser)
@@ -124,7 +128,7 @@ Browser-Tests mit verzögertem Fake (2 s) für Eingeben und Entfernen, zwei Sitz
 F0155: 6 Bubbles, Aufwand je 2 bzw. 2-4 (gezählt aus der WBS).
 
 ## Offene Fragen
-- Wortlaut der Meldung „kein Recht an der anderen Aufgabe“ (K6) ist vom PO nicht festgelegt; der gestalter schlägt ihn am Artboard vor, der PO gibt frei.
+- keine (erledigt 2026-12-16: K6-Wortlaut PO #109 (10))
 
 ## Manuelle Vorbereitungstätigkeiten
 - Artboards D0011 und D0007 (gestalter), Freigabe durch den product-owner.
@@ -142,3 +146,5 @@ Mit R00166 wissen API und Agenten, worauf eine Aufgabe wartet, Menschen auf dem 
 ## Notizen
 
 Verworfen: eigene Ansicht „Abhängigkeiten“ im Fenster (ändert die Ansichtenliste, ADR-0120 Oberfläche); Titel auf der Karte (kein Platz, Fremdtext bleibt im Fenster). Nicht Umfang: „#3 archiviert“ (F0157), Nummer unsichtbarer Vorgänger (I0092), Weckruf bei Zustandswechsel des Vorgängers (R00168).
+
+Nachtrag 2026-12-16 (planer, Lauf 109-planer-2) nach der Angriffsmatrix I0109 (Muss-Zeilen Z90–Z93, Z95 als Abnahme, Zuordnung oben) und PO #109 (10), (12), (13): Wortlaute mit Ort und Form in den Funktionalen Anforderungen, K6 auf den Sollwortlaut, K7 um „mit sich selbst verwandt“ und Überlast erweitert, Nicht-funktionale Anforderung Sicherheit geschärft; Offene Frage erledigt. Die Nachzeichnung von D0011 (zwei neue Meldungen) macht der gestalter ohne neue Freigabe (PO (12), (13)); Umfang unverändert (F0155: 6 Bubbles).

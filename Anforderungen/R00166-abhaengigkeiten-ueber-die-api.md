@@ -82,21 +82,26 @@ Als `jb`, eingeladen auf „Entwicklung“ und ohne Sicht auf „Personal“, m�
 - `GET /api/aufgaben/{guid}` nennt `abhaengigkeiten` mit `braucht`, `gebrauchtVon`, `verwandt`, je Eintrag `aufgabe`, `kreis`, `nummer`, `titel`, `wartet`, nur für sichtbare Gegenstücke.
 - Die Board-Antwort nennt je Karte mit offenem sichtbaren Vorgänger `wartet` mit `anzahl` und höchstens drei Nummern aufsteigend, ohne Titel.
 - Obergrenzen als Konstanten, keine Einstellung: 20 Vorgänger, 200 Nachfolger, 50 verwandte je Aufgabe.
+- Keine Aufgabe braucht sich selbst oder ist mit sich selbst verwandt: beide Arten antworten 400 `abhaengigkeit.selbst`, bevor die Datenbank gefragt wird (ADR-0120 N3).
+- Sind die Schreibwege überlastet, antworten sie 503 `abhaengigkeit.beschaeftigt` mit `Retry-After: 1` und ändern nichts; Lesen bleibt davon unberührt (ADR-0120 N2).
 
 ## Nicht-funktionale Anforderungen
 
 - Performance: „wartet auf“ einer Kartenseite kostet eine Anweisung je Seite und liest unabhängig von der Größe der Erledigt-Spalte gleich viele Zeilen (K10); gemessen als Zähler, nicht als Wanduhr.
-- Sicherheit: kein Lesepfad nennt ein unsichtbares Gegenstück; die Kreisabweisung verrät genau ein Bit und nie Pfad, Länge, Zwischenaufgabe (PO #109 (2)); alle Schreibwege unter einem Schloss.
-- Betrieb: Datenbankfehler 500 mit Protokollzeile `aufgabe.abhaengigkeit` (Aufgabe-Id, Gegenstück-Id, Art, Richtung, Ergebnis, besuchte Zahl), nie Titel oder Nummer.
+- Verfügbarkeit: wer auf das Schreiben einer Abhängigkeit wartet, hält keine Datenbankverbindung; viele gleichzeitige Schreiber eines Kontos verlangsamen weder Board noch Aufgabe (K11, Matrix Z63).
+- Sicherheit: kein Lesepfad nennt ein unsichtbares Gegenstück; hingenommen sind genau die Bits der Liste ADR-0120 N4 (Kreis, zu verzweigt, Obergrenze, Wartezustand, Weckruf; PO #109 (2), (14), (15)), jede weitere Aussage über Unsichtbares ist ein Befund; die Kreisabweisung nennt nie Pfad, Länge oder Zwischenaufgabe; alle Schreibwege hinter einem Schreibplatz und unter einem Schloss.
+- Betrieb: Datenbankfehler 500 mit Protokollzeile `aufgabe.abhaengigkeit` (Aufgabe-Id, Gegenstück-Id, Art, Richtung, Ergebnis, besuchte Zahl), nie Titel oder Nummer; Überlast zählt `abhaengigkeit.beschaeftigt` im Protokoll.
 
 ## Akzeptanzkriterien
 
 Vorschlag der Testebene je Kriterium in Klammern (Interactor = Integrationstest gegen den Interactor, Akzeptanz = über das echte Programm).
 
+**Abnahme aus der Angriffsmatrix** (`Dokumentation/Sicherheit/Angriffsmatrix-I0109.md`, Karte #109): jede Muss-Zeile gehört mit ihrer Abnahme-Probe im Wortlaut der Matrix zur Abnahme dieser Anforderung; die Matrix bleibt der eine Ort der Probe. Zuordnung: K1 — Z40, Z46, Z47 (dazu Sollte Z04, Z05) · K2 — Z41, Z42 · K3 — Z50, Z51 (Fremdhalter statt Haken, ADR-0120 N2) · K4 — Z43, Z44, Z45 · K5, K6 — Z72, Z73 · K7 — Z26, Z30, Z31, Z80, Z81 · K8 — Z01–Z03, Z06–Z10, Z20–Z25, Z27–Z29, Z61, Z70, Z71, Z77 · K9 — Z60 · K10 — Z75 · K11 — Z63, Z66. Sollte-Zeilen (Z11, Z52, Z54, Z62, Z64, Z65, Z74, Z76, Z78, Z82) halten nichts auf.
+
 ### Kreis (Fertig-Kriterium von I0109)
-- [ ] **K1** Gegeben `#1` braucht `#2` und `#2` braucht `#3`, wenn `#3` `#1` brauchen soll, dann antwortet die API 409 `abhaengigkeit.kreis` mit „#1 braucht schon (direkt oder über andere Aufgaben) #3. Das ergäbe einen Kreis.“, und Kanten, Historie und Meldungen sind unverändert; `#1` braucht `#1` antwortet 400 `abhaengigkeit.selbst` mit „Eine Aufgabe kann sich nicht selbst brauchen.“ (Interactor, Akzeptanz)
+- [ ] **K1** Gegeben `#1` braucht `#2` und `#2` braucht `#3`, wenn `#3` `#1` brauchen soll, dann antwortet die API 409 `abhaengigkeit.kreis` mit „#1 braucht schon (direkt oder über andere Aufgaben) #3. Das ergäbe einen Kreis.“, und Kanten, Historie und Meldungen sind unverändert; `#1` braucht `#1` antwortet 400 `abhaengigkeit.selbst` mit „Eine Aufgabe kann sich nicht selbst brauchen.“, `#1` verwandt `#1` 400 `abhaengigkeit.selbst` mit „Eine Aufgabe kann nicht mit sich selbst verwandt sein.“ — auch wenn die zweite GUID groß geschrieben oder mit `%2D` kodiert ist, und in beiden Fällen ohne Datenbankzugriff (Interactor, Akzeptanz)
 - [ ] **K2** Gegeben `#1` braucht `#2` und `#2` braucht `#3` einmal über ein sichtbares `#2` und einmal über ein `#2`, das der Aufrufer nicht sieht, wenn `#3` `#1` brauchen soll, dann sind beide Antworten byte-gleich (Status, Code, Text) und nennen keine weitere Nummer, keinen Titel und keine Länge (Akzeptanz)
-- [ ] **K3** Gegeben zwei bestehende Ketten `#5`→`#6` und `#7`→`#8` (jeweils „braucht“), wenn gleichzeitig `#8` `#5` und `#6` `#7` brauchen soll, dann ist genau eine der beiden Kanten gesetzt, die andere bekommt 409 `abhaengigkeit.kreis`, und im Graphen steht kein Kreis — deterministisch geprüft mit einem Haken zwischen Prüfung und Einfügen (Interactor)
+- [ ] **K3** Gegeben zwei bestehende Ketten `#5`→`#6` und `#7`→`#8` (jeweils „braucht“), wenn gleichzeitig `#8` `#5` und `#6` `#7` brauchen soll, dann ist genau eine der beiden Kanten gesetzt, die andere bekommt 409 `abhaengigkeit.kreis`, und im Graphen steht kein Kreis — deterministisch geprüft: ein Fremdhalter hält die Sperre und schreibt die schließende Gegenkante, der zweite Aufruf wartet und bekommt nach dessen Commit 409 (ADR-0120 N2) (Interactor)
 - [ ] **K4** Gegeben eine Kette, über die von `#2` aus mehr als 2 000 Aufgaben oder mehr als 100 Ebenen erreichbar sind, wenn `#1` `#2` brauchen soll, dann antwortet die API 409 `abhaengigkeit.zu-verzweigt` mit „Die Aufgaben hängen zu verzweigt voneinander ab, ein Kreis lässt sich nicht mehr ausschließen. Nichts wurde geändert; entferne zuerst eine andere Abhängigkeit.“; genau 2 000 Aufgaben bzw. 100 Ebenen werden noch geprüft (Interactor)
 
 ### wartet auf
@@ -107,7 +112,7 @@ Vorschlag der Testebene je Kriterium in Klammern (Interactor = Integrationstest 
 - [ ] **K7** Gegeben `#1` braucht `#2`, wenn `#2` gelesen wird, dann nennt es `#1` unter `gebrauchtVon`; `#1` verwandt `#4` erscheint bei beiden unter `verwandt`, wartet nicht und ist auch neben „braucht“ derselben zwei Aufgaben erlaubt; dasselbe `PUT` noch einmal und ein `DELETE` auf eine nicht bestehende Kante antworten 200, schreiben keine Historienzeile und senden keine Meldung; Version beider Aufgaben bleibt gleich (Interactor, Akzeptanz)
 
 ### Rechte und Sichtbarkeit
-- [ ] **K8** Gegeben `jb` eingeladen auf „Entwicklung“, wenn er auf einem der vier Wege mit Sitzung oder mit Key schreibt, dann 403 `recht.fehlt` ohne Wirkung; ist das Gegenstück für `mi` unsichtbar oder gibt es die GUID nicht, antwortet die API byte-gleich 404 `aufgabe.nicht-gefunden` mit „Aufgabe nicht gefunden.“; ein Leser ohne Sicht auf `personal#5` bekommt Leseantwort von `#1` und Board-Antwort byte-gleich zu einer Welt ohne die Kante `#1` braucht `personal#5`; ein Agent mit Key „factory“ und `X-KanbanE-Wer: mi` setzt eine Kante, die Historie nennt `mi` (Akzeptanz)
+- [ ] **K8** Gegeben `jb` eingeladen auf „Entwicklung“, wenn er auf einem der vier Wege mit Sitzung oder mit Key schreibt, dann 403 `recht.fehlt` ohne Wirkung; ist das Gegenstück für `mi` unsichtbar oder gibt es die GUID nicht, antwortet die API byte-gleich 404 `aufgabe.nicht-gefunden` mit „Aufgabe nicht gefunden.“; ein Leser ohne Sicht auf `personal#5` bekommt eine Leseantwort von `#1` und eine Board-Antwort byte-gleich zu einer Welt ohne die Kante `#1` braucht `personal#5` — das gilt für Leseantwort und Board-Antwort; die Weckmeldung `aufgabe.geaendert` ist davon ausgenommen und nennt nie den Vorgänger (PO #109 (15), R00168 K7); ein Agent mit Key „factory“ und `X-KanbanE-Wer: mi` setzt eine Kante, die Historie nennt `mi` (Akzeptanz)
 
 ### Obergrenzen
 - [ ] **K9** Gegeben `#1` braucht 20 Aufgaben, wenn eine 21. dazukommen soll, dann 409 `abhaengigkeit.zu-viele` mit „Eine Aufgabe kann höchstens 20 andere brauchen.“; wird `#2` schon von 200 Aufgaben gebraucht, dann für die 201. 409 `abhaengigkeit.ziel-voll` mit „#2 wird schon von 200 Aufgaben gebraucht — mehr geht nicht.“; verwandt analog mit 50: „Eine Aufgabe kann mit höchstens 50 anderen verwandt sein.“ bzw. „#2 ist schon mit 50 Aufgaben verwandt — mehr geht nicht.“; genau 20, 200 und 50 sind erlaubt (Interactor)
@@ -115,42 +120,44 @@ Vorschlag der Testebene je Kriterium in Klammern (Interactor = Integrationstest 
 ### Board bleibt schnell
 - [ ] **K10** Gegeben ein Board mit einer Kartenseite von 51 Karten, jede mit 20 Vorgängern, und einer Erledigt-Spalte mit 1 000 bzw. 10 000 Karten, wenn das Board gelesen wird, dann kostet „wartet auf“ eine Anweisung je Seite und liest bei 1 000 und bei 10 000 Karten gleich viele Zeilen (Zähler; Rechnung: höchstens 51 × 20 = 1 020 Kanten mal Plätze je Vorgänger, keine Zeile der Erledigt-Spalte außer den Plätzen dieser Vorgänger) (Interactor)
 
+### Schreibwege unter Last
+- [ ] **K11** Gegeben ein Fremdhalter hält die Sperre der Abhängigkeiten, wenn `mi` 150 gleichzeitige gültige `PUT` sendet und währenddessen im Takt das Board „Entwicklung“ und `#1` gelesen werden, dann wartet höchstens eine Sitzung der Instanz auf eine Sperre, jede der 150 Antworten ist 200, 409 oder 503 `abhaengigkeit.beschaeftigt` mit `Retry-After: 1` (nie 500), mindestens 117 sind 503 (Rechnung: 150 − (32 Wartende + 1 Halter) = 117), keine 503 hat etwas geändert, und jeder Lesezugriff antwortet 200 (Antwortzeit unter 3 s nur beobachtet, kein Gate); eine Abweisung mit 400, 401, 403 oder 404 belegt weder Schreibplatz noch Sperre (Akzeptanz, Messprobe Matrix Z63; Interactor für Z66)
+
 ## Betroffene Verzeichnisstruktur
 
 Logik im Themenordner `Source/KanbanE.BL/Aufgaben/Abhaengigkeiten/` (A00179), Migration `Source/KanbanE.BL/Migrationen/0057_aufgabe_abhaengigkeiten.sql`, dünne Adapter in `Source/KanbanE.Web/Aufgaben/`, Kartenfeld in `Source/KanbanE.BL/Boards/Ansicht/`; Tests spiegeln die Themenordner.
 
 ## Technische Überlegungen
 
-Vorplanung, nicht Vertrag — welche Bubbles es werden, entscheidet der entwickler (WBS F0154, B1783–B1793): Probe → Migration → Kreisprüfung (rein) → Ablage → Lesen (Fenster, Karte) → zwei Interactors → vier Wege → Sichtbarkeit und Architekturtests → Testfälle.
+Vorplanung, nicht Vertrag — welche Bubbles es werden, entscheidet der entwickler (WBS F0154, B1783–B1793, B1803): Probe → Migration → Kreissuche als Testorakel → Stapel (produktiv) → Schreibplatz → Lesen (Fenster, Karte) → zwei Interactors → vier Wege → Sichtbarkeit und Architekturtests → Testfälle mit Messprobe.
 
 ### Ablauf
-1. **Tür**: 401 → Form der GUIDs (400 `aufgabe.ungueltig`) → gleiche Aufgabe (400 `abhaengigkeit.selbst`, nur braucht) → Körper (413).
-2. **Transaktion**
-   - 2.1 Aufgabe im Pfad sichtbar (404) → Recht `bearbeiten` (403) → Gegenstück sichtbar (404 byte-gleich)
-   - 2.2 Schloss auf `dbo.AbhaengigkeitSperre`
-   - 2.3 Obergrenzen (409) → nur beim Setzen von braucht: Kreisprüfung von Vorgänger zur Aufgabe, ebenenweise, Deckel 2 000/100 (409)
-   - 2.4 Einfügen bzw. Löschen, Historienzeile, Commit
-3. **Nach dem Commit**: je Board der beiden Aufgaben einmal `aufgabe.geaendert`.
+Reihenfolge der Abweisungen nach ADR-0120 N2 Festlegung B (ersetzt die Reihenfolge von Entscheidung 4):
+1. **Tür**: 401 → Form beider GUIDs (400 `aufgabe.ungueltig`) → Selbstbezug als geparste GUID, beide Arten (400 `abhaengigkeit.selbst`) → Körper (413).
+2. **Leseprüfung ohne Schloss** auf einer eigenen Verbindung, die vor dem Warten zurückgegeben wird: Aufgabe im Pfad sichtbar (404) → Recht `bearbeiten` (403) → Gegenstück sichtbar (404 byte-gleich) → (ab I0111: Aufgabe archiviert 409).
+3. **Schreibplatz** anfordern (ein Platz, höchstens 32 Wartende, Wartefrist 5 s; voll oder Frist vorbei → 503 `abhaengigkeit.beschaeftigt` mit `Retry-After: 1`).
+4. **Ein Stapel in einer Transaktion**: `SET LOCK_TIMEOUT` 5 s → `UPDLOCK` auf `dbo.AbhaengigkeitSperre` → beide Aufgaben bestehen noch (404) → Obergrenzen (409) → nur beim Setzen von braucht: Kreis als Schleife je Ebene, Deckel 2 000/100 als Parameter (409) → Einfügen bzw. Löschen, Historienzeile → Commit → Platz frei. `LOCK_TIMEOUT` oder Befehlsfrist → 503, nichts geändert.
+5. **Nach dem Commit**: je Board der beiden Aufgaben einmal `aufgabe.geaendert`.
 
 ### Grobentwurf
-Nach ADR-0120 und A00179: `Kreispruefung` (rein), `Abhaengigkeitsablage` (Ressource, einziger Schreiber, `LoeseAlleAsync` für I0112), `Abhaengigkeitensicht` und `Kartenwartet` (Lesen über das Fragment `Wartesicht.Offen`), Interactors `BrauchtSetzen`, `BrauchtEntfernen`, `VerwandtSetzen`, `VerwandtEntfernen` mit `Abhaengigkeitsergebnis`. Die Reihenfolge der ungerichteten Kante ordnet die SQL-Anweisung, nicht .NET.
+Nach ADR-0120 (mit Nachzug N0–N6) und A00179: der Stapel ist die einzige Kreisprüfung in Produktion; die reine .NET-Kreissuche (`Kreispruefung`) liegt nur im Testprojekt und wird mit dem Stapel auf denselben Graphen abgeglichen. `Schreibplatz` (Muster `Pruefplatz`, ADR-0019), `Abhaengigkeitsablage` (Ressource, einziger Schreiber, Stapel, `LoeseAlleAsync` für I0112), `Abhaengigkeitensicht` und `Kartenwartet` (Lesen über das Fragment `Wartesicht.Offen`), Interactors `BrauchtSetzen`, `BrauchtEntfernen`, `VerwandtSetzen`, `VerwandtEntfernen` mit `Abhaengigkeitsergebnis`. Die Reihenfolge der ungerichteten Kante ordnet die SQL-Anweisung, nicht .NET.
 
 ### Änderungen an bestehenden Klassen
 `Karte` (Feld `Wartet`), Board-Lesen, Leseantwort der Aufgabe (additiv), Wegliste, Endpunktbeschreibung (vorher/nachher messen, keine Grenze anheben), Sichtbarkeitstest S1–S6.
 
 ## Tests
 
-Kriterien K1–K10 als Integrationstests gegen die Interactors und Akzeptanztests über das echte Programm (B1793); kein Browser-Test in diesem Slice. Kreisprüfung als Unit-Test (rein). Haken-Probe für K3, Spannenproben für K4 und K9.
+Kriterien K1–K11 als Integrationstests gegen die Interactors und Akzeptanztests über das echte Programm (B1793); kein Browser-Test in diesem Slice. Kreissuche als Unit-Test (rein, Testorakel) und Abgleichtest gegen den Stapel. Fremdhalter-Probe für K3 und K11, Spannenproben für K4 und K9.
 
 ## Abhängigkeiten
 - Abhängig von: I0099 Aufgabe über ihre Adresse öffnen (gruen), I0090 Nur Sichtbares, überall (gruen)
-- Blockiert: R00167 (F0155), R00168 (F0156), F0157, F0158 (I0038), F0159 (I0035), I0092, I0112 (`LoeseAlleAsync`)
+- Blockiert: R00167 (F0155), R00168 (F0156), F0157, F0158 (I0038), F0159 (I0035), I0092, I0112 (`LoeseAlleAsync`, dieselbe Wächterzeile), I0262 (eingehende Kante entfernen)
 
 ## Umfang
-F0154: 11 Bubbles, Aufwand je 2 bzw. 2-4 (gezählt aus der WBS, Untergrenze je Bubble; keine eigene Schätzung).
+F0154: 12 Bubbles · 7 klar · 5 unklar (gezählt aus der WBS, klar 2 h, unklar 2–4 h, Richtwerte ungemessen: 24–34 h; vor dem Nachzug 11 Bubbles, 22–30 h).
 
 ## Offene Fragen
-- ADR-0120 Festlegung B („nennt nie … Nummer“) und PO #109 (8) (Meldung mit den zwei selbst genannten Nummern) widersprechen sich im Wortlaut; diese Anforderung folgt dem PO, der architekt zieht die ADR nach.
+- keine (erledigt 2026-12-16: ADR-0120 N1 folgt PO #109 (8))
 
 ## Manuelle Vorbereitungstätigkeiten
 - Migrationsnummer 0057 beim Bau erneut gegen `main` und alle `karte/*` prüfen.
@@ -168,4 +175,6 @@ Heute kann niemand in kanbanE festhalten, dass eine Aufgabe auf eine andere wart
 
 ## Notizen
 
-Verworfene Alternativen (ADR-0120): eine Tabelle mit Art (Regeln hängen an einer Fallunterscheidung), Kanten als Feld im Aufgaben-PATCH (Fremde ändern die Version), Label `braucht:<n>` (zeigt auf eine änderbare Nummer), rekursiver CTE (zählt Pfade), Zeilensperren an den Enden (schützen Kanten ohne gemeinsamen Endpunkt nicht), gespeichertes Flag „wartet“ (zweite Wahrheit). Nicht Umfang: Oberfläche (R00167), Weckruf (R00168), archiviert (F0157), Nummer unsichtbarer Vorgänger (I0092), Filter und Ziehen (F0159, F0158).
+Verworfene Alternativen (ADR-0120): eine Tabelle mit Art (Regeln hängen an einer Fallunterscheidung), Kanten als Feld im Aufgaben-PATCH (Fremde ändern die Version), Label `braucht:<n>` (zeigt auf eine änderbare Nummer), rekursiver CTE (zählt Pfade), Zeilensperren an den Enden (schützen Kanten ohne gemeinsamen Endpunkt nicht), gespeichertes Flag „wartet“ (zweite Wahrheit). Nicht Umfang: Oberfläche (R00167), Weckruf (R00168), archiviert (F0157), Nummer unsichtbarer Vorgänger (I0092), Filter und Ziehen (F0159, F0158), eingehende Kante entfernen (I0262).
+
+Nachtrag 2026-12-16 (planer, Lauf 109-planer-2) nach der Angriffsmatrix I0109 (Muss-Zeilen als Abnahme, Zuordnung oben), ADR-0120 Nachzug N0–N6 (Schreibplatz und Stapel, Reihenfolge der Abweisungen, verwandt auf sich selbst) und PO #109 (12)–(15): K1 (verwandt auf sich selbst), K3 (Fremdhalter statt Haken), K8 (nur Leseantwort und Board-Antwort, Weckmeldung ausgenommen), K11 neu (Überlast und Messprobe Z63), Funktionale und Nicht-funktionale Anforderungen, Ablauf, Grobentwurf, Tests, Umfang; Offene Frage erledigt. Verworfen im Nachzug (ADR-0120 N2): Warten mit offener Verbindung am Schloss (gemessen 150 Wartende → Board 14,1 s), acht Plätze, `sp_getapplock`, optimistisches Wiederholen, `202` mit Auftragstabelle.
