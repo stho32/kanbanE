@@ -54,4 +54,38 @@ public class GeloeschteUndArchivierteBoardsTests
 
         Assert.That(abweichungen, Is.Empty, string.Join('\n', abweichungen.Select(abweichung => $"{abweichung.Weg}: {abweichung.Text}")));
     }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_mi_die_Aufgabenwege_an_Aufgaben_ohne_Board_ruft_dann_gelingen_sie_an_der_eigenen_und_sind_an_der_fremden_wie_unbekannt(bool ueberKey)
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        var sa = await new Superadminzugang(welt).BereiteAsync();
+
+        var abweichungen = await new AufgabenOhneAktivesBoard(sa).PruefeAufgabenwegeAsync(ueberKey);
+
+        Assert.That(abweichungen, Is.Empty, string.Join('\n', abweichungen.Select(abweichung => $"{abweichung.Weg}: {abweichung.Text}")));
+    }
+
+    [Test]
+    public async Task Wenn_mi_Aufgaben_ohne_Board_sammelt_dann_meldet_der_Fehler_den_ersten_unzulaessigen_Eintrag_gleich_fuer_fremde_und_unbekannte()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        var sa = await new Superadminzugang(welt).BereiteAsync();
+
+        var abweichungen = await new AufgabenOhneAktivesBoard(sa).PruefeSammelwegAsync();
+
+        Assert.That(abweichungen, Is.Empty, string.Join('\n', abweichungen.Select(abweichung => $"{abweichung.Weg}: {abweichung.Text}")));
+    }
+
+    [Test]
+    public async Task Wenn_sa_Aufgaben_ohne_Board_liest_und_aendert_dann_gelingt_es()
+    {
+        await using var welt = await Eingeladenenwelt.GegebenAsync();
+        var sa = await new Superadminzugang(welt).BereiteAsync();
+
+        var abweichungen = await new AufgabenOhneAktivesBoard(sa).PruefeSuperadminAnAufgabenOhneBoardAsync();
+
+        Assert.That(abweichungen, Is.Empty, string.Join('\n', abweichungen.Select(abweichung => $"{abweichung.Weg}: {abweichung.Text}")));
+    }
 }

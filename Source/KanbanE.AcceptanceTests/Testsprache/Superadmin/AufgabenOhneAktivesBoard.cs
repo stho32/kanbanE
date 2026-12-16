@@ -12,7 +12,7 @@ namespace KanbanE.AcceptanceTests.Testsprache.Superadmin;
 // einem gelöschten Board liegt, ist „ohne Board“: ihr Anleger (mit verbliebener Rechtezeile) und `sa` ändern und lesen sie, eine dritte Person bekommt für sie dieselbe 404 wie für eine
 // unbekannte GUID und ändert nichts. Die Aufgabe nur auf einem archivierten Board bleibt für alle unsichtbar. Alles, was ein Weg als Ziel braucht, legt mi an, bevor das Board
 // gelöscht oder archiviert wird.
-internal sealed class AufgabenOhneAktivesBoard(Superadminzugang sa)
+internal sealed partial class AufgabenOhneAktivesBoard(Superadminzugang sa)
 {
     private Eingeladenenwelt Welt => sa.Welt;
 
