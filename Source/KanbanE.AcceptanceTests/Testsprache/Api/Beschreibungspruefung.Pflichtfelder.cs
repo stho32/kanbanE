@@ -679,6 +679,10 @@ internal sealed partial class Beschreibungspruefung
                 () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{proben.Boardslug()}}"}"""),
                 [("titel", Einzeilig), ("board", Form), ("zustaendige", Form), ("zeitpunkt", Form), ("key", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form),
                     ("herkunft", Einzeilig)]);
+            // I0098: die Aufgabe ohne Board kennt nur titel und zustaendige; jedes andere Feld weist der Weg als anfrage.ungueltig ab.
+            yield return new(("POST", "/api/aufgaben/ohne-board"),
+                () => ("/api/aufgaben/ohne-board", """{"titel":"Probe ohne Board"}"""),
+                [("titel", Einzeilig), ("zustaendige", Form)]);
             // I0095: die Vorschau deutet den Text und legt nichts an; ein Zeilenumbruch oder Füllzeichen ist hier ein Befund im Bild (200), kein Statusfehler.
             yield return new(("POST", "/api/aufgaben/schnelleingabe"),
                 () => ("/api/aufgaben/schnelleingabe", $$"""{"text":"Probe","board":"{{proben.Boardslug()}}"}"""),

@@ -19,6 +19,7 @@ internal sealed partial class AlsAgent
     private const string ReservierenWeg = "POST /api/aufgaben/{guid}/reservierung";
     private const string FreigebenWeg = "DELETE /api/aufgaben/{guid}/reservierung";
     private const string ZiehenWeg = "POST /api/boards/{slug}/ziehen";
+    private const string OhneBoardWeg = "POST /api/aufgaben/ohne-board";
 
     // Tabelle, Schlüsselspalte, Personenspalte (null: nur ein Benutzer), Benutzerspalte.
     public static readonly ImmutableArray<Handlungsspalte> Handlungsspalten =
@@ -46,7 +47,7 @@ internal sealed partial class AlsAgent
     public static readonly ImmutableArray<string> WegeOhnePersonenzeile = ["POST /api/personen", "DELETE /api/aufgaben/{guid}/fortschritt"];
 
     public static IReadOnlyList<string> AlleSchreibwege =>
-        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg];
+        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg, OhneBoardWeg];
 
     // Spielt die Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
     public async Task<IReadOnlyList<(string Weg, int Status, string Code)>> SpieleAlleSchreibwegeAsync(Ziel ziel, string? bearer, string? cookie,
@@ -83,6 +84,8 @@ internal sealed partial class AlsAgent
             aufgabe = JsonDocument.Parse(angelegt.Inhalt).RootElement.GetProperty("id").GetGuid();
         }
 
+        // I0098: die Aufgabe ohne Board schreibt dieselbe handelnde Person in ihr Ereignis wie das Anlegen mit Board.
+        await Schritt(OhneBoardWeg, "POST", "/api/aufgaben/ohne-board", Koerper(new { titel = "Gedanke " + kuerzel }));
         var a = $"/api/aufgaben/{aufgabe}";
         await Schritt(w[4], "PATCH", a, Koerper(new { beschreibung = "## Probe" }));
         // I0036: die Sammeländerung trägt dieselbe handelnde Person in jede Zeile wie der Einzelweg.
