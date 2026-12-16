@@ -2222,3 +2222,5 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #309 | Kennzahlen | — | — | 22 h 23 min | Läufe 8 (bestanden 8) · Rollenzeit 2 h 56 min · Wartezeit 9 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 22 h 23 min |
 | 2026-12-16 | #324 | Auto-Reviews | code-reviewer | bestanden | 8 min | opencode · openai/gpt-6.3-astra · Lauf 324-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-16 | #323 | Merge-Gate | director | bestanden | 50 min | Gate auf main c1ce87c: BL 5024, Integration 215, Akzeptanz 164 — alles grün, TeilaufgabenUeberDieApiTests wieder grün |
+| 2026-12-16 | #323 | Kennzahlen | — | — | 1 h 15 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 12 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 15 min |
+| 2026-12-16 | #324 | Merge-Gate | director | bestanden | 55 min | Gate auf main 3d4a113: BL 5024, Integration 236, Akzeptanz 125 — alles grün, WeltFeldlisteTests wieder grün; keine bekannte Altlast mehr auf main |
