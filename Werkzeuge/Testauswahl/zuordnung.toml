@@ -856,11 +856,6 @@ wirkung = "thema"
 thema = "Spaltenwechsel"
 direkt = ["SpaltenwechselUeberDieApiTests", "NurSichtbaresTests"]
 [[regeln]]
-muster = "Source/KanbanE.Web/Api/Abfragewerte.cs"
-wirkung = "thema"
-thema = "Aufgaben"
-direkt = ["AufgabenlisteUeberDieApiTests", "SpaltenwechselUeberDieApiTests"]
-[[regeln]]
 muster = "Source/KanbanE.Web/Boards/Termineendpunkt.cs"
 wirkung = "thema"
 thema = "Boardtermine"
