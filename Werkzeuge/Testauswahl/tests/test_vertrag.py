@@ -64,6 +64,20 @@ class FallbuchTests(unittest.TestCase):
             with self.subTest(klasse=klasse):
                 self.assertIn(klasse, pflicht)
 
+    def test_key_aufrufe_bleiben_bei_anmeldepflicht_takt_und_boardrechten_im_budget(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        for pfad in ["Source/KanbanE.Web/Anmeldung/Anmeldepflicht.cs",
+                     "Source/KanbanE.Web/Anmeldung/Taktpruefung.cs",
+                     "Source/KanbanE.Web/Boards/Rechteendpunkt.cs"]:
+            with self.subTest(pfad=pfad):
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
+                erwartet = {"KanbanE.AcceptanceTests.Testfaelle.Keys.KeyAufrufeLesenTests",
+                            "KanbanE.AcceptanceTests.Testfaelle.Keys.KeyAufrufeSchreibenTests"}
+                self.assertEqual(erwartet - pflicht, set())
+
     def test_kreissichtbarkeit_waehlt_die_aufgabenlese_integration_auch_bei_knappem_budget(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())

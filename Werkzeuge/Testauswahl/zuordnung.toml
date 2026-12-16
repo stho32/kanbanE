@@ -36,6 +36,17 @@ Strom = "Ereignisse"
 akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 
 [waechter]
+# #329: Freigabe am Rechteendpunkt und Reihenfolge der Abweisungen bei Key mit und ohne Cookie.
+KeyAufrufeLesenTests = [
+    "Source/KanbanE.Web/Anmeldung/Anmeldepflicht.cs",
+    "Source/KanbanE.Web/Anmeldung/Taktpruefung.cs",
+    "Source/KanbanE.Web/Boards/Rechteendpunkt.cs",
+]
+KeyAufrufeSchreibenTests = [
+    "Source/KanbanE.Web/Anmeldung/Anmeldepflicht.cs",
+    "Source/KanbanE.Web/Anmeldung/Taktpruefung.cs",
+    "Source/KanbanE.Web/Boards/Rechteendpunkt.cs",
+]
 # #326: Der Uhrvertrag der Anlage liegt beim Nachtragen im Thema Ereignisse.
 NachtragenAnlegenTests = [
     "Source/KanbanE.BL/Aufgaben/AufgabeAnlegen.cs",
