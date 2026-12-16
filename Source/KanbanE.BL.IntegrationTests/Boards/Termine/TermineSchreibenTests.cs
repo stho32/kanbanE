@@ -2,6 +2,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Termine;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.IntegrationTests.Testhilfen;
+using KanbanE.BL.Personen;
 
 namespace KanbanE.BL.IntegrationTests.Boards.Termine;
 
@@ -303,20 +304,50 @@ public sealed class TermineSchreibenTests
     }
 
     [Test]
-    public async Task Wenn_ein_Key_bis_in_den_Interactor_kommt_dann_wird_abgewiesen_ohne_eine_Abfrage_auf_Board_oder_Termine()
+    public async Task Wenn_mi_mit_eigenem_Key_Termine_einrichtet_dann_wirken_Anlegen_Aendern_und_Entfernen()
     {
         await using var welt = await Termine.WeltAsync();
-        var key = welt.Mi with { Zugang = Zugangsart.Key };
-        var erlaubt = await welt.ErlaubtAsync("entwicklung");
-        using var zaehler = new Abfragezaehler(welt.Verbindung);
-        var vorher = zaehler.Messe();
+        var key = welt.Mi with { Zugang = Zugangsart.Key, KeyId = Guid.NewGuid() };
+        var ereignisse = await welt.EreignisseGesamtAsync();
+        Assert.That(await welt.ZeilenAsync(), Is.Zero);
 
-        var anlegen = await welt.Anlegen.AusfuehrenAsync(key, erlaubt, "Release", "2026-12-15", "red", "gestrichelt", "dick", default);
-        var aendern = await welt.Aendern.AusfuehrenAsync(key, erlaubt, 1, "Release", "2026-12-15", "red", "gestrichelt", "dick", 1, default);
-        var entfernen = await welt.Entfernen.AusfuehrenAsync(key, erlaubt, 1, 1, default);
+        var angelegt = (Terminergebnis.Angelegt)await welt.LegeAnAsync("entwicklung", "Release", benutzer: key);
+        var id = angelegt.Termin.Id;
+        var erwartet = new Termin(id, "Release", "2026-12-15", "red", "gestrichelt", "dick", 1);
+        Assert.That((await welt.Lesen.LiesAsync(welt.Board.Id)).Single(), Is.EqualTo(erwartet));
+
+        var geaendert = await welt.AendereAsync("entwicklung", id, "Release", "2027-01-15", "red", "gestrichelt", "dick", 1, key);
+        Assert.That(geaendert, Is.TypeOf<Terminergebnis.Geaendert>());
+        Assert.That((await welt.Lesen.LiesAsync(welt.Board.Id)).Single(), Is.EqualTo(erwartet with { Datum = "2027-01-15", Version = 2 }));
+
+        var entfernt = await welt.EntferneAsync("entwicklung", id, key, version: 2);
+        Assert.That(entfernt, Is.EqualTo(new Terminergebnis.Entfernt(welt.Board.Id, id)));
+        Assert.That(await welt.ZeilenAsync(), Is.Zero);
+        Assert.That(await welt.EreignisseGesamtAsync(), Is.EqualTo(ereignisse + 3));
+        Assert.That(welt.Verteiler.Meldungen, Has.Count.EqualTo(3));
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_bis_in_den_Interactor_kommt_dann_wird_abgewiesen_ohne_eine_Abfrage_auf_Board_oder_Termine()
+    {
+        await using var welt = await Termine.WeltAsync();
+        var key = welt.Mi with { Zugang = Zugangsart.Key, KeyId = Guid.NewGuid() };
+        var agent = key with { Handelnde = new(7, "entw", "Entwicklung", Personenart.Agent) };
+        var erlaubt = await welt.ErlaubtAsync("entwicklung", key);
+        var ereignisse = await welt.EreignisseGesamtAsync();
+        using var zaehler = new Befehlszaehler(welt.Verbindung);
+        Assert.That(await welt.ZeilenAsync(), Is.Zero);
+        var vorher = zaehler.Stand;
+        Assert.That(vorher, Is.EqualTo(1), "Kontrollabfrage");
+
+        var anlegen = await welt.Anlegen.AusfuehrenAsync(agent, erlaubt, "Release", "2026-12-15", "red", "gestrichelt", "dick", default);
+        var aendern = await welt.Aendern.AusfuehrenAsync(agent, erlaubt, 1, "Release", "2026-12-15", "red", "gestrichelt", "dick", 1, default);
+        var entfernen = await welt.Entfernen.AusfuehrenAsync(agent, erlaubt, 1, 1, default);
 
         Assert.That(new[] { anlegen, aendern, entfernen }, Has.All.TypeOf<Terminergebnis.SitzungErforderlich>());
-        Assert.That(Abfragezaehler.Unterschied(vorher, zaehler.Messe())[Abfragezaehler.Boardtermine], Is.Zero);
+        Assert.That(zaehler.Stand, Is.EqualTo(vorher));
+        Assert.That(await welt.EreignisseGesamtAsync(), Is.EqualTo(ereignisse));
+        Assert.That(welt.Verteiler.Meldungen, Is.Empty);
         Assert.That(await welt.ZeilenAsync(), Is.Zero);
     }
 
