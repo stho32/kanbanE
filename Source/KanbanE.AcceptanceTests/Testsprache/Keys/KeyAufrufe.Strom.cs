@@ -42,4 +42,33 @@ internal sealed partial class KeyAufrufe
             await LiesHerzschlagAsync(strom);
         }
     }
+
+    // I0096 G1, G2: eine Liste meldet genau einmal `aufgaben.angelegt` mit {id, art, board, zeit, zahl}, und nur dem, der das Board sehen darf; eine Liste auf „Personal“
+    // (kein Recht für mi) kommt bei keinem Abonnenten von mi an.
+    public async Task DannMeldetDieListeNurAnAbonnentenMitSichtAsync()
+    {
+        var mi = await MiAsync();
+        using var mitKey = await OeffneStromAsync(Factory, null);
+        using var mitSitzung = await OeffneStromAsync(null, mi);
+
+        var eigene = await Instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/aufgaben/mehrere", AufgabeLesen.Liste(AufgabeAnlegen.Board, "A", "B", "C"), "application/json", mi));
+        Assert.That(eigene.Status, Is.EqualTo(201), eigene.Inhalt);
+        foreach (var strom in new[] { mitKey, mitSitzung })
+        {
+            var teil = await LiesEreignisAsync(strom);
+            Assert.That(teil.Art, Is.EqualTo("aufgaben.angelegt"));
+            using var dokument = JsonDocument.Parse(teil.Daten);
+            Assert.That(dokument.RootElement.EnumerateObject().Select(feld => feld.Name).Order(), Is.EqualTo(new[] { "art", "board", "id", "zahl", "zeit" }));
+            Assert.That(dokument.RootElement.GetProperty("board").GetString(), Is.EqualTo(AufgabeAnlegen.Board));
+            Assert.That(dokument.RootElement.GetProperty("zahl").GetInt32(), Is.EqualTo(3));
+        }
+
+        var fremd = await Instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/aufgaben/mehrere", AufgabeLesen.Liste(Personal, "Nur Personal"), "application/json", Superadmin));
+        Assert.That(fremd.Status, Is.EqualTo(201), fremd.Inhalt);
+        foreach (var strom in new[] { mitKey, mitSitzung })
+        {
+            await LiesHerzschlagAsync(strom);
+            await LiesHerzschlagAsync(strom);
+        }
+    }
 }

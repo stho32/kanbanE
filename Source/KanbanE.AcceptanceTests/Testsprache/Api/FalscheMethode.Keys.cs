@@ -54,7 +54,8 @@ internal sealed partial class FalscheMethode
             "PATCH /api/aufgaben",
             // I0098 R00154 (ADR-0108): die Aufgabe ohne Board anlegen läuft mit Sitzung und mit Key.
             "POST /api/aufgaben/ohne-board",
-            "PATCH /api/aufgaben", "POST /api/aufgaben/mehrere",
+            // I0096 R00171: viele Aufgaben aus einer Liste anlegen, mit Sitzung und mit Key.
+            "POST /api/aufgaben/mehrere",
             // I0122: Commit-Verweise hinterlegen (R00138) liest und schreibt mit Sitzung und mit Key.
             "POST /api/aufgaben/{guid}/commits",
             // I0238 F0056: der Ereignisstrom (R00107 K2).

@@ -14,4 +14,11 @@ public sealed class KeyStromTests
         await using var keys = await KeyAufrufe.GegebenDieEingerichteteInstanzAsync(KeyAufrufe.Takt(1));
         await keys.DannBekommenKeyUndSitzungDieselbenRahmenAsync();
     }
+
+    [Test]
+    public async Task G2_Wenn_eine_Liste_angelegt_wird_dann_melden_sich_nur_Abonnenten_mit_Sicht_auf_das_Board()
+    {
+        await using var keys = await KeyAufrufe.GegebenDieEingerichteteInstanzAsync(KeyAufrufe.Takt(1));
+        await keys.DannMeldetDieListeNurAnAbonnentenMitSichtAsync();
+    }
 }
