@@ -166,8 +166,10 @@ public sealed class NachtragenAnlegenTests
         await new SqlZugriff().MitVerbindungAsync(welt.Welt.Verbindung, sql => sql.InTransaktionAsync(async tx =>
         {
             var ort = (await plaetze.LiesAnlageortAsync(tx, welt.Board.Id, null, CancellationToken.None))!;
-            await schritt.LegeAnAsync(tx, ort, Guid.NewGuid(), welt.Welt.Mi, "Nachtrag", [], zeit, CancellationToken.None);
-            await schritt.NummeriereAsync(tx, ort, Guid.NewGuid(), CancellationToken.None);
+            // Dieselbe Kennung: das Eintragen der Nummer trifft genau die Zeile, die eben entstand (I0098 zählt die getroffenen Zeilen).
+            var id = Guid.NewGuid();
+            await schritt.LegeAnAsync(tx, ort, id, welt.Welt.Mi, "Nachtrag", [], zeit, CancellationToken.None);
+            await schritt.NummeriereAsync(tx, ort, id, CancellationToken.None);
             return await Task.FromException<int>(new InvalidOperationException("Abbruch nach dem Nachtrag"));
         }, CancellationToken.None), CancellationToken.None);
     }
