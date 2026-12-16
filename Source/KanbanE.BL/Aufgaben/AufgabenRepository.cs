@@ -333,6 +333,105 @@ internal sealed class AufgabenRepository
 
     // Der einzige Ort, der `Aufgabe.Nummer` schreibt (ADR-0108 Festlegung 1). Trifft das Eintragen nicht genau eine Zeile, war die Nummer schon vergeben oder die Aufgabe fehlt:
     // der Wurf rollt die Transaktion samt Zähler zurück, eine Nummer wird nie ohne ihre Aufgabe verbraucht.
+    // Die Mengenform des Anlegens (ADR-0122 Entscheidung 2, V2): je Scheibe eine Anweisung je Block statt zehn je Zeile. Der Eingang steigt in Zeilenfolge (wie die Nummer).
+    // Die Kindtabellen prüfen ihren Fremdschlüssel auf die neue Aufgabe: LOOP JOIN erzwingt Suchen statt Durchsuchen von PK_Aufgabe, damit gleichzeitige Listen
+    // nicht an den unbestätigten Zeilen der anderen hängen (Verklemmung, Angriffsmatrix I0096 I1).
+    private const string FuegeAufgabenMengeEin = """
+        INSERT INTO dbo.Aufgabe (Id, Titel, KlasseId, Faellig, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId, Eingang)
+             SELECT j.Id, j.Titel, j.KlasseId, j.Faellig, @Jetzt, @BenutzerId, @Jetzt, @BenutzerId, NEXT VALUE FOR dbo.AufgabeEingang OVER (ORDER BY j.Ord)
+               FROM OPENJSON(@Zeilen) WITH (Ord      INT              '$.o',
+                                            Id       UNIQUEIDENTIFIER '$.i',
+                                            Titel    NVARCHAR(400)    '$.t',
+                                            KlasseId INT              '$.k',
+                                            Faellig  DATE             '$.f') j;
+        """;
+
+    private const string FuegeZustaendigeMengeEin = """
+        INSERT INTO dbo.AufgabeZustaendige (AufgabeId, PersonId)
+             SELECT j.AufgabeId, j.PersonId
+               FROM OPENJSON(@Zeilen) WITH (AufgabeId UNIQUEIDENTIFIER '$.a',
+                                            PersonId  INT              '$.p') j
+             OPTION (LOOP JOIN);
+        """;
+
+    private const string FuegeLabelsMengeEin = """
+        INSERT INTO dbo.AufgabeLabel (AufgabeId, Position, Label, Faltschluessel)
+             SELECT j.AufgabeId, j.Position, j.Label, j.Faltschluessel
+               FROM OPENJSON(@Zeilen) WITH (AufgabeId      UNIQUEIDENTIFIER '$.a',
+                                            Position       TINYINT          '$.p',
+                                            Label          NVARCHAR(100)    '$.l',
+                                            Faltschluessel NVARCHAR(100)    '$.f') j
+             OPTION (LOOP JOIN);
+        """;
+
+    private const string FuegeHerkunftMengeEin = """
+        INSERT INTO dbo.AufgabeHerkunft (AufgabeId, AnwendungId, Verweis)
+             SELECT j.AufgabeId, j.AnwendungId, j.Verweis
+               FROM OPENJSON(@Zeilen) WITH (AufgabeId   UNIQUEIDENTIFIER '$.a',
+                                            AnwendungId INT              '$.n',
+                                            Verweis     NVARCHAR(200)    '$.v') j
+             OPTION (LOOP JOIN);
+        """;
+
+    // Die Nummer wird gesucht, nie durchsucht: FORCE ORDER mit OPENJSON zuerst. Mit der Aufgabe zuerst durchsuchte der Plan PK_Aufgabe und blieb mit U-Sperren an den unbestätigten
+    // Zeilen anderer Listen hängen, während er den Zähler des Kreises hielt (Verklemmung, gemessen mit 20 gleichzeitigen Listen).
+    private const string TrageNummernMengeEin = """
+        UPDATE a
+           SET NummernkreisId = @KreisId,
+               Nummer         = j.Nummer
+          FROM OPENJSON(@Zeilen) WITH (AufgabeId UNIQUEIDENTIFIER '$.a',
+                                       Nummer    BIGINT           '$.n') j
+          JOIN dbo.Aufgabe a ON a.Id = j.AufgabeId
+        OPTION (FORCE ORDER, LOOP JOIN);
+        """;
+
+    // Aufgaben samt Zuständigen, Labels und Herkunft mengenweise anlegen, je Block eine Anweisung je Scheibe; die Plätze, den Verlauf und die Nummern schreiben ihre Besitzer.
+    public async Task LegeAufgabenMengeAnAsync(SqlTransaktion transaktion, IReadOnlyList<Neueaufgabe> zeilen, int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        foreach (var scheibe in zeilen.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(scheibe.Select((zeile, ord) => new { o = ord, i = zeile.Id, t = zeile.Titel, k = zeile.KlasseId, f = zeile.Faellig }));
+            await transaktion.FuehreAusAsync(FuegeAufgabenMengeEin, [new("@Zeilen", json), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId)], ct);
+        }
+    }
+
+    public async Task FuegeZustaendigeMengeEinAsync(SqlTransaktion transaktion, IReadOnlyList<Neueaufgabe> zeilen, CancellationToken ct)
+    {
+        var paare = zeilen.SelectMany(zeile => zeile.PersonIds.Select(person => new { a = zeile.Id, p = person }));
+        foreach (var scheibe in paare.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            await transaktion.FuehreAusAsync(FuegeZustaendigeMengeEin, [new("@Zeilen", System.Text.Json.JsonSerializer.Serialize(scheibe))], ct);
+        }
+    }
+
+    public async Task FuegeLabelsMengeEinAsync(SqlTransaktion transaktion, IReadOnlyList<Neueaufgabe> zeilen, CancellationToken ct)
+    {
+        var labelzeilen = zeilen.SelectMany(zeile => Enumerable.Range(0, zeile.Labels.Labelanzahl).Select(position =>
+            new { a = zeile.Id, p = (byte)(position + 1), l = zeile.Labels[position].Text, f = zeile.Labels[position].Faltschluessel }));
+        foreach (var scheibe in labelzeilen.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            await transaktion.FuehreAusAsync(FuegeLabelsMengeEin, [new("@Zeilen", System.Text.Json.JsonSerializer.Serialize(scheibe))], ct);
+        }
+    }
+
+    public async Task FuegeHerkunftMengeEinAsync(SqlTransaktion transaktion, IReadOnlyList<Neueaufgabe> zeilen, CancellationToken ct)
+    {
+        var herkunft = zeilen.SelectMany(zeile => zeile.Herkunft.Select(eintrag => new { a = zeile.Id, n = eintrag.AnwendungId, v = eintrag.Verweis }));
+        foreach (var scheibe in herkunft.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            await transaktion.FuehreAusAsync(FuegeHerkunftMengeEin, [new("@Zeilen", System.Text.Json.JsonSerializer.Serialize(scheibe))], ct);
+        }
+    }
+
+    public async Task TrageNummernMengeEinAsync(SqlTransaktion transaktion, int kreisId, IReadOnlyList<(Guid Aufgabe, long Nummer)> zeilen, CancellationToken ct)
+    {
+        foreach (var scheibe in zeilen.Chunk(Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(scheibe.Select(zeile => new { a = zeile.Aufgabe, n = zeile.Nummer }));
+            await transaktion.FuehreAusAsync(TrageNummernMengeEin, [new("@Zeilen", json), new("@KreisId", kreisId)], ct);
+        }
+    }
+
     public async Task NummerEintragenAsync(SqlTransaktion transaktion, Guid id, int kreisId, long nummer, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@Id", id), new("@KreisId", kreisId), new("@Nummer", nummer)];
@@ -670,6 +769,10 @@ internal sealed record Sperrzeile(Guid Id, int Version, string Titel, int? Klass
 internal sealed record GesperrteAufgabe(Guid Id, GesperrterAufgabenstand Stand);
 
 // Eine geänderte Aufgabe für die Mengenschreibung: der gelesene Stand und die Felder, die sich ändern.
+// Eine neue Aufgabe der Mengenform: alles, was die Blöcke des Anlegens je Zeile brauchen.
+internal sealed record Neueaufgabe(Guid Id, string Titel, int? KlasseId, DateOnly? Faellig, IReadOnlyList<int> PersonIds, Labelliste Labels,
+    IReadOnlyList<(int AnwendungId, string Verweis)> Herkunft);
+
 internal sealed record Standschreibung(Guid Id, int GelesenerStand, Feldaenderungen Aenderungen);
 
 internal sealed record Herkunftsbestand(int Anzahl, bool IstVorhanden);

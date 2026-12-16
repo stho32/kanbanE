@@ -341,6 +341,63 @@ internal sealed class EreignisRepository
         return await transaktion.LiesAsync(LiesMeldungsnummern, [new("@Zahl", json)], leser => leser.GetInt64(0), ct);
     }
 
+    private const string FuegeAufgabenAngelegtMengeAn = """
+        INSERT INTO dbo.AufgabeEreignis (Nr, Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId, Art, AufgabeId, BoardId, AlterWert, NeuerWert)
+             SELECT NEXT VALUE FOR dbo.EreignisNr OVER (ORDER BY j.Ord), @Zeitpunkt, @GeschriebenAm, @Nachgetragen, @BenutzerId, @PersonId, 'aufgabe.angelegt', j.AufgabeId, @BoardId, NULL, j.Wert
+               FROM OPENJSON(@Zeilen) WITH (Ord       INT              '$.o',
+                                            AufgabeId UNIQUEIDENTIFIER '$.a',
+                                            Wert      NVARCHAR(MAX)    '$.w') j;
+        """;
+
+    private const string FuegeZugaengeMengeAn = """
+        INSERT INTO dbo.Spaltenwechsel (Nr, Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId, AufgabeId, BoardId, VonSpalteId, NachSpalteId)
+             SELECT NEXT VALUE FOR dbo.EreignisNr OVER (ORDER BY j.Ord), @Zeitpunkt, @GeschriebenAm, @Nachgetragen, @BenutzerId, @PersonId, j.AufgabeId, @BoardId, NULL, @NachSpalteId
+               FROM OPENJSON(@Zeilen) WITH (Ord       INT              '$.o',
+                                            AufgabeId UNIQUEIDENTIFIER '$.a') j;
+        """;
+
+    // Die Mengenform von AufgabeAngelegtAnhaengenAsync (Listen, ADR-0122): dieselbe Zeile je Aufgabe, eine Anweisung je Scheibe; die Nummern entstehen in Zeilenfolge.
+    // Alle Aufgaben tragen dasselbe Board, dieselbe Spalte, denselben Benutzer und dieselbe Zeit (eine Liste hat einen Ort und einen Zeitpunkt).
+    internal async Task AufgabenAngelegtMengeAnhaengenAsync(SqlTransaktion transaktion, IReadOnlyList<Aufgabenanlage> anlagen, CancellationToken ct)
+    {
+        if (anlagen.Count == 0)
+        {
+            return;
+        }
+
+        var erste = anlagen[0];
+        foreach (var scheibe in anlagen.Chunk(Aufgaben.Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            var json = JsonSerializer.Serialize(scheibe.Select((anlage, ord) => new
+            {
+                o = ord, a = anlage.AufgabeId,
+                w = JsonSerializer.Serialize(new AngelegtWert(anlage.Titel, anlage.ZustaendigePersonIds, anlage.BoardId, anlage.SpalteId, anlage.Schluessel))
+            }));
+            await transaktion.FuehreAusAsync(FuegeAufgabenAngelegtMengeAn, MengenParameter(erste, json), ct);
+        }
+    }
+
+    internal async Task ZugaengeMengeAnhaengenAsync(SqlTransaktion transaktion, IReadOnlyList<Aufgabenanlage> anlagen, CancellationToken ct)
+    {
+        if (anlagen.Count == 0)
+        {
+            return;
+        }
+
+        var erste = anlagen[0];
+        foreach (var scheibe in anlagen.Chunk(Aufgaben.Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            var json = JsonSerializer.Serialize(scheibe.Select((anlage, ord) => new { o = ord, a = anlage.AufgabeId }));
+            await transaktion.FuehreAusAsync(FuegeZugaengeMengeAn, [.. MengenParameter(erste, json), new("@NachSpalteId", erste.SpalteId)], ct);
+        }
+    }
+
+    private static Abfrageparameter[] MengenParameter(Aufgabenanlage erste, string json) =>
+    [
+        new("@Zeitpunkt", erste.Zeit.Zeitpunkt), new("@GeschriebenAm", erste.Zeit.GeschriebenAm), new("@Nachgetragen", erste.Zeit.Nachgetragen),
+        new("@BenutzerId", erste.BenutzerId), new("@PersonId", OptionaleId(erste.PersonId)), new("@BoardId", erste.BoardId), new("@Zeilen", json)
+    ];
+
     // Ein Zugang ist ein Spaltenwechsel ohne Herkunftsspalte: die Aufgabe kommt auf das Board.
     public Task<long> ZugangAnhaengenAsync(SqlTransaktion transaktion, Aufgabenanlage anlage, CancellationToken ct) =>
         FuegeWechselAnAsync(transaktion, new Wechselanlage(anlage.AufgabeId, anlage.BoardId, null, anlage.SpalteId,

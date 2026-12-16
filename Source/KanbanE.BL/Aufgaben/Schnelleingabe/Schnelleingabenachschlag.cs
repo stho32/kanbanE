@@ -14,7 +14,6 @@ internal sealed class Schnelleingabenachschlag
 
     public async Task<Nachschlag> LiesAsync(SqlTransaktion tx, int boardId, Rohtextzerlegung zerlegung, Gesendetefelder gesendet, bool sperren, CancellationToken ct)
     {
-        var personen = zerlegung.Personen;
         var schluessel = zerlegung.Klassenschluessel.ToList();
         var hatGesendeteKlasse = gesendet.Klasse is not null;
         if (hatGesendeteKlasse)
@@ -23,11 +22,17 @@ internal sealed class Schnelleingabenachschlag
         }
 
         var anwendungen = zerlegung.Herkunftswoerter.Select(wort => wort[..wort.IndexOf(':', StringComparison.Ordinal)])
-            .Concat(gesendet.Herkunft.Select(angabe => angabe.Kuerzel)).Distinct(StringComparer.Ordinal)
-            .Where(kuerzel => Anwendungskuerzel.Pruefe(kuerzel) is null).ToList();
+            .Concat(gesendet.Herkunft.Select(angabe => angabe.Kuerzel)).Distinct(StringComparer.Ordinal).ToList();
+        return await LiesAsync(tx, boardId, zerlegung.Personen, schluessel, anwendungen, sperren, ct);
+    }
 
-        var personentreffer = await _personen.SchlageNachAsync(tx, personen, sperren, ct);
-        var klassentreffer = await _klassen.SchlageNachAsync(tx, schluessel, boardId, ct);
+    // Die Mengenabfragen für beliebig viele Anfragen zugleich (Listen, ADR-0122): die Vereinigung aller Kürzel, Schlüssel und Anwendungskürzel, höchstens drei Abfragen.
+    public async Task<Nachschlag> LiesAsync(SqlTransaktion tx, int boardId, IReadOnlyList<string> personen, IReadOnlyList<string> klassenschluessel,
+        IReadOnlyList<string> anwendungskuerzel, bool sperren, CancellationToken ct)
+    {
+        var anwendungen = anwendungskuerzel.Where(kuerzel => Anwendungskuerzel.Pruefe(kuerzel) is null).Distinct(StringComparer.Ordinal).ToList();
+        var personentreffer = await _personen.SchlageNachAsync(tx, personen.Distinct(StringComparer.Ordinal).ToList(), sperren, ct);
+        var klassentreffer = await _klassen.SchlageNachAsync(tx, klassenschluessel, boardId, ct);
         var anwendungsids = await AnwendungRepository.SchlageNachAsync(tx, anwendungen, sperren, ct);
         return new Nachschlag(
             personentreffer.ToDictionary(treffer => treffer.Kuerzel, treffer => new Kuerzeltreffer(treffer.Kuerzel, treffer.PersonId, treffer.Name, treffer.IstStillgelegt), StringComparer.Ordinal),

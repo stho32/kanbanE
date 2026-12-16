@@ -9,5 +9,12 @@ internal sealed record Sammelhaken(Func<CancellationToken, Task>? NachDemSperren
 {
     public static Sammelhaken Keine { get; } = new(null, null, null);
 
+    // Haken des Anlegens (Angriffsmatrix I0096 B10, F3, I2): nach der Tür (zwischen Recht und Transaktion), nach der Reservierung der Nummern und vor dem Commit.
+    public Func<CancellationToken, Task>? NachDerTuer { get; init; }
+
+    public Func<CancellationToken, Task>? NachDerReservierung { get; init; }
+
+    public Func<CancellationToken, Task>? VorDemCommit { get; init; }
+
     public Aenderungshaken AlsAenderungshaken() => new(NachDemSperren, BeiKlassenfrage);
 }

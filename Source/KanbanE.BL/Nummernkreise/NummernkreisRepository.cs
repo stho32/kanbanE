@@ -45,6 +45,26 @@ internal sealed class NummernkreisRepository
         return nummern.Single();
     }
 
+    private const string ReserviereNummern = """
+        DECLARE @Gezogen TABLE (Letzte BIGINT NOT NULL);
+
+        UPDATE dbo.Nummernkreis
+           SET Letzte = Letzte + @Anzahl
+        OUTPUT INSERTED.Letzte INTO @Gezogen
+         WHERE Id = @KreisId;
+
+        SELECT Letzte
+          FROM @Gezogen;
+        """;
+
+    // Eine einzige Anweisung für `anzahl` Nummern (ADR-0122 Entscheidung 5): die erste gehört der ersten Zeile; ein Rollback gibt alle zurück. Die Sperre hält bis zum Commit.
+    public async Task<long> ReserviereAsync(SqlTransaktion transaktion, int kreisId, int anzahl, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@KreisId", kreisId), new("@Anzahl", anzahl)];
+        var letzte = await transaktion.LiesAsync(ReserviereNummern, parameter, leser => leser.GetInt64(0), ct);
+        return letzte.Single() - anzahl + 1;
+    }
+
     public async Task<GlobalerNummernkreis> GlobalenAnlegenAsync(SqlTransaktion transaktion, string praefix, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@Kennung", praefix)];

@@ -336,6 +336,41 @@ internal sealed class PlatzRepository
         return orte.SingleOrDefault();
     }
 
+    // Ein Bereich der Folge in einem Aufruf (ADR-0122 Entscheidung 5): die Plätze einer Liste liegen als Block zusammen, zwei gleichzeitige Listen mischen sich nie.
+    private const string ReserviereBereichOben = """
+        DECLARE @Erster  SQL_VARIANT;
+        DECLARE @Schritt SQL_VARIANT;
+
+        EXEC sys.sp_sequence_get_range @sequence_name = N'dbo.PlatzOben', @range_size = @Anzahl, @range_first_value = @Erster OUTPUT, @sequence_increment = @Schritt OUTPUT;
+
+        SELECT CAST(@Erster AS BIGINT), CAST(@Schritt AS BIGINT);
+        """;
+
+    private const string PlatziereMenge = """
+        INSERT INTO dbo.Platz (BoardId, SpalteId, Position, AufgabeId)
+             SELECT @BoardId, @SpalteId, j.Position, j.AufgabeId
+               FROM OPENJSON(@Zeilen) WITH (AufgabeId UNIQUEIDENTIFIER '$.a',
+                                            Position  BIGINT           '$.p') j
+             OPTION (LOOP JOIN);
+        """;
+
+    // Die Positionen für `anzahl` neue Karten in Zeilenfolge: die erste Zeile liegt ganz oben (die kleinste Position), jede weitere darunter, alle über den bisherigen Karten.
+    public async Task<IReadOnlyList<long>> ReserviereObenAsync(SqlTransaktion transaktion, int anzahl, CancellationToken ct)
+    {
+        var bereiche = await transaktion.LiesAsync(ReserviereBereichOben, [new("@Anzahl", anzahl)], leser => (Erster: leser.GetInt64(0), Schritt: leser.GetInt64(1)), ct);
+        var (erster, schritt) = bereiche.Single();
+        return Enumerable.Range(0, anzahl).Select(zeile => erster + (anzahl - 1 - zeile) * schritt).ToList();
+    }
+
+    public async Task PlatziereMengeAsync(SqlTransaktion transaktion, Anlageort ort, IReadOnlyList<(Guid Aufgabe, long Position)> zeilen, CancellationToken ct)
+    {
+        foreach (var scheibe in zeilen.Chunk(KanbanE.BL.Aufgaben.Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(scheibe.Select(zeile => new { a = zeile.Aufgabe, p = zeile.Position }));
+            await transaktion.FuehreAusAsync(PlatziereMenge, [new("@BoardId", ort.BoardId), new("@SpalteId", ort.SpalteId), new("@Zeilen", json)], ct);
+        }
+    }
+
     public async Task PlatziereObenAsync(SqlTransaktion transaktion, Anlageort ort, Guid aufgabeId, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@BoardId", ort.BoardId), new("@SpalteId", ort.SpalteId), new("@AufgabeId", aufgabeId)];
