@@ -18,10 +18,10 @@ public sealed class VerlaufMessungTests
         var mi = w.Welt.Ad;
         await Datenbank.FuehreAusAsync(w.Verbindung, $"""
             INSERT INTO dbo.AufgabeEreignis (Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId, Art, AufgabeId, BoardId, AlterWert, NeuerWert)
-                 SELECT TOP (5000) DATEADD(SECOND, ROW_NUMBER() OVER (ORDER BY (SELECT 1)), '2026-11-29T00:00:00+00:00'), SYSDATETIMEOFFSET(), 0, {mi.Id}, {mi.EigenePersonId}, N'aufgabe.titel', '{aufgabe}', NULL, N'a', N'b'
+                 SELECT TOP (5000) DATEADD(SECOND, ROW_NUMBER() OVER (ORDER BY (SELECT 1)), CAST('2026-11-29T00:00:00' AS DATETIME2(7))), SYSDATETIMEOFFSET(), 0, {mi.Id}, {mi.EigenePersonId}, N'aufgabe.titel', '{aufgabe}', NULL, N'a', N'b'
                    FROM sys.all_objects a CROSS JOIN sys.all_objects b;
             INSERT INTO dbo.Spaltenwechsel (Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId, AufgabeId, BoardId, VonSpalteId, NachSpalteId)
-                 SELECT TOP (5000) DATEADD(SECOND, ROW_NUMBER() OVER (ORDER BY (SELECT 1)), '2026-11-29T00:00:00+00:00'), SYSDATETIMEOFFSET(), 0, {mi.Id}, {mi.EigenePersonId}, '{aufgabe}', {w.Welt.E.Id},
+                 SELECT TOP (5000) DATEADD(SECOND, ROW_NUMBER() OVER (ORDER BY (SELECT 1)), CAST('2026-11-29T00:00:00' AS DATETIME2(7))), SYSDATETIMEOFFSET(), 0, {mi.Id}, {mi.EigenePersonId}, '{aufgabe}', {w.Welt.E.Id},
                         {w.Spalte(w.Welt.E, "In Arbeit")}, {w.Spalte(w.Welt.E, "Erledigt")}
                    FROM sys.all_objects a CROSS JOIN sys.all_objects b;
             """);

@@ -229,4 +229,12 @@ public sealed class VerlaufsdarstellungTests
         Assert.That(bedarfSichtbar.Boards, Is.EquivalentTo(new[] { 7 }));
         Assert.That(bedarfSichtbar.Spalten, Is.EquivalentTo(new[] { 100, 101 }));
     }
+
+    [Test]
+    public void Wenn_die_Beschreibung_geaendert_wurde_dann_steht_nur_die_Laenge_als_Zahl_im_Eintrag()
+    {
+        var eintrag = Verlaufsdarstellung.Bilde(Feld("aufgabe.beschreibung", null, "1234"), Verweise());
+
+        Assert.That(eintrag.Felder["laenge"], Is.EqualTo(1234).And.TypeOf<int>());
+    }
 }
