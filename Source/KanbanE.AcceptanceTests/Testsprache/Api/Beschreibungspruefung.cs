@@ -258,13 +258,14 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         var wurzel = await _api.VollformWurzelAsync();
         Assert.That(wurzel.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "ausweis", "endpunkte" }));
         var ausweis = wurzel.GetProperty("ausweis");
-        Assert.That(ausweis.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "kopf", "form", "beispiel", "woher", "ohne", "nurSitzung", "wer" }));
+        Assert.That(ausweis.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "kopf", "form", "beispiel", "woher", "ohne", "nurSitzung", "flut", "wer" }));
         Assert.That(Text(ausweis, "kopf"), Is.EqualTo("Authorization"));
         Assert.That(Text(ausweis, "form"), Is.EqualTo("Bearer kbe_<43 Zeichen>"));
         Assert.That(Text(ausweis, "beispiel"), Is.EqualTo("GET /api/wer"));
         Assert.That(Text(ausweis, "woher"), Does.Contain("Eigene API-Keys"));
         Assert.That(Text(ausweis, "ohne"), Does.Contain("401").And.Contain("anmeldung.erforderlich").And.Contain("WWW-Authenticate"));
         Assert.That(Text(ausweis, "nurSitzung"), Does.Contain("403").And.Contain("anmeldung.sitzung-erforderlich"));
+        Assert.That(Text(ausweis, "flut"), Does.Contain("503").And.Contain("anfrage.zu-viele").And.Contain("Retry-After: 1"));
         Assert.That(Text(ausweis, "form"), Does.Not.Match(@"kbe_[A-Za-z0-9_-]{43}"), "kein Beispielwert ist ein gültiger Key");
         var liste = wurzel.GetProperty("endpunkte").EnumerateArray().ToArray();
         var wer = liste.Single(eintrag => Text(eintrag, "methode") == "GET" && Text(eintrag, "pfad") == "/api/wer");

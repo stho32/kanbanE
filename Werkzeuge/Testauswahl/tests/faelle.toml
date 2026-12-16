@@ -120,7 +120,8 @@ ausgang = 11
 # #292: BoardLoeschenApiTests wacht über die Boardwege und steht damit auch in dieser Diff-Liste (P90 der Vorlage: 254,73 s).
 # #310: Endpunkte und index.html ziehen drei Wächter hinzu (4140,54 + 3 × 254,731766 s).
 # #312: die Endpunkte ziehen auch den Routentest der Pfadwertregeln (8,39 s der Vorlage): 4904,74 + 8,39 s.
-soll = 4913.13
+# #47 (R00161): vier neue Flut-Akzeptanzklassen und die Leitklassen FlutTaktTests/FlutStroemeTests (Keys) und FlutgrenzenStartTests (Start) verschieben die Summe: 4869,89 s.
+soll = 4869.89
 
 [[fall]]
 name = "#11"
@@ -147,7 +148,8 @@ ausgang = 10
 # der Fall verlangt sie daher nicht mehr, die Kappung bleibt eingeschaltet (Ausgang 10 bleibt).
 # I0028: gemessene Zeiten statt des 90. Perzentils für die neuen Key-Klassen.
 # I0210: Die gemessene Inventarklasse senkt das 90. Perzentil der Akzeptanztests. Damit passt zusätzlich StammzertifikatHerunterladenTests ins Budget.
-soll = 1792.49
+# #47 (R00161): die breite Auswahl umfasst die neuen Flut-Klassen und ihre Leitklassen (+4,62 s).
+soll = 1797.11
 
 [[fall]]
 name = "I0028 – eigene API-Keys"
