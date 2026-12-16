@@ -18,6 +18,7 @@ verwandt:
   - A00099
   - A00103
   - A00104
+  - A00181
 domaene: []
 ---
 
@@ -30,7 +31,7 @@ Das Fenster stellt eine Aufgabe als bearbeitbaren Dialog über dem Board dar.
 ## Schnittstellen
 
 - eingehend: Adresse `#/board/<slug>/aufgabe/<guid>` aus dem Router der [Board-Sicht](A00030-board-sicht-der-oberflaeche.md) (`oeffne(slug, guid)`, `schliesse()`); Klick unter der Zugschwelle oder Enter auf einer Karte
-- eingehend: `kanbanE.aufgabenfenster.ansicht({name, zeige})` und `abschnitt({name, reihenfolge, zeige})` — Ansichten (I0100, I0113 …) und Abschnitte von „Inhalt“ (Felder I0101, Beschreibung I0102/I0103, Teilaufgaben I0104, Kommentare I0105, Herkunft I0108, Signale I0110) melden sich beim Rahmen an
+- eingehend: `kanbanE.aufgabenfenster.ansicht({name, zeige})` und `abschnitt({name, reihenfolge, zeige})` — Ansichten (I0100, I0113 [A00181](A00181-verlauf-ansicht-der-oberflaeche.md) …) und Abschnitte von „Inhalt“ (Felder I0101, Beschreibung I0102/I0103, Teilaufgaben I0104, Kommentare I0105, Herkunft I0108, Signale I0110) melden sich beim Rahmen an
 - ausgehend (I0106, Soll): Abschnitt „Zuständige“ (Ort „daten“, eigenes Modul `aufgabe-zustaendige.js`, ersetzt die schreibgeschützte Liste des Rahmens): `PUT`/`DELETE /api/aufgaben/{guid}/zustaendige/{kuerzel}` ([A00099](A00099-aufgabe-aendern.md)); die Auswahl bindet das vorhandene Bauteil `kanbanE.personenAuswahl.binde` (I0193, `personen-auswahl.js`, `personen-auswahlsuche.js`) und damit `GET /api/personen-suche` ([A00052](A00052-personen.md)) — kein zweiter Suchweg, nie die Personenliste
 - ausgehend: `GET /api/aufgaben/{guid}` ([A00098](A00098-aufgabe-lesen.md)), `PATCH /api/aufgaben/{guid}` ([A00099](A00099-aufgabe-aendern.md)), `POST /api/boards/{slug}/bewegen` für die Spalte ([A00055](A00055-karte-bewegen.md))
 - ausgehend (geplant, ADR-0056): `POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern` ([A00104](A00104-teilaufgabe-ausgliedern.md)) aus dem Zeilenmenü der Teilaufgabe; Hinweis mit Verweis auf die neue Aufgabe, im Kopf der neuen Aufgabe „Ausgegliedert aus #…“
