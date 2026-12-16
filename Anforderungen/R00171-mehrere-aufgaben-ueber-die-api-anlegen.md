@@ -73,7 +73,7 @@ Als Betreiber der Instanz möchte ich, dass der neue Weg einem Aufrufer ohne Rec
 
 ## Funktionale Anforderungen
 - Ein Aufruf trägt ein Board, optional eine Spalte und eine Vorbelegung der Zuständigen, und eine Liste von Einträgen; ein Eintrag ist ein Titel oder ein Objekt mit `titel`, `zustaendige`, `klasse`, `labels`, `faellig`, `herkunft` (ADR-0122 Entscheidung 1).
-- Unbekannte Felder an der Wurzel und im Eintrag sind 400 `anfrage.ungueltig`; `zeitpunkt` (Nachtrag) und `beschreibung` gibt es auf diesem Weg nicht.
+- Der Weg liest streng mit eigener Eingabeform, nicht mit der des Einzelwegs: unbekannte Felder, doppelte Felder und andere Schreibweisen (`Titel`, `Aufgaben`) an der Wurzel und im Eintrag sind 400 `anfrage.ungueltig`; `zeitpunkt` (Nachtrag) und `beschreibung` gibt es auf diesem Weg nicht (Angriffsmatrix E1).
 - Jede Zeile wird geprüft und geschrieben wie `POST /api/aufgaben` mit denselben Feldern; Fehler tragen den Code des Einzelwegs und `eintrag` (0-basiert in `aufgaben`).
 - Alles oder nichts: eine ungültige Zeile verhindert jede Aufgabe, jede Historienzeile, jede Nummer und jede Meldung (PO #96 (4)).
 - Nummern laufen in Zeilenfolge aufwärts aus einer Reservierung; die erste Zeile liegt ganz oben in der Spalte, die Gruppe als Block über den vorhandenen Karten (PO #96 (1)).
@@ -82,7 +82,7 @@ Als Betreiber der Instanz möchte ich, dass der neue Weg einem Aufrufer ohne Rec
 
 ## Nicht-funktionale Anforderungen
 - Performance: Anweisungen je Aufruf unabhängig von der Zahl der Zeilen innerhalb der Scheibe (Zähler am einzigen Schreibort bei 1, 10, 1000, 5000 Zeilen; Gate); 5000 Zeilen in unter 5 s (ADR-0122 Szenario 3, Vision 12: unter 10 s) — Abnahme in der Maß-Probe und der Messung des Baus, gepaart bei vergleichbarer Last, nicht als Wanduhr-Assert im Gate (`zeitkriterien.md`).
-- Sicherheit: Zählung der Einträge und Körpergrenze 8 MiB vor jeder Datenbank und vor dem Puffern; Recht vor Wert; das Protokoll nennt nie einen Titel im Wortlaut; Angriffsmatrix I0096 (Zeilen S1–S3, S6, S7, S9, S10, S12 aus ADR-0122) vor dem Bau.
+- Sicherheit: Zählung der Einträge und Körpergrenze 8 MiB vor jeder Datenbank und vor dem Puffern; Recht vor Wert; das Protokoll nennt nie einen Titel im Wortlaut; Angriffsmatrix `Dokumentation/Sicherheit/Angriffsmatrix-I0096.md` — ihre Muss-Zeilen sind die Abnahme-Proben, Zuordnung unter „Zuordnung Angriffsmatrix“.
 - Endpunkte-Beschreibung: Kurzform ≤ 24 576 B, Vollform ≤ 49 152 B, gemessen vorher und nachher; die Grenzen werden nie angehoben; Vollform über 46 000 B meldet der entwickler.
 
 ## Akzeptanzkriterien
@@ -95,21 +95,37 @@ Ebene je Kriterium: Integrationstest gegen den Interactor, wo nicht anders genan
 - [ ] (3) Gegeben wie (1), wenn 5000 Einträge angelegt werden, dann entstehen `#1` bis `#5000`; mit 5001 Einträgen antwortet die API 400 `sammel.zu-gross` ohne einen Datenbankaufruf (Zähler 0), mit 0 Einträgen 400 `sammel.leer`, mit einem Körper von 8 MiB + 1 B 413 `anfrage.zu-gross` vor dem Puffern (Akzeptanztest für 413)
 
 ### Gleich dem Einzelweg
-- [ ] (4) Gegeben ein Eintrag `{titel: "Login", zustaendige: ["jb"], klasse: "bug", labels: ["ui"], faellig: "2026-12-16", herkunft: ["kd:I0007"]}`, wenn er als Liste und als `POST /api/aufgaben` angelegt wird, dann tragen beide Aufgaben dieselben Felder, dieselben Historienzeilen und dieselben Antwortcodes bei denselben Fehlern (`klasse: "gibtsnicht"` ⇒ 400 `klasse.unbekannt` mit `eintrag`); `zustaendige: ["mi"]` am Kopf gilt für jede Zeile ohne eigene, ein Eintrag mit eigenen ersetzt sie ganz
-- [ ] (5) Gegeben ein Eintrag mit `key`, `zeitpunkt` oder `beschreibung` oder der Kopf mit `schnelleingabe`, wenn die Liste angelegt wird, dann antwortet die API 400 `anfrage.ungueltig`, und nichts entsteht; ein Eintrag `42` (weder Titel noch Objekt) ist 400 mit `eintrag: 0`
+- [ ] (4) Gegeben ein Eintrag `{titel: "Login", zustaendige: ["jb"], klasse: "bug", labels: ["ui"], faellig: "2026-12-16", herkunft: ["kd:I0007"]}`, wenn er als Liste und als `POST /api/aufgaben` angelegt wird, dann tragen beide Aufgaben dieselben Felder, dieselben Historienzeilen und dieselben Antwortcodes bei denselben Fehlern (`klasse: "gibtsnicht"` und `klasse: "kl-p"` — Klasse nur des Boards „Personal“ — ⇒ 400 `klasse.unbekannt` mit `eintrag`, byte-gleich); `zustaendige: ["mi"]` am Kopf gilt für jede Zeile ohne eigene, ein Eintrag mit eigenen ersetzt sie ganz; der Kopf `spalte` wird gegen dieses Board geprüft: `4` (Spalte von „Personal“), `999`, `-1`, `"2"` ⇒ 400 `spalte.ungueltig` ohne `eintrag`, byte-gleich untereinander, nichts entsteht
+- [ ] (5) Gegeben ein Eintrag mit `key`, `zeitpunkt`, `beschreibung` oder `board`, ein Eintrag mit `titel` zweimal oder als `Titel`, oder der Kopf mit `schnelleingabe` oder einem unbekannten Feld, wenn die Liste angelegt wird, dann antwortet die API 400 `anfrage.ungueltig` (im Eintrag mit `eintrag`, an der Wurzel ohne), und nichts entsteht — auf keinem Board; ein Eintrag `42` (weder Titel noch Objekt) ist 400 `anfrage.ungueltig` mit `eintrag: 0`, `{}` ohne `titel` 400 `titel.ungueltig`; die Form aller Zeilen geht dem Zustand vor: `42` in Zeile 3 und die stillgelegte Person `pk` als Zuständige in Zeile 1 ⇒ `anfrage.ungueltig` mit `eintrag: 2` (Angriffsmatrix E1, E2, E4)
 
 ### Rechte
-- [ ] (6) Gegeben `ka` sieht „Entwicklung“ nicht, `jb` sieht es ohne `bearbeiten`, `gi` ist dort Eingeladener, wenn jeder eine Liste mit ungültiger erster Zeile sendet, dann antworten 404 `board.nicht-gefunden` bzw. 403 `recht.fehlt` Byte für Byte wie `POST /api/aufgaben` auf dasselbe Board, und kein Eintrag wird geprüft (Akzeptanztest)
+- [ ] (6) Gegeben `ka` sieht „Entwicklung“ nicht, `jb` sieht es ohne `bearbeiten`, `gi` ist dort Eingeladener, wenn jeder eine Liste mit ungültiger erster Zeile sendet, dann antworten 404 `board.nicht-gefunden` bzw. 403 `recht.fehlt` Byte für Byte wie `POST /api/aufgaben` auf dasselbe Board, und kein Eintrag wird geprüft; was nur vom eigenen Körper abhängt, geht dem Recht vor: `ka` mit einem unbekannten Feld an der Wurzel ⇒ 400 `anfrage.ungueltig`, mit 5001 Einträgen ⇒ 400 `sammel.zu-gross` (Angriffsmatrix E3); ohne Ausweis, mit Passwortpflicht, fremder Herkunft, falschem Inhaltstyp oder fehlerhaftem `X-KanbanE-Wer` antwortet der Weg byte-gleich wie der Einzelweg, ohne den Körper zu lesen (Akzeptanztest)
 
 ### Nummern und Plätze unter Last
-- [ ] (7) Gegeben der Nummernkreis bei 0, wenn 20 Listen zu je 10 Zeilen gleichzeitig auf „Entwicklung“ angelegt werden, dann tragen die 200 Aufgaben die Nummern 1 bis 200 ohne Lücke und ohne Dublette, jede Liste hat zusammenhängende Nummern in Zeilenfolge, und ihre Karten liegen als Block in Zeilenfolge
+- [ ] (7) Gegeben der Nummernkreis bei 0, wenn 20 Listen zu je 10 Zeilen gleichzeitig auf „Entwicklung“ angelegt werden, dann tragen die 200 Aufgaben die Nummern 1 bis 200 ohne Lücke und ohne Dublette, jede Liste hat zusammenhängende Nummern in Zeilenfolge, und ihre Karten liegen als Block in Zeilenfolge; teilen sich zwei Boards einen Nummernkreis, entsteht auch bei gleichzeitiger Liste und Einzelanlage keine Dublette
 
 ### Live und Protokoll
-- [ ] (8) Gegeben `jb` hat „Entwicklung“ offen, wenn der Agent von `mi` drei Aufgaben als Liste anlegt, dann kommt genau eine Meldung `aufgaben.angelegt` mit der Zahl 3, und das Board von `jb` zeigt „A“, „B“, „C“ oben ohne Neuladen; eine abgewiesene Liste meldet nichts (Modultest `strom.js` + Akzeptanztest)
-- [ ] (9) Gegeben ein Titel mit dem Markenwort „Zebrafink“, wenn die Liste angelegt oder abgewiesen wird, dann steht „Zebrafink“ in keiner Protokollzeile; die Zeile `sammel.geschrieben` nennt Art `anlegen`, die Zahl der Einträge und den Benutzer
+- [ ] (8) Gegeben `jb` hat „Entwicklung“ offen, wenn der Agent von `mi` drei Aufgaben als Liste anlegt, dann kommt genau eine Meldung `aufgaben.angelegt` mit genau den Feldern `{id, art, board, zeit, zahl}` und `zahl: 3`, und das Board von `jb` zeigt „A“, „B“, „C“ oben ohne Neuladen; ein Teammitglied, das nur „Personal“ sieht und offen hat, bekommt nichts; eine abgewiesene oder zurückgerollte Liste meldet nichts (Modultest `strom.js` + Akzeptanztest)
+- [ ] (9) Gegeben ein Titel mit dem Markenwort „Zebrafink“, wenn die Liste angelegt oder abgewiesen wird, dann steht „Zebrafink“ in keiner Protokollzeile und in keinem Fehlerkörper (der nennt nur `fehler` und `eintrag`); die Zeile `sammel.geschrieben` nennt Art `anlegen`, die Zahl der Einträge und den Benutzer
 
 ### Beschreibung
 - [ ] (10) Gegeben `GET /api/endpunkte` und `GET /api/openapi.json`, wenn sie gelesen werden, dann nennen sie `POST /api/aufgaben/mehrere` mit Körper, Antwort und den Codes `sammel.zu-gross`, `sammel.leer` und dem Feld `eintrag`; Zusammenfassung ≤ 170 Zeichen, Kurzform ≤ 24 576 B, Vollform ≤ 49 152 B, gemessene Größen vorher und nachher im Bericht (Akzeptanztest)
+
+### Zuordnung Angriffsmatrix → Kriterium
+Die Proben stehen wörtlich in `Dokumentation/Sicherheit/Angriffsmatrix-I0096.md`; je Bubble die Zeilen und Mutanten in der WBS-Notiz.
+
+| Muss-Zeilen (Matrix) | Kriterium |
+|---|---|
+| K1–K5 (Kontrollpaar) | (1), (3) |
+| F1, F3, B10, I2 (Archiv/Löschen) | (2) |
+| C1–C4 | (3) |
+| D5, D6, E1, E4 | (4) |
+| B3, D1–D4, E6 | (5) |
+| A1, A2, A5, A6, A7, A8, B1, B2, B4–B7 | (6) |
+| F4, F5 (Dublette) | (7) |
+| G1, G2 | (8) |
+| H1–H3 | (9) |
+| G3, J1–J3, K2, D5 (Rohtext), L1–L5, M1, M4 | Folgekarten #317–#320 (F0163–F0166) |
 
 ## Betroffene Verzeichnisstruktur
 - Logik: `Source/KanbanE.BL/Aufgaben/Sammeln/` (Rahmen, neue Art „anlegen“ neben „Felder ändern“) und `Source/KanbanE.BL/Aufgaben/` (Anlegeschritt, Zusammenführung), `Nummernkreise/`, `Boards/Platzierung/`.
@@ -161,7 +177,7 @@ Nach Test-Pyramide und „Interactor je Interaction“ (`gemeinsam/regeln.md`):
 - keine an den Auftraggeber. Maß-Probe (a) entscheidet V1/V2 (ADR-0122); die Kriterien gelten für beide.
 
 ## Manuelle Vorbereitungstätigkeiten
-- Angriffsmatrix I0096 vom security-reviewer vor dem Bau (Übergabe des planers).
+- Angriffsmatrix I0096 liegt vor (Lauf 96-security-reviewer-1); der entwickler baut ihre Muss-Zeilen je Bubble zuerst als Test (Reihenfolge in der Matrix, „Abnahme-Proben für den Bau“).
 
 ## Manuelle Nachbereitungstätigkeiten
 - keine (keine Migration, keine Konfiguration).
