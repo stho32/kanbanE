@@ -1,6 +1,6 @@
 # ADR-0120: Abhängigkeiten zwischen Aufgaben — zwei Tabellen (`braucht` gerichtet, `verwandt` ungerichtet), eine Zeile je Beziehung mit zwei Sichten, Kreisprüfung durch ebenenweise Suche mit Deckel unter einem Schloss, „wartet auf“ wird beim Lesen abgeleitet, nur Sichtbares wird gezeigt
 
-**Status**: Akzeptiert — die Entscheidungen gelten; drei Fragen an den PO unten mit Empfehlung (ohne Antwort gilt die Empfehlung); die Teile „archiviert“ hängen an I0111 (ADR-0117, `Vorgeschlagen` auf `karte/111`) · Nachzug 2026-12-16: N2 (Schreibplatz) `Vorgeschlagen`, bis die Messprobe grün ist; die Fragen 1–3 sind vom PO entschieden (N0)
+**Status**: Akzeptiert — die Entscheidungen gelten; drei Fragen an den PO unten mit Empfehlung (ohne Antwort gilt die Empfehlung); die Teile „archiviert“ hängen an I0111 (ADR-0117, `Vorgeschlagen` auf `karte/111`) · Nachzug 2026-12-17: N2a/N2b (Entscheidungen des Baus) · Nachzug 2026-12-16: N2 (Schreibplatz) `Vorgeschlagen`, bis die Messprobe grün ist; die Fragen 1–3 sind vom PO entschieden (N0)
 **Datum**: 2026-12-15 · **Nachgezogen**: 2026-12-16 (Lauf 109-architekt-2, Abschnitt „Nachzug 2026-12-16“ unten; die ursprünglichen Festlegungen bleiben stehen, der Nachzug nennt je Punkt, was er ersetzt)
 **Entscheider**: Claude (autonom, architekt, Auftrag Director, Karte #109, Lauf 109-architekt-1)
 **Kontext-Anforderung**: — (WBS I0109 Abhängigkeiten, D0011; Vision Leitplanke 3 „Abhängigkeiten als eigene Beziehung“; Betreiber 2026-11-30 wörtlich: „Vorgänger sowie unbestimmte Verknüpfungen: Relates To, Depends On und Required By-Abhängigkeiten müssen eingegeben und verwaltet werden können“)
@@ -249,6 +249,28 @@ Entscheidung 4 sagt es schon („Kein Versionssprung“, ADR-0048 Festlegung 4);
 1. Wortlaut für „verwandt auf sich selbst“: „Eine Aufgabe kann nicht mit sich selbst verwandt sein.“ (Empfehlung).
 2. Wortlaut der Überlast im Fenster bei 503 `abhaengigkeit.beschaeftigt`: „Gerade zu viel los, versuche es gleich noch einmal.“ (Empfehlung; nicht im freigegebenen D0011, die Meldung ist ein `role="alert"` an der Eingabe wie die acht anderen).
 3. Bits 1b, 2 und 4 (N4) als hingenommen bestätigen (Empfehlung: ja), samt der Feststellung, dass die Weckruf-Meldung nicht unter R00166 K8 „byte-gleich“ fällt.
+
+## Nachzug 2026-12-17 (Lauf 109-architekt-3) — Entscheidungen des Baus
+
+Anlass: Baubericht 109-entwickler-1 (Teilstand, Zweig `karte/109`) und PO-Entscheidung (16) (`AI-Team/po-entscheidungen.md`, 2026-12-17). Nichts oben ist umgeschrieben; wo der Nachzug etwas ersetzt, steht „ersetzt“. Belegt: `code` (Worktree `karte/109`).
+
+### N2a — „Erster Test“ von N2: gebaut ist die Fassung aus R00166/WBS (ersetzt die Fassung mit Grenze 2 ohne Halter-Abzug)
+
+N2 nennt als ersten Test „Schreibplatz mit Grenze 2, vier gleichzeitige `PUT` ⇒ 2 warten, 2 sofort 503“. Das widerspricht der Konstante `HoechsteWartende = 32` **ohne den Halter** (Festlegung B): der Halter zählt nicht zu den Wartenden, vier Aufrufe an Grenze 2 ergäben 1 Halter, 2 Wartende, 1 Abgewiesenen. Es gilt die Fassung aus R00166/WBS:
+
+- **Konstante**: ein Halter hält, `HoechsteWartende` = 32 warten, jeder weitere bekommt sofort 503 `abhaengigkeit.beschaeftigt`.
+- **Test mit kleiner Grenze** (Einheit, `SchreibplatzTests`, B1803): `Schreibplatz` nimmt `hoechsteWartende` und `wartefrist` als Konstruktorparameter und die Uhr als `TimeProvider`; der Test setzt die Grenze 2 selbst: **ein Halter, zwei Wartende, ein Abgewiesener**; Zähler nach dem Ende unverändert. Ein zweiter Test prüft `Schreibplatz.HoechsteWartende == 32`, damit die Konstante der Entscheidung nicht still wandert.
+- Der Integrationstest „Fremdhalter an der Wächterzeile“ prüft den **Stapel** (Kreis nach dem Schloss, Obergrenze im Wettlauf, `LOCK_TIMEOUT` ⇒ 503), nicht die Grenze; der Messprobe-Eintrag „Warteschlange begrenzt (Grenze 2, Halter im Test behalten)“ der Tabelle in N2 liest sich ebenso als „ein Halter plus zwei Wartende“.
+- Der Status von N2 bleibt `Vorgeschlagen`, bis die Messprobe Z63 (150 gleichzeitige `PUT`) grün ist; sie gehört zu B1793.
+
+### N2b — Festlegungen des Baus
+
+1. **Name `AbhaengigkeitRepository`** (ersetzt `Abhaengigkeitsablage` in Entscheidung 8 und A00179): Architekturregel R4 ([A00008](../Architektur/A00008-einheitstests.md)) erlaubt `Microsoft.Data.SqlClient` im Fachthema nur in einem `Repository`-Typ; „Ablage“ besteht den Test nicht. `LoeseAlleAsync(tx, aufgabeId)` und die Pflicht des Löschens (I0112) bleiben. Das Muster `Reservierungsablage` ist damit nicht die Namensvorlage, nur die Form der Methode.
+2. **Planhinweis `OPTION (FORCE ORDER, LOOP JOIN)` gehört zur „wartet auf“-Abfrage** (`Kartenwartet.LiesWartende`, Entscheidung 5): ohne ihn wählt der Optimierer bei wenigen tausend Aufgaben einen Hash-Join mit Durchlauf der Aufgabentabelle. Messung der Probe B1783 an der Erledigt-Spalte: **10 731 gelesene Zeilen ohne Hinweis gegenüber 1 020 mit Hinweis** bei 10 000 Karten; Arbeit ∝ Kanten der Karten, nicht ∝ Haus. Der Hinweis ist ein Teil des Vertrags der Abfrage (wie in `AufgabenRepository`), kein Feinschliff; ein Kommentar am Text nennt die Messung. Folge: ändert sich die Abfrage, wiederholt sich die Zeilenprobe (Zähler, keine Uhr).
+3. **Fremdhalter-Test statt Haken** (bestätigt N2 „Halter behalten“): die Integrationsprobe hält die Wächterzeile von außen (`Fremdhalter`), lässt den wartenden Stapel auflaufen und prüft, was nach der Freigabe gilt. Ein Haken `NachDerPruefung` entfällt, weil Prüfung und Schreiben ein Stapel sind.
+4. **API-Fehler nur als Code** (PO (16), ersetzt „ein Server-Text mit Nummern“ in N1 und die Lesart „Meldung“ der Tabelle): `409 abhaengigkeit.kreis` und `400 abhaengigkeit.selbst` antworten `{"fehler":"<code>"}`, **ohne Satz und ohne Zusatzfeld**; das gilt für alle Fehlercodes dieser Interaction. Die Sätze (Kreis, Selbstbezug `braucht`, Selbstbezug `verwandt`, Überlast) stehen als feste Texte Code → Satz in der Oberfläche (F0155, R00167, B1797); die Nummern kommen aus der Auswahl des Nutzers. Die Byte-Gleichheit der Kreisabweisung (N1) bleibt, jetzt über Status, Kopfzeilen und `{"fehler":"abhaengigkeit.kreis"}`. Bit 1 (N4) bleibt hingenommen, der Code verrät nichts Zusätzliches.
+
+Pre-Mortem N2b: *Der Planhinweis wird bei einem Umbau der Abfrage gestrichen.* Früh-Indikator: Zeilenprobe B1783 rot; Gegenmaßnahme: die Probe ist Teil des Gates der Karte.
 
 ## Quellen / Bezüge
 

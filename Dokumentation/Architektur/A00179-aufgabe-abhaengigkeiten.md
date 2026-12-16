@@ -80,3 +80,12 @@ Quelle: ADR-0120 „Nachzug 2026-12-16“ (N0–N6), PO-Antworten (1)–(11), An
 - **Hingenommene Bits** (N4): 1 Kreis (PO), **1b `zu-verzweigt`**, **2 `ziel-voll`/`zu-viele`** (PO für `ziel-voll`), 3 Wartezustand (PO), **4 Weckruf-Zeitbit** (E-D gilt, bis der PO anders entscheidet); jede weitere Aussage über Fremdes ist ein Befund.
 - **Folgeknoten (nur benannt):** „eingehende Kante entfernen“ (Recht an B, E-E); Weckruf-Abonnent (F0156); Filter `wartet` (F0159) und Überspringen im Ziehen (F0158), beide nach PO (3) und (11) nur über Sichtbares; I0112 nimmt dieselbe Wächterzeile (Z53); I0092 ergänzt die Nummer unsichtbarer Vorgänger (PO (2b)) und macht `DELETE` bei unsichtbarem Gegenstück tolerant (E-F).
 - **Bausteinänderung:** `Schreibplatz` neu; `Kreispruefung` als Testorakel statt Produktivcode (Zuschnitt B1785/B1786 beim planer, ADR-0120 N2).
+
+## Nachzug 2026-12-17 (Lauf 109-architekt-3)
+
+Quelle: ADR-0120 „Nachzug 2026-12-17“ (N2a, N2b), PO-Entscheidung (16), Baubericht 109-entwickler-1. Ergänzung, nichts oben still umgeschrieben.
+
+- **Ablage heißt `AbhaengigkeitRepository`** (ersetzt `Abhaengigkeitsablage` in „Schnittstellen“, Architekturregel R4 in [A00008](A00008-einheitstests.md)); `LoeseAlleAsync(tx, aufgabeId)` unverändert. Quelle: `Source/KanbanE.BL/Aufgaben/Abhaengigkeiten/AbhaengigkeitRepository.cs`.
+- **Erster Test des Schreibplatzes** (ersetzt „Grenze 2, vier gleichzeitige `PUT` ⇒ 2 warten, 2 sofort 503“): ein Halter, `HoechsteWartende` = 32 Wartende, der Rest sofort 503; der Test mit Grenze 2 setzt die Grenze im Konstruktor (`Schreibplatz(uhr, hoechsteWartende: 2)`): ein Halter, zwei Wartende, ein Abgewiesener. Der Fremdhalter an der Wächterzeile prüft den Stapel (Kreis nach dem Schloss, Obergrenze, `LOCK_TIMEOUT`), nicht die Grenze.
+- **„wartet auf“**: `Kartenwartet.LiesWartende` trägt `OPTION (FORCE ORDER, LOOP JOIN)` als Teil der Abfrage (Probe B1783: 10 731 gelesene Zeilen ohne, 1 020 mit Hinweis bei 10 000 Karten).
+- **Fehlerkörper** (ersetzt jede Lesart „Meldung mit Satz“ in „eingehend“ und Tabelle): jeder Fehler dieser Wege ist `{"fehler":"<code>"}`, kein Satz, kein Zusatzfeld (PO (16)); die Sätze zeigt die Oberfläche aus festen Texten (F0155, R00167, B1797). Die „Kreismeldung“ des Nachzugs 2026-12-16 ist damit Anzeige des Fensters, nicht Antwortkörper.
