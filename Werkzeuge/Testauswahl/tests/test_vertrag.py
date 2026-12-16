@@ -123,7 +123,7 @@ class FallbuchTests(unittest.TestCase):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
         klassen = gate.index(PROJEKT)
-        erwartet = {"BoardteileTests", "SchemaregelTests", "SpaltenverweiseTests"}
+        erwartet = {"BoardteileTests", "SchemaregelTests", "SpaltenverweiseTests", "WeltFeldlisteTests"}
         for pfad in ["Source/KanbanE.BL/Migrationen/9999_neue_tabelle.sql", "Source/KanbanE.BL/Migrationen/0049_aufgabe_schluessel.sql"]:
             with self.subTest(pfad=pfad):
                 plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)

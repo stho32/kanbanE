@@ -155,6 +155,11 @@ SpaltenverweiseTests = [
     "Source/KanbanE.BL/Migrationen/**",
     "Source/**/Migrationen/*.sql",
 ]
+# Auch neue Textspalten in bestehenden Tabellen müssen in der Sichtbarkeitswelt eingeordnet werden.
+WeltFeldlisteTests = [
+    "Source/KanbanE.BL/Migrationen/**",
+    "Source/**/Migrationen/*.sql",
+]
 GeloeschteBoardteileTests = [
     "Source/KanbanE.BL/Datenzugriff/Boardzustand.cs",
     "Source/KanbanE.BL/**/BoardleseRepository.cs",
