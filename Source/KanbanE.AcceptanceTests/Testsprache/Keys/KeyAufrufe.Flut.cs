@@ -274,16 +274,10 @@ internal sealed partial class KeyAufrufe
     }
 
     // T13, T14: über die Routentabelle der Instanz. Grenze 2: der erste und der zweite Aufruf an einem Weg werden angenommen (genau eine Prüfung je Aufruf —
-    // eine doppelte Zählung träfe schon den zweiten), der dritte ist 503; anonyme Wege zählen nie. Zwanzig Keys wechseln sich ab, damit kein Fenster wartet.
+    // eine doppelte Zählung träfe schon den zweiten), der dritte ist 503; anonyme Wege zählen nie. Ein eigener Key je Weg schließt Restbelegung durch den vorherigen Weg aus.
     public async Task DannZaehltDerTaktJedenWegMitKeyGenauEinmalAsync()
     {
         var mi = await MiAsync();
-        var keys = new List<string>();
-        for (var nummer = 1; nummer <= 15; nummer++)
-        {
-            keys.Add(await LegeBearerAnAsync($"t{nummer}", mi));
-        }
-
         var wege = Wege().Where(weg => weg.Text("methode") != "*")
             .Select(weg => (Methode: weg.Text("methode")!, Pfad: Api.FalscheMethode.Beispielpfad(weg.Text("pfad")!), Anonym: weg.Text("anonym") == "immer",
                 Vorlage: weg.Text("pfad")!))
@@ -292,27 +286,19 @@ internal sealed partial class KeyAufrufe
         var alle = wege.Select(weg => (weg.Methode, weg.Pfad, weg.Anonym && !(weg.Methode == "DELETE" && weg.Vorlage == "/api/sitzung")))
             .Concat(zusatz.Select(eintrag => (eintrag.Item1, eintrag.Item2, false))).ToList();
         Assert.That(alle.Count, Is.GreaterThan(100), "Positivkontrolle: die Abtastung hat die Wege der Instanz");
-        var zuletzt = new Dictionary<int, Stopwatch>();
         var gezaehlt = 0;
         var anonymGesehen = 0;
         for (var index = 0; index < alle.Count; index++)
         {
             var (methode, pfad, zaehltNicht) = alle[index];
-            var slot = index % keys.Count;
-            if (zuletzt.TryGetValue(slot, out var vorher))
-            {
-                var rest = TimeSpan.FromMilliseconds(1150) - vorher.Elapsed;
-                if (rest > TimeSpan.Zero)
-                {
-                    await Task.Delay(rest);
-                }
-            }
-
-            zuletzt[slot] = Stopwatch.StartNew();
-            var bearer = keys[slot];
+            var key = await LegeKeyAnAsync($"t{index}", mi);
+            var bearer = "Bearer " + BenutzerAnlegen.TextfeldAus(key, "schluessel");
             var erste = await RufeAsync(methode, pfad, bearer);
             var zweite = await RufeAsync(methode, pfad, bearer);
             var dritte = await RufeAsync(methode, pfad, bearer);
+            var widerruf = await _keys.WiderrufeAsync(BenutzerAnlegen.TextfeldAus(key, "id"), cookie: mi);
+            Assert.That(widerruf.Status, Is.EqualTo(204), widerruf.Inhalt);
+
             var weg = $"{methode} {pfad}";
             Assert.That(IstFlutAn(erste, methode), Is.False, $"{weg}: der erste Aufruf wird angenommen");
             Assert.That(IstFlutAn(zweite, methode), Is.False, $"{weg}: der zweite Aufruf wird angenommen (genau eine Prüfung je Aufruf)");
