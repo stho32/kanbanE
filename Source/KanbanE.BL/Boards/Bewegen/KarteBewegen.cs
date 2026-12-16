@@ -145,12 +145,12 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
             await schritte.NachDemVerlegen(tx);
         }
 
-        var wechsel = new Wechsel(anfrage.Aufgabe, board, ort.Von.Id, ort.Nach.Id, benutzer.Id, benutzer.HandelndePersonId, zeit);
+        var wechsel = new Wechselanlage(anfrage.Aufgabe, board, ort.Von.Id, ort.Nach.Id, benutzer.Id, benutzer.HandelndePersonId, zeit);
         var ereignis = await HaengeWechselAnOderMeldeUmsortierenAsync(tx, wechsel, ct);
         return new(ergebnis, ereignis);
     }
 
-    private Task<GeschriebenesEreignis> HaengeWechselAnOderMeldeUmsortierenAsync(SqlTransaktion tx, Wechsel wechsel, CancellationToken ct)
+    private Task<GeschriebenesEreignis> HaengeWechselAnOderMeldeUmsortierenAsync(SqlTransaktion tx, Wechselanlage wechsel, CancellationToken ct)
     {
         var wechseltDieSpalte = wechsel.Von != wechsel.Nach;
         if (wechseltDieSpalte)

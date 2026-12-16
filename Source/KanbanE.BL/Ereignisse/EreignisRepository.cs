@@ -327,17 +327,17 @@ internal sealed class EreignisRepository
 
     // Ein Zugang ist ein Spaltenwechsel ohne Herkunftsspalte: die Aufgabe kommt auf das Board.
     public Task<long> ZugangAnhaengenAsync(SqlTransaktion transaktion, Aufgabenanlage anlage, CancellationToken ct) =>
-        FuegeWechselAnAsync(transaktion, new Wechsel(anlage.AufgabeId, anlage.BoardId, null, anlage.SpalteId,
+        FuegeWechselAnAsync(transaktion, new Wechselanlage(anlage.AufgabeId, anlage.BoardId, null, anlage.SpalteId,
             anlage.BenutzerId, anlage.PersonId, anlage.Zeit), ct);
 
-    internal async Task<GeschriebenesEreignis> WechselAnhaengenAsync(SqlTransaktion transaktion, Wechsel wechsel, CancellationToken ct)
+    internal async Task<GeschriebenesEreignis> WechselAnhaengenAsync(SqlTransaktion transaktion, Wechselanlage wechsel, CancellationToken ct)
     {
         var nummer = await FuegeWechselAnAsync(transaktion, wechsel, ct);
         return new(nummer, wechsel.BoardId, "aufgabe.bewegt", wechsel.Zeit.Zeitpunkt, wechsel.AufgabeId, wechsel.Nach, wechsel.Von,
             wechsel.Zeit.GeschriebenAm);
     }
 
-    internal async Task<GeschriebenesEreignis> UmgeordnetMeldenAsync(SqlTransaktion transaktion, Wechsel wechsel, CancellationToken ct)
+    internal async Task<GeschriebenesEreignis> UmgeordnetMeldenAsync(SqlTransaktion transaktion, Wechselanlage wechsel, CancellationToken ct)
     {
         var nummer = await NaechsteMeldungsnummerAsync(transaktion, ct);
         return new(nummer, wechsel.BoardId, "aufgabe.umgeordnet", wechsel.Zeit.Zeitpunkt, wechsel.AufgabeId, wechsel.Nach, wechsel.Von,
@@ -350,7 +350,7 @@ internal sealed class EreignisRepository
         return nummern.Single();
     }
 
-    private static async Task<long> FuegeWechselAnAsync(SqlTransaktion transaktion, Wechsel wechsel, CancellationToken ct)
+    private static async Task<long> FuegeWechselAnAsync(SqlTransaktion transaktion, Wechselanlage wechsel, CancellationToken ct)
     {
         Abfrageparameter[] parameter =
         [
@@ -697,7 +697,7 @@ internal sealed class EreignisRepository
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? key);
 }
 
-internal sealed record Wechsel(Guid AufgabeId, int BoardId, int? Von, int Nach, int BenutzerId, int? PersonId, Zeitangabe Zeit);
+internal sealed record Wechselanlage(Guid AufgabeId, int BoardId, int? Von, int Nach, int BenutzerId, int? PersonId, Zeitangabe Zeit);
 
 // Eine Zeile des Verlaufs einer Aufgabe: Art, alter und neuer Wert wie sie die Einzelwege schreiben.
 internal sealed record Feldzeile(Guid Aufgabe, string Art, string? AlterWert, string? NeuerWert);

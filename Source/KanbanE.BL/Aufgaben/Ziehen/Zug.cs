@@ -53,7 +53,7 @@ internal sealed class Zug(AufgabenRepository aufgaben, ReservierungRepository re
         }
 
         await Zughaken.RufeAsync(haken.NachDemPlatz, ct);
-        var wechsel = new Wechsel(aufgabe, boardId, von.Id, nach.Id, benutzer.Id, benutzer.HandelndePersonId, Zeitangabe.Jetzt(jetzt));
+        var wechsel = new Wechselanlage(aufgabe, boardId, von.Id, nach.Id, benutzer.Id, benutzer.HandelndePersonId, Zeitangabe.Jetzt(jetzt));
         var bewegt = await ereignisse.WechselAnhaengenAsync(tx, wechsel, ct);
         await Zughaken.RufeAsync(haken.NachDerHistorie, ct);
         var bild = await reservierungen.LiesBildAsync(tx, aufgabe, ct);
