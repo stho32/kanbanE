@@ -45,7 +45,11 @@ internal static class Pfadwertregeln
         // Eine Kennungsregel für alle Guid-Wege: jede Lesart im Projekt (Aufgabe, Teilaufgabe, API-Key) muss gleich urteilen.
         new("Guid-Id", NimmtEineGuidAn, GueltigeGuid),
         new("Zahl-Id", wert => Spaltennummer.Lies(wert) is not null, "1"),
-        new("Termin-Id", wert => Terminnummer.Lies(wert) is not null, "1")
+        new("Termin-Id", wert => Terminnummer.Lies(wert) is not null, "1"),
+        // Die Adresse einer Aufgabe über ihren Nummernkreis (ADR-0097 Entscheidung 4): Kreis und Nummer prüft eine Regel (`Nummernadresse`), hier je Stelle mit dem
+        // gültigen Wert der anderen, damit nur die geprüfte Stelle entscheidet.
+        new("Aufgabenkreis", wert => Nummernadresse.Aus(wert, "1") is not null, "entwicklung"),
+        new("Aufgabennummer", wert => Nummernadresse.Aus("entwicklung", wert) is not null, "1")
     ];
 
     public static readonly IReadOnlyList<Pfadparameterzeile> Zeilen =
@@ -57,6 +61,8 @@ internal static class Pfadwertregeln
         new("/api/boards/{slug}/termine/{id}", "Termin-Id"),
         new("/api/boards/{slug}/anwendungen/{kuerzel}", "Anwendungskürzel"),
         new("/api/aufgaben/{guid}", "Guid-Id"),
+        new("/api/aufgaben/{kreis}", "Aufgabenkreis"),
+        new("/api/aufgaben/{kreis}/{nummer}", "Aufgabennummer"),
         new("/api/aufgaben/{guid}/herkunft/{element}", "Herkunftselement"),
         new("/api/aufgaben/{guid}/signale/{schluessel}", "Signalschlüssel"),
         new("/api/aufgaben/{guid}/zustaendige/{kuerzel}", "Personenkürzel"),

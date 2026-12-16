@@ -26,9 +26,9 @@ public class PfadwertregelnTests
             }
         }
 
-        Assert.That(Pfadwertregeln.Alle, Has.Count.EqualTo(12), "Positivkontrolle: 12 Regeln");
+        Assert.That(Pfadwertregeln.Alle, Has.Count.EqualTo(14), "Positivkontrolle: 14 Regeln");
         Assert.That(Pfadwertregeln.Kandidaten, Has.Length.EqualTo(7), "Positivkontrolle: 7 Kandidaten");
-        Assert.That(faelle, Is.EqualTo(84), "Positivkontrolle: 12 × 7 Fälle geprüft");
+        Assert.That(faelle, Is.EqualTo(98), "Positivkontrolle: 14 × 7 Fälle geprüft");
         Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
     }
 
@@ -37,7 +37,7 @@ public class PfadwertregelnTests
     {
         var befunde = Pfadwertregeln.Alle.SelectMany(regel => Pfadwertregeln.GrossKandidaten.Where(regel.NimmtAn).Select(kandidat => $"{regel.Name} nimmt `{kandidat}` an"));
 
-        Assert.That(Pfadwertregeln.Alle.Count * Pfadwertregeln.GrossKandidaten.Length, Is.EqualTo(36), "Positivkontrolle: 12 × 3 Fälle");
+        Assert.That(Pfadwertregeln.Alle.Count * Pfadwertregeln.GrossKandidaten.Length, Is.EqualTo(42), "Positivkontrolle: 14 × 3 Fälle");
         Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
     }
 
