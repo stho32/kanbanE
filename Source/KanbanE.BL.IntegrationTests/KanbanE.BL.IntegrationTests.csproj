@@ -17,6 +17,8 @@
     <Compile Include="../KanbanE.BL.Tests/Aufgaben/Aendern/Labelpaare.cs" Link="Aufgaben/Aendern/Labelpaare.cs" />
     <Compile Include="../KanbanE.BL.Tests/Instanz/Instanzfakes.cs" Link="Instanz/Instanzfakes.cs" />
     <Compile Include="../KanbanE.BL.Tests/Instanz/Monotoneuhr.cs" Link="Instanz/Monotoneuhr.cs" />
+    <Compile Include="../KanbanE.BL.Tests/Aufgaben/Abhaengigkeiten/Kreisorakel.cs" Link="Aufgaben/Abhaengigkeiten/Kreisorakel.cs" />
+    <Compile Include="../KanbanE.BL.Tests/Aufgaben/Abhaengigkeiten/Graphmuster.cs" Link="Aufgaben/Abhaengigkeiten/Graphmuster.cs" />
     <Compile Include="../KanbanE.AcceptanceTests/Testumgebung/FreierPort.cs" Link="Start/FreierPort.cs" />
   </ItemGroup>
 
