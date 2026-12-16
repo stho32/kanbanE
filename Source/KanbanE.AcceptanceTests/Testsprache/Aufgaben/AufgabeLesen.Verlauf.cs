@@ -12,6 +12,16 @@ internal sealed partial class AufgabeLesen
     public Task<Apiantwort> WennDerVerlaufGelesenWirdAsync(string? cookie, string kennung, string abfrage = "", string? autorisierung = null) =>
         _welt.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"{Pfadanfang}{kennung}/verlauf{abfrage}", Cookie: cookie, Autorisierung: autorisierung, KoerperbytesLesen: true));
 
+    // Beliebiger Pfad unter dem Weg (Schreibweisen, andere Methoden): die Anfrage geht unverändert hinaus.
+    public Task<Apiantwort> WennDerPfadGesendetWirdAsync(string? cookie, HttpMethod methode, string pfad) =>
+        _welt.Instanz.SendeAsync(new Apianfrage(methode, pfad, Cookie: cookie, KoerperbytesLesen: true));
+
+    public async Task<IReadOnlyList<Testumgebung.Protokollzeile>> DasProtokollNachDemBeendenAsync()
+    {
+        await _welt.WennDerServerGeordnetBeendetWirdAsync();
+        return _welt.Konsolenprotokoll();
+    }
+
     public async Task WennMiDenTitelAendertUndZweimalBewegtAsync(Guid aufgabe, string neuerTitel)
     {
         var mi = await MiAsync();

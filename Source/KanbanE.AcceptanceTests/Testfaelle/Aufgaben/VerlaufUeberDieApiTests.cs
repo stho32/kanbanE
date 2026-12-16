@@ -181,4 +181,66 @@ public sealed class VerlaufUeberDieApiTests
         Assert.That(verlauf.Inhalt, Does.Contain("eintraege"));
         Assert.That(nummer.Inhalt, Does.Not.Contain("eintraege"));
     }
+
+    // E4/K2/B8: jede Antwort — auch 400, 401, 404 — trägt no-store und keinen CORS-Kopf, Schreibmethoden bekommen 405, und Schreibweisen des Pfads öffnen nie eine nicht sichtbare Aufgabe.
+    [Test]
+    public async Task K9_Wenn_der_Weg_mit_allen_Antwortarten_Methoden_und_Pfadvarianten_gerufen_wird_dann_gelten_no_store_kein_CORS_405_und_nie_eine_fremde_Aufgabe()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var login = fall.Login.ToString("D");
+        var antworten = new[]
+        {
+            await fall.WennDerVerlaufGelesenWirdAsync(mi, login),
+            await fall.WennDerVerlaufGelesenWirdAsync(mi, login, "?limit=0"),
+            await fall.WennDerVerlaufGelesenWirdAsync(null, login),
+            await fall.WennDerVerlaufGelesenWirdAsync(mi, Guid.NewGuid().ToString("D"))
+        };
+
+        Assert.That(antworten.Select(antwort => antwort.Status), Is.EqualTo(new[] { 200, 400, 401, 404 }));
+        foreach (var antwort in antworten)
+        {
+            Assert.That(antwort.Kopfzeilen, Does.Contain("cache-control: no-store"), $"Status {antwort.Status}");
+            Assert.That(antwort.Kopfzeilen, Has.None.StartsWith("access-control-"), $"Status {antwort.Status}");
+        }
+
+        Assert.That(antworten[0].Kopfzeilen, Has.Some.StartsWith("content-type: application/json"));
+        foreach (var methode in new[] { HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete })
+        {
+            var abgewiesen = await fall.WennDerPfadGesendetWirdAsync(mi, methode, $"/api/aufgaben/{login}/verlauf");
+            Assert.That(abgewiesen.Status, Is.EqualTo(405), methode.Method);
+            Assert.That(abgewiesen.Kopfzeilen, Does.Contain("cache-control: no-store"), methode.Method);
+        }
+
+        var gehalt = fall.Gehalt.ToString("D");
+        foreach (var pfad in new[] { $"/api/aufgaben/{gehalt}/verlauf/", $"/api/aufgaben/{gehalt.ToUpperInvariant()}/verlauf", $"/api/aufgaben/{gehalt}/verlauf//", $"/api/aufgaben/{gehalt}/verlauf?limit=5&limit=5",
+                     $"/api/aufgaben/%2e/{gehalt}/verlauf", $"/api/aufgaben/{gehalt}%2fverlauf", $"/api/aufgaben/{gehalt}/Verlauf" })
+        {
+            var versuch = await fall.WennDerPfadGesendetWirdAsync(mi, HttpMethod.Get, pfad);
+            Assert.That(versuch.Status, Is.Not.EqualTo(200), pfad);
+            Assert.That(versuch.Status, Is.LessThan(500), pfad);
+            Assert.That(versuch.Inhalt, Does.Not.Contain("Gehalt"), pfad);
+        }
+    }
+
+    // K1/H1/H2: das Lesen steht mit Aufgabe, Benutzer, Zahl und Grenze im Protokoll — nie mit Titel, Namen oder Werten; die Abweisung ohne Anmeldung schreibt keine solche Zeile.
+    [Test]
+    public async Task K10_Wenn_der_Verlauf_gelesen_wird_dann_steht_aufgabe_verlauf_gelesen_mit_Zahlen_und_ohne_Titel_Namen_oder_Werte_im_Protokoll()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync(logStufe: "Debug");
+        await fall.WennMiDenTitelAendertUndZweimalBewegtAsync(fall.Login, "Zebrafink-113-Neu");
+        var mi = await fall.MiAsync();
+
+        var gelesen = await fall.WennDerVerlaufGelesenWirdAsync(mi, fall.Login.ToString("D"), "?limit=2");
+        await fall.WennDerVerlaufGelesenWirdAsync(null, fall.Login.ToString("D"));
+        var protokoll = await fall.DasProtokollNachDemBeendenAsync();
+
+        Assert.That(gelesen.Status, Is.EqualTo(200));
+        var zeilen = protokoll.Where(zeile => zeile.Ereignis == "aufgabe.verlauf-gelesen").ToArray();
+        Assert.That(zeilen, Has.Length.EqualTo(1), "genau das eine angemeldete Lesen");
+        Assert.That(zeilen[0].Zahl("anzahl"), Is.EqualTo(4));
+        Assert.That(zeilen[0].Zahl("limit"), Is.EqualTo(2));
+        Assert.That(zeilen[0].Roh, Does.Not.Contain("Zebrafink-113").And.Not.Contain("Login reparieren").And.Not.Contain("Mira").And.Not.Contain("Imhof"));
+        Assert.That(protokoll.Select(zeile => zeile.Roh), Has.None.Contain("Zebrafink-113"), "kein Wert im ganzen Protokoll des Lesens");
+    }
 }
