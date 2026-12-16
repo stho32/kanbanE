@@ -281,6 +281,10 @@ SchreibwegeDesSuperadminTests = [
     "Source/KanbanE.Web/Aufgaben/Aufgabenleseendpunkt.cs",
     "Source/KanbanE.Web/Aufgaben/Aufgabennummerendpunkt.cs",
 ]
+"KanbanE.BL.IntegrationTests.Aufgaben.Lesen.AufgabeLesenTests" = [
+    "Source/KanbanE.BL/Boards/Platzierung/Kreissichtbarkeit.cs",
+    "Source/KanbanE.BL/Aufgaben/Lesen/AufgabenleseRepository.cs",
+]
 # #303: PersonZustandApiTests liest die Karte (Zuständige samt Zustand) und das Board; I0106 (R00096) ergänzte `stillgelegt` im Leseweg
 # der Zuständigen, ohne dass die Klasse mitlief. Jede Änderung am Leseweg der Karte oder an den Zuständigen wählt sie, unkappbar.
 PersonZustandApiTests = [

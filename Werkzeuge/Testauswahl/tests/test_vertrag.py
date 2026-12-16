@@ -53,6 +53,17 @@ class FallbuchTests(unittest.TestCase):
                 pflicht = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
                 self.assertIn("KanbanE.BL.IntegrationTests.Ereignisse.Nachtragen.NachtragenAnlegenTests", pflicht)
 
+    def test_kreissichtbarkeit_waehlt_die_aufgabenlese_integration_auch_bei_knappem_budget(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        for pfad in ["Source/KanbanE.BL/Boards/Platzierung/Kreissichtbarkeit.cs",
+                     "Source/KanbanE.BL/Aufgaben/Lesen/AufgabenleseRepository.cs"]:
+            with self.subTest(pfad=pfad):
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertIn("KanbanE.BL.IntegrationTests.Aufgaben.Lesen.AufgabeLesenTests", pflicht)
+
     def test_teilaufgaben_methodenprobe_bleibt_bei_routing_und_kreisweg_im_budget(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())

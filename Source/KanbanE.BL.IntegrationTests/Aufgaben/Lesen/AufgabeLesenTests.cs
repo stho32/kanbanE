@@ -255,16 +255,20 @@ public sealed class AufgabeLesenTests
     }
 
     [Test]
-    public async Task Wenn_mi_eine_Aufgabe_aus_dem_Kreis_personal_auf_Entwicklung_liest_dann_nennt_nur_der_Kreis_das_fremde_Board()
+    public async Task Wenn_mi_die_geteilte_Aufgabe_liest_dann_sieht_sie_die_Nummer_erst_nach_der_Einladung_zu_Personal()
     {
         await using var welt = await Aufgabenlesewelt.AnlegenAsync();
         var fremd = await welt.LegeAnAsync(welt.Personal, "Fremder Kreis", "Zu erledigen");
         await welt.LegeAuchAufAsync(welt.Entwicklung, "In Arbeit", fremd);
 
-        var bild = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, fremd.ToString()));
+        var vorher = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, fremd.ToString()));
+        await welt.Welt.GewaehreAsync(welt.Personal, welt.Welt.Mi, 1);
+        var eingeladen = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, fremd.ToString()));
 
-        Assert.That(bild.Kopf.Nummer!.Kreis, Is.EqualTo("personal"));
-        Assert.That(Aufgabenlesewelt.Boards(bild), Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
+        Assert.That(vorher.Kopf.Nummer, Is.Null);
+        Assert.That(Aufgabenlesewelt.Boards(vorher), Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
+        Assert.That(eingeladen.Kopf.Nummer, Is.EqualTo(new Aufgabennummer(Nummernkreisart.Eigen, "personal", 1)));
+        Assert.That(Aufgabenlesewelt.Boards(eingeladen), Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit", "personal|Personal|Zu erledigen" }));
     }
 
     [Test]
