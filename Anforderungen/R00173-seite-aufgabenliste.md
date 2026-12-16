@@ -83,9 +83,11 @@ Als `mi` möchte ich eine Zeile anklicken und die Aufgabe über der Liste lesen,
 - [ ] Gegeben `mi` hat Reiter „Ohne Board“ und Klasse „bug“ gewählt, wenn sie die Seite neu lädt oder im Browser zurück- und wieder vorgeht, dann stehen derselbe Reiter und derselbe Filter (erste Seite).
 
 ### Navigation
-- [ ] Gegeben `mi` sieht mindestens ein Board, wenn sie am Board `g a` drückt oder im Menü „Mehr“ „Aufgaben“ wählt, dann öffnet die Aufgabenliste; einer Person ohne sichtbares Board (nicht Superadmin) wird der Eintrag nicht angeboten; die Kürzel der Aufgabenliste stehen in der Kürzelhilfe, und jedes dort genannte löst aus.
+- [ ] Gegeben `mi` sieht mindestens ein Board, wenn sie am Board `g a` drückt oder im Menü „Mehr“ „Aufgaben“ wählt, dann öffnet die Aufgabenliste; einer Person ohne sichtbares Board (nicht Superadmin) wird der Eintrag nicht angeboten; die Kürzel der Aufgabenliste (Pfeile, Enter) stehen in der Kürzelhilfe, und jedes dort genannte löst aus; `a` und `c` kommen erst mit I0131.
 
 Ebene je Kriterium (Vorschlag): 1–6 Browser-Test gegen einen verzögert antwortenden Fake (Darstellung, Zustände); 7–10 Browser-E2E gegen das Programm (Tastatur, Adresse, Fenster — A00183 „Notizen“); die Zahlen selbst prüft R00172 am Interactor.
+
+**Zeilen „Seite“ der Angriffsmatrix → Kriterium** (`Dokumentation/Sicherheit/Angriffsmatrix-I0128.md`, Abschnitt „Seite“; die Probe steht dort): S1 Fremdtext nur als Text (Muss) → 1 und „Sicherheit“; S4 Reiterzahl ohne Orakel (Muss) → 2; S5 fremd gleich unbekannt (Muss) → 8; S6 Markerscan, kein Cursor und keine Antwortkopie im Browser-Speicher, nach Abmelden leer (Muss) → 1 und 8; S2 Fenster nur aus einer GUID (Sollte) → 8; S3 Filter aus der Adresse nur über die Positivliste (Sollte) → 9; S7 Eintrag und `g a` nur mit sichtbarem Board (Sollte) → 10; S8 keine Anfrage durch Fokus (Sollte) → 7 und 10.
 
 ## Betroffene Verzeichnisstruktur
 Oberfläche `Source/KanbanE.Web/wwwroot/aufgabenliste.js` (A00183) mit Anmeldung des Ziels im eigenen Modul; Browser-Tests unter `Source/KanbanE.AcceptanceTests/` im Topic der Aufgaben.
@@ -113,7 +115,7 @@ Browser-Tests mit verzögertem Fake für Darstellung und Zustände; E2E nur für
 - Blockiert: F0169 „Reiter Archiv“; I0129–I0132 (hängen sich an die Seite)
 
 ## Offene Fragen
-- **Kürzel `a` und `c` der Aufgabenliste** (an den product-owner): PO #162 (1) nennt für I0128 „Pfeile, `a`, `c`“; am Board (Auftrag Z. 569) sind `a`/Entf und `c` Kartenaktionen; für die Liste gibt es Archivieren erst mit I0111 und die Zeilenaktionen (Archivieren, Link kopieren) erst mit dem Zeilenmenü I0131 — in I0128 hätten beide keine Wirkung („nie ein Kürzel ohne Wirkung“, PO #162 (1)). Empfehlung: in I0128 Pfeile und Enter; `a` und `c` als Zusatzkriterium nach I0131. Bis zur Antwort gilt die Empfehlung; das Kriterium oben sagt deshalb „die Kürzel der Aufgabenliste“, nicht welche.
+- keine (Kürzel entschieden: PO 2026-12-16 #128 — in I0128 Pfeile und Enter, `a` und `c` mit I0131)
 
 ## Manuelle Vorbereitungstätigkeiten
 - Artboard D0014 zeichnen und freigeben (gestalter, product-owner).
@@ -130,4 +132,5 @@ Bisher gibt es Aufgaben nur am Board; wer auf drei Boards arbeitet oder eine Auf
 
 ## Notizen
 - Wortlaute aus PO #128 (4) (`AI-Team/po-entscheidungen.md`): Titel „Aufgaben“, Untertitel „Alle, die du sehen darfst“, Reiter „Alle“, „Ohne Board“, Spalten Nummer, Titel, „Boards · Spalte“, Klasse, Zuständig, Labels, Fällig, Filter „Filter:“ Board, Klasse, Zuständig, Signal („alle“), Label, „Filter zurücksetzen“, Zahl „<n> Aufgaben“, „1 Aufgabe“, „wird gezählt …“, Leer „Keine Aufgaben“, „Keine Aufgabe ohne Board“, „Keine Aufgabe passt zu den Filtern.“, „Aufgaben werden geladen …“, „Die Aufgaben konnten nicht geladen werden.“, „Erneut versuchen“, „Zurück“, „Weiter“, „Aufgabe nicht gefunden“.
+- **Berichtigungen** (über `/anforderung review`, still nach Empfehlung; 2026-12-16, Lauf 128-planer-2, Anlass PO #128 Kürzel und Angriffsmatrix-I0128 „Seite“): Kriterium Navigation nennt die Kürzel (Pfeile, Enter); Zuordnung S1–S8 → Kriterium; Offene Frage geschlossen; User Stories unverändert.
 - Umfang: 8 Bubbles (B1853–B1860), Untergrenze 16–20 Einheiten nach Aufwandsspalte (gezählt).
