@@ -1,4 +1,5 @@
 using KanbanE.BL.Aufgaben;
+using KanbanE.BL.Ereignisse.Nachtragen;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Benutzerverwaltung.Zustandswechsel;
 
@@ -8,6 +9,34 @@ namespace KanbanE.BL.IntegrationTests.Aufgaben.Schnelleingabe;
 [TestFixture]
 public sealed class AnlegenMitSchnelleingabeTests
 {
+    [Test]
+    public async Task Wenn_beim_Nachtragen_Mitternacht_verstreicht_dann_gilt_der_Serverkalendertag_der_Schreibzeit()
+    {
+        await using var welt = await Schnelleingabewelt.AnlegenAsync();
+        var schreibzeit = new DateTimeOffset(2026, 12, 16, 4, 59, 59, TimeSpan.Zero);
+        var uhr = new Sekundenuhr(schreibzeit);
+        var anlegen = new AufgabeAnlegen(welt.Verbindung, uhr, welt.Verteiler, () => new Guid("963ba5ef-0d03-4018-a7a5-26a025a15413"));
+        var nachtrag = new Nachtragswunsch(schreibzeit.AddMonths(-1));
+        var anfrage = welt.Anfrage("Abgabe due:heute", new Anlagefelder(Schnelleingabe: true)) with { Nachtrag = nachtrag };
+
+        var ergebnis = await anlegen.AusfuehrenAsync(welt.Mi, anfrage);
+
+        var aufgabe = Schnelleingabewelt.Angelegt(ergebnis);
+        Assert.That(await welt.ZeileAsync(aufgabe.Id), Is.EqualTo("Abgabe|1|-|2026-12-15|mi|-|-"));
+        var meldung = welt.Verteiler.Meldungen.Single().Ereignis;
+        Assert.That(meldung.Schreibzeit, Is.EqualTo(schreibzeit));
+        Assert.That(meldung.Zeitpunkt, Is.EqualTo(schreibzeit.AddMonths(-1)));
+        Assert.That(uhr.Aufrufe, Is.EqualTo(1));
+    }
+
+    private sealed class Sekundenuhr(DateTimeOffset start) : TimeProvider
+    {
+        private int _aufrufe;
+        public int Aufrufe => _aufrufe;
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        public override DateTimeOffset GetUtcNow() => start.AddSeconds(Interlocked.Increment(ref _aufrufe) - 1);
+    }
+
     [Test]
     public async Task Wenn_der_Titel_des_Fertig_Kriteriums_mit_Flag_angelegt_wird_dann_gelten_die_fuenf_Felder_und_die_Vorbelegung_entfaellt()
     {

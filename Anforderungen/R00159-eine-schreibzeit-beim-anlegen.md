@@ -1,6 +1,6 @@
 ---
 id: R00159
-status: In Arbeit
+status: Erledigt
 datum: 2026-12-16
 ursprung: Bug-Report
 ursprungslauf: R00150
@@ -50,8 +50,8 @@ Nur die zweite Lesung in die Schnelleingabe zu verschieben ließe den Tageswechs
 `NachtragenAnlegenTests.Wenn_eine_Aktion_laeuft_dann_fragt_sie_die_Uhr_genau_einmal` unverändert gegen SQL Server; zusätzlich US-1 über den Interactor mit gestellter Uhr und Rücklesen der Fälligkeit. Keine Extraktion nötig. Vertragstest für die Auswahl bei einer Sekunde Budget.
 
 ## Akzeptanzkriterien
-- [ ] Beim Anlegen mit Nachtrag ohne Schnelleingabe wird die Uhr genau einmal gelesen.
-- [ ] In US-1 bleibt der 15.12. fällig; ein Abruf, Schreibzeit und fachlicher Zeitpunkt wie angegeben.
+- [x] Beim Anlegen mit Nachtrag ohne Schnelleingabe wird die Uhr genau einmal gelesen.
+- [x] In US-1 bleibt der 15.12. fällig; ein Abruf, Schreibzeit und fachlicher Zeitpunkt wie angegeben.
 - [x] Bei Änderungen am Anlegen bleibt die Nachtragsprobe auch unter Budgetdruck gewählt.
 
 ## Implementierungshinweise

@@ -4,5 +4,11 @@ namespace KanbanE.BL.Aufgaben.Schnelleingabe;
 // ihn je Anfrage genau einmal; I0141 (Tageszone der Instanz) tauscht nur diese Stelle. Der Name `Kalendertag` ist als strenger Parser vergeben.
 internal sealed class Serverkalendertag(TimeProvider uhr)
 {
-    public DateOnly Heute() => DateOnly.FromDateTime(uhr.GetLocalNow().DateTime);
+    public DateOnly Heute() => Am(uhr.GetUtcNow());
+
+    public DateOnly Am(DateTimeOffset zeitpunkt)
+    {
+        var ortszeit = TimeZoneInfo.ConvertTime(zeitpunkt, uhr.LocalTimeZone);
+        return DateOnly.FromDateTime(ortszeit.DateTime);
+    }
 }

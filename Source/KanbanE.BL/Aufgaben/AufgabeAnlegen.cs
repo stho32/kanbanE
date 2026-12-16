@@ -250,12 +250,12 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
             return new Gespeichert(new Aufgabenanlageergebnis.UnzulaessigeSpalte(boardId), null);
         }
 
-        var heute = new Serverkalendertag(uhr).Heute();
         var nachschlag = Nachschlag.Leer;
         var bild = Schnelleingabebild.OhneWoerter;
         if (plan.Rohtextzerlegung is not null)
         {
             nachschlag = await _nachschlag.LiesAsync(tx, boardId, plan.Rohtextzerlegung, plan.Gesendet, true, ct);
+            var heute = new Serverkalendertag(uhr).Am(wunsch.Zeit.GeschriebenAm);
             bild = Schnelleingabebildner.Bilde(plan.Rohtextzerlegung, nachschlag, heute);
         }
         else
