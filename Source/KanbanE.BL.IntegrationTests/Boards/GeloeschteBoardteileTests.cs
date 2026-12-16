@@ -86,7 +86,7 @@ public sealed class GeloeschteBoardteileTests
 
     private static async Task<Teilestand> LiesTeileAsync(Boardwelt welt, Board board)
     {
-        var (spalten, _, _) = await new BoardleseRepository(welt.Verbindung).LiesSpaltenAsync(board.Id, new(5), default);
+        var (spalten, _, _) = await new BoardleseRepository(welt.Verbindung).LiesSpaltenAsync(welt.Mi, board.Id, new(5), default);
         var karten = 0;
         foreach (var spalte in spalten)
         {

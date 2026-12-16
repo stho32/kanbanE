@@ -78,7 +78,7 @@ public sealed class AufgabeLesen(string verbindung, TimeProvider uhr)
             return new Aufgabenleseergebnis.KeineSichtbareAufgabe(kennung, Lesemass(sql));
         }
 
-        var kopf = await _aufgaben.LiesKopfAsync(sql, kennung, uhr.GetUtcNow(), ct);
+        var kopf = await _aufgaben.LiesKopfAsync(sql, benutzer, kennung, uhr.GetUtcNow(), ct);
         if (kopf is null)
         {
             return new Aufgabenleseergebnis.KeineSichtbareAufgabe(kennung, Lesemass(sql));

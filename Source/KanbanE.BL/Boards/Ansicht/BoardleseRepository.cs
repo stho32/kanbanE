@@ -1,3 +1,6 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Platzierung;
+using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Boards.Spalteneinstellungen;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Nummernkreise;
@@ -14,10 +17,11 @@ internal sealed class BoardleseRepository(string verbindung)
 
     private const string Fortschrittszuordnung = "LEFT JOIN dbo.AufgabeFortschritt f WITH (FORCESEEK) ON f.AufgabeId = k.AufgabeId";
 
+    // Kreis, Zahl und Art der Nummer stehen nur unter Kreissichtbarkeit (R00158): alle drei werden gemeinsam NULL, denn LiesPlatz prüft nur die Zahl und liest dann den Kreis.
     private static readonly string Kartenprojektion = $$"""
-                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
+                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, {{Kreissichtbarkeit.Spalte("n", "n.Kennung")}} AS Kennung, {{Kreissichtbarkeit.Spalte("n", "a.Nummer")}} AS Nummer,
         {{Kartenfelder.Teilabfragen("p.AufgabeId")}}
-                          n.Art AS KreisArt
+                          {{Kreissichtbarkeit.Spalte("n", "n.Art")}} AS KreisArt
                      FROM dbo.Platz           p
                      JOIN dbo.Aufgabe         a ON a.Id = p.AufgabeId
                      LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
@@ -110,20 +114,24 @@ internal sealed class BoardleseRepository(string verbindung)
 
     private readonly SqlZugriff _sql = new();
 
-    public async Task<(Spaltensichten Spalten, long GelieferteZeilen, long Abfragen)> LiesSpaltenAsync(int boardId, Boardleseform form, CancellationToken ct)
+    public async Task<(Spaltensichten Spalten, long GelieferteZeilen, long Abfragen)> LiesSpaltenAsync(AngemeldeterBenutzer benutzer, int boardId, Boardleseform form,
+        CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.KartenProSpalte))];
+        Abfrageparameter[] parameter =
+        [
+            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@BoardId", boardId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.KartenProSpalte))
+        ];
         var (zeilen, geliefert, abfragen) = await LiesGezaehltAsync(LiesSpaltenMitErsterSeite, parameter, LiesSpaltenzeile, ct);
         var spalten = Spaltenbildung.Bilde(zeilen, form.KartenProSpalte);
         return (spalten, geliefert, abfragen);
     }
 
-    public async Task<(Kartenseite? Seite, long GelieferteZeilen, long Abfragen)> LiesSeiteAsync(int boardId, int spalteId, Kartenseitenform form,
-        CancellationToken ct)
+    public async Task<(Kartenseite? Seite, long GelieferteZeilen, long Abfragen)> LiesSeiteAsync(AngemeldeterBenutzer benutzer, int boardId, int spalteId,
+        Kartenseitenform form, CancellationToken ct)
     {
         List<Abfrageparameter> parameter =
         [
-            new("@BoardId", boardId), new("@SpalteId", spalteId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.Limit))
+            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@BoardId", boardId), new("@SpalteId", spalteId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.Limit))
         ];
         var sql = LiesErsteSeite;
         if (form.Nach is not null)

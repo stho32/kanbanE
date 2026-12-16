@@ -10,7 +10,8 @@ public sealed class DurchgriffNurAnDenBenanntenStellenTests
     private const string Merkmal = "IstSuperadmin";
     private const string InstanzrechtAufruf = "Instanzrecht.";
 
-    // Gruppe „Durchgriff“: unter Boards und Aufgaben, die Stellen der Mutationsprobe (B1394).
+    // Gruppe „Durchgriff“: unter Boards und Aufgaben, die Stellen der Mutationsprobe (B1394); Kreissichtbarkeit nennt den Superadmin mit Entscheidung 1 der Angriffsmatrix I0260
+    // (ADR-0112, R00158: der Superadmin sieht jeden Kreis, auch den eines archivierten oder gelöschten Boards) und gehört zur Mutationsprobe B1643.
     private static readonly string[] Durchgriff =
     [
         "Aufgaben/Ausgliedern/TeilaufgabeAusgliedern.cs",
@@ -18,6 +19,7 @@ public sealed class DurchgriffNurAnDenBenanntenStellenTests
         "Aufgaben/Lesen/AufgabeLesen.cs",
         "Aufgaben/Nachtragsrecht.cs",
         "Boards/Platzierung/Aufgabensichtbarkeit.cs",
+        "Boards/Platzierung/Kreissichtbarkeit.cs",
         "Boards/Platzierung/PlatzRepository.cs",
         "Boards/Rechte/RechteRepository.cs",
         "Boards/Rechte/Sichtbarkeitsfilter.cs",

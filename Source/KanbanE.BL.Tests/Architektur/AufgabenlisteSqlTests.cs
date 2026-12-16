@@ -32,7 +32,7 @@ public sealed class AufgabenlisteSqlTests
         Assert.That(Regex.IsMatch(text, @"""\s*\+\s*(abfrage|werte|wert|benutzer)\b|\b(abfrage|werte|wert)\.[A-Za-z]+\s*\+\s*"""), Is.False, "Verkettung mit einem Wert");
         var interpolationen = Regex.Matches(text, @"\{\{(?<ausdruck>[^{}]+)\}\}").Select(treffer => treffer.Groups["ausdruck"].Value.Trim()).ToArray();
         Assert.That(interpolationen, Is.Not.Empty);
-        Assert.That(interpolationen, Is.All.Matches(@"^(Boardzustand\.Aktiv\(""s?b""\)|WirksameKlassen\.Bekannt\(""@Klasse""\)|Sichtbarkeitsfilter\.BoardBIstSichtbar|Aufgabensichtbarkeit\.IstSichtbar\(""a\.Id""\)|Kartenfelder\.Teilabfragen\(""a\.Id""\)|Fortschrittszuordnung|string\.Join\(""\\n {15}AND "", bedingungen\))$"));
+        Assert.That(interpolationen, Is.All.Matches(@"^(Boardzustand\.Aktiv\(""s?b""\)|WirksameKlassen\.Bekannt\(""@Klasse""\)|Sichtbarkeitsfilter\.BoardBIstSichtbar|Aufgabensichtbarkeit\.IstSichtbar\(""a\.Id""\)|Kartenfelder\.Teilabfragen\(""a\.Id""\)|Kreissichtbarkeit\.Spalte\(""n"", ""(n\.Kennung|a\.Nummer|n\.Art)""\)|Fortschrittszuordnung|string\.Join\(""\\n {15}AND "", bedingungen\))$"));
     }
 
     [TestCase("bedingungen.Add(\"a.Eingang < \" + abfrage.Nach);")]

@@ -109,9 +109,9 @@ internal sealed class AufgabenlisteRepository
         }
 
         return $$"""
-            SELECT TOP (@LimitMitFortsetzung) a.Id, a.Eingang, a.Titel, n.Kennung, a.Nummer,
+            SELECT TOP (@LimitMitFortsetzung) a.Id, a.Eingang, a.Titel, {{Kreissichtbarkeit.Spalte("n", "n.Kennung")}} AS Kennung, {{Kreissichtbarkeit.Spalte("n", "a.Nummer")}} AS Nummer,
             {{Kartenfelder.Teilabfragen("a.Id")}}
-                   n.Art AS KreisArt,
+                   {{Kreissichtbarkeit.Spalte("n", "n.Art")}} AS KreisArt,
                    f.Prozent, f.Kurzstatus, f.GesetztAm
               FROM dbo.Aufgabe a
               LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId

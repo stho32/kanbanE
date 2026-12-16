@@ -24,10 +24,11 @@ internal sealed class AufgabenleseRepository
         """;
 
     // Der Rückverweis (ADR-0056 Festlegung 7) hängt am Kopf: dieselbe Abfrage, keine weitere. Hier steht nur, was die Quelle ist; ob der Leser sie sehen darf,
-    // entscheidet AufgabeLesen über die Plätze der Quelle (Platz und Aufgabe werden nur im Topic Boards gejoint, ArchitekturTests R4).
+    // entscheidet AufgabeLesen über die Plätze der Quelle (Platz und Aufgabe werden nur im Topic Boards gejoint, ArchitekturTests R4). Kreis, Zahl und Art der Nummer — der Aufgabe wie
+    // ihrer Quelle — liefert die Abfrage nur unter Kreissichtbarkeit (R00158, ADR-0112), sonst alle drei NULL; so geht jeder Weg, der den Kopf liest, durch dieselbe Regel.
     private static readonly string LiesKopf = $"""
-        SELECT a.Titel, n.Kennung, a.Nummer, ISNULL(b.Text, N''), a.Version, g.QuelleAufgabeId,
-               quelle.Titel, quelle.Kreis, quelle.Nummer, n.Art, quelle.Art,
+        SELECT a.Titel, {Kreissichtbarkeit.Spalte("n", "n.Kennung")}, {Kreissichtbarkeit.Spalte("n", "a.Nummer")}, ISNULL(b.Text, N''), a.Version, g.QuelleAufgabeId,
+               quelle.Titel, quelle.Kreis, quelle.Nummer, {Kreissichtbarkeit.Spalte("n", "n.Art")}, quelle.Art,
                f.Prozent, f.Kurzstatus, f.GesetztAm, p.Kuerzel, p.Name,
                CASE
                    WHEN eigentuemer.Id = p.Id
@@ -53,7 +54,8 @@ internal sealed class AufgabenleseRepository
           LEFT JOIN dbo.Person             rp ON rp.Id = r.PersonId
          OUTER APPLY
                (
-                   SELECT q.Titel, qn.Kennung AS Kreis, q.Nummer, qn.Art
+                   SELECT q.Titel, {Kreissichtbarkeit.Spalte("qn", "qn.Kennung")} AS Kreis, {Kreissichtbarkeit.Spalte("qn", "q.Nummer")} AS Nummer,
+                          {Kreissichtbarkeit.Spalte("qn", "qn.Art")} AS Art
                      FROM dbo.Aufgabe           q
                      LEFT JOIN dbo.Nummernkreis qn ON qn.Id = q.NummernkreisId
                     WHERE q.Id = g.QuelleAufgabeId
@@ -172,9 +174,9 @@ internal sealed class AufgabenleseRepository
         return aufgaben.SingleOrDefault();
     }
 
-    public async Task<Aufgabenkopf?> LiesKopfAsync(SqlVerbindung sql, Aufgabenkennung kennung, DateTimeOffset jetzt, CancellationToken ct)
+    public async Task<Aufgabenkopf?> LiesKopfAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, DateTimeOffset jetzt, CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert), new("@Jetzt", jetzt)];
+        Abfrageparameter[] parameter = [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", kennung.Wert), new("@Jetzt", jetzt)];
         var koepfe = await sql.LiesAsync(LiesKopf, parameter, leser => LiesKopfzeile(leser, kennung), ct);
         return koepfe.SingleOrDefault();
     }
