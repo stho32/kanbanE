@@ -17,7 +17,49 @@ public sealed class KonfigurationLeser
 
         var portText = LiesPflichtwert(quelle, "port");
         var port = LiesPort(portText);
-        return new Konfiguration(datenbank, adresse, port, LiesProtokoll(quelle, konfigurationspfad), LiesHerzschlag(quelle));
+        var keyAnfragen = LiesGanzeZahl(quelle, "key-anfragen-je-sekunde", Konfiguration.StandardKeyAnfragenJeSekunde, 1, Grenzen.GroessteKeyAnfragen);
+        var stroeme = LiesGanzeZahl(quelle, "benutzer-stroeme", Konfiguration.StandardBenutzerStroeme, 1, Grenzen.GroessteBenutzerStroeme);
+        var keyStroeme = LiesGanzeZahl(quelle, "benutzer-key-stroeme", Konfiguration.StandardBenutzerKeyStroeme, 1, Grenzen.GroessteBenutzerStroeme);
+        PruefeKopplung(stroeme, keyStroeme);
+        return new Konfiguration(datenbank, adresse, port, LiesProtokoll(quelle, konfigurationspfad), LiesHerzschlag(quelle), keyAnfragen, stroeme, keyStroeme);
+    }
+
+    private static class Grenzen
+    {
+        public const int GroessteKeyAnfragen = 1000;
+        public const int GroessteBenutzerStroeme = 100;
+    }
+
+    // Ein Wert aus der Einstellung: nicht angegeben oder null gilt als Standard (die Startzeile flut.grenzen zeigt den wirksamen Wert), alles andere nur als ganze Zahl in der Spanne.
+    // Eine Liste oder ein Objekt an dieser Stelle (`[20]`) ist keine Zahl und verweigert den Start, statt still den Standard zu lassen.
+    private static int LiesGanzeZahl(IConfiguration quelle, string schluessel, int standard, int kleinster, int groesster)
+    {
+        var text = quelle[schluessel];
+        var hatUntereintraege = quelle.GetSection(schluessel).GetChildren().Any();
+        if (text is null && !hatUntereintraege)
+        {
+            return standard;
+        }
+
+        var istGanzeZahl = int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var zahl);
+        var istInDerSpanne = zahl >= kleinster && zahl <= groesster;
+        var istUngueltig = hatUntereintraege || !istGanzeZahl || !istInDerSpanne;
+        if (istUngueltig)
+        {
+            throw new StartVerweigertException(Startcode.Konfiguration, $"Konfiguration: der Schlüssel {schluessel} muss eine ganze Zahl zwischen {kleinster} und {groesster} sein.");
+        }
+
+        return zahl;
+    }
+
+    // Die Key-Grenze darf die Gesamtgrenze nicht überschreiten; geprüft wird der zusammengesetzte Wert aus Datei, Umgebung und Befehlszeile, nie je Quelle.
+    private static void PruefeKopplung(int stroeme, int keyStroeme)
+    {
+        if (keyStroeme > stroeme)
+        {
+            throw new StartVerweigertException(Startcode.Konfiguration,
+                $"Konfiguration: der Schlüssel benutzer-key-stroeme ({keyStroeme}) darf den Schlüssel benutzer-stroeme ({stroeme}) nicht übersteigen.");
+        }
     }
 
     private static int LiesHerzschlag(IConfiguration quelle)

@@ -2,6 +2,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Info;
 using KanbanE.BL.Boards.Strom;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Flut;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -47,7 +48,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
         }
 
         var id = abo.BoardId;
-        if (!_plaetze.Belege(benutzer.Id, out var offen))
+        if (!_plaetze.Belege(benutzer.Id, benutzer.Zugang, out var offen))
         {
             Log.Information("strom.abgewiesen boardId={BoardId} grund={Grund} offen={Offen}", id, "strom.zu-viele", offen);
             kontext.Response.Headers.RetryAfter = "2";
@@ -63,7 +64,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
         }
         finally
         {
-            _plaetze.Gib(benutzer.Id);
+            _plaetze.Gib(benutzer.Id, benutzer.Zugang);
         }
 
         // Erst nach dem Freigeben: wer die Zeile liest, findet den Platz frei.
