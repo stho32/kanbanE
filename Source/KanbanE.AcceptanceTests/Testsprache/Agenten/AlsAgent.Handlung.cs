@@ -48,8 +48,7 @@ internal sealed partial class AlsAgent
     public static readonly ImmutableArray<string> WegeOhnePersonenzeile = ["POST /api/personen", "DELETE /api/aufgaben/{guid}/fortschritt"];
 
     public static IReadOnlyList<string> AlleSchreibwege =>
-        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg, OhneBoardWeg];
-        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ListeWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg];
+        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ListeWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg, OhneBoardWeg];
 
     // Spielt die Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
     public async Task<IReadOnlyList<(string Weg, int Status, string Code)>> SpieleAlleSchreibwegeAsync(Ziel ziel, string? bearer, string? cookie,

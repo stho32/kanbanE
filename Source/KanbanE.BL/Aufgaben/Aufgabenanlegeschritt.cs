@@ -82,6 +82,8 @@ internal sealed class Aufgabenanlegeschritt
         await _aufgaben.NummerEintragenAsync(tx, aufgabeId, ort.KreisId, nummer, ct);
         await NachDerNummer(ct);
         return nummer;
+    }
+
     // Der Verlauf einer Liste (A00182) mengenweise: `aufgabe.angelegt` und Zugang je Aufgabe in Zeilenfolge, je Anweisung eine Scheibe. Die Zeilen sind die von LegeAnAsync.
     public async Task SchreibeAnlageverlaufMengeAsync(SqlTransaktion tx, IReadOnlyList<Aufgabenanlage> anlagen, CancellationToken ct)
     {
