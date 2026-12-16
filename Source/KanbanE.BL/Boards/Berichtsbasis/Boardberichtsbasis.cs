@@ -23,6 +23,19 @@ public sealed class Boardberichtsbasis(string verbindung)
            AND {{Boardzustand.Aktiv("b")}};
         """;
 
+    // Die wirksame „Erledigt heißt“-Spalte eines Boards als SQL-Ausdruck (die gesetzte oder, ohne Wahl, die Abschlussspalte: aktive Spalte mit der höchsten Position), dieselbe
+    // Regel wie LiesStand, einsetzbar in einer größeren Anweisung (ADR-0120 Entscheidung 5: Fragment Wartesicht.Offen). `boardAlias` ist der Alias einer Boardzeile (Spalte Id).
+    internal static string WirksameErledigtSpalte(string boardAlias) => $$"""
+        ISNULL((SELECT bb.ErledigtSpalteId
+                  FROM dbo.BoardBerichtsbasis bb
+                 WHERE bb.BoardId = {{boardAlias}}.Id),
+               (SELECT TOP (1) ws.Id
+                  FROM dbo.Spalte ws
+                 WHERE ws.BoardId = {{boardAlias}}.Id
+                   AND ws.EntferntAm IS NULL
+                 ORDER BY ws.Position DESC))
+        """;
+
     private readonly SqlZugriff _sql = new();
     private readonly RechteRepository _rechte = new(verbindung);
 

@@ -113,13 +113,15 @@ public class ArchitekturTests
             Path.Combine("Boards", "Archivierung", "ArchivierteBoardsRepository.cs"),
             Path.Combine("Boards", "Uebersicht", "BoarduebersichtRepository.cs"),
             Path.Combine("Boards", "Platzierung", "Aufgabensichtbarkeit.cs"),
+            Path.Combine("Boards", "Platzierung", "Erledigtsicht.cs"),
             Path.Combine("Boards", "Platzierung", "PlatzRepository.cs"),
             Path.Combine("Boards", "Spalten", "Spaltenverweise.cs"),
             Path.Combine("Aufgaben", "Ziehen", "Zugkandidaten.cs"),
             Path.Combine("Ereignisse", "EreignisRepository.cs") }));
         // Das SchluesselRepository liest die Karte seines Schlüssels samt Platz (Treffer beim Anlegen, ADR-0100); die Aufgabenliste liest Aufgabe und Platz für die Seite und die Zahl aus den
         // Rechten (ADR-0123 Entscheidung 4); sonst liest nur die Boardansicht Aufgabe und Platz zusammen.
-        Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Aufgaben", "Liste", "AufgabenlisteRepository.cs"), Path.Combine("Aufgaben", "Schluessel", "SchluesselRepository.cs"),
+        // Die Leser der Abhängigkeiten (ADR-0120, A00179) lesen die Aufgabe des Gegenstücks für Nummer und Titel; ihre Sichtbarkeit steht in derselben Anweisung.
+        Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Aufgaben", "Abhaengigkeiten", "Kartenwartet.cs"), Path.Combine("Aufgaben", "Liste", "AufgabenlisteRepository.cs"), Path.Combine("Aufgaben", "Schluessel", "SchluesselRepository.cs"),
             Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
         Assert.That(folge, Is.EqualTo(new[] { Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
     }
