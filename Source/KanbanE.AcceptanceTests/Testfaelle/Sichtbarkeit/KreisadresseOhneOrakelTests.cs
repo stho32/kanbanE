@@ -102,6 +102,9 @@ public class KreisadresseOhneOrakelTests
     public async Task B9_B10_B12_K1_K2_K4_Wenn_der_Kreis_sichtbar_ist_dann_liefern_beide_Direktwege_die_Aufgabe_und_fr_ohne_Recht_bekommt_dieselbe_404_wie_bei_einem_unbekannten_Kreis()
     {
         await using var welt = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: true, mitGeteiltenAufgaben: true);
+        // W11: ein Board mit dem Slug „num“, das jb nicht sieht, darf den globalen Kreis NUM nicht verbergen (global erkennt die Art, nie der Slug).
+        var num = await welt.ReicheAsync("POST", "/api/boards", new { titel = "Num" });
+        Assert.That(num.GetProperty("slug").GetString(), Is.EqualTo("num"), "Voraussetzung: das unsichtbare Board trägt den Slug num");
 
         foreach (var ausweis in Kreisprobe.JbAusweise(welt))
         {
