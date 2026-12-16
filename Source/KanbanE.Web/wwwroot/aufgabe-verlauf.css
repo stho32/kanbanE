@@ -1,0 +1,21 @@
+/* I0113 · Ansicht „Verlauf“ im Aufgabenfenster (Artboard D0011 #ansichten-verlauf); Farben und Abstände nur aus den Eigenschaften der Oberfläche, hell und dunkel. */
+.verlauf-ansicht{min-width:0;padding:var(--kd-s3) var(--kd-s4)}
+.verlauf-liste{list-style:none;margin:0;padding:0;min-width:0}
+.verlauf-eintrag{display:grid;min-width:0;gap:var(--kd-s2);padding:var(--kd-s3) 0;unicode-bidi:isolate}
+.verlauf-eintrag + .verlauf-eintrag{border-top:1px solid var(--kd-line)}
+.verlauf-eintrag:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
+.verlauf-kopf{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--kd-s2) var(--kd-s4);min-width:0}
+.verlauf-kopf bdi{min-width:0;overflow-wrap:anywhere}
+.verlauf-zeit{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--kd-s2);min-width:0;color:var(--kd-muted);font-size:12px}
+.verlauf-nachgetragen{padding:var(--kd-s1) var(--kd-s2);font-size:12px;font-weight:600;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.verlauf-schreibzeit{flex-basis:100%}
+.verlauf-stillgelegt{color:var(--kd-muted);font-weight:400;font-size:12px}
+.verlauf-satz,.verlauf-einzelheit{margin:0;min-width:0;overflow-wrap:anywhere}
+.verlauf-einzelheit{color:var(--kd-muted)}
+.verlauf-satz a{color:var(--kd-accent-ink);text-decoration:underline}
+.verlauf-satz a:hover{color:var(--kd-link-hover)}
+.verlauf-weiter,.verlauf-fehler{display:grid;justify-items:start;gap:var(--kd-s2);padding:var(--kd-s3) 0}
+.verlauf-fehler p,.verlauf-weiter p{margin:0}
+.verlauf-knopf{min-height:48px;min-width:48px;max-width:100%;padding:0 var(--kd-s4);color:var(--kd-accent-ink);text-decoration:underline;background:transparent;border:1px solid var(--kd-line);cursor:pointer}
+.verlauf-knopf:hover{color:var(--kd-link-hover)}
+.verlauf-knopf:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}

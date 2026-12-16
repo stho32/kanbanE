@@ -233,6 +233,7 @@ internal static class Webanwendung
         Zustaendigenendpunkt.Bilde(app, new AufgabeZustaendigeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Kommentarendpunkt.Bilde(app, new Kommentieren(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new KommentareLesen(konfiguration.Datenbank));
+        Verlaufendpunkt.Bilde(app, new KanbanE.BL.Aufgaben.Verlauf.AufgabeVerlaufLesen(konfiguration.Datenbank));
         Teilaufgabenendpunkt.Bilde(app, new TeilaufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new TeilaufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new TeilaufgabenEntfernen(konfiguration.Datenbank, TimeProvider.System, verteiler),

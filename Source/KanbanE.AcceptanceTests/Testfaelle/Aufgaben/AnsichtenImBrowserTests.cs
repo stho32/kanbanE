@@ -57,7 +57,7 @@ public sealed class AnsichtenImBrowserTests
         await ansichten.BereichZeigtAsync("Details", "Noch keine Durchläufe erfasst.");
         await ansichten.WaehleAsync("Verlauf");
         await ansichten.IstGewaehltAsync("Verlauf");
-        await ansichten.BereichZeigtAsync("Verlauf", "Der Verlauf wird noch nicht angezeigt.");
+        await ansichten.BereichEnthaeltAsync("Verlauf", "Aufgabe angelegt.");
         await ansichten.WaehleAsync("Inhalt");
         await ansichten.IstGewaehltAsync("Inhalt");
         Assert.That(await ansichten.BereichIstMarkiertAsync("Inhalt"), Is.True, "Inhalt wurde nur gezeigt, nicht neu gebaut");
@@ -65,8 +65,8 @@ public sealed class AnsichtenImBrowserTests
         await ansichten.BereichZeigtAsync("Zeiten", "Noch keine Zeiten erfasst.");
 
         Assert.That(seite.ApiAnfragen.Where(anfrage => anfrage.Contains("/api/aufgaben", StringComparison.Ordinal)),
-            Is.EquivalentTo(new[] { $"GET /api/aufgaben/{fall.Login}", $"GET /api/aufgaben/{fall.Login}/kommentare" }),
-            "beim Öffnen je ein Aufruf für Aufgabe und Kommentare (I0105), der Ansichtswechsel löst keinen weiteren aus");
+            Is.EquivalentTo(new[] { $"GET /api/aufgaben/{fall.Login}", $"GET /api/aufgaben/{fall.Login}/kommentare", $"GET /api/aufgaben/{fall.Login}/verlauf" }),
+            "beim Öffnen je ein Aufruf für Aufgabe und Kommentare (I0105), die Ansicht „Verlauf“ liest einmal beim ersten Wählen (I0113), sonst löst der Ansichtswechsel keinen weiteren aus");
 
         await fenster.KlickeSchliessenAsync();
         await fenster.IstZuAsync();

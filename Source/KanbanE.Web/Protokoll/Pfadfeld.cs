@@ -156,7 +156,7 @@ internal static class Pfadfeld
 
     // Kreis und Nummer des Direktwegs stehen im Pfad (Angriffsmatrix I0035 G4): alles mit genau zwei Segmenten unter /api/aufgaben, dessen zweites keine bekannte Menge
     // einer Aufgabe ist, wird zur Vorlage, ohne Groß/Klein, mit leeren Abschnitten und ohne Rücksicht darauf, ob eine Route passt. Der Kreis ist oft der Slug eines Boards.
-    private static readonly string[] MengenEinerAufgabe = ["kommentare", "commits", "teilaufgaben", "fortschritt", "herkunft", "signale", "zustaendige"];
+    private static readonly string[] MengenEinerAufgabe = ["kommentare", "commits", "teilaufgaben", "fortschritt", "herkunft", "signale", "zustaendige", "verlauf"];
 
     private static bool IstAufgabeUeberKreisUndNummer(string? pfad)
     {
