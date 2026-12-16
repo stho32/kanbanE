@@ -21,7 +21,7 @@ internal static class Aufgabenleseendpunkt
     {
         Func<HttpContext, string, Task<IResult>> liesAufgabe = (kontext, guid) => LiesAsync(kontext, guid, lesen);
         app.MapGet(Pfad, liesAufgabe).Wirkung(Wirkungen.AufgabeLesen).AuchMitKey()
-            .Beschreibe("Liest eine sichtbare Aufgabe über ihre GUID oder ihre Nummer im eigenen Kreis (slug%23nr).")
+            .Beschreibe("Liest eine sichtbare Aufgabe über ihre GUID oder ihre Nummer im eigenen Kreis (slug%23nr). Das Feld nummer nennt den Kreis nur für Leser, die das Board des Kreises sehen, sonst ist es null, und die Rautenform eines Kreises, den der Leser nicht sieht, antwortet 404 wie für einen unbekannten Kreis.")
             .Produces<Aufgabenleseantwort>().Fehler(400, GrundUngueltig).Fehler(404, GrundNichtGefunden);
     }
 

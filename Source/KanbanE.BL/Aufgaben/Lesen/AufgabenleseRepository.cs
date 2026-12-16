@@ -14,13 +14,17 @@ namespace KanbanE.BL.Aufgaben.Lesen;
 // Ob der Benutzer die Aufgabe sehen darf, entscheidet der Aufrufer vorher.
 internal sealed class AufgabenleseRepository
 {
-    private const string LiesKennungImEigenenKreis = """
+    // Die Rautenform slug#nr (R00158, Angriffsmatrix I0260 B3): wie die Kreisadresse eine Abfrage für Auflösung und Sichtbarkeit — ein unbekannter Kreis, ein verborgener Kreis,
+    // eine Nummer ohne Aufgabe und eine unsichtbare Aufgabe kosten dasselbe und liefern dasselbe (nichts).
+    private static readonly string LiesSichtbareKennungImEigenenKreis = $$"""
         SELECT a.Id
           FROM dbo.Aufgabe      a
           JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
-         WHERE n.Art = 'eigen'
+         WHERE n.Art = '{{Nummernkreisarten.EigenWert}}'
            AND n.Kennung = CONVERT(VARCHAR(40), @Kreis)
-           AND a.Nummer = @Nummer;
+           AND a.Nummer = @Nummer
+           AND {{Kreissichtbarkeit.IstSichtbar("n")}}
+           AND {{Aufgabensichtbarkeit.IstSichtbar("a.Id")}};
         """;
 
     // Der Rückverweis (ADR-0056 Festlegung 7) hängt am Kopf: dieselbe Abfrage, keine weitere. Hier steht nur, was die Quelle ist; ob der Leser sie sehen darf,
@@ -151,6 +155,7 @@ internal sealed class AufgabenleseRepository
          WHERE n.Art = @Art
            AND n.Kennung COLLATE Latin1_General_100_BIN2 = CONVERT(VARCHAR(40), @Kreis) COLLATE Latin1_General_100_BIN2
            AND a.Nummer = @Nummer
+           AND {{Kreissichtbarkeit.IstSichtbar("n")}}
            AND {{Aufgabensichtbarkeit.IstSichtbar("a.Id")}};
         """;
 
@@ -167,10 +172,10 @@ internal sealed class AufgabenleseRepository
         return aufgaben.SingleOrDefault();
     }
 
-    internal async Task<Aufgabenkennung?> LiesKennungAsync(SqlVerbindung sql, EigeneAufgabenadresse adresse, CancellationToken ct)
+    internal async Task<Aufgabenkennung?> LiesSichtbareKennungAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, EigeneAufgabenadresse adresse, CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [new("@Kreis", adresse.Kreis), new("@Nummer", adresse.Nummer)];
-        var aufgaben = await sql.LiesAsync(LiesKennungImEigenenKreis, parameter, leser => new Aufgabenkennung(leser.GetGuid(0)), ct);
+        Abfrageparameter[] parameter = [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@Kreis", adresse.Kreis), new("@Nummer", adresse.Nummer)];
+        var aufgaben = await sql.LiesAsync(LiesSichtbareKennungImEigenenKreis, parameter, leser => new Aufgabenkennung(leser.GetGuid(0)), ct);
         return aufgaben.SingleOrDefault();
     }
 

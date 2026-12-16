@@ -30,7 +30,7 @@ public sealed class AufgabeLesen(string verbindung, TimeProvider uhr)
         return await _sql.MitVerbindungAsync(verbindung, sql => LiesUeberEigeneAdresseAsync(sql, benutzer, eigeneAdresse, ct), ct);
     }
 
-    // Der Direktweg über Kreis und Nummer: die Sichtbarkeit steht schon in der Auflösung (eine Abfrage für unbekannt und unsichtbar), danach liest der Weg wie über die GUID.
+    // Der Direktweg über Kreis und Nummer: die Sichtbarkeit der Aufgabe und des Kreises steht schon in der Auflösung (eine Abfrage für unbekannt, verborgen und unsichtbar), danach liest der Weg wie über die GUID.
     public async Task<Aufgabenleseergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string? kreis, string? nummer, CancellationToken ct = default)
     {
         var adresse = Nummernadresse.Aus(kreis, nummer);
@@ -54,11 +54,12 @@ public sealed class AufgabeLesen(string verbindung, TimeProvider uhr)
         return await LiesGezaehltAsync(sql, benutzer, kennung, ct);
     }
 
+    // Auch die Rautenform löst Kreis, Nummer und Sichtbarkeit in einer Abfrage auf (R00158): ein verborgener Kreis kostet und liefert dasselbe wie ein unbekannter.
     private async Task<Aufgabenleseergebnis> LiesUeberEigeneAdresseAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer,
         EigeneAufgabenadresse adresse, CancellationToken ct)
     {
         sql.ZaehleGelieferteZeilen();
-        var kennung = await _aufgaben.LiesKennungAsync(sql, adresse, ct);
+        var kennung = await _aufgaben.LiesSichtbareKennungAsync(sql, benutzer, adresse, ct);
         if (kennung is null)
         {
             return new Aufgabenleseergebnis.KeineSichtbareAufgabe(null, Lesemass(sql));
