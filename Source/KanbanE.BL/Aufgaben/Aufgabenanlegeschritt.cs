@@ -82,6 +82,46 @@ internal sealed class Aufgabenanlegeschritt
         await _aufgaben.NummerEintragenAsync(tx, aufgabeId, ort.KreisId, nummer, ct);
         await NachDerNummer(ct);
         return nummer;
+    // Der Verlauf einer Liste (A00182) mengenweise: `aufgabe.angelegt` und Zugang je Aufgabe in Zeilenfolge, je Anweisung eine Scheibe. Die Zeilen sind die von LegeAnAsync.
+    public async Task SchreibeAnlageverlaufMengeAsync(SqlTransaktion tx, IReadOnlyList<Aufgabenanlage> anlagen, CancellationToken ct)
+    {
+        await _ereignisse.AufgabenAngelegtMengeAnhaengenAsync(tx, anlagen, ct);
+        await _ereignisse.ZugaengeMengeAnhaengenAsync(tx, anlagen, ct);
+    }
+
+    public Task SchreibeFeldverlaufMengeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, IReadOnlyList<Neueaufgabe> zeilen, DateTimeOffset jetzt, CancellationToken ct) =>
+        _ereignisse.AufgabeFelderMengeAnhaengenAsync(tx, benutzer, Felderverlauf(zeilen), jetzt, ct);
+
+    // Die Zeilen der Felder einer Liste (A00182) in der Reihenfolge von SchreibeFelderAsync: je Aufgabe Klasse, Labels, Fälligkeit, Herkunft. Hier und nicht im Listenschreiber,
+    // weil Ereigniswerte nur an den bekannten Schreibstellen entstehen.
+    private static List<Feldzeile> Felderverlauf(IReadOnlyList<Neueaufgabe> zeilen)
+    {
+        var verlauf = new List<Feldzeile>();
+        foreach (var zeile in zeilen)
+        {
+            if (zeile.KlasseId is int klasse)
+            {
+                verlauf.Add(new Feldzeile(zeile.Id, "aufgabe.klasse", null, Historienwerte.Klasse(klasse)));
+            }
+
+            var hatLabels = zeile.Labels.Labelanzahl > 0;
+            if (hatLabels)
+            {
+                verlauf.Add(new Feldzeile(zeile.Id, "aufgabe.labels", null, Historienwerte.Labels(zeile.Labels)));
+            }
+
+            if (zeile.Faellig is DateOnly faellig)
+            {
+                verlauf.Add(new Feldzeile(zeile.Id, "aufgabe.faellig", null, Historienwerte.Faelligkeit(faellig)));
+            }
+
+            foreach (var (anwendungId, verweis) in zeile.Herkunft)
+            {
+                verlauf.Add(new Feldzeile(zeile.Id, "aufgabe.herkunft", null, System.Text.Json.JsonSerializer.Serialize(new { anwendungId, verweis })));
+            }
+        }
+
+        return verlauf;
     }
 
     public async Task<long> NummeriereAsync(SqlTransaktion tx, Anlageort ort, Guid id, CancellationToken ct)

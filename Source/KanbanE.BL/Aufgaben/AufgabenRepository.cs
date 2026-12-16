@@ -336,14 +336,17 @@ internal sealed class AufgabenRepository
     // Die Mengenform des Anlegens (ADR-0122 Entscheidung 2, V2): je Scheibe eine Anweisung je Block statt zehn je Zeile. Der Eingang steigt in Zeilenfolge (wie die Nummer).
     // Die Kindtabellen prüfen ihren Fremdschlüssel auf die neue Aufgabe: LOOP JOIN erzwingt Suchen statt Durchsuchen von PK_Aufgabe, damit gleichzeitige Listen
     // nicht an den unbestätigten Zeilen der anderen hängen (Verklemmung, Angriffsmatrix I0096 I1).
+    // Den Eingang vergibt die Spaltenvorgabe der Tabelle (nur die Migration nennt ihn); ORDER BY und ein einziger Strang halten sie in Zeilenfolge (geprüft von ListeAnlegenTests).
     private const string FuegeAufgabenMengeEin = """
-        INSERT INTO dbo.Aufgabe (Id, Titel, KlasseId, Faellig, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId, Eingang)
-             SELECT j.Id, j.Titel, j.KlasseId, j.Faellig, @Jetzt, @BenutzerId, @Jetzt, @BenutzerId, NEXT VALUE FOR dbo.AufgabeEingang OVER (ORDER BY j.Ord)
+        INSERT INTO dbo.Aufgabe (Id, Titel, KlasseId, Faellig, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+             SELECT j.Id, j.Titel, j.KlasseId, j.Faellig, @Jetzt, @BenutzerId, @Jetzt, @BenutzerId
                FROM OPENJSON(@Zeilen) WITH (Ord      INT              '$.o',
                                             Id       UNIQUEIDENTIFIER '$.i',
                                             Titel    NVARCHAR(400)    '$.t',
                                             KlasseId INT              '$.k',
-                                            Faellig  DATE             '$.f') j;
+                                            Faellig  DATE             '$.f') j
+           ORDER BY j.Ord
+             OPTION (MAXDOP 1);
         """;
 
     private const string FuegeZustaendigeMengeEin = """
@@ -380,8 +383,9 @@ internal sealed class AufgabenRepository
            SET NummernkreisId = @KreisId,
                Nummer         = j.Nummer
           FROM OPENJSON(@Zeilen) WITH (AufgabeId UNIQUEIDENTIFIER '$.a',
-                                       Nummer    BIGINT           '$.n') j
-          JOIN dbo.Aufgabe a ON a.Id = j.AufgabeId
+                                       Nummer    BIGINT           '$.n') j,
+               dbo.Aufgabe a
+         WHERE a.Id = j.AufgabeId
         OPTION (FORCE ORDER, LOOP JOIN);
         """;
 

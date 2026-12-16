@@ -362,13 +362,11 @@ internal sealed class PlatzRepository
         return Enumerable.Range(0, anzahl).Select(zeile => erster + (anzahl - 1 - zeile) * schritt).ToList();
     }
 
-    public async Task PlatziereMengeAsync(SqlTransaktion transaktion, Anlageort ort, IReadOnlyList<(Guid Aufgabe, long Position)> zeilen, CancellationToken ct)
+    // Eine Scheibe: der Aufrufer schneidet die Plätze in Stücke seiner Grenze (Boards kennt die Grenze der Sammelwege nicht).
+    public async Task PlatziereMengeAsync(SqlTransaktion transaktion, Anlageort ort, IReadOnlyList<(Guid Aufgabe, long Position)> scheibe, CancellationToken ct)
     {
-        foreach (var scheibe in zeilen.Chunk(KanbanE.BL.Aufgaben.Sammeln.Sammelgrenze.HoechstensZeilenJeAnweisung))
-        {
-            var json = System.Text.Json.JsonSerializer.Serialize(scheibe.Select(zeile => new { a = zeile.Aufgabe, p = zeile.Position }));
-            await transaktion.FuehreAusAsync(PlatziereMenge, [new("@BoardId", ort.BoardId), new("@SpalteId", ort.SpalteId), new("@Zeilen", json)], ct);
-        }
+        var json = System.Text.Json.JsonSerializer.Serialize(scheibe.Select(zeile => new { a = zeile.Aufgabe, p = zeile.Position }));
+        await transaktion.FuehreAusAsync(PlatziereMenge, [new("@BoardId", ort.BoardId), new("@SpalteId", ort.SpalteId), new("@Zeilen", json)], ct);
     }
 
     public async Task PlatziereObenAsync(SqlTransaktion transaktion, Anlageort ort, Guid aufgabeId, CancellationToken ct)

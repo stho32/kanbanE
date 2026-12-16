@@ -13,9 +13,10 @@ public sealed class KoerperlesefehlerTests
         var muster = new Regex(@"MinRequestBodyDataRate|MinResponseDataRate|MaxConcurrent\w*Connections|MaxConcurrentUpgradedConnections|\bLimits\s*\.|\bKestrelServerLimits\b",
             RegexOptions.CultureInvariant);
 
-        // Die eine benannte Ausnahme (ADR-0098 Entscheidung 2, Angriffsmatrix I0036 E2/F6): der Sammelweg verlangt für seinen Körper bis 8 MiB eine eigene Mindestrate — 64 KiB/s
+        // Die eine benannte Ausnahme (ADR-0098 Entscheidung 2, Angriffsmatrix I0036 E2/F6): die Sammelwege verlangen für ihren Körper bis 8 MiB eine eigene Mindestrate — 64 KiB/s
         // nach 10 s Karenz, an der Anfrage und nur für diesen Weg —, weil Kestrels 240 B/s einen 8-MiB-Körper bis zu neun Stunden halten ließen. Eine zweite Stelle fiele auf.
-        var sammelweg = Path.Combine("Aufgaben", "Aufgabensammelendpunkt.cs");
+        // Seit I0096 sitzt die Tür beider Sammelwege (PATCH und POST /api/aufgaben/mehrere) in der gemeinsamen Hilfe: weiter genau eine Stelle, nicht zwei.
+        var sammelweg = Path.Combine("Aufgaben", "Sammelendpunktshilfen.cs");
         var erlaubteZeile = new Regex(@"^var rate = kontext\.Features\.Get<IHttpMinRequestBodyDataRateFeature>\(\);$", RegexOptions.CultureInvariant);
         var funde = quelle.Fundstellen("KanbanE.Web", muster)
             .Where(fund => !fund.Text.StartsWith("//", StringComparison.Ordinal))

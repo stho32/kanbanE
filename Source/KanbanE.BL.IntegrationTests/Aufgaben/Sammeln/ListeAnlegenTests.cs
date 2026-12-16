@@ -500,6 +500,23 @@ public sealed class ListeAnlegenTests
         Assert.That(zahlen.Distinct().Count(), Is.EqualTo(zahlen.Length), "jeder Platz hat eine eigene Position");
     }
 
+    // Der Eingang kommt aus der Spaltenvorgabe der Tabelle (nur die Migration nennt ihn); die Liste hält ihn mit ORDER BY in Zeilenfolge, auch über die Scheibengrenze.
+    [TestCase(10)]
+    [TestCase(2500)]
+    public async Task J_Wenn_eine_Liste_angelegt_wird_dann_steigt_der_Eingang_in_Zeilenfolge(int anzahl)
+    {
+        await using var welt = await AnlegenAsync();
+
+        var ergebnis = Angelegt(await welt.FuehreAusAsync(welt.Mi, welt.Koerper(Zeilen(anzahl, "E"))));
+
+        var json = (string)(await Datenbank.LiesWertAsync(welt.Verbindung, "SELECT (SELECT a.Titel AS t, a.Eingang AS e FROM dbo.Aufgabe a WHERE a.Titel LIKE N'E%' FOR JSON PATH);"))!;
+        var nachTitel = JsonSerializer.Deserialize<JsonElement>(json).EnumerateArray()
+            .Select(zeile => (Stelle: int.Parse(zeile.GetProperty("t").GetString()![1..]), Eingang: zeile.GetProperty("e").GetInt64()))
+            .OrderBy(zeile => zeile.Stelle).Select(zeile => zeile.Eingang).ToArray();
+        Assert.That(ergebnis.Zeilen, Has.Count.EqualTo(anzahl));
+        Assert.That(nachTitel, Is.Ordered.Ascending.And.Unique, "jede spätere Zeile hat den höheren Eingang");
+    }
+
     private static int ergebnisBoard(Listenanlageergebnis ergebnis) => ergebnis is Listenanlageergebnis.EintragAbgelehnt abgelehnt ? abgelehnt.BoardId : -1;
 }
 

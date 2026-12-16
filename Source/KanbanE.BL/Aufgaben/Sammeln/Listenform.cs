@@ -68,7 +68,7 @@ internal static class Listenform
     }
 
     // Der Kopf nach dem Recht: Spalte als ganze Zahl (sonst `spalte.ungueltig`), die Vorbelegung der Zuständigen wie am Einzelweg (Text, höchstens 20, ohne Doppel).
-    public static (Listenkopf? Kopf, string? Fehler) LiesKopf(Listenwurzel wurzel)
+    public static (Listenvorspann? Kopf, string? Fehler) LiesKopf(Listenwurzel wurzel)
     {
         int? spalte = null;
         var hatSpalte = wurzel.Spalte is { ValueKind: not JsonValueKind.Null };
@@ -95,7 +95,7 @@ internal static class Listenform
             }
         }
 
-        return (new Listenkopf(spalte, zustaendige), null);
+        return (new Listenvorspann(spalte, zustaendige), null);
     }
 
     // Die Form aller Zeilen in Anfragereihenfolge; der kleinste fehlerhafte Index gewinnt. Je Zeile zuerst die Form des Eintrags, dann Titel, Zuständige, Felder.
@@ -251,7 +251,7 @@ internal static class Listenform
 internal sealed record Listenwurzel(string? Board, JsonElement? Spalte, JsonElement? Zustaendige, JsonElement Aufgaben);
 
 // Der gedeutete Kopf: die gewählte Spalte (null = erste) und die Vorbelegung der Zuständigen (null = keine).
-internal sealed record Listenkopf(int? Spalte, Kuerzelliste? Zustaendige);
+internal sealed record Listenvorspann(int? Spalte, Kuerzelliste? Zustaendige);
 
 // Eine geprüfte Zeile: Titel in Speicherform, eigene Zuständige (null = die des Kopfes) und die gesendeten Felder.
 internal sealed record Listenzeile(int Index, string Titel, Kuerzelliste? Zustaendige, Gesendetefelder Felder);

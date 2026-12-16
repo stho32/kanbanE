@@ -44,7 +44,7 @@ public sealed class ListenformTests
     {
         var (kopf, fehler) = Listenform.LiesKopf(Listenform.LiesWurzel(Lies(json))!);
 
-        Assert.That((kopf, fehler), Is.EqualTo(((Listenkopf?)null, erwartet)));
+        Assert.That((kopf, fehler), Is.EqualTo(((Listenvorspann?)null, erwartet)));
     }
 
     [Test]

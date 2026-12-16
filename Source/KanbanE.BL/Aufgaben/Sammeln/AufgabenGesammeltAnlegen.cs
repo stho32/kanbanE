@@ -44,7 +44,7 @@ public sealed class AufgabenGesammeltAnlegen
         _neueKennung = neueKennung;
         _haken = haken;
         _rechte = new RechteRepository(verbindung);
-        _schreiber = new Listenschreiber(_aufgaben, _plaetze, _ereignisse, new NummernkreisRepository(), haken);
+        _schreiber = new Listenschreiber(_aufgaben, _plaetze, new Aufgabenanlegeschritt(), new NummernkreisRepository(), haken);
     }
 
     public async Task<Listenanlageergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, byte[] koerper, CancellationToken ct = default)
@@ -232,7 +232,7 @@ public sealed class AufgabenGesammeltAnlegen
         return (null, neue);
     }
 
-    private sealed record Listenplan(AngemeldeterBenutzer Benutzer, int BoardId, Listenkopf Kopf, IReadOnlyList<Listenzeile> Zeilen, Zeitangabe Zeit);
+    private sealed record Listenplan(AngemeldeterBenutzer Benutzer, int BoardId, Listenvorspann Kopf, IReadOnlyList<Listenzeile> Zeilen, Zeitangabe Zeit);
 
     private sealed record Listenschreibung(Listenanlageergebnis Ergebnis, IReadOnlyList<GeschriebenesEreignis> Meldungen)
     {
