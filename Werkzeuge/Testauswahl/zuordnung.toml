@@ -36,6 +36,30 @@ Strom = "Ereignisse"
 akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 
 [waechter]
+# #313: Auch direkt zugeordnete Klassen (Rang 1) wurden unter Budgetdruck gestrichen.
+# Bei Änderungen an den beiden Schlössern müssen die Interactor-Proben zu ADR-0101 bleiben.
+SpaltenAnlegenUmbenennenTests = [
+    "Source/KanbanE.BL/Benutzer/AngemeldeterBenutzer.cs",
+    "Source/KanbanE.BL/Wege/Agentensperre.cs",
+    "Source/KanbanE.BL/Wege/Wegwirkung.cs",
+    "Source/KanbanE.Web/Anmeldung/Anmeldepflicht.cs",
+    "Source/KanbanE.BL/Boards/Einstellungen/Boardeinstellungszugang.cs",
+    "Source/KanbanE.BL/Boards/Spalten/Spaltenzugang.cs",
+    "Source/KanbanE.Web/Boards/Spaltenendpunkt.cs",
+]
+TermineSchreibenTests = [
+    "Source/KanbanE.BL/Benutzer/AngemeldeterBenutzer.cs",
+    "Source/KanbanE.BL/Wege/Agentensperre.cs",
+    "Source/KanbanE.BL/Wege/Wegwirkung.cs",
+    "Source/KanbanE.Web/Anmeldung/Anmeldepflicht.cs",
+    "Source/KanbanE.BL/Boards/Einstellungen/Boardeinstellungszugang.cs",
+    "Source/KanbanE.BL/Boards/Termine/Terminzugang.cs",
+    "Source/KanbanE.Web/Boards/Termineendpunkt.cs",
+]
+KarteZiehenTests = [
+    "Source/KanbanE.AcceptanceTests/Treiber/KartenzugImBrowser.cs",
+    "Source/KanbanE.AcceptanceTests/Testsprache/Browser/KartenzugImBrowser.cs",
+]
 # #286: Der schmale Kopf verschiebt Verwaltungslinks ins Kontomenü. Die Popover prüfen den Fokus auch bei später Antwort.
 BoardAnlegenImBrowserTests = [
     "Source/KanbanE.Web/wwwroot/board-sicht.js",

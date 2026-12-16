@@ -56,6 +56,25 @@ class FallbuchTests(unittest.TestCase):
                 pflicht = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
                 self.assertIn("KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeLesenTests", pflicht)
 
+    def test_key_und_kartenzug_bleiben_auch_bei_knappem_budget_gewaehlt(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        gemeinsam = ["BL/Benutzer/AngemeldeterBenutzer.cs", "BL/Wege/Agentensperre.cs", "BL/Wege/Wegwirkung.cs",
+                     "Web/Anmeldung/Anmeldepflicht.cs", "BL/Boards/Einstellungen/Boardeinstellungszugang.cs"]
+        proben = {
+            "SpaltenAnlegenUmbenennenTests": gemeinsam + ["BL/Boards/Spalten/Spaltenzugang.cs", "Web/Boards/Spaltenendpunkt.cs"],
+            "TermineSchreibenTests": gemeinsam + ["BL/Boards/Termine/Terminzugang.cs", "Web/Boards/Termineendpunkt.cs"],
+            "KarteZiehenTests": ["AcceptanceTests/Treiber/KartenzugImBrowser.cs",
+                                 "AcceptanceTests/Testsprache/Browser/KartenzugImBrowser.cs"],
+        }
+        for klasse, pfade in proben.items():
+            for datei in pfade:
+                with self.subTest(datei=datei, klasse=klasse):
+                    plan = gate.auswahl([f"Source/KanbanE.{datei}"], klassen, regeln, zeiten, budget=1, worker=1)
+                    pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
+                    self.assertIn(klasse, pflicht)
+
     def test_kopfzeile_zieht_die_popoverproben_auch_bei_knappem_budget(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
