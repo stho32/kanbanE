@@ -24,6 +24,7 @@ verwandt:
   - A00159
   - A00164
   - A00166
+  - A00182
 domaene: []
 ---
 
@@ -48,9 +49,11 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
 - [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00052 Personen](A00052-personen.md) (Zuständige); vom Topic Benutzer kommt nur der angemeldete Benutzer als Eingabe ([A00021](A00021-benutzer.md))
-- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md), [A00152 Sammelrahmen](A00152-sammelrahmen.md), [A00153 Aufgaben gesammelt ändern](A00153-aufgaben-gesammelt-aendern.md), [A00155 Schlüssel](A00155-aufgabe-schluessel.md), [A00159 Schnelleingabe](A00159-schnelleingabe.md), [A00164 Aufgabe ohne Board anlegen](A00164-aufgabe-ohne-board-anlegen.md), [A00166 Aufgabe Ziehen](A00166-aufgabe-ziehen.md)
+- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md), [A00104 Teilaufgabe ausgliedern](A00104-teilaufgabe-ausgliedern.md), [A00114 Fortschritt und Kurzstatus](A00114-aufgabe-fortschritt.md), [A00147 Commit-Verweise](A00147-aufgabe-commit-verweise.md), [A00151 Aufgabenliste lesen](A00151-aufgabenliste-lesen.md), [A00154 Aufgabe Reservierung](A00154-aufgabe-reservierung.md), [A00152 Sammelrahmen](A00152-sammelrahmen.md), [A00153 Aufgaben gesammelt ändern](A00153-aufgaben-gesammelt-aendern.md), [A00155 Schlüssel](A00155-aufgabe-schluessel.md), [A00159 Schnelleingabe](A00159-schnelleingabe.md), [A00164 Aufgabe ohne Board anlegen](A00164-aufgabe-ohne-board-anlegen.md), [A00166 Aufgabe Ziehen](A00166-aufgabe-ziehen.md), [A00182 Aufgaben gesammelt anlegen](A00182-aufgaben-gesammelt-anlegen.md)
 
 ## Entscheidungen
+
+- [ADR-0122: Mehrere Aufgaben aus einer Liste](../ADRs/0122-mehrere-aufgaben-aus-einer-liste-ein-weg-auf-dem-sammelrahmen-ein-board-je-aufruf-mengenform-nummern-in-zeilenfolge-schluessel-je-zeile-erster-fehler-eine-meldung-je-board.md) — Akzeptiert, 2026-12-16 (Art „anlegen“, [A00182](A00182-aufgaben-gesammelt-anlegen.md))
 
 - [ADR-0098: Sammelanfragen in einer Transaktion](../ADRs/0098-sammelanfragen-in-einer-transaktion-ein-rahmen-fuer-alle-sammelwege-gesammelt-aendern-ueber-patch-api-aufgaben-mengenform-mit-den-regeln-des-einzelwegs-sperren-aufsteigend-in-bloecken-fehlerfeld-eintrag-eine-meldung-je-board.md) — Akzeptiert, 2026-12-14 (Rahmen A00152, Art A00153)
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28

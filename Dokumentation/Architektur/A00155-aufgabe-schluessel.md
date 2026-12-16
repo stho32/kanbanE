@@ -16,6 +16,7 @@ verwandt:
   - A00026
   - A00032
   - A00143
+  - A00182
   - A00144
 domaene: []
 ---
@@ -28,7 +29,7 @@ Die Komponente besitzt den Fremdschlüssel einer Karte auf einem Board (`dbo.Auf
 
 ## Schnittstellen
 
-- eingehend: `SchluesselRepository.SucheAsync(tx, boardId, schluessel, ct)` → Karte oder nichts; `FuegeEinAsync(tx, boardId, aufgabeId, schluessel, ct)` → eingefügt oder `SchluesselBereitsVergeben` (2627 mit dem Namen `PK_AufgabeSchluessel`, als eigenes Wort), aufgerufen von `AufgabeAnlegen` ([A00031](A00031-aufgaben.md)) innerhalb seiner einen Transaktion; später je Eintrag von Sammel-Anlegen (I0096) in der gemeinsamen Transaktion
+- eingehend: `SchluesselRepository.SucheAsync(tx, boardId, schluessel, ct)` → Karte oder nichts; `FuegeEinAsync(tx, boardId, aufgabeId, schluessel, ct)` → eingefügt oder `SchluesselBereitsVergeben` (2627 mit dem Namen `PK_AufgabeSchluessel`, als eigenes Wort), aufgerufen von `AufgabeAnlegen` ([A00031](A00031-aufgaben.md)) innerhalb seiner einen Transaktion; später je Eintrag von Sammel-Anlegen ([A00182](A00182-aufgaben-gesammelt-anlegen.md), I0096) in der gemeinsamen Transaktion — dafür kommen die Mengenformen `SucheMengeAsync(tx, boardId, schluessel[], ct)` und `FuegeMengeEinAsync(tx, boardId, zeilen[], ct)` (Schlüssel aufsteigend, der Verlierer des Wettlaufs wirft dieselbe `SchluesselWettlaufException`); derselbe Schlüssel zweimal in einer Liste ist `sammel.doppelt` vor der Datenbank
 - eingehend: `Schluesselregel.Pruefe(roh)` → Speicherform (`Einzeiler` aus dem Topic Fremdtext: NFC, Trim samt Füllzeichen, sichtbar, 1 bis 128 Codepunkte) oder ungültig; das ist die einzige Funktion, die die Form macht (Vorabfrage und Einfügen nehmen nur sie)
 - ausgehend (Soll, mit I0111): `AufgabeZurueckholen.InTransaktionAsync(tx, aufgabeId, benutzer, ct)` aus dem Archiv-Topic — öffnet eine archivierte Karte, sonst ein Nichts; Ereignis `aufgabe.zurueckgeholt` und Meldung nach dem Commit; die Nummer bleibt
 - ausgehend: Tabelle `dbo.AufgabeSchluessel` über [A00005 Datenzugriff](A00005-datenzugriff.md); Fremdschlüssel `(BoardId, AufgabeId)` auf `dbo.Platz` ([A00032 Platzierung](A00032-platzierung.md), Besitzer `Boards`, ohne Kaskade); Index `IX_AufgabeSchluessel_Schluessel` für den Filter `schluessel` aus I0035 (ADR-0097, Zweig `karte/35`)

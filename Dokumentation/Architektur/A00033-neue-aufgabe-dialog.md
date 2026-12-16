@@ -15,6 +15,7 @@ verwandt:
   - A00031
   - A00159
   - A00160
+  - A00182
 domaene: []
 ---
 
@@ -30,6 +31,7 @@ Die Komponente ist das Fenster „Neue Aufgabe“ über dem Board: Titel eingebe
 - ausgehend: `POST /api/aufgaben` mit `{titel, board, zustaendige: [kuerzel], spalte?}`; `GET /api/wer` für das Kürzel der Vorbelegung ([A00003](A00003-host-und-api.md))
 - ausgehend: nach `201` die Spalte neu lesen (`boardsicht.aktualisiereSpalte`) und, wenn das Fenster über ein Spalten-„+“ geöffnet wurde, den Fokus an den neuen Knopf derselben Spalte geben (`boardsicht.fokussierePlus`), weil das Nachlesen den alten Knopf ersetzt ([A00030](A00030-board-sicht-der-oberflaeche.md))
 - ausgehend (Soll, I0095, ADR-0104): `POST /api/aufgaben` zusätzlich mit `klasse`, `labels`, `faellig`, `herkunft` aus neuen Feldern des Fensters und `schnelleingabe: true` mit dem Rohtext im Titelfeld; die Vorschau gehört [A00160](A00160-schnelleingabe-vorschau-der-oberflaeche.md), die Deutung [A00159](A00159-schnelleingabe.md); erkannte `@kürzel` ersetzen die Vorbelegung der Zuständigen (F19)
+- ausgehend (Soll, I0096, ADR-0122): Einfügen mehrerer nichtleerer Zeilen schaltet das Fenster in die **Listenform** (mehrzeiliges Feld, Zähler, Aufzählungszeichen vor dem Senden entfernt und vorher gezeigt); `POST /api/aufgaben/mehrere` mit `{board, spalte?, zustaendige, schnelleingabe, aufgaben: [Text…]}` (die Zerlegung in Zeilen steht nur hier, nie auf dem Server), Fehler mit Zeilennummer (`eintrag` + 1), Vorschau über `POST /api/aufgaben/mehrere/vorschau`; Schlüssel je Zeile für „Erneut versuchen“ (ADR-0122, Frage 3); nach 201 die Spalte neu lesen; Artboard D0010 ergänzt der gestalter vor dem Bau; Weg und Regeln [A00182](A00182-aufgaben-gesammelt-anlegen.md)
 
 ## Abhaengigkeiten
 

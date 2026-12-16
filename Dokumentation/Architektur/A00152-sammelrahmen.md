@@ -17,6 +17,7 @@ verwandt:
   - A00143
   - A00144
   - A00153
+  - A00182
 domaene: []
 ---
 
@@ -32,7 +33,7 @@ Der Baustein legt für jeden Weg über mehrere Aufgaben die gemeinsamen Regeln f
 - eingehend (rein): `Sammelgrenze.HoechstensEintraege` (5000) und `Sammelgrenze.HoechstensKoerperInByte` (8 MiB) — **der einzige Ort**, der beide Zahlen nennt; `Sammelzaehlung.Zaehle(bytes, feld)` zählt die Elemente eines Arrays mit `Utf8JsonReader` ohne Objekte und liefert `Gezaehlt(n) | ZuViele | Leer | Ungueltig`; `Sammelreihenfolge.Aufsteigend(ids)` sortiert und schneidet in Scheiben zu 1000
 - eingehend (Ressourcenzugriff): `Mengensperre.SperreAsync(tx, ids, ct)` sperrt die Aufgabenzeilen scheibenweise aufsteigend (`UPDLOCK, HOLDLOCK`) und liefert die Stände; `Mengenplaetze.LiesAsync(tx, benutzer, ids, ct)` liefert je Aufgabe `SichtbarePlaetze` (oder die Mengenform von `Aufgabensichtbarkeit`, sobald ADR-0097 auf `main` ist)
 - ausgehend: Fehlerform nach ADR-0073 mit dem Zusatzfeld `eintrag` (0-basiert) über `Abweisung.Merke`; je Board eine Meldung `aufgaben.geaendert` (Board, Zahl) an [A00080](A00080-ereignisverteiler.md), nur nach dem Commit
-- Arten, die den Rahmen benutzen: [A00153](A00153-aufgaben-gesammelt-aendern.md) (I0036); geplant I0064 (bewegen, archivieren; Sperre der Boardzeile vor den Aufgabenzeilen, ADR-0075), I0096 (anlegen aus einer Liste; Zähler zuletzt)
+- Arten, die den Rahmen benutzen: [A00153](A00153-aufgaben-gesammelt-aendern.md) (I0036); geplant I0064 (bewegen, archivieren; Sperre der Boardzeile vor den Aufgabenzeilen, ADR-0075), [A00182](A00182-aufgaben-gesammelt-anlegen.md) (I0096, anlegen aus einer Liste; Nummernkreis zuletzt, Antwort 201/200 mit `neu`)
 
 ## Abhaengigkeiten
 
@@ -40,11 +41,13 @@ Der Baustein legt für jeden Weg über mehrere Aufgaben die gemeinsamen Regeln f
 
 ## Entscheidungen
 
+- [ADR-0122: Mehrere Aufgaben aus einer Liste](../ADRs/0122-mehrere-aufgaben-aus-einer-liste-ein-weg-auf-dem-sammelrahmen-ein-board-je-aufruf-mengenform-nummern-in-zeilenfolge-schluessel-je-zeile-erster-fehler-eine-meldung-je-board.md) — Akzeptiert, 2026-12-16 (Art „anlegen“, [A00182](A00182-aufgaben-gesammelt-anlegen.md))
+
 - [ADR-0098: Sammelanfragen in einer Transaktion](../ADRs/0098-sammelanfragen-in-einer-transaktion-ein-rahmen-fuer-alle-sammelwege-gesammelt-aendern-ueber-patch-api-aufgaben-mengenform-mit-den-regeln-des-einzelwegs-sperren-aufsteigend-in-bloecken-fehlerfeld-eintrag-eine-meldung-je-board.md) — Akzeptiert, 2026-12-14 (Maß-Proben im ersten Bau-Schritt, zwei Fragen an den PO)
 
 ## Offene Fragen
 
-- Keine für den Rahmen; Fragen zur Art „Felder ändern“ stehen in [A00153](A00153-aufgaben-gesammelt-aendern.md).
+- Keine für den Rahmen (jede Art nennt das gezählte Feld selbst, `aenderungen` oder `aufgaben`; `Sammelzaehlung.Zaehle(bytes, feld)` kann das schon); Fragen zur Art „Felder ändern“ stehen in [A00153](A00153-aufgaben-gesammelt-aendern.md).
 
 ## Notizen / Quellen
 

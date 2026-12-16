@@ -18,6 +18,7 @@ verwandt:
   - A00099
   - A00133
   - A00160
+  - A00182
 domaene: []
 ---
 
@@ -31,7 +32,7 @@ Der Baustein deutet den Rohtext einer Anlage (`@kürzel`, `class:`, `label:`, `d
 
 - eingehend: `SchnelleingabeVorschau.AusfuehrenAsync(AngemeldeterBenutzer, Vorschauanfrage{Text, Board}, ct)` → `Vorschau(Bild) | OhneBoard | OhneSichtbaresBoard | OhneBearbeitungsrecht | ZuLang` aus `POST /api/aufgaben/schnelleingabe` (nur Sitzung, Wirkung `BoardBearbeiten`, Körper 16 KiB; Recht vor Wert, 404/403 byte-gleich zur Anlage; Fehler der Anlage stehen im Bild, nicht im Status)
 - eingehend (Soll): `AufgabeAnlegen` ([A00031](A00031-aufgaben.md)) ruft bei `schnelleingabe: true` dieselbe `Schnelleingabezerlegung` und `Schnelleingabeaufloesung` in seiner Transaktion; `AufgabeAnlegen` nimmt dazu die strukturierten Felder `klasse`, `labels`, `faellig`, `herkunft` (ADR-0104 Entscheidung 2)
-- eingehend (später): Liste aus I0096 — Zerlegung je Zeile, Auflösung **einmal** über alle Zeilen
+- eingehend (später, [A00182](A00182-aufgaben-gesammelt-anlegen.md), I0096): Liste aus `POST /api/aufgaben/mehrere` — Zerlegung je Zeile, Auflösung **einmal** über alle Zeilen (`Schnelleingabenachschlag.LiesAsync` nimmt dafür eine Liste von Zerlegungen; höchstens drei Abfragen je Aufruf); die Zerlegung des eingefügten Textes in Zeilen steht nur in der Oberfläche
 - rein: `Schnelleingabezerlegung.Zerlege(rohtext) → Zerlegung{Resttitel, Woerter}` (Scanner, linear, kein Regex mit Rückverfolgung; Rückstrich-Escape, `label:"…"`), `Faelligkeitswort.Lies(wort, heute) → DateOnly?`
 - ausgehend: Auflösung über die Auskünfte der Topics: `PersonenRepository.LoeseKuerzelAufAsync` ([A00052](A00052-personen.md), unbekannt und stillgelegt getrennt), `KlassenAuskunft.KlasseFuerBoardsAsync` ([A00088](A00088-klassen-vorgabe.md), [A00133](A00133-boardklassen.md); nur die Klassen des Anlageboards), `Anwendungsauskunft` ([A00089](A00089-anwendungsregister.md), Kürzel → Id als Mengenabfrage); nie deren Tabellen; höchstens vier Abfragen je Aufruf, unabhängig von der Wörterzahl
 - ausgehend: Zeit über den Provider `Kalendertag` (lokale Zone des Servers; I0141 legt die Tageszone der Berichte fest und ersetzt sie dort)
