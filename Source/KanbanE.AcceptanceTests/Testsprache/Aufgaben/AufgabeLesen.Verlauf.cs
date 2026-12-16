@@ -29,8 +29,8 @@ internal sealed partial class AufgabeLesen
     {
         var benutzer = await BenutzerIdAsync(AnmeldenUndAbmelden.Mi);
         var person = await PersonIdAsync(AnmeldenUndAbmelden.Mi);
-        await Verlaufsbestand.FuegeWechselAsync(_welt.Testdatenbank, Rechnung, "personal", null, "In Arbeit", 5, benutzer, person);
-        await Verlaufsbestand.FuegeWechselAsync(_welt.Testdatenbank, Rechnung, "personal", "In Arbeit", "Zu erledigen", 6, benutzer, person);
+        await Verlaufsbestand.FuegeWechselAsync(_welt.Testdatenbank, Rechnung, "personal", null, "In Arbeit", 2, benutzer, person);
+        await Verlaufsbestand.FuegeWechselAsync(_welt.Testdatenbank, Rechnung, "personal", "In Arbeit", "Zu erledigen", 3, benutzer, person);
     }
 
     public static IReadOnlyList<JsonElement> Eintraege(JsonElement antwort) => antwort.GetProperty("eintraege").EnumerateArray().ToList();

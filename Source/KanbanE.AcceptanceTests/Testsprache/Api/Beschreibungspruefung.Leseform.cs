@@ -10,8 +10,8 @@ internal sealed partial class Beschreibungspruefung
     public async Task PruefeLeseformUeberJedenWegAsync()
     {
         var dokument = await _api.DokumentAsync();
-        var spalte = await LegeLeseformbestandAnAsync();
-        var wege = Abfragewege(spalte);
+        var (spalte, aufgabe) = await LegeLeseformbestandAnAsync();
+        var wege = Abfragewege(spalte, aufgabe);
         PruefeAbfrageinventar(dokument, wege);
         var ohnePersonenliste = wege.Where(weg => weg.Vorlage != PersonenApi.Listenweg).ToArray();
         Assert.Throws<AssertionException>(() => PruefeAbfrageinventar(dokument, ohnePersonenliste),
@@ -76,7 +76,7 @@ internal sealed partial class Beschreibungspruefung
         Assert.That((mitRand.Status, mitRand.Inhalt), Is.EqualTo((200, kanonisch.Inhalt)), pfad);
     }
 
-    private async Task<int> LegeLeseformbestandAnAsync()
+    private async Task<(int Spalte, Guid Aufgabe)> LegeLeseformbestandAnAsync()
     {
         var anlage = await _api.SendeJsonAsync("POST", BeschreibungApi.Boardanlageweg, """{"titel":"Vertrag"}""", _sitzung);
         Assert.That(anlage.Status, Is.EqualTo(201), anlage.Inhalt);
@@ -86,7 +86,9 @@ internal sealed partial class Beschreibungspruefung
         Assert.That(person.Status, Is.EqualTo(201), person.Inhalt);
         var anwendung = await _api.SendeJsonAsync("POST", "/api/anwendungen", """{"kuerzel":"lesen","name":"Lesewerkzeug"}""", _sitzung);
         Assert.That(anwendung.Status, Is.EqualTo(201), anwendung.Inhalt);
-        return spalte;
+        var aufgabe = await _api.SendeJsonAsync("POST", "/api/aufgaben", """{"titel":"Vertragsaufgabe","board":"vertrag"}""", _sitzung);
+        Assert.That(aufgabe.Status, Is.EqualTo(201), aufgabe.Inhalt);
+        return (spalte, BeschreibungApi.LiesJson(aufgabe).GetProperty("id").GetGuid());
     }
 
     private static void PruefeAbfrageinventar(JsonElement dokument, IReadOnlyList<Abfrageweg> wege)
@@ -102,7 +104,7 @@ internal sealed partial class Beschreibungspruefung
         Assert.That(beschrieben, Is.EquivalentTo(geprobt.Append((BeschreibungApi.Stromweg, "board"))));
     }
 
-    private static Abfrageweg[] Abfragewege(int spalte)
+    private static Abfrageweg[] Abfragewege(int spalte, Guid aufgabe)
     {
         var seite = new Zahlparameter("seite", "lesen.seite-ungueltig", 1, int.MaxValue);
         var proSeite = new Zahlparameter("proSeite", "lesen.pro-seite-ungueltig", 1, 100);
@@ -143,6 +145,9 @@ internal sealed partial class Beschreibungspruefung
             new("/api/boards/{slug}/spaltenwechsel", "/api/boards/vertrag/spaltenwechsel", "?limit=1",
                 [.. new[] { "aufgabe", "ab", "bis", "nachSpalte", "nach", "limit" }
                     .Select(name => new Einzelparameter(name, "lesen.filter-ungueltig", "1", "1"))]),
+            // I0113: der Verlauf einer Aufgabe kennt nur limit und nach; jede Abweichung der Form ist `verlauf.ungueltig`, vor der Sicht der Aufgabe (Wertprüfungen in VerlaufswahlTests und VerlaufUeberDieApiTests).
+            new("/api/aufgaben/{guid}/verlauf", $"/api/aufgaben/{aufgabe:D}/verlauf", "?limit=1",
+                [new Zahlparameter("limit", "verlauf.ungueltig", 1, 100), new Einzelparameter("nach", "verlauf.ungueltig", "1.1", "1.1")]),
             new(NummernkreiseApi.Pfad, NummernkreiseApi.Pfad, "?seite=1", [new Zahlparameter("seite", "lesen.seite-ungueltig", 1, 100000)]),
             new(Endpunktgrenzen.Pfad, Endpunktgrenzen.Pfad, Endpunktgrenzen.Kurz,
                 [new Einzelparameter("weg", Endpunktgrenzen.Fehlerwert, "/api/boards", "/api/benutzer"),

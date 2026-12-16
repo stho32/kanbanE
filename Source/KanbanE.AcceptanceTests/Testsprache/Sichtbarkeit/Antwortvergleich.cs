@@ -21,6 +21,9 @@ internal static class Ausnahmeliste
     public const string Berichtsbasis = "GET /api/boards/{slug}/berichtsbasis";
     public const string Aufgabenliste = "GET /api/aufgaben";
     public const string Spaltenwechsel = "GET /api/boards/{slug}/spaltenwechsel";
+    public const string Verlauf = "GET /api/aufgaben/{guid}/verlauf";
+    public const string ArtBewegtAnonym = "aufgabe.bewegt-anonym";
+    private static readonly string[] AnonymeGrundfelder = ["art", "nachgetragen", "ueber", "wer", "zeitpunkt"];
 
     public static readonly IReadOnlyList<Ausnahme> Alle =
     [
@@ -35,7 +38,11 @@ internal static class Ausnahmeliste
         new(8, Aufgabenliste, "weiter",
             "der Cursor trägt den Eingang aus der globalen Anlagefolge: eine Lücke zwischen den Werten zeigt nur, dass irgendwo eine Aufgabe angelegt wurde (ADR-0097 Entscheidung 2, Angriffsmatrix I0035 F5)"),
         new(9, Spaltenwechsel, "weiter, wechsel[].nr",
-            "die Ereignisnummer kommt aus der globalen Sequenz und steht in nr und im Cursor: eine Lücke zeigt nur, dass irgendwo ein Wechsel geschrieben wurde (ADR-0111, Angriffsmatrix I0043 Entscheidung 1)")
+            "die Ereignisnummer kommt aus der globalen Sequenz und steht in nr und im Cursor: eine Lücke zeigt nur, dass irgendwo ein Wechsel geschrieben wurde (ADR-0111, Angriffsmatrix I0043 Entscheidung 1)"),
+        new(10, Verlauf, "weiter",
+            "der Cursor des Verlaufs trägt die Ereignisnummer aus der globalen Sequenz: eine Lücke zeigt nur Schreibaktivität anderswo (ADR-0121 Festlegung 8, PO #113 Frage 2; A00144 Zeile „Ereignisnummer im Cursor des Verlaufs“)"),
+        new(11, Verlauf, "eintraege[] mit art aufgabe.bewegt-anonym, anzahl (um deren Zahl)",
+            "ein anonymer Eintrag je Bewegung auf einem Board, das der Betrachter nicht sieht, mit Person und Zeit, nie mit Ort; einzige Ausnahme mit Inhalt, eng (ADR-0121 Festlegung 4, PO #113 Frage 1; A00144 Zeile „Anonyme Bewegung“)")
     ];
 
     // Entfernt aus dem Rumpf eines Wegs genau die Felder, die die Liste für diesen Weg nennt.
@@ -84,6 +91,12 @@ internal static class Ausnahmeliste
             }
         }
 
+        if (wegmuster == Verlauf)
+        {
+            objekt.Remove("weiter");
+            EntferneAnonymeEintraege(objekt);
+        }
+
         if (wegmuster == Board && objekt["spalten"] is JsonArray spalten)
         {
             foreach (var spalte in spalten.OfType<JsonObject>())
@@ -99,6 +112,29 @@ internal static class Ausnahmeliste
 
         return objekt;
     }
+
+    // Nur ein Eintrag, der genau die fünf Grundfelder trägt (nie einen Ort), gilt als anonyme Bewegung; `anzahl` sinkt um genau diese Einträge, jede andere Abweichung bleibt ein Unterschied.
+    private static void EntferneAnonymeEintraege(JsonObject objekt)
+    {
+        if (objekt["eintraege"] is not JsonArray eintraege)
+        {
+            return;
+        }
+
+        var anonyme = eintraege.OfType<JsonObject>().Where(IstAnonymeBewegung).ToList();
+        foreach (var anonym in anonyme)
+        {
+            eintraege.Remove(anonym);
+        }
+
+        if (anonyme.Count > 0 && objekt["anzahl"] is JsonValue anzahl && anzahl.TryGetValue<long>(out var summe))
+        {
+            objekt["anzahl"] = summe - anonyme.Count;
+        }
+    }
+
+    private static bool IstAnonymeBewegung(JsonObject eintrag) =>
+        eintrag["art"]?.GetValue<string>() == ArtBewegtAnonym && eintrag.Select(feld => feld.Key).Order(StringComparer.Ordinal).SequenceEqual(AnonymeGrundfelder);
 }
 
 // Vergleicht zwei Antworten desselben Wegs aus der Welt mit und der Welt ohne „Personal“ (Matrix F2, S13): Status, Rumpf (Byte für Byte nach dem

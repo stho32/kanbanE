@@ -76,8 +76,9 @@ public sealed class VerlaufUeberDieApiTests
         Assert.That(gelesen.GetProperty("anzahl").GetInt64(), Is.EqualTo(3), "die anonymen zählen mit");
         Assert.That(AufgabeLesen.Felder(eintraege[0]), Is.EqualTo(Grundfelder));
         Assert.That(AufgabeLesen.Felder(eintraege[1]), Is.EqualTo(Grundfelder));
-        Assert.That(AufgabeLesen.Felder(eintraege[2]), Is.EqualTo(Grundfelder.Concat(["titel", "zustaendige"]).Order(StringComparer.Ordinal)), "das Anlegen trägt Titel, aber keinen Ort");
-        Assert.That(antwort.Inhalt, Does.Not.Contain("ersonal").And.Not.Contain("\"von\"").And.Not.Contain("\"nach\"").And.Not.Contain("\"board\""));
+        Assert.That(AufgabeLesen.Felder(eintraege[2]), Is.EqualTo(Grundfelder.Concat(["board", "spalte", "titel", "zustaendige"]).Order(StringComparer.Ordinal)), "angelegt wurde die Rechnung auf „Entwicklung“, das mi sieht: mit Ort");
+        Assert.That(antwort.Inhalt, Does.Not.Contain("ersonal").And.Not.Contain("\"von\"").And.Not.Contain("\"nach\""));
+        Assert.That(string.Concat(eintraege.Take(2).Select(eintrag => eintrag.GetRawText())), Does.Not.Contain("board"), "die anonymen Einträge nennen kein Board");
         var ohneZeit = eintraege.Take(2).Select(eintrag => eintrag.GetProperty("art").GetString() + eintrag.GetProperty("wer").GetRawText() + eintrag.GetProperty("ueber").GetRawText());
         Assert.That(ohneZeit.Distinct().Count(), Is.EqualTo(1), "Zugang und Bewegung sind nicht zu unterscheiden");
     }

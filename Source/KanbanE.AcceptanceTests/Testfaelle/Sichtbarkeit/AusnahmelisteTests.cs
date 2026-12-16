@@ -14,10 +14,10 @@ public class AusnahmelisteTests
     private static Apiantwort Antwort(string inhalt, params string[] koepfe) => new(200, inhalt, [], koepfe, default);
 
     [Test]
-    public void Wenn_die_Ausnahmeliste_gilt_dann_hat_sie_genau_neun_Zeilen_je_mit_Weg_Feld_und_Grund()
+    public void Wenn_die_Ausnahmeliste_gilt_dann_hat_sie_genau_elf_Zeilen_je_mit_Weg_Feld_und_Grund()
     {
-        Assert.That(Ausnahmeliste.Alle, Has.Count.EqualTo(9));
-        Assert.That(Ausnahmeliste.Alle.Select(zeile => zeile.Nummer), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }));
+        Assert.That(Ausnahmeliste.Alle, Has.Count.EqualTo(11));
+        Assert.That(Ausnahmeliste.Alle.Select(zeile => zeile.Nummer), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }));
         Assert.That(Ausnahmeliste.Alle.Where(zeile => zeile.Weg.Length == 0 || zeile.Feld.Length == 0 || zeile.Grund.Length == 0), Is.Empty);
     }
 
@@ -36,6 +36,37 @@ public class AusnahmelisteTests
         Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Aufgabenliste, Antwort(links), Antwort(imElement), KeineNamen, KeineNamen), Is.Not.Empty, "weiter im Element ist ein anderes Feld");
         Assert.That(Antwortvergleich.Unterschiede("GET /api/boards/{slug}/info", Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Not.Empty, "weiter gilt nur am Weg der Liste");
         Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Aufgabenliste, Antwort(links), Antwort(fehlt), KeineNamen, KeineNamen), Is.Empty, "ob weiter null ist oder ein Wert, hängt an der Folge, nicht am Inhalt");
+    }
+
+    // Zeile 10 (PO #113 Frage 2): genau `weiter` des Verlaufs; ein anderes Feld oder ein anderer Weg zählt.
+    [Test]
+    public void Wenn_nur_weiter_des_Verlaufs_abweicht_dann_gilt_die_Ausnahme_aber_nicht_bei_anderem_Feld_oder_Weg()
+    {
+        const string links = """{"eintraege":[{"art":"aufgabe.titel","zeitpunkt":"2026-12-01T10:00:00+01:00","alt":"a","neu":"b"}],"anzahl":1,"weiter":"639000000000000000.4"}""";
+        const string rechts = """{"eintraege":[{"art":"aufgabe.titel","zeitpunkt":"2026-12-01T10:00:00+01:00","alt":"a","neu":"b"}],"anzahl":1,"weiter":"639000000000000000.9"}""";
+        const string andererWert = """{"eintraege":[{"art":"aufgabe.titel","zeitpunkt":"2026-12-01T10:00:00+01:00","alt":"a","neu":"c"}],"anzahl":1,"weiter":"639000000000000000.9"}""";
+        const string nummerImEintrag = """{"eintraege":[{"art":"aufgabe.titel","zeitpunkt":"2026-12-01T10:00:00+01:00","alt":"a","neu":"b","nr":9}],"anzahl":1,"weiter":"639000000000000000.4"}""";
+
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Verlauf, Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Empty, "Zeile 10: nur weiter");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Verlauf, Antwort(links), Antwort(andererWert), KeineNamen, KeineNamen), Is.Not.Empty, "ein anderer Wert zählt");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Verlauf, Antwort(links), Antwort(nummerImEintrag), KeineNamen, KeineNamen), Is.Not.Empty, "eine Nummer im Eintrag ist nicht Teil der Ausnahme");
+        Assert.That(Antwortvergleich.Unterschiede("GET /api/aufgaben/{guid}/kommentare", Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Not.Empty, "weiter gilt nur am Weg des Verlaufs");
+    }
+
+    // Zeile 11 (PO #113 Frage 1): genau die anonymen Einträge mit den fünf Grundfeldern und `anzahl` um deren Zahl; trägt ein anonymer Eintrag einen Ort, ein anderes Feld oder weicht anzahl anders ab, ist es ein Unterschied.
+    [Test]
+    public void Wenn_nur_anonyme_Eintraege_ohne_Ort_fehlen_dann_gilt_die_Ausnahme_nie_bei_einem_Ort_einem_anderen_Eintrag_oder_falscher_Anzahl()
+    {
+        const string ohne = """{"eintraege":[{"art":"aufgabe.angelegt","zeitpunkt":"2026-12-01T10:00:00+01:00","nachgetragen":null,"wer":{"kuerzel":"mi"},"ueber":null,"titel":"T"}],"anzahl":1,"weiter":null}""";
+        const string mit = """{"eintraege":[{"art":"aufgabe.bewegt-anonym","zeitpunkt":"2026-12-02T10:00:00+01:00","nachgetragen":null,"wer":{"kuerzel":"mi"},"ueber":null},{"art":"aufgabe.angelegt","zeitpunkt":"2026-12-01T10:00:00+01:00","nachgetragen":null,"wer":{"kuerzel":"mi"},"ueber":null,"titel":"T"}],"anzahl":2,"weiter":null}""";
+        const string mitOrt = """{"eintraege":[{"art":"aufgabe.bewegt-anonym","zeitpunkt":"2026-12-02T10:00:00+01:00","nachgetragen":null,"wer":{"kuerzel":"mi"},"ueber":null,"board":{"slug":"x"}},{"art":"aufgabe.angelegt","zeitpunkt":"2026-12-01T10:00:00+01:00","nachgetragen":null,"wer":{"kuerzel":"mi"},"ueber":null,"titel":"T"}],"anzahl":2,"weiter":null}""";
+        const string falscheAnzahl = """{"eintraege":[{"art":"aufgabe.bewegt-anonym","zeitpunkt":"2026-12-02T10:00:00+01:00","nachgetragen":null,"wer":{"kuerzel":"mi"},"ueber":null},{"art":"aufgabe.angelegt","zeitpunkt":"2026-12-01T10:00:00+01:00","nachgetragen":null,"wer":{"kuerzel":"mi"},"ueber":null,"titel":"T"}],"anzahl":3,"weiter":null}""";
+        const string andererEintrag = """{"eintraege":[{"art":"aufgabe.titel","zeitpunkt":"2026-12-02T10:00:00+01:00","nachgetragen":null,"wer":{"kuerzel":"mi"},"ueber":null,"alt":"a","neu":"b"},{"art":"aufgabe.angelegt","zeitpunkt":"2026-12-01T10:00:00+01:00","nachgetragen":null,"wer":{"kuerzel":"mi"},"ueber":null,"titel":"T"}],"anzahl":2,"weiter":null}""";
+
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Verlauf, Antwort(ohne), Antwort(mit), KeineNamen, KeineNamen), Is.Empty, "Zeile 11: der anonyme Eintrag und seine Zählung");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Verlauf, Antwort(ohne), Antwort(mitOrt), KeineNamen, KeineNamen), Is.Not.Empty, "ein Ort im anonymen Eintrag ist keine Ausnahme");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Verlauf, Antwort(ohne), Antwort(falscheAnzahl), KeineNamen, KeineNamen), Is.Not.Empty, "anzahl nur um die anonymen Einträge");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Verlauf, Antwort(ohne), Antwort(andererEintrag), KeineNamen, KeineNamen), Is.Not.Empty, "ein anderer Eintrag ist kein anonymer");
     }
 
     // Zeile 9 (PO #43 Entscheidung 1): genau `weiter` oben und `nr` im Wechsel; `nach` (Spalte) und jedes andere Feld zählen, und nur an diesem Weg.

@@ -3,9 +3,9 @@ using KanbanE.BL.Aufgaben.Verlauf;
 namespace KanbanE.Web.Aufgaben;
 
 // Die Antwort des Verlaufs (A00180): je Eintrag die Grundfelder und die Felder seiner Art flach nebeneinander, genau in der Reihenfolge der Positivliste; `weiter` ist der Cursor der nächsten Seite oder null.
-internal sealed record Verlaufsantwort(IReadOnlyList<IReadOnlyDictionary<string, object?>> Eintraege, long Anzahl, string? Weiter)
+internal sealed record Aufgabenverlaufsantwort(IReadOnlyList<IReadOnlyDictionary<string, object?>> Eintraege, long Anzahl, string? Weiter)
 {
-    public static Verlaufsantwort Aus(Verlaufsseite seite) =>
+    public static Aufgabenverlaufsantwort Aus(Verlaufsseite seite) =>
         new(seite.Eintraege.Select(Eintrag).ToList(), seite.Anzahl, seite.Weiter?.AlsText());
 
     private static IReadOnlyDictionary<string, object?> Eintrag(Verlaufseintrag eintrag)

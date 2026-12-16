@@ -85,6 +85,15 @@ internal sealed class Ansichtsmenue(IPage seite)
         await Assertions.Expect(bereich.Locator("button, [aria-busy=true], progress, [role=progressbar]")).ToHaveCountAsync(0);
     }
 
+    // Die Einträge der Ansicht „Verlauf“ (I0113) in der gezeigten Reihenfolge: je Eintrag der sichtbare Text, Leerraum zu einem Leerzeichen zusammengefasst.
+    public async Task<IReadOnlyList<string>> VerlaufszeilenAsync()
+    {
+        var bereich = await BereichAsync("Verlauf");
+        await Assertions.Expect(bereich.Locator("li.verlauf-eintrag").First).ToBeVisibleAsync();
+        var texte = await bereich.Locator("li.verlauf-eintrag").AllInnerTextsAsync();
+        return texte.Select(text => System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim()).ToList();
+    }
+
     // Ein Bereich mit eigenem Inhalt (Verlauf, I0113): der Text kommt vom Server, nur ein Teil davon ist hier Vertrag.
     public async Task BereichEnthaeltAsync(string titel, string text) =>
         await Assertions.Expect(await BereichAsync(titel)).ToContainTextAsync(text);

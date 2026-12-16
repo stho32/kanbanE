@@ -27,7 +27,7 @@ internal static class Verlaufendpunkt
                 + "anzahl ist die Gesamtzahl, weiter der Cursor der nächsten Seite und fehlt auf der letzten.")
             .Abfragezahl("limit", "1 bis 100 Einträge je Seite (Vorgabe 50).")
             .Abfrage("nach", "Cursor aus weiter der vorigen Seite.")
-            .Produces<Verlaufsantwort>()
+            .Produces<Aufgabenverlaufsantwort>()
             .Fehler(400, "aufgabe.ungueltig | verlauf.ungueltig")
             .Fehler(404, GrundNichtGefunden);
     }
@@ -59,7 +59,7 @@ internal static class Verlaufendpunkt
     private static IResult Antworte(int benutzerId, Verlaufsergebnis.VerlaufGelesen gelesen)
     {
         Log.Information(Gelesen, gelesen.Kennung.Text, benutzerId, gelesen.Seite.Anzahl, gelesen.Limit);
-        return Results.Ok(Verlaufsantwort.Aus(gelesen.Seite));
+        return Results.Ok(Aufgabenverlaufsantwort.Aus(gelesen.Seite));
     }
 
     private static IResult Abgewiesen(HttpContext kontext, int status, string grund) =>
