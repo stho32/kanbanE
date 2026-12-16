@@ -2185,3 +2185,23 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #113 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 113-product-owner-3 |
 | 2026-12-16 | #113 | Detailplanung | architekt | bestanden | 2 min | claude · sonnet · Lauf 113-architekt-3 |
 | 2026-12-16 | #312 | Merge-Gate | director | bestanden | 22 min | Gate auf main 51d359bc: BL 4947, Integration 21, Akzeptanz 115/116 — einzig rot AufgabeLesenTests.K1, Altlast aus #37 vor dem Merge (Befundkarte #316) |
+| 2026-12-16 | #312 | Kennzahlen | — | — | 1 h 1 min | Läufe 3 (bestanden 3) · Rollenzeit 1 h 16 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 1 min |
+| 2026-12-16 | #113 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 113-planer-2 |
+| 2026-12-16 | #96 | Architektur | architekt | bestanden | 8 min | claude · sonnet · Lauf 96-architekt-1 |
+| 2026-12-16 | #96 | Architektur | product-owner | bestanden | 2 min | claude · sonnet · Lauf 96-product-owner-1 |
+| 2026-12-16 | #96 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 96-planer-1 |
+| 2026-12-16 | #76 | Entwicklertest | entwickler | bestanden | 1 h 22 min | claude · sonnet · Lauf 76-entwickler-4 |
+| 2026-12-16 | #96 | Detailplanung | security-reviewer | bestanden | 17 min | claude · sonnet · Lauf 96-security-reviewer-1 |
+| 2026-12-16 | #76 | Entwicklertest | entwicklertester | bestanden | 12 min | opencode · openai/gpt-6.3-astra · Lauf 76-entwicklertester-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #96 | Detailplanung | planer | bestanden | 2 min | claude · opus · Lauf 96-planer-2 |
+| 2026-12-16 | #128 | Architektur | architekt | bestanden | 12 min | claude · sonnet · Lauf 128-architekt-1 |
+| 2026-12-16 | #128 | Architektur | product-owner | bestanden | 1 min | claude · sonnet · Lauf 128-product-owner-1 |
+| 2026-12-16 | #128 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 128-planer-1 |
+| 2026-12-16 | #128 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 128-product-owner-2 |
+| 2026-12-16 | #316 | Entwicklung | entwickler | bestanden | 51 min | opencode · openai/gpt-6.3-astra · Lauf 316-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #128 | Detailplanung | architekt | bestanden | 13 min | claude · sonnet · Lauf 128-architekt-2 |
+| 2026-12-16 | #316 | Auto-Reviews | code-reviewer | bestanden | 8 min | opencode · openai/gpt-6.3-astra · Lauf 316-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #128 | Detailplanung | security-reviewer | bestanden | 16 min | claude · sonnet · Lauf 128-security-reviewer-1 |
+| 2026-12-16 | #128 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 128-product-owner-3 |
+| 2026-12-16 | #128 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 128-planer-2 |
+| 2026-12-16 | #76 | Merge-Gate | director | bestanden | 1 h 50 min | Gate auf main 6aaefc04: BL 5024, Integration 411, Akzeptanz 467 — alles grün |
