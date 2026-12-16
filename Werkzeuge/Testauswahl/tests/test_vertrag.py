@@ -42,6 +42,17 @@ FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", 
 
 
 class FallbuchTests(unittest.TestCase):
+    def test_anlegen_waehlt_die_nachtragsprobe_auch_bei_knappem_budget(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        for datei in ["BL/Aufgaben/AufgabeAnlegen.cs", "BL/Aufgaben/Aufgabenanlegeschritt.cs",
+                      "BL/Aufgaben/Schnelleingabe/Serverkalendertag.cs", "Web/Aufgaben/Aufgabenendpunkt.cs"]:
+            with self.subTest(datei=datei):
+                plan = gate.auswahl([f"Source/KanbanE.{datei}"], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertIn("KanbanE.BL.IntegrationTests.Ereignisse.Nachtragen.NachtragenAnlegenTests", pflicht)
+
     def test_teilaufgaben_methodenprobe_bleibt_bei_routing_und_kreisweg_im_budget(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())

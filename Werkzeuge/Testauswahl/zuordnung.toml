@@ -36,6 +36,13 @@ Strom = "Ereignisse"
 akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 
 [waechter]
+# #326: Der Uhrvertrag der Anlage liegt beim Nachtragen im Thema Ereignisse.
+NachtragenAnlegenTests = [
+    "Source/KanbanE.BL/Aufgaben/AufgabeAnlegen.cs",
+    "Source/KanbanE.BL/Aufgaben/Aufgabenanlegeschritt.cs",
+    "Source/KanbanE.BL/Aufgaben/Schnelleingabe/Serverkalendertag.cs",
+    "Source/KanbanE.Web/Aufgaben/Aufgabenendpunkt.cs",
+]
 # #323: GET auf die Teilaufgabenliste trifft den Direktweg über Kreis und Nummer, andere Methoden den Fangweg.
 TeilaufgabenUeberDieApiTests = [
     "Source/KanbanE.Web/Aufgaben/Aufgabennummerendpunkt.cs",
