@@ -75,13 +75,21 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
 
     // personalTerminZuerst: false legt den Termin von „Personal“ nach denen von „Entwicklung“ an (Positivkontrolle der Ausnahme, Matrix F14).
     // personalSchreibtZuerst: false legt Spalte, Aufgabe und Kommentar von „Personal“ nach allem Neuen von „Entwicklung“ an (Positivkontrolle, Matrix E8).
+    // mitGeteiltenAufgaben: der Zusatz der Anforderung R00158 (Angriffsmatrix I0260, nur Welt 1, nur in deren Tests): drei Aufgaben, deren Kreis „Personal“ ist und die auf
+    // „Entwicklung“ liegen, und eine Aufgabe im globalen Kreis NUM; ohne ihn ist die Welt unverändert.
     public static async Task<Sichtbarkeitswelt> GegebenAsync(bool mitPersonal, bool personalTerminZuerst = true, bool personalSchreibtZuerst = true,
-        IReadOnlyDictionary<string, string>? umgebung = null)
+        IReadOnlyDictionary<string, string>? umgebung = null, bool mitGeteiltenAufgaben = false)
     {
+        Assert.That(!mitGeteiltenAufgaben || mitPersonal, Is.True, "geteilte Aufgaben aus „Personal“ gibt es nur in der Welt mit „Personal“");
         var welt = new Sichtbarkeitswelt(await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(umgebung: umgebung), mitPersonal);
         try
         {
             await welt.BaueAsync(personalTerminZuerst, personalSchreibtZuerst);
+            if (mitGeteiltenAufgaben)
+            {
+                await welt.LegeGeteilteAufgabenAnAsync();
+            }
+
             return welt;
         }
         catch
@@ -197,6 +205,30 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
         var key = await new ApiKeyApi(Instanz).LegeAnAsync(name, sitzung);
         Assert.That(key.Status, Is.EqualTo(201), key.Inhalt);
         return $"Bearer {BenutzerAnlegen.TextfeldAus(key, "schluessel")}";
+    }
+
+    // Der Zusatz von R00158 (Angriffsmatrix I0260, Entscheidung 3): zqx7personal#2 liegt auf „Personal“ und auf „Entwicklung“ (zweiter Platz über dbo.PlatzOben), zqx7personal#3 wurde
+    // von „Personal“ nach „Entwicklung“ verschoben (liegt nur dort), aus #2 ist eine Teilaufgabe nach „Entwicklung“ ausgegliedert (entwicklung#4, Quelle #2), und der Superadmin
+    // hat auf „Entwicklung“ die Aufgabe NUM#1 im globalen Kreis NUM angelegt (danach gilt wieder der eigene Kreis). Titel und übrige Felder tragen keinen Marker.
+    private async Task LegeGeteilteAufgabenAnAsync()
+    {
+        var urlaub = await LegeAufgabeAnAsync(Marker.Slug, "Urlaubsplan abstimmen");
+        await Zweitplatz.PlatziereObenAuchAsync(Verbindung, urlaub, Marker.Entwicklung, "Zu erledigen");
+        _aufgaben[$"{Marker.Slug}#2"] = urlaub;
+
+        var raum = await LegeAufgabeAnAsync(Marker.Slug, "Raumplan prüfen");
+        await Zweitplatz.VerschiebeAsync(Verbindung, raum, Marker.Slug, Marker.Entwicklung, "Zu erledigen");
+        _aufgaben[$"{Marker.Slug}#3"] = raum;
+
+        var teilaufgabe = Guid.NewGuid();
+        await ReicheAsync("POST", $"/api/aufgaben/{urlaub}/teilaufgaben", new { id = teilaufgabe, text = "Vertretung klären" });
+        var ausgegliedert = await ReicheAsync("POST", $"/api/aufgaben/{urlaub}/teilaufgaben/{teilaufgabe}/ausgliedern", new { board = Marker.Entwicklung, version = 1 });
+        _aufgaben[$"{Marker.Entwicklung}#4"] = ausgegliedert.GetProperty("id").GetGuid();
+
+        await ReicheAsync("POST", "/api/nummernkreise", new { praefix = "NUM" }, Superadmin);
+        await ReicheAsync("PUT", $"/api/boards/{Marker.Entwicklung}/nummernkreis", new { kreis = "NUM" }, Superadmin);
+        _aufgaben["NUM#1"] = await LegeAufgabeAnAsync(Marker.Entwicklung, "Globale Aufgabe");
+        await ReicheAsync("PUT", $"/api/boards/{Marker.Entwicklung}/nummernkreis", new { kreis = "eigen" }, Superadmin);
     }
 
     private async Task BaueEntwicklungAsync()
