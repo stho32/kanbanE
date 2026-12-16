@@ -265,6 +265,32 @@ PersonZustandApiTests = [
     "Source/KanbanE.Web/Aufgaben/Aufgabenleseendpunkt.cs",
     "Source/KanbanE.Web/Boards/Kartenseitenantwort.cs",
 ]
+# #309 (R00158, ADR-0112): wo eine Nummer einer Aufgabe gelesen wird, sagt Kreissichtbarkeit.cs, wer den Kreis sehen darf; die vier Lesepunkte (Kopf, Karten, Boardsicht, Liste)
+# und die beiden Direktwege hängen an ihr. Jede Änderung dort wählt die Akzeptanzklassen der Interaction I0260 und NurSichtbaresTests, unkappbar.
+KreisNurFuerSichtendeTests = [
+    "Source/KanbanE.BL/Boards/Platzierung/Kreissichtbarkeit.cs",
+    "Source/KanbanE.BL/Aufgaben/Lesen/**/*.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/AufgabenlisteRepository.cs",
+    "Source/KanbanE.BL/Boards/Ansicht/BoardleseRepository.cs",
+]
+KreisadresseOhneOrakelTests = [
+    "Source/KanbanE.BL/Boards/Platzierung/Kreissichtbarkeit.cs",
+    "Source/KanbanE.BL/Aufgaben/Lesen/**/*.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/AufgabenlisteRepository.cs",
+    "Source/KanbanE.BL/Boards/Ansicht/BoardleseRepository.cs",
+]
+GeteilteAufgabenWeltTests = [
+    "Source/KanbanE.BL/Boards/Platzierung/Kreissichtbarkeit.cs",
+    "Source/KanbanE.BL/Aufgaben/Lesen/**/*.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/AufgabenlisteRepository.cs",
+    "Source/KanbanE.BL/Boards/Ansicht/BoardleseRepository.cs",
+]
+NurSichtbaresTests = [
+    "Source/KanbanE.BL/Boards/Platzierung/Kreissichtbarkeit.cs",
+    "Source/KanbanE.BL/Aufgaben/Lesen/**/*.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/AufgabenlisteRepository.cs",
+    "Source/KanbanE.BL/Boards/Ansicht/BoardleseRepository.cs",
+]
 
 [themen.Api]
 leit = ["BeschreibungspruefungTests"]
