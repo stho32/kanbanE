@@ -222,6 +222,7 @@ internal static class Webanwendung
         Aufgabennummerendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank, TimeProvider.System));
         Aufgabenaenderungsendpunkt.Bilde(app, new AufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabensammelendpunkt.Bilde(app, new KanbanE.BL.Aufgaben.Sammeln.AufgabenGesammeltAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        Aufgabenmehrfachendpunkt.Bilde(app, new KanbanE.BL.Aufgaben.Sammeln.AufgabenGesammeltAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
         Aufgabenherkunftsendpunkt.Bilde(app, new AufgabenherkunftAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabencommitsendpunkt.Bilde(app, new CommitsHinterlegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabensignalendpunkt.Bilde(app, new AufgabensignalAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));

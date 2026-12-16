@@ -59,3 +59,36 @@ test("ohne beiAufgabenmenge bleibt der Rahmen folgenlos", () => {
 
   assert.equal(quellen[0].horcher.has("aufgaben.geaendert"), false);
 });
+
+// Die Anlage einer Liste (I0096, A00182, Angriffsmatrix G5): „aufgaben.angelegt“ ist derselbe Weckruf — das offene Board liest nach, die Zahl wird nie gelesen oder als HTML gebraucht.
+test("jeder Rahmen von aufgaben.angelegt ruft beiAufgabenmenge einmal, auch mit Schadtext, Minuszahl und Zusatzfeldern", () => {
+  const { strom, quellen } = starte();
+  let aufrufe = 0;
+  strom.oeffne("entwicklung", () => {}, () => {}, { beiAufgabenmenge: () => { aufrufe += 1; } });
+  const horcher = quellen[0].horcher;
+  assert.ok(horcher.has("aufgaben.angelegt"));
+
+  for (const daten of ['{"zahl":3}', '{"zahl":"<img src=x onerror=alert(1)>"}', '{"zahl":-1}', '{"zahl":1e9}', '{"zahl":3,"extra":"x","aufgabe":"y"}', "kaputt", ""]) {
+    horcher.get("aufgaben.angelegt")({ data: daten });
+  }
+
+  assert.equal(aufrufe, 7);
+});
+
+test("aufgaben.angelegt und aufgaben.geaendert sind je ein Weckruf und zählen getrennt", () => {
+  const { strom, quellen } = starte();
+  let aufrufe = 0;
+  strom.oeffne("entwicklung", () => {}, () => {}, { beiAufgabenmenge: () => { aufrufe += 1; } });
+
+  quellen[0].horcher.get("aufgaben.angelegt")({ data: '{"zahl":3}' });
+  quellen[0].horcher.get("aufgaben.geaendert")({ data: '{"zahl":2}' });
+
+  assert.equal(aufrufe, 2);
+});
+
+test("ohne beiAufgabenmenge horcht niemand auf aufgaben.angelegt", () => {
+  const { strom, quellen } = starte();
+  strom.oeffne("entwicklung", () => {}, () => {}, {});
+
+  assert.equal(quellen[0].horcher.has("aufgaben.angelegt"), false);
+});

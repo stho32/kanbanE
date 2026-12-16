@@ -23,6 +23,7 @@ public static class Strommeldung
         ["aufgabe.angelegt"] = [Aufgabe, Spalte],
         ["aufgabe.geaendert"] = [Aufgabe],
         ["aufgaben.geaendert"] = [Zahl],
+        ["aufgaben.angelegt"] = [Zahl],
         ["aufgabe.kommentiert"] = [Aufgabe],
         ["aufgabe.fortschritt"] = [Aufgabe],
         ["info.geaendert"] = [],

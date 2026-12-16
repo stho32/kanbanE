@@ -9,7 +9,9 @@ internal static class Zusatzfelder
     // nie an `sammel.zu-gross`, `sammel.leer` und den Fehlern der Wurzel (`anfrage.kein-json`, `anfrage.zu-gross`, `anfrage.zu-langsam`).
     private static readonly ImmutableHashSet<string> EintragscodesDerSammelwege = ImmutableHashSet.Create("aufgabe.ungueltig", "anfrage.ungueltig", "beschreibung.ungueltig",
         "beschreibung.zu-lang", "version.ungueltig", "titel.ungueltig", "klasse.unbekannt", "labels.ungueltig", "faellig.ungueltig", "recht.fehlt", "aufgabe.nicht-gefunden",
-        "aufgabe.veraltet", "sammel.doppelt");
+        "aufgabe.veraltet", "sammel.doppelt",
+        // Das Anlegen einer Liste (I0096, A00182): die Codes der Zeile des Einzelwegs mit dem Index der Zeile.
+        "zustaendige.ungueltig", "zustaendige.unbekannt", "zustaendige.stillgelegt", "herkunft.ungueltig", "herkunft.anwendung-unbekannt", "herkunft.zu-viele");
 
     private static readonly ImmutableDictionary<string, Func<string, bool>> ErlaubtJeFeld = new Dictionary<string, Func<string, bool>>
     {

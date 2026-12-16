@@ -436,6 +436,12 @@ public sealed class ListeAnlegenTests
 
         var ergebnisse = await Task.WhenAll(Enumerable.Range(0, 20).Select(stelle => welt.FuehreAusAsync(welt.Mi, welt.Koerper(Zeilen(10, $"L{stelle}-")))));
 
+        foreach (var ergebnis in ergebnisse)
+        {
+            var eigene = Angelegt(ergebnis).Zeilen.Select(zeile => zeile.Nummer.Nummer).ToArray();
+            Assert.That(eigene, Is.EqualTo(Enumerable.Range(0, 10).Select(stelle => eigene[0] + stelle)), "die Nummern einer Liste sind zusammenhängend und in Zeilenfolge");
+        }
+
         var nummern = ergebnisse.SelectMany(ergebnis => Angelegt(ergebnis).Zeilen.Select(zeile => zeile.Nummer.Nummer)).Order().ToArray();
         Assert.That(nummern, Is.EqualTo(Enumerable.Range(1, 200).Select(stelle => nummer0 + stelle)));
         Assert.That(welt.Verteiler.Meldungen, Has.Count.EqualTo(20));
@@ -474,6 +480,24 @@ public sealed class ListeAnlegenTests
         Assert.That(stand[10], Is.EqualTo(stand[1]), "unabhängig von der Zeilenzahl in der Scheibe");
         Assert.That(stand[1000], Is.LessThanOrEqualTo(stand[1] + 6));
         Assert.That(stand[5000], Is.LessThanOrEqualTo(stand[1] * 5 + 10), $"höchstens je Scheibe zu 1000 gleich viele: {string.Join(", ", stand)}");
+    }
+
+    // Maß-Probe (c) des Auftrags (B1822): die Plätze entstehen aus einer Reservierung der Sequenz und stehen strikt in Zeilenfolge, die erste Zeile ganz oben.
+    [TestCase(1)]
+    [TestCase(10)]
+    [TestCase(1000)]
+    public async Task C_Wenn_n_Zeilen_kommen_dann_stehen_die_Plaetze_strikt_in_Zeilenfolge_von_oben(int anzahl)
+    {
+        await using var welt = await AnlegenAsync();
+        await welt.FuehreAusAsync(welt.Mi, welt.Koerper(Texte("Alt")));
+        var erwartet = Enumerable.Range(0, anzahl).Select(stelle => $"P{stelle}").Append("Alt").ToArray();
+
+        Angelegt(await welt.FuehreAusAsync(welt.Mi, welt.Koerper(Zeilen(anzahl, "P"))));
+
+        Assert.That(await welt.SpalteVonObenAsync(welt.Zuerledigen), Is.EqualTo(erwartet));
+        var positionen = (string)(await Datenbank.LiesWertAsync(welt.Verbindung, $"SELECT STRING_AGG(CAST(Position AS NVARCHAR(30)), ',') FROM dbo.Platz WHERE SpalteId = {welt.Zuerledigen};"))!;
+        var zahlen = positionen.Split(',').Select(long.Parse).ToArray();
+        Assert.That(zahlen.Distinct().Count(), Is.EqualTo(zahlen.Length), "jeder Platz hat eine eigene Position");
     }
 
     private static int ergebnisBoard(Listenanlageergebnis ergebnis) => ergebnis is Listenanlageergebnis.EintragAbgelehnt abgelehnt ? abgelehnt.BoardId : -1;

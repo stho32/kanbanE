@@ -17,6 +17,7 @@ public sealed class StrommeldungTests
         ("aufgabe.angelegt", ["id", "art", "board", "zeit", "aufgabe", "spalte"]),
         ("aufgabe.geaendert", ["id", "art", "board", "zeit", "aufgabe"]),
         ("aufgaben.geaendert", ["id", "art", "board", "zeit", "zahl"]),
+        ("aufgaben.angelegt", ["id", "art", "board", "zeit", "zahl"]),
         ("aufgabe.kommentiert", ["id", "art", "board", "zeit", "aufgabe"]),
         ("aufgabe.fortschritt", ["id", "art", "board", "zeit", "aufgabe"]),
         ("info.geaendert", ["id", "art", "board", "zeit"]),
