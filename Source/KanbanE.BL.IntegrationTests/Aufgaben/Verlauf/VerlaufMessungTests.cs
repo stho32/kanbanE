@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using KanbanE.BL.Aufgaben.Verlauf;
+using KanbanE.BL.IntegrationTests.Testhilfen;
 
 namespace KanbanE.BL.IntegrationTests.Aufgaben.Verlauf;
 
