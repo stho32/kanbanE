@@ -16,6 +16,7 @@ internal sealed partial class AlsAgent
     private const string FortschrittEntfernenWeg = "DELETE /api/aufgaben/{guid}/fortschritt";
     private const string CommitsWeg = "POST /api/aufgaben/{guid}/commits";
     private const string SammelWeg = "PATCH /api/aufgaben";
+    private const string ListeWeg = "POST /api/aufgaben/mehrere";
     private const string ReservierenWeg = "POST /api/aufgaben/{guid}/reservierung";
     private const string FreigebenWeg = "DELETE /api/aufgaben/{guid}/reservierung";
     private const string ZiehenWeg = "POST /api/boards/{slug}/ziehen";
@@ -48,6 +49,7 @@ internal sealed partial class AlsAgent
 
     public static IReadOnlyList<string> AlleSchreibwege =>
         [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg, OhneBoardWeg];
+        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ListeWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg];
 
     // Spielt die Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
     public async Task<IReadOnlyList<(string Weg, int Status, string Code)>> SpieleAlleSchreibwegeAsync(Ziel ziel, string? bearer, string? cookie,
@@ -90,6 +92,8 @@ internal sealed partial class AlsAgent
         await Schritt(w[4], "PATCH", a, Koerper(new { beschreibung = "## Probe" }));
         // I0036: die Sammeländerung trägt dieselbe handelnde Person in jede Zeile wie der Einzelweg.
         await Schritt(SammelWeg, "PATCH", "/api/aufgaben", AufgabeLesen.Sammelkoerper((aufgabe, $"\"titel\":\"Sammel {kuerzel}\"")));
+        // I0096: die Liste trägt dieselbe handelnde Person in jede Zeile (Aufgabe, Verlauf, Zugang) wie der Einzelweg.
+        await Schritt(ListeWeg, "POST", "/api/aufgaben/mehrere", Koerper(new { board = ziel.Slug, spalte = ziel.Spalte, aufgaben = new[] { "Liste A " + kuerzel, "Liste B " + kuerzel } }));
         await Schritt(w[11], "POST", a + "/kommentare", Koerper(new { text = "Läuft" }));
         var teil = await Schritt(w[12], "POST", a + "/teilaufgaben", Koerper(new { text = "Probe" }));
         var zweite = await Schritt(w[12], "POST", a + "/teilaufgaben", Koerper(new { text = "Zweite" }));

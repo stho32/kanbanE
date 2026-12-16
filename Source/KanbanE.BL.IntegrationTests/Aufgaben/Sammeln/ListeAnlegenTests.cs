@@ -495,7 +495,7 @@ public sealed class ListeAnlegenTests
         Angelegt(await welt.FuehreAusAsync(welt.Mi, welt.Koerper(Zeilen(anzahl, "P"))));
 
         Assert.That(await welt.SpalteVonObenAsync(welt.Zuerledigen), Is.EqualTo(erwartet));
-        var positionen = (string)(await Datenbank.LiesWertAsync(welt.Verbindung, $"SELECT STRING_AGG(CAST(Position AS NVARCHAR(30)), ',') FROM dbo.Platz WHERE SpalteId = {welt.Zuerledigen};"))!;
+        var positionen = (string)(await Datenbank.LiesWertAsync(welt.Verbindung, $"SELECT STRING_AGG(CAST(CAST(Position AS NVARCHAR(30)) AS NVARCHAR(MAX)), ',') FROM dbo.Platz WHERE SpalteId = {welt.Zuerledigen};"))!;
         var zahlen = positionen.Split(',').Select(long.Parse).ToArray();
         Assert.That(zahlen.Distinct().Count(), Is.EqualTo(zahlen.Length), "jeder Platz hat eine eigene Position");
     }

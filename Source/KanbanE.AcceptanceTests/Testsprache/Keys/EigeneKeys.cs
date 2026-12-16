@@ -266,7 +266,9 @@ internal sealed partial class EigeneKeys(
             "POST /api/boards/{slug}/termine", "PUT /api/boards/{slug}/termine/{id}", "DELETE /api/boards/{slug}/termine/{id}",
             "PUT /api/boards/{slug}/rechte/{kuerzel}", "DELETE /api/boards/{slug}/rechte/{kuerzel}",
             // I0036 R00144 (ADR-0098): viele Aufgaben in einer Transaktion ändern, mit Sitzung und mit Key; die Rechte prüft der Interactor je Eintrag.
-            "PATCH /api/aufgaben"
+            "PATCH /api/aufgaben",
+            // I0096 R00171: viele Aufgaben aus einer Liste anlegen, mit Sitzung und mit Key.
+            "POST /api/aufgaben/mehrere"
         }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);

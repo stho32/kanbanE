@@ -54,6 +54,7 @@ internal sealed partial class FalscheMethode
             "PATCH /api/aufgaben",
             // I0098 R00154 (ADR-0108): die Aufgabe ohne Board anlegen läuft mit Sitzung und mit Key.
             "POST /api/aufgaben/ohne-board",
+            "PATCH /api/aufgaben", "POST /api/aufgaben/mehrere",
             // I0122: Commit-Verweise hinterlegen (R00138) liest und schreibt mit Sitzung und mit Key.
             "POST /api/aufgaben/{guid}/commits",
             // I0238 F0056: der Ereignisstrom (R00107 K2).
@@ -78,6 +79,7 @@ internal sealed partial class FalscheMethode
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
         Assert.That(keyWege, Has.Count.EqualTo(63), "Positivkontrolle: 14 Einstellungswege (I0046, I0076), 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) das Hinterlegen von Commit-Verweisen (I0122) sowie die Liste der Aufgaben und der Direktweg über Kreis und Nummer (I0035) sowie Reservieren und Freigeben (I0037) sowie die Sammeländerung (I0036) sowie das Ziehen der nächsten Karte (I0038) sowie die Spaltenwechsel eines Boards (I0043) sowie das Anlegen ohne Board (I0098)");
+        Assert.That(keyWege, Has.Count.EqualTo(63), "Positivkontrolle: 14 Einstellungswege (I0046, I0076), 34 Wege vor I0238 und I0239, beide Fortschrittswege (I0239), der Ereignisstrom (I0238) und das Lesen der Berichtsbasis (I0080), die Termine eines Boards (I0079), die Fever-Einstellung (I0081) das Hinterlegen von Commit-Verweisen (I0122) sowie die Liste der Aufgaben und der Direktweg über Kreis und Nummer (I0035) sowie Reservieren und Freigeben (I0037) sowie die Sammeländerung (I0036) sowie das Ziehen der nächsten Karte (I0038) sowie die Spaltenwechsel eines Boards (I0043) sowie das Anlegen aus einer Liste (I0096)");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

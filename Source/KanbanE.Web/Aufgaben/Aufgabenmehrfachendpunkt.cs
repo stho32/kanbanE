@@ -64,7 +64,7 @@ internal static class Aufgabenmehrfachendpunkt
 
     private static IResult WeiseAb(HttpContext kontext, int status, string grund, int? eintrag = null) => Sammelendpunktshilfen.WeiseAb(kontext, status, grund, eintrag);
 
-    private sealed record Listeneingabe(string Board, int? Spalte = null, string[]? Zustaendige = null, Listeneintragseingabe[]? Aufgaben = null);
+    private sealed record Listeneingabe(string Board, [property: System.Text.Json.Serialization.JsonRequired] Listeneintragseingabe[] Aufgaben, int? Spalte = null, string[]? Zustaendige = null);
 
     private sealed record Listeneintragseingabe(string Titel, string[]? Zustaendige = null, string? Klasse = null, string[]? Labels = null, string? Faellig = null,
         string[]? Herkunft = null);

@@ -687,6 +687,10 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("POST", "/api/aufgaben/schnelleingabe"),
                 () => ("/api/aufgaben/schnelleingabe", $$"""{"text":"Probe","board":"{{proben.Boardslug()}}"}"""),
                 [("text", Mehrzeilig), ("board", Form)]);
+            // I0096: die Liste legt in einem Zug an; Pflicht sind Board und Zeilen, ein Text je Zeile ist eine Zeile der Liste.
+            yield return new(("POST", "/api/aufgaben/mehrere"),
+                () => ("/api/aufgaben/mehrere", $$"""{"board":"{{proben.Boardslug()}}","aufgaben":["Probe"]}"""),
+                [("board", Form)]);
             yield return new(("PATCH", "/api/aufgaben/{guid}"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""),
                 [("beschreibung", Mehrzeilig), ("titel", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form)]);
