@@ -2224,3 +2224,11 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #323 | Merge-Gate | director | bestanden | 50 min | Gate auf main c1ce87c: BL 5024, Integration 215, Akzeptanz 164 — alles grün, TeilaufgabenUeberDieApiTests wieder grün |
 | 2026-12-16 | #323 | Kennzahlen | — | — | 1 h 15 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 12 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 15 min |
 | 2026-12-16 | #324 | Merge-Gate | director | bestanden | 55 min | Gate auf main 3d4a113: BL 5024, Integration 236, Akzeptanz 125 — alles grün, WeltFeldlisteTests wieder grün; keine bekannte Altlast mehr auf main |
+| 2026-12-16 | #324 | Kennzahlen | — | — | 1 h 7 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 7 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 7 min |
+| 2026-12-16 | #47 | Entwicklung | entwickler | bestanden | 2 h 7 min | claude · sonnet · Lauf 47-entwickler-1 |
+| 2026-12-16 | #47 | Auto-Reviews | security-reviewer | bestanden | 15 min | claude · sonnet · Lauf 47-security-reviewer-2 |
+| 2026-12-16 | #47 | Auto-Reviews | code-reviewer | bestanden | 17 min | claude · sonnet · Lauf 47-code-reviewer-1 |
+| 2026-12-16 | #43 | Entwicklung | entwickler | bestanden | 2 h 22 min | claude · sonnet · Lauf 43-entwickler-1 |
+| 2026-12-16 | #43 | Auto-Reviews | security-reviewer | bestanden | 7 min | claude · sonnet · Lauf 43-security-reviewer-2 |
+| 2026-12-16 | #326 | Entwicklung | entwickler | bestanden | 1 h 0 min | opencode · openai/gpt-6.3-astra · Lauf 326-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #47 | Merge-Gate | director | bestanden | 1 h 20 min | Gate auf main 107d273: BL 5098, Integration 278/279, Akzeptanz 178/179 — rot: NachtragenAnlegenTests (Altlast, #326) und FlutTakt „jeder Weg … genau einmal“ an POST …/kommentare (zweiter Aufruf 503; im Worktree grün, unter Last ≥ 8 — Befundkarte #328) |
