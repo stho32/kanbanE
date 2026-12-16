@@ -30,7 +30,7 @@ Die Seite zeigt einer angemeldeten Person die Aufgaben, die sie sehen darf, als 
 - eingehend: Adresse `#/aufgaben` mit Reiter und Filtern als Teil der Adresse (`#/aufgaben?reiter=ohne-board&klasse=bug`; der Cursor steht nie darin); Ziel „Aufgaben“, Kürzel `g a`, im Menü „Mehr“ nur für Personen, die mindestens ein Board sehen oder Superadmin sind — angemeldet im **eigenen** Modul über `navigation.registriereZiel` ([A00148](A00148-hauptnavigation-der-oberflaeche.md), Zeile im Wächter B1419); Kürzel der Liste (Pfeile, `a`, `c`) in der Kürzelhilfe ([A00149](A00149-kuerzelhilfe-der-oberflaeche.md))
 - ausgehend: `GET /api/aufgaben` ([A00151](A00151-aufgabenliste-lesen.md)): Reiter „Alle“ = ohne `archiv`, „Ohne Board“ = `ohneboard=ja`, „Archiv“ = `archiv=ja`; Filter `board`, `klasse`, `signal`, `zustaendige`, `label` aus der Filterleiste (Werte aus den bestehenden Lesewegen: Boards, `GET /api/klassen`, `GET /api/signale`, Personensuche; `label` als Textfeld); `gesamt=ja` einmal je Filterstand, Reiterzahlen nach der ersten Zeichnung mit je einem Aufruf `limit=1&gesamt=ja`; „Weiter“ mit `nach` aus `weiter`, „Zurück“ aus dem Keller der Cursor im Browser
 - ausgehend: Aufgabenfenster ([A00098](A00098-aufgabe-lesen.md), `aufgabe-fenster.js`) unter `#/aufgaben/aufgabe/<guid>` über der Liste, für jede Zeile (eine Adresse, auch mit Boards); 404 → „Aufgabe nicht gefunden“ (derselbe Text für unbekannt und nicht sichtbar)
-- Zeile: Nummer (`nummer.anzeige`, der Nummernkreis, nicht ein Board der Zeile; ohne Nummer „–“), Titel, „Boards · Spalte“ (nur sichtbare, mehrere durch Komma, ohne Board „ohne Board“), Klasse, Zuständige, Labels, Fällig; Text nur über `textContent` ([A00101](A00101-fremdtext.md)); Auswahlleiste und Zeilenmenü der Vorlage gehören I0129 bis I0131 (Anmeldepunkt `registriereZeilenaktion`, jetzt leer)
+- Zeile: Nummer (`nummer.anzeige`, der Nummernkreis, nicht ein Board der Zeile; ohne Nummer „–“), Titel, „Boards · Spalte“ (nur sichtbare, mehrere durch Komma, ohne Board „ohne Board“; das heißt: kein nicht gelöschtes Board in `boards`, auch für eine Aufgabe, deren Boards alle gelöscht sind — ADR-0123, Nachtrag 2026-12-16), Klasse, Zuständige, Labels, Fällig; Text nur über `textContent` ([A00101](A00101-fremdtext.md)); Auswahlleiste und Zeilenmenü der Vorlage gehören I0129 bis I0131 (Anmeldepunkt `registriereZeilenaktion`, jetzt leer)
 - Zustände: lädt, Liste, leer („Keine Aufgaben“; im Reiter „Ohne Board“ „Keine Aufgabe ohne Board“), Filter ohne Treffer, letzte Seite (kein „Weiter“), Fehler 5xx und Netz mit „Erneut versuchen“, 401 → Anmeldeseite, unter 600 px Karten statt Tabelle
 
 ## Abhaengigkeiten
@@ -44,7 +44,7 @@ Die Seite zeigt einer angemeldeten Person die Aufgaben, die sie sehen darf, als 
 ## Offene Fragen
 
 - Artboard fehlt: ein Artboard D0014 gibt es nicht (nur die Vorlage `Dokumentation/Auftrag/Wireframes/Aufgabenliste.html`, eine Ansicht). gestalter zeichnet D0014 (Seite mit Reitern, Filterleiste, Zeile mit mehreren Boards, Zeile ohne Nummer und ohne Board, leer, lädt, Fehler, Filter ohne Treffer, letzte Seite, Reiter „Archiv“ markiert als „kommt mit I0111“, 360 px, hell/dunkel, „Aufgabe nicht gefunden“ über der Liste; ohne die Spalte „Geändert“, ohne Auswahlleiste); Freigabe product-owner. Bis dahin sind die Wortlaute Vorschläge.
-- Fragen 1 bis 3 der ADR-0123 an den product-owner.
+- Fragen 1 bis 3 der ADR-0123 sind beantwortet (PO #128 (1) bis (3), 2026-12-16); Kürzel in I0128: Pfeile und Enter, `a` und `c` mit I0131 (PO #128).
 
 ## Notizen / Quellen
 

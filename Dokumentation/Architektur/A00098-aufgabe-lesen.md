@@ -48,6 +48,7 @@ Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in e
 ## Offene Fragen
 
 - Aufgabe ohne Board: wer sieht sie? Entscheidet die Karte, die sie anlegt (I0098) bzw. die Aufgabenliste (I0128); bis dahin gibt es keine.
+- Entschieden mit I0128 (ADR-0123, Nachtrag 2026-12-16): „ohne Board“ heißt „auf keinem nicht gelöschten Board“; sehen und bearbeiten dürfen Anleger und Superadmin, alle anderen 404. `SichtbarePlaetze.IstVerwaist` und `PlatzRepository.LiesVerwaisteAufgabe` folgen der Regel beim Bau (A00151).
 
 ## Notizen / Quellen
 

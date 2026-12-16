@@ -54,7 +54,7 @@ Der Baustein macht ein Board für alle Wege unauffindbar (gelöscht, weich), unt
 
 ## Offene Fragen
 
-Fünf Fragen an den PO mit Empfehlung in ADR-0071: nur-hier-Aufgaben ohne Board lassen (Empfehlung) statt Zielboard, Sicht der Zuständigen auf Aufgaben ohne Board (gehört I0128), aktives Board direkt löschbar, nicht zurückholbar in der Oberfläche, Wortlaut „löschen“.
+Fünf Fragen an den PO mit Empfehlung in ADR-0071: nur-hier-Aufgaben ohne Board lassen (Empfehlung) statt Zielboard, Sicht der Zuständigen auf Aufgaben ohne Board (gehört I0128) — entschieden: nur Anleger und Superadmin, und eine Aufgabe nur auf dem gelöschten Board zählt als „ohne Board“ (ADR-0123, Nachtrag 2026-12-16), aktives Board direkt löschbar, nicht zurückholbar in der Oberfläche, Wortlaut „löschen“.
 
 ## Notizen / Quellen
 
