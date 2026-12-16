@@ -42,6 +42,20 @@ FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", 
 
 
 class FallbuchTests(unittest.TestCase):
+    def test_aufgabenleseweg_waehlt_die_feldpruefung_der_api_auch_bei_knappem_budget(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        for pfad in ["Source/KanbanE.Web/Aufgaben/Aufgabenleseantwort.cs",
+                     "Source/KanbanE.Web/Aufgaben/Aufgabenleseendpunkt.cs",
+                     "Source/KanbanE.Web/Aufgaben/Aufgabennummerendpunkt.cs",
+                     "Source/KanbanE.BL/Aufgaben/Lesen/AufgabeLesen.cs",
+                     "Source/KanbanE.BL/Aufgaben/Lesen/AufgabenleseRepository.cs"]:
+            with self.subTest(pfad=pfad):
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertIn("KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeLesenTests", pflicht)
+
     def test_kopfzeile_zieht_die_popoverproben_auch_bei_knappem_budget(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())

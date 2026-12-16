@@ -169,6 +169,7 @@
     "KanbanE.BL.Tests.Zertifikate.ZertifikatsfristenTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 4.974, "tests": 8},
     "KanbanE.BL.Tests.Zertifikate.ZertifikatspaareTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 6.698, "tests": 5},
     "KanbanE.BL.Tests.Zertifikate.ZertifikatsprotokollTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.006, "tests": 3},
+    "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeLesenTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 155.922489, "tests": 15},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.FremdeZuegeImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 96.8, "tests": 11},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.KarteLiveImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 234.8, "tests": 26},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.ZugUndAnlageImStromTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 28.8, "tests": 4},
