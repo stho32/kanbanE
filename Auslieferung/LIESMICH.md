@@ -49,3 +49,23 @@ Migrationen ausführen darf. .NET muss nicht installiert sein.
    dieser Instanz. Gib niemals den zugehörigen privaten Schlüssel weiter.
    Öffne die in der Startzeile genannte HTTPS-Adresse und richte den Superadmin
    ein. `GET /api/instanz` nennt die Version des laufenden Programms.
+
+## Grenzen gegen Überlastung (optional)
+
+Drei Einstellungen begrenzen, wie stark ein einzelner API-Key die Instanz belasten
+kann. Sie stehen in `kanbanE.json` (oder als Umgebungsvariable `KANBANE_<name>` bzw.
+Befehlszeile `--<name>=<wert>`) und wirken nur nach einem Neustart. Ohne Angabe
+gelten die Standardwerte; der Start nennt die geltenden Werte in der Zeile
+`flut.grenzen`.
+
+| Einstellung | Standard | Bereich | Bedeutung |
+|---|---|---|---|
+| `key-anfragen-je-sekunde` | 20 | 1–1000 | Anfragen je Key in einer gleitenden Sekunde |
+| `benutzer-stroeme` | 10 | 1–100 | offene Ereignisströme je Benutzer, Sitzung und Keys zusammen |
+| `benutzer-key-stroeme` | 7 | 1–100 | davon höchstens so viele über Keys; die übrigen bleiben der Sitzung |
+
+`benutzer-key-stroeme` darf `benutzer-stroeme` nicht übersteigen. Eine ungültige Zahl
+(null, Text, Kommazahl, außerhalb des Bereichs) oder die verletzte Kopplung beendet den
+Start mit Exit 2 und nennt den Schlüssel. Wird die Grenze überschritten, antwortet
+kanbanE mit `503` und `Retry-After`: `anfrage.zu-viele` (Takt) bzw. `strom.zu-viele`
+(Ströme); der Client wartet und versucht es erneut.
