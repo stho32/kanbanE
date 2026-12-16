@@ -49,7 +49,7 @@ Alle 20 Wege, die Gegenstände entfernen (`MapDelete` und Lösch-POSTs/PUTs; die
 | 9 | `DELETE /api/git-remotes/{kuerzel}` | Remote (Kürzel, Name, Basis) | ja, Kürzel wiederverwendbar (`ZuordnungenBrowserTests.cs:155`) | – | R (nennt Kürzel) | kein Strom | keiner (`Anwendungsregister/GitRemotesBrowserTests.cs:192` nur Ändern); zugeordneten Remote schützt der Server | Lücke → Karte #295 (sicherheit) |
 | 10 | `DELETE /api/klassen/{schluessel}` (Instanzvorgabe) | Vorgabeeintrag Klasse | ja (Bezeichnung, Farbe) | – | R (nennt Bezeichnung) | kein Strom | keiner | Lücke → Karte #296 |
 | 11 | `DELETE /api/signale/{schluessel}` (Instanzvorgabe) | Signaleinrichtung | ja | – | R | kein Strom | keiner | Lücke → Karte #296 |
-| 12 | `DELETE /api/aufgaben/{guid}/fortschritt` | Fortschrittswert und Meldung der Aufgabe | ja (PUT) | – | K (Editor „Entfernen“) | Lesung | keiner | Ausnahme: Verlauf hält den Wert, „letzter gewinnt“ ist die Absicht des Editors |
+| 12 | `DELETE /api/aufgaben/{guid}/fortschritt` | Fortschrittswert und Meldung der Aufgabe | ja (PUT) | – | K (Editor „Entfernen“) | Lesung | keiner | Ausnahme: „letzter gewinnt“ ist die Absicht des Editors; der Wert steht **nicht** in der Historie und nicht im Verlauf (ADR-0067 Frage 3: keine Historienzeile; berichtigt 2026-12-16, Karte #113) |
 | 13 | `DELETE /api/boards/{slug}/rechte/{kuerzel}` | Recht einer Person (Stufe) | ja (PUT setzt Stufe) | – | nur Selbstentzug R, sonst K | Strom | keiner | Ausnahme: Entzug gilt der Person, wiedervergebbar, Server schützt letzten Administrator (409 `recht.letzter-administrator`) |
 | 14 | `DELETE /api/aufgaben/{guid}/zustaendige/{kuerzel}` | Zuordnung | nein (Menge) | – (idempotent) | K | – | – | Ausnahme: Menge, Schalter oder eigene Sache, idempotent bzw. Ziel eindeutig |
 | 15 | `DELETE /api/aufgaben/{guid}/herkunft/{element}` | Zuordnung | nein | – (idempotent) | K, Rückgängig | – | – | Ausnahme: Menge, Schalter oder eigene Sache, idempotent bzw. Ziel eindeutig |
@@ -82,7 +82,7 @@ Urteile: gedeckt Wege 1–5; Ausnahme Wege 7, 12, 13 und 14–20 (Grund je Zeile
 | 3 | 9 Remote | mittel | ja, kleiner Eintrag; falsches Ziel möglich | Remote `a` wird zu `c` umbenannt, ein neuer Remote bekommt `a` (Kürzel wird frei), die alte Rückfrage entfernt den neuen |
 | 4 | 10, 11 Klasse, Signal (Vorgabe) | niedrig | ja, Bezeichnung und Farbe; Aufgaben bleiben | zweite Sitzung ändert die Farbe, die alte Rückfrage löscht den geänderten Eintrag |
 | 5 | 7 Spalte | niedrig | nein, nur leere Spalten, weich gelöscht | zweite Sitzung benennt um, die alte Rückfrage entfernt die leere Spalte unter neuem Namen |
-| 6 | 12 Fortschritt, 13 Rechte | niedrig | Fortschritt: ja, im Verlauf nachlesbar; Rechte: nein, aber Sicherheitswirkung | Lücke → Karte #293 (sicherheit) |
+| 6 | 12 Fortschritt, 13 Rechte | niedrig | Fortschritt: ja, nirgends nachlesbar (keine Historienzeile, ADR-0067; nicht im Verlauf der Aufgabe, ADR-0121 Frage 5); Rechte: nein, aber Sicherheitswirkung | Lücke → Karte #293 (sicherheit) |
 
 ## Empfehlungen
 
@@ -98,7 +98,7 @@ Vor der PO-Entscheidung; maßgeblich ist der Abschnitt „Entscheidungen“.
 
 - Wege 14–20: Gegenstand ohne eigenen Zustand (Menge, Schalter, Widerruf) oder Ziel eindeutig (Kürzel nie wieder frei) und wiederholbar: Ausnahme, kein Stand.
 - **7 Spalte** (Empfehlung Ausnahme): der Server prüft die Leere unter Sperre; die einzige Differenz ist der Name, Verlust null.
-- **12 Fortschritt** (Empfehlung Ausnahme): keine Rückfrage, Verlauf hält den Wert; „letzter gewinnt“ ist die Absicht des Editors.
+- **12 Fortschritt** (Empfehlung Ausnahme): keine Rückfrage; der Verlauf hält den Wert **nicht** (ADR-0067, PO #267 (3) und #113 Frage 5: Fortschritt und Kurzstatus schreiben keine Historienzeile); „letzter gewinnt“ ist die Absicht des Editors, der Datenverlust ist gewollt und klein (ein Wert samt Meldung, im Editor sichtbar vor dem Entfernen).
 - **13 Rechte entziehen** (Empfehlung Ausnahme): ohne Rückfrage, der Entzug gilt der Person, nicht der Stufe; wiedervergebbar, im Verlauf nachlesbar.
 
 ## Offene Fragen
