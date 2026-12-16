@@ -35,7 +35,7 @@ internal sealed class Stromoeffnung : IDisposable
     public bool IstOffen => _leser is not null;
 
     public static async Task<Stromoeffnung> OeffneAsync(HttpClient client, string adresse, string pfad, string? cookie, string? autorisierung,
-        int fristInSekunden, Func<HttpResponseMessage, string[]> liesKopfzeilen)
+        int fristInSekunden, Func<HttpResponseMessage, string[]> liesKopfzeilen, string? wer = null)
     {
         var frist = new CancellationTokenSource(TimeSpan.FromSeconds(fristInSekunden));
         using var anfrage = new HttpRequestMessage(HttpMethod.Get, adresse + pfad)
@@ -52,6 +52,11 @@ internal sealed class Stromoeffnung : IDisposable
         if (autorisierung is not null)
         {
             anfrage.Headers.TryAddWithoutValidation("Authorization", autorisierung);
+        }
+
+        if (wer is not null)
+        {
+            anfrage.Headers.TryAddWithoutValidation("X-KanbanE-Wer", wer);
         }
 
         var antwort = await client.SendAsync(anfrage, HttpCompletionOption.ResponseHeadersRead, frist.Token);

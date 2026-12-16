@@ -146,8 +146,8 @@ internal sealed class ApiTreiber
         await pruefe(() => LiesNaechsteMeldungAsync(strom, frist.Token));
     }
 
-    public Task<Stromoeffnung> OeffneStromAsync(string adresse, string pfad, string? cookie, string? autorisierung, int fristInSekunden) =>
-        Stromoeffnung.OeffneAsync(ErzeugeClient(), adresse, pfad, cookie, autorisierung, fristInSekunden, LiesKopfzeilen);
+    public Task<Stromoeffnung> OeffneStromAsync(string adresse, string pfad, string? cookie, string? autorisierung, int fristInSekunden, string? wer = null) =>
+        Stromoeffnung.OeffneAsync(ErzeugeClient(), adresse, pfad, cookie, autorisierung, fristInSekunden, LiesKopfzeilen, wer);
 
     // Wie LiesStromAsync, liefert aber je Rahmen Art und Daten; am Ende des Stroms null statt einer Ausnahme.
     public async Task LiesStromrahmenAsync(string adresse, string pfad, string cookie, Func<Func<Task<Stromrahmen?>>, Task> pruefe,
