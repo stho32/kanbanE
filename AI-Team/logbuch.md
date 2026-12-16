@@ -2232,3 +2232,9 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #43 | Auto-Reviews | security-reviewer | bestanden | 7 min | claude · sonnet · Lauf 43-security-reviewer-2 |
 | 2026-12-16 | #326 | Entwicklung | entwickler | bestanden | 1 h 0 min | opencode · openai/gpt-6.3-astra · Lauf 326-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-16 | #47 | Merge-Gate | director | bestanden | 1 h 20 min | Gate auf main 107d273: BL 5098, Integration 278/279, Akzeptanz 178/179 — rot: NachtragenAnlegenTests (Altlast, #326) und FlutTakt „jeder Weg … genau einmal“ an POST …/kommentare (zweiter Aufruf 503; im Worktree grün, unter Last ≥ 8 — Befundkarte #328) |
+| 2026-12-16 | #47 | Kennzahlen | — | — | 22 h 48 min | Läufe 9 (bestanden 9) · Rollenzeit 3 h 11 min · Wartezeit 5 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 22 h 48 min |
+| 2026-12-16 | #43 | Auto-Reviews | code-reviewer | bestanden | 56 min | claude · sonnet · Lauf 43-code-reviewer-1 |
+| 2026-12-16 | #326 | Auto-Reviews | code-reviewer | bestanden | 1 h 9 min | opencode · openai/gpt-6.3-astra · Lauf 326-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #327 | Entwicklung | entwickler | bestanden | 1 h 3 min | opencode · openai/gpt-6.3-astra · Lauf 327-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #327 | Auto-Reviews | code-reviewer | bestanden | 7 min | opencode · openai/gpt-6.3-astra · Lauf 327-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #43 | Merge-Gate | director | bestanden | 1 h 30 min | Gate auf main a11561c: BL 5230, Integration 308, Akzeptanz 209 — alles grün |
