@@ -2246,3 +2246,20 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #326 | Kennzahlen | — | — | 2 h 10 min | Läufe 2 (bestanden 2) · Rollenzeit 2 h 9 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 2 h 10 min |
 | 2026-12-16 | #327 | Kennzahlen | — | — | 1 h 11 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 10 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 11 min |
 | 2026-12-16 | #328 | Merge-Gate | director | bestanden | 50 min | Gate auf main 6ac5b6b: BL 5230, Integration 206, Akzeptanz 131/134 — FlutTakt „jeder Weg“ grün; rot (nicht #328): KeyAufrufeLesen/-Schreiben erwarten anmeldung.sitzung-erforderlich, bekommen recht.fehlt (#329); FlutTakt „eine Sekunde vergangen“ zeitabhängig unter Last (#330) |
+| 2026-12-16 | #328 | Kennzahlen | — | — | 1 h 13 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 9 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 13 min |
+| 2026-12-16 | #128 | Auto-Reviews | security-reviewer | bestanden | 21 min | claude · sonnet · Lauf 128-security-reviewer-2 |
+| 2026-12-16 | #128 | Auto-Reviews | code-reviewer | bestanden | 51 min | claude · sonnet · Lauf 128-code-reviewer-1 |
+| 2026-12-16 | #329 | Entwicklung | entwickler | bestanden | 58 min | opencode · openai/gpt-6.3-astra · Lauf 329-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #329 | Auto-Reviews | code-reviewer | bestanden | 4 min | opencode · openai/gpt-6.3-astra · Lauf 329-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #98 | Entwicklung | entwickler | bestanden | 2 h 31 min | claude · sonnet · Lauf 98-entwickler-1 |
+| 2026-12-16 | #330 | Entwicklung | entwickler | bestanden | 59 min | opencode · openai/gpt-6.3-astra · Lauf 330-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #98 | Auto-Reviews | code-reviewer | bestanden | 23 min | claude · sonnet · Lauf 98-code-reviewer-1 |
+| 2026-12-16 | #98 | Auto-Reviews | security-reviewer | bestanden | 32 min | claude · sonnet · Lauf 98-security-reviewer-2 |
+| 2026-12-16 | #330 | Auto-Reviews | code-reviewer | bestanden | 17 min | opencode · openai/gpt-6.3-astra · Lauf 330-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #332 | Entwicklung | entwickler | bestanden | 1 h 0 min | opencode · openai/gpt-6.3-astra · Lauf 332-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #96 | Entwicklung | entwickler | befund | 2 h 47 min | claude · sonnet · Lauf 96-entwickler-1 |
+| 2026-12-16 | #113 | Entwicklung | entwickler | befund | 2 h 11 min | claude · sonnet · Lauf 113-entwickler-1 |
+| 2026-12-16 | #333 | Entwicklung | entwickler | bestanden | 45 min | opencode · openai/gpt-6.3-astra · Lauf 333-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #128 | Merge-Gate | director | befund | 1 h 12 min | Gate auf main 3fcce01: BL 5250, Integration 157, Akzeptanz 237/243 — rot alle am Weg spaltenwechsel (SQL-Fehler 258: #128 änderte IstSichtbar auf Tabellenalias, Aufrufer aus #43 übergab a.Id) → #332 |
+| 2026-12-16 | #128, #332, #98, #329, #330 | Merge-Gate (gebündelt) | director | befund | 1 h 38 min | Gate auf main becb5e7: BL 5259, Integration 208, Akzeptanz 300/302 — Spaltenwechsel grün; rot nur AufgabeOhneBoardSichtgrenzeTests (#98 erwartete die Sicht vor I0128) → #333 |
+| 2026-12-16 | #128, #332, #98, #329, #330, #333 | Merge-Gate (Nachlauf) | director | bestanden | 6 min | Nachlauf auf main 925c1c5: AufgabeOhneBoardSichtgrenzeTests und AufgabeOhneBoardAnlegenTests 38/38 grün; übrige Auswahl in becb5e7 grün, #333 ändert nur diese Testklasse |
