@@ -3,7 +3,7 @@ using KanbanE.AcceptanceTests.Testumgebung;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Sichtbarkeit;
 
-// I0090 F0103 B1366 (R00136, Welt-Regel E1, Angriffsmatrix I0090 X9): die Feldliste der Welt. Jedes Textfeld, in dem „Personal“ etwas ablegt, trägt den Marker; die Welt
+// I0090 F0103 B1366 (R00136, Welt-Regel E1, Angriffsmatrix I0090 X9): die Feldliste der Welt. Jeder Freitext von „Personal“ trägt den Marker; die Welt
 // ohne „Personal“ trägt ihn nirgends, und die Aufgaben von „Entwicklung“ tragen ihn in keinem Feld. Kommt ein Textfeld hinzu, scheitert der Test mit der Zahl, bis die
 // Welt es füllt (und hier einträgt) oder es als Feld ohne Besitzer „Personal“ gilt.
 [TestFixture]
@@ -13,21 +13,31 @@ public class WeltFeldlisteTests
     private static readonly IReadOnlyList<string> FelderMitMarker =
     [
         "Aufgabe.Titel", "AufgabeBeschreibung.Text", "AufgabeEreignis.NeuerWert", "AufgabeHerkunft.Verweis", "AufgabeKommentar.Text", "AufgabeLabel.Label",
-        "AufgabeTeilaufgabe.Text", "Board.Slug", "Board.Titel", "BoardEreignis.NeuerWert", "BoardInfo.Text", "BoardKlasse.Bezeichnung", "BoardTermin.Name",
-        "Nummernkreis.Kennung", "Spalte.Name"
+        "AufgabeReservierung.Instanz", "AufgabeSchluessel.Schluessel", "AufgabeTeilaufgabe.Text", "Board.Slug", "Board.Titel", "BoardEreignis.NeuerWert",
+        "BoardInfo.Text", "BoardKlasse.Bezeichnung", "BoardTermin.Name", "Nummernkreis.Kennung", "Spalte.Name", "Spalte.Notiz"
     ];
 
-    private const int Textfelder = 59;
+    private const int Textfelder = 64;
 
     [Test]
     public async Task Wenn_die_Welt_mit_Personal_gebaut_ist_dann_tragen_genau_die_Textfelder_von_Personal_den_Marker()
     {
         await using var welt = await Sichtbarkeitswelt.GegebenAsync(mitPersonal: true);
 
-        var mitMarker = (await Datenbankleser.TextspaltenMitAsync(welt.Verbindung, Marker.Text)).Order(StringComparer.Ordinal).ToList();
+        var mitMarker = await Datenbankleser.TextspaltenMitAsync(welt.Verbindung, Marker.Text);
         var alle = await Datenbankleser.AnzahlTextspaltenAsync(welt.Verbindung);
+        // Die Wertemengen von Farbe und Eigentümer lassen den Freitextmarker nicht zu.
+        var belegtePersonalspalten = await Datenbankleser.LiesIntAsync(welt.Verbindung, $"""
+            SELECT COUNT(*)
+              FROM dbo.Spalte
+             WHERE Id = {welt.PersonalSpalte}
+               AND Farbe = 'violet'
+               AND Eigentuemer = 'human';
+            """);
 
-        Assert.That(string.Join(", ", mitMarker), Is.EqualTo(string.Join(", ", FelderMitMarker.Order(StringComparer.Ordinal))), "Textfelder mit Marker");
+        using var pruefungen = Assert.EnterMultipleScope();
+        Assert.That(mitMarker, Is.EquivalentTo(FelderMitMarker), "Textfelder mit Marker");
+        Assert.That(belegtePersonalspalten, Is.EqualTo(1), "Spalte.Farbe und Spalte.Eigentuemer auf Personal");
         Assert.That(alle, Is.EqualTo(Textfelder), "Anzahl der Textfelder der Datenbank: ein neues Feld ist hier einzuordnen");
     }
 

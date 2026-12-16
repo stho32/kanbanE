@@ -261,11 +261,16 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
         var board = $"/api/boards/{Marker.Slug}";
         await ReicheAsync("POST", $"{board}/spalten", new { name = $"{Marker.Text} Spalte" });
         PersonalSpalte = await Datenbankleser.LiesIntAsync(Verbindung, $"SELECT TOP 1 s.Id FROM dbo.Spalte s JOIN dbo.Board b ON b.Id = s.BoardId WHERE b.Slug = N'{Marker.Slug}' ORDER BY s.Id;");
-        var aufgabe = await LegeAufgabeAnAsync(Marker.Slug, $"{Marker.Text} Aufgabe");
+        await ReicheAsync("PATCH", $"{board}/spalten/{PersonalSpalte}/einstellungen", new { notiz = Marker.Text, farbe = "violet", eigentuemer = "human" });
+        var angelegt = await ReicheAsync("POST", "/api/aufgaben", new { titel = $"{Marker.Text} Aufgabe", board = Marker.Slug, key = Marker.Text });
+        var aufgabe = angelegt.GetProperty("id").GetGuid();
         await ReicheAsync("PATCH", $"/api/aufgaben/{aufgabe}", new { beschreibung = $"## {Marker.Text} Beschreibung", labels = new[] { Marker.Text } });
         await ReicheAsync("POST", $"/api/aufgaben/{aufgabe}/kommentare", new { text = $"{Marker.Text} Kommentar" });
         await ReicheAsync("POST", $"/api/aufgaben/{aufgabe}/teilaufgaben", new { id = Guid.NewGuid(), text = $"{Marker.Text} Teilaufgabe" });
         await ReicheAsync("PUT", $"/api/aufgaben/{aufgabe}/herkunft/kd:{Marker.Text}", null);
+        var reservierung = await Instanz.SendeAsync(new Apianfrage(HttpMethod.Post, $"/api/aufgaben/{aufgabe}/reservierung",
+            Cookie: Mi, Zusatzkoepfe: [new("X-KanbanE-Instanz", Marker.Text)]));
+        Assert.That(reservierung.Status, Is.EqualTo(200), reservierung.Inhalt);
         _aufgaben[$"{Marker.Slug}#1"] = aufgabe;
     }
 
