@@ -29,6 +29,7 @@ public sealed partial class BoardzustandFilterSqlTests
         ["BoardRepository.cs/KopiereAktiveSpalten/Spalte"] = "Vorlagenspalten und ihre Rückzuordnung werden unter derselben Vorlagensperre gelesen.",
         ["TranskripterfassungRepository.cs/SperreBoardwert/BoardTranskriptwert"] = "Das Lesen liegt unter der UPDLOCK-Sperre der aktiven Boardzeile (Boardeinstellungszugang), gefiltert nur über BoardId.",
         ["TranskripterfassungRepository.cs/KopiereVorlagenwert/BoardTranskriptwert"] = "Die Kopie liest unter der Sperre der geprüften aktiven Vorlage.",
+        ["SpaltennamenRepository.cs/LiesNamen/Spalte"] = "Die Namen werden erst gelesen, nachdem der Interactor das Board als sichtbar und aktiv bestätigt hat; die Anweisung bindet die Spalten über BoardId an genau dieses Board, entfernte Spalten behalten ihren Namen (R00157, ADR-0111).",
         ["SpaltenRepository.cs/LiesAktive/Spalte"] = "Die Spalten werden unter der UPDLOCK-Sperre der aktiven Boardzeile gelesen (Spaltenzugang).",
         ["SpaltenRepository.cs/FuegeAmEndeEin/Spalte"] = "Die Position des Endes wird unter der UPDLOCK-Sperre der aktiven Boardzeile gelesen.",
         ["SpaltenRepository.cs/SetzeFolge/Spalte"] = "Die Folge wird unter der UPDLOCK-Sperre der aktiven Boardzeile geschrieben, die Zeilen sind über BoardId gebunden.",

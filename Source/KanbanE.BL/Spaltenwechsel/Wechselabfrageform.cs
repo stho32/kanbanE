@@ -1,7 +1,7 @@
 using KanbanE.BL.Abfragen;
 using KanbanE.BL.Aufgaben.Lesen;
 
-namespace KanbanE.BL.Ereignisse.Wechsel;
+namespace KanbanE.BL.Spaltenwechsel;
 
 // Form aller Parameter der Spaltenwechsel, vor jeder Datenbank und vor jeder Frage nach Existenz oder Sichtbarkeit (ADR-0111, X00015, Angriffsmatrix I0043 D9):
 // 1. die Namen — nur die Positivliste, je Name einmal (auch bei gleichem Wert), genau (ordinal), 2. die Form der Filterwerte in der Reihenfolge aufgabe, ab, bis, nachSpalte

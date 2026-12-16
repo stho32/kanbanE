@@ -16,6 +16,7 @@ public class GeloeschtFilterSqlTests
         ["BenutzerRepository.cs/LegeSitzungDesSuperadminsAn"] = "der Superadmin ist nie gelöscht",
         ["NotwegBenutzerRepository.cs/ErsetzeSuperadminHash"] = "der Superadmin ist nie gelöscht",
         ["BenutzerRepository.Stilllegung.cs/SperreZielNachKuerzel"] = "Löschen liest Gelöschte, um „bereits gelöscht“ (409) statt „unbekannt“ zu melden",
+        ["HistorienpersonenRepository.cs/LiesPersonen"] = "Namensauflösung der Spur: wer einen Spaltenwechsel schrieb, bleibt mit heutigem Kürzel und Namen lesbar, auch als gelöschter Benutzer; nur Person, nie Anmeldename (R00157)",
         ["BenutzeranzeigeRepository.cs/LiesAnzeigenNachIds"] = "Namensauflösung der Spur: Gelöschte bleiben mit Kürzel und Name lesbar",
         ["ArchivierteBoardsRepository.cs/LiesArchivierteSeite"] = "Spur: die archivierende Person bleibt auch als gelöschter Benutzer mit Kürzel und Name lesbar (JOIN auf die Spur, kein Filter)",
         ["BoardInfoRepository.cs/LiesStand"] = "Spur: der letzte Änderer bleibt lesbar",

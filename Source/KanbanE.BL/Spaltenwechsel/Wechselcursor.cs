@@ -1,6 +1,6 @@
 using KanbanE.BL.Abfragen;
 
-namespace KanbanE.BL.Ereignisse.Wechsel;
+namespace KanbanE.BL.Spaltenwechsel;
 
 // Der Cursor der Spaltenwechsel (ADR-0111, Angriffsmatrix I0043 E): Zeitpunkt (UTC-Ticks) und Ereignisnummer der letzten gelieferten Zeile als „Version.Ticks.Nr“ in der Hülle Cursortext.
 // Er trägt weder Filter noch Benutzer noch Board und schaltet nichts frei — jede Seite wird neu gegen Sichtbarkeit und Filter des Aufrufers gelesen.

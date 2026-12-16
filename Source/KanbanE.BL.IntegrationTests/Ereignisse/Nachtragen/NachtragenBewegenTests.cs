@@ -109,7 +109,7 @@ public sealed class NachtragenBewegenTests
         await new SqlZugriff().MitVerbindungAsync(welt.Welt.Verbindung, sql => sql.InTransaktionAsync(async tx =>
         {
             var spalte = Boardwelt.Spalte(personal, "Zu erledigen").Id;
-            var wechsel = new Wechsel(aufgabe, personal.Id, null, spalte, welt.Welt.Mi.Id, welt.Welt.Mi.EigenePersonId, Zeitangabe.Jetzt(T));
+            var wechsel = new Wechselanlage(aufgabe, personal.Id, null, spalte, welt.Welt.Mi.Id, welt.Welt.Mi.EigenePersonId, Zeitangabe.Jetzt(T));
             return await new EreignisRepository().WechselAnhaengenAsync(tx, wechsel, CancellationToken.None);
         }, CancellationToken.None), CancellationToken.None);
 

@@ -1,8 +1,8 @@
 using System.Buffers.Text;
 using System.Text;
-using KanbanE.BL.Ereignisse.Wechsel;
+using KanbanE.BL.Spaltenwechsel;
 
-namespace KanbanE.BL.Tests.Ereignisse.Wechsel;
+namespace KanbanE.BL.Tests.Spaltenwechsel;
 
 // B1628 (R00157, ADR-0111, Angriffsmatrix I0043 E4, E5): der Cursor trägt Zeitpunkt (UTC-Ticks) und Nummer der letzten gelieferten Zeile, sonst nichts.
 [TestFixture]

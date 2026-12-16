@@ -1,7 +1,7 @@
 using KanbanE.BL.Abfragen;
-using KanbanE.BL.Ereignisse.Wechsel;
+using KanbanE.BL.Spaltenwechsel;
 
-namespace KanbanE.BL.Tests.Ereignisse.Wechsel;
+namespace KanbanE.BL.Tests.Spaltenwechsel;
 
 // B1629 (R00157, ADR-0111, X00015, Angriffsmatrix I0043 D1–D3, D7–D9): die Form aller Parameter, vor jeder Datenbank und vor jeder Frage nach Existenz oder Sichtbarkeit.
 [TestFixture]

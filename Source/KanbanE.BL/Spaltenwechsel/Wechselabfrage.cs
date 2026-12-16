@@ -1,4 +1,4 @@
-namespace KanbanE.BL.Ereignisse.Wechsel;
+namespace KanbanE.BL.Spaltenwechsel;
 
 // Die geprüfte Form aller Parameter der Spaltenwechsel (ADR-0111): Aufgabe ist die Kennung, Ab (einschließlich) und Bis (ausschließlich) sind Augenblicke, NachSpalte ist die Id der Zielspalte.
 // Nichts davon ist schon gegen Datenbank oder Sichtbarkeit geprüft: ein Wert, den es nirgends oder nur auf einem unsichtbaren Board gibt, ergibt eine leere Seite.

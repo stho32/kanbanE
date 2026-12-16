@@ -1,4 +1,4 @@
-namespace KanbanE.BL.Ereignisse.Wechsel;
+namespace KanbanE.BL.Spaltenwechsel;
 
 public abstract record Wechselabfrageergebnis
 {
