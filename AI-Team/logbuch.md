@@ -2238,3 +2238,8 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #327 | Entwicklung | entwickler | bestanden | 1 h 3 min | opencode · openai/gpt-6.3-astra · Lauf 327-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-16 | #327 | Auto-Reviews | code-reviewer | bestanden | 7 min | opencode · openai/gpt-6.3-astra · Lauf 327-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-16 | #43 | Merge-Gate | director | bestanden | 1 h 30 min | Gate auf main a11561c: BL 5230, Integration 308, Akzeptanz 209 — alles grün |
+| 2026-12-16 | #43 | Kennzahlen | — | — | 27 h 33 min | Läufe 7 (bestanden 7) · Rollenzeit 3 h 57 min · Wartezeit 18 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 27 h 33 min |
+| 2026-12-16 | #328 | Entwicklung | entwickler | bestanden | 59 min | opencode · openai/gpt-6.3-astra · Lauf 328-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #128 | Entwicklung | entwickler | befund | 2 h 45 min | claude · sonnet · Lauf 128-entwickler-1 |
+| 2026-12-16 | #328 | Auto-Reviews | code-reviewer | bestanden | 10 min | opencode · openai/gpt-6.3-astra · Lauf 328-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #326, #327 | Merge-Gate (gebündelt) | director | bestanden | 1 h 20 min | Gate auf main cfb5270: BL 5230, Integration 223, Akzeptanz 153 — alles grün, Uhr- und AufgabeLesen-Probe wieder grün |
