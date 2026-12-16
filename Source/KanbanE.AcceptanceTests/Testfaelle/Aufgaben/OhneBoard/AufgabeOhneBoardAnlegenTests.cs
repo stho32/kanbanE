@@ -195,4 +195,29 @@ public sealed class AufgabeOhneBoardAnlegenTests
         Assert.That(zeilen.Where(zeile => zeile.Roh.Contains(Marke, StringComparison.Ordinal)), Is.Empty, "kein Titel im Protokoll");
         Assert.That(string.Join('\n', fall.Fall.Konsolenausgabe()), Does.Not.Contain(Marke));
     }
+
+    // B1600: die Beschreibung nennt den Weg mit Körper und den fünf Antworten (kein 403, kein 404), Wirkung offen, Key erlaubt; die Größen bleiben unter den Grenzen
+    // (Kurzform 24 576, Schwelle 22 118; Vollform 49 152). Vorher (Stand main, vor dem Weg): siehe Bericht der Karte.
+    [Test]
+    public async Task Wenn_die_API_beschrieben_wird_dann_nennt_sie_den_Weg_ohne_Board_mit_Antworten_Wirkung_und_die_Groessen_halten_die_Grenzen()
+    {
+        await using var fall = await AufgabeOhneBoard.GegebenMiAsync();
+        var api = new BeschreibungApi(fall.Fall.Instanz);
+
+        var dokument = await api.DokumentAsync();
+        var kurz = await api.ListeAsync();
+        var voll = await api.ListeAsync("?format=voll");
+
+        TestContext.Out.WriteLine($"Messung Kurzform {kurz.Koerperbytes.Length} Byte, Vollform {voll.Koerperbytes.Length} Byte (Grenzen 24576 und 49152, Schwelle 22118)");
+        var post = dokument.GetProperty("paths").GetProperty("/api/aufgaben/ohne-board").GetProperty("post");
+        var antworten = post.GetProperty("responses").EnumerateObject().Select(eintrag => eintrag.Name).Order().ToArray();
+        Assert.That(antworten, Does.Contain("201").And.Contain("400").And.Contain("401").And.Contain("413").And.Contain("415"));
+        Assert.That(post.GetRawText(), Does.Not.Contain("nicht-gefunden").And.Not.Contain("board.kein-recht"), "es gibt kein Board, dessen Recht oder Dasein fehlen könnte");
+        Assert.That(antworten, Does.Not.Contain("404"));
+        Assert.That(post.GetRawText(), Does.Contain("\"titel\"").And.Contain("\"zustaendige\""));
+        Assert.That(post.GetProperty("requestBody").GetRawText(), Does.Not.Contain("\"board\""), "der Körper nennt nur titel und zustaendige");
+        Assert.That(kurz.Inhalt, Does.Contain("/api/aufgaben/ohne-board"));
+        Assert.That(kurz.Koerperbytes.Length, Is.LessThanOrEqualTo(Testsprache.Api.Endpunktgrenzen.Kurzformschwelle));
+        Assert.That(voll.Koerperbytes.Length, Is.LessThanOrEqualTo(Testsprache.Api.Endpunktgrenzen.Vollform));
+    }
 }
