@@ -9,8 +9,8 @@ namespace KanbanE.AcceptanceTests.Testsprache.Sichtbarkeit;
 // Eine Zeile der festen Liste der bewussten Ausnahmen (A00144, R00136, PO #90 Frage 2, E3, E4, Termin-Id, Kommentar-Id und Spalten-Id). Jede Zeile ist an Weg und Feld gebunden.
 internal sealed record Ausnahme(int Nummer, string Weg, string Feld, string Grund);
 
-// Genau acht Zeilen; eine Erweiterung braucht eine eigene Entscheidung des product-owners. Die Zeilen 2 und 3 verändern in der Welt kein Feld
-// (kein globaler Nummernkreis, keine Verzeichniseinträge nur von „Personal“) und sind hier nur festgehalten; angewendet werden 1, 4, 5, 6, 7 und 8.
+// Genau neun Zeilen; eine Erweiterung braucht eine eigene Entscheidung des product-owners (Zeile 9: PO #43 Entscheidung 1, A00144). Die Zeilen 2 und 3 verändern in der Welt kein Feld
+// (kein globaler Nummernkreis, keine Verzeichniseinträge nur von „Personal“) und sind hier nur festgehalten; angewendet werden 1, 4, 5, 6, 7, 8 und 9.
 internal static class Ausnahmeliste
 {
     public const string Strom = "GET /api/ereignisse";
@@ -20,6 +20,7 @@ internal static class Ausnahmeliste
     public const string Board = "GET /api/boards/{slug}";
     public const string Berichtsbasis = "GET /api/boards/{slug}/berichtsbasis";
     public const string Aufgabenliste = "GET /api/aufgaben";
+    public const string Spaltenwechsel = "GET /api/boards/{slug}/spaltenwechsel";
 
     public static readonly IReadOnlyList<Ausnahme> Alle =
     [
@@ -32,7 +33,9 @@ internal static class Ausnahmeliste
         new(7, $"{Kommentare}, {Board}, {Berichtsbasis}", "kommentare[].id, spalten[].id, erledigtHeisst.spalteId",
             "instanzweite Folgen: eine Lücke zeigt nur, dass irgendwo ein Kommentar oder eine Spalte angelegt wurde"),
         new(8, Aufgabenliste, "weiter",
-            "der Cursor trägt den Eingang aus der globalen Anlagefolge: eine Lücke zwischen den Werten zeigt nur, dass irgendwo eine Aufgabe angelegt wurde (ADR-0097 Entscheidung 2, Angriffsmatrix I0035 F5)")
+            "der Cursor trägt den Eingang aus der globalen Anlagefolge: eine Lücke zwischen den Werten zeigt nur, dass irgendwo eine Aufgabe angelegt wurde (ADR-0097 Entscheidung 2, Angriffsmatrix I0035 F5)"),
+        new(9, Spaltenwechsel, "weiter, wechsel[].nr",
+            "die Ereignisnummer kommt aus der globalen Sequenz und steht in nr und im Cursor: eine Lücke zeigt nur, dass irgendwo ein Wechsel geschrieben wurde (ADR-0111, Angriffsmatrix I0043 Entscheidung 1)")
     ];
 
     // Entfernt aus dem Rumpf eines Wegs genau die Felder, die die Liste für diesen Weg nennt.
@@ -67,6 +70,18 @@ internal static class Ausnahmeliste
         if (wegmuster == Aufgabenliste)
         {
             objekt.Remove("weiter");
+        }
+
+        if (wegmuster == Spaltenwechsel)
+        {
+            objekt.Remove("weiter");
+            if (objekt["wechsel"] is JsonArray wechsel)
+            {
+                foreach (var eintrag in wechsel.OfType<JsonObject>())
+                {
+                    eintrag.Remove("nr");
+                }
+            }
         }
 
         if (wegmuster == Board && objekt["spalten"] is JsonArray spalten)

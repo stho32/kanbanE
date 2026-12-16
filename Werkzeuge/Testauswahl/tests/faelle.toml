@@ -378,3 +378,10 @@ name = "Leseweg der Karte und Zuständige wählen die Zustandsprobe der Personen
 pfade = ["Source/KanbanE.BL/Aufgaben/Lesen/Zustaendiger.cs", "Source/KanbanE.BL/Aufgaben/Lesen/AufgabenleseRepository.cs", "Source/KanbanE.Web/Aufgaben/Aufgabenleseantwort.cs"]
 muss = ["PersonZustandApiTests"]
 ohne_kappung = true
+
+[[fall]]
+name = "Der Weg der Spaltenwechsel wählt die Allquantor-Probe, die Beschreibung und seine Abnahme (#43)"
+pfade = ["Source/KanbanE.Web/Boards/Spaltenwechselendpunkt.cs", "Source/KanbanE.BL/Spaltenwechsel/WechselRepository.cs", "Source/KanbanE.BL/Personen/HistorienpersonenRepository.cs"]
+muss = ["NurSichtbaresTests", "BeschreibungspruefungTests", "AusnahmelisteTests", "FalscheMethodeTests"]
+erwartet = ["SpaltenwechselUeberDieApiTests", "SpaltenwechselLesenTests"]
+ohne_kappung = true

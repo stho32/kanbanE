@@ -14,10 +14,10 @@ public class AusnahmelisteTests
     private static Apiantwort Antwort(string inhalt, params string[] koepfe) => new(200, inhalt, [], koepfe, default);
 
     [Test]
-    public void Wenn_die_Ausnahmeliste_gilt_dann_hat_sie_genau_acht_Zeilen_je_mit_Weg_Feld_und_Grund()
+    public void Wenn_die_Ausnahmeliste_gilt_dann_hat_sie_genau_neun_Zeilen_je_mit_Weg_Feld_und_Grund()
     {
-        Assert.That(Ausnahmeliste.Alle, Has.Count.EqualTo(8));
-        Assert.That(Ausnahmeliste.Alle.Select(zeile => zeile.Nummer), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 7, 8 }));
+        Assert.That(Ausnahmeliste.Alle, Has.Count.EqualTo(9));
+        Assert.That(Ausnahmeliste.Alle.Select(zeile => zeile.Nummer), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }));
         Assert.That(Ausnahmeliste.Alle.Where(zeile => zeile.Weg.Length == 0 || zeile.Feld.Length == 0 || zeile.Grund.Length == 0), Is.Empty);
     }
 
@@ -36,6 +36,27 @@ public class AusnahmelisteTests
         Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Aufgabenliste, Antwort(links), Antwort(imElement), KeineNamen, KeineNamen), Is.Not.Empty, "weiter im Element ist ein anderes Feld");
         Assert.That(Antwortvergleich.Unterschiede("GET /api/boards/{slug}/info", Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Not.Empty, "weiter gilt nur am Weg der Liste");
         Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Aufgabenliste, Antwort(links), Antwort(fehlt), KeineNamen, KeineNamen), Is.Empty, "ob weiter null ist oder ein Wert, hängt an der Folge, nicht am Inhalt");
+    }
+
+    // Zeile 9 (PO #43 Entscheidung 1): genau `weiter` oben und `nr` im Wechsel; `nach` (Spalte) und jedes andere Feld zählen, und nur an diesem Weg.
+    [Test]
+    public void Wenn_nur_nr_und_weiter_der_Spaltenwechsel_abweichen_dann_gilt_die_Ausnahme_aber_nicht_bei_anderem_Feld_Objekt_nach_oder_anderem_Weg()
+    {
+        const string links = """{"wechsel":[{"nr":4,"aufgabe":{"id":"x"},"von":null,"nach":{"id":1,"name":"A","entfernt":false},"zeitpunkt":"2026-12-01T10:00:00+01:00"}],"weiter":"MS40"}""";
+        const string rechts = """{"wechsel":[{"nr":9,"aufgabe":{"id":"x"},"von":null,"nach":{"id":1,"name":"A","entfernt":false},"zeitpunkt":"2026-12-01T10:00:00+01:00"}],"weiter":"MS45"}""";
+        const string andereSpalte = """{"wechsel":[{"nr":9,"aufgabe":{"id":"x"},"von":null,"nach":{"id":2,"name":"A","entfernt":false},"zeitpunkt":"2026-12-01T10:00:00+01:00"}],"weiter":"MS45"}""";
+        const string andererName = """{"wechsel":[{"nr":9,"aufgabe":{"id":"x"},"von":null,"nach":{"id":1,"name":"B","entfernt":false},"zeitpunkt":"2026-12-01T10:00:00+01:00"}],"weiter":"MS45"}""";
+        const string andereZeit = """{"wechsel":[{"nr":9,"aufgabe":{"id":"x"},"von":null,"nach":{"id":1,"name":"A","entfernt":false},"zeitpunkt":"2026-12-01T10:00:00+01:00","nachgetragen":true}],"weiter":"MS45"}""";
+        const string nrImNach = """{"wechsel":[{"nr":4,"aufgabe":{"id":"x"},"von":null,"nach":{"id":1,"name":"A","entfernt":false,"nr":7},"zeitpunkt":"2026-12-01T10:00:00+01:00"}],"weiter":"MS40"}""";
+        const string andereAnzahl = """{"wechsel":[],"weiter":null}""";
+
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Spaltenwechsel, Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Empty, "Zeile 9: nur nr und weiter");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Spaltenwechsel, Antwort(links), Antwort(andereSpalte), KeineNamen, KeineNamen), Is.Not.Empty, "die Spalten-Id im Objekt nach zählt");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Spaltenwechsel, Antwort(links), Antwort(andererName), KeineNamen, KeineNamen), Is.Not.Empty, "der Name zählt");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Spaltenwechsel, Antwort(links), Antwort(andereZeit), KeineNamen, KeineNamen), Is.Not.Empty, "jedes andere Feld des Wechsels zählt");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Spaltenwechsel, Antwort(links), Antwort(nrImNach), KeineNamen, KeineNamen), Is.Not.Empty, "ein nr im Objekt nach ist nicht Teil der Ausnahme");
+        Assert.That(Antwortvergleich.Unterschiede(Ausnahmeliste.Spaltenwechsel, Antwort(links), Antwort(andereAnzahl), KeineNamen, KeineNamen), Is.Not.Empty, "die Anzahl zählt");
+        Assert.That(Antwortvergleich.Unterschiede("GET /api/boards/{slug}/info", Antwort(links), Antwort(rechts), KeineNamen, KeineNamen), Is.Not.Empty, "nr und weiter gelten nur an diesem Weg");
     }
 
     [Test]

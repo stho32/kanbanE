@@ -41,6 +41,7 @@ using KanbanE.BL.Boards.Termine;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Boards.Umbenennen;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Spaltenwechsel;
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Benutzer.Keys;
@@ -289,6 +290,7 @@ internal static class Webanwendung
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
             klassenauskunft, signalauskunft, bindungslesen);
+        Spaltenwechselendpunkt.Bilde(app, new SpaltenwechselLesen(konfiguration.Datenbank));
         Fangwegendpunkt.Bilde(app);
         startseite.Bilde(app);
 

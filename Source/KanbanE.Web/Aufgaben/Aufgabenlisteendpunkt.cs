@@ -3,7 +3,6 @@ using KanbanE.BL.Aufgaben.Liste;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
-using Microsoft.AspNetCore.WebUtilities;
 using Serilog;
 
 namespace KanbanE.Web.Aufgaben;
@@ -42,7 +41,7 @@ internal static class Aufgabenlisteendpunkt
     private static async Task<IResult> LiesAsync(HttpContext kontext, AufgabenSeiteLesen lesen)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        var ergebnis = await lesen.AusfuehrenAsync(benutzer, Abfrage(kontext.Request.QueryString), kontext.RequestAborted);
+        var ergebnis = await lesen.AusfuehrenAsync(benutzer, Abfragewerte.Aus(kontext.Request.QueryString), kontext.RequestAborted);
         return ergebnis switch
         {
             Aufgabenseitenergebnis.Gelesen gelesen => Antworte(benutzer.Id, Anmeldepflicht.Zugangstext(benutzer.Zugang), gelesen),
@@ -52,22 +51,6 @@ internal static class Aufgabenlisteendpunkt
             Aufgabenseitenergebnis.SpalteUnbekannt => Abgewiesen(kontext, 404, GrundSpalte),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens der Aufgabenliste ist unbekannt.")
         };
-    }
-
-    // Namen genau und ordinal; ein zweiter Name wird zum Mehrfachwert, ob der Wert gleich ist oder nicht.
-    private static Dictionary<string, Abfragewert> Abfrage(QueryString query)
-    {
-        var werte = new Dictionary<string, Abfragewert>(StringComparer.Ordinal);
-        foreach (var paar in new QueryStringEnumerable(query.Value))
-        {
-            var name = paar.DecodeName().ToString();
-            if (!werte.TryAdd(name, new(paar.DecodeValue().ToString(), false)))
-            {
-                werte[name] = new(null, true);
-            }
-        }
-
-        return werte;
     }
 
     private static string GrundZu(Aufgabenformgrund grund) => grund switch

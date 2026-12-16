@@ -93,7 +93,7 @@ internal sealed partial class Beschreibungspruefung
     // A00144 ohne `GET /index.html`: die Startseite liegt außerhalb von /api und steht nicht in der Beschreibung (die Startprüfung kennt sie).
     public static readonly IReadOnlyDictionary<string, int> LesewegeJeWirkung = new Dictionary<string, int>
     {
-        ["board"] = 10, ["aufgabe"] = 3, ["sichtbare"] = 4, ["instanz"] = 6, ["offen"] = 9, ["eigen"] = 2, ["anonym"] = 5
+        ["board"] = 11, ["aufgabe"] = 3, ["sichtbare"] = 4, ["instanz"] = 6, ["offen"] = 9, ["eigen"] = 2, ["anonym"] = 5
     };
 
     private static string Feld(JsonElement eintrag, string feld)

@@ -6,6 +6,7 @@ internal static class Pfadfeld
 {
     public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
     public const string Ziehroute = "/api/boards/{slug}/ziehen";
+    public const string Wechselroute = "/api/boards/{slug}/spaltenwechsel";
     public const string Benutzerunterweg = "/api/benutzer/{kuerzel}";
     private const int Hoechstlaenge = 200;
     private const string Personenunterweg = "/api/personen/{kuerzel}";
@@ -99,6 +100,13 @@ internal static class Pfadfeld
         if (istZiehen)
         {
             return Ziehroute;
+        }
+
+        var istSpaltenwechsel = anfrage.Path.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var wechselrest)
+            && wechselrest.Value?.TrimEnd('/').EndsWith("/spaltenwechsel", StringComparison.OrdinalIgnoreCase) == true;
+        if (istSpaltenwechsel)
+        {
+            return Wechselroute;
         }
 
         var istInfo = anfrage.Path.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var boardrest)

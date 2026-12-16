@@ -222,6 +222,8 @@ VergebenesPasswortBrowserTests = [
 # Nur die Orte, an denen Aufgabenwege entstehen oder freigegeben werden (wie bei den Superadmin-Abtastungen); jede Keyendpunkt-Änderung zöge sonst 152 s in kleine Diffs.
 FalscheMethodeTests = [
     "Source/KanbanE.Web/Aufgaben/*ndpunkt.cs",
+    # #43: der Weg der Spaltenwechsel ist ein neuer Key-Weg (Liste der Key-Wege in FalscheMethode.Keys.cs).
+    "Source/KanbanE.Web/Boards/Spaltenwechsel*.cs",
     "Source/KanbanE.Web/Start/Webanwendung.cs",
     "Source/KanbanE.Web/ApiWege.cs",
 ]
@@ -306,6 +308,18 @@ NurSichtbaresTests = [
     "Source/KanbanE.BL/Aufgaben/Lesen/**/*.cs",
     "Source/KanbanE.BL/Aufgaben/Liste/AufgabenlisteRepository.cs",
     "Source/KanbanE.BL/Boards/Ansicht/BoardleseRepository.cs",
+    # #43 (R00157, ADR-0111): der Weg der Spaltenwechsel ist ein Lesepunkt der Allquantor-Probe; jede Änderung an ihm wählt sie, unkappbar.
+    "Source/KanbanE.BL/Spaltenwechsel/**/*.cs",
+    "Source/KanbanE.BL/Boards/Spalten/Spaltennamen*.cs",
+    "Source/KanbanE.BL/Personen/Historien*.cs",
+    "Source/KanbanE.Web/Boards/Spaltenwechsel*.cs",
+]
+# #43: die Beschreibung und die Ausnahmeliste kennen den Weg; die Wirkungs- und Größenprüfung der Beschreibung läuft bei jeder Änderung an ihm.
+BeschreibungspruefungTests = [
+    "Source/KanbanE.Web/Boards/Spaltenwechsel*.cs",
+]
+AusnahmelisteTests = [
+    "Source/KanbanE.Web/Boards/Spaltenwechsel*.cs",
 ]
 
 [themen.Api]
@@ -374,6 +388,10 @@ leit = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests"]
 leit = ["LizenzinhaltTests", "LizenzzugangTests"]
 [themen.Oberflaeche]
 leit = ["TastenregisterTests", "SpaltenlistenInventarTests"]
+# #43 R00157 (ADR-0111): Spaltenwechsel lesen — Topic der Lesesicht auf die Ereignisse eines Boards; Sichtbarkeit und Beschreibung hängen daran.
+[themen.Spaltenwechsel]
+leit = ["SpaltenwechselUeberDieApiTests", "SpaltenwechselLesenTests"]
+zieht = ["Boards", "Aufgaben", "Personen", "Sichtbarkeit"]
 [themen.Ereignisse]
 zieht = ["Boards", "Aufgaben"]
 # I0047 R00161 (ADR-0115): Takt je Key, Stromplätze und die drei Einstellungen der Flut; jede Änderung wählt die Abnahme über die API (Matrix T1–T22, S1–S14).
@@ -832,6 +850,16 @@ muster = "Source/KanbanE.BL/Boards/Termine/*.cs"
 wirkung = "thema"
 thema = "Boardtermine"
 direkt = ["TermineSchreibenTests", "TermineWettlaufTests", "BoardtermineLesenTests", "TermineBeimDuplizierenTests", "BoardterminApiTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/Boards/Spaltenwechsel*.cs"
+wirkung = "thema"
+thema = "Spaltenwechsel"
+direkt = ["SpaltenwechselUeberDieApiTests", "NurSichtbaresTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/Api/Abfragewerte.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+direkt = ["AufgabenlisteUeberDieApiTests", "SpaltenwechselUeberDieApiTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/Boards/Termineendpunkt.cs"
 wirkung = "thema"

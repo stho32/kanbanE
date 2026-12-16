@@ -138,6 +138,10 @@ internal sealed partial class Beschreibungspruefung
             new("/api/aufgaben", "/api/aufgaben", "?limit=1",
                 [.. new[] { "board", "spalte", "klasse", "signal", "zustaendige", "label", "nach", "limit" }
                     .Select(name => new Einzelparameter(name, "lesen.filter-ungueltig", "1", "1"))]),
+            // I0043: wie die Liste der Aufgaben — eine doppelte Angabe gehört zur Form (Namen vor Werten); die Wertprüfungen stehen in SpaltenwechselUeberDieApiTests.
+            new("/api/boards/{slug}/spaltenwechsel", "/api/boards/vertrag/spaltenwechsel", "?limit=1",
+                [.. new[] { "aufgabe", "ab", "bis", "nachSpalte", "nach", "limit" }
+                    .Select(name => new Einzelparameter(name, "lesen.filter-ungueltig", "1", "1"))]),
             new(NummernkreiseApi.Pfad, NummernkreiseApi.Pfad, "?seite=1", [new Zahlparameter("seite", "lesen.seite-ungueltig", 1, 100000)]),
             new(Endpunktgrenzen.Pfad, Endpunktgrenzen.Pfad, Endpunktgrenzen.Kurz,
                 [new Einzelparameter("weg", Endpunktgrenzen.Fehlerwert, "/api/boards", "/api/benutzer"),

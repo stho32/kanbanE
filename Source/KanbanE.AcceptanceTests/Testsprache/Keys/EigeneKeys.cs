@@ -231,6 +231,8 @@ internal sealed partial class EigeneKeys(
             "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte", "GET /api/boards/{slug}/berichtsbasis",
             // I0079 R00129 K2: die Termine eines Boards lesen auch Agenten mit Key; Setzen: seit I0046 auch der Key als eigene Person.
             "GET /api/boards/{slug}/termine",
+            // I0043 R00157: die Spaltenwechsel eines Boards lesen auch Agenten mit Key.
+            "GET /api/boards/{slug}/spaltenwechsel",
             // I0081 R00131: die Fever-Einstellung eines Boards lesen auch Agenten mit Key; Setzen (PATCH) bleibt Sitzungsweg.
             "GET /api/boards/{slug}/fever",
             // R00132 (I0078) fügt keinen Key-Weg hinzu: Binden und Lösen sind Sitzungswege, die Anwendungen des Boards liest der Key mit dem Board selbst (GET /api/boards/{slug}).
