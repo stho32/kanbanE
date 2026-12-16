@@ -53,6 +53,17 @@ class FallbuchTests(unittest.TestCase):
                 pflicht = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
                 self.assertIn("KanbanE.BL.IntegrationTests.Ereignisse.Nachtragen.NachtragenAnlegenTests", pflicht)
 
+    def test_neuer_aufgabenweg_ohne_board_waehlt_die_abtastungen_aller_wege_auch_bei_knappem_budget(self):
+        # #98 (B1604): ein neuer Weg in einer Aufgaben-Endpunktdatei muss die Listen der Wege sehen — Key-Wege, falsche Methode, Superadmin, Eingeladener.
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        plan = gate.auswahl(["Source/KanbanE.Web/Aufgaben/Aufgabenohneboardendpunkt.cs"], klassen, regeln, zeiten, budget=1, worker=1)
+        pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
+        for klasse in ["ApiKeyAnlegenTests", "FalscheMethodeTests", "LesewegeDesSuperadminTests", "SchreibwegeDesSuperadminTests", "EingeladenerSiehtNurTests"]:
+            with self.subTest(klasse=klasse):
+                self.assertIn(klasse, pflicht)
+
     def test_kreissichtbarkeit_waehlt_die_aufgabenlese_integration_auch_bei_knappem_budget(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())

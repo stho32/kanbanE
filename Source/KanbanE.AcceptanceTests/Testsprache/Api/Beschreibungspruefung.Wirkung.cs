@@ -24,6 +24,7 @@ internal sealed partial class Beschreibungspruefung
         ["DELETE /api/wer/keys/{id}"] = ("eigen", "eigene Keys, nur Sitzung"),
         ["PUT /api/wer/passwort"] = ("eigen", "eigenes Passwort, auch bei Passwortpflicht"),
         ["POST /api/boards"] = ("offen", "legt ein eigenes Board an, der Anleger wird Administrator"),
+        ["POST /api/aufgaben/ohne-board"] = ("offen", "Aufgabe ohne Board: ohne Board gibt es kein Boardrecht zu prüfen, die Aufgabe gehört ihrem Anleger (R00154, PO #98 Frage 1)"),
         ["POST /api/personen"] = ("offen", "Instanz-Person, kein Boardweg (PO #89 Frage 1)"),
         ["PUT /api/personen/{kuerzel}/zustand"] = ("offen", "Instanz-Person, kein Boardweg (PO #89 Frage 1)"),
         ["POST /api/sitzung"] = ("anonym", "Anmelden"),
@@ -170,7 +171,7 @@ internal sealed partial class Beschreibungspruefung
         var kurz = BeschreibungApi.LiesJson(await _api.ListeAsync()).GetProperty("endpunkte").EnumerateArray().ToArray();
         var ohneBoardbezug = kurz.Where(eintrag => Feld(eintrag, "wirkung") is "eigen" or "offen" or "anonym")
             .ToDictionary(eintrag => $"{Text(eintrag, "methode")} {BeschreibungApi.OhneRoutenbedingung(Text(eintrag, "pfad"))}", eintrag => Text(eintrag, "wirkung"));
-        Assert.That(ohneBoardbezug, Has.Count.EqualTo(11 + 9 + 2 + 5), "Positivkontrolle: die feste Liste hat 11 Schreibwege und 16 lesende Wege");
+        Assert.That(ohneBoardbezug, Has.Count.EqualTo(12 + 9 + 2 + 5), "Positivkontrolle: die feste Liste hat 12 Schreibwege und 16 lesende Wege");
         var abweichungen = ohneBoardbezug.Where(weg => !FesteListe.TryGetValue(weg.Key, out var festgelegt) || festgelegt.Wirkung != weg.Value)
             .Select(weg => weg.Key + " " + weg.Value);
         Assert.That(abweichungen, Is.Empty, "jeder Weg mit eigen, offen oder anonym steht mit Grund in der festen Liste");

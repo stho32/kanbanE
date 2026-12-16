@@ -257,6 +257,12 @@ BoardLoeschenApiTests = [
     "Source/KanbanE.BL/Aufgaben/Lesen/**/*.cs",
     "Source/KanbanE.BL/Boards/Platzierung/**/*.cs",
 ]
+# #98: ein neuer Aufgabenweg ohne Boardbezug muss in der Wegliste des Eingeladenen stehen oder dort mit Grund fehlen; Rang 0 statt Themenrang.
+EingeladenerSiehtNurTests = [
+    "Source/KanbanE.Web/Aufgaben/*ndpunkt.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+]
 # #35: die Abtastungen der Superadmin-Wege (Lese- und Schreibwege, Wirkungsbeschreibung) kennen jeden neuen Aufgabenweg; Rang 0 statt Themenrang.
 LesewegeDesSuperadminTests = [
     "Source/KanbanE.Web/Aufgaben/*ndpunkt.cs",

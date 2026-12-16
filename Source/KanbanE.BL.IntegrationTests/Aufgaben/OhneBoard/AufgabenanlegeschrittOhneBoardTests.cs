@@ -229,6 +229,90 @@ public sealed class AufgabenanlegeschrittOhneBoardTests
         Assert.That(await LetzteAsync(welt, "entwicklung"), Is.EqualTo(2), "der Zähler ging mit zurück");
     }
 
+    // B1601 (Angriffsmatrix I0098 V2): zehn Anlagen mit Board, fünf erste Plätze boardloser Aufgaben und fünf weitere boardlose Anlagen laufen gleichzeitig; der Kreis vergibt
+    // genau die Nummern 1 bis 15, ohne Lücke und ohne Doppel — nur das Anlegen mit Board und der erste Platz zählen.
+    [Test]
+    public async Task Wenn_zehn_Anlagen_fuenf_erste_Plaetze_und_fuenf_boardlose_Anlagen_gleichzeitig_laufen_dann_tragen_die_15_Nummern_1_bis_15_und_der_Zaehler_steht_auf_15()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var entwicklung = await welt.MiLegtAnAsync("Entwicklung");
+        var boardlose = new List<Guid>();
+        for (var index = 0; index < 5; index++)
+        {
+            boardlose.Add(await LegeBoardloseAufgabeAnAsync(welt));
+        }
+
+        var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var anlegen = Anlegen(welt);
+        var aufgaben = new List<Task>();
+        for (var index = 0; index < 10; index++)
+        {
+            var titel = $"mit Board {index}";
+            aufgaben.Add(Task.Run(async () =>
+            {
+                await start.Task;
+                await anlegen.AusfuehrenAsync(welt.Mi, new Aufgabenanfrage(titel, "entwicklung", ["mi"], null));
+            }));
+        }
+
+        foreach (var id in boardlose)
+        {
+            aufgaben.Add(Task.Run(async () =>
+            {
+                await start.Task;
+                await LegeAufAsync(welt, new Aufgabenanlegeschritt(), entwicklung, id);
+            }));
+        }
+
+        for (var index = 0; index < 5; index++)
+        {
+            aufgaben.Add(Task.Run(async () =>
+            {
+                await start.Task;
+                await LegeBoardloseAufgabeAnAsync(welt);
+            }));
+        }
+
+        start.SetResult();
+        await Task.WhenAll(aufgaben);
+
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Aufgabe WHERE Nummer IS NOT NULL;"), Is.EqualTo(15));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT CAST(MIN(Nummer) AS INT) FROM dbo.Aufgabe;"), Is.EqualTo(1));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(DISTINCT Nummer) FROM dbo.Aufgabe WHERE Nummer IS NOT NULL;"), Is.EqualTo(15));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT CAST(MAX(Nummer) AS INT) FROM dbo.Aufgabe;"), Is.EqualTo(15));
+        Assert.That(await LetzteAsync(welt, "entwicklung"), Is.EqualTo(15));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Aufgabe WHERE Nummer IS NULL;"), Is.EqualTo(5), "die fünf neuen boardlosen Aufgaben haben keine Nummer");
+    }
+
+    // B1601 (Angriffsmatrix I0098 V8): eine gelöschte Nummer wird nie wieder vergeben — der Zähler steht in einer eigenen Zeile und kennt keine Aufgaben, nie MAX+1.
+    [Test]
+    public async Task Wenn_die_Aufgabe_mit_der_hoechsten_Nummer_geloescht_wird_dann_bekommt_die_naechste_Anlage_die_Nummer_danach_und_nicht_die_geloeschte()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        await welt.MiLegtAnAsync("Entwicklung");
+        var anlegen = Anlegen(welt);
+        Guid hoechste = default;
+        for (var index = 1; index <= 3; index++)
+        {
+            var ergebnis = (Aufgabenanlageergebnis.AufgabeAngelegt)await anlegen.AusfuehrenAsync(welt.Mi, new Aufgabenanfrage($"Aufgabe {index}", "entwicklung", ["mi"], null));
+            hoechste = ergebnis.Aufgabe.Id;
+        }
+
+        await Datenbank.FuehreAusAsync(welt.Verbindung, "ALTER TABLE dbo.AufgabeEreignis DISABLE TRIGGER ALL; ALTER TABLE dbo.Spaltenwechsel DISABLE TRIGGER ALL;");
+        await Datenbank.FuehreAusAsync(welt.Verbindung, $"""
+            DELETE FROM dbo.Spaltenwechsel WHERE AufgabeId = '{hoechste}';
+            DELETE FROM dbo.AufgabeEreignis WHERE AufgabeId = '{hoechste}';
+            DELETE FROM dbo.Platz WHERE AufgabeId = '{hoechste}';
+            DELETE FROM dbo.AufgabeZustaendige WHERE AufgabeId = '{hoechste}';
+            DELETE FROM dbo.Aufgabe WHERE Id = '{hoechste}';
+            """);
+        await Datenbank.FuehreAusAsync(welt.Verbindung, "ALTER TABLE dbo.AufgabeEreignis ENABLE TRIGGER ALL; ALTER TABLE dbo.Spaltenwechsel ENABLE TRIGGER ALL;");
+        var vierte = (Aufgabenanlageergebnis.AufgabeAngelegt)await anlegen.AusfuehrenAsync(welt.Mi, new Aufgabenanfrage("Aufgabe 4", "entwicklung", ["mi"], null));
+
+        Assert.That(vierte.Aufgabe.Nummer, Is.EqualTo(4), "MAX+1 hätte 3 vergeben");
+        Assert.That(await LetzteAsync(welt, "entwicklung"), Is.EqualTo(4));
+    }
+
     private static AufgabeAnlegen Anlegen(Boardwelt welt) => new(welt.Verbindung, welt.Uhr, new AufzeichnenderVerteiler(welt.Verbindung), Guid.NewGuid);
 
     private static async Task<IReadOnlyList<Guid>> LegeAufgabenAnAsync(Boardwelt welt, string board, int anzahl)

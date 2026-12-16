@@ -248,6 +248,8 @@ internal sealed partial class EigeneKeys(
             "POST /api/aufgaben/{guid}/teilaufgaben/entfernen", "POST /api/aufgaben/{guid}/teilaufgaben/wiederherstellen",
             "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen",
             "PUT /api/aufgaben/{guid}/fortschritt", "DELETE /api/aufgaben/{guid}/fortschritt",
+            // I0098 R00154 (ADR-0108): die Aufgabe ohne Board anlegen läuft mit Sitzung und mit Key.
+            "POST /api/aufgaben/ohne-board",
             // I0122: Commit-Verweise hinterlegen (R00138) liest und schreibt mit Sitzung und mit Key.
             "POST /api/aufgaben/{guid}/commits",
             // I0238 F0056: der Ereignisstrom liest auch mit Key (R00107 K2, ADR-0068).
