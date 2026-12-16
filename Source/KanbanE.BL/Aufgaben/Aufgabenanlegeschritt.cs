@@ -52,6 +52,38 @@ internal sealed class Aufgabenanlegeschritt
         }
     }
 
+    // Haltepunkte für Wettlauf- und Abbruchproben (Angriffsmatrix I0098 V5, V6): nach der Sperre der Aufgabenzeile, vor dem Zähler; nach dem Eintragen der Nummer.
+    internal Func<CancellationToken, Task> NachDerSperre { get; init; } = _ => Task.CompletedTask;
+
+    internal Func<CancellationToken, Task> NachDerNummer { get; init; } = _ => Task.CompletedTask;
+
+    // Die Aufgabe ohne Board (ADR-0108 Festlegung 3): Aufgabe, Zuständige und `aufgabe.angelegt` ohne Board. Kein Platz, kein Zugang, kein Zähler — die Nummer kommt erst
+    // beim ersten Platz (NummeriereWennNochKeineAsync). Rechte prüft der Aufrufer, hier gibt es kein Board, dessen Recht zu prüfen wäre.
+    public async Task LegeOhnePlatzAnAsync(SqlTransaktion tx, Guid id, AngemeldeterBenutzer benutzer, string titel, IReadOnlyList<int> zustaendigePersonIds,
+        Zeitangabe zeit, CancellationToken ct)
+    {
+        await _aufgaben.EinfuegenAsync(tx, id, titel, zustaendigePersonIds, benutzer.Id, zeit.GeschriebenAm, ct);
+        await _ereignisse.AufgabeOhneBoardAngelegtAnhaengenAsync(tx, id, benutzer, titel, zustaendigePersonIds, zeit, ct);
+    }
+
+    // Der erste Platz einer Aufgabe (ADR-0108 Festlegung 4, Aufrufer: das Auflegen auf ein Board, I0129): als letzter Schreibvorgang der Transaktion, nach dem Platz.
+    // Unter der Sperre der Aufgabenzeile entscheidet sich, ob die Aufgabe schon eine Nummer trägt: dann bleibt sie, ohne Zählerschritt; sonst zieht die Aufgabe genau eine Nummer
+    // aus dem Kreis des Zielboards, und das Eintragen trifft genau die eine Zeile ohne Nummer.
+    public async Task<long> NummeriereWennNochKeineAsync(SqlTransaktion tx, Anlageort ort, Guid aufgabeId, CancellationToken ct)
+    {
+        var stand = await _aufgaben.SperreNummerAsync(tx, aufgabeId, ct) ?? throw new InvalidOperationException("Die Aufgabe, die eine Nummer bekommen soll, gibt es nicht.");
+        await NachDerSperre(ct);
+        if (stand.Nummer is long vorhanden)
+        {
+            return vorhanden;
+        }
+
+        var nummer = await _nummernkreise.NaechsteAsync(tx, ort.KreisId, ct);
+        await _aufgaben.NummerEintragenAsync(tx, aufgabeId, ort.KreisId, nummer, ct);
+        await NachDerNummer(ct);
+        return nummer;
+    }
+
     public async Task<long> NummeriereAsync(SqlTransaktion tx, Anlageort ort, Guid id, CancellationToken ct)
     {
         var nummer = await _nummernkreise.NaechsteAsync(tx, ort.KreisId, ct);

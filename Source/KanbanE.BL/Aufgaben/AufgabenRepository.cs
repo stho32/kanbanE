@@ -261,11 +261,20 @@ internal sealed class AufgabenRepository
          WHERE Id = @AufgabeId;
         """;
 
+    // Eine Nummer wird höchstens einmal geschrieben (ADR-0108 Festlegung 4): wer sie schon trägt, trifft keine Zeile, und der Aufrufer bricht ab.
     private const string TrageNummerEin = """
         UPDATE dbo.Aufgabe
            SET NummernkreisId = @KreisId,
                Nummer = @Nummer
-         WHERE Id = @Id;
+         WHERE Id = @Id
+           AND Nummer IS NULL;
+        """;
+
+    // Die Zeile der Aufgabe bleibt bis zum Ende der Transaktion gesperrt: zwei erste Plätze derselben Aufgabe laufen nacheinander, der zweite sieht die Nummer des ersten.
+    private const string SperreNummer = """
+        SELECT a.NummernkreisId, a.Nummer
+          FROM dbo.Aufgabe a WITH (UPDLOCK, ROWLOCK)
+         WHERE a.Id = @AufgabeId;
         """;
 
     public async Task EinfuegenAsync(SqlTransaktion transaktion, Guid id, string titel, IReadOnlyList<int> zustaendigePersonIds, int benutzerId,
@@ -322,10 +331,25 @@ internal sealed class AufgabenRepository
         await transaktion.FuehreAusAsync(FuegeLabelsEin + string.Join(",\n", zeilen) + ";", parameter, ct);
     }
 
+    // Der einzige Ort, der `Aufgabe.Nummer` schreibt (ADR-0108 Festlegung 1). Trifft das Eintragen nicht genau eine Zeile, war die Nummer schon vergeben oder die Aufgabe fehlt:
+    // der Wurf rollt die Transaktion samt Zähler zurück, eine Nummer wird nie ohne ihre Aufgabe verbraucht.
     public async Task NummerEintragenAsync(SqlTransaktion transaktion, Guid id, int kreisId, long nummer, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@Id", id), new("@KreisId", kreisId), new("@Nummer", nummer)];
-        await transaktion.FuehreAusAsync(TrageNummerEin, parameter, ct);
+        var zeilen = await transaktion.FuehreAusAsync(TrageNummerEin, parameter, ct);
+        var hatGenauEineZeileGetroffen = zeilen == 1;
+        if (!hatGenauEineZeileGetroffen)
+        {
+            throw new InvalidOperationException("Die Nummer der Aufgabe ließ sich nicht eintragen: die Aufgabe fehlt oder trägt schon eine Nummer.");
+        }
+    }
+
+    // Die Nummer, die die Aufgabe heute trägt (beide leer, solange sie noch keinen Platz hatte); null, wenn es die Aufgabe nicht gibt.
+    public async Task<Aufgabennummernstand?> SperreNummerAsync(SqlTransaktion transaktion, Guid id, CancellationToken ct)
+    {
+        var staende = await transaktion.LiesAsync(SperreNummer, [new("@AufgabeId", id)],
+            leser => new Aufgabennummernstand(leser.IsDBNull(0) ? null : leser.GetInt32(0), leser.IsDBNull(1) ? null : leser.GetInt64(1)), ct);
+        return staende.SingleOrDefault();
     }
 
     public async Task<GesperrterAufgabenstand?> SperreStandAsync(SqlTransaktion transaktion, Guid id, CancellationToken ct)

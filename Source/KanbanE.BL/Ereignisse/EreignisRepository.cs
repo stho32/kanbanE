@@ -164,6 +164,22 @@ internal sealed class EreignisRepository
             GeschriebenAm: anlage.Zeit.GeschriebenAm);
     }
 
+    // Die Aufgabe ohne Board (ADR-0108 Festlegung 3): dieselbe Art, aber ohne Board in der Zeile und ohne `boardId`/`spalteId` im Wert; es gibt weder Platz noch Strommeldung.
+    public async Task AufgabeOhneBoardAngelegtAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer, string titel,
+        IReadOnlyList<int> zustaendigePersonIds, Zeitangabe zeit, CancellationToken ct)
+    {
+        const string art = "aufgabe.angelegt";
+        var wert = JsonSerializer.Serialize(new AngelegtOhneBoardWert(titel, zustaendigePersonIds));
+        Abfrageparameter[] parameter =
+        [
+            new("@Zeitpunkt", zeit.Zeitpunkt), new("@GeschriebenAm", zeit.GeschriebenAm), new("@Nachgetragen", zeit.Nachgetragen),
+            new("@BenutzerId", benutzer.Id), new("@Art", art),
+            new("@AufgabeId", aufgabeId), new("@BoardId", DBNull.Value), new("@AlterWert", DBNull.Value), new("@NeuerWert", wert),
+            new("@PersonId", OptionaleId(benutzer.HandelndePersonId))
+        ];
+        await transaktion.LiesAsync(FuegeAufgabeAngelegtAn, parameter, leser => leser.GetInt64(0), ct);
+    }
+
     // Der neue Text steht vollständig in der Zeile, ohne alten Wert; Benutzer und Person per Primärschlüssel (ADR-0048 Entscheidung 7).
     public async Task<long> AufgabeBeschreibungAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
         string text, DateTimeOffset zeitpunkt, CancellationToken ct)
@@ -692,6 +708,8 @@ internal sealed class EreignisRepository
         var nummern = await tx.LiesAsync(FuegeBoardereignisAn, parameter, leser => leser.GetInt64(0), ct);
         return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
     }
+
+    private sealed record AngelegtOhneBoardWert(string titel, IReadOnlyList<int> zustaendigeIds);
 
     private sealed record AngelegtWert(string titel, IReadOnlyList<int> zustaendigeIds, int boardId, int spalteId,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? key);
