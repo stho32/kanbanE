@@ -84,8 +84,12 @@ internal sealed partial class KeyAufrufe
         Assert.That(ohneRueckfall.Status, Is.EqualTo(401), "B8d: falscher Key fällt nie aufs Cookie zurück");
         var leer = await Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/boards", Cookie: mi, Autorisierung: ""));
         Assert.That(leer.Status, Is.EqualTo(401), "B8e: leere Authorization zählt als Ausweis ohne Wert");
-        var sitzungsweg = await RufeAsync("PUT", "/api/boards/entwicklung/rechte/mi", Factory, sa, "{\"stufe\":\"administrator\"}");
+        var vorher = await ZustandAsync();
+        var sitzungsweg = await RufeAsync("GET", "/api/boards/entwicklung/rechte", Factory, sa);
         ApiKeyApi.PruefeAbgewiesen(sitzungsweg, 403, Sitzungskopf);
+        var selbstBefoerderung = await RufeAsync("PUT", "/api/boards/entwicklung/rechte/mi", Factory, sa, "{\"stufe\":\"administrator\"}");
+        ApiKeyApi.PruefeAbgewiesen(selbstBefoerderung, 403, "recht.fehlt");
+        Assert.That(await ZustandAsync(), Is.EqualTo(vorher), "Das Cookie des Superadmin gibt mi keine höheren Rechte");
     }
 
     // K4, A6, K12: ein Entzug wirkt beim nächsten Aufruf, die Rückgabe auch; ein Stufenwechsel schlägt auf das Schreiben durch.

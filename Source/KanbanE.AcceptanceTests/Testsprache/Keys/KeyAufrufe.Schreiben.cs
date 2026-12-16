@@ -291,7 +291,7 @@ internal sealed partial class KeyAufrufe
         Assert.That(await ZustandAsync(), Is.EqualTo(vorher), "nichts geändert");
     }
 
-    // B2, B3, B4, K3: der Ausweis, die Rechte, die Instanz und die Pflege der Menschen bleiben mit Key 403 — vor dem Körper, ohne Zustandswechsel.
+    // B2, B3, B4, K3: Rechte lesen erfordert eine Sitzung, zum Ändern fehlt mi die Administratorstufe (ADR-0101).
     public async Task DannBleibenAusweisRechteUndInstanzMitKeyZuAsync()
     {
         var vorher = await ZustandAsync();
@@ -300,19 +300,24 @@ internal sealed partial class KeyAufrufe
         [
             ("POST", "/api/wer/keys", Factory), ("GET", "/api/wer/keys", Factory), ("PUT", "/api/wer/passwort", Factory), ("PATCH", "/api/wer/vorlieben", Factory),
             ("DELETE", "/api/sitzung", Factory), ("POST", "/api/boards/entwicklung/benutzt", Factory), ("GET", "/api/boards/entwicklung/rechte", Factory),
-            ("PUT", "/api/boards/entwicklung/rechte/mi", Factory), ("DELETE", "/api/boards/entwicklung/rechte/mi", Factory),
             ("PUT", "/api/boards/entwicklung/transkripte", Factory), ("DELETE", "/api/boards/entwicklung/transkripte", Factory),
             ("PUT", "/api/personen/entw/zustand", Factory), ("POST", "/api/personen/entw/anmeldung", Factory), ("PUT", "/api/personen/entw/kuerzel", Factory),
             ("GET", "/api/personen/entw/kuerzel-folgen", Factory), ("POST", "/api/benutzer", Admin), ("PUT", "/api/benutzer/mi/passwort", Admin),
             ("POST", "/api/signale", Admin), ("PUT", "/api/ablage", Admin), ("PUT", "/api/transkripte/vorgabe", Admin), ("POST", "/api/git-remotes", Admin),
             ("GET", "/api/benutzer", Admin), ("POST", "/api/einrichtung/ablage", Admin)
         ];
-        foreach (var (methode, pfad, bearer) in wege)
+        foreach (var koerper in new[] { null, "{", gross })
         {
-            foreach (var koerper in new[] { null, "{", gross })
+            foreach (var (methode, pfad, bearer) in wege)
             {
                 var antwort = await RufeAsync(methode, pfad, bearer, inhalt: koerper);
                 ApiKeyApi.PruefeAbgewiesen(antwort, 403, Sitzungskopf);
+            }
+
+            foreach (var methode in new[] { "PUT", "DELETE" })
+            {
+                var antwort = await RufeAsync(methode, "/api/boards/entwicklung/rechte/mi", Factory, inhalt: koerper);
+                ApiKeyApi.PruefeAbgewiesen(antwort, 403, "recht.fehlt");
             }
         }
 
