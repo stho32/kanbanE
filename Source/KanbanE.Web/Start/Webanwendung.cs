@@ -215,6 +215,7 @@ internal static class Webanwendung
             new Stromplaetze(konfiguration.BenutzerStroeme, konfiguration.BenutzerKeyStroeme), app.Lifetime.ApplicationStopping,
             TimeSpan.FromSeconds(konfiguration.HerzschlagInSekunden)).Bilde(app);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
+        Aufgabenohneboardendpunkt.Bilde(app, new KanbanE.BL.Aufgaben.OhneBoard.AufgabeOhneBoardAnlegen(konfiguration.Datenbank, TimeProvider.System, Guid.NewGuid));
         Schnelleingabeendpunkt.Bilde(app, new SchnelleingabeVorschau(konfiguration.Datenbank, TimeProvider.System));
         Aufgabenleseendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank, TimeProvider.System));
         Aufgabenlisteendpunkt.Bilde(app, new AufgabenSeiteLesen(konfiguration.Datenbank));

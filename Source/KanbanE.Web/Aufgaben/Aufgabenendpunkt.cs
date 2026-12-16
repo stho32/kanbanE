@@ -121,7 +121,7 @@ internal static class Aufgabenendpunkt
         return (false, feld.GetString());
     }
 
-    private static (bool IstUnlesbar, IReadOnlyList<string>? Kuerzel) LiesZustaendige(JsonElement wurzel)
+    internal static (bool IstUnlesbar, IReadOnlyList<string>? Kuerzel) LiesZustaendige(JsonElement wurzel)
     {
         var fehlt = !wurzel.TryGetProperty("zustaendige", out var feld) || feld.ValueKind == JsonValueKind.Null;
         if (fehlt)
@@ -176,7 +176,7 @@ internal static class Aufgabenendpunkt
         Aufgabenanlageergebnis.OhneBoard => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "board.fehlt"),
         Aufgabenanlageergebnis.UnzulaessigeSpalte spalte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "spalte.ungueltig", spalte.BoardId),
         Aufgabenanlageergebnis.UnbekannteZustaendige unbekannte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "zustaendige.unbekannt", unbekannte.BoardId),
-        Aufgabenanlageergebnis.StillgelegteZustaendige stillgelegte => WeiseStillgelegteAb(kontext, benutzer, stillgelegte),
+        Aufgabenanlageergebnis.StillgelegteZustaendige stillgelegte => WeiseStillgelegteAb(kontext, benutzer, stillgelegte.Kuerzel, stillgelegte.BoardId),
         Aufgabenanlageergebnis.FeldAbgelehnt feld => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, feld.Code, feld.BoardId),
         Aufgabenanlageergebnis.OhneNachtragsrecht ohneRecht => Weise(kontext, benutzer, StatusCodes.Status403Forbidden, Nachtragscodes.RechtFehlt, ohneRecht.BoardId),
         Aufgabenanlageergebnis.ZeitpunktAbgewiesen abgewiesen => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, abgewiesen.Grund, abgewiesen.BoardId),
@@ -225,7 +225,7 @@ internal static class Aufgabenendpunkt
 
     // Die Zeile nennt den Benutzer, das Board nur, wenn der Interactor es dem Menschen zugestanden hat (ID, nie Slug oder Titel), und die fehlende Aufgabe.
     // Eine übergroße Anfrage ist wie bei den anderen Endpunkten eine Warnung, jede andere Abweisung Information.
-    private static IResult Weise(HttpContext kontext, AngemeldeterBenutzer benutzer, int status, string grund, int? boardId = null)
+    internal static IResult Weise(HttpContext kontext, AngemeldeterBenutzer benutzer, int status, string grund, int? boardId = null)
     {
         ProtokolliereAbweisung(benutzer, status, grund, boardId);
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
@@ -249,13 +249,13 @@ internal static class Aufgabenendpunkt
     }
 
     // Die Antwort nennt genau die gesendeten, formgeprüften Kürzel in Eingabereihenfolge: kein Name, keine Id, kein Zustand anderer Personen.
-    private static IResult WeiseStillgelegteAb(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenanlageergebnis.StillgelegteZustaendige stillgelegte)
+    internal static IResult WeiseStillgelegteAb(HttpContext kontext, AngemeldeterBenutzer benutzer, Kuerzelliste stillgelegte, int? boardId)
     {
         const string grund = "zustaendige.stillgelegt";
-        ProtokolliereAbweisung(benutzer, StatusCodes.Status400BadRequest, grund, stillgelegte.BoardId);
+        ProtokolliereAbweisung(benutzer, StatusCodes.Status400BadRequest, grund, boardId);
         Abweisung.Merke(kontext, grund);
-        var kuerzel = new List<string>(stillgelegte.Kuerzel.Kuerzelanzahl);
-        foreach (var eintrag in stillgelegte.Kuerzel)
+        var kuerzel = new List<string>(stillgelegte.Kuerzelanzahl);
+        foreach (var eintrag in stillgelegte)
         {
             kuerzel.Add(eintrag);
         }
