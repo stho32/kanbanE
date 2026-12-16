@@ -1,6 +1,8 @@
 using System.Reflection;
 using System.Xml.Linq;
+using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Ansicht;
+using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using Microsoft.Data.SqlClient;
 
@@ -45,7 +47,7 @@ public sealed class KartenmetadatenLeseaufwandTests
         var spalte = Boardwelt.Spalte(board, "Zu erledigen").Id;
 
         const int seitengroesse = 50;
-        var zeilen = await GeleseneFortschrittszeilenAsync(welt.Verbindung, board.Id, spalte, seitengroesse);
+        var zeilen = await GeleseneFortschrittszeilenAsync(welt.Verbindung, welt.Mi, board.Id, spalte, seitengroesse);
 
         Assert.That(zeilen, Is.InRange(seitengroesse, 2 * seitengroesse));
         TestContext.Out.WriteLine($"Fortschritt: {zeilen} gelesene Zeilen für {seitengroesse} Karten.");
@@ -59,7 +61,7 @@ public sealed class KartenmetadatenLeseaufwandTests
                    JOIN dbo.Benutzer b ON b.Id = a.AngelegtVonBenutzerId;
             """);
 
-    private static async Task<int> GeleseneFortschrittszeilenAsync(string ziel, int boardId, int spalteId, int seitengroesse)
+    private static async Task<int> GeleseneFortschrittszeilenAsync(string ziel, AngemeldeterBenutzer benutzer, int boardId, int spalteId, int seitengroesse)
     {
         var abfrage = typeof(BoardleseRepository).GetField("LiesErsteSeite", BindingFlags.NonPublic | BindingFlags.Static)
             ?.GetValue(null) as string;
@@ -71,6 +73,11 @@ public sealed class KartenmetadatenLeseaufwandTests
         befehl.Parameters.AddWithValue("@BoardId", boardId);
         befehl.Parameters.AddWithValue("@SpalteId", spalteId);
         befehl.Parameters.AddWithValue("@KartenMitFortsetzung", seitengroesse + 1);
+        foreach (var parameter in Sichtbarkeitsfilter.Parameter(benutzer))
+        {
+            befehl.Parameters.AddWithValue(parameter.Name, parameter.Wert);
+        }
+
         await using var leser = await befehl.ExecuteReaderAsync();
         Assert.That(await leser.NextResultAsync(), Is.True, "SQL Server liefert den tatsächlichen Ausführungsplan");
         Assert.That(await leser.ReadAsync(), Is.True);

@@ -87,16 +87,22 @@ internal sealed class BoardLoeschApi(Testinstanz instanz, string slug, string ti
         }
     }
 
-    public async Task PruefeAufgabeAsync(string cookie, Guid aufgabe, string nummer, string[] boardadressen)
+    // R00158, ADR-0112: die Aufgabe auf dem zweiten Board bleibt lesbar, aber der Kreis des gelöschten Boards gehört dem, der dieses Board sah: wer es nie sah (hier tk, nur auf
+    // „bau“), liest die Aufgabe über die Guid ohne Nummer, und die Rautenform des Kreises antwortet wie für einen Kreis, den es nicht gibt. Der Superadmin sieht jeden Kreis.
+    public async Task PruefeAufgabeOhneKreisAsync(string cookie, string superadmin, Guid aufgabe, string nummer, string[] boardadressen)
     {
         var api = new AufgabeApi(instanz);
         using var dokument = LiesJson(await api.LiesAsync(cookie, aufgabe.ToString("D")), 200);
-        using var ueberNummer = LiesJson(await LiesAufgabeAsync(nummer, cookie, null), 200);
-        Assert.That(ueberNummer.RootElement.GetRawText(), Is.EqualTo(dokument.RootElement.GetRawText()));
         var antwort = dokument.RootElement;
-        Assert.That(antwort.GetProperty("nummer").GetProperty("anzeige").GetString(), Is.EqualTo(nummer));
+        Assert.That(antwort.GetProperty("nummer").ValueKind, Is.EqualTo(JsonValueKind.Null), "tk sieht den Kreis des gelöschten Boards nicht");
         var boards = antwort.GetProperty("boards").EnumerateArray();
         Assert.That(boards.Select(board => board.GetProperty("slug").GetString()), Is.EqualTo(boardadressen));
+        PruefeGleicheAntwort(await LiesAufgabeAsync(nummer, cookie, null), await LiesAufgabeAsync($"{slug}#99", cookie, null), 404, "Kreis des gelöschten Boards wie unbekannter Kreis");
+
+        using var ueberSuperadmin = LiesJson(await api.LiesAsync(superadmin, aufgabe.ToString("D")), 200);
+        Assert.That(ueberSuperadmin.RootElement.GetProperty("nummer").GetProperty("anzeige").GetString(), Is.EqualTo(nummer), "der Superadmin sieht jeden Kreis");
+        using var ueberNummer = LiesJson(await LiesAufgabeAsync(nummer, superadmin, null), 200);
+        Assert.That(ueberNummer.RootElement.GetRawText(), Is.EqualTo(ueberSuperadmin.RootElement.GetRawText()));
     }
 
     public async Task PruefeNurHierAufgabeVerborgenAsync(Guid aufgabe, string nummer, string? cookie, string? key)

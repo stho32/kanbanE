@@ -90,7 +90,7 @@ internal sealed class Boardloeschung(Rechtevergabe welt, BoardLoeschApi api, Gui
             Assert.That(zeilen, Is.EqualTo(1), $"Die Aufgabe {karte} besteht weiter.");
         }
 
-        await api.PruefeAufgabeAsync(welt.Cookie("tk"), karten[1], "altsystem#2", ["bau"]);
+        await api.PruefeAufgabeOhneKreisAsync(welt.Cookie("tk"), welt.Cookie("sa"), karten[1], "altsystem#2", ["bau"]);
         await api.PruefeNurHierAufgabeVerborgenAsync(karten[0], "altsystem#1", welt.Cookie("sa"), null);
         await api.PruefeNurHierAufgabeVerborgenAsync(karten[2], "altsystem#3", welt.Cookie("sa"), null);
     }
