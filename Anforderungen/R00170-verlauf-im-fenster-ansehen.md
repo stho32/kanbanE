@@ -93,15 +93,25 @@ Als Mitarbeiterin `mi` möchte ich, dass der offene Verlauf neue Einträge ohne 
 ### Liste
 - [ ] **K1** Gegeben `entwicklung#1` aus R00169 K1, wenn `mi` im Fenster „Verlauf“ wählt, dann steht bis zur Antwort „Verlauf lädt …“, danach in dieser Folge „Auf Board „Entwicklung“ von „In Arbeit“ nach „Erledigt“ bewegt.“, „Auf Board „Entwicklung“ von „Zu erledigen“ nach „In Arbeit“ bewegt.“, „Titel geändert: „Login“ → „Login reparieren““ und „Aufgabe angelegt.“ mit „Titel: „Login““ und „Board: „Entwicklung“, Spalte: „Zu erledigen““, je mit `mi` und Name und einer Zeit „TT.MM.JJJJ, HH:MM Uhr“; der Satz „Der Verlauf wird noch nicht angezeigt.“ steht nirgends. (Browser gegen das echte Programm)
 - [ ] **K2** Gegeben `entwicklung#2` aus US-1 „Nachgetragen und über Key“, wenn `mi` den Verlauf öffnet, dann trägt „Aufgabe angelegt.“ die Marke „nachgetragen“ neben „01.03.2026, 09:00 Uhr“ und „Geschrieben am <TT.MM.JJJJ, HH:MM Uhr>“ der Schreibzeit, die Wörter „nachgetragen von“ stehen nirgends, und die Umbenennung nennt „entw“ mit Name „· über Key von“ „mi“ mit Name; die Einträge von `mi` nennen kein „über Key“. (Browser)
-- [ ] **K3** Gegeben `entwicklung#1` mit der Beschreibung auf 1 234 Zeichen gesetzt und danach geleert, der Fälligkeit von leer auf 24.12.2026 gesetzt und der Teilaufgabe „B“ als Aufgabe ausgegliedert, die nur auf „Personal“ liegt, wenn `jb` den Verlauf öffnet, dann stehen „Beschreibung entfernt.“, „Beschreibung geändert (1 234 Zeichen).“ (mit geschütztem Leerzeichen), „Fälligkeit geändert: keine → 24.12.2026“ und „Teilaufgabe „B“ ausgegliedert.“ ohne Nummer und ohne Verweis; derselbe Eintrag bei `mi` führt zur neuen Aufgabe. (Browser, abgetastet über die Sätze aller herstellbaren Arten)
+- [ ] **K3** Gegeben `entwicklung#1` mit der Beschreibung auf 1 234 Zeichen gesetzt und danach geleert, der Fälligkeit von leer auf 24.12.2026 gesetzt und der Teilaufgabe „B“ als Aufgabe ausgegliedert, die nur auf „Personal“ liegt, wenn `jb` den Verlauf öffnet, dann stehen „Beschreibung entfernt.“, „Beschreibung geändert (1 234 Zeichen).“ (mit geschütztem Leerzeichen), „Fälligkeit geändert: keine → 24.12.2026“ und „Teilaufgabe „B“ ausgegliedert.“ ohne Nummer und ohne Verweis (PO-Zeile 588); derselbe Eintrag heißt bei `mi` „Teilaufgabe „B“ als Aufgabe <Nummer> ausgegliedert.“ mit der Nummer der neuen Aufgabe so, wie sie in deren Kopf steht (`neueAufgabeNummer`), als Verweis, der die neue Aufgabe öffnet. (Browser, abgetastet über die Sätze aller herstellbaren Arten)
 
 ### Sichtbarkeit und Fremdtext
 - [ ] **K4** Gegeben `entwicklung#1` wurde auf „Personal“ gezogen und dort bewegt, und ihr Titel ist `<img src=x onerror="window.__x=1">` mit 250 Zeichen Länge, wenn `jb` den Verlauf öffnet, dann stehen oben zweimal „Auf einem anderen Board bewegt.“ mit Person und Zeit, „Personal“ steht nirgends in der Ansicht, der Titel erscheint als Text, auf 200 Zeichen gekürzt mit „…“, und `window.__x` ist nicht gesetzt. (Browser, Markerscan der Ansicht)
 
 ### Seiten, Fehler, Live
-- [ ] **K5** Gegeben eine Aufgabe mit 53 Einträgen, wenn `mi` den Verlauf öffnet und „Ältere laden“ wählt, dann stehen erst 50 Einträge und „Ältere laden“, während des Ladens „Ältere Einträge laden …“ bei Fokus am Knopf, danach 53 Einträge, „3 ältere Einträge geladen.“ und kein „Ältere laden“ mehr; mit 51 Einträgen heißt die Meldung „1 älterer Eintrag geladen.“. Rechenbeispiel: 53 − 50 (Vorgabe `limit`) = 3. (Browser)
+- [ ] **K5** Gegeben eine Aufgabe mit 53 Einträgen, wenn `mi` den Verlauf öffnet und „Ältere laden“ wählt, dann stehen erst 50 Einträge und „Ältere laden“, während des Ladens „Ältere Einträge laden …“ bei Fokus am Knopf, danach 53 Einträge, „3 ältere Einträge geladen.“ und kein „Ältere laden“ mehr, und der Fokus steht auf dem ersten neu angehängten Eintrag (dem 51.) (PO-Zeile 587); mit 51 Einträgen heißt die Meldung „1 älterer Eintrag geladen.“. Rechenbeispiel: 53 − 50 (Vorgabe `limit`) = 3. (Browser)
 - [ ] **K6** Gegeben das Fenster von `entwicklung#1` ist offen und das Programm beendet, wenn `mi` „Verlauf“ wählt, dann steht nur im Bereich der Ansicht „Der Verlauf konnte nicht geladen werden.“ mit „Erneut versuchen“, Kopf und Ansichtsmenü bleiben bedienbar; nach dem Neustart zeigt „Erneut versuchen“ die 4 Einträge aus K1; bricht das Programm erst vor „Ältere laden“ weg, steht „Ältere Einträge konnten nicht geladen werden.“ mit „Erneut versuchen“, und die 50 Einträge bleiben stehen. (Browser gegen das echte Programm)
 - [ ] **K7** Gegeben `mi` hat den Verlauf einer Aufgabe mit 53 Einträgen offen, alle 53 geladen und den Fokus auf dem Reiter „Verlauf“, wenn `sa` in einer zweiten Sitzung diese Aufgabe bewegt, dann steht ohne Neuladen oben der neue Eintrag, die Liste zeigt wieder die erste Seite (50 Einträge, „Ältere laden“ ist wieder da), es gibt keine Ansage, und der Fokus bleibt auf dem Reiter; eine Bewegung einer anderen Aufgabe ändert nichts. Rechenbeispiel: 54 Einträge, erste Seite 50, 4 hinter „Ältere laden“. (Browser, zwei Sitzungen)
+
+### Zuordnung zur Angriffsmatrix
+
+Die Proben stehen wörtlich in `Dokumentation/Sicherheit/Angriffsmatrix-I0113.md`; die Regeln der Liste (Sicht, Positivliste, Cursor) trägt R00169.
+
+| Kriterium | Muss-Zeilen der Matrix |
+|---|---|
+| K3 | G1, G2, J5 |
+| K4 | J1 |
+| nur Bubble | A10 (B1820) · J6 (B1818, B1820) |
 
 ## Betroffene Verzeichnisstruktur
 
@@ -138,17 +148,16 @@ Bubbles F0161 (WBS): B1814 Eintrag → Satz · B1815 Eintrag + Satz → Listenel
 
 ## Abhängigkeiten
 
-- Abhängig von: F0160 / R00169 (rot), I0100 Ansichten (gruen, R00048), I0099 Fenster (gruen), Artboard D0011 „Verlauf“ (gestalter, Freigabe product-owner).
+- Abhängig von: F0160 / R00169 (rot), I0100 Ansichten (gruen, R00048), I0099 Fenster (gruen), Artboard D0011 „Verlauf“ (freigegeben ohne Änderung, PO-Zeile 587).
 - Blockiert: nichts hart.
 
 ## Offene Fragen
 
-- Nummer der neuen Aufgabe im Satz „Teilaufgabe „<Text>“ als Aufgabe #<n> ausgegliedert.“: die Antwort trägt nur `neueAufgabeId`; bis der architekt entscheidet (WBS „Offene Fragen“, Verlauf der Karte (1)), prüft K3 im sichtbaren Fall nur den Verweis zur neuen Aufgabe.
-- Fokus, wenn „Ältere laden“ nach der letzten Seite wegfällt (WBS „Offene Fragen“, Verlauf der Karte (2)) — der gestalter zeichnet es.
+- keine. Die Nummer der neuen Aufgabe ist entschieden (PO-Zeile 588, Feld `neueAufgabeNummer` nach A00180 Nachtrag, K3), der Fokus nach der letzten Seite ebenso (PO-Zeile 587, K5).
 
 ## Manuelle Vorbereitungstätigkeiten
 
-- Artboard D0011 „Verlauf“ (gestalter) und Freigabe (product-owner) vor dem Bau.
+- keine mehr: Artboard D0011 „Verlauf“ gezeichnet (gestalter) und freigegeben (PO-Zeile 587).
 
 ## Manuelle Nachbereitungstätigkeiten
 
@@ -172,3 +181,5 @@ Verworfene Alternativen:
 **Drei Amigos (still, Empfehlung übernommen):** Leerzustand „Noch keine Einträge.“ → Bubble B1816 statt Kriterium (über die Anwendung nicht herstellbar: jede lesbare Aufgabe hat ihr Anlegen); unbekannte Art → Bubble B1814; Grenze 51 Einträge („1 älterer Eintrag“) → aufgenommen (K5); zwei schnelle Wechsel zwischen Aufgaben mit später Antwort → Bubble B1816 (verzögerter Fake); Doppelklick auf „Ältere laden“ → Bubble B1817.
 
 **Umfang** (gezählt aus der WBS): F0161 7 Bubbles, Aufwand-Untergrenze 14 (7 × 2, Hypothese je Bubble), mit `2-4` bis 16 (1 × 4 + 6 × 2).
+
+**Nachtrag 2026-12-16** (Karte #113, Lauf 113-planer-2, über `/anforderung review`; Grundlage PO `AI-Team/po-entscheidungen.md` Zeilen 587–588, Angriffsmatrix-I0113, A00180 Nachtrag): K3 nennt den Satz des Ausgliederns mit Nummer (`neueAufgabeNummer`) bei Sicht und ohne Nummer, Verweis und Id ohne Sicht; K5 nennt den Fokus auf dem ersten neu angehängten Eintrag, wenn „Ältere laden“ entfällt; Abschnitt „Zuordnung zur Angriffsmatrix“ neu; Offene Fragen, Abhängigkeiten und Vorbereitung (Artboard freigegeben) nachgezogen. Keine User Story geändert.
