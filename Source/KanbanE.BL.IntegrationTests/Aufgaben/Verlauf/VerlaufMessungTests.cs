@@ -3,10 +3,9 @@ using KanbanE.BL.IntegrationTests.Testhilfen;
 
 namespace KanbanE.BL.IntegrationTests.Aufgaben.Verlauf;
 
-// B1804 (I0113): Messung, kein Assert im Gate — nur auf Anforderung (`--filter Category=Messung`) und im Bericht des entwicklers. 10 000 Ereignisse einer Aufgabe über beide Tabellen; erste Seite und tiefe Seite
+// B1804 (I0113): Messung, kein Assert auf Zeit oder Lesezugriffe im Gate — die Werte stehen in der Ausgabe und im Bericht des entwicklers; die Klasse läuft mit (sonst fehlt ihr Ergebnis im Abgleich der Testauswahl). 10 000 Ereignisse einer Aufgabe über beide Tabellen; erste Seite und tiefe Seite
 // (Zeit, Nummer) mit limit 50. Über 50 ms oder 5 000 logischen Lesezugriffen je Seite wäre ein Index per Migration nötig.
 [TestFixture]
-[Explicit("Messung B1804, nur auf Anforderung")]
 [Category("Messung")]
 public sealed class VerlaufMessungTests
 {

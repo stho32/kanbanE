@@ -238,7 +238,7 @@ internal sealed partial class EigeneKeys(
             // R00132 (I0078) fügt keinen Key-Weg hinzu: Binden und Lösen sind Sitzungswege, die Anwendungen des Boards liest der Key mit dem Board selbst (GET /api/boards/{slug}).
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben (R00103 K3).
             "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id}/karten", "GET /api/boards/{slug}/info",
-            "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",
+            "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare", "GET /api/aufgaben/{guid}/verlauf",
             // I0031 F0047: die 19 Schreibwege (R00103 K13).
             "POST /api/boards", "POST /api/boards/{slug}/bewegen", "PUT /api/boards/{slug}/info", "POST /api/aufgaben", "PATCH /api/aufgaben/{guid}",
             "PUT /api/aufgaben/{guid}/herkunft/{element}", "DELETE /api/aufgaben/{guid}/herkunft/{element}", "PUT /api/aufgaben/{guid}/signale/{schluessel}",
