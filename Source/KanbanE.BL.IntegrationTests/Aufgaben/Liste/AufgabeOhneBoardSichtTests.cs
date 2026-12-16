@@ -78,6 +78,21 @@ public sealed class AufgabeOhneBoardSichtTests
         }
     }
 
+    [Test]
+    public async Task Wenn_die_Historie_Aufgaben_aufloest_dann_entspricht_die_Menge_je_Leser_der_Wahrheitstabelle()
+    {
+        var aufgaben = _lagen.Aufgaben.Values.ToList();
+        var angaben = new AufgabenangabenRepository();
+        foreach (var (name, benutzer) in Welt.Benutzerarten)
+        {
+            var sichtbar = await new SqlZugriff().MitVerbindungAsync(Welt.Verbindung,
+                sql => angaben.LiesSichtbareAsync(sql, benutzer, aufgaben, default));
+
+            var erwartet = _lagen.Aufgaben.Where(lage => _lagen.SiehtErwartet(lage.Key, name)).Select(lage => lage.Value);
+            Assert.That(sichtbar.Keys, Is.EquivalentTo(erwartet), $"Aufgaben der Historie für {name}");
+        }
+    }
+
     // B3/M11: der Nummernweg fragt dieselbe Frage; der Kreis der Werkbank ist für jeden sichtbar, der dort bearbeiten darf (Kreissichtbarkeit bleibt unverändert).
     [Test]
     public async Task B3_Der_Nummernweg_antwortet_fuer_die_Aufgaben_ohne_Board_wie_die_GUID()

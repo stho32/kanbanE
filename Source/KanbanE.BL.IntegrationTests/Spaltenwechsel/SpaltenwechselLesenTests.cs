@@ -339,7 +339,8 @@ public sealed class SpaltenwechselLesenTests
         Assert.That(Titel(sa, _w.Welt.AP), Is.EqualTo("aP"), "der Superadmin sieht aP");
         Assert.That(Titel(sa, _w.Welt.AV), Is.EqualTo("aV"), "der Superadmin sieht Verwaiste");
         Assert.That(Titel(sa, _w.Welt.AAR), Is.EqualTo("(Kennung)"), "auch der Superadmin sieht archivierte nicht (A00098)");
-        Assert.That(Titel(sa, _w.Welt.AGL), Is.EqualTo("(Kennung)"));
+        Assert.That(Titel(sa, _w.Welt.AGL), Is.EqualTo("aGL"), "nur auf gelöschtem Board: für den Superadmin ohne Board (R00172)");
+        Assert.That(sa.Single(zeile => zeile.Aufgabe.Id == _w.Welt.AGL).Aufgabe.IstSichtbar, Is.True);
     }
 
     // C5: der Name einer Spalte eines anderen Boards steht nie in der Antwort; entfernte Spalten behalten ihren Namen.

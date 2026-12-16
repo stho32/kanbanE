@@ -17,7 +17,7 @@ internal sealed class AufgabenangabenRepository
           FROM dbo.Aufgabe a
           LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
          WHERE a.Id IN (SELECT j.Id FROM OPENJSON(@Aufgaben) WITH (Id UNIQUEIDENTIFIER '$') j)
-           AND {{Aufgabensichtbarkeit.IstSichtbar("a.Id")}};
+           AND {{Aufgabensichtbarkeit.IstSichtbar("a")}};
         """;
 
     public async Task<IReadOnlyDictionary<Guid, Aufgabenangabe>> LiesSichtbareAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, IReadOnlyCollection<Guid> aufgaben, CancellationToken ct)
