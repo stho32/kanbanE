@@ -119,7 +119,8 @@ ausgang = 11
 # #286: Anlegen (380,28 s) und schmale Kopfzeile (P90: 254,73 s); Ansehen und Wechseln schon im Diff.
 # #292: BoardLoeschenApiTests wacht über die Boardwege und steht damit auch in dieser Diff-Liste (P90 der Vorlage: 254,73 s).
 # #310: Endpunkte und index.html ziehen drei Wächter hinzu (4140,54 + 3 × 254,731766 s).
-soll = 4904.74
+# #312: die Endpunkte ziehen auch den Routentest der Pfadwertregeln (8,39 s der Vorlage): 4904,74 + 8,39 s.
+soll = 4913.13
 
 [[fall]]
 name = "#11"

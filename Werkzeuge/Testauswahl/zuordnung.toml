@@ -144,6 +144,20 @@ ApiKeyAnlegenTests = [
     "Source/KanbanE.Web/ApiBeschreibung.cs",
     "Source/KanbanE.Web/ApiWege.cs",
 ]
+# #312: der Routentest der Pfadwertregeln (I0245) liest die Wegliste der Instanz und verlangt je Pfadparameter eine Zeile der Tabelle; #35 brachte
+# `/api/aufgaben/{kreis}/{nummer}` ohne Zeile, und keines der Gates von #35, #36 und #310 wählte ihn. Jede Registrierung oder Freigabe eines Wegs (die Muster
+# der Wegabtastungen), die Wegvorlagen im Protokoll und beide Hälften der Tabelle (Regeln, Routentest-Treiber) wählen ihn unkappbar.
+PfadwertregelnRoutentestTests = [
+    "Source/KanbanE.Web/**/*ndpunkt.cs",
+    "Source/KanbanE.Web/Anmeldung/*.cs",
+    "Source/KanbanE.Web/Wege/*.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiBeschreibung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+    "Source/KanbanE.Web/Protokoll/Pfadfeld.cs",
+    "Source/KanbanE.BL.Tests/Wege/Pfadwertregeln.cs",
+    "Source/KanbanE.AcceptanceTests/Testsprache/Api/Beschreibungspruefung.Pfadwertregeln.cs",
+]
 # #310: Die Agentenprobe gleicht die handelnden Personen mit dem Schema und die Schreibwege mit der laufenden Instanz ab.
 AlsAgentHandlungTests = [
     "Source/KanbanE.BL/Migrationen/**",

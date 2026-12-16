@@ -186,6 +186,7 @@
     "KanbanE.BL.Tests.Benutzer.Keys.SchluesselaufloesungTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.030, "tests": 3},
     "KanbanE.BL.Tests.Benutzer.Keys.SchluesselwertTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.011, "tests": 19},
     "KanbanE.AcceptanceTests.Testfaelle.Api.BeschreibungspruefungTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 29.75, "tests": 8},
+    "KanbanE.AcceptanceTests.Testfaelle.Api.PfadwertregelnRoutentestTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 8.392094, "tests": 1},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenFokusUndDarstellungImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 125.7973159, "tests": 15},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 596.4923217, "tests": 70},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenNachlesenImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 50.5250499, "tests": 6},

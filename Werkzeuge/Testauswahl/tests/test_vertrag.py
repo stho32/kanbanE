@@ -111,7 +111,23 @@ class FallbuchTests(unittest.TestCase):
                 plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
                 pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
                 self.assertLessEqual({"ApiKeyAnlegenTests", "VergebenesPasswortApiTests",
-                                      "AlsAgentHandlungTests", "SchreibwegeDesSuperadminTests"}, pflicht)
+                                      "AlsAgentHandlungTests", "SchreibwegeDesSuperadminTests",
+                                      "PfadwertregelnRoutentestTests"}, pflicht)
+
+    def test_pfadwertregeln_routentest_wird_bei_wegen_wegvorlagen_und_tabelle_unkappbar_gewaehlt(self):
+        # #312: #35 brachte `/api/aufgaben/{kreis}/{nummer}` ohne Zeile der Tabelle, und kein Gate wählte den Wächter.
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        dateien = ["Source/KanbanE.Web/Aufgaben/Aufgabennummerendpunkt.cs", "Source/KanbanE.Web/Aufgaben/Ziehendpunkt.cs",
+                   "Source/KanbanE.Web/Start/Webanwendung.cs", "Source/KanbanE.Web/ApiWege.cs", "Source/KanbanE.Web/Protokoll/Pfadfeld.cs",
+                   "Source/KanbanE.BL.Tests/Wege/Pfadwertregeln.cs",
+                   "Source/KanbanE.AcceptanceTests/Testsprache/Api/Beschreibungspruefung.Pfadwertregeln.cs"]
+        for pfad in dateien:
+            with self.subTest(pfad=pfad):
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertIn("PfadwertregelnRoutentestTests", pflicht)
 
     def test_spalten_keywege_und_pflichtmeldungen_bleiben_auch_bei_knappem_budget_gewaehlt(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
