@@ -31,6 +31,7 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string Berichtsbasisweg = "/api/boards/{slug}/berichtsbasis";
     public const string Transkriptweg = "/api/boards/{slug}/transkripte";
     public const string Feverweg = "/api/boards/{slug}/fever";
+    public const string Spaltenwechselweg = "/api/boards/{slug}/spaltenwechsel";
     public const string Rechnenabweg = "/api/boards/{slug}/rechnen-ab";
     public const string Erledigtheisstweg = "/api/boards/{slug}/erledigt-heisst";
     public const string Termineweg = "/api/boards/{slug}/termine";

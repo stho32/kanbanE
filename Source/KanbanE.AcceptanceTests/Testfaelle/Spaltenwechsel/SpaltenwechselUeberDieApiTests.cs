@@ -10,11 +10,11 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Spaltenwechsel;
 [Category("Akzeptanz")]
 public sealed class SpaltenwechselUeberDieApiTests
 {
-    private static readonly string[] AntwortFelder = ["wechsel", "weiter"];
-    private static readonly string[] ElementFelder = ["aufgabe", "geschriebenAm", "nach", "nachgetragen", "nr", "person", "ueber", "von", "zeitpunkt"];
-    private static readonly string[] AufgabenFelder = ["id", "nummer", "titel"];
-    private static readonly string[] SpaltenFelder = ["entfernt", "id", "name"];
-    private static readonly string[] PersonenFelder = ["kuerzel", "name"];
+    private static readonly IReadOnlyList<string> AntwortFelder = ["wechsel", "weiter"];
+    private static readonly IReadOnlyList<string> ElementFelder = ["aufgabe", "geschriebenAm", "nach", "nachgetragen", "nr", "person", "ueber", "von", "zeitpunkt"];
+    private static readonly IReadOnlyList<string> AufgabenFelder = ["id", "nummer", "titel"];
+    private static readonly IReadOnlyList<string> SpaltenFelder = ["entfernt", "id", "name"];
+    private static readonly IReadOnlyList<string> PersonenFelder = ["kuerzel", "name"];
     private const string BoardUnbekannt = "board.nicht-gefunden";
 
     // F1: die Feldmenge ist festgeschrieben; jedes neue Feld macht diesen Test rot.

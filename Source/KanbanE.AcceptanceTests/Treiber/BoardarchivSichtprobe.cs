@@ -43,6 +43,7 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
             new("PUT", BeschreibungApi.Termineinzelweg, """{"name":"Probe","datum":"2026-12-15","farbe":"red","linie":"gestrichelt","staerke":"dick","version":1}"""),
             new("DELETE", BeschreibungApi.Termineinzelweg),
             new("GET", BeschreibungApi.Feverweg),
+            new("GET", BeschreibungApi.Spaltenwechselweg),
             new("PATCH", BeschreibungApi.Feverweg, """{"puffer":5}"""),
             new("PUT", BeschreibungApi.Anwendungsbindungsweg),
             new("DELETE", BeschreibungApi.Anwendungsbindungsweg)
