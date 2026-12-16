@@ -252,25 +252,55 @@ internal sealed partial class KeyAufrufe
         PruefeFlut(await RufeAsync("GET", "/api/boards", a), "Kontrolle: der echte Key hat von allem davor nichts verbraucht");
     }
 
-    // Die Grenze gleitet: nach einer Sekunde ist der Key wieder frei, Retry-After bleibt fest 1.
+    private static readonly TimeSpan Taktfenster = TimeSpan.FromSeconds(1);
+    private const int MaxMessungen = 5;
+
+    // Nur wenn die ganze HTTP-Folge in eine Sekunde passt, liegen auch alle Prüfungen des Servers darin.
     public async Task DannIstDerKeyNachEinerSekundeWiederFreiAsync(int grenze)
     {
-        var a = await LegeBearerAnAsync("a", await MiAsync());
-        await ErschoepfeAsync(a, grenze);
-        PruefeFlut(await RufeAsync("GET", "/api/boards", a), "21. Aufruf");
-        await Task.Delay(500);
-        PruefeFlut(await RufeAsync("GET", "/api/boards", a), "nach der halben Sekunde ist Retry-After weiter fest 1");
-
-        var uhr = Stopwatch.StartNew();
-        Apiantwort antwort;
-        do
+        var mi = await MiAsync();
+        for (var messung = 1; messung <= MaxMessungen; messung++)
         {
-            await Task.Delay(100);
-            antwort = await RufeAsync("GET", "/api/boards", a);
-        }
-        while (IstFlut(antwort) && uhr.Elapsed < TimeSpan.FromSeconds(5));
+            var bearer = await LegeBearerAnAsync($"a{messung}", mi);
+            var fenster = Stopwatch.StartNew();
+            await ErschoepfeAsync(bearer, 1);
+            var seitErsterAntwort = Stopwatch.StartNew();
+            await ErschoepfeAsync(bearer, grenze - 1);
+            var abweisung = await RufeAsync("GET", "/api/boards", bearer);
+            var ersteMessungGueltig = PruefeAbweisungImFenster(abweisung, fenster.Elapsed, $"Aufruf {grenze + 1}");
+            if (!ersteMessungGueltig)
+            {
+                continue;
+            }
 
-        Assert.That(antwort.Status, Is.EqualTo(200), "spätestens eine Sekunde nach dem ersten Aufruf ist der Key wieder frei");
+            await Task.Delay(500);
+            var nachHalberSekunde = await RufeAsync("GET", "/api/boards", bearer);
+            var zweiteMessungGueltig = PruefeAbweisungImFenster(nachHalberSekunde, fenster.Elapsed, "nach der halben Sekunde ist Retry-After weiter fest 1");
+            if (!zweiteMessungGueltig)
+            {
+                continue;
+            }
+
+            var rest = Taktfenster - seitErsterAntwort.Elapsed;
+            await Task.Delay(Math.Max(0, (int)Math.Ceiling(rest.TotalMilliseconds)));
+            var frei = await RufeAsync("GET", "/api/boards", bearer);
+            Assert.That(frei.Status, Is.EqualTo(200), "eine Sekunde nach der ersten Antwort ist der Key wieder frei");
+            return;
+        }
+
+        Assert.Fail($"Keine der {MaxMessungen} Messungen bis zur zweiten Abweisung passte in eine Sekunde.");
+    }
+
+    private static bool PruefeAbweisungImFenster(Apiantwort antwort, TimeSpan dauer, string wofuer)
+    {
+        var imFenster = dauer < Taktfenster;
+        var abweisungPflichtOderErhalten = imFenster || antwort.Status != 200;
+        if (abweisungPflichtOderErhalten)
+        {
+            PruefeFlut(antwort, wofuer);
+        }
+
+        return imFenster;
     }
 
     // T13, T14: über die Routentabelle der Instanz. Grenze 2: der erste und der zweite Aufruf an einem Weg werden angenommen (genau eine Prüfung je Aufruf —
@@ -291,29 +321,53 @@ internal sealed partial class KeyAufrufe
         for (var index = 0; index < alle.Count; index++)
         {
             var (methode, pfad, zaehltNicht) = alle[index];
-            var key = await LegeKeyAnAsync($"t{index}", mi);
-            var bearer = "Bearer " + BenutzerAnlegen.TextfeldAus(key, "schluessel");
-            var erste = await RufeAsync(methode, pfad, bearer);
-            var zweite = await RufeAsync(methode, pfad, bearer);
-            var dritte = await RufeAsync(methode, pfad, bearer);
-            var widerruf = await _keys.WiderrufeAsync(BenutzerAnlegen.TextfeldAus(key, "id"), cookie: mi);
-            Assert.That(widerruf.Status, Is.EqualTo(204), widerruf.Inhalt);
-
-            var weg = $"{methode} {pfad}";
-            Assert.That(IstFlutAn(erste, methode), Is.False, $"{weg}: der erste Aufruf wird angenommen");
-            Assert.That(IstFlutAn(zweite, methode), Is.False, $"{weg}: der zweite Aufruf wird angenommen (genau eine Prüfung je Aufruf)");
+            await PruefeWegtaktAsync(mi, index, methode, pfad, zaehltNicht);
             if (zaehltNicht)
             {
-                Assert.That(dritte.Status, Is.Not.EqualTo(503), $"{weg}: ein anonymer Weg zählt nie");
                 anonymGesehen++;
-                continue;
             }
-
-            Assert.That(IstFlutAn(dritte, methode), Is.True, $"{weg}: der dritte Aufruf ist 503 (Status {dritte.Status})");
-            gezaehlt++;
+            else
+            {
+                gezaehlt++;
+            }
         }
 
         Assert.That(anonymGesehen, Is.GreaterThanOrEqualTo(6), "Positivkontrolle: die anonymen Wege sind dabei");
         Assert.That(gezaehlt, Is.GreaterThan(100), "Positivkontrolle: die Wege mit Key und die Wege nur mit Sitzung sind dabei");
+    }
+
+    private async Task PruefeWegtaktAsync(string mi, int index, string methode, string pfad, bool zaehltNicht)
+    {
+        var weg = $"{methode} {pfad}";
+        for (var messung = 1; messung <= MaxMessungen; messung++)
+        {
+            var key = await LegeKeyAnAsync($"t{index}m{messung}", mi);
+            var bearer = "Bearer " + BenutzerAnlegen.TextfeldAus(key, "schluessel");
+            var fenster = Stopwatch.StartNew();
+            var erste = await RufeAsync(methode, pfad, bearer);
+            var zweite = await RufeAsync(methode, pfad, bearer);
+            var dritte = await RufeAsync(methode, pfad, bearer);
+            var fensterAbgelaufen = fenster.Elapsed >= Taktfenster;
+            var widerruf = await _keys.WiderrufeAsync(BenutzerAnlegen.TextfeldAus(key, "id"), cookie: mi);
+            Assert.That(widerruf.Status, Is.EqualTo(204), widerruf.Inhalt);
+
+            Assert.That(IstFlutAn(erste, methode), Is.False, $"{weg}: der erste Aufruf wird angenommen");
+            Assert.That(IstFlutAn(zweite, methode), Is.False, $"{weg}: der zweite Aufruf wird angenommen (genau eine Prüfung je Aufruf)");
+            if (fensterAbgelaufen)
+            {
+                continue;
+            }
+
+            if (zaehltNicht)
+            {
+                Assert.That(dritte.Status, Is.Not.EqualTo(503), $"{weg}: ein anonymer Weg zählt nie");
+                return;
+            }
+
+            Assert.That(IstFlutAn(dritte, methode), Is.True, $"{weg}: der dritte Aufruf ist 503 (Status {dritte.Status})");
+            return;
+        }
+
+        Assert.Fail($"{weg}: Keine der {MaxMessungen} Dreierfolgen passte in eine Sekunde.");
     }
 }
