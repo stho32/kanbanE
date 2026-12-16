@@ -33,7 +33,7 @@ Als Mitarbeiterin `mi` möchte ich im Fenster einer Aufgabe zwischen Inhalt, Zei
 - **Gegeben** `entwicklung#1` ohne Kosten, Commits und Läufe
 - **Wenn** `mi` das Fenster öffnet und nacheinander Zeiten, Details und Verlauf wählt
 - **Dann** bietet das Fenster genau Inhalt, Zeiten, Details und Verlauf in dieser Reihenfolge an, beim Öffnen ist Inhalt gewählt
-- **Und** Zeiten, Details und Verlauf zeigen je ihren Leerzustand
+- **Und** Zeiten und Details zeigen je ihren Leerzustand, der Verlauf zeigt den Eintrag „Aufgabe angelegt.“
 
 **Szenario: Nur mit der Tastatur**
 - **Gegeben** der Fokus liegt auf der gewählten Ansicht Inhalt im Ansichtsmenü
@@ -81,7 +81,7 @@ Als Mitarbeiterin `mi` am Handy möchte ich alle Ansichten erreichen, ohne dass 
 - Nach einer Meldung `aufgabe.geaendert` bleibt die gewählte Ansicht gewählt; jede gezeichnete Ansicht bekommt den neuen Stand.
 - Esc, ✕ und Zurück-Taste mit geändertem Entwurf in einer anderen Ansicht als Inhalt wählen erst Inhalt und zeigen dort die Rückfrage aus R00043 K11; ohne Entwurf schließt Esc das Fenster wie bisher.
 - Scheitert das Zeichnen einer Ansicht, steht in ihrem Bereich eine Meldung (`role="alert"`, nur im Bereich der Ansicht, ohne Knopf); Menü und übrige Ansichten bleiben bedienbar; eine Ansicht, deren Zeichnen scheiterte, wird beim erneuten Wählen noch einmal gezeichnet, eine erfolgreich gezeichnete nie neu.
-- Die Leerzustände von Zeiten, Details und Verlauf sind schlichter Text im Bereich der Ansicht (`tabpanel`, ein Tab-Halt in den Bereich), ohne Ladezustand und ohne Knopf, wie gezeichnet.
+- Die Leerzustände von Zeiten und Details sind schlichter Text im Bereich der Ansicht (`tabpanel`, ein Tab-Halt in den Bereich), ohne Ladezustand und ohne Knopf, wie gezeichnet; der Verlauf hat seine Zustände nach R00170.
 
 ### Wortlaute (freigegeben, product-owner 2026-12-02, Karte #100)
 
@@ -91,7 +91,7 @@ Als Mitarbeiterin `mi` am Handy möchte ich alle Ansichten erreichen, ohne dass 
 | Reiter | „Inhalt“, „Zeiten“, „Details“, „Verlauf“ |
 | Leerzustand Zeiten | „Noch keine Zeiten erfasst.“ |
 | Leerzustand Details | „Noch keine Durchläufe erfasst.“ |
-| Platzhalter Verlauf (bis I0113) | „Der Verlauf wird noch nicht angezeigt.“ |
+| Verlauf (seit I0113, PO #113 Frage 4) | kein Platzhalter mehr — die Einträge und Zustände nach R00170; der Satz „Der Verlauf wird noch nicht angezeigt.“ entfällt |
 | Fehler einer Ansicht | „Diese Ansicht konnte nicht angezeigt werden.“ |
 
 ## Nicht-funktionale Anforderungen
@@ -108,7 +108,7 @@ Die Ebene je Kriterium steht in Klammern. Alle sind heute rot: das Fenster zeigt
 ### Ansichtsmenü (I0100)
 
 - [ ] **K1** Gegeben `entwicklung#1` ohne Kosten, Commits und Läufe, wenn `mi` das Fenster öffnet, dann bietet das Ansichtsmenü genau Inhalt, Zeiten, Details und Verlauf in dieser Reihenfolge an, Inhalt ist gewählt und zeigt Nummer, Titel, Boards mit Spalte und Zuständige wie bisher; `jb` (eingeladen) sieht dieselben vier Ansichten. (Browser; die Liste `ansichten` der API ist mit R00042 K1 schon belegt)
-- [ ] **K2** Gegeben dasselbe Fenster, wenn `mi` nacheinander Zeiten, Details, Verlauf und Inhalt per Klick wählt, dann ist jeweils genau diese Ansicht gewählt und sichtbar, Zeiten zeigt „Noch keine Zeiten erfasst.“, Details „Noch keine Durchläufe erfasst.“, Verlauf „Der Verlauf wird noch nicht angezeigt.“, und während des ganzen Wechsels geht kein weiterer Aufruf an `/api/aufgaben` (gezählt: genau einer beim Öffnen). (Browser, abgetastet über alle Ansichten)
+- [ ] **K2** Gegeben dasselbe Fenster, wenn `mi` nacheinander Zeiten, Details, Verlauf und Inhalt per Klick wählt, dann ist jeweils genau diese Ansicht gewählt und sichtbar, Zeiten zeigt „Noch keine Zeiten erfasst.“, Details „Noch keine Durchläufe erfasst.“, Verlauf den Eintrag „Aufgabe angelegt.“, und während des ganzen Wechsels geht kein weiterer Aufruf an `/api/aufgaben/<guid>` (gezählt: genau einer beim Öffnen; die Wahl von Verlauf liest genau einmal `/api/aufgaben/<guid>/verlauf`, R00170). (Browser, abgetastet über alle Ansichten)
 - [ ] **K3** Gegeben der Fokus auf der gewählten Ansicht Inhalt im Ansichtsmenü, wenn `mi` dreimal Pfeil rechts drückt, dann ist Verlauf gewählt und fokussiert; ein weiteres Pfeil rechts wählt Inhalt, Pfeil links von Inhalt wählt Verlauf, Pos1 und Ende wählen Inhalt bzw. Verlauf, Pfeil hoch und runter ändern nichts; im Menü gibt es genau einen Tab-Halt, und Tab führt von dort in die gezeigte Ansicht; der Fokus ist jederzeit sichtbar. Rechenbeispiel: vier Ansichten, Start auf Platz 1, dreimal rechts → Platz 4, einmal rechts → Platz 1 (umlaufend), von Platz 1 einmal links → Platz 4. (Browser, Tastatur)
 
 ### Nichts verlieren (I0100)
@@ -183,7 +183,7 @@ Nach `test-pyramide`: Es gibt keinen neuen Interactor; die Regel `ansichten` ist
 
 Bis zur Antwort gilt die Empfehlung; sie steht auch in der WBS unter „Offene Fragen“.
 
-- Entschieden: „Der Verlauf wird noch nicht angezeigt.“ bis I0113 (po-entscheidungen 2026-12-02).
+- Entschieden: „Der Verlauf wird noch nicht angezeigt.“ bis I0113 (po-entscheidungen 2026-12-02); mit I0113 entfallen (PO #113 Frage 4, `AI-Team/po-entscheidungen.md` Zeile 583).
 - **Ansicht ohne Modul** (architekt): ADR-0048 Festlegung 2 sagt „das Menü zeigt genau diese Liste“. Empfehlung: ein Name aus `ansichten` ohne angemeldetes Modul erscheint nicht — so dürfen I0122 und I0125 ihren Namen vor I0124 bzw. I0126 liefern, ohne einen leeren Reiter zu erzeugen.
 
 ## Manuelle Vorbereitungstätigkeiten
@@ -217,3 +217,5 @@ Nach #99 und #102 zeigt das Fenster einen festen Reiter „Inhalt“; der Auftra
 Verworfen außerdem: die Ansicht in der Adresse (ADR-0048 Festlegung 1: „Die Ansicht steht nicht in der Adresse; das Fenster öffnet in ‚Inhalt‘“); Zahl am Reiter („Commits 3“, „Läufe 2“) schon hier — gehört I0124 und I0126, weil es ohne Daten keine Zahl zu prüfen gibt; Tasten über das Tastenregister (A00034) — die Pfeile gelten nur mit Fokus im Menü.
 
 **Gegenbeispiele (Drei Amigos, ohne Dialog nach Empfehlung):** aufgenommen: umlaufend an beiden Enden (K3), Pfeil hoch/runter ohne Wirkung (K3), Esc in einer anderen Ansicht mit und ohne Entwurf (K4), Neuladen und andere Aufgabe beginnen in Inhalt (K5), 320 und 360 px (K6), kein Serveraufruf beim Wechsel (K2). Als Bubble statt Kriterium (über die Anwendung nicht herstellbar): unbekannter Name und Name ohne Modul (B0547), Ansicht wirft beim Zeichnen (B0548), sieben Ansichten bei 320 px (B0552). Verworfen: Zahl der Ansichten 1 (Inhalt allein) — der Server liefert immer mindestens vier.
+
+**Nachtrag 2026-12-16** (Karte #113, Lauf 113-planer-1, über `/anforderung review`; PO `AI-Team/po-entscheidungen.md` Zeile 583, Bericht 113-product-owner-1): der Platzhalter des Verlaufs entfällt mit I0113 (R00170). Geändert: Story-Satz in US-1 „Menü und Leerzustände“ (Verlauf zeigt „Aufgabe angelegt.“), Funktionale Anforderung der Leerzustände (Verlauf ausgenommen), Wortlauttabelle (Zeile Verlauf), K2 (Wortlaut Verlauf; Zählung der Aufrufe auf `/api/aufgaben/<guid>`, die Lesung des Verlaufs genau einmal), Rückfrage-Zeile „Entschieden“. Abhaken bleibt; den Browser-Test von K2 (B0551) zieht der entwickler mit F0161 nach (B1820).
