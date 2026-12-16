@@ -2211,3 +2211,11 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #316 | Merge-Gate | director | bestanden | 50 min | Gate auf main db62af2: BL 5024, Integration 240, Akzeptanz 162/163 — AufgabeLesenTests grün; einzig rot TeilaufgabenUeberDieApiTests.A3… (400 statt 404/405), vor dem Merge schon rot (316-entwickler-1), Befundkarte |
 | 2026-12-16 | #316 | Kennzahlen | — | — | 1 h 0 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 0 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 0 min |
 | 2026-12-16 | #313 | Merge-Gate | director | bestanden | 50 min | Gate auf main 3eed53f1: BL 5024, Integration 267, Akzeptanz 183 — alles grün |
+| 2026-12-16 | #313 | Kennzahlen | — | — | 1 h 12 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 12 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 12 min |
+| 2026-12-16 | #309 | Entwicklung | entwickler | bestanden | 1 h 52 min | claude · sonnet · Lauf 309-entwickler-1 |
+| 2026-12-16 | #309 | Auto-Reviews | code-reviewer | bestanden | 12 min | claude · sonnet · Lauf 309-code-reviewer-1 |
+| 2026-12-16 | #309 | Auto-Reviews | security-reviewer | bestanden | 21 min | claude · sonnet · Lauf 309-security-reviewer-2 |
+| 2026-12-16 | #323 | Entwicklung | entwickler | bestanden | 1 h 0 min | opencode · openai/gpt-6.3-astra · Lauf 323-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #324 | Entwicklung | entwickler | bestanden | 59 min | opencode · openai/gpt-6.3-astra · Lauf 324-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #323 | Auto-Reviews | code-reviewer | bestanden | 11 min | opencode · openai/gpt-6.3-astra · Lauf 323-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #309 | Merge-Gate | director | bestanden | 1 h 45 min | Gate auf main 95c7a9d: BL 5024, Integration 286, Akzeptanz 155 — alles grün |
