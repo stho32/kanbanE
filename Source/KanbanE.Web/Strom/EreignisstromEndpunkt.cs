@@ -11,10 +11,9 @@ using Serilog;
 namespace KanbanE.Web.Strom;
 
 internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung ausweis, BoardstromAbonnieren abonnieren,
-    CancellationToken programmstopp, TimeSpan herzschlagabstand)
+    Stromplaetze plaetze, CancellationToken programmstopp, TimeSpan herzschlagabstand)
 {
     public const string Route = "/api/ereignisse";
-    private readonly Stromplaetze _plaetze = new();
 
     public void Bilde(IEndpointRouteBuilder app)
     {
@@ -48,11 +47,12 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
         }
 
         var id = abo.BoardId;
-        if (!_plaetze.Belege(benutzer.Id, benutzer.Zugang, out var offen))
+        if (!plaetze.Belege(benutzer.Id, benutzer.Zugang, out var offen))
         {
-            Log.Information("strom.abgewiesen boardId={BoardId} grund={Grund} offen={Offen}", id, "strom.zu-viele", offen);
+            Log.Information("strom.abgewiesen boardId={BoardId} grund={Grund} zugang={Zugang} offen={Offen}", id, Flutgruende.ZuVieleStroeme,
+                Anmeldepflicht.Zugangstext(benutzer.Zugang), offen);
             kontext.Response.Headers.RetryAfter = "2";
-            await WeiseAbAsync(kontext, 503, "strom.zu-viele");
+            await WeiseAbAsync(kontext, 503, Flutgruende.ZuVieleStroeme);
             return;
         }
 
@@ -64,7 +64,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
         }
         finally
         {
-            _plaetze.Gib(benutzer.Id, benutzer.Zugang);
+            plaetze.Gib(benutzer.Id, benutzer.Zugang);
         }
 
         // Erst nach dem Freigeben: wer die Zeile liest, findet den Platz frei.

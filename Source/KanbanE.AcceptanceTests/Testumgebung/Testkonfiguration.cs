@@ -4,6 +4,8 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 
 internal sealed class Testkonfiguration : IAsyncDisposable
 {
+    public const string Keygrenze = "key-anfragen-je-sekunde";
+    public const int HoechstenKeytakt = 1000;
     private readonly DirectoryInfo _ordner;
     private FreierPort.Portreservierung? _portreservierung;
 
@@ -54,7 +56,12 @@ internal sealed class Testkonfiguration : IAsyncDisposable
     {
         var ordner = Directory.CreateTempSubdirectory("kanbanE-Test-");
         var pfad = Path.Combine(ordner.FullName, "kanbanE.json");
-        var schluessel = new Dictionary<string, object> { ["datenbank"] = verbindungszeichenfolge, ["adresse"] = adresse };
+        // Die Takt-Grenze je Key steht für die Tests auf ihrem Höchstwert: viele Tests rufen schnelle Folgen mit einem Key und prüfen etwas anderes als die Flut
+        // (R00161); die Tests der Flut setzen ihre Grenze selbst.
+        var schluessel = new Dictionary<string, object>
+        {
+            ["datenbank"] = verbindungszeichenfolge, ["adresse"] = adresse, [Keygrenze] = HoechstenKeytakt
+        };
         if (port is int portnummer)
         {
             schluessel.Add("port", portnummer);
@@ -101,6 +108,15 @@ internal sealed class Testkonfiguration : IAsyncDisposable
         _portreservierung = neu;
         bisher.Dispose();
         return neu.Nummer;
+    }
+
+    public void SetzeEinstellung(string schluesselname, object wert) => SetzeDateischluessel(schluesselname, wert);
+
+    public void EntferneEinstellung(string schluesselname)
+    {
+        var schluessel = JsonSerializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(Pfad))!;
+        schluessel.Remove(schluesselname);
+        File.WriteAllText(Pfad, JsonSerializer.Serialize(schluessel, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     private void SetzeDateischluessel(string schluesselname, object wert)

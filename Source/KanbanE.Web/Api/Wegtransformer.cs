@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using KanbanE.BL.Benutzer.Handelnde;
+using KanbanE.BL.Flut;
 using KanbanE.BL.Wege;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Einrichtung;
@@ -194,6 +195,8 @@ internal static class Wegtransformer
         {
             SetzeFehler(antworten, dokument, new(400, Wercodes.Ungueltig));
             SetzeFehler(antworten, dokument, new(403, string.Join(" | ", Wercodes.Alle.Skip(1))));
+            // Der Takt je Key gilt für jeden Weg mit Key (ADR-0115 Festlegung 5); an Wegen nur mit Sitzung steht er einmal im Block ausweis, nicht je Weg (Größenbudget).
+            SetzeFehler(antworten, dokument, new(503, Flutgruende.ZuVieleAnfragen));
         }
 
         var istUnterPasswortpflichtGesperrt = anonymitaet != Anonymitaet.Immer && !istFreiUnterPasswortpflicht;

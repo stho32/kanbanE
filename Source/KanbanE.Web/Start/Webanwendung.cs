@@ -53,6 +53,7 @@ using KanbanE.BL.Klassenvorgabe.Boardklassen;
 using KanbanE.BL.Anwendungsregister;
 using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
 using KanbanE.BL.Anwendungsregister.Remotes;
+using KanbanE.BL.Flut;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Signale;
 using KanbanE.BL.Personen;
@@ -174,7 +175,10 @@ internal static class Webanwendung
         var keys = new ApiKeyRepository(konfiguration.Datenbank);
         var schluesselaufloesung = new Schluesselaufloesung(keys, TimeProvider.System, Log.Logger);
         var handelndenaufloesung = new Handelndenaufloesung(new PersonenkuerzelRepository(konfiguration.Datenbank));
-        Anmeldepflicht.Setze(app, einrichtung, sitzung, schluesselaufloesung, handelndenaufloesung);
+        Log.Information("flut.grenzen key_anfragen_je_sekunde={KeyAnfragenJeSekunde} benutzer_stroeme={BenutzerStroeme} benutzer_key_stroeme={BenutzerKeyStroeme}",
+            konfiguration.KeyAnfragenJeSekunde, konfiguration.BenutzerStroeme, konfiguration.BenutzerKeyStroeme);
+        var takt = new Taktpruefung(new Taktgrenze<Guid>(konfiguration.KeyAnfragenJeSekunde, TimeProvider.System));
+        Anmeldepflicht.Setze(app, einrichtung, sitzung, schluesselaufloesung, handelndenaufloesung, takt);
 
         var version = Programmversion.Lies();
         var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
@@ -206,7 +210,8 @@ internal static class Webanwendung
             new LoeschfolgenLesen(konfiguration.Datenbank));
         new Rechteendpunkt(new RechteLesen(konfiguration.Datenbank), new RechtSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new RechtEntziehen(konfiguration.Datenbank, TimeProvider.System, verteiler)).Bilde(app);
-        new EreignisstromEndpunkt(info, new Ausweispruefung(sitzung, schluesselaufloesung), new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping,
+        new EreignisstromEndpunkt(info, new Ausweispruefung(sitzung, schluesselaufloesung), new BoardstromAbonnieren(info, verteiler),
+            new Stromplaetze(konfiguration.BenutzerStroeme, konfiguration.BenutzerKeyStroeme), app.Lifetime.ApplicationStopping,
             TimeSpan.FromSeconds(konfiguration.HerzschlagInSekunden)).Bilde(app);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
         Schnelleingabeendpunkt.Bilde(app, new SchnelleingabeVorschau(konfiguration.Datenbank, TimeProvider.System));

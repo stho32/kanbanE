@@ -32,7 +32,7 @@ internal static class Dokumenttransformer
             Description = "API-Key eines Benutzers. " + Ausweisangabe.Standard.Satz() + " Ein Weg mit Zugang „sitzung“ nimmt keinen Key an: "
                 + Ausweisangabe.Standard.NurSitzung + "."
         };
-        dokument.Info.Description = "Ausweis: " + Ausweisangabe.Standard.Satz();
+        dokument.Info.Description = "Ausweis: " + Ausweisangabe.Standard.Satz() + " Flut: " + Ausweisangabe.Standard.Flut + ".";
         dokument.Components.Schemas ??= new Dictionary<string, IOpenApiSchema>();
         var fehler = await kontext.GetOrCreateSchemaAsync(typeof(Fehlerantwort), cancellationToken: ct);
         fehler.Required = new HashSet<string> { "fehler" };

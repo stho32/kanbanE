@@ -164,20 +164,11 @@ public sealed class KonfigurationFlutgrenzenTests
     }
 
     [Test]
-    public void Wenn_der_Schluesselname_einen_Tippfehler_hat_dann_gilt_der_Standard_und_die_Konfiguration_zeigt_ihn_fuer_die_Startzeile()
+    public void Wenn_der_Schluesselname_einen_Tippfehler_hat_dann_gilt_der_Standard_still_und_die_Startzeile_ist_die_Kontrolle()
     {
         var konfiguration = Lies(("key-anfragen-je-sekund", "3"));
 
         Assert.That(konfiguration.KeyAnfragenJeSekunde, Is.EqualTo(20));
-        Assert.That(konfiguration.Flutzeile, Is.EqualTo("flut.grenzen key_anfragen_je_sekunde=20 benutzer_stroeme=10 benutzer_key_stroeme=7"));
-    }
-
-    [Test]
-    public void Wenn_die_Werte_gesetzt_sind_dann_nennt_die_Flutzeile_die_wirksamen_Werte()
-    {
-        var konfiguration = Lies(("key-anfragen-je-sekunde", "3"), ("benutzer-stroeme", "4"), ("benutzer-key-stroeme", "2"));
-
-        Assert.That(konfiguration.Flutzeile, Is.EqualTo("flut.grenzen key_anfragen_je_sekunde=3 benutzer_stroeme=4 benutzer_key_stroeme=2"));
     }
 
     private static KanbanE.BL.Konfiguration.Konfiguration Lies(params (string Schluessel, string? Wert)[] eintraege)

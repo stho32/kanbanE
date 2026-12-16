@@ -1,6 +1,7 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Handelnde;
 using KanbanE.BL.Benutzer.Keys;
+using KanbanE.BL.Flut;
 using KanbanE.BL.Wege;
 using KanbanE.Web.Protokoll;
 using Microsoft.Extensions.Primitives;
@@ -15,7 +16,7 @@ internal static class Anmeldepflicht
     private const string WerKopf = "X-KanbanE-Wer";
 
     public static void Setze(IApplicationBuilder app, BL.Benutzer.Einrichtung einrichtung, Sitzung sitzung,
-        Schluesselaufloesung keys, Handelndenaufloesung handelnde)
+        Schluesselaufloesung keys, Handelndenaufloesung handelnde, Taktpruefung takt)
     {
         app.Use(async (kontext, weiter) =>
         {
@@ -44,6 +45,13 @@ internal static class Anmeldepflicht
                 return;
             }
 
+            // Der Takt je Key kommt unmittelbar nach dem Ausweis und vor Wer-Kopf, Rechten und Körper (ADR-0115 Festlegung 3): die Abweisung verrät nichts und kostet fast nichts.
+            if (takt.WeistAb(ausweis.Benutzer))
+            {
+                await WeiseAbWegenFlutAsync(kontext, keys, ausweis);
+                return;
+            }
+
             var zulassung = await PruefeZulassungAsync(kontext, ausweis.Benutzer, endpunkt, handelnde);
             await VermerkeNutzungAsync(kontext, keys, ausweis.Nutzung, zulassung);
             if (!zulassung.IstZugelassen)
@@ -55,6 +63,14 @@ internal static class Anmeldepflicht
             kontext.Items[Schluessel] = zulassung.Benutzer;
             await weiter(kontext);
         });
+    }
+
+    // Dieselbe Antwort für jeden Key (503, Retry-After fest 1, kein Zähler, keine Kennung); die Nutzung des Keys wird wie bei jeder Anfrage mit gültigem Key vermerkt (ADR-0063), die Person nicht.
+    private static async Task WeiseAbWegenFlutAsync(HttpContext kontext, Schluesselaufloesung keys, Ausweis ausweis)
+    {
+        var abgewiesen = Zulassung.Abgewiesen(ausweis.Benutzer!, StatusCodes.Status503ServiceUnavailable, Flutgruende.ZuVieleAnfragen);
+        await VermerkeNutzungAsync(kontext, keys, ausweis.Nutzung, abgewiesen);
+        await Bremsantwort.Ueberlastet(kontext.Response, Flutgruende.ZuVieleAnfragen).ExecuteAsync(kontext);
     }
 
     // Feste Reihenfolge nach dem Ausweis: Key-Freigabe, Passwortpflicht, Kopf (ADR-0072). Der Kopf wird nur bei Zugang mit Key gelesen und nur,
