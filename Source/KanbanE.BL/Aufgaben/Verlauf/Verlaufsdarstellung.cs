@@ -23,18 +23,18 @@ public static class Verlaufsdarstellung
         return bedarf.Ergebnis();
     }
 
-    public static Verlaufseintrag Bilde(Verlaufszeile zeile, AufgeloesteVerweise verweise)
+    public static Aufgabenverlaufseintrag Bilde(Verlaufszeile zeile, AufgeloesteVerweise verweise)
     {
         var sicht = Verlaufssicht.Beurteile(zeile);
         var (wer, ueber) = Handelnde(zeile, verweise);
         var nachgetragen = zeile.Nachgetragen ? zeile.GeschriebenAm : (DateTimeOffset?)null;
         if (sicht == Verlaufssichtart.Anonym)
         {
-            return new Verlaufseintrag(ArtBewegtAnonym, zeile.Zeitpunkt, nachgetragen, wer, ueber, new Dictionary<string, object?>());
+            return new Aufgabenverlaufseintrag(ArtBewegtAnonym, zeile.Zeitpunkt, nachgetragen, wer, ueber, new Dictionary<string, object?>());
         }
 
         var (art, felder) = Positivliste.Felder(zeile, sicht, verweise);
-        return new Verlaufseintrag(art, zeile.Zeitpunkt, nachgetragen, wer, ueber, felder);
+        return new Aufgabenverlaufseintrag(art, zeile.Zeitpunkt, nachgetragen, wer, ueber, felder);
     }
 
     // Die Person der Handlung steht in PersonId; fehlt sie (Zeile vor dem Handelnden), ist es die Person des Benutzers. „Über“ nennt die Person des Benutzers, wenn ein Agent mit dessen Key handelte.

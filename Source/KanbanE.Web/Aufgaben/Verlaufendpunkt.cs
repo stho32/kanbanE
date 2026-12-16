@@ -50,13 +50,13 @@ internal static class Verlaufendpunkt
         var ergebnis = await lesen.AusfuehrenAsync(benutzer, kennung, wahl, kontext.RequestAborted);
         return ergebnis switch
         {
-            Verlaufsergebnis.VerlaufGelesen gelesen => Antworte(benutzer.Id, gelesen),
-            Verlaufsergebnis.VerlaufOhneSichtbareAufgabe => Abgewiesen(kontext, 404, GrundNichtGefunden),
+            Aufgabenverlaufsergebnis.VerlaufGelesen gelesen => Antworte(benutzer.Id, gelesen),
+            Aufgabenverlaufsergebnis.VerlaufOhneSichtbareAufgabe => Abgewiesen(kontext, 404, GrundNichtGefunden),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens des Verlaufs ist unbekannt.")
         };
     }
 
-    private static IResult Antworte(int benutzerId, Verlaufsergebnis.VerlaufGelesen gelesen)
+    private static IResult Antworte(int benutzerId, Aufgabenverlaufsergebnis.VerlaufGelesen gelesen)
     {
         Log.Information(Gelesen, gelesen.Kennung.Text, benutzerId, gelesen.Seite.Anzahl, gelesen.Limit);
         return Results.Ok(Aufgabenverlaufsantwort.Aus(gelesen.Seite));

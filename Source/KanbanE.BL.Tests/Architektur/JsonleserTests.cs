@@ -20,6 +20,7 @@ public sealed partial class JsonleserTests
         ("KanbanE.BL", Path.Combine("Aufgaben", "Lesen", "Feldjson.cs"), 2, "liest JSON aus der eigenen Datenbank"),
         ("KanbanE.BL", Path.Combine("Boards", "Ansicht", "Kartenmetadatenjson.cs"), 1, "liest ausschließlich SQL-Projektionen per DbDataReader"),
         ("KanbanE.BL", Path.Combine("Benutzerverwaltung", "Verlauf", "Verlaufszusatz.cs"), 1, "liest JSON aus der eigenen Datenbank"),
+        ("KanbanE.BL", Path.Combine("Aufgaben", "Verlauf", "Verlaufsdarstellung.cs"), 1, "liest JSON der eigenen Verlaufstabellen (NeuerWert, AlterWert), nie einen Anfragekörper"),
         ("KanbanE.BL", Path.Combine("Boards", "Rechte", "Verwaltung", "Stufeneingabe.cs"), 2,
             "eigener Utf8JsonReader; der Rechte-Endpunkt ruft vorher Jsonanfrage.IstTextgueltig")
     ];

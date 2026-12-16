@@ -8,7 +8,7 @@ internal sealed record Aufgabenverlaufsantwort(IReadOnlyList<IReadOnlyDictionary
     public static Aufgabenverlaufsantwort Aus(Verlaufsseite seite) =>
         new(seite.Eintraege.Select(Eintrag).ToList(), seite.Anzahl, seite.Weiter?.AlsText());
 
-    private static IReadOnlyDictionary<string, object?> Eintrag(Verlaufseintrag eintrag)
+    private static IReadOnlyDictionary<string, object?> Eintrag(Aufgabenverlaufseintrag eintrag)
     {
         var felder = new Dictionary<string, object?>(StringComparer.Ordinal)
         {

@@ -15,23 +15,23 @@ public sealed class AufgabeVerlaufLesen(string verbindung)
     private readonly AufgabenverlaufRepository _verlauf = new();
     private readonly VerlaufsverweiseRepository _verweise = new();
 
-    public Task<Verlaufsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, Verlaufswahl wahl, CancellationToken ct = default) =>
+    public Task<Aufgabenverlaufsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, Verlaufswahl wahl, CancellationToken ct = default) =>
         _sql.MitVerbindungAsync(verbindung, sql => LiesAsync(sql, benutzer, kennung, wahl, ct), ct);
 
-    private async Task<Verlaufsergebnis> LiesAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, Verlaufswahl wahl, CancellationToken ct)
+    private async Task<Aufgabenverlaufsergebnis> LiesAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, Verlaufswahl wahl, CancellationToken ct)
     {
         sql.ZaehleGelieferteZeilen();
         var plaetze = await _plaetze.LiesSichtbareDerAufgabeAsync(sql, benutzer, kennung.Wert, ct);
         if (!plaetze.SiehtDieAufgabe)
         {
-            return new Verlaufsergebnis.VerlaufOhneSichtbareAufgabe(kennung, Lesemass(sql));
+            return new Aufgabenverlaufsergebnis.VerlaufOhneSichtbareAufgabe(kennung, Lesemass(sql));
         }
 
         var lesung = await _verlauf.LiesAsync(sql, benutzer, kennung.Wert, wahl, ct);
         var bedarf = Verlaufsdarstellung.SammleBedarf(lesung.Zeilen);
         var verweise = await _verweise.LiesAsync(sql, benutzer, kennung.Wert, bedarf, ct);
         var eintraege = lesung.Zeilen.Select(zeile => Verlaufsdarstellung.Bilde(zeile, verweise)).ToList();
-        return new Verlaufsergebnis.VerlaufGelesen(kennung, new Verlaufsseite(eintraege, lesung.Anzahl, lesung.Weiter), Lesemass(sql), wahl.Limit);
+        return new Aufgabenverlaufsergebnis.VerlaufGelesen(kennung, new Verlaufsseite(eintraege, lesung.Anzahl, lesung.Weiter), Lesemass(sql), wahl.Limit);
     }
 
     private static Lesemass Lesemass(SqlVerbindung sql) => new(sql.GelieferteAbfragen(), sql.GelieferteZeilen());

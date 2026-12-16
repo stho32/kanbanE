@@ -15,7 +15,7 @@ public sealed class AufgabeVerlaufLesenTests
     [TearDown]
     public async Task TearDown() => await _w.DisposeAsync();
 
-    private async Task<Verlaufsergebnis> LiesAsync(KanbanE.BL.Benutzer.AngemeldeterBenutzer benutzer, Guid aufgabe, int limit = 50, Verlaufsschranke? nach = null) =>
+    private async Task<Aufgabenverlaufsergebnis> LiesAsync(KanbanE.BL.Benutzer.AngemeldeterBenutzer benutzer, Guid aufgabe, int limit = 50, Verlaufsschranke? nach = null) =>
         await new AufgabeVerlaufLesen(_w.Verbindung).AusfuehrenAsync(benutzer, Aufgabenkennung.Aus(aufgabe.ToString("D"))!, new Verlaufswahl(limit, nach));
 
     [Test]
@@ -28,7 +28,7 @@ public sealed class AufgabeVerlaufLesenTests
 
         var ergebnis = await LiesAsync(mi, aufgabe);
 
-        var gelesen = (Verlaufsergebnis.VerlaufGelesen)ergebnis;
+        var gelesen = (Aufgabenverlaufsergebnis.VerlaufGelesen)ergebnis;
         Assert.That(gelesen.Seite.Eintraege.Select(eintrag => eintrag.Art), Is.EqualTo(new[] { "aufgabe.bewegt", "aufgabe.titel", "aufgabe.angelegt" }));
         Assert.That(gelesen.Seite.Eintraege.Select(eintrag => eintrag.Wer.Kuerzel), Is.All.EqualTo(gelesen.Seite.Eintraege[0].Wer.Kuerzel));
         Assert.That(gelesen.Seite.Eintraege[1].Felder["alt"], Is.EqualTo("Login"));
@@ -46,8 +46,8 @@ public sealed class AufgabeVerlaufLesenTests
         var fuerKe = await LiesAsync(_w.Welt.Ke, verborgen);
         var unbekannt = await LiesAsync(_w.Welt.Ke, Guid.NewGuid());
 
-        Assert.That(fuerKe, Is.TypeOf<Verlaufsergebnis.VerlaufOhneSichtbareAufgabe>());
-        Assert.That(unbekannt, Is.TypeOf<Verlaufsergebnis.VerlaufOhneSichtbareAufgabe>());
+        Assert.That(fuerKe, Is.TypeOf<Aufgabenverlaufsergebnis.VerlaufOhneSichtbareAufgabe>());
+        Assert.That(unbekannt, Is.TypeOf<Aufgabenverlaufsergebnis.VerlaufOhneSichtbareAufgabe>());
         Assert.That(fuerKe.Lesemass.Abfragen, Is.EqualTo(unbekannt.Lesemass.Abfragen));
     }
 
@@ -63,7 +63,7 @@ public sealed class AufgabeVerlaufLesenTests
             await _w.FuegeFeldAsync(aufgabe, "aufgabe.zustaendige", "2026-11-28T11:00:00+00:00", null, $"{{\"personId\":{mi.EigenePersonId}}}", mi, mi.EigenePersonId);
         }
 
-        var gelesen = (Verlaufsergebnis.VerlaufGelesen)await LiesAsync(mi, aufgabe, 100);
+        var gelesen = (Aufgabenverlaufsergebnis.VerlaufGelesen)await LiesAsync(mi, aufgabe, 100);
 
         Assert.That(gelesen.Seite.Eintraege, Has.Count.EqualTo(eintraege));
         Assert.That(gelesen.Lesemass.Abfragen, Is.LessThanOrEqualTo(8));

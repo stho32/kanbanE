@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using KanbanE.BL.Abfragen;
 
 namespace KanbanE.BL.Aufgaben.Verlauf;
 
@@ -18,15 +19,14 @@ public sealed partial record Verlaufsschranke(long Ticks, long Nr)
             return null;
         }
 
-        var istTicksLesbar = long.TryParse(treffer.Groups["ticks"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var ticks);
-        var istNrLesbar = long.TryParse(treffer.Groups["nr"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var nr);
-        var istImBereich = istTicksLesbar && istNrLesbar && ticks <= DateTime.MaxValue.Ticks;
-        if (!istImBereich)
+        var ticks = Ziffernspanne.Lies(new Abfragewert(treffer.Groups["ticks"].Value, false), 0, 0, DateTime.MaxValue.Ticks);
+        var nr = Ziffernspanne.Lies(new Abfragewert(treffer.Groups["nr"].Value, false), 0, 0, long.MaxValue);
+        if (ticks is null || nr is null)
         {
             return null;
         }
 
-        return new Verlaufsschranke(ticks, nr);
+        return new Verlaufsschranke(ticks.Value, nr.Value);
     }
 
     [GeneratedRegex(@"\A(?<ticks>0|[1-9][0-9]{0,18})\.(?<nr>0|[1-9][0-9]{0,18})\z", RegexOptions.CultureInvariant)]

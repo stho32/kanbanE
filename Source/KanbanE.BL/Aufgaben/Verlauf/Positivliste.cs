@@ -1,4 +1,4 @@
-using System.Globalization;
+using KanbanE.BL.Abfragen;
 
 namespace KanbanE.BL.Aufgaben.Verlauf;
 
@@ -169,5 +169,5 @@ internal static class Positivliste
         return new Verlaufsspalte(spalteId, verweise.Spalten.GetValueOrDefault(spalteId));
     }
 
-    private static int Zahl(string? text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var zahl) ? zahl : 0;
+    private static int Zahl(string? text) => (int?)Ziffernspanne.Lies(new Abfragewert(text, false), 0, 0, int.MaxValue) ?? 0;
 }

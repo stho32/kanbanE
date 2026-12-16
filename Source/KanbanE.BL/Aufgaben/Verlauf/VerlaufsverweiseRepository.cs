@@ -14,50 +14,50 @@ internal sealed class VerlaufsverweiseRepository
     private readonly AufgabenangabenRepository _aufgaben = new();
 
     private static readonly string LiesVerweise = $$"""
-        SELECT N'P' AS Art, p.Id AS Schluessel, CAST(p.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT AS A, CAST(p.Name AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT AS B, CAST(NULL AS NVARCHAR(400)) AS C, CASE WHEN p.StillgelegtAm IS NULL THEN 0 ELSE 1 END AS Z1, CAST(NULL AS INT) AS Z2
+        (SELECT N'P' AS Art, p.Id AS Schluessel, CAST(p.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT AS A, CAST(p.Name AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT AS B, CAST(NULL AS NVARCHAR(400)) AS C, CASE WHEN p.StillgelegtAm IS NULL THEN 0 ELSE 1 END AS Z1, CAST(NULL AS INT) AS Z2
           FROM dbo.Person p
-         WHERE p.Id IN (SELECT j.Id FROM OPENJSON(@Personen) WITH (Id INT '$') j)
+         WHERE p.Id IN (SELECT j.Id FROM OPENJSON(@Personen) WITH (Id INT '$') j))
          UNION ALL
-        SELECT N'B', bn.Id, CAST(p.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(p.Name AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, CASE WHEN p.StillgelegtAm IS NULL THEN 0 ELSE 1 END, p.Id
+        (SELECT N'B', bn.Id, CAST(p.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(p.Name AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, CASE WHEN p.StillgelegtAm IS NULL THEN 0 ELSE 1 END, p.Id
           FROM dbo.Benutzer bn
           JOIN dbo.Person   p ON p.Id = bn.PersonId
-         WHERE bn.Id IN (SELECT j.Id FROM OPENJSON(@Benutzer) WITH (Id INT '$') j)
+         WHERE bn.Id IN (SELECT j.Id FROM OPENJSON(@Benutzer) WITH (Id INT '$') j))
          UNION ALL
-        SELECT N'T', b.Id, CAST(b.Slug AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(b.Titel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, 0, NULL
+        (SELECT N'T', b.Id, CAST(b.Slug AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(b.Titel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, 0, NULL
           FROM dbo.Board b
          WHERE b.Id IN (SELECT j.Id FROM OPENJSON(@Boards) WITH (Id INT '$') j)
            AND {{Boardzustand.Aktiv("b")}}
-           AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}
+           AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}})
          UNION ALL
-        SELECT N'S', s.Id, CAST(CASE WHEN s.EntferntAm IS NULL THEN s.Name END AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, NULL, CASE WHEN s.EntferntAm IS NULL THEN 0 ELSE 1 END, s.BoardId
+        (SELECT N'S', s.Id, CAST(CASE WHEN s.EntferntAm IS NULL THEN s.Name END AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, NULL, CASE WHEN s.EntferntAm IS NULL THEN 0 ELSE 1 END, s.BoardId
           FROM dbo.Spalte s
           JOIN dbo.Board  b ON b.Id = s.BoardId
          WHERE s.Id IN (SELECT j.Id FROM OPENJSON(@Spalten) WITH (Id INT '$') j)
            AND {{Boardzustand.Aktiv("b")}}
-           AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}
+           AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}})
          UNION ALL
-        SELECT N'K', k.Id, CAST(k.Schluessel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, NULL, 0, NULL
+        (SELECT N'K', k.Id, CAST(k.Schluessel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, NULL, 0, NULL
           FROM dbo.Klasse k
-         WHERE k.Id IN (SELECT j.Id FROM OPENJSON(@Klassen) WITH (Id INT '$') j)
+         WHERE k.Id IN (SELECT j.Id FROM OPENJSON(@Klassen) WITH (Id INT '$') j))
          UNION ALL
-        SELECT N'G', s.Id, CAST(s.Schluessel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(e.Bezeichnung AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, 0, NULL
+        (SELECT N'G', s.Id, CAST(s.Schluessel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(e.Bezeichnung AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, 0, NULL
           FROM dbo.Signal         s
           JOIN dbo.Signaleinrichtung e ON e.SignalId = s.Id
-         WHERE s.Id IN (SELECT j.Id FROM OPENJSON(@Signale) WITH (Id INT '$') j)
+         WHERE s.Id IN (SELECT j.Id FROM OPENJSON(@Signale) WITH (Id INT '$') j))
          UNION ALL
-        SELECT N'A', a.Id, CAST(a.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, NULL, 0, NULL
+        (SELECT N'A', a.Id, CAST(a.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, NULL, 0, NULL
           FROM dbo.Anwendung a
-         WHERE a.Id IN (SELECT j.Id FROM OPENJSON(@Anwendungen) WITH (Id INT '$') j)
+         WHERE a.Id IN (SELECT j.Id FROM OPENJSON(@Anwendungen) WITH (Id INT '$') j))
          UNION ALL
-        SELECT N'L', 0, CAST(r.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(p.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(p.Name AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CASE WHEN p.StillgelegtAm IS NULL THEN 0 ELSE 1 END, p.Id
+        (SELECT N'L', 0, CAST(r.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(p.Kuerzel AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CAST(p.Name AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, CASE WHEN p.StillgelegtAm IS NULL THEN 0 ELSE 1 END, p.Id
           FROM dbo.Kuerzelregister r
           JOIN dbo.Person          p ON p.Id = r.PersonId
-         WHERE r.Kuerzel IN (SELECT j.Kuerzel FROM OPENJSON(@Kuerzel) WITH (Kuerzel NVARCHAR(8) '$') j)
+         WHERE r.Kuerzel IN (SELECT j.Kuerzel FROM OPENJSON(@Kuerzel) WITH (Kuerzel NVARCHAR(8) '$') j))
          UNION ALL
-        SELECT N'U', 0, CAST(t.Id AS NVARCHAR(36)) COLLATE DATABASE_DEFAULT, CAST(t.Text AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, 0, NULL
+        (SELECT N'U', 0, CAST(t.Id AS NVARCHAR(36)) COLLATE DATABASE_DEFAULT, CAST(t.Text AS NVARCHAR(400)) COLLATE DATABASE_DEFAULT, NULL, 0, NULL
           FROM dbo.AufgabeTeilaufgabe t
          WHERE t.AufgabeId = @AufgabeId
-           AND t.Id IN (SELECT j.Id FROM OPENJSON(@Teilaufgaben) WITH (Id UNIQUEIDENTIFIER '$') j);
+           AND t.Id IN (SELECT j.Id FROM OPENJSON(@Teilaufgaben) WITH (Id UNIQUEIDENTIFIER '$') j));
         """;
 
     public async Task<AufgeloesteVerweise> LiesAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Guid aufgabe, Verweisbedarf bedarf, CancellationToken ct)

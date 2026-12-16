@@ -23,7 +23,7 @@ internal static class Ausnahmeliste
     public const string Spaltenwechsel = "GET /api/boards/{slug}/spaltenwechsel";
     public const string Verlauf = "GET /api/aufgaben/{guid}/verlauf";
     public const string ArtBewegtAnonym = "aufgabe.bewegt-anonym";
-    private static readonly string[] AnonymeGrundfelder = ["art", "nachgetragen", "ueber", "wer", "zeitpunkt"];
+    private static readonly IReadOnlyList<string> AnonymeGrundfelder = ["art", "nachgetragen", "ueber", "wer", "zeitpunkt"];
 
     public static readonly IReadOnlyList<Ausnahme> Alle =
     [
