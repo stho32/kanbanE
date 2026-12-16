@@ -333,6 +333,43 @@ AusnahmelisteTests = [
     "Source/KanbanE.Web/Boards/Spaltenwechsel*.cs",
 ]
 
+# #128 (ADR-0123 Nachtrag, Angriffsmatrix I0128): die Frage „sieht der Aufrufer die Aufgabe“ hat eine Gestalt in vielen Fassungen (Seite, Zahl, Einzelweg, Mengenabfrage, Bearbeitungsrecht);
+# jede Änderung an einem dieser Orte wählt die Klassen der Wahrheitstabelle, der Zweige und der Welt aus dem Fertig-Kriterium, unkappbar.
+AufgabeOhneBoardSichtTests = [
+    "Source/KanbanE.BL/Boards/Platzierung/Aufgabensichtbarkeit.cs",
+    "Source/KanbanE.BL/Boards/Platzierung/SichtbarePlaetze.cs",
+    "Source/KanbanE.BL/Boards/Platzierung/PlatzRepository.cs",
+    "Source/KanbanE.BL/Aufgaben/Bearbeitungsrecht.cs",
+    "Source/KanbanE.BL/Aufgaben/Lesen/AufgabenleseRepository.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/AufgabenlisteRepository.cs",
+    "Source/KanbanE.BL/Datenzugriff/Boardzustand.cs",
+]
+AufgabeOhneBoardZweigeTests = [
+    "Source/KanbanE.BL/Aufgaben/Liste/AufgabenlisteRepository.cs",
+    "Source/KanbanE.BL/Boards/Platzierung/Aufgabensichtbarkeit.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/AufgabenSeiteLesen.cs",
+]
+AufgabeOhneBoardListeTests = [
+    "Source/KanbanE.BL/Aufgaben/Liste/AufgabenlisteRepository.cs",
+    "Source/KanbanE.BL/Boards/Platzierung/Aufgabensichtbarkeit.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/AufgabenSeiteLesen.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/Aufgabenseite.cs",
+]
+AufgabenabfrageformOhneBoardTests = [
+    "Source/KanbanE.BL/Aufgaben/Liste/Aufgabenabfrageform.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/Aufgabenabfrage.cs",
+]
+AufgabenlisteUeberDieApiTests = [
+    "Source/KanbanE.Web/Aufgaben/Aufgabenlisteantwort.cs",
+    "Source/KanbanE.Web/Aufgaben/Aufgabenlisteendpunkt.cs",
+    "Source/KanbanE.BL/Aufgaben/Liste/Aufgabenabfrageform.cs",
+]
+GeloeschteUndArchivierteBoardsTests = [
+    "Source/KanbanE.BL/Boards/Platzierung/Aufgabensichtbarkeit.cs",
+    "Source/KanbanE.BL/Boards/Platzierung/PlatzRepository.cs",
+    "Source/KanbanE.BL/Aufgaben/Bearbeitungsrecht.cs",
+]
+
 [themen.Api]
 leit = ["BeschreibungspruefungTests"]
 [themen.Abfragen]
