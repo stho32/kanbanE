@@ -2170,3 +2170,18 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #76 | Auto-Reviews | ux-reviewer | bestanden | 7 min | opencode · openai/gpt-6.3-astra · Lauf 76-ux-reviewer-2 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-16 | #109 | Detailplanung | planer | bestanden | 7 min | claude · opus · Lauf 109-planer-2 |
 | 2026-12-16 | #38 | Merge-Gate | director | bestanden | 50 min | Gate auf main 7ace20e5: BL 4947, Integration 365, Akzeptanz 139 — alles grün |
+| 2026-12-16 | #38 | Kennzahlen | — | — | 17 h 23 min | Läufe 10 (befund 2, bestanden 8) · Rollenzeit 9 h 11 min · Wartezeit 15 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 17 h 23 min |
+| 2026-12-16 | #113 | Architektur | architekt | bestanden | 9 min | claude · sonnet · Lauf 113-architekt-1 |
+| 2026-12-16 | #113 | Architektur | product-owner | bestanden | 3 min | claude · sonnet · Lauf 113-product-owner-1 |
+| 2026-12-16 | #76 | Entwicklertest | entwicklertester | befund | 22 min | opencode · openai/gpt-6.3-astra · Lauf 76-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #113 | Detailplanung | architekt | bestanden | 3 min | claude · sonnet · Lauf 113-architekt-2 |
+| 2026-12-16 | #312 | Entwicklung | entwickler | bestanden | 35 min | claude · sonnet · Lauf 312-entwickler-1 |
+| 2026-12-16 | #113 | Detailplanung | planer | bestanden | 10 min | claude · opus · Lauf 113-planer-1 |
+| 2026-12-16 | #312 | Auto-Reviews | code-reviewer | bestanden | 15 min | claude · sonnet · Lauf 312-code-reviewer-1 |
+| 2026-12-16 | #312 | Auto-Reviews | security-reviewer | bestanden | 25 min | claude · sonnet · Lauf 312-security-reviewer-1 |
+| 2026-12-16 | #113 | Detailplanung | gestalter | bestanden | 12 min | opencode · openai/gpt-6.3-astra · Lauf 113-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #113 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 113-product-owner-2 |
+| 2026-12-16 | #113 | Detailplanung | security-reviewer | bestanden | 10 min | claude · sonnet · Lauf 113-security-reviewer-1 |
+| 2026-12-16 | #113 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 113-product-owner-3 |
+| 2026-12-16 | #113 | Detailplanung | architekt | bestanden | 2 min | claude · sonnet · Lauf 113-architekt-3 |
+| 2026-12-16 | #312 | Merge-Gate | director | bestanden | 22 min | Gate auf main 51d359bc: BL 4947, Integration 21, Akzeptanz 115/116 — einzig rot AufgabeLesenTests.K1, Altlast aus #37 vor dem Merge (Befundkarte #316) |
