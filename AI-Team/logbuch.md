@@ -2205,3 +2205,7 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #128 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 128-product-owner-3 |
 | 2026-12-16 | #128 | Detailplanung | planer | bestanden | 4 min | claude · opus · Lauf 128-planer-2 |
 | 2026-12-16 | #76 | Merge-Gate | director | bestanden | 1 h 50 min | Gate auf main 6aaefc04: BL 5024, Integration 411, Akzeptanz 467 — alles grün |
+| 2026-12-16 | #76 | Kennzahlen | — | — | 24 h 16 min | Läufe 17 (befund 3, bestanden 14) · Rollenzeit 10 h 51 min · Wartezeit 1 h 22 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 24 h 16 min |
+| 2026-12-16 | #313 | Entwicklung | entwickler | bestanden | 1 h 8 min | opencode · openai/gpt-6.3-astra · Lauf 313-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #313 | Auto-Reviews | code-reviewer | bestanden | 3 min | opencode · openai/gpt-6.3-astra · Lauf 313-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #316 | Merge-Gate | director | bestanden | 50 min | Gate auf main db62af2: BL 5024, Integration 240, Akzeptanz 162/163 — AufgabeLesenTests grün; einzig rot TeilaufgabenUeberDieApiTests.A3… (400 statt 404/405), vor dem Merge schon rot (316-entwickler-1), Befundkarte |
