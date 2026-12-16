@@ -70,7 +70,7 @@
 
     verwirf();
     ansicht = { slug: liesSlug(treffer[1]), hash: window.location.hash, spalten: null, sendet: null, lesung: 0, formular: null, ordnung: null,
-      zeilenmeldung: null, schliesseStrom: null, mussNachlesen: false, entwuerfe: {}, einstellfehler: {}, fremdhinweis: null };
+      zeilenmeldung: null, schliesseStrom: null, mussNachlesen: false, entwuerfe: {}, versuche: {}, einstellfehler: {}, fremdhinweis: null };
     seite.zeigeNur(["spalten"]);
     seite.setzeZustand("angemeldet");
     seite.setzeTitel("Spalten");
@@ -225,7 +225,7 @@
   function uebernimmSpalten(kontext, spalten, fokus) {
     kontext.spalten = leseSpalten(spalten);
     // Ein Entwurf oder Fehler gehört zur Spalte über ihre Id; fehlt die Spalte nach dem Nachlesen, entfallen beide.
-    for (const verzeichnis of [kontext.entwuerfe, kontext.einstellfehler]) {
+    for (const verzeichnis of [kontext.entwuerfe, kontext.versuche, kontext.einstellfehler]) {
       for (const schluessel of Object.keys(verzeichnis)) {
         if (!kontext.spalten.some(spalte => String(spalte.id) === schluessel)) delete verzeichnis[schluessel];
       }
@@ -335,17 +335,22 @@
       entwurf: kontext.entwuerfe[spalte.id] ?? {},
       fehler: kontext.einstellfehler[spalte.id] ?? {},
       gesperrt: kontext.sendet !== null && kontext.sendet !== undefined,
+      // Der Entwurf eines Felds gilt als versucht, sobald ihn jemand abgeschlossen hat (Eingabetaste, Verlassen, Meldung); eine neue Eingabe macht ihn wieder zum neuen Entwurf.
+      istVersucht: feld => kontext.versuche[spalte.id]?.[feld] === true,
       beiEntwurf: (feld, text) => {
         kontext.entwuerfe[spalte.id] = { ...(kontext.entwuerfe[spalte.id] ?? {}), [feld]: text };
         delete (kontext.einstellfehler[spalte.id] ?? {})[feld];
+        delete (kontext.versuche[spalte.id] ?? {})[feld];
       },
       beiAenderung: (feld, wert) => pruefeUndSendeEinstellung(kontext, spalte, feld, wert),
       // Die Seite hat eine unvollständige Zahl schon am Feld gemeldet; die Meldung bleibt über ein Neuzeichnen, bis der Mensch das Feld ändert.
       beiUngueltig: (feld, text) => {
         kontext.einstellfehler[spalte.id] = { ...(kontext.einstellfehler[spalte.id] ?? {}), [feld]: text };
+        merkeVersuch(kontext, spalte.id, feld);
       },
       beiVerwerfen: feld => {
         delete (kontext.entwuerfe[spalte.id] ?? {})[feld];
+        delete (kontext.versuche[spalte.id] ?? {})[feld];
         delete (kontext.einstellfehler[spalte.id] ?? {})[feld];
         zeichneListeMitFokus(kontext, { spalte: String(spalte.id), aktion: feld });
       }
@@ -359,9 +364,14 @@
 
   // ---- Einstellungen: nur Geändertes senden; leer, „keine“ und „–“ setzen mit null zurück; Bereichs- und Längenfehler stehen vor dem Senden am Feld, die Eingabe bleibt.
 
+  function merkeVersuch(kontext, spalteId, feld) {
+    kontext.versuche[spalteId] = { ...(kontext.versuche[spalteId] ?? {}), [feld]: true };
+  }
+
   function pruefeUndSendeEinstellung(kontext, spalte, feld, wert) {
     if (!gilt(kontext) || kontext.spalten === null) return;
 
+    merkeVersuch(kontext, spalte.id, feld);
     const fokus = { spalte: String(spalte.id), aktion: feld };
     const einstellungen = kanbanE.spaltenEinstellungen;
     const stand = spalte.einstellungen;

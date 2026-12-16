@@ -143,6 +143,12 @@
     return fehler;
   }
 
+  // Der Stand eines Textfelds als Text, wie er im unberührten Feld steht.
+  function standText(stand, feld) {
+    if (feld === "wipGrenze") return stand.wipGrenze === null || stand.wipGrenze === undefined ? "" : String(stand.wipGrenze);
+    return stand.notiz ?? "";
+  }
+
   // Der Wert, den ein Textfeld meldet: eine unvollständige Zahl ist weder leer noch eine Zahl, sondern „unvollständig“ (auch nach dem Neuzeichnen, solange niemand etwas ändert).
   function feldwert(eingabe) {
     return eingabe.validity.badInput || eingabe.dataset.ungueltig === "1" ? UNGUELTIG : eingabe.value;
@@ -204,11 +210,26 @@
       eingabe.setAttribute("aria-invalid", "true");
       optionen.beiUngueltig(feld, TEXTE.wip);
     };
-    eingabe.addEventListener("change", schliesseAb);
+    // Ein nach dem Neuzeichnen wiederhergestelltes Feld trägt den Entwurf schon als Anfangswert: der Browser meldet beim Verlassen dann kein „change“ (der Wert ist seit dem Fokus gleich).
+    // Wer das Feld verlässt, ohne dass „change“ kam, schließt deshalb selbst ab — aber nur mit einem Entwurf, der vom Stand abweicht (ein unberührtes Feld sendet und zeichnet nichts).
+    let abgeschlossen = false;
+    eingabe.addEventListener("focus", () => { abgeschlossen = false; });
+    eingabe.addEventListener("change", () => {
+      abgeschlossen = true;
+      schliesseAb();
+    });
+    eingabe.addEventListener("blur", () => {
+      if (abgeschlossen) return;
+
+      // Ein Entwurf, den schon einmal jemand abgeschlossen hat (Eingabetaste, „change“, Meldung vom Server oder vorab), wird nicht von selbst wieder gesendet; erst eine neue Eingabe macht ihn wieder sendbar.
+      const hatNeuenEntwurf = !optionen.istVersucht(feld) && (eingabe.dataset.ungueltig === "1" || eingabe.value !== standText(optionen.stand, feld));
+      if (hatNeuenEntwurf) schliesseAb();
+    });
     eingabe.addEventListener("keydown", ereignis => {
       // Eingabetaste sendet den Entwurf des Felds auch dann, wenn die Zeile inzwischen neu gezeichnet wurde (ein neues Feld kennt kein „change“ für den schon geschriebenen Text).
       if (ereignis.key === "Enter") {
         ereignis.preventDefault();
+        abgeschlossen = true;
         schliesseAb();
         return;
       }
@@ -344,7 +365,7 @@
     };
   }
 
-  // optionen: stand (Einstellungen vom Server), entwurf (Text je Feld, nur Geändertes), fehler (Text je Feld), gesperrt, beiEntwurf, beiAenderung, beiUngueltig (Feld, Meldung), beiVerwerfen.
+  // optionen: stand (Einstellungen vom Server), entwurf (Text je Feld, nur Geändertes), istVersucht (Feld → ob der Entwurf schon abgeschlossen wurde), fehler (Text je Feld), gesperrt, beiEntwurf, beiAenderung, beiUngueltig (Feld, Meldung), beiVerwerfen.
   function baue(spalte, optionen) {
     const gruppe = document.createElement("div");
     gruppe.className = "se-felder";

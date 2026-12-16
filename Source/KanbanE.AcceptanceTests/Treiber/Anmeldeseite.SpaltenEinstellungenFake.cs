@@ -112,6 +112,9 @@ internal sealed partial class Anmeldeseite
 
     public Task TasteAsync(string taste) => _seite.Keyboard.PressAsync(taste);
 
+    // Ein Klick neben die Felder (auf die Überschrift der Seite): das Feld verliert den Fokus durch die Maus, nicht durch die Tastatur.
+    public Task KlickeNebenDieFelderAsync() => _seite.Locator("#spalten-ueberschrift").ClickAsync();
+
     // Die zugängliche Beschreibung eines Felds: der Text der Elemente, auf die `aria-describedby` zeigt.
     public Task<string> BeschreibungDesFeldesAsync(ILocator feld) => feld.EvaluateAsync<string>(
         "element => (element.getAttribute('aria-describedby') ?? '').split(' ').filter(id => id !== '').map(id => document.getElementById(id)?.textContent ?? '').join(' ')");

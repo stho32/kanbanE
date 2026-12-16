@@ -139,6 +139,104 @@ public sealed partial class SpalteneinstellungenImBrowserTests
         await SendeDieBarriereUndPruefeAsync(welt, mi, inArbeit, "3|-|teal|human|0");
     }
 
+    // Abnahme-Probe zu Nacharbeit 3 (Entwicklertest Muss): nach einer fremden Farbänderung wird die Zeile neu gezeichnet; das neue Feld trägt den Entwurf, der Browser kennt dafür kein „change“.
+    // Das Verlassen eines gültigen, geänderten Notiz- oder WIP-Felds mit Tab und mit Klick sendet genau eine Anfrage; Stand per GET und ein frisch geöffnetes Fenster bestätigen den Wert.
+    [TestCase("notiz", "Tab")]
+    [TestCase("notiz", "Klick")]
+    [TestCase("wip", "Tab")]
+    [TestCase("wip", "Klick")]
+    public async Task Wenn_nach_einer_fremden_Aenderung_ein_gueltiger_Entwurf_mit_Tab_oder_Klick_verlassen_wird_dann_geht_genau_eine_Anfrage_raus(string feld, string weg)
+    {
+        await using var welt = await Spalteneinstellen.GegebenEntwicklungAsync();
+        var erledigt = await welt.Einrichten.IdAsync("Erledigt");
+        await using var erstes = await welt.Einrichten.ImBrowserAufEntwicklungAsync("mi");
+        await using var zweites = await welt.Einrichten.ImBrowserAufEntwicklungAsync("mi");
+        await erstes.OeffneSpaltenUeberEinrichtenAsync();
+        await zweites.OeffneSpaltenUeberEinrichtenAsync();
+        var eingabe = feld == "notiz" ? zweites.NotizFeld("Erledigt") : zweites.WipFeld("Erledigt");
+        await eingabe.PressSequentiallyAsync(feld == "notiz" ? "Spätere Notiz" : "5");
+        var lesungen = zweites.Boardlesungen("entwicklung");
+
+        await erstes.WaehleFarbeAsync("In Arbeit", "Grün");
+        await Expect(zweites.Farboption("In Arbeit", "Grün")).ToBeCheckedAsync();
+        await WarteBisEsNachgelesenHatAsync(zweites, lesungen + 1);
+        await Expect(eingabe).ToBeFocusedAsync();
+        Assert.That(zweites.Einstellungsanfragen, Is.Zero, "das Neuzeichnen sendet nichts");
+
+        if (weg == "Tab")
+        {
+            await zweites.TasteAsync("Tab");
+        }
+        else
+        {
+            await zweites.KlickeNebenDieFelderAsync();
+        }
+
+        var erwartet = feld == "notiz" ? "-|Spätere Notiz|-|-|0" : "5|-|-|-|0";
+        await WarteAufAsync(welt, erledigt, erwartet);
+        await SendeDieBarriereMitVorangehenderAnfrageAsync(welt, zweites);
+        await using var frisch = await welt.Einrichten.ImBrowserAufEntwicklungAsync("mi");
+        await frisch.OeffneSpaltenUeberEinrichtenAsync();
+        await Expect(feld == "notiz" ? frisch.NotizFeld("Erledigt") : frisch.WipFeld("Erledigt")).ToHaveValueAsync(feld == "notiz" ? "Spätere Notiz" : "5");
+    }
+
+    // Gegenproben zur selben Lage (fremde Änderung zeichnet neu): Escape verwirft ohne Anfrage; eine unvollständige Zahl meldet am Feld ohne Anfrage, auch beim Verlassen mit Tab;
+    // ein Feld ohne Änderung sendet beim Verlassen nichts.
+    [TestCase("Escape")]
+    [TestCase("unvollständig")]
+    [TestCase("unberührt")]
+    public async Task Wenn_nach_einer_fremden_Aenderung_kein_gueltiger_Entwurf_vorliegt_dann_sendet_das_Verlassen_des_Felds_nichts(string fall)
+    {
+        await using var welt = await Spalteneinstellen.GegebenEntwicklungAsync();
+        var inArbeit = await welt.Einrichten.IdAsync("In Arbeit");
+        await using var erstes = await welt.Einrichten.ImBrowserAufEntwicklungAsync("mi");
+        await using var zweites = await welt.Einrichten.ImBrowserAufEntwicklungAsync("mi");
+        await erstes.OeffneSpaltenUeberEinrichtenAsync();
+        await zweites.OeffneSpaltenUeberEinrichtenAsync();
+        var feld = fall == "unvollständig" ? zweites.WipFeld("Erledigt") : zweites.NotizFeld("Erledigt");
+        if (fall == "unberührt")
+        {
+            await feld.FocusAsync();
+        }
+        else
+        {
+            await feld.PressSequentiallyAsync(fall == "unvollständig" ? "3e" : "Wird verworfen");
+        }
+
+        var lesungen = zweites.Boardlesungen("entwicklung");
+        await erstes.WaehleFarbeAsync("In Arbeit", "Grün");
+        await Expect(zweites.Farboption("In Arbeit", "Grün")).ToBeCheckedAsync();
+        await WarteBisEsNachgelesenHatAsync(zweites, lesungen + 1);
+        await Expect(feld).ToBeFocusedAsync();
+
+        if (fall == "Escape")
+        {
+            await zweites.TasteAsync("Escape");
+            await Expect(feld).ToHaveValueAsync("");
+        }
+
+        await zweites.TasteAsync("Tab");
+
+        if (fall == "unvollständig")
+        {
+            await zweites.SiehtDieMeldungAmFeldAsync("Erledigt", 0, WipText);
+        }
+
+        await SendeDieBarriereUndPruefeAsync(welt, zweites, inArbeit, "-|-|green|human|0");
+    }
+
+    private static async Task SendeDieBarriereMitVorangehenderAnfrageAsync(Spalteneinstellen welt, KanbanE.AcceptanceTests.Treiber.Anmeldeseite seite)
+    {
+        Assert.That(seite.Einstellungsanfragen, Is.EqualTo(1), "genau die Anfrage des Verlassens");
+        await seite.EigentuemerFeld("Erledigt").SelectOptionAsync("human");
+        for (var versuch = 0; versuch < 50 && seite.Einstellungsanfragen < 2; versuch++)
+        {
+            await Task.Delay(100);
+        }
+
+        Assert.That(seite.Einstellungsanfragen, Is.EqualTo(2), "die Schlussanfrage ist die zweite, davor und dazwischen nichts");
+    }
+
     // Die gewollte Schlussanfrage („Eigentümer: Mensch“) kommt nach allem, was zu prüfen war: steht sie als einzige Anfrage der Seite in der Liste und ist der Stand wie erwartet,
     // hat vorher nichts gesendet.
     private static async Task SendeDieBarriereUndPruefeAsync(Spalteneinstellen welt, KanbanE.AcceptanceTests.Treiber.Anmeldeseite seite, int spalte, string erwarteterStand)
