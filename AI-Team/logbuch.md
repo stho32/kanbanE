@@ -2243,3 +2243,6 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #128 | Entwicklung | entwickler | befund | 2 h 45 min | claude · sonnet · Lauf 128-entwickler-1 |
 | 2026-12-16 | #328 | Auto-Reviews | code-reviewer | bestanden | 10 min | opencode · openai/gpt-6.3-astra · Lauf 328-code-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-16 | #326, #327 | Merge-Gate (gebündelt) | director | bestanden | 1 h 20 min | Gate auf main cfb5270: BL 5230, Integration 223, Akzeptanz 153 — alles grün, Uhr- und AufgabeLesen-Probe wieder grün |
+| 2026-12-16 | #326 | Kennzahlen | — | — | 2 h 10 min | Läufe 2 (bestanden 2) · Rollenzeit 2 h 9 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 2 h 10 min |
+| 2026-12-16 | #327 | Kennzahlen | — | — | 1 h 11 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 10 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 11 min |
+| 2026-12-16 | #328 | Merge-Gate | director | bestanden | 50 min | Gate auf main 6ac5b6b: BL 5230, Integration 206, Akzeptanz 131/134 — FlutTakt „jeder Weg“ grün; rot (nicht #328): KeyAufrufeLesen/-Schreiben erwarten anmeldung.sitzung-erforderlich, bekommen recht.fehlt (#329); FlutTakt „eine Sekunde vergangen“ zeitabhängig unter Last (#330) |
