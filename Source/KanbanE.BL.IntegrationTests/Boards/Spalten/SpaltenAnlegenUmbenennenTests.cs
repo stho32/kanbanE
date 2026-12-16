@@ -1,7 +1,9 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Boards.Spalten;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.IntegrationTests.Testhilfen;
+using KanbanE.BL.Personen;
 
 namespace KanbanE.BL.IntegrationTests.Boards.Spalten;
 
@@ -184,52 +186,96 @@ public sealed class SpaltenAnlegenUmbenennenTests
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Spalte WHERE Name = N'QA' AND EntferntAm IS NULL;"), Is.EqualTo(1));
     }
 
-    [Test]
-    public async Task Wenn_Bearbeiter_Eingeladene_Fremde_oder_ein_Key_einrichten_wollen_dann_wird_abgewiesen_und_nichts_geschrieben()
+    [TestCase(Boardstufe.Eingeladen)]
+    [TestCase(Boardstufe.Bearbeiten)]
+    [TestCase(null)]
+    public async Task Wenn_das_Administratorrecht_fehlt_dann_schreiben_weder_Sitzung_noch_Key_eine_Spalte(Boardstufe? stufe)
     {
         await using var welt = await Spaltenwelt.MitBoardAsync();
-        await welt.Welt.GewaehreAsync(welt.Board, welt.Welt.Jb, 1);
+        var jb = welt.Welt.Jb;
+        Spaltenzugriff zugriff = new Spaltenzugriff.BoardUnbekannt();
+        Spaltenergebnis abweisung = new Spaltenergebnis.BoardUnbekannt();
+        if (stufe.HasValue)
+        {
+            await welt.Welt.GewaehreAsync(welt.Board, jb, (byte)stufe.Value);
+            zugriff = new Spaltenzugriff.KeinRecht(welt.Board.Id);
+            abweisung = new Spaltenergebnis.KeinRecht(welt.Board.Id);
+        }
 
-        var eingeladen = await welt.Zugang.PruefeAsync(welt.Welt.Jb, "entwicklung", default);
-        var key = await welt.Zugang.PruefeAsync(welt.Welt.Mi with { Zugang = Zugangsart.Key }, "entwicklung", default);
-        var keyOhneBoard = await welt.Zugang.PruefeAsync(welt.Welt.Mi with { Zugang = Zugangsart.Key }, "gibt-es-nicht", default);
+        var erlaubt = await welt.ErlaubtAsync(welt.Welt.Mi);
         var vorher = await welt.ZeilenallerTabellenAsync();
-        await welt.Welt.EntziehAsync(welt.Board, welt.Welt.Jb);
-        vorher = await welt.ZeilenallerTabellenAsync();
-        var fremd = await welt.Zugang.PruefeAsync(welt.Welt.Jb, "entwicklung", default);
-        var unbekannt = await welt.Zugang.PruefeAsync(welt.Welt.Mi, "gibt-es-nicht", default);
+        var spalten = await welt.SpaltenzeilenAsync();
+        foreach (var wer in new[] { jb, jb with { Zugang = Zugangsart.Key, KeyId = Guid.NewGuid() } })
+        {
+            Assert.That(await welt.Zugang.PruefeAsync(wer, "entwicklung", default), Is.EqualTo(zugriff));
+            Assert.That(await welt.Zugang.PruefeAsync(wer, "gibt-es-nicht", default), Is.TypeOf<Spaltenzugriff.BoardUnbekannt>());
 
-        Assert.That(eingeladen, Is.EqualTo(new Spaltenzugriff.KeinRecht(welt.Board.Id)));
-        Assert.That(key, Is.TypeOf<Spaltenzugriff.SitzungErforderlich>());
-        Assert.That(keyOhneBoard, Is.TypeOf<Spaltenzugriff.SitzungErforderlich>(), "ein Key erfährt nichts über die Existenz");
-        Assert.That(fremd, Is.TypeOf<Spaltenzugriff.BoardUnbekannt>());
-        Assert.That(unbekannt, Is.TypeOf<Spaltenzugriff.BoardUnbekannt>());
-        Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher));
-        Assert.That(welt.Verteiler.Meldungen, Is.Empty);
+            var ergebnis = await welt.Anlegen.AusfuehrenAsync(wer, erlaubt, "Neu", null, default);
+
+            Assert.That(ergebnis, Is.EqualTo(abweisung));
+            Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher));
+            Assert.That(await welt.SpaltenzeilenAsync(), Is.EqualTo(spalten));
+            Assert.That(welt.Verteiler.Meldungen, Is.Empty);
+        }
     }
 
-    // Matrix I0075 A3: ein Key wird auch im Interactor abgewiesen, ohne dbo.Board zu lesen (Tiefenverteidigung neben der Middleware).
     [Test]
-    public async Task Wenn_ein_Key_bis_in_die_Interactors_kommt_dann_wird_er_vor_jeder_Abfrage_abgewiesen_in_allen_vier()
+    public async Task Wenn_mi_mit_eigenem_Key_einrichtet_dann_wirken_alle_vier_Spaltenhandlungen()
     {
         await using var welt = await Spaltenwelt.MitBoardAsync();
-        var key = welt.Welt.Mi with { Zugang = Zugangsart.Key };
-        var erlaubt = await welt.ErlaubtAsync(welt.Welt.Mi);
-        var inArbeit = await welt.IdAsync("In Arbeit");
-        var vorher = await welt.ZeilenallerTabellenAsync();
-        using var befehle = new Befehlszaehler(welt.Verbindung);
-        var start = befehle.Stand;
+        var key = welt.Welt.Mi with { Zugang = Zugangsart.Key, KeyId = Guid.NewGuid() };
+        var board = welt.Board.Id;
+        var vorher = await welt.FolgeAsync();
+        var ereignisse = await welt.ZeilenAsync("dbo.BoardEreignis");
+        Assert.That(await welt.Zugang.PruefeAsync(key, "entwicklung", default), Is.EqualTo(new Spaltenzugriff.Erlaubt(board)));
+        Assert.That(await welt.Zugang.PruefeAsync(key, "gibt-es-nicht", default), Is.TypeOf<Spaltenzugriff.BoardUnbekannt>());
+        Assert.That(await welt.Zugang.PruefeAsync(welt.Welt.Mi, "gibt-es-nicht", default), Is.TypeOf<Spaltenzugriff.BoardUnbekannt>());
 
+        var angelegt = (Spaltenergebnis.Angelegt)await welt.LegeAnAsync("Neu", benutzer: key);
+        var id = angelegt.SpalteId;
+        Assert.That(await welt.IdAsync("Neu"), Is.EqualTo(id));
+        Assert.That(await welt.FolgeAsync(), Is.EqualTo($"{vorher}|Neu"));
+
+        Assert.That(await welt.BenenneUmAsync(id, "Review", key), Is.EqualTo(new Spaltenergebnis.Umbenannt(board, id, "Review")));
+        Assert.That(await welt.FolgeAsync(), Is.EqualTo($"{vorher}|Review"));
+
+        Assert.That(await welt.OrdneAsync(id, 0, key), Is.EqualTo(new Spaltenergebnis.Geordnet(board, id, 0)));
+        Assert.That(await welt.FolgeAsync(), Is.EqualTo($"Review|{vorher}"));
+
+        Assert.That(await welt.EntferneAsync(id, key), Is.EqualTo(new Spaltenergebnis.Entfernt(board, id)));
+        Assert.That(await welt.FolgeAsync(), Is.EqualTo(vorher));
+        Assert.That(await welt.ZeilenAsync("dbo.BoardEreignis"), Is.EqualTo(ereignisse + 4));
+        Assert.That(welt.Verteiler.Meldungen, Has.Count.EqualTo(4));
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_einrichten_will_dann_weisen_Zugang_und_alle_vier_Handlungen_ihn_vor_jeder_Abfrage_ab()
+    {
+        await using var welt = await Spaltenwelt.MitBoardAsync();
+        var key = welt.Welt.Mi with { Zugang = Zugangsart.Key, KeyId = Guid.NewGuid() };
+        var agent = key with { Handelnde = new(7, "entw", "Entwicklung", Personenart.Agent) };
+        var erlaubt = await welt.ErlaubtAsync(key);
+        var vorher = await welt.ZeilenallerTabellenAsync();
+        var spalten = await welt.SpaltenzeilenAsync();
+        using var befehle = new Befehlszaehler(welt.Verbindung);
+        var inArbeit = await welt.IdAsync("In Arbeit");
+        var start = befehle.Stand;
+        Assert.That(start, Is.EqualTo(1), "Kontrollabfrage");
+
+        Assert.That(await welt.Zugang.PruefeAsync(agent, "entwicklung", default), Is.TypeOf<Spaltenzugriff.SitzungErforderlich>());
+        Assert.That(await welt.Zugang.PruefeAsync(agent, "gibt-es-nicht", default), Is.TypeOf<Spaltenzugriff.SitzungErforderlich>());
         var ergebnisse = new[]
         {
-            await welt.Anlegen.AusfuehrenAsync(key, erlaubt, "Neu", null, default),
-            await welt.Umbenennen.AusfuehrenAsync(key, erlaubt, inArbeit, "Neu", default),
-            await welt.Ordnen.AusfuehrenAsync(key, erlaubt, inArbeit, 0, default),
-            await welt.Entfernen.AusfuehrenAsync(key, erlaubt, inArbeit, default)
+            await welt.Anlegen.AusfuehrenAsync(agent, erlaubt, "Neu", null, default),
+            await welt.Umbenennen.AusfuehrenAsync(agent, erlaubt, inArbeit, "Neu", default),
+            await welt.Ordnen.AusfuehrenAsync(agent, erlaubt, inArbeit, 0, default),
+            await welt.Entfernen.AusfuehrenAsync(agent, erlaubt, inArbeit, default)
         };
 
         Assert.That(ergebnisse, Is.All.TypeOf<Spaltenergebnis.SitzungErforderlich>());
         Assert.That(befehle.Stand, Is.EqualTo(start), "keine Abfrage auf dbo.Board");
+        Assert.That(await welt.SpaltenzeilenAsync(), Is.EqualTo(spalten));
+        Assert.That(welt.Verteiler.Meldungen, Is.Empty);
         Assert.That(await welt.ZeilenallerTabellenAsync(), Is.EqualTo(vorher));
     }
 
