@@ -16,7 +16,7 @@ public sealed partial class BoardzustandFilterSqlTests
     private static readonly Regex Boardlesung = new(
         @"\b(?:FROM|JOIN)\s+(?:\[dbo\]|dbo)\s*\.\s*(?:\[Board\]|Board\b)(?:\s+(?:AS\s+)?\[?(?<alias>\w+)\]?)?",
         RegexOptions.IgnoreCase);
-    private static readonly Regex Filter = new("\\b(?<operator>WHERE|AND)\\s+\\{\\{Boardzustand\\.(?:Aktiv|Archiviert|NichtGeloescht)\\(\"(?<alias>[A-Za-z][A-Za-z0-9]*)\"\\)\\}\\}");
+    private static readonly Regex Filter = new("\\b(?<operator>WHERE|AND)\\s+\\{\\{Boardzustand\\.(?:Aktiv|Archiviert|NichtGeloescht|Geloescht)\\(\"(?<alias>[A-Za-z][A-Za-z0-9]*)\"\\)\\}\\}");
     private static readonly HashSet<string> SqlWoerter = new(StringComparer.OrdinalIgnoreCase)
     {
         "AS", "WITH", "WHERE", "INNER", "LEFT", "RIGHT", "FULL", "CROSS", "JOIN", "ON", "GROUP", "ORDER", "UNION", "OFFSET", "EXCEPT", "INTERSECT"

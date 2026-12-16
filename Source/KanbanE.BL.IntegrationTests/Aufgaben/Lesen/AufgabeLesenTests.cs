@@ -55,29 +55,31 @@ public sealed class AufgabeLesenTests
                 var ergebnis = await welt.LiestAsync(leser, kennung);
 
                 Assert.That(ergebnis, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>(), $"{leser.Kuerzel} {kennung}");
-                Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(1), $"eine Abfrage, die Sichtbarkeit: {leser.Kuerzel} {kennung}");
+                Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(2),
+                    $"zwei Abfragen, die Plätze und die Frage nach der eigenen Aufgabe ohne Board — gleich viele für Verborgenes und Unbekanntes: {leser.Kuerzel} {kennung}");
             }
         }
     }
 
     [Test]
-    public async Task Wenn_der_Superadmin_eine_Aufgabe_ohne_jedes_Board_liest_dann_bekommt_er_sie_mit_leerer_Boardliste_und_auf_einem_geloeschten_Board_wie_mi_nicht_gefunden()
+    public async Task Wenn_der_Superadmin_eine_Aufgabe_ohne_nicht_geloeschtes_Board_liest_dann_bekommt_er_sie_mit_leerer_Boardliste_und_mi_als_Dritter_nicht_gefunden()
     {
-        // I0093 (R00137 US-2, PO #93 Zeile 517): die Ausnahme des Superadmin gilt nur der verwaisten Aufgabe ohne jede Platzzeile; eine Aufgabe, die nur auf einem
-        // gelöschten Board liegt, bekommt er wie jeder Administrator nicht gefunden (vorher: gelesen mit leerer Boardliste).
+        // ADR-0123 Nachtrag (PO #128, Zeilen 591 bis 593; löst PO #93 Zeile 517 ab): „ohne Board“ heißt auf keinem nicht gelöschten Board. Die Aufgabe nur auf einem gelöschten Board
+        // liest der Superadmin deshalb mit leerer Boardliste; ein Dritter (mi hat sie nicht angelegt) bekommt sie wie jede unbekannte nicht gefunden.
         await using var welt = await Aufgabenlesewelt.AnlegenAsync();
         var archiv = await Aufgabenlesewelt.LegeBoardAnAsync(welt.Welt, "Archiv");
         var imArchiv = await welt.LegeAnAsync(archiv, "Archiviert", "Zu erledigen");
         await welt.Welt.LoescheBoardAsync(archiv);
         var ohnePlatz = await welt.LegeOhnePlatzAnAsync("Ohne Platz");
 
-        var archiviertFuerSuperadmin = await welt.LiestAsync(welt.Welt.Superadmin, imArchiv.ToString());
-        var archiviertFuerMi = await welt.LiestAsync(welt.Welt.Mi, imArchiv.ToString());
+        var geloeschtFuerSuperadmin = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, imArchiv.ToString()));
+        var geloeschtFuerMi = await welt.LiestAsync(welt.Welt.Mi, imArchiv.ToString());
         var ohne = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, ohnePlatz.ToString()));
         var unbekannt = await welt.LiestAsync(welt.Welt.Superadmin, Guid.NewGuid().ToString());
 
-        Assert.That(archiviertFuerMi, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>());
-        Assert.That(archiviertFuerSuperadmin, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>(), "dieselbe Antwort wie für mi");
+        Assert.That(geloeschtFuerMi, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>());
+        Assert.That(geloeschtFuerSuperadmin.Kopf.Titel, Is.EqualTo("Archiviert"));
+        Assert.That(Aufgabenlesewelt.Boards(geloeschtFuerSuperadmin), Is.Empty, "die Antwort nennt das gelöschte Board nicht");
         Assert.That(Aufgabenlesewelt.Boards(ohne), Is.Empty);
         Assert.That(ohne.Kopf.Titel, Is.EqualTo("Ohne Platz"));
         Assert.That(unbekannt, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>());

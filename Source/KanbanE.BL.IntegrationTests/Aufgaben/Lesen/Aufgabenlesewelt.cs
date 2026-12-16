@@ -72,12 +72,15 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
 
     public Task LegeAuchAufAsync(Board board, string spalte, Guid aufgabe) => _welt.PlatziereAsync(board, spalte, 4096, aufgabe);
 
-    public async Task<Guid> LegeOhnePlatzAnAsync(string titel)
+    // Eine Aufgabe auf gar keinem Board. Angelegt hat sie standardmäßig der Superadmin: ihr Anleger sieht sie (ADR-0123 Nachtrag), also ist mi für sie ein Dritter, wie diese Tests ihn meinen.
+    // Mit `vonMi` ist mi der Anleger (Aufgabe ohne Board „von mir“).
+    public async Task<Guid> LegeOhnePlatzAnAsync(string titel, bool vonMi = false)
     {
         var id = Guid.NewGuid();
+        var anleger = vonMi ? _welt.Mi.Id : _welt.Superadmin.Id;
         await Datenbank.FuehreAusAsync(_welt.Verbindung, $"""
             INSERT INTO dbo.Aufgabe (Id, Titel, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
-                 VALUES ('{id}', N'{titel}', SYSDATETIMEOFFSET(), {_welt.Mi.Id}, SYSDATETIMEOFFSET(), {_welt.Mi.Id});
+                 VALUES ('{id}', N'{titel}', SYSDATETIMEOFFSET(), {anleger}, SYSDATETIMEOFFSET(), {anleger});
             """);
         return id;
     }

@@ -82,7 +82,8 @@ public sealed class AufgabenleseRepositoryTests
         Assert.That(superadmin.Boards, Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit", "personal|Personal|Zu erledigen" }));
         Assert.That(jbOhneRecht.Boards, Is.Empty);
         Assert.That(jbEingeladen.Boards, Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
-        Assert.That(new[] { mi.Abfragen, superadmin.Abfragen, jbOhneRecht.Abfragen, jbEingeladen.Abfragen }, Is.All.EqualTo(1));
+        Assert.That(new[] { mi.Abfragen, superadmin.Abfragen, jbEingeladen.Abfragen }, Is.All.EqualTo(1), "wer Boards der Aufgabe sieht, braucht eine Abfrage");
+        Assert.That(jbOhneRecht.Abfragen, Is.EqualTo(2), "wer keines sieht, fragt zusätzlich, ob die Aufgabe seine ohne Board ist (ADR-0123 Nachtrag)");
     }
 
     [Test]

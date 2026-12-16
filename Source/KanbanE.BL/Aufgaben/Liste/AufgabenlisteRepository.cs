@@ -7,8 +7,9 @@ using KanbanE.BL.Klassenvorgabe.Boardklassen;
 
 namespace KanbanE.BL.Aufgaben.Liste;
 
-// Die Abfragen der Liste (ADR-0097): höchstens drei, ihre Zahl hängt weder von limit noch von der Zahl der Verborgenen ab —
-// 1. Auflösung der Filterwerte (nur wenn einer gesetzt ist), 2. die Seite (limit + 1 Zeilen, neueste zuerst, nur Sichtbares), 3. die Boards der gelieferten Aufgaben.
+// Die Abfragen der Liste (ADR-0097, ADR-0123): höchstens drei, mit der Zahl auf Wunsch vier; ihre Zahl hängt weder von limit noch von der Zahl der Verborgenen ab —
+// 1. Auflösung der Filterwerte (nur wenn einer gesetzt ist), 2. die Seite (limit + 1 Zeilen, neueste zuerst, nur Sichtbares, zwei Zweige: Plätze auf sichtbaren Boards und eigene Aufgaben
+// ohne Board, je mit TOP (limit + 1) und OPTION (RECOMPILE)), 3. die Boards der gelieferten Aufgaben, 4. nur mit `gesamt=ja`: die Zahl, aus den Rechten gezählt.
 // Jeder Wert des Aufrufers ist ein Parameter; der Text der Abfragen hängt nur davon ab, WELCHE Filter gesetzt sind, nie von ihrem Wert.
 internal sealed class AufgabenlisteRepository
 {
@@ -66,27 +67,17 @@ internal sealed class AufgabenlisteRepository
 
     private const string Fortschrittszuordnung = "LEFT JOIN dbo.AufgabeFortschritt f WITH (FORCESEEK) ON f.AufgabeId = a.Id";
 
-    // Die Spalten stehen in der Reihenfolge, die BoardleseRepository.LiesPlatz liest; an der Stelle der Position steht der Eingang.
-    private static string SeitenabfrageFuer(Aufgabenabfrage abfrage)
+    // Die Filter der Positivliste als Bedingungen auf `a` — für jeden Zweig und für die Zahl dieselben, nie der Cursor.
+    private static List<string> Filterbedingungen(Aufgabenabfrage abfrage)
     {
-        var bedingungen = new List<string> { Aufgabensichtbarkeit.IstSichtbar("a.Id") };
-        if (abfrage.Nach is not null)
-        {
-            bedingungen.Add("a.Eingang < @Nach");
-        }
-
-        if (abfrage.Board is not null)
-        {
-            bedingungen.Add(Aufgabensichtbarkeit.AufBoard("a.Id", abfrage.Spalte is not null));
-        }
-
+        var bedingungen = new List<string>();
         if (abfrage.Klasse == Aufgabenabfrage.OhneKlasse)
         {
             bedingungen.Add("a.KlasseId IS NULL");
         }
         else if (abfrage.Klasse is not null)
         {
-            bedingungen.Add("kl.Schluessel = @Klasse");
+            bedingungen.Add("EXISTS (SELECT 1 FROM dbo.Klasse kl WHERE kl.Id = a.KlasseId AND kl.Schluessel = @Klasse)");
         }
 
         if (abfrage.Signal == Aufgabenabfrage.IrgendeinSignal)
@@ -108,17 +99,180 @@ internal sealed class AufgabenlisteRepository
             bedingungen.Add("EXISTS (SELECT 1 FROM dbo.AufgabeLabel fl WHERE fl.AufgabeId = a.Id AND fl.Faltschluessel = @Label)");
         }
 
+        return bedingungen;
+    }
+
+    // Zweig 1: ein Platz auf einem aktiven Board, das der Aufrufer sieht; bei `board` (und `spalte`) genau dieses Board. Mit `ohneboard=ja` fehlt er.
+    private static bool HatZweigMitPlaetzen(Aufgabenabfrage abfrage) => !abfrage.OhneBoard;
+
+    // Zweig 2: die eigene Aufgabe ohne Board (Superadmin: jede). Eine Aufgabe ohne Board liegt auf keinem Board, also fehlt der Zweig bei `board` und `spalte`.
+    private static bool HatZweigOhneBoard(Aufgabenabfrage abfrage) => abfrage.Board is null;
+
+    private static List<string> BedingungenMitPlaetzen(Aufgabenabfrage abfrage, bool mitCursor)
+    {
+        var bedingungen = new List<string>();
+        bedingungen.Add(Aufgabensichtbarkeit.AufSichtbarenBoard("a.Id"));
+        if (mitCursor)
+        {
+            bedingungen.Add("a.Eingang < @Nach");
+        }
+
+        if (abfrage.Board is not null)
+        {
+            bedingungen.Add(Aufgabensichtbarkeit.AufBoard("a.Id", abfrage.Spalte is not null));
+        }
+
+        bedingungen.AddRange(Filterbedingungen(abfrage));
+        return bedingungen;
+    }
+
+    private static List<string> BedingungenOhneBoard(Aufgabenabfrage abfrage, bool mitCursor)
+    {
+        var bedingungen = new List<string>();
+        bedingungen.Add(Aufgabensichtbarkeit.OhneBoardSicht("a"));
+        if (mitCursor)
+        {
+            bedingungen.Add("a.Eingang < @Nach");
+        }
+
+        bedingungen.AddRange(Filterbedingungen(abfrage));
+        return bedingungen;
+    }
+
+    private static string ZweigMitPlaetzen(Aufgabenabfrage abfrage, bool mitCursor) => Zweig(BedingungenMitPlaetzen(abfrage, mitCursor));
+
+    private static string ZweigOhneBoard(Aufgabenabfrage abfrage, bool mitCursor) => Zweig(BedingungenOhneBoard(abfrage, mitCursor));
+
+    private static string Zweig(List<string> bedingungen) => $$"""
+        (
+            SELECT TOP (@LimitMitFortsetzung) a.Id, a.Eingang
+              FROM dbo.Aufgabe a
+             WHERE {{string.Join("\n               AND ", bedingungen)}}
+             ORDER BY a.Eingang DESC
+        )
+        """;
+
+    // Die Spalten stehen in der Reihenfolge, die BoardleseRepository.LiesPlatz liest; an der Stelle der Position steht der Eingang. Die Zweige liefern nur Id und Eingang, die Karte
+    // wird einmal für die gelieferten Zeilen gelesen. Die Zweige sind disjunkt (Zweig 1 verlangt ein nicht gelöschtes Board, Zweig 2 verbietet es): kein Doppel, kein DISTINCT.
+    internal static string SeitenabfrageFuer(Aufgabenabfrage abfrage)
+    {
+        var mitCursor = abfrage.Nach is not null;
+        var zweige = new List<string>();
+        if (HatZweigMitPlaetzen(abfrage))
+        {
+            zweige.Add(ZweigMitPlaetzen(abfrage, mitCursor));
+        }
+
+        if (HatZweigOhneBoard(abfrage))
+        {
+            zweige.Add(ZweigOhneBoard(abfrage, mitCursor));
+        }
+
         return $$"""
             SELECT TOP (@LimitMitFortsetzung) a.Id, a.Eingang, a.Titel, {{Kreissichtbarkeit.Spalte("n", "n.Kennung")}} AS Kennung, {{Kreissichtbarkeit.Spalte("n", "a.Nummer")}} AS Nummer,
             {{Kartenfelder.Teilabfragen("a.Id")}}
                    {{Kreissichtbarkeit.Spalte("n", "n.Art")}} AS KreisArt,
                    f.Prozent, f.Kurzstatus, f.GesetztAm
-              FROM dbo.Aufgabe a
+              FROM
+                   (
+                       {{string.Join("\n                       UNION ALL\n                       ", zweige.Select(zweig => zweig.Trim()))}}
+                   ) u
+              JOIN dbo.Aufgabe a ON a.Id = u.Id
               LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
               LEFT JOIN dbo.Klasse      kl ON kl.Id = a.KlasseId
               {{Fortschrittszuordnung}}
-             WHERE {{string.Join("\n               AND ", bedingungen)}}
-             ORDER BY a.Eingang DESC;
+             ORDER BY a.Eingang DESC
+            OPTION (RECOMPILE);
+            """;
+    }
+
+    // Die Zahl (ADR-0123 Entscheidung 4): wie viele Aufgaben der Aufrufer sieht und die zu den Filtern passen — ohne Cursor, ohne limit. Für Benutzer ohne Superadmin aus den Rechten
+    // heraus gezählt (Rechte → aktives Board → Platz → je Aufgabe einmal, dazu die eigenen ohne Board), nie über die ganze Menge aller Aufgaben mit der Sichtbarkeitsfrage je Zeile;
+    // für den Superadmin „alle mit einem Platz auf aktivem Board oder ohne Board“.
+    internal static string ZahlabfrageFuer(Aufgabenabfrage abfrage, bool istSuperadmin)
+    {
+        if (istSuperadmin)
+        {
+            return ZahlDesSuperadmin(abfrage);
+        }
+
+        var mengen = new List<string>();
+        if (HatZweigMitPlaetzen(abfrage))
+        {
+            mengen.Add(ZahlAusDenRechten(abfrage));
+        }
+
+        if (HatZweigOhneBoard(abfrage))
+        {
+            mengen.Add(ZahlOhneBoard(abfrage));
+        }
+
+        return $$"""
+            SELECT COUNT(*)
+              FROM
+                   (
+                       {{string.Join("\n                       UNION ALL\n                       ", mengen)}}
+                   ) z
+            OPTION (RECOMPILE);
+            """;
+    }
+
+    private static string ZahlDesSuperadmin(Aufgabenabfrage abfrage)
+    {
+        var zweige = new List<string>();
+        if (HatZweigMitPlaetzen(abfrage))
+        {
+            zweige.Add(string.Join("\n                   AND ", BedingungenMitPlaetzen(abfrage, false)));
+        }
+
+        if (HatZweigOhneBoard(abfrage))
+        {
+            zweige.Add(string.Join("\n                   AND ", BedingungenOhneBoard(abfrage, false)));
+        }
+
+        return $$"""
+            SELECT COUNT(*)
+              FROM dbo.Aufgabe a
+             WHERE {{string.Join("\n                OR ", zweige.Select(zweig => $"({zweig})"))}}
+            OPTION (RECOMPILE);
+            """;
+    }
+
+    private static string ZahlAusDenRechten(Aufgabenabfrage abfrage)
+    {
+        var bedingungen = new List<string>();
+        bedingungen.Add("r.BenutzerId = @BenutzerId");
+        bedingungen.Add("r.Stufe >= @Eingeladen");
+        if (abfrage.Board is not null)
+        {
+            bedingungen.Add("b.Id = @BoardId");
+        }
+
+        if (abfrage.Spalte is not null)
+        {
+            bedingungen.Add("p.SpalteId = @SpalteId");
+        }
+
+        bedingungen.AddRange(Filterbedingungen(abfrage));
+        return $$"""
+            SELECT a.Id
+                         FROM dbo.BoardRecht r
+                         JOIN dbo.Board      b ON b.Id = r.BoardId
+                         JOIN dbo.Platz      p ON p.BoardId = b.Id
+                         JOIN dbo.Aufgabe    a ON a.Id = p.AufgabeId
+                        WHERE {{Boardzustand.Aktiv("b")}}
+                          AND {{string.Join("\n                          AND ", bedingungen)}}
+                        GROUP BY a.Id
+            """;
+    }
+
+    private static string ZahlOhneBoard(Aufgabenabfrage abfrage)
+    {
+        var bedingungen = BedingungenOhneBoard(abfrage, false);
+        return $$"""
+            SELECT a.Id
+                         FROM dbo.Aufgabe a
+                        WHERE {{string.Join("\n                          AND ", bedingungen)}}
             """;
     }
 
@@ -165,12 +319,7 @@ internal sealed class AufgabenlisteRepository
     {
         var parameter = new List<Abfrageparameter>([.. Sichtbarkeitsfilter.Parameter(benutzer), new("@LimitMitFortsetzung", abfrage.Limit + 1)]);
         AddWennGesetzt(parameter, "@Nach", abfrage.Nach?.Eingang);
-        AddWennGesetzt(parameter, "@BoardId", boardId);
-        AddWennGesetzt(parameter, "@SpalteId", abfrage.Spalte);
-        AddWennGesetzt(parameter, "@Klasse", NurSchluessel(abfrage.Klasse, Aufgabenabfrage.OhneKlasse));
-        AddWennGesetzt(parameter, "@Signal", NurSchluessel(abfrage.Signal, Aufgabenabfrage.IrgendeinSignal));
-        AddWennGesetzt(parameter, "@Zustaendige", abfrage.Zustaendige);
-        AddWennGesetzt(parameter, "@Label", abfrage.Label);
+        parameter.AddRange(Filterparameter(abfrage, boardId));
         var zeilen = await sql.LiesAsync(SeitenabfrageFuer(abfrage), parameter, leser => BoardleseRepository.LiesPlatz(leser, 0)!, ct);
         var gelieferte = zeilen.Take(abfrage.Limit).ToList();
         var boards = await LiesBoardsAsync(sql, benutzer, gelieferte, ct);
@@ -183,6 +332,26 @@ internal sealed class AufgabenlisteRepository
         }
 
         return new Aufgabenseite(elemente, weiter);
+    }
+
+    // Die Zahl: eine Zeile, eine Abfrage; die Parameter sind die der Seite ohne Cursor und ohne limit.
+    public async Task<int> ZaehleAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Aufgabenabfrage abfrage, int? boardId, CancellationToken ct)
+    {
+        var parameter = new List<Abfrageparameter>([.. Sichtbarkeitsfilter.Parameter(benutzer), .. Filterparameter(abfrage, boardId)]);
+        var zahlen = await sql.LiesAsync(ZahlabfrageFuer(abfrage, benutzer.IstSuperadmin), parameter, leser => leser.GetInt32(0), ct);
+        return zahlen.Single();
+    }
+
+    private static List<Abfrageparameter> Filterparameter(Aufgabenabfrage abfrage, int? boardId)
+    {
+        var parameter = new List<Abfrageparameter>();
+        AddWennGesetzt(parameter, "@BoardId", boardId);
+        AddWennGesetzt(parameter, "@SpalteId", abfrage.Spalte);
+        AddWennGesetzt(parameter, "@Klasse", NurSchluessel(abfrage.Klasse, Aufgabenabfrage.OhneKlasse));
+        AddWennGesetzt(parameter, "@Signal", NurSchluessel(abfrage.Signal, Aufgabenabfrage.IrgendeinSignal));
+        AddWennGesetzt(parameter, "@Zustaendige", abfrage.Zustaendige);
+        AddWennGesetzt(parameter, "@Label", abfrage.Label);
+        return parameter;
     }
 
     private async Task<Dictionary<Guid, List<Aufgabenboard>>> LiesBoardsAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, List<Platzzeile> zeilen, CancellationToken ct)

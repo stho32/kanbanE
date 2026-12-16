@@ -24,7 +24,7 @@ internal sealed class AufgabenleseRepository
            AND n.Kennung = CONVERT(VARCHAR(40), @Kreis)
            AND a.Nummer = @Nummer
            AND {{Kreissichtbarkeit.IstSichtbar("n")}}
-           AND {{Aufgabensichtbarkeit.IstSichtbar("a.Id")}};
+           AND {{Aufgabensichtbarkeit.IstSichtbar("a")}};
         """;
 
     // Der Rückverweis (ADR-0056 Festlegung 7) hängt am Kopf: dieselbe Abfrage, keine weitere. Hier steht nur, was die Quelle ist; ob der Leser sie sehen darf,
@@ -156,7 +156,7 @@ internal sealed class AufgabenleseRepository
            AND n.Kennung COLLATE Latin1_General_100_BIN2 = CONVERT(VARCHAR(40), @Kreis) COLLATE Latin1_General_100_BIN2
            AND a.Nummer = @Nummer
            AND {{Kreissichtbarkeit.IstSichtbar("n")}}
-           AND {{Aufgabensichtbarkeit.IstSichtbar("a.Id")}};
+           AND {{Aufgabensichtbarkeit.IstSichtbar("a")}};
         """;
 
     internal async Task<Aufgabenkennung?> LiesSichtbareKennungAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Nummernadresse adresse, CancellationToken ct)

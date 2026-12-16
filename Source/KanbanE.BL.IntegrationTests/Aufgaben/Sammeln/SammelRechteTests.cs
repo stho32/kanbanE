@@ -15,8 +15,9 @@ public sealed class SammelRechteTests
 {
     private static string Aufgabenname(int stelle) => stelle switch { 0 => "aE", 1 => "aP", 2 => "aEP", 3 => "aAR", 4 => "aGL", 5 => "aEAR", 6 => "aV", _ => "aX" };
 
-    // Die Matrix der Angriffsmatrix I0036 (Abschnitt B): Aufgabe → Akteur, 200 / 403 / 404 wie am Einzelweg.
-    [TestCase("SA", "200,200,200,404,404,200,200,404")]
+    // Die Matrix der Angriffsmatrix I0036 (Abschnitt B): Aufgabe → Akteur, 200 / 403 / 404 wie am Einzelweg. Seit ADR-0123 Nachtrag (PO #128) ist aGL (nur auf gelöschtem Board) ohne Board:
+    // der Superadmin ändert sie (200); aV und aGL hat der Superadmin angelegt, für die Profile mi und jb sind sie Fremdes (404).
+    [TestCase("SA", "200,200,200,404,200,200,200,404")]
     [TestCase("BE", "200,404,200,404,404,200,404,404")]
     [TestCase("MX", "200,403,200,404,404,200,404,404")]
     [TestCase("EI", "403,404,403,404,404,403,404,404")]

@@ -4,20 +4,21 @@ public sealed class SichtbarePlaetze
 {
     private readonly SichtbarerPlatz[] _plaetze;
 
-    internal SichtbarePlaetze(IEnumerable<SichtbarerPlatz> plaetze, bool istVerwaist = false)
+    internal SichtbarePlaetze(IEnumerable<SichtbarerPlatz> plaetze, bool istEigeneOhneBoard = false)
     {
         _plaetze = plaetze.ToArray();
-        IstVerwaist = istVerwaist;
+        IstEigeneOhneBoard = istEigeneOhneBoard;
     }
 
     public int Platzanzahl => _plaetze.Length;
 
-    // Die Aufgabe gibt es, aber keine Platzzeile — auch keine auf einem gelöschten oder archivierten Board. Nur für den Superadmin gelesen (PO #93, Zeile 517).
-    public bool IstVerwaist { get; }
+    // Die Aufgabe ist ohne Board (auf keinem nicht gelöschten Board) und für den Aufrufer sichtbar: er ist Superadmin oder ihr Anleger, bei nur gelöschten Boards mit verbliebenem Recht
+    // auf einem davon (ADR-0123 Nachtrag, Angriffsmatrix I0128 Q1 = B). Eine Aufgabe nur auf einem archivierten Board ist nie ohne Board.
+    public bool IstEigeneOhneBoard { get; }
 
     // Die eine Frage „sieht der Aufrufer die Aufgabe“ für Lesen und Schreiben: sie liegt auf einem Board, das er sieht (nie auf einem gelöschten oder archivierten),
-    // oder sie ist für den Superadmin verwaist. Wer keine Aufgabe sieht, bekommt dieselbe Antwort wie für eine, die es nicht gibt.
-    public bool SiehtDieAufgabe => Platzanzahl > 0 || IstVerwaist;
+    // oder sie ist ohne Board und gehört dem Aufrufer (oder er ist Superadmin). Wer keine Aufgabe sieht, bekommt dieselbe Antwort wie für eine, die es nicht gibt.
+    public bool SiehtDieAufgabe => Platzanzahl > 0 || IstEigeneOhneBoard;
 
     public SichtbarerPlatz this[int index] => _plaetze[index];
 

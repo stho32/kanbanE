@@ -117,8 +117,10 @@ public class ArchitekturTests
             Path.Combine("Boards", "Spalten", "Spaltenverweise.cs"),
             Path.Combine("Aufgaben", "Ziehen", "Zugkandidaten.cs"),
             Path.Combine("Ereignisse", "EreignisRepository.cs") }));
-        // Das SchluesselRepository liest die Karte seines Schlüssels samt Platz (Treffer beim Anlegen, ADR-0100); sonst liest nur die Boardansicht Aufgabe und Platz zusammen.
-        Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Aufgaben", "Schluessel", "SchluesselRepository.cs"), Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
+        // Das SchluesselRepository liest die Karte seines Schlüssels samt Platz (Treffer beim Anlegen, ADR-0100); die Aufgabenliste liest Aufgabe und Platz für die Seite und die Zahl aus den
+        // Rechten (ADR-0123 Entscheidung 4); sonst liest nur die Boardansicht Aufgabe und Platz zusammen.
+        Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Aufgaben", "Liste", "AufgabenlisteRepository.cs"), Path.Combine("Aufgaben", "Schluessel", "SchluesselRepository.cs"),
+            Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
         Assert.That(folge, Is.EqualTo(new[] { Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
     }
 

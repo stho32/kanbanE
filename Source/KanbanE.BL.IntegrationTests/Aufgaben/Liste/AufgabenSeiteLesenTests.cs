@@ -47,7 +47,8 @@ public sealed class AufgabenSeiteLesenTests
     [Test]
     public async Task B1_Die_Liste_zeigt_je_Benutzerart_genau_die_Aufgaben_der_Rechte_Matrix_neueste_zuerst()
     {
-        Assert.That(await Titel(_welt.Sa), Is.EqualTo(new[] { "aV", "aEAR", "aG", "aEP", "aP", "aE" }), "SA: aE aP aEP aG aEAR (nur E) aV; nicht aAR, aGL");
+        Assert.That(await Titel(_welt.Sa), Is.EqualTo(new[] { "aV", "aEAR", "aGL", "aG", "aEP", "aP", "aE" }),
+            "SA: aE aP aEP aG aEAR (nur E) und die ohne Board aV, aGL (nur auf gelöschtem Board, ADR-0123 Nachtrag); nicht aAR (nur archiviert)");
         Assert.That(await Titel(_welt.Ad), Is.EqualTo(new[] { "aEAR", "aEP", "aE" }));
         Assert.That(await Titel(_welt.Ei), Is.EqualTo(new[] { "aEAR", "aEP", "aE" }));
         Assert.That(await Titel(_welt.Ke), Is.Empty);
@@ -69,12 +70,13 @@ public sealed class AufgabenSeiteLesenTests
     }
 
     [Test]
-    public async Task B4_B5_Wenn_der_Superadmin_liest_dann_fehlen_archivierte_und_geloeschte_Aufgaben_und_die_verwaiste_hat_keine_Boards()
+    public async Task B4_B5_Wenn_der_Superadmin_liest_dann_fehlt_die_nur_archivierte_Aufgabe_und_die_ohne_Board_hat_keine_Boards()
     {
         var sa = await _welt.AlleAsync(_welt.Sa, 50);
 
-        Assert.That(sa.Select(element => element.Karte.Titel), Does.Not.Contain("aAR").And.Not.Contain("aGL"));
+        Assert.That(sa.Select(element => element.Karte.Titel), Does.Not.Contain("aAR"), "nur auf einem archivierten Board: für alle unsichtbar");
         Assert.That(sa.Single(element => element.Karte.Titel == "aV").Boards, Is.Empty);
+        Assert.That(sa.Single(element => element.Karte.Titel == "aGL").Boards, Is.Empty, "nur auf einem gelöschten Board: ohne Board, die Antwort nennt das gelöschte Board nicht");
         Assert.That(sa.Single(element => element.Karte.Titel == "aEAR").Boards.Select(board => board.Slug), Is.EqualTo(new[] { _welt.E.Slug }));
     }
 
@@ -154,7 +156,7 @@ public sealed class AufgabenSeiteLesenTests
 
         Assert.That(ergebnis, Is.TypeOf<Aufgabenseitenergebnis.Gelesen>());
         var titel = ((Aufgabenseitenergebnis.Gelesen)ergebnis).Seite.Aufgaben.Count;
-        Assert.That(titel, Is.EqualTo(eingang == long.MaxValue ? 6 : 0));
+        Assert.That(titel, Is.EqualTo(eingang == long.MaxValue ? 7 : 0), "SA sieht sieben: aE aP aEP aG aEAR auf Boards, aV ohne Board und aGL nur auf gelöschtem Board (ADR-0123 Nachtrag); aAR nur archiviert nicht");
     }
 
     [Test]

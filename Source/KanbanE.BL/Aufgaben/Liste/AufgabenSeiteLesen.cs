@@ -5,7 +5,8 @@ using KanbanE.BL.Datenzugriff;
 
 namespace KanbanE.BL.Aufgaben.Liste;
 
-// Interactor der Interaction I0035 (ADR-0097): die Aufgaben, die der Aufrufer sieht, neueste zuerst, seitenweise, mit Filtern.
+// Interactor der Interaction I0035 (ADR-0097): die Aufgaben, die der Aufrufer sieht, neueste zuerst, seitenweise, mit Filtern; mit `gesamt=ja` nennt die erste Seite auch die Zahl
+// (ADR-0123: eine Abfrage mehr, die eine Zeile liefert).
 // Rangfolge: Namen und Formen aller Parameter (400), danach die Existenz — Board und Spalte (404, für verborgen und nicht vorhanden dieselbe), Klasse, Signal, Zuständige (400).
 // Die Form hängt nur am Wert, nie an Recht oder Sichtbarkeit; ohne Form-Fehler kostet eine Seite höchstens drei Abfragen, gleich für jedes limit.
 // Der Adapter reicht die Abfragewerte roh herein (A00151 sah eine geprüfte Abfrage vor), damit er dünn bleibt und die Form an einer Stelle geprüft wird.
@@ -45,6 +46,11 @@ public sealed class AufgabenSeiteLesen(string verbindung)
         }
 
         var seite = await _liste.LiesSeiteAsync(sql, benutzer, abfrage, boardId, ct);
+        if (abfrage.Gesamt)
+        {
+            seite = seite with { Gesamt = await _liste.ZaehleAsync(sql, benutzer, abfrage, boardId, ct) };
+        }
+
         return new Aufgabenseitenergebnis.Gelesen(seite, abfrage, new Lesemass(sql.GelieferteAbfragen(), sql.GelieferteZeilen()));
     }
 

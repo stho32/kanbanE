@@ -16,7 +16,6 @@ public sealed partial class BoardzustandFilterSqlTests
     {
         ["SchluesselRepository.cs/LiesKarte/Platz"] = "Der Platz ist über BoardId und AufgabeId an die Schlüsselzeile gebunden (Fremdschlüssel), und die Anweisung filtert das Board dieser Zeile als aktiv.",
         ["SchluesselRepository.cs/LiesKarte/Spalte"] = "Die Spalte ist über die Spalte des Platzes dieser Karte gebunden, und die Anweisung filtert das Board der Schlüsselzeile als aktiv.",
-        ["Aufgabensichtbarkeit.cs//Platz"] = "Die verwaiste Aufgabe ist eine ohne jede Platzzeile, auch ohne eine auf gelöschtem oder archiviertem Board (LiesVerwaisteAufgabe, A00098): die Frage kennt kein Board.",
         ["ArchivierteBoardsRepository.cs/LiesArchivierteSeite/Platz"] = "Die Zählung ist über platz.BoardId an das archivierte Lesefenster gebunden.",
         ["BoardleseRepository.cs/Kartenprojektion/Platz"] = "Der eingebettete Ausdruck bezieht die Board-ID aus der gefilterten Spalte.",
         ["BoardleseRepository.cs/LiesErsteSeite/Platz"] = "Die Zählung ist an die gefilterte Spalte und deren Board gebunden.",
@@ -36,7 +35,6 @@ public sealed partial class BoardzustandFilterSqlTests
         ["SpaltenRepository.cs/LiesEinstellungGesperrt/Spalte"] = "Die Spaltenzeile wird unter der UPDLOCK-Sperre der aktiven Boardzeile gelesen und über BoardId gebunden (Board vor Spalte).",
         ["SpaltenRepository.cs/SperreSpalteZumEntfernen/Spalte"] = "Die Spaltenzeile wird unter der UPDLOCK-Sperre der aktiven Boardzeile gesperrt (Board vor Spalte).",
         ["Spaltenverweise.cs//Platz"] = "Die Zählung der Plätze einer Spalte läuft unter den Sperren von aktiver Boardzeile und Spaltenzeile.",
-        ["PlatzRepository.cs/LiesVerwaisteAufgabe/Platz"] = "Die Frage gilt der Aufgabe ohne jede Platzzeile, auch ohne die auf gelöschten oder archivierten Boards; ein Boardzustandsfilter würde sie falsch beantworten (I0093, PO #93 Zeile 517).",
         ["Zugkandidaten.cs/LiesNaechsten/Platz"] = "AufgabeZiehen hat das aktive Board in derselben Transaktion gesperrt (Sicht und Recht erst danach, Angriffsmatrix I0038 B12); die Lesung ist über BoardId und SpalteId gebunden.",
         ["PlatzRepository.cs/LiesSpaltenDesBoards/Spalte"] = "AufgabeZiehen hat das aktive Board in derselben Transaktion gesperrt; die Spalten sind über BoardId gebunden.",
         ["PlatzRepository.cs/LiesBisherigenPlatz/Platz"] = "KarteBewegen hat das aktive Board in derselben Transaktion gesperrt.",
@@ -50,7 +48,6 @@ public sealed partial class BoardzustandFilterSqlTests
         ["EreignisRepository.cs/LiesRestboardWeckrufe/Platz/p"] = "Die innere Existenzprüfung liest nur die Plätze des unter Sperre gelöschten Boards.",
         ["PlatzRepository.cs/LiesSichtbarePlaetzeDerAufgabe/BoardRecht"] = "Die Existenzprüfung ist an das gefilterte Board der äußeren Leseanweisung gebunden.",
         ["PlatzRepository.cs/LiesSichtbarePlaetzeJeAufgabe/BoardRecht"] = "Die Existenzprüfung ist an das gefilterte Board der äußeren Leseanweisung gebunden (Mengenform für den Sammelweg).",
-        ["PlatzRepository.cs/LiesVerwaisteAufgaben/Platz"] = "Wie LiesVerwaisteAufgabe für viele Aufgaben: die Frage gilt der Aufgabe ohne jede Platzzeile, auch ohne die auf gelöschten oder archivierten Boards (I0036, A00153).",
         ["RechteRepository.cs/SperreRechtzeile/BoardRecht"] = "Das Ändern der Rechte sperrt zuerst das aktive Board.",
         ["RechteRepository.cs/ZaehleAdministratorzeilen/BoardRecht"] = "Der Rechteentzug hält die Sperre des aktiven Boards.",
         ["RechteRepository.cs/SperreBoardsMitRechtDesBenutzers/BoardRecht"] = "Die innere Auswahl liefert nur Kennungen an die gefilterte Board-Sperre.",

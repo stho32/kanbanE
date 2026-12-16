@@ -135,13 +135,17 @@ public sealed class AufgabeReservierenTests
     }
 
     [Test]
-    public async Task Wenn_eine_Aufgabe_nur_auf_einem_geloeschten_Board_liegt_dann_ist_sie_auch_fuer_den_Superadmin_nicht_gefunden()
+    public async Task Wenn_eine_Aufgabe_nur_auf_einem_geloeschten_Board_liegt_dann_ist_sie_ohne_Board_fuer_den_Superadmin_reservierbar_und_fuer_Dritte_nicht_gefunden()
     {
+        // ADR-0123 Nachtrag (PO #128): nur auf einem gelöschten Board heißt „ohne Board“; sehen und bearbeiten darf sie der Superadmin und ihr Anleger, Dritte bekommen 404.
         await using var welt = await Reservierungswelt.AnlegenAsync();
         await welt.Lese.Welt.LoescheBoardAsync(welt.Lese.Personal);
 
-        Assert.That(await welt.ReserviertAsync(welt.Sa, welt.Gehalt, "lauf-1"), Is.TypeOf<Reservierungsergebnis.NichtGefunden>());
-        Assert.That(await welt.ZeilenAsync(), Is.Zero);
+        Assert.That(await welt.ReserviertAsync(welt.Tk, welt.Gehalt, "lauf-1"), Is.TypeOf<Reservierungsergebnis.NichtGefunden>(), "tk ist weder Anleger noch Superadmin");
+        Assert.That(await welt.ReserviertAsync(welt.Fr, welt.Gehalt, "lauf-1"), Is.TypeOf<Reservierungsergebnis.NichtGefunden>(), "fr ist weder Anleger noch Superadmin");
+        Assert.That(await welt.ZeilenAsync(), Is.Zero, "Dritte schreiben nichts");
+        Assert.That(await welt.ReserviertAsync(welt.Sa, welt.Gehalt, "lauf-1"), Is.TypeOf<Reservierungsergebnis.Reserviert>());
+        Assert.That(await welt.ZeilenAsync(), Is.EqualTo(1));
     }
 
     [Test]

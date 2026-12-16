@@ -16,6 +16,8 @@ internal static class Boardzustand
 
     public static string NichtGeloescht(string alias) => $"{PruefeAlias(alias)}.GeloeschtAm IS NULL";
 
+    public static string Geloescht(string alias) => $"{PruefeAlias(alias)}.GeloeschtAm IS NOT NULL";
+
     private static string PruefeAlias(string alias)
     {
         var istSqlAlias = !string.IsNullOrEmpty(alias) && char.IsAsciiLetter(alias[0]) && alias.All(char.IsAsciiLetterOrDigit);
