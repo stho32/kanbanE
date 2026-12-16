@@ -2263,3 +2263,12 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #128 | Merge-Gate | director | befund | 1 h 12 min | Gate auf main 3fcce01: BL 5250, Integration 157, Akzeptanz 237/243 — rot alle am Weg spaltenwechsel (SQL-Fehler 258: #128 änderte IstSichtbar auf Tabellenalias, Aufrufer aus #43 übergab a.Id) → #332 |
 | 2026-12-16 | #128, #332, #98, #329, #330 | Merge-Gate (gebündelt) | director | befund | 1 h 38 min | Gate auf main becb5e7: BL 5259, Integration 208, Akzeptanz 300/302 — Spaltenwechsel grün; rot nur AufgabeOhneBoardSichtgrenzeTests (#98 erwartete die Sicht vor I0128) → #333 |
 | 2026-12-16 | #128, #332, #98, #329, #330, #333 | Merge-Gate (Nachlauf) | director | bestanden | 6 min | Nachlauf auf main 925c1c5: AufgabeOhneBoardSichtgrenzeTests und AufgabeOhneBoardAnlegenTests 38/38 grün; übrige Auswahl in becb5e7 grün, #333 ändert nur diese Testklasse |
+| 2026-12-16 | #128 | Kennzahlen | — | — | 12 h 11 min | Läufe 11 (befund 1, bestanden 10) · Rollenzeit 4 h 57 min · Wartezeit 6 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 12 h 11 min |
+| 2026-12-16 | #332 | Kennzahlen | — | — | 1 h 0 min | Läufe 1 (bestanden 1) · Rollenzeit 1 h 0 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 0 min |
+| 2026-12-16 | #98 | Kennzahlen | — | — | 34 h 36 min | Läufe 7 (bestanden 7) · Rollenzeit 3 h 55 min · Wartezeit 21 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 34 h 36 min |
+| 2026-12-16 | #329 | Kennzahlen | — | — | 1 h 3 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 2 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 3 min |
+| 2026-12-16 | #330 | Kennzahlen | — | — | 1 h 23 min | Läufe 2 (bestanden 2) · Rollenzeit 1 h 17 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 23 min |
+| 2026-12-16 | #333 | Kennzahlen | — | — | 45 min | Läufe 1 (bestanden 1) · Rollenzeit 45 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 45 min |
+| 2026-12-16 | #96 | Auto-Reviews | security-reviewer | bestanden | 19 min | claude · sonnet · Lauf 96-security-reviewer-2 |
+| 2026-12-16 | #96 | Auto-Reviews | code-reviewer | bestanden | 35 min | claude · sonnet · Lauf 96-code-reviewer-1 |
+| 2026-12-16 | #96 | Merge-Gate | director | bestanden | 1 h 12 min | Gate auf main 14117c1: BL 5298, Integration 305, Akzeptanz 167 — alle grün |
