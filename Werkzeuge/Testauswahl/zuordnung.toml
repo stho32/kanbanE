@@ -36,6 +36,17 @@ Strom = "Ereignisse"
 akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 
 [waechter]
+# #323: GET auf die Teilaufgabenliste trifft den Direktweg über Kreis und Nummer, andere Methoden den Fangweg.
+TeilaufgabenUeberDieApiTests = [
+    "Source/KanbanE.Web/Aufgaben/Aufgabennummerendpunkt.cs",
+    "Source/KanbanE.Web/Aufgaben/Teilaufgabenendpunkt.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+    "Source/KanbanE.Web/Wege/*.cs",
+    "Source/KanbanE.BL/Wege/Fangweg.cs",
+    "Source/KanbanE.BL/Aufgaben/Lesen/AufgabeLesen.cs",
+    "Source/KanbanE.BL/Aufgaben/Lesen/Nummernadresse.cs",
+]
 # #313: Auch direkt zugeordnete Klassen (Rang 1) wurden unter Budgetdruck gestrichen.
 # Bei Änderungen an den beiden Schlössern müssen die Interactor-Proben zu ADR-0101 bleiben.
 SpaltenAnlegenUmbenennenTests = [

@@ -269,19 +269,27 @@ public sealed class TeilaufgabenUeberDieApiTests
         var gehalt = fall.Gehalt.ToString();
         var bestand = await fall.TeilaufgabenbestandAllerAsync();
         var json = new[] { "Content-Type: application/json" };
-        var methoden = new List<Rohantwort>();
-        foreach (var ziel in new[] { TeilaufgabeApi.Weg(rechnung), TeilaufgabeApi.Weg(rechnung, a) })
+        // GET trifft den Direktweg {kreis}/{nummer}: „teilaufgaben“ ist keine Nummer (ADR-0097, Entscheidung 5).
+        foreach (var kennung in new[] { rechnung, gehalt, Guid.NewGuid().ToString() })
         {
-            // `DELETE …/{id}` entfernt seit I0198 (eigene Testklasse TeilaufgabenEntfernenUeberDieApiTests); ohne Kennung bleibt DELETE ein 405.
-            var methodenDiesesWegs = ziel == TeilaufgabeApi.Weg(rechnung) ? new[] { "GET", "HEAD", "PUT", "DELETE", "OPTIONS" } : new[] { "GET", "HEAD", "PUT", "OPTIONS" };
-            foreach (var methode in methodenDiesesWegs)
-            {
-                methoden.Add(await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync(methode, mi, ziel, json, "{\"text\":\"x\"}"));
-            }
+            var antwort = await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync("GET", mi, TeilaufgabeApi.Weg(kennung), json, "{\"text\":\"x\"}");
+            AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 400, "aufgabe.ungueltig");
+        }
+
+        var methoden = new List<Rohantwort>();
+        foreach (var methode in new[] { "HEAD", "PUT", "DELETE", "OPTIONS" })
+        {
+            methoden.Add(await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync(methode, mi, TeilaufgabeApi.Weg(rechnung), json, "{\"text\":\"x\"}"));
+        }
+
+        foreach (var methode in new[] { "GET", "HEAD", "PUT", "OPTIONS" })
+        {
+            methoden.Add(await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync(methode, mi, TeilaufgabeApi.Weg(rechnung, a), json, "{\"text\":\"x\"}"));
         }
 
         methoden.Add(await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync("POST", mi, TeilaufgabeApi.Weg(rechnung, a), json, "{\"erledigt\":true}"));
         methoden.Add(await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync("PATCH", mi, TeilaufgabeApi.Weg(rechnung), json, "{\"erledigt\":true}"));
+        Assert.That(await fall.TeilaufgabenbestandAllerAsync(), Is.EqualTo(bestand), "keine der Methoden schreibt (A3)");
         var ueberschrieben = new[]
         {
             await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync("POST", mi, TeilaufgabeApi.Weg(rechnung), ["Content-Type: application/json", "X-HTTP-Method-Override: DELETE"], "{}"),
@@ -329,7 +337,7 @@ public sealed class TeilaufgabenUeberDieApiTests
         };
         var gross = await fall.WennRohTeilaufgabeAngelegtWirdAsync(mi, rechnung, $"{{\"text\":\"{string.Concat(Enumerable.Repeat("\\ud83d\\ude00", 500))}\"}}");
 
-        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.AnyOf(404, 405), "kein Weg liest, und DELETE ohne Kennung bleibt 405 (A3)");
+        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.EqualTo(405), "Methode am bekannten Pfad nicht erlaubt (A3)");
         Assert.That(ueberschrieben.Select(antwort => (antwort.Status, AufgabeLesen.Text(antwort))), Is.All.EqualTo((400, "{\"fehler\":\"teilaufgabe.ungueltig\"}")), "ein Override macht aus POST kein Löschen");
         Assert.That(formantworten.Select(antwort => antwort.Status), Is.All.AnyOf(400, 404), "P1, P2: keine Form wird angenommen");
         Assert.That(formantworten.Where(antwort => antwort.Status == 400).Select(antwort => AufgabeLesen.Text(antwort)),

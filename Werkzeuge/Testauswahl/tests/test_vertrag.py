@@ -42,6 +42,24 @@ FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", 
 
 
 class FallbuchTests(unittest.TestCase):
+    def test_teilaufgaben_methodenprobe_bleibt_bei_routing_und_kreisweg_im_budget(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        for pfad in ["Source/KanbanE.Web/Aufgaben/Aufgabennummerendpunkt.cs",
+                     "Source/KanbanE.Web/Aufgaben/Teilaufgabenendpunkt.cs",
+                     "Source/KanbanE.Web/Start/Webanwendung.cs",
+                     "Source/KanbanE.Web/ApiWege.cs",
+                     "Source/KanbanE.Web/Wege/Fangwegendpunkt.cs",
+                     "Source/KanbanE.Web/Wege/Wegmethoden.cs",
+                     "Source/KanbanE.BL/Wege/Fangweg.cs",
+                     "Source/KanbanE.BL/Aufgaben/Lesen/AufgabeLesen.cs",
+                     "Source/KanbanE.BL/Aufgaben/Lesen/Nummernadresse.cs"]:
+            with self.subTest(pfad=pfad):
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertIn("KanbanE.AcceptanceTests.Testfaelle.Aufgaben.TeilaufgabenUeberDieApiTests", pflicht)
+
     def test_aufgabenleseweg_waehlt_die_feldpruefung_der_api_auch_bei_knappem_budget(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
