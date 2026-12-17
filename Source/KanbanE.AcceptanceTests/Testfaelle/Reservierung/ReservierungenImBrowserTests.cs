@@ -21,7 +21,12 @@ public sealed class ReservierungenImBrowserTests
         await Expect(ansicht.Schloesser).ToHaveCountAsync(0);
 
         await welt.GegebenReserviertAsync(karte, "lauf-7", TimeSpan.FromHours(2));
-        await welt.WeckeAsync(karte, "Login reparieren heute");
+        // Ein Weckruf vor dem Anschluss des Stroms geht verloren (der Strom liefert nichts nach); der Weckruf wird wiederholt, bis die Sicht ihn verarbeitet hat.
+        for (var versuch = 0; versuch < 6 && await ansicht.ZugangstextAsync() != "Reservierungen (1)"; versuch++)
+        {
+            await welt.WeckeAsync(karte, versuch == 0 ? "Login reparieren heute" : "Login reparieren heute " + versuch);
+            await Task.Delay(1500);
+        }
 
         await Expect(ansicht.Zugang).ToHaveTextAsync("Reservierungen (1)");
         await Expect(ansicht.Schloesser).ToHaveCountAsync(1);
@@ -40,7 +45,7 @@ public sealed class ReservierungenImBrowserTests
         await ansicht.Freigeben.ClickAsync();
 
         await Expect(ansicht.Ansage).ToContainTextAsync("freigegeben.");
-        await Expect(ansicht.Ansage).ToContainTextAsync("„Login reparieren heute“");
+        await Expect(ansicht.Ansage).ToContainTextAsync("„Login reparieren heute");
         await Expect(ansicht.Zugang).ToHaveTextAsync("Reservierungen (0)");
         await Expect(ansicht.Schloesser).ToHaveCountAsync(0);
         Assert.That(await welt.ZeilenAsync(), Is.Zero);
@@ -149,5 +154,26 @@ public sealed class ReservierungenImBrowserTests
 
         Assert.That(masse[0], Is.LessThanOrEqualTo(0), "kein Überlauf nach rechts");
         Assert.That(masse[1], Is.GreaterThanOrEqualTo(44), "Bedienziele ab 44 px");
+    }
+
+    [Test]
+    public async Task A_Wenn_der_Ablauf_ohne_Zutun_erreicht_wird_dann_verschwinden_Schloss_und_Zeile_beim_Nachlesen_ohne_Meldung()
+    {
+        await using var welt = await Reservierungen.GegebenAsync();
+        var karte = await welt.GegebenKarteAsync("Login reparieren");
+        await welt.GegebenReserviertAsync(karte, "lauf-7", TimeSpan.FromHours(24) - TimeSpan.FromSeconds(25));
+        await using var seite = await welt.WennOeffnetAsync("mi");
+        var ansicht = seite.Reservierungen;
+        await Expect(ansicht.Schloesser).ToHaveCountAsync(1);
+        await ansicht.OeffneAsync();
+        await Expect(ansicht.Zeilen).ToHaveCountAsync(1);
+
+        await Expect(ansicht.Zeilen).ToHaveCountAsync(0, new() { Timeout = 60_000 });
+
+        await Expect(ansicht.Inhalt).ToContainTextAsync("Keine Reservierungen auf diesem Board.");
+        await Expect(ansicht.Zugang).ToHaveTextAsync("Reservierungen (0)");
+        await Expect(ansicht.Schloesser).ToHaveCountAsync(0);
+        await Expect(ansicht.Meldung).ToHaveCountAsync(0);
+        await Expect(ansicht.Ansage).ToHaveTextAsync(string.Empty);
     }
 }
