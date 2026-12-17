@@ -614,7 +614,12 @@ internal sealed class Boardumschalter(IPage seite)
 
     public async Task ZeigtGeladenesBoardMitOffenemKontomenueAsync(string titel)
     {
-        await new Boardsicht(seite).ZeigtTitelAsync(titel);
+        var ueberschrift = seite.GetByRole(AriaRole.Heading, new() { Level = 1, Name = titel, Exact = true });
+        await Assertions.Expect(ueberschrift).ToBeAttachedAsync(new() { Timeout = BrowserLesefrist.AufgabeUndBoardInMillisekunden });
+        // Erst die nachgeladene Anzahl beansprucht die volle Breite im Boardkopf.
+        await Assertions.Expect(new Reservierungsansicht(seite).Zugang).ToHaveTextAsync("Reservierungen (0)");
+        await Assertions.Expect(ueberschrift).ToBeVisibleAsync();
+        await Assertions.Expect(ueberschrift).ToBeInViewportAsync(new() { Ratio = 1 });
         // Beim Boardwechsel verschwinden die Verwaltungslinks während des Ladens (R00082).
         await PruefeOffenesKontomenueAsync("Passwort ändern");
     }
