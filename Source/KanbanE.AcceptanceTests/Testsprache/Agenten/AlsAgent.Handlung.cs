@@ -14,6 +14,10 @@ internal sealed partial class AlsAgent
 {
     private const string FortschrittWeg = "PUT /api/aufgaben/{guid}/fortschritt";
     private const string FortschrittEntfernenWeg = "DELETE /api/aufgaben/{guid}/fortschritt";
+    private const string BrauchtWeg = "PUT /api/aufgaben/{guid}/braucht/{vorgaenger}";
+    private const string BrauchtEntfernenWeg = "DELETE /api/aufgaben/{guid}/braucht/{vorgaenger}";
+    private const string VerwandtWeg = "PUT /api/aufgaben/{guid}/verwandt/{andere}";
+    private const string VerwandtEntfernenWeg = "DELETE /api/aufgaben/{guid}/verwandt/{andere}";
     private const string CommitsWeg = "POST /api/aufgaben/{guid}/commits";
     private const string SammelWeg = "PATCH /api/aufgaben";
     private const string ListeWeg = "POST /api/aufgaben/mehrere";
@@ -48,7 +52,7 @@ internal sealed partial class AlsAgent
     public static readonly ImmutableArray<string> WegeOhnePersonenzeile = ["POST /api/personen", "DELETE /api/aufgaben/{guid}/fortschritt"];
 
     public static IReadOnlyList<string> AlleSchreibwege =>
-        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, CommitsWeg, SammelWeg, ListeWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg, OhneBoardWeg];
+        [.. NeunzehnSchreibwege, FortschrittWeg, FortschrittEntfernenWeg, BrauchtWeg, BrauchtEntfernenWeg, VerwandtWeg, VerwandtEntfernenWeg, CommitsWeg, SammelWeg, ListeWeg, ReservierenWeg, FreigebenWeg, ZiehenWeg, OhneBoardWeg];
 
     // Spielt die Schreibwege in einer Reihenfolge, in der jeder sein Ziel findet; nach jedem Weg ruft nachSchritt auf.
     public async Task<IReadOnlyList<(string Weg, int Status, string Code)>> SpieleAlleSchreibwegeAsync(Ziel ziel, string? bearer, string? cookie,
@@ -114,6 +118,11 @@ internal sealed partial class AlsAgent
         await Schritt(w[10], "DELETE", a + "/zustaendige/mi", null);
         await Schritt(FortschrittWeg, "PUT", a + "/fortschritt", Koerper(new { prozent = 50, kurzstatus = "Tests laufen" }));
         await Schritt(FortschrittEntfernenWeg, "DELETE", a + "/fortschritt", null);
+        // I0109: die vier Wege der Abhängigkeiten schreiben je Änderung eine Historienzeile mit der handelnden Person; das Gegenstück ist die Aufgabe des Ziels.
+        await Schritt(BrauchtWeg, "PUT", $"{a}/braucht/{ziel.Aufgabe}", null);
+        await Schritt(BrauchtEntfernenWeg, "DELETE", $"{a}/braucht/{ziel.Aufgabe}", null);
+        await Schritt(VerwandtWeg, "PUT", $"{a}/verwandt/{ziel.Aufgabe}", null);
+        await Schritt(VerwandtEntfernenWeg, "DELETE", $"{a}/verwandt/{ziel.Aufgabe}", null);
         await Schritt(ReservierenWeg, "POST", ReservierungsPfad(aufgabe), null);
         await Schritt(FreigebenWeg, "DELETE", ReservierungsPfad(aufgabe), null);
         await Schritt(ZiehenWeg, "POST", $"/api/boards/{ziel.Slug}/ziehen", Koerper(new { von = ErsteSpalte }));

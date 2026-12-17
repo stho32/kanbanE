@@ -93,6 +93,21 @@ internal static class Wegfaelle
             await ziel.ReicheAsync("PUT", ziel.Aufgabenpfad + $"/herkunft/{Anwendung}:probe", null);
             return new Aufruf(ziel.Aufgabenpfad + $"/herkunft/{Anwendung}:probe", null);
         },
+        // I0109: vier Wege der Abhängigkeiten; das Gegenstück liegt auf demselben Board, der Eingeladene sieht es und scheitert am Recht.
+        ["PUT /api/aufgaben/{guid}/braucht/{vorgaenger}"] = async ziel => new Aufruf(ziel.Aufgabenpfad + $"/braucht/{await ziel.LegeAndereAufgabeAnAsync()}", null),
+        ["DELETE /api/aufgaben/{guid}/braucht/{vorgaenger}"] = async ziel =>
+        {
+            var pfad = ziel.Aufgabenpfad + $"/braucht/{await ziel.LegeAndereAufgabeAnAsync()}";
+            await ziel.ReicheAsync("PUT", pfad, null);
+            return new Aufruf(pfad, null);
+        },
+        ["PUT /api/aufgaben/{guid}/verwandt/{andere}"] = async ziel => new Aufruf(ziel.Aufgabenpfad + $"/verwandt/{await ziel.LegeAndereAufgabeAnAsync()}", null),
+        ["DELETE /api/aufgaben/{guid}/verwandt/{andere}"] = async ziel =>
+        {
+            var pfad = ziel.Aufgabenpfad + $"/verwandt/{await ziel.LegeAndereAufgabeAnAsync()}";
+            await ziel.ReicheAsync("PUT", pfad, null);
+            return new Aufruf(pfad, null);
+        },
         ["POST /api/aufgaben/{guid}/commits"] = ziel => Fertig(ziel.Aufgabenpfad + "/commits", new { commits = new[] { $"{Anwendung}:3f2a9c1" } }),
         ["PUT /api/aufgaben/{guid}/signale/{schluessel}"] = ziel => Fertig(ziel.Aufgabenpfad + $"/signale/{Signal}"),
         ["DELETE /api/aufgaben/{guid}/signale/{schluessel}"] = async ziel =>

@@ -50,6 +50,9 @@ internal sealed partial class FalscheMethode
             "POST /api/aufgaben/{guid}/teilaufgaben/entfernen", "POST /api/aufgaben/{guid}/teilaufgaben/wiederherstellen",
             "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen",
             "PUT /api/aufgaben/{guid}/fortschritt", "DELETE /api/aufgaben/{guid}/fortschritt",
+            // I0109 R00166: die vier Wege der Abhängigkeiten laufen mit Sitzung und mit Key.
+            "PUT /api/aufgaben/{guid}/braucht/{vorgaenger}", "DELETE /api/aufgaben/{guid}/braucht/{vorgaenger}",
+            "PUT /api/aufgaben/{guid}/verwandt/{andere}", "DELETE /api/aufgaben/{guid}/verwandt/{andere}",
             // I0036 (R00144): viele Aufgaben in einem Aufruf ändern, auch mit Key.
             "PATCH /api/aufgaben",
             // I0098 R00154 (ADR-0108): die Aufgabe ohne Board anlegen läuft mit Sitzung und mit Key.

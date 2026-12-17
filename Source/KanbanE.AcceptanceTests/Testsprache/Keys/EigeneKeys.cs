@@ -248,6 +248,9 @@ internal sealed partial class EigeneKeys(
             "POST /api/aufgaben/{guid}/teilaufgaben/entfernen", "POST /api/aufgaben/{guid}/teilaufgaben/wiederherstellen",
             "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen",
             "PUT /api/aufgaben/{guid}/fortschritt", "DELETE /api/aufgaben/{guid}/fortschritt",
+            // I0109 R00166: die vier Wege der Abhängigkeiten laufen mit Sitzung und mit Key.
+            "PUT /api/aufgaben/{guid}/braucht/{vorgaenger}", "DELETE /api/aufgaben/{guid}/braucht/{vorgaenger}",
+            "PUT /api/aufgaben/{guid}/verwandt/{andere}", "DELETE /api/aufgaben/{guid}/verwandt/{andere}",
             // I0098 R00154 (ADR-0108): die Aufgabe ohne Board anlegen läuft mit Sitzung und mit Key.
             "POST /api/aufgaben/ohne-board",
             // I0122: Commit-Verweise hinterlegen (R00138) liest und schreibt mit Sitzung und mit Key.

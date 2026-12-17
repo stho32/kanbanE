@@ -142,6 +142,8 @@ internal sealed partial class Beschreibungspruefung
     private sealed class Koerperproben(BeschreibungApi api, Testinstanz instanz)
     {
         public const string HerkunftswegVorlage = "/api/aufgaben/{guid}/herkunft/{element}";
+        public const string BrauchtwegVorlage = "/api/aufgaben/{guid}/braucht/{vorgaenger}";
+        public const string VerwandtwegVorlage = "/api/aufgaben/{guid}/verwandt/{andere}";
         public const string AufgabenSignalwegVorlage = "/api/aufgaben/{guid}/signale/{schluessel}";
         public const string FortschrittswegVorlage = "/api/aufgaben/{guid}/fortschritt";
         private const string Platzhalter = "\"__ersatzzeichen__\"";
@@ -418,6 +420,13 @@ internal sealed partial class Beschreibungspruefung
                 var signalweg = $"/api/aufgaben/{aufgabe}/signale/probe";
                 _troepfelproben.Add("PUT " + AufgabenSignalwegVorlage, Troepfle("PUT", signalweg, "{}", anonym: false));
                 _troepfelproben.Add("DELETE " + AufgabenSignalwegVorlage, Troepfle("DELETE", signalweg, "{}", anonym: false));
+                // I0109: die vier Wege der Abhängigkeiten haben keinen Körper in der Beschreibung, lesen ihn aber vor jeder Prüfung des Rechts (Leerkörper).
+                var brauchtweg = $"/api/aufgaben/{aufgabe}/braucht/{Guid.NewGuid():D}";
+                var verwandtweg = $"/api/aufgaben/{aufgabe}/verwandt/{Guid.NewGuid():D}";
+                _troepfelproben.Add("PUT " + BrauchtwegVorlage, Troepfle("PUT", brauchtweg, "{}", anonym: false));
+                _troepfelproben.Add("DELETE " + BrauchtwegVorlage, Troepfle("DELETE", brauchtweg, "{}", anonym: false));
+                _troepfelproben.Add("PUT " + VerwandtwegVorlage, Troepfle("PUT", verwandtweg, "{}", anonym: false));
+                _troepfelproben.Add("DELETE " + VerwandtwegVorlage, Troepfle("DELETE", verwandtweg, "{}", anonym: false));
             }
 
             return Task.CompletedTask;
@@ -434,7 +443,7 @@ internal sealed partial class Beschreibungspruefung
         public async Task DannAntwortetJederWegZuLangsamAsync(int wegeMitKoerper)
         {
             var ergebnisse = await Task.WhenAll(_troepfelproben.Select(async probe => (Weg: probe.Key, Ergebnis: await probe.Value)));
-            var erwarteteProben = wegeMitKoerper + 5;
+            var erwarteteProben = wegeMitKoerper + 9;
             Assert.That(ergebnisse, Has.Length.EqualTo(erwarteteProben), "Jeder JSON-Weg und alle körperlosen Elementwege der Probe sind abgetastet.");
             foreach (var (weg, ergebnis) in ergebnisse)
             {

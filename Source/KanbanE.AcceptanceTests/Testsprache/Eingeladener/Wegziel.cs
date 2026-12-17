@@ -47,4 +47,11 @@ internal sealed class Wegziel(Eingeladenenwelt welt, string slug, Guid aufgabe)
         var angelegt = await ReicheAsync("POST", Aufgabenpfad + "/teilaufgaben", Eingeladenenwelt.Koerper(new { id, text }));
         return (id, angelegt.GetProperty("version").GetInt32());
     }
+
+    // Eine zweite Aufgabe auf demselben Board: das sichtbare Gegenstück für „braucht“ und „verwandt“ (I0109), damit der Eingeladene am Recht scheitert und nicht an der Sicht.
+    public async Task<Guid> LegeAndereAufgabeAnAsync()
+    {
+        var angelegt = await ReicheAsync("POST", "/api/aufgaben", Eingeladenenwelt.Koerper(new { titel = "Gegenstück", board = slug }));
+        return angelegt.GetProperty("id").GetGuid();
+    }
 }

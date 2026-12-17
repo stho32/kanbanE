@@ -286,6 +286,19 @@ internal sealed class EreignisRepository
         return nummern.Single();
     }
 
+    // Eine Zeile je geänderter Kante an der Aufgabe im Pfad (ADR-0120 Entscheidung 7): `aufgabe.braucht` bzw. `aufgabe.braucht-entfernt` mit `vorgaengerId`, `aufgabe.verwandt` bzw.
+    // `aufgabe.verwandt-entfernt` mit `andereId` — Id des Gegenstücks, nie Nummer oder Titel; gesetzt im neuen Wert, entfernt im alten; serialisiert, nie verkettet.
+    public Task<long> AufgabeKanteAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer, Aufgaben.Abhaengigkeiten.Abhaengigkeitsart art,
+        bool gesetzt, Guid gegenstueck, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        var istBraucht = art == Aufgaben.Abhaengigkeiten.Abhaengigkeitsart.Braucht;
+        var grundart = istBraucht ? "aufgabe.braucht" : "aufgabe.verwandt";
+        var wert = istBraucht
+            ? JsonSerializer.Serialize(new { vorgaengerId = gegenstueck })
+            : JsonSerializer.Serialize(new { andereId = gegenstueck });
+        return AufgabeVerweisAnhaengenAsync(transaktion, aufgabeId, benutzer, gesetzt ? grundart : grundart + "-entfernt", wert, gesetzt, zeitpunkt, ct);
+    }
+
     // Reserviert steht die Instanz im neuen Wert, bei einer Übernahme zusätzlich der abgelaufene Halter im alten — Person per Primärschlüssel, Kennung
     // serialisiert, nie verkettet (ADR-0099 Festlegung 8, ADR-0049).
     public Task<long> AufgabeReserviertAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,

@@ -11,9 +11,14 @@ internal sealed class Schreibplatz(TimeProvider uhr, int hoechsteWartende = Schr
     private readonly SemaphoreSlim _platz = new(1, 1);
     private readonly TimeSpan _wartefrist = wartefrist ?? Standardfrist;
     private int _wartende;
+    private long _betretene;
+
+    // Nur für Tests: wie oft der Platz angefordert wurde — eine Abweisung vor dem Platz (400, 403, 404) fordert ihn nie an (Angriffsmatrix I0109 Z66).
+    internal long Betretene => Interlocked.Read(ref _betretene);
 
     public async Task<IDisposable?> BetretenAsync(CancellationToken ct)
     {
+        Interlocked.Increment(ref _betretene);
         if (_platz.Wait(0))
         {
             return new Belegt(_platz);

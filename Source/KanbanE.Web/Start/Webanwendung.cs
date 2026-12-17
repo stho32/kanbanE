@@ -6,6 +6,7 @@ using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Aufgaben.Schnelleingabe;
 using KanbanE.BL.Aufgaben.Commits;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
+using KanbanE.BL.Aufgaben.Abhaengigkeiten;
 using KanbanE.BL.Aufgaben.Fortschritt;
 using KanbanE.BL.Aufgaben.Reservierung;
 using KanbanE.BL.Aufgaben.Ziehen;
@@ -226,6 +227,7 @@ internal static class Webanwendung
         Aufgabenherkunftsendpunkt.Bilde(app, new AufgabenherkunftAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabencommitsendpunkt.Bilde(app, new CommitsHinterlegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabensignalendpunkt.Bilde(app, new AufgabensignalAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        Abhaengigkeitsendpunkt.Bilde(app, new AbhaengigkeitAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabenfortschrittsendpunkt.Bilde(app, new AufgabeFortschrittSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new AufgabeFortschrittLoeschen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabenreservierungsendpunkt.Bilde(app, new AufgabeReservieren(konfiguration.Datenbank, TimeProvider.System, verteiler),

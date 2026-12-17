@@ -153,6 +153,19 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", fortschritt, fortschrittsabruf, """{"kurzstatus":"mehr\nals eine Zeile"}""", _sitzung);
         yield return new("PUT", fortschritt, fortschrittsabruf, "{}", _sitzung);
         yield return new("DELETE", fortschritt, fortschrittsabruf, null, _sitzung);
+        // I0109: die vier Wege der Abhängigkeiten weisen vor jeder Wirkung ab; jeder Code steht beschrieben (Form, Selbstbezug, unbekannte Aufgabe, Körper).
+        foreach (var (art, vorlage) in new[] { ("braucht", "/api/aufgaben/{guid}/braucht/{vorgaenger}"), ("verwandt", "/api/aufgaben/{guid}/verwandt/{andere}") })
+        {
+            var gleich = Guid.NewGuid().ToString("D");
+            foreach (var methode in new[] { "PUT", "DELETE" })
+            {
+                yield return new(methode, vorlage, $"/api/aufgaben/abc/{art}/{Guid.NewGuid():D}", null, _sitzung);
+                yield return new(methode, vorlage, $"/api/aufgaben/{Guid.NewGuid():D}/{art}/abc", null, _sitzung);
+                yield return new(methode, vorlage, $"/api/aufgaben/{gleich}/{art}/{gleich}", null, _sitzung);
+                yield return new(methode, vorlage, $"/api/aufgaben/{Guid.NewGuid():D}/{art}/{Guid.NewGuid():D}", null, _sitzung);
+            }
+        }
+
         yield return new("GET", BeschreibungApi.Stromweg, BeschreibungApi.Stromweg, null, _sitzung);
         yield return new("GET", BeschreibungApi.Stromweg, BeschreibungApi.Stromweg + "?board=unbekannt", null, _sitzung);
         yield return new("POST", board + "/benutzt", $"{boards}/unbekannt/benutzt", null, _sitzung);

@@ -289,6 +289,12 @@ internal sealed class Sichtbarkeitswelt : IAsyncDisposable
         await ReicheAsync("PUT", $"{board}/rechnen-ab", new { datum = Marker.Datum });
         await ReicheAsync("PATCH", $"{board}/fever",
             new { puffer = 77, perzentil = 70, wochentage = 7, gelb = new { von = 11, bis = 55 }, rot = new { von = 33, bis = 88 }, aufloesung = "woche", zieltermin = Marker.Zieltermin });
+        // I0109 (R00166, Angriffsmatrix I0109): Kanten zu einer Aufgabe, die nur „Personal“ sieht — `entwicklung#1` braucht `zqx7personal#1`, `zqx7personal#1` braucht `entwicklung#2`, beide Aufgaben
+        // sind verwandt mit `zqx7personal#1`. Wer „Personal“ nicht sieht, darf an `entwicklung#1` und `#2` nichts davon erkennen: weder den Titel mit dem Marker, noch eine Kante, noch ein Warten.
+        var personalAufgabe = _aufgaben[$"{Marker.Slug}#1"];
+        await ReicheAsync("PUT", $"/api/aufgaben/{_aufgaben[$"{Marker.Entwicklung}#1"]}/braucht/{personalAufgabe}", null);
+        await ReicheAsync("PUT", $"/api/aufgaben/{personalAufgabe}/braucht/{_aufgaben[$"{Marker.Entwicklung}#2"]}", null);
+        await ReicheAsync("PUT", $"/api/aufgaben/{_aufgaben[$"{Marker.Entwicklung}#2"]}/verwandt/{personalAufgabe}", null);
         var gemeinsam = _aufgaben[$"{Marker.Entwicklung}#3"];
         var erste = await Datenbankleser.TextAsync(Verbindung, $"SELECT TOP 1 s.Name FROM dbo.Spalte s JOIN dbo.Board b ON b.Id = s.BoardId WHERE b.Slug = N'{Marker.Slug}' ORDER BY s.Id;");
         await Zweitplatz.PlatziereAuchAsync(Verbindung, gemeinsam, Marker.Slug, erste);

@@ -3,6 +3,7 @@ using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Aufgaben.Ausgliedern;
+using KanbanE.BL.Aufgaben.Abhaengigkeiten;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
 using KanbanE.BL.Aufgaben.Zustaendige;
 using KanbanE.BL.Aufgaben.Lesen;
@@ -80,6 +81,17 @@ public sealed class EreignisinhalteTests
         var herkunft = new AufgabenherkunftAendern(verbindung, welt.Uhr, verteiler);
         var herkunftGesetzt = await herkunft.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "kd:I0007", Aufgabenherkunftsrichtung.Setzen);
         var herkunftEntfernt = await herkunft.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "kd:I0007", Aufgabenherkunftsrichtung.Entfernen);
+        var gegenstueck = ((Aufgabenanlageergebnis.AufgabeAngelegt)await new AufgabeAnlegen(verbindung, welt.Uhr, verteiler, Guid.NewGuid)
+            .AusfuehrenAsync(welt.Mi, new Aufgabenanfrage("Gegenstück", "entwicklung", ["mi"], null))).Aufgabe.Id;
+        var abhaengigkeit = new AbhaengigkeitAendern(verbindung, welt.Uhr, verteiler);
+        var abhaengigkeitErgebnisse = new List<Abhaengigkeitsergebnis>();
+        foreach (var (art, richtung) in new[] { (Abhaengigkeitsart.Braucht, Abhaengigkeitsrichtung.Setzen), (Abhaengigkeitsart.Braucht, Abhaengigkeitsrichtung.Entfernen),
+                     (Abhaengigkeitsart.Verwandt, Abhaengigkeitsrichtung.Setzen), (Abhaengigkeitsart.Verwandt, Abhaengigkeitsrichtung.Entfernen) })
+        {
+            abhaengigkeitErgebnisse.Add(await abhaengigkeit.AusfuehrenAsync(welt.Mi, art, richtung, new Aufgabenkennung(aufgabe), new Aufgabenkennung(gegenstueck)));
+        }
+
+        Assert.That(abhaengigkeitErgebnisse.Select(e => e.GetType().Name), Is.EqualTo(new[] { "Gesetzt", "Entfernt", "Gesetzt", "Entfernt" }));
         await new SignalePflegen(new SignalRepository(verbindung), welt.Uhr, Logger.None).AnlegenAsync(welt.Sa, "fragen", "Ich habe Fragen", "violet");
         var fragen = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Signal WHERE Schluessel = 'fragen';"))!;
         var signal = new AufgabensignalAendern(verbindung, welt.Uhr, verteiler);
@@ -175,12 +187,16 @@ public sealed class EreignisinhalteTests
         var werte = await AlleEreigniswerteAsync(verbindung);
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
-            "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "aufgabe.zustaendige", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
+            "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.braucht", "aufgabe.braucht-entfernt", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "aufgabe.verwandt", "aufgabe.verwandt-entfernt", "aufgabe.zustaendige", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
             "board.angelegt", "board.anwendung-gebunden", "board.anwendung-geloest", "board.dupliziert", "board.erledigt-heisst-gesetzt", "board.rechnen-ab-gesetzt", "board.umbenannt", "klasse.angelegt", "klasse.entfernt", "klasse.geaendert", "klassen.quelle-gesetzt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
             "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
             Is.EquivalentTo(new[] { Beschreibung, "Login reparieren", "Login absichern", "2026-12-24" }), "Text unverändert, Beschreibung ohne alten Wert");
+        Assert.That(werte.Where(wert => wert.Art.StartsWith("aufgabe.braucht", StringComparison.Ordinal)).Select(wert => wert.Json),
+            Is.EqualTo(new[] { $"{{\"vorgaengerId\":\"{gegenstueck}\"}}", $"{{\"vorgaengerId\":\"{gegenstueck}\"}}" }), "Kante per Id des Gegenstücks, nie Nummer oder Titel");
+        Assert.That(werte.Where(wert => wert.Art.StartsWith("aufgabe.verwandt", StringComparison.Ordinal)).Select(wert => wert.Json),
+            Is.EqualTo(new[] { $"{{\"andereId\":\"{gegenstueck}\"}}", $"{{\"andereId\":\"{gegenstueck}\"}}" }));
         Assert.That(werte.Where(wert => wert.Art == "aufgabe.klasse").Select(wert => wert.Json), Is.EqualTo(new[] { $"{{\"klasseId\":{bug}}}", $"{{\"klasseId\":{bug}}}" }),
             "Klasse per Primärschlüssel, ohne Klasse kein Wert; die zweite Zeile trägt die übernommene Klasse der ausgegliederten Aufgabe");
         foreach (var wert in werte.Where(wert => !Textarten.Contains(wert.Art)))
