@@ -2272,3 +2272,14 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-16 | #96 | Auto-Reviews | security-reviewer | bestanden | 19 min | claude · sonnet · Lauf 96-security-reviewer-2 |
 | 2026-12-16 | #96 | Auto-Reviews | code-reviewer | bestanden | 35 min | claude · sonnet · Lauf 96-code-reviewer-1 |
 | 2026-12-16 | #96 | Merge-Gate | director | bestanden | 1 h 12 min | Gate auf main 14117c1: BL 5298, Integration 305, Akzeptanz 167 — alle grün |
+| 2026-12-16 | #96 | Kennzahlen | — | — | 18 h 47 min | Läufe 8 (befund 1, bestanden 7) · Rollenzeit 4 h 21 min · Wartezeit 1 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 18 h 47 min |
+| 2026-12-16 | #113 | Auto-Reviews | security-reviewer | bestanden | 16 min | claude · sonnet · Lauf 113-security-reviewer-2 |
+| 2026-12-16 | #113 | Auto-Reviews | code-reviewer | bestanden | 21 min | claude · sonnet · Lauf 113-code-reviewer-1 |
+| 2026-12-16 | #113 | Auto-Reviews | ux-reviewer | bestanden | 13 min | opencode · openai/gpt-6.3-astra · Lauf 113-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-16 | #113 | Entwicklertest | entwicklertester | befund | 16 min | opencode · openai/gpt-6.3-astra · Lauf 113-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-17 | #109 | Entwicklung | entwickler | befund | 1 h 45 min | claude · sonnet · Lauf 109-entwickler-1 |
+| 2026-12-17 | #109 | Entwicklung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 109-product-owner-4 |
+| 2026-12-17 | #109 | Entwicklung | architekt | bestanden | 1 min | claude · sonnet · Lauf 109-architekt-3 |
+| 2026-12-17 | #109 | Entwicklung | planer | bestanden | 1 min | claude · opus · Lauf 109-planer-3 |
+| 2026-12-17 | #113 | Entwicklertest | entwickler | bestanden | 56 min | claude · sonnet · Lauf 113-entwickler-2 |
+| 2026-12-17 | #113 | Merge-Gate | director | bestanden | 2 h 13 min | Gate auf main cac1364: BL 5468, Integration 386, Akzeptanz 474 — alle grün |
