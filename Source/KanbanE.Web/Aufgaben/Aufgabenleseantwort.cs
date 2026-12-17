@@ -12,7 +12,7 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
     ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten, string Beschreibung, int Version, bool DarfBearbeiten,
     Aufgabenleseantwort.Klassenangabe? Klasse, ReadOnlyCollection<string> Labels, string? Faellig, ReadOnlyCollection<Aufgabenleseantwort.Klassenangabe> Klassen,
     ReadOnlyCollection<Teilaufgabenantwort> Teilaufgaben,
-    Fortschrittsbild? Fortschritt, Reservierungsbild? Reservierung,
+    Fortschrittsbild? Fortschritt, Reservierungsbild? Reservierung, Aufgabenleseantwort.Abhaengigkeitenangabe Abhaengigkeiten,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Aufgabenleseantwort.Quellangabe? AusgegliedertAus = null)
 {
     public static Aufgabenleseantwort Aus(Aufgabenbild bild)
@@ -28,7 +28,7 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
             SignaleAus(bild.Signale),
             BoardsAus(bild), AnsichtenAus(bild.Ansichten),
             kopf.Beschreibung, kopf.Version, bild.DarfBearbeiten, KlasseAus(bild.Felder.Klasse), LabelsAus(bild.Felder.Labels), FaelligkeitAus(bild.Felder.Faellig),
-            KlassenAus(bild.Felder.Waehlbar), TeilaufgabenAus(bild.Teilaufgaben), bild.Fortschritt, kopf.Reservierung, QuelleAus(kopf.Quelle));
+            KlassenAus(bild.Felder.Waehlbar), TeilaufgabenAus(bild.Teilaufgaben), bild.Fortschritt, kopf.Reservierung, AbhaengigkeitenAus(bild.Abhaengigkeiten ?? Abhaengigkeitenbild.Keine), QuelleAus(kopf.Quelle));
     }
 
     // Das Feld fehlt, wenn der Leser die Quelle nicht sehen darf: die Antwort gleicht dann der einer nie ausgegliederten Aufgabe (ADR-0056 Festlegung 7).
@@ -46,6 +46,21 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
         }
 
         return new Quellangabe(quelle.Kennung.Text, nummer, quelle.Titel);
+    }
+
+    // Nur sichtbare Gegenstücke, geordnet nach Kreis und Nummer; kein Feld „insgesamt“ und nichts über Unsichtbares (R00166, ADR-0120 Entscheidung 6).
+    private static Abhaengigkeitenangabe AbhaengigkeitenAus(Abhaengigkeitenbild bild) =>
+        new(KantenAus(bild.Braucht), KantenAus(bild.GebrauchtVon), KantenAus(bild.Verwandt));
+
+    private static ReadOnlyCollection<Kantenangabe> KantenAus(ReadOnlyCollection<Abhaengigkeitseintrag> eintraege)
+    {
+        var kanten = new List<Kantenangabe>(eintraege.Count);
+        foreach (var eintrag in eintraege)
+        {
+            kanten.Add(new Kantenangabe(eintrag.Aufgabe.Text, eintrag.Nummer?.Kreis, eintrag.Nummer?.Nummer, eintrag.Titel, eintrag.Wartet));
+        }
+
+        return kanten.AsReadOnly();
     }
 
     private static Klassenangabe? KlasseAus(Aufgabenklasse? klasse)
@@ -166,6 +181,10 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
 
         return ansichten.AsReadOnly();
     }
+
+    public sealed record Abhaengigkeitenangabe(ReadOnlyCollection<Kantenangabe> Braucht, ReadOnlyCollection<Kantenangabe> GebrauchtVon, ReadOnlyCollection<Kantenangabe> Verwandt);
+
+    public sealed record Kantenangabe(string Aufgabe, string? Kreis, long? Nummer, string Titel, bool Wartet);
 
     public sealed record Quellangabe(string Id, Nummernantwort? Nummer, string Titel);
 

@@ -131,7 +131,7 @@ public sealed class AufgabeLesenTests
         Assert.That(bild.Boards.Platzanzahl, Is.EqualTo(sichtbare));
         Assert.That(Aufgabenlesewelt.Boards(bild), Is.Ordered, "nach Titel");
         Assert.That(bild.Felder.Labels.Labelanzahl, Is.EqualTo(Math.Min(anzahl, 20)));
-        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(8), "Sichtbarkeit, Kopf, Zuständige, Felder (R00045), Herkunft (B0538), Signale (B0588), Commits (B1405), Teilaufgaben (R00051)");
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(9), "Sichtbarkeit, Kopf, Zuständige, Felder (R00045), Herkunft (B0538), Signale (B0588), Commits (B1405), Teilaufgaben (R00051), Abhängigkeiten (I0109, eine Anweisung für alle drei Sichten)");
     }
 
     // B0941 (R00096 K3, Angriffsmatrix I0106 W2): die Leseantwort nennt je Zuständige, ob sie stillgelegt ist; die Zahl der Abfragen bleibt gleich.
@@ -158,7 +158,7 @@ public sealed class AufgabeLesenTests
         Assert.That(zustaendige, Has.Length.EqualTo(anzahl));
         Assert.That(zustaendige.Count(zeile => zeile.EndsWith("|True", StringComparison.Ordinal)), Is.EqualTo(stillgelegte));
         Assert.That(zustaendige.Count(zeile => zeile.EndsWith("|False", StringComparison.Ordinal)), Is.EqualTo(anzahl - stillgelegte));
-        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(8), "keine Abfrage je Zuständige");
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(9), "keine Abfrage je Zuständige");
     }
 
     // B0538 (R00047, Angriffsmatrix I0108 E8, E9): Herkunft per Id mit dem heutigen Kürzel, binär nach Kürzel, dann Verweis.
@@ -175,7 +175,7 @@ public sealed class AufgabeLesenTests
         var ergebnis = await welt.LiestAsync(welt.Welt.Mi, aufgabe.ToString());
 
         Assert.That(Aufgabenlesewelt.Herkunft(Aufgabenlesewelt.Gelesen(ergebnis)), Has.Length.EqualTo(anzahl));
-        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(8));
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(9));
     }
 
     [Test]

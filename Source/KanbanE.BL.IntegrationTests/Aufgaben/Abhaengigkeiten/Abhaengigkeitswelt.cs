@@ -19,15 +19,21 @@ internal sealed class Abhaengigkeitswelt : IAsyncDisposable
         Lese = lese;
     }
 
+    private int _vergebenePositionen;
+
     public Aufgabenlesewelt Lese { get; }
 
     public string Verbindung => Lese.Welt.Verbindung;
 
     public static async Task<Abhaengigkeitswelt> AnlegenAsync() => new(await Aufgabenlesewelt.AnlegenAsync());
 
-    // Aufgaben mit einem Platz auf dem Board (Standard „Entwicklung“, „Zu erledigen“); ohne Nummer. Je Spalte nur EIN Aufruf (die Positionen beginnen je Aufruf neu).
-    public async Task<Guid[]> LegeAufgabenAnAsync(int anzahl, Board? board = null, string spalte = "Zu erledigen") =>
-        [.. await Lese.Welt.PlatziereVieleAsync(board ?? Lese.Entwicklung, spalte, anzahl)];
+    // Aufgaben mit einem Platz auf dem Board (Standard „Entwicklung“, „Zu erledigen“); ohne Nummer. Die Positionen laufen über alle Aufrufe weiter, auch neben den Aufgaben der Welt (ab 100 000).
+    public async Task<Guid[]> LegeAufgabenAnAsync(int anzahl, Board? board = null, string spalte = "Zu erledigen")
+    {
+        var ab = 100_000 + _vergebenePositionen;
+        _vergebenePositionen += anzahl;
+        return [.. await Lese.Welt.PlatziereVieleAsync(board ?? Lese.Entwicklung, spalte, anzahl, ab)];
+    }
 
     // Kanten „a braucht b“ nach dem Graphmuster: Knoten i ist aufgaben[i].
     public async Task LegeKantenAnAsync(Graphmuster graph, IReadOnlyList<Guid> aufgaben)
@@ -72,6 +78,55 @@ internal sealed class Abhaengigkeitswelt : IAsyncDisposable
             }, CancellationToken.None);
         });
     }
+
+    // Eine Aufgabe, die die Anwendung anlegt (mit Titel und Nummer des Kreises des Boards), auf dem Board in der Spalte.
+    public Task<Guid> LegeAnAsync(Board board, string titel, string spalte = "Zu erledigen") => Lese.LegeAnAsync(board, titel, spalte);
+
+    // Kante „aufgabe braucht vorgaenger“ ohne den Stapel (die Ablage ist hier nicht das Testziel).
+    public Task BrauchtAsync(Guid aufgabe, Guid vorgaenger) =>
+        Datenbank.FuehreAusAsync(Verbindung, $"INSERT INTO dbo.AufgabeBraucht (AufgabeId, VorgaengerId) VALUES ('{aufgabe}', '{vorgaenger}');");
+
+    // Kante „a verwandt b“ in der Ordnung, die SQL Server vorgibt (nicht .NET).
+    public Task VerwandtAsync(Guid a, Guid b) => Datenbank.FuehreAusAsync(Verbindung, $"""
+        INSERT INTO dbo.AufgabeVerwandt (NiedrigId, HochId)
+             SELECT CASE WHEN CAST('{a}' AS UNIQUEIDENTIFIER) < CAST('{b}' AS UNIQUEIDENTIFIER) THEN '{a}' ELSE '{b}' END,
+                    CASE WHEN CAST('{a}' AS UNIQUEIDENTIFIER) < CAST('{b}' AS UNIQUEIDENTIFIER) THEN '{b}' ELSE '{a}' END;
+        """);
+
+    // Setzt den Platz der Aufgabe auf dem Board in eine andere Spalte (ohne Folgen für die Positionen der anderen).
+    public Task VerschiebeAsync(Guid aufgabe, Board board, string spalte) => Datenbank.FuehreAusAsync(Verbindung, $"""
+        UPDATE dbo.Platz
+           SET SpalteId = {Boardwelt.Spalte(board, spalte).Id}, Position = Position + 100000
+         WHERE AufgabeId = '{aufgabe}'
+           AND BoardId = {board.Id};
+        """);
+
+    public Task ArchiviereAsync(Board board) => Datenbank.FuehreAusAsync(Verbindung, $"""
+        UPDATE dbo.Board
+           SET ArchiviertAm = SYSDATETIMEOFFSET(), ArchiviertVonBenutzerId = {Lese.Welt.Superadmin.Id}
+         WHERE Id = {board.Id};
+        """);
+
+    // Viele Kanten „aufgabe braucht vorgaenger“ auf einmal (Spannenproben der Obergrenzen).
+    public Task BrauchtVieleAsync(IEnumerable<Guid> aufgaben, Guid vorgaenger) => Datenbank.FuehreAusAsync(Verbindung, $"""
+        INSERT INTO dbo.AufgabeBraucht (AufgabeId, VorgaengerId)
+             SELECT j.Id, '{vorgaenger}'
+               FROM OPENJSON(N'{System.Text.Json.JsonSerializer.Serialize(aufgaben)}') WITH (Id UNIQUEIDENTIFIER '$') j;
+        """);
+
+    // Viele Vorgänger einer Aufgabe auf einmal.
+    public Task BrauchtVonVielenAsync(Guid aufgabe, IEnumerable<Guid> vorgaenger) => Datenbank.FuehreAusAsync(Verbindung, $"""
+        INSERT INTO dbo.AufgabeBraucht (AufgabeId, VorgaengerId)
+             SELECT '{aufgabe}', j.Id
+               FROM OPENJSON(N'{System.Text.Json.JsonSerializer.Serialize(vorgaenger)}') WITH (Id UNIQUEIDENTIFIER '$') j;
+        """);
+
+    // Viele verwandte Aufgaben auf einmal, geordnet von SQL.
+    public Task VerwandtMitVielenAsync(Guid aufgabe, IEnumerable<Guid> andere) => Datenbank.FuehreAusAsync(Verbindung, $"""
+        INSERT INTO dbo.AufgabeVerwandt (NiedrigId, HochId)
+             SELECT CASE WHEN '{aufgabe}' < j.Id THEN '{aufgabe}' ELSE j.Id END, CASE WHEN '{aufgabe}' < j.Id THEN j.Id ELSE '{aufgabe}' END
+               FROM OPENJSON(N'{System.Text.Json.JsonSerializer.Serialize(andere)}') WITH (Id UNIQUEIDENTIFIER '$') j;
+        """);
 
     public Task<IReadOnlyList<Guid>> LoeseAlleAsync(Guid aufgabe) =>
         new SqlZugriff().MitVerbindungAsync(Verbindung, sql => sql.InTransaktionAsync(tx => new AbhaengigkeitRepository().LoeseAlleAsync(tx, aufgabe, CancellationToken.None), CancellationToken.None));

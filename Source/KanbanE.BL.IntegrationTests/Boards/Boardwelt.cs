@@ -110,7 +110,7 @@ internal sealed class Boardwelt : IAsyncDisposable
         await befehl.ExecuteNonQueryAsync();
     }
 
-    public async Task<IReadOnlyList<Guid>> PlatziereVieleAsync(Board board, string spalte, int anzahl)
+    public async Task<IReadOnlyList<Guid>> PlatziereVieleAsync(Board board, string spalte, int anzahl, long ab = 0)
     {
         var aufgaben = Enumerable.Range(0, anzahl).Select(_ => Guid.NewGuid()).ToArray();
         using var tabelle = new System.Data.DataTable();
@@ -121,7 +121,7 @@ internal sealed class Boardwelt : IAsyncDisposable
         var spalteId = Spalte(board, spalte).Id;
         for (var index = 0; index < anzahl; index++)
         {
-            tabelle.Rows.Add(board.Id, spalteId, (index + 1) * 1024L, aufgaben[index]);
+            tabelle.Rows.Add(board.Id, spalteId, (ab + index + 1) * 1024L, aufgaben[index]);
         }
 
         await using var verbindung = new SqlConnection(Verbindung);

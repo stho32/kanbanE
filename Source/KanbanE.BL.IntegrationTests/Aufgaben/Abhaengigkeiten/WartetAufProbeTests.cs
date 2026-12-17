@@ -1,5 +1,6 @@
 using System.Data;
 using System.Xml.Linq;
+using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Aufgaben.Abhaengigkeiten;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Rechte;

@@ -13,7 +13,7 @@ public sealed class KartenmetadatenLeseaufwandTests
 {
     [TestCase(1)]
     [TestCase(50)]
-    public async Task Wenn_Karten_je_zwanzig_Labels_und_Herkuenfte_tragen_dann_liefert_jeder_Leseweg_eine_Abfrage(int anzahl)
+    public async Task Wenn_Karten_je_zwanzig_Labels_und_Herkuenfte_tragen_dann_liefert_jeder_Leseweg_zwei_Abfragen_Karten_und_wartet_auf(int anzahl)
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
         var board = await welt.MiLegtAnAsync("Entwicklung");
@@ -29,7 +29,7 @@ public sealed class KartenmetadatenLeseaufwandTests
         var cursorVorAllenKarten = new Kartencursor(spalte, long.MinValue);
         var folge = await repository.LiesSeiteAsync(welt.Mi, board.Id, spalte, new Kartenseitenform(cursorVorAllenKarten, seitengroesse), default);
 
-        Assert.That((sicht.Abfragen, erste.Abfragen, folge.Abfragen), Is.EqualTo((1L, 1L, 1L)));
+        Assert.That((sicht.Abfragen, erste.Abfragen, folge.Abfragen), Is.EqualTo((2L, 2L, 2L)), "zwei Anweisungen je Seite, nie je Karte: die Karten und „wartet auf“ (I0109, B1788)");
         Assert.That((erste.GelieferteZeilen, folge.GelieferteZeilen), Is.EqualTo(((long)anzahl, (long)anzahl)));
         Assert.That(sicht.Spalten.Erste.Id, Is.EqualTo(spalte));
         PruefeKarten(sicht.Spalten.Erste.Seite, anzahl);
@@ -92,7 +92,7 @@ public sealed class KartenmetadatenLeseaufwandTests
     }
 
     [Test]
-    public async Task Wenn_der_Cursor_der_ersten_Seite_gelesen_wird_dann_zeigt_jede_Folgekarte_ihre_eigenen_Angaben_aus_einer_Abfrage()
+    public async Task Wenn_der_Cursor_der_ersten_Seite_gelesen_wird_dann_zeigt_jede_Folgekarte_ihre_eigenen_Angaben_aus_zwei_Abfragen_Karten_und_wartet_auf()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
         var board = await welt.MiLegtAnAsync("Entwicklung");
@@ -107,7 +107,7 @@ public sealed class KartenmetadatenLeseaufwandTests
         var dritte = await repository.LiesSeiteAsync(welt.Mi, board.Id, spalte, new Kartenseitenform(zweite.Seite!.Weiter, 1), default);
         var ueberZweiten = await repository.LiesSeiteAsync(welt.Mi, board.Id, spalte, new Kartenseitenform(erste.Seite.Weiter, 50), default);
 
-        Assert.That((sicht.Abfragen, erste.Abfragen, zweite.Abfragen, dritte.Abfragen, ueberZweiten.Abfragen), Is.EqualTo((1L, 1L, 1L, 1L, 1L)));
+        Assert.That((sicht.Abfragen, erste.Abfragen, zweite.Abfragen, dritte.Abfragen, ueberZweiten.Abfragen), Is.EqualTo((2L, 2L, 2L, 2L, 2L)), "zwei Anweisungen je Seite: die Karten und „wartet auf“ (I0109, B1788)");
         Assert.That((erste.GelieferteZeilen, zweite.GelieferteZeilen, dritte.GelieferteZeilen, ueberZweiten.GelieferteZeilen),
             Is.EqualTo((2L, 2L, 1L, 2L)), "je Seite Limit + 1 Karten gelesen, nie mehr");
         Assert.That(dritte.Seite!.Weiter, Is.Null);

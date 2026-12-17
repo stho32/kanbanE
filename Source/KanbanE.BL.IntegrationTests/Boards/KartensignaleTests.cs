@@ -31,7 +31,7 @@ public sealed class KartensignaleTests
     }
 
     [Test]
-    public async Task W2_Wenn_das_Board_1_oder_50_Karten_mit_je_3_Signalen_zeigt_dann_kostet_die_Board_Antwort_dieselbe_eine_Abfrage()
+    public async Task W2_Wenn_das_Board_1_oder_50_Karten_mit_je_3_Signalen_zeigt_dann_kostet_die_Board_Antwort_dieselben_zwei_Abfragen_Karten_und_wartet_auf()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
         var board = await welt.MiLegtAnAsync("Entwicklung");
@@ -50,7 +50,7 @@ public sealed class KartensignaleTests
 
         Assert.That(Signale(gross.Sicht).Where(signale => signale == "fragen,wartet,drei").Count(), Is.EqualTo(50));
         Assert.That(Signale(einzeln.Sicht), Is.EqualTo(new[] { "fragen,wartet,drei" }));
-        Assert.That((gross.Abfragen, einzeln.Abfragen), Is.EqualTo((1L, 1L)), "die Signale kommen mit derselben Abfrage, nicht je Karte");
+        Assert.That((gross.Abfragen, einzeln.Abfragen), Is.EqualTo((2L, 2L)), "die Signale kommen mit derselben Abfrage wie die Karten, nicht je Karte; die zweite Anweisung ist „wartet auf“ (I0109, B1788)");
     }
 
     private static async Task RichteEinAsync(string verbindung, params string[] schluessel)

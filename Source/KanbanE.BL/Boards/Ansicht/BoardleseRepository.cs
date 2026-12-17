@@ -121,9 +121,14 @@ internal sealed class BoardleseRepository(string verbindung)
         [
             .. Sichtbarkeitsfilter.Parameter(benutzer), new("@BoardId", boardId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.KartenProSpalte))
         ];
-        var (zeilen, geliefert, abfragen) = await LiesGezaehltAsync(LiesSpaltenMitErsterSeite, parameter, LiesSpaltenzeile, ct);
-        var spalten = Spaltenbildung.Bilde(zeilen, form.KartenProSpalte);
-        return (spalten, geliefert, abfragen);
+        return await _sql.MitVerbindungAsync(verbindung, async sqlVerbindung =>
+        {
+            sqlVerbindung.ZaehleGelieferteZeilen();
+            var zeilen = await sqlVerbindung.LiesAsync(LiesSpaltenMitErsterSeite, parameter, LiesSpaltenzeile, ct);
+            var spalten = Spaltenbildung.Bilde(zeilen, form.KartenProSpalte);
+            var hinweise = await Kartenwartet.LiesAsync(sqlVerbindung, benutzer, Kartenwartemarken.Karten(spalten), ct);
+            return (Kartenwartemarken.Setze(spalten, hinweise), sqlVerbindung.GelieferteZeilen(), sqlVerbindung.GelieferteAbfragen());
+        }, ct);
     }
 
     public async Task<(Kartenseite? Seite, long GelieferteZeilen, long Abfragen)> LiesSeiteAsync(AngemeldeterBenutzer benutzer, int boardId, int spalteId,
@@ -140,9 +145,19 @@ internal sealed class BoardleseRepository(string verbindung)
             parameter.Add(new("@Nach", form.Nach.Position));
         }
 
-        var (zeilen, geliefert, abfragen) = await LiesGezaehltAsync(sql, parameter, LiesSeitenzeile, ct);
-        var seite = Spaltenbildung.BildeSeite(spalteId, zeilen, form.Limit);
-        return (seite, geliefert, abfragen);
+        return await _sql.MitVerbindungAsync(verbindung, async sqlVerbindung =>
+        {
+            sqlVerbindung.ZaehleGelieferteZeilen();
+            var zeilen = await sqlVerbindung.LiesAsync(sql, parameter, LiesSeitenzeile, ct);
+            var seite = Spaltenbildung.BildeSeite(spalteId, zeilen, form.Limit);
+            if (seite is not null)
+            {
+                var hinweise = await Kartenwartet.LiesAsync(sqlVerbindung, benutzer, Kartenwartemarken.Karten(seite), ct);
+                seite = Kartenwartemarken.Setze(seite, hinweise);
+            }
+
+            return (seite, sqlVerbindung.GelieferteZeilen(), sqlVerbindung.GelieferteAbfragen());
+        }, ct);
     }
 
     private static int KartenMitFortsetzung(int karten)
@@ -154,17 +169,6 @@ internal sealed class BoardleseRepository(string verbindung)
         }
 
         return karten + 1;
-    }
-
-    private async Task<(List<T> Zeilen, long GelieferteZeilen, long Abfragen)> LiesGezaehltAsync<T>(string sql, IReadOnlyCollection<Abfrageparameter> parameter,
-        Func<SqlDataReader, T> liesZeile, CancellationToken ct)
-    {
-        return await _sql.MitVerbindungAsync(verbindung, async sqlVerbindung =>
-        {
-            sqlVerbindung.ZaehleGelieferteZeilen();
-            var zeilen = await sqlVerbindung.LiesAsync(sql, parameter, liesZeile, ct);
-            return (zeilen, sqlVerbindung.GelieferteZeilen(), sqlVerbindung.GelieferteAbfragen());
-        }, ct);
     }
 
     private static Spaltenzeile LiesSpaltenzeile(SqlDataReader leser) =>

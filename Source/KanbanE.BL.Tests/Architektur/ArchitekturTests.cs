@@ -90,6 +90,9 @@ public class ArchitekturTests
     [TestCase("AufgabeHerkunft", "Aufgaben/AufgabenRepository.cs")]
     [TestCase("AufgabeFortschritt", "Aufgaben/Fortschritt/FortschrittRepository.cs")]
     [TestCase("AufgabeReservierung", "Aufgaben/Reservierung/ReservierungRepository.cs")]
+    // I0109 (ADR-0120 Invariante 1): nur das Topic Aufgaben/Abhaengigkeiten schreibt die beiden Kantentabellen und die Wächterzeile.
+    [TestCase("AufgabeBraucht", "Aufgaben/Abhaengigkeiten/AbhaengigkeitRepository.cs")]
+    [TestCase("AufgabeVerwandt", "Aufgaben/Abhaengigkeiten/AbhaengigkeitRepository.cs")]
     [TestCase("AufgabeEreignis", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Spaltenwechsel", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Transkriptvorgabe", "Transkripterfassung/TranskripterfassungRepository.cs")]
@@ -100,6 +103,19 @@ public class ArchitekturTests
 
         var erwarteterPfad = repository.Replace('/', Path.DirectorySeparatorChar);
         Assert.That(dateien, Is.EqualTo(new[] { erwarteterPfad }));
+    }
+
+    // ADR-0120 Invariante 4: genau ein Text sagt, wann ein Vorgänger offen ist. `Wartesicht` ruft ihn, Fenster und Karte rufen `Wartesicht` — niemand ruft `Erledigtsicht.Offen` für diese Frage
+    // an anderer Stelle und niemand setzt die Erledigt-Regel für Vorgänger selbst zusammen.
+    [Test]
+    public void R4_genau_ein_Text_sagt_wann_ein_Vorgaenger_offen_ist()
+    {
+        var wartesichtRufer = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("Wartesicht.Offen(", StringComparison.Ordinal));
+        var erledigtRufer = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("Erledigtsicht.Offen(", StringComparison.Ordinal));
+
+        Assert.That(erledigtRufer, Is.EqualTo(new[] { Path.Combine("Boards", "Platzierung", "Wartesicht.cs") }), "nur Wartesicht ruft die Erledigt-Regel für „Vorgänger offen“");
+        Assert.That(wartesichtRufer, Is.EqualTo(new[] { Path.Combine("Aufgaben", "Lesen", "Abhaengigkeitensicht.cs"), Path.Combine("Boards", "Ansicht", "Kartenwartet.cs") }),
+            "Fenster (Leseantwort) und Karte rufen dasselbe Fragment");
     }
 
     [Test]
@@ -120,9 +136,9 @@ public class ArchitekturTests
             Path.Combine("Ereignisse", "EreignisRepository.cs") }));
         // Das SchluesselRepository liest die Karte seines Schlüssels samt Platz (Treffer beim Anlegen, ADR-0100); die Aufgabenliste liest Aufgabe und Platz für die Seite und die Zahl aus den
         // Rechten (ADR-0123 Entscheidung 4); sonst liest nur die Boardansicht Aufgabe und Platz zusammen.
-        // Die Leser der Abhängigkeiten (ADR-0120, A00179) lesen die Aufgabe des Gegenstücks für Nummer und Titel; ihre Sichtbarkeit steht in derselben Anweisung.
-        Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Aufgaben", "Abhaengigkeiten", "Kartenwartet.cs"), Path.Combine("Aufgaben", "Liste", "AufgabenlisteRepository.cs"), Path.Combine("Aufgaben", "Schluessel", "SchluesselRepository.cs"),
-            Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
+        // Die Leser der Abhängigkeiten (ADR-0120, A00179: die Leseantwort in Aufgaben, der Wartehinweis der Karte in Boards/Ansicht) lesen die Aufgabe des Gegenstücks für Nummer und Titel; ihre Sichtbarkeit steht in derselben Anweisung.
+        Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Aufgaben", "Lesen", "Abhaengigkeitensicht.cs"), Path.Combine("Aufgaben", "Liste", "AufgabenlisteRepository.cs"), Path.Combine("Aufgaben", "Schluessel", "SchluesselRepository.cs"),
+            Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs"), Path.Combine("Boards", "Ansicht", "Kartenwartet.cs") }));
         Assert.That(folge, Is.EqualTo(new[] { Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
     }
 
@@ -236,6 +252,7 @@ public class ArchitekturTests
 
         string[] bekannte =
         [
+            Path.Combine("Aufgaben", "Abhaengigkeiten", "AbhaengigkeitTransaktion.cs"),
             Path.Combine("Aufgaben", "Aendern", "Feldhistorie.cs"),
             Path.Combine("Aufgaben", "Aufgabenanlegeschritt.cs"),
             Path.Combine("Aufgaben", "Ausgliedern", "AusgliederungRepository.cs"),

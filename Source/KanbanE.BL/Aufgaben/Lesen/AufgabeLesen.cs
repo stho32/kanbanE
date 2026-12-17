@@ -12,6 +12,7 @@ public sealed class AufgabeLesen(string verbindung, TimeProvider uhr)
     private readonly SqlZugriff _sql = new();
     private readonly PlatzRepository _plaetze = new();
     private readonly AufgabenleseRepository _aufgaben = new();
+    private readonly Abhaengigkeitensicht _abhaengigkeiten = new();
 
     public async Task<Aufgabenleseergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string? kennungAusDerAdresse, CancellationToken ct = default)
     {
@@ -92,8 +93,9 @@ public sealed class AufgabeLesen(string verbindung, TimeProvider uhr)
         var commits = await _aufgaben.LiesCommitsAsync(sql, kennung, ct);
         var signale = await _aufgaben.LiesSignaleAsync(sql, kennung, ct);
         var teilaufgaben = await _aufgaben.LiesTeilaufgabenAsync(sql, kennung, ct);
+        var abhaengigkeiten = await _abhaengigkeiten.LiesAsync(sql, benutzer, kennung.Wert, ct);
         var befund = Ansichtenbefund.Keiner with { HatCommits = commits.Commitanzahl > 0 };
-        var bild = new Aufgabenbild(kopf, zustaendige, herkunft, commits, signale, boards, Ansichtenliste.Rechne(befund), Bearbeitungsrecht.Gilt(benutzer, boards), felder, teilaufgaben);
+        var bild = new Aufgabenbild(kopf, zustaendige, herkunft, commits, signale, boards, Ansichtenliste.Rechne(befund), Bearbeitungsrecht.Gilt(benutzer, boards), felder, teilaufgaben, abhaengigkeiten);
         return new Aufgabenleseergebnis.AufgabeGelesen(bild, Lesemass(sql));
     }
 

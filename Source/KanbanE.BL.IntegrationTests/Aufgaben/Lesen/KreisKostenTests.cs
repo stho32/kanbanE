@@ -26,7 +26,7 @@ public sealed class KreisKostenTests
         var ohne = await MessungAsync(0);
         var mit = await MessungAsync(verborgene);
 
-        Assert.That(ohne, Is.EqualTo((1L, 1L, 2L)), "Bestand: Kartenseite und Boardsicht eine Abfrage, Liste Seite und Boards");
+        Assert.That(ohne, Is.EqualTo((2L, 2L, 2L)), "Bestand: Kartenseite und Boardsicht zwei Abfragen (Karten und „wartet auf“, I0109), Liste Seite und Boards");
         Assert.That(mit, Is.EqualTo(ohne), $"{verborgene} von {Seite} Aufgaben mit verborgenem Kreis");
     }
 
