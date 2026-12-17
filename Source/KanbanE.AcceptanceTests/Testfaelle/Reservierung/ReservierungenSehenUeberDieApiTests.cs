@@ -73,7 +73,7 @@ public sealed class ReservierungenSehenUeberDieApiTests
         Assert.That((unbekannt.Status, unbekannt.Inhalt), Is.EqualTo((unsichtbar.Status, unsichtbar.Inhalt)));
         Assert.That(Kopfzeilen(unbekannt), Is.EqualTo(Kopfzeilen(unsichtbar)), "auch die Köpfe sind byte-gleich");
         Assert.That((unsichtbarKey.Status, unsichtbarKey.Inhalt, Kopfzeilen(unsichtbarKey)), Is.EqualTo((unbekanntKey.Status, unbekanntKey.Inhalt, Kopfzeilen(unbekanntKey))));
-        Assert.That(Kopfzeilen(unbekannt), Has.Some.Contains("no-store").IgnoreCase, "die Liste wird nie zwischengespeichert");
+        Assert.That(Kopfzeilen(unbekannt), Does.Contain("no-store").IgnoreCase, "die Liste wird nie zwischengespeichert");
 
         foreach (var (abfrage, fehler) in new[]
         {
