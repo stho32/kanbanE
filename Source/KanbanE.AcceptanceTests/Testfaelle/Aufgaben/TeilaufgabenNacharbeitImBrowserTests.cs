@@ -630,8 +630,26 @@ public sealed class TeilaufgabenNacharbeitImBrowserTests
         await VerlasseAsync(seite, fall, weg);
         await teilaufgaben.ZeigtRueckfrageAsync("Ungesendete Änderungen gehen verloren.");
         await teilaufgaben.KlickeAsync("Entwurf verwerfen");
-        freigabe.SetResult();
+        try
+        {
+            if (weg == Schliessweg.Aufgabenwechsel)
+            {
+                await seite.Aufgabenfenster.ZeigtKopfAsync("#1", "Login reparieren");
+                await teilaufgaben.ZeigtTextAsync("Eigene Zeile des Logins");
+            }
+        }
+        finally
+        {
+            freigabe.SetResult();
+        }
+
         await WarteBisAsync(() => teilaufgaben.Beantwortet == 1);
+        var hatHttpAntwort = ausgang != Ausgangsklasse.Netzabbruch;
+        if (hatHttpAntwort)
+        {
+            await WarteBisAsync(() => teilaufgaben.Abgeschlossen == 1);
+        }
+
         await seite.Teilaufgaben.LasseDieSeiteLeerlaufenAsync();
 
         Assert.That(teilaufgaben.SchreibendeAnfragen(), Has.Count.EqualTo(1), "nach dem Verwerfen geht nur der laufende Aufruf zu Ende, nichts Weiteres hinaus");
