@@ -2289,3 +2289,11 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-17 | #109 | Auto-Reviews | security-reviewer | bestanden | 31 min | claude · sonnet · Lauf 109-security-reviewer-2 |
 | 2026-12-17 | #109 | Auto-Reviews | entwickler | bestanden | 7 min | claude · sonnet · Lauf 109-entwickler-3 |
 | 2026-12-17 | #109 | Merge-Gate | director | bestanden | 1 h 33 min | Gate auf main 4ba4b42: BL 5490, Integration 300, Akzeptanz 185 von 186 (Pfadwertregeln-Routentest rot) → Fix 6d7e2ca, rote Klasse auf main nachgefahren: 1/1 + BL 5/5 grün |
+| 2026-12-17 | #109 | Kennzahlen | — | — | 31 h 13 min | Läufe 17 (befund 1, bestanden 16) · Rollenzeit 6 h 52 min · Wartezeit 6 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 31 h 13 min |
+| 2026-12-17 | #74 | Entwicklung | entwickler | befund | 2 h 58 min | claude · sonnet · Lauf 74-entwickler-1 |
+| 2026-12-17 | #337 | Entwicklung | entwickler | bestanden | 1 h 20 min | opencode · openai/gpt-6.3-astra · Lauf 337-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-17 | #74 | Entwicklung | entwickler | bestanden | 32 min | claude · sonnet · Lauf 74-entwickler-2 |
+| 2026-12-17 | #338 | Entwicklung | entwickler | bestanden | 26 min | opencode · openai/gpt-6.3-astra · Lauf 338-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-17 | #74 | Entwicklung | code-reviewer | bestanden | 19 min | claude · sonnet · Lauf 74-code-reviewer-1 |
+| 2026-12-17 | #74 | Entwicklung | security-reviewer | bestanden | 20 min | claude · sonnet · Lauf 74-security-reviewer-2 |
+| 2026-12-17 | #337 | Merge-Gate | director | bestanden | 47 min | Gate auf main bdd8df7: BL 5490, Integration 240, Akzeptanz 121 — alle grün |
