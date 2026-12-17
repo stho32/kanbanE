@@ -148,6 +148,9 @@ internal sealed partial class Beschreibungspruefung
             // I0113: der Verlauf einer Aufgabe kennt nur limit und nach; jede Abweichung der Form ist `verlauf.ungueltig`, vor der Sicht der Aufgabe (Wertprüfungen in VerlaufswahlTests und VerlaufUeberDieApiTests).
             new("/api/aufgaben/{guid}/verlauf", $"/api/aufgaben/{aufgabe:D}/verlauf", "?limit=1",
                 [new Zahlparameter("limit", "verlauf.ungueltig", 1, 100), new Einzelparameter("nach", "verlauf.ungueltig", "1.1", "1.1")]),
+            // I0074: die Liste der Reservierungen eines Boards kennt nur limit (1 bis 100) und nach; jede Abweichung der Form ist ein Fehler der gemeinsamen Leseform (Wertprüfungen in ReservierungenSehenUeberDieApiTests).
+            new("/api/boards/{slug}/reservierungen", "/api/boards/vertrag/reservierungen", "?limit=1",
+                [new Zahlparameter("limit", "lesen.limit-ungueltig", 1, 100), new Einzelparameter("nach", "lesen.cursor-ungueltig", "!!", "!!")]),
             new(NummernkreiseApi.Pfad, NummernkreiseApi.Pfad, "?seite=1", [new Zahlparameter("seite", "lesen.seite-ungueltig", 1, 100000)]),
             new(Endpunktgrenzen.Pfad, Endpunktgrenzen.Pfad, Endpunktgrenzen.Kurz,
                 [new Einzelparameter("weg", Endpunktgrenzen.Fehlerwert, "/api/boards", "/api/benutzer"),
