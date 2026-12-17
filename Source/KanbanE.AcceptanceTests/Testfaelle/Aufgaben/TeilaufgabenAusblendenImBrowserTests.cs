@@ -32,11 +32,16 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
 
         await seite.NeuLadenAsync();
         await liste.ZeigtZeilenAsync("A");
+        Assert.That(await liste.GespeicherteAusblendlageAsync(), Is.EqualTo(new[] { fall.Rechnung }));
         await seite.Aufgabenfenster.KlickeSchliessenAsync();
         await seite.Aufgabenfenster.IstZuAsync();
         await seite.MeldeAbAsync();
+        Assert.That(await liste.GespeicherteAusblendlageAsync(), Is.Null, "Sitzungsende verwirft die Lage (PO #301)");
         await fall.MeldeSuperadminImSelbenBrowserAnAsync(seite);
         await seite.OeffneHashAsync($"#/board/entwicklung/aufgabe/{fall.Rechnung}");
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        await liste.AusblendenIstAsync(false);
+        await liste.SchalteAusblendenAsync();
         await liste.ZeigtZeilenAsync("A");
         await seite.OeffneHashAsync($"#/board/entwicklung/aufgabe/{fall.Login}");
         await liste.ZeigtZeilenAsync("G");
