@@ -9,9 +9,9 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Reservierung;
 [Category("Akzeptanz")]
 public sealed class ReservierungenSehenUeberDieApiTests
 {
-    private static readonly string[] ListenFelder = ["anzahl", "reservierungen", "weiter"];
-    private static readonly string[] ZeilenFelder = ["aufgabe", "nummer", "reservierung", "titel"];
-    private static readonly string[] BildFelder = ["beginn", "instanz", "laeuftAb", "person"];
+    private static IReadOnlyList<string> ListenFelder => ["anzahl", "reservierungen", "weiter"];
+    private static IReadOnlyList<string> ZeilenFelder => ["aufgabe", "nummer", "reservierung", "titel"];
+    private static IReadOnlyList<string> BildFelder => ["beginn", "instanz", "laeuftAb", "person"];
 
     [Test]
     public async Task US1_Wenn_zwei_Karten_reserviert_und_eine_abgelaufen_ist_dann_nennt_die_Liste_genau_zwei_aelteste_zuerst_mit_Sitzung_wie_mit_Key_und_die_Karte_traegt_das_Schloss()

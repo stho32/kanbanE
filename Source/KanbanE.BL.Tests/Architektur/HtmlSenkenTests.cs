@@ -24,6 +24,8 @@ public sealed partial class HtmlSenkenTests
             ("menue.js", "knopfDomElement.href = eintrag.href;"),
             ("navigation.js", "else window.location.hash = adresse(ziel);"),
             ("board-titel.js", """linkDomElement.href = "#/board/" + encodeURIComponent(slug) + "/" + ziel;"""),
+            // Der Link zur Karte setzt nur ein Hash-Ziel mit kodiertem Slug und der GUID aus der Leseantwort.
+            ("board-reservierungen.js", """linkDomElement.setAttribute("href", "#/board/" + encodeURIComponent(sicht.slug) + "/aufgabe/" + zeile.aufgabe);"""),
             ("spalten-menue.js", """aktion: () => { window.location.hash = "#/board/" + encodeURIComponent(lage.slug) + "/spalten"; }"""),
             ("board-allgemein.js", """element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);"""),
             ("board-spalten.js", """element("zum-board").href = "#/board/" + encodeURIComponent(kontext.slug);"""),

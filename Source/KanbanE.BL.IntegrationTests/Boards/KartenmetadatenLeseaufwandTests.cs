@@ -73,6 +73,7 @@ public sealed class KartenmetadatenLeseaufwandTests
         befehl.Parameters.AddWithValue("@BoardId", boardId);
         befehl.Parameters.AddWithValue("@SpalteId", spalteId);
         befehl.Parameters.AddWithValue("@KartenMitFortsetzung", seitengroesse + 1);
+        befehl.Parameters.AddWithValue("@Jetzt", DateTimeOffset.UtcNow);
         foreach (var parameter in Sichtbarkeitsfilter.Parameter(benutzer))
         {
             befehl.Parameters.AddWithValue(parameter.Name, parameter.Wert);

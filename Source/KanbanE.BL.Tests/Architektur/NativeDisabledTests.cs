@@ -75,6 +75,8 @@ public sealed partial class NativeDisabledTests
         ("ablage.js", "knopf.disabled = istGesperrt;"),
         ("einrichtung.js", "elementDomElement.disabled = true;"),
         ("einrichtung.js", "knopf.disabled = true;"),
-        ("anmeldung.js", "eintrag.disabled = laeuft;")
+        ("anmeldung.js", "eintrag.disabled = laeuft;"),
+        // Freigeben-Knöpfe im Reservierungsfenster stehen in keinem Formular; während einer Freigabe sind alle gesperrt.
+        ("board-reservierungen.js", "knopfDomElement.disabled = true;")
     ];
 }
