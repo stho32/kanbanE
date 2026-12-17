@@ -2301,3 +2301,15 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-17 | #74 | Auto-Reviews | ux-reviewer | bestanden | 13 min | opencode · openai/gpt-6.3-astra · Lauf 74-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-17 | #74 | Entwicklertest | entwicklertester | bestanden | 24 min | opencode · openai/gpt-6.3-astra · Lauf 74-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-17 | #338 | Merge-Gate | director | bestanden | 32 min | Gate auf main 211b3cf: BL 5490, Integration 105, Akzeptanz 138 — alle grün |
+| 2026-12-17 | #338 | Kennzahlen | — | — | 26 min | Läufe 1 (bestanden 1) · Rollenzeit 26 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 26 min |
+| 2026-12-17 | #339 | Entwicklung | entwickler | befund | 2 h 29 min | opencode · openai/gpt-6.3-astra · Lauf 339-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-17 | #107 | Detailplanung | entwickler | befund | 1 h 50 min | claude · sonnet · Lauf 107-entwickler-1 |
+| 2026-12-17 | #107 | Entwicklung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 107-product-owner-3 |
+| 2026-12-17 | #74 | Entwicklertest | entwickler | befund | 52 min | claude · sonnet · Lauf 74-entwickler-3 |
+| 2026-12-17 | #107 | Entwicklung | entwickler | befund | 6 h 5 min | claude · sonnet · Lauf 107-entwickler-2 |
+| 2026-12-17 | #78 | Erledigt | architekt | abgebrochen | 0 min | claude · sonnet · Lauf 78-architekt-2 |
+| 2026-12-17 | #39 | Entwicklung | entwickler | abgebrochen | 0 min | claude · sonnet · Lauf 39-entwickler-2 |
+| 2026-12-17 | #339 | Entwicklung | entwickler | befund | 2 h 24 min | opencode · openai/gpt-6.3-astra · Lauf 339-entwickler-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-17 | #74 | Entwicklertest | entwickler | abgebrochen | 28 min | claude · sonnet · Lauf 74-entwickler-4 |
+| 2026-12-17 | #74 | Entwicklertest | entwickler | bestanden | 3 min | claude · sonnet · Lauf 74-entwickler-5 |
+| 2026-12-17 | #74 | Merge-Gate | director | bestanden | 4 h 10 min | Gate auf main 0b30cb6: BL 5554, Integration 9/9 nach SQL-Neustart, Akzeptanz 222/224 — Rest: Positivkontrolle 69→70 (Kleinfix 3f588c8, FalscheMethode + BoardArchivierungApi 22/22 grün), Popover-Wackler an #339 |
