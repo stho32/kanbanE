@@ -268,6 +268,9 @@ internal sealed partial class Teilaufgabenabschnitt(IPage seite)
         await KlickeAsync($"Teilaufgabe {text} {richtung} verschieben");
     }
 
+    public Task ZeigtHakenAsync(string text) =>
+        Assertions.Expect(ZeileMit(text).Locator("input[type=checkbox]")).ToBeCheckedAsync();
+
     public async Task<bool[]> ErledigtAsync() => await Zeilen.Locator("input[type=checkbox]").EvaluateAllAsync<bool[]>("e => e.map(x => x.checked)");
 
     public async Task ZaehlerZeigtAsync(string text) =>

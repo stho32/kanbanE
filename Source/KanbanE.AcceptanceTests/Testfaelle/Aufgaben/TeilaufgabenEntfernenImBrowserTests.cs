@@ -483,6 +483,7 @@ public sealed class TeilaufgabenEntfernenImBrowserTests
         await liste.ZeigtZeilenAsync("A", "B", "C");
         await liste.ZeigtAbweisungAsync(Geaendert);
         await liste.ZeigtKeinenEntferntHinweisAsync();
+        await liste.ZeigtHakenAsync("B");
         Assert.That(await liste.ErledigtAsync(), Is.EqualTo(new[] { false, true, false }), "der Stand des Servers");
         await liste.FokusIstAsync("griff@B");
         Assert.That(liste.Loeschanfragen(), Has.Count.EqualTo(1));
