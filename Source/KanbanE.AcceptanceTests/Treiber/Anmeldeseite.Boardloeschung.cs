@@ -45,13 +45,19 @@ internal sealed partial class Anmeldeseite
         Assert.That(ApiAnfragen.Count(anfrage => anfrage == $"DELETE /api/boards/{slug}"), Is.EqualTo(1));
         var angesagt = _seite.Locator("[role=status], [aria-live=polite]").Filter(new() { HasText = $"Board „{titel}“ gelöscht." });
         await Assertions.Expect(angesagt.First).ToBeAttachedAsync();
+        if (ausArchiv)
+        {
+            // Die Löschmeldung erscheint vor dem Nachlesen der Archivliste.
+            await PruefeArchivfokusNachDemLoeschenAsync(titel, folgezeile);
+        }
+
         Assert.That(await _seite.EvaluateAsync<string>("document.activeElement.tagName"), Is.Not.EqualTo("BODY"));
         Assert.That(await _seite.EvaluateAsync<bool>("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), Is.True,
             "kein waagerechtes Scrollen");
         Assert.That(Konsolenfehler, Is.Empty);
         if (ausArchiv)
         {
-            await PruefeArchivNachDemLoeschenAsync(titel, folgezeile);
+            await PruefeArchivImUmschalterAsync(folgezeile);
             return;
         }
 
@@ -63,7 +69,7 @@ internal sealed partial class Anmeldeseite
         await PruefeBoardNichtGefundenAsync();
     }
 
-    private async Task PruefeArchivNachDemLoeschenAsync(string titel, string? folgezeile)
+    private async Task PruefeArchivfokusNachDemLoeschenAsync(string titel, string? folgezeile)
     {
         Assert.That(new Uri(_seite.Url).Fragment, Is.EqualTo("#/archiv"));
         await Assertions.Expect(Loeschausloeser(titel, true)).ToHaveCountAsync(0);
@@ -71,12 +77,21 @@ internal sealed partial class Anmeldeseite
         {
             await Assertions.Expect(_seite.Locator("#boards-leer")).ToBeVisibleAsync();
             await Assertions.Expect(_seite.Locator("#boards-titel")).ToBeFocusedAsync();
-            await PruefeArchivFehltImUmschalterAsync();
             return;
         }
 
         await Assertions.Expect(Loeschausloeser(folgezeile, true)).ToBeFocusedAsync();
         await Assertions.Expect(_seite.Locator("#boards-archiv")).ToHaveTextAsync("Archiviert (1)");
+    }
+
+    private async Task PruefeArchivImUmschalterAsync(string? folgezeile)
+    {
+        if (folgezeile is null)
+        {
+            await PruefeArchivFehltImUmschalterAsync();
+            return;
+        }
+
         await BetaetigeMitEnterAsync(_seite.Locator("#board-umschalter"));
         await Assertions.Expect(_seite.Locator("#board-optionen")).ToHaveAttributeAsync("aria-busy", "false");
         await Assertions.Expect(_seite.GetByRole(AriaRole.Option, new() { Name = "Archivierte Boards" })).ToHaveCountAsync(0);
