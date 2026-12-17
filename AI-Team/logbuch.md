@@ -2283,3 +2283,9 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-17 | #109 | Entwicklung | planer | bestanden | 1 min | claude · opus · Lauf 109-planer-3 |
 | 2026-12-17 | #113 | Entwicklertest | entwickler | bestanden | 56 min | claude · sonnet · Lauf 113-entwickler-2 |
 | 2026-12-17 | #113 | Merge-Gate | director | bestanden | 2 h 13 min | Gate auf main cac1364: BL 5468, Integration 386, Akzeptanz 474 — alle grün |
+| 2026-12-17 | #113 | Kennzahlen | — | — | 24 h 35 min | Läufe 16 (befund 2, bestanden 14) · Rollenzeit 5 h 17 min · Wartezeit 6 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 24 h 35 min |
+| 2026-12-17 | #109 | Entwicklung | entwickler | bestanden | 2 h 50 min | claude · sonnet · Lauf 109-entwickler-2 |
+| 2026-12-17 | #109 | Auto-Reviews | code-reviewer | bestanden | 16 min | claude · sonnet · Lauf 109-code-reviewer-1 |
+| 2026-12-17 | #109 | Auto-Reviews | security-reviewer | bestanden | 31 min | claude · sonnet · Lauf 109-security-reviewer-2 |
+| 2026-12-17 | #109 | Auto-Reviews | entwickler | bestanden | 7 min | claude · sonnet · Lauf 109-entwickler-3 |
+| 2026-12-17 | #109 | Merge-Gate | director | bestanden | 1 h 33 min | Gate auf main 4ba4b42: BL 5490, Integration 300, Akzeptanz 185 von 186 (Pfadwertregeln-Routentest rot) → Fix 6d7e2ca, rote Klasse auf main nachgefahren: 1/1 + BL 5/5 grün |
