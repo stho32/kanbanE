@@ -17,7 +17,7 @@
 @media (width < 600px){
   .haupt:has(.board-bereich:not([hidden])){padding:0;gap:0}
   .board-bereich{gap:0}
-  .board-bereich .titelzeile{flex:none;flex-wrap:nowrap;gap:8px;padding:4px 8px}
+  .board-bereich .titelzeile{flex:none;gap:8px;padding:4px 8px}
   .board-bereich .bordtitel{min-width:0;overflow-wrap:anywhere;line-height:1.2}
   .board-bereich .titelzeile .btn{flex:none;min-block-size:44px}
   .bahnen{--spaltenlage-ziel:max(44px,var(--kd-ziel));min-height:10rem;border-inline:0;
@@ -130,6 +130,5 @@ body:has(#board-ansage .board-abschluss-ansage) .board-abschluss-hinweis{
 .kopf-chips .lang{max-inline-size:min(100%,32ch);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kopf-chips .lang:is(:hover,:focus,.voll){white-space:normal;overflow-wrap:anywhere;outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
 @media (max-width: 600px){
-  .board-bereich .titelzeile:has(.kopf-chips:not([hidden])){flex-wrap:wrap}
   .board-bereich .kopf-chips{order:1;flex-basis:100%;max-block-size:5.5rem;overflow-y:auto;overscroll-behavior:contain}
 }
