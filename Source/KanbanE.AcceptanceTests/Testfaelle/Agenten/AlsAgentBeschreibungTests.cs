@@ -12,7 +12,8 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
 [Category("Akzeptanz")]
 public sealed class AlsAgentBeschreibungTests
 {
-    private const int GrenzeOpenapiInByte = 327_680;
+    // I0074 (R00165): mit dem Weg „Reservierungen eines Boards lesen“ (Schema und die festen Antworten jedes Weges) misst openapi.json 329 101 Byte; die Grenze steigt von 320 auf 323 KiB.
+    private const int GrenzeOpenapiInByte = 330_752;
     private static readonly ImmutableArray<string> Codes = ["wer.ungueltig", "wer.unbekannt", "wer.keine-vertretung", "wer.stillgelegt", "wer.umbenannt"];
 
     [Test]

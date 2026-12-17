@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/board-wechsel.css">
 <link rel="stylesheet" href="/board-eintrag.css">
 <link rel="stylesheet" href="/board-sicht.css">
+<link rel="stylesheet" href="/board-reservierungen.css">
 <link rel="stylesheet" href="/menue.css">
 <link rel="stylesheet" href="/aufgabe-neu.css">
 <link rel="stylesheet" href="/personen-auswahl.css">
@@ -266,6 +267,7 @@
 <div class="titelzeile" id="board-titelzeile" hidden>
 <h1 class="bordtitel" id="boardsicht-titel" tabindex="-1"></h1>
 <ul class="kopf-chips" id="board-kopf-chips" aria-label="Anwendungen" hidden></ul>
+<button class="btn" id="reservierungen-zugang" type="button" aria-haspopup="dialog" hidden>Reservierungen</button>
 <button class="btn btn-haupt" id="aufgabe-neu-knopf" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd aria-hidden="true">n</kbd></button>
 </div>
 <div class="meldung" id="board-spalte-fehler" role="alert" hidden>
@@ -549,6 +551,12 @@
 <button type="button" class="btn" id="boards-mehr" hidden>Mehr laden</button>
 </section>
 
+<dialog id="reservierungen-fenster" class="dlg rv-fenster" aria-label="Reservierungen">
+<div class="rv-kopf"><strong>Reservierungen</strong><button type="button" class="btn" id="reservierungen-schliessen">Schließen</button></div>
+<div id="reservierungen-inhalt"></div>
+<p class="rv-fuss">Eine Reservierung hält 24 Stunden. Agenten lassen reservierte Karten beim Ziehen aus.</p>
+</dialog>
+<p id="reservierungen-ansage" class="nur-screen" role="status"></p>
 <dialog id="archiv-dialog-maske" class="dlg archiv-dialog" aria-labelledby="archiv-dialog-titel" aria-describedby="archiv-dialog-rueckfrage">
 <form id="archiv-dialog-formular" aria-busy="false">
 <h2 id="archiv-dialog-titel"></h2>
@@ -1880,6 +1888,7 @@
 <script src="/spalten-menue.js"></script>
 <script src="/spaltenlage.js"></script>
 <script src="/spalten-waehler.js"></script>
+<script src="/board-reservierungen.js"></script>
 <script src="/board-sicht.js"></script>
 <script src="/personen-zustand.js"></script>
 <script src="/personen-verwaltung.js"></script>

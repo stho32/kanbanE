@@ -398,8 +398,12 @@ zieht = ["Benutzer", "Instanz"]
 zieht = ["Ablage", "Zertifikate"]
 
 [themen.Reservierung]
-leit = ["ReservierenUndFreigebenUeberDieApiTests"]
+leit = ["ReservierenUndFreigebenUeberDieApiTests", "BedingtFreigebenUeberDieApiTests", "ReservierungenSehenUeberDieApiTests"]
 zieht = ["Aufgaben", "Agenten"]
+
+# I0074 R00165: Bild, Frist und Sicht der Reservierung, gelesen von Aufgaben und Boards; die Liste und das Schloss sind eine Lesesicht auf die Boards.
+[themen.Reservierungen]
+zieht = ["Reservierung"]
 
 # I0038 R00156 (ADR-0110): das Ziehen der nächsten Karte ist ein Schreibweg mit Besitz und Wettlauf; jede Änderung an seinen Bausteinen wählt die Abnahme über die API.
 [themen.Ziehen]
@@ -1161,6 +1165,29 @@ wirkung = "thema"
 thema = "Oberflaeche"
 flaeche = "browser"
 direkt = ["FeldrandKontrastTests", "FeldansichtenInventarTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-reservierungen.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["ReservierungenImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/board-reservierungen.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/board-reservierungen.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/board-reservierungen.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Reservierungsansicht.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["ReservierungenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testsprache/Boards/Reservierungen.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["ReservierungenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-sicht.js"
 wirkung = "thema"

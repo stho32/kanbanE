@@ -55,6 +55,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public Boardsicht Boardsicht => new(_seite);
 
+    internal Reservierungsansicht Reservierungen => new(_seite);
+
     internal SpaltenmenueImBrowser Spaltenmenue => new(_seite);
 
     internal SpaltenlageImBrowser Spaltenlage => new(_seite);

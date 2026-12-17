@@ -17,9 +17,9 @@ internal static class Boardreservierungsendpunkt
     {
         Func<HttpContext, string, Task<IResult>> liesListe = (kontext, slug) => LiesAsync(kontext, slug, lesen);
         app.MapGet(Pfad, liesListe).Wirkung(Wirkungen.BoardLesen).AuchMitKey()
-            .Beschreibe("Liest die lebenden Reservierungen des sichtbaren Boards, älteste zuerst, mit Person, Instanz, Beginn und Ablauf.")
-            .Abfrage("nach", "Optionaler Cursor aus „weiter“ einer vorigen Seite.")
-            .Abfragezahl("limit", "1 bis 100 Zeilen je Seite (Vorgabe 50).")
+            .Beschreibe("Lebende Reservierungen des Boards, älteste zuerst.")
+            .Abfrage("nach", "Cursor aus weiter.")
+            .Abfragezahl("limit", "1 bis 100, Vorgabe 50.")
             .Produces<Boardreservierungsantwort>().Fehler(400, "lesen.limit-ungueltig | lesen.cursor-ungueltig").Fehler(404, "board.nicht-gefunden");
     }
 

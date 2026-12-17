@@ -35,7 +35,7 @@ internal static class Aufgabenreservierungsendpunkt
         app.MapDelete(Pfad, gibFrei).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey()
             .Beschreibe("Gibt die Reservierung frei: die eigene Instanz oder jeder Mensch mit bearbeiten; ohne lebende Reservierung 204 ohne Wirkung. Ohne Körper.")
             .Kopf(Instanzkopf, "Kennung der Instanz, dieselbe Form; ein Agent braucht sie für die eigene Reservierung, ein Mensch nicht", erforderlich: false)
-            .Abfrage("beginn", "Optional: der gesehene Beginn der Reservierung (Zeitpunkt mit Versatz); gilt eine andere, bleibt sie und die Antwort ist 409 reservierung.geaendert.")
+            .Abfrage("beginn", "Optional: gesehener Beginn; eine andere Reservierung bleibt (409).")
             .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | instanz.ungueltig | beginn.ungueltig").Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden")
             .Fehler(409, "reservierung.vergeben | reservierung.geaendert").Fehler(413, "anfrage.zu-gross");
     }

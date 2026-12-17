@@ -446,10 +446,11 @@
     kanbanE.tasten.setzeOrt("board", "Board");
     folgenderFokus = null;
     kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, (istSchlussrahmen, ohneGrund) => beiZugriffsende(board.slug, istSchlussrahmen, ohneGrund),
-      { beiAufgabe: beiAufgabenaenderung, beiAufgabenmenge: liesAlleSpaltenNach, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach,
+      { beiAufgabe: beiAufgabenaenderung, beiAufgabenmenge: beiAllenSpaltenUndReservierungen, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach,
         beiSpalten: () => liesSpaltenstrukturNach(sicht), beiKlassen: () => liesKlassenNach(sicht), beiAnwendungen: () => liesAnwendungenNach(sicht) });
     zeichneAnwendungen(board.anwendungen);
     zeigeRechteeintrag(board);
+    kanbanE.boardReservierungen.oeffneBoard({ slug: board.slug, liesRecht: () => sicht.recht, nummerAlsText: nummer => nummerAlsText(nummer, board.slug), liesSpaltenNach: liesAlleSpaltenNach });
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
       titelDomElement.focus();
@@ -845,6 +846,7 @@
       kopfzeileDomElement.setAttribute("aria-describedby", zeichenDomElement.id);
     }
 
+    kanbanE.boardReservierungen.fuegeSchlossAn(karteDomElement, karte.reservierung);
     fuegeKlasseAn(karteDomElement, karte.klasse);
     nenneDieKlasseImLinknamen(kopfzeileDomElement, karte.klasse);
     if (Array.isArray(karte.zustaendige) && karte.zustaendige.length > 0) {
@@ -1365,12 +1367,18 @@
     board.spalten.forEach(spalte => liesSpalte(board, spalte.id, { zeichnen: true }));
   }
 
+  function beiAllenSpaltenUndReservierungen() {
+    liesAlleSpaltenNach();
+    kanbanE.boardReservierungen.beiWeckruf();
+  }
+
   function beiAufgabenaenderung(kennung) {
     const board = aktuellesBoard();
     if (board === null) return;
 
     const spalte = spalteDerGezeigtenKarte(board, kennung);
     if (spalte !== undefined) liesSpalte(board, spalte.id, { zeichnen: true });
+    kanbanE.boardReservierungen.beiWeckruf();
   }
 
   // Ein fremder Zug (Spaltenwechsel oder Umsortieren) nennt Nach- und Von-Spalte: gelesen werden nur die, die diese Sicht zeigt (Matrix N4);
@@ -1776,6 +1784,7 @@
         vergissDasFenster();
         slugDesGezeigtenBoards = "";
         gezeigtesBoard = null;
+        kanbanE.boardReservierungen.schliesseBoard();
         kanbanE.infoBereich.schliesse();
         ziehen.brichAb();
         setzeBewegungsfehler(null);
@@ -1839,6 +1848,7 @@
       vergissDasFenster();
       slugDesGezeigtenBoards = "";
       gezeigtesBoard = null;
+      kanbanE.boardReservierungen.schliesseBoard();
       rechteLinkDomElement.hidden = true;
       kanbanE.tasten.setzeOrt("");
     }
