@@ -499,13 +499,21 @@ public sealed class AufgabeZustaendigeAendernTests
     public async Task S8_Wenn_die_Aufgabe_zwischen_Sperre_und_Schreiben_ohne_Sicht_wird_dann_gilt_nicht_gefunden_und_nichts_wird_geschrieben()
     {
         await using var welt = await Zustaendigewelt.AnlegenAsync();
-        var haken = new Zustaendigenhaken(NachDerSperre: async _ => await welt.Lese.Welt.LoescheBoardAsync(welt.Lese.Entwicklung));
-        var vorher = await welt.BestandAsync(welt.Zweite);
+        // Die Anlegerin behielte nach dem Löschen des Boards die Sicht (ADR-0123).
+        await welt.Lese.Welt.GewaehreAsync(welt.Lese.Personal, welt.Mi, 2);
+        var boardGeloescht = false;
+        var haken = new Zustaendigenhaken(NachDerSperre: async _ =>
+        {
+            await welt.Lese.Welt.LoescheBoardAsync(welt.Lese.Personal);
+            boardGeloescht = true;
+        });
+        var vorher = await welt.BestandAsync(welt.Gehalt);
 
-        var ergebnis = await welt.SetztAsync(welt.Mi, welt.Zweite, "ck", haken);
+        var ergebnis = await welt.SetztAsync(welt.Mi, welt.Gehalt, "ck", haken);
 
+        Assert.That(boardGeloescht, Is.True);
         Assert.That(ergebnis, Is.TypeOf<Zustaendigenergebnis.ZustaendigeOhneSichtbareAufgabe>());
-        Assert.That(await welt.BestandAsync(welt.Zweite), Is.EqualTo(vorher));
+        Assert.That(await welt.BestandAsync(welt.Gehalt), Is.EqualTo(vorher));
         Assert.That(welt.Meldungen(), Is.Empty);
     }
 }
