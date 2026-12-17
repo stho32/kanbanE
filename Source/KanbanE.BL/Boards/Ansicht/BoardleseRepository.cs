@@ -1,3 +1,4 @@
+using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Boards.Rechte;
@@ -8,14 +9,20 @@ using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Boards.Ansicht;
 
-internal sealed class BoardleseRepository(string verbindung)
+// „Jetzt“ für die Frist der Reservierungen an den Karten kommt aus dem TimeProvider (ADR-0119); ohne Angabe die Systemuhr.
+internal sealed class BoardleseRepository(string verbindung, TimeProvider? uhr = null)
 {
     private const string Kartenspalten = """
         k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale, k.Klasse, k.Labels, k.Faellig, k.Herkunft,
-        k.KreisArt, f.Prozent, f.Kurzstatus, f.GesetztAm
+        k.KreisArt, f.Prozent, f.Kurzstatus, f.GesetztAm, rp.Kuerzel, rp.Name, r.Instanz, r.Beginn
         """;
 
-    private const string Fortschrittszuordnung = "LEFT JOIN dbo.AufgabeFortschritt f WITH (FORCESEEK) ON f.AufgabeId = k.AufgabeId";
+    // Das Schloss kommt aus demselben Lesen wie die Karte (ADR-0119): ein Join je Spalte, nie ein Aufruf je Karte, ohne Sperrhinweis; die Frist steht nur in Reservierungssicht.Lebend (@Jetzt aus dem TimeProvider).
+    private static readonly string Fortschrittszuordnung = $"""
+        LEFT JOIN dbo.AufgabeFortschritt f WITH (FORCESEEK) ON f.AufgabeId = k.AufgabeId
+          LEFT JOIN dbo.AufgabeReservierung r WITH (FORCESEEK) ON r.AufgabeId = k.AufgabeId AND {Reservierungssicht.Lebend}
+          LEFT JOIN dbo.Person rp ON rp.Id = r.PersonId
+        """;
 
     // Kreis, Zahl und Art der Nummer stehen nur unter Kreissichtbarkeit (R00158): alle drei werden gemeinsam NULL, denn LiesPlatz prüft nur die Zahl und liest dann den Kreis.
     private static readonly string Kartenprojektion = $$"""
@@ -119,7 +126,7 @@ internal sealed class BoardleseRepository(string verbindung)
     {
         Abfrageparameter[] parameter =
         [
-            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@BoardId", boardId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.KartenProSpalte))
+            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@BoardId", boardId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.KartenProSpalte)), new("@Jetzt", (uhr ?? TimeProvider.System).GetUtcNow())
         ];
         return await _sql.MitVerbindungAsync(verbindung, async sqlVerbindung =>
         {
@@ -136,7 +143,7 @@ internal sealed class BoardleseRepository(string verbindung)
     {
         List<Abfrageparameter> parameter =
         [
-            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@BoardId", boardId), new("@SpalteId", spalteId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.Limit))
+            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@BoardId", boardId), new("@SpalteId", spalteId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.Limit)), new("@Jetzt", (uhr ?? TimeProvider.System).GetUtcNow())
         ];
         var sql = LiesErsteSeite;
         if (form.Nach is not null)
@@ -172,16 +179,17 @@ internal sealed class BoardleseRepository(string verbindung)
     }
 
     private static Spaltenzeile LiesSpaltenzeile(SqlDataReader leser) =>
-        new(leser.GetInt32(0), leser.GetString(1), leser.GetBoolean(2), leser.GetInt32(3), LiesEinstellung(leser, 4), LiesPlatz(leser, 9));
+        new(leser.GetInt32(0), leser.GetString(1), leser.GetBoolean(2), leser.GetInt32(3), LiesEinstellung(leser, 4), LiesPlatz(leser, 9, mitReservierung: true));
 
     private static Spalteneinstellung LiesEinstellung(SqlDataReader leser, int erstesFeld) => new(
         leser.IsDBNull(erstesFeld) ? null : leser.GetInt32(erstesFeld), leser.IsDBNull(erstesFeld + 1) ? null : leser.GetString(erstesFeld + 1),
         leser.IsDBNull(erstesFeld + 2) ? null : leser.GetString(erstesFeld + 2), leser.IsDBNull(erstesFeld + 3) ? null : leser.GetString(erstesFeld + 3),
         leser.GetBoolean(erstesFeld + 4));
 
-    private static Seitenzeile LiesSeitenzeile(SqlDataReader leser) => new(leser.GetInt32(0), LiesPlatz(leser, 1));
+    private static Seitenzeile LiesSeitenzeile(SqlDataReader leser) => new(leser.GetInt32(0), LiesPlatz(leser, 1, mitReservierung: true));
 
-    internal static Platzzeile? LiesPlatz(SqlDataReader leser, int erstesFeld)
+    // Die Spalten hinter dem Fortschritt (Kürzel, Name, Instanz, Beginn der Reservierung) liefern nur die Abfragen des Boards; die Liste der Aufgaben bringt sie nicht.
+    internal static Platzzeile? LiesPlatz(SqlDataReader leser, int erstesFeld, bool mitReservierung = false)
     {
         var hatKeineKarte = leser.IsDBNull(erstesFeld);
         if (hatKeineKarte)
@@ -210,8 +218,14 @@ internal sealed class BoardleseRepository(string verbindung)
 
         var herkunft = Kartenmetadatenjson.Herkunft(leser, erstesFeld + 10);
         var fortschritt = LiesFortschritt(leser, erstesFeld + 12);
+        Reservierungsbild? reservierung = null;
+        if (mitReservierung)
+        {
+            reservierung = LiesReservierung(leser, erstesFeld + 15);
+        }
+
         return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1), leser.GetString(erstesFeld + 2), nummer, zustaendige,
-            signale, klasse, labels, faellig, herkunft, fortschritt);
+            signale, klasse, labels, faellig, herkunft, fortschritt, reservierung);
     }
 
     private static Kartenfortschritt? LiesFortschritt(SqlDataReader leser, int start)
@@ -229,6 +243,18 @@ internal sealed class BoardleseRepository(string verbindung)
         }
 
         return new Kartenfortschritt(prozent, TextOderNichts(leser, start + 1), leser.GetDateTimeOffset(start + 2));
+    }
+
+    private static Reservierungsbild? LiesReservierung(SqlDataReader leser, int start)
+    {
+        var istNichtReserviert = leser.IsDBNull(start);
+        if (istNichtReserviert)
+        {
+            return null;
+        }
+
+        var beginn = leser.GetFieldValue<DateTimeOffset>(start + 3);
+        return new Reservierungsbild(new Reservierungsperson(leser.GetString(start), leser.GetString(start + 1)), leser.GetString(start + 2), beginn, Reservierungsfrist.LaeuftAb(beginn));
     }
 
     private static string? TextOderNichts(SqlDataReader leser, int feld)

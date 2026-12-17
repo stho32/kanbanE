@@ -292,9 +292,10 @@ internal static class Webanwendung
             new BoardTranskriptSetzen(konfiguration.Datenbank, transkriptzugang, TimeProvider.System, verteiler),
             new BoardTranskriptZuruecksetzen(konfiguration.Datenbank, transkriptzugang, TimeProvider.System, verteiler)).Bilde(app);
         new Uebersichtsendpunkt(new BoardUebersichtLesen(konfiguration.Datenbank)).Bilde(app);
-        Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
-            new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
+        Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank, TimeProvider.System),
+            new KartenSeiteLesen(konfiguration.Datenbank, TimeProvider.System), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
             klassenauskunft, signalauskunft, bindungslesen);
+        Boardreservierungsendpunkt.Bilde(app, new BoardReservierungenLesen(konfiguration.Datenbank, TimeProvider.System));
         Spaltenwechselendpunkt.Bilde(app, new SpaltenwechselLesen(konfiguration.Datenbank));
         Fangwegendpunkt.Bilde(app);
         startseite.Bilde(app);

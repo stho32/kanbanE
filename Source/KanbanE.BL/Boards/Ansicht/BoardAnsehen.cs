@@ -4,10 +4,11 @@ using KanbanE.BL.Boards.Rechte;
 
 namespace KanbanE.BL.Boards.Ansicht;
 
-public sealed class BoardAnsehen(string verbindung)
+// „Jetzt“ für die Frist der Reservierungen an den Karten kommt aus dem TimeProvider (ADR-0119); ohne Angabe die Systemuhr.
+public sealed class BoardAnsehen(string verbindung, TimeProvider? uhr = null)
 {
     private readonly RechteRepository _rechte = new(verbindung);
-    private readonly BoardleseRepository _boards = new(verbindung);
+    private readonly BoardleseRepository _boards = new(verbindung, uhr);
 
     public async Task<Boardleseergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, Abfragewert kartenProSpalte,
         CancellationToken ct = default)

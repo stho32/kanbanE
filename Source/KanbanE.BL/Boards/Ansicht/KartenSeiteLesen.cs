@@ -4,10 +4,10 @@ using KanbanE.BL.Boards.Rechte;
 
 namespace KanbanE.BL.Boards.Ansicht;
 
-public sealed class KartenSeiteLesen(string verbindung)
+public sealed class KartenSeiteLesen(string verbindung, TimeProvider? uhr = null)
 {
     private readonly RechteRepository _rechte = new(verbindung);
-    private readonly BoardleseRepository _boards = new(verbindung);
+    private readonly BoardleseRepository _boards = new(verbindung, uhr);
 
     public async Task<Kartenseitenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, string spalte, Abfragewert nach,
         Abfragewert limit, CancellationToken ct = default)

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
+using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Boards.Ansicht;
 
 namespace KanbanE.Web.Boards;
@@ -26,6 +27,7 @@ internal sealed record Kartenseitenantwort(int Anzahl, ReadOnlyCollection<Karten
     public sealed record Kartenantwort(Guid Aufgabe, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<string> Zustaendige,
         ReadOnlyCollection<string> Signale, string? Klasse, ReadOnlyCollection<string> Labels, DateOnly? Faellig,
         ReadOnlyCollection<Herkunftsangabe> Herkunft, Kartenfortschritt? Fortschritt,
+        Reservierungsbild? Reservierung,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Wartehinweis? Wartet = null)
     {
         public static Kartenantwort Aus(Karte karte)
@@ -61,7 +63,7 @@ internal sealed record Kartenseitenantwort(int Anzahl, ReadOnlyCollection<Karten
             }
 
             return new Kartenantwort(karte.Aufgabe, nummer, karte.Titel, zustaendige.AsReadOnly(), signale.AsReadOnly(),
-                karte.Klasse, labels.AsReadOnly(), karte.Faellig, herkunft.AsReadOnly(), karte.Fortschritt, karte.Wartet);
+                karte.Klasse, labels.AsReadOnly(), karte.Faellig, herkunft.AsReadOnly(), karte.Fortschritt, karte.Reservierung, karte.Wartet);
         }
     }
 

@@ -167,7 +167,7 @@ internal static class Boardleseendpunkt
         }
     }
 
-    private static IResult AntworteNichtGefunden(HttpContext kontext, string weg)
+    internal static IResult AntworteNichtGefunden(HttpContext kontext, string weg)
     {
         Log.Information("board.nicht-gefunden weg={Weg}", weg);
         return Results.Json(Abweisung.Merke(kontext, GrundNichtGefunden), statusCode: StatusCodes.Status404NotFound);
