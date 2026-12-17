@@ -189,7 +189,9 @@ public sealed class AbhaengigkeitenUeberDieApiTests
         await using (var halter = await fall.GegebenEinFremdhalterHaeltDieSperreAsync())
         {
             var schreiben = kette.Zip(kette.Skip(1)).Select(paar => fall.WennGesetztWirdAsync(mi, AufgabeLesen.Braucht, paar.First, paar.Second)).ToArray();
-            for (var takt = 0; takt < 20; takt++)
+            // Gemessen wird höchstens 2,5 s lang, weit unter der Sperrfrist von 5 s: danach gibt der erste Schreiber den Platz ab, und im Wechsel zum nächsten sähe die Datenbank kurz zwei Wartende.
+            var messung = System.Diagnostics.Stopwatch.StartNew();
+            while (messung.Elapsed < TimeSpan.FromSeconds(2.5))
             {
                 lesungen.Add((await fall.WennDasBoardGelesenWirdAsync(mi)).Status);
                 lesungen.Add((await fall.WennGelesenWirdAsync(mi, fall.Login.ToString())).Status);
