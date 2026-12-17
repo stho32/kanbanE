@@ -151,7 +151,7 @@ Kriterien K1–K11 als Integrationstests gegen die Interactors und Akzeptanztest
 
 ## Abhängigkeiten
 - Abhängig von: I0099 Aufgabe über ihre Adresse öffnen (gruen), I0090 Nur Sichtbares, überall (gruen)
-- Blockiert: R00167 (F0155), R00168 (F0156), F0157, F0158 (I0038), F0159 (I0035), I0092, I0112 (`LoeseAlleAsync`, dieselbe Wächterzeile), I0262 (eingehende Kante entfernen)
+- Blockiert: R00167 (F0155), R00168 (F0156), F0157, F0158 (I0038), F0159 (I0035), I0092, I0112 (`LoeseAlleAsync`, dieselbe Wächterzeile), I0263 (eingehende Kante entfernen)
 
 ## Umfang
 F0154: 12 Bubbles · 7 klar · 5 unklar (gezählt aus der WBS, klar 2 h, unklar 2–4 h, Richtwerte ungemessen: 24–34 h; vor dem Nachzug 11 Bubbles, 22–30 h).
