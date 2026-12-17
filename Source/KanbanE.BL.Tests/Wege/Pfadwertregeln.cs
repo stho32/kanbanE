@@ -67,6 +67,9 @@ internal static class Pfadwertregeln
         new("/api/aufgaben/{guid}/signale/{schluessel}", "Signalschlüssel"),
         new("/api/aufgaben/{guid}/zustaendige/{kuerzel}", "Personenkürzel"),
         new("/api/aufgaben/{guid}/teilaufgaben/{id}", "Guid-Id"),
+        // Abhängigkeitsendpunkt: beide Seiten lesen `Aufgabenkennung.Aus` (nur Guid, keine Nummer), also dieselbe Guid-Regel.
+        new("/api/aufgaben/{guid}/braucht/{vorgaenger}", "Guid-Id"),
+        new("/api/aufgaben/{guid}/verwandt/{andere}", "Guid-Id"),
         new("/api/personen/{kuerzel}", "Personenkürzel"),
         new("/api/benutzer/{kuerzel}", "Zielkürzel (Benutzer)"),
         new("/api/anwendungen/{kuerzel}", "Anwendungskürzel"),

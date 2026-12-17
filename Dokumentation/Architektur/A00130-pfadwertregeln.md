@@ -46,7 +46,7 @@ Bestandsaufnahme, Stand main (Karte #276), je Wert Regel und Fundstelle:
 | `{praefix}` Nummernkreis | `[A-Z][A-Z0-9]{1,7}` | `Nummernkreispraefix` | `CK_Nummernkreis_Praefix` |
 | `{schluessel}` Signal, Klasse | `[a-z]([a-z0-9-]{0,22}[a-z0-9])?` | `Signalwerte`, `Klassenwerte` | keine |
 | `{element}` Herkunft | immer `<kuerzel>:<verweis>`; das `:` geht als `%3A` in den Pfad, das Element kann nie `.` sein | `Aufgabenherkunftspruefung` | keine |
-| Ids (Aufgabe, Teilaufgabe, Spalte, Key) | Guid-Form bzw. Zahl, vom Server vergeben | Kennungsklassen | Primärschlüssel |
+| Ids (Aufgabe, Teilaufgabe, Vorgänger und andere Aufgabe in `braucht`/`verwandt`, Spalte, Key) | Guid-Form bzw. Zahl, vom Server vergeben | Kennungsklassen | Primärschlüssel |
 
 Nicht betroffen: Anmeldename (`Benutzerangabenregel`, Rand alphanumerisch, nie Pfadsegment), Remote-Pfad `Segment(/Segment)*` (Inhalt eines JSON-Körpers, nicht der Adresse), Abfragewerte (`?neu=`, `?q=`), Fragmente (`#/board/<slug>`; Browser löst dort nichts auf).
 
