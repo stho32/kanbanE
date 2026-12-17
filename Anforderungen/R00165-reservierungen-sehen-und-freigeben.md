@@ -10,7 +10,7 @@ datum: 2026-12-15
 
 Wer ein Board ansieht, erkennt an jeder Karte, ob eine Agenten-Instanz sie gerade reserviert hat, und öffnet vom Board-Kopf aus die vollständige Liste der Reservierungen des Boards mit Person, Instanz, Beginn und Ablauf. Ein Mensch mit `bearbeiten` gibt eine Reservierung dort frei, ohne Rückfrage. Freigegeben wird nur die Reservierung, die er gesehen hat: hat eine Instanz sie inzwischen verlängert oder übernommen, wird nichts freigegeben, und er sieht die neue Lage.
 
-Diese Anforderung deckt Karte #74 (I0074) mit den Slices F0151 (Schloss und Liste lesen), F0152 (Bedingt freigeben) und F0153 (Reservierungen in der Boardsicht) ab. Nicht Teil: die Reservierung im Aufgabenfenster (I0261, PO #74 (2)), ein Sammelweg „alle freigeben“ (PO #74 (4)), der Filter `reserviert=ja|nein` (F0114), die Probe „Ziehen und Freigeben gleichzeitig“ (erst wenn I0038 und I0074 auf `main` liegen, Notiz an I0074).
+Diese Anforderung deckt Karte #74 (I0074) mit den Slices F0151 (Schloss und Liste lesen), F0152 (Bedingt freigeben) und F0153 (Reservierungen in der Boardsicht) ab. Nicht Teil: die Reservierung im Aufgabenfenster (I0264, PO #74 (2)), ein Sammelweg „alle freigeben“ (PO #74 (4)), der Filter `reserviert=ja|nein` (F0114), die Probe „Ziehen und Freigeben gleichzeitig“ (erst wenn I0038 und I0074 auf `main` liegen, Notiz an I0074).
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 1 (ein Kanban für Menschen und Agenten, jede Änderung sofort in allen offenen Sichten), Leitplanke 5 (deutsch, Ortszeit), 6 (Gleichberechtigung, ein Agent nie mehr als sein Benutzer), 11 (nie Eingaben im Protokoll).
 
@@ -207,7 +207,7 @@ Ebenen je Kriterium (Vorschlag): F0151-Kriterien 1–4 als Integrationstest gege
 
 ## Abhängigkeiten
 - Abhängig von: I0037 Reservieren und freigeben (gruen, R00145); F0153 braucht F0151 und F0152; F0153 zusätzlich das Artboard D0007 (gestalter, Freigabe product-owner).
-- Blockiert: I0261 Reservierung im Aufgabenfenster zeigen.
+- Blockiert: I0264 Reservierung im Aufgabenfenster zeigen.
 
 ## Offene Fragen
 - keine, die diese Anforderung aufhalten; die vier Fragen der ADR-0119 hat der product-owner am 2026-12-15 entschieden (Zeilen 576–580). Planungsentscheidungen nach Empfehlung stehen in der WBS unter „Offene Fragen“, Eintrag „Reservierungen sehen und freigeben“.
@@ -231,4 +231,4 @@ Seit I0037 können Agenten-Instanzen Karten reservieren, aber kein Mensch sieht 
 - Zuschnitt: drei Features statt einer Interaction ohne Feature, weil Server-Lesen, bedingtes Freigeben und Oberfläche getrennt fertig und getrennt prüfbar werden; F0151 und F0152 sind parallel baubar, F0153 braucht beide und das Artboard.
 - Grenzfälle, Mutanten („Vergleich weg“, „≤ statt <“), Kontrollpaare und Zähler stehen in den Fertig-Kriterien der Bubbles B1764–B1782 und in A00177/A00178 „Notizen“, nicht hier (Projektregel „Schlank planen“, zehn Kriterien).
 - Nachtrag 2026-12-15 (planer, Lauf 74-planer-2) nach der Angriffsmatrix `Dokumentation/Sicherheit/Angriffsmatrix-I0074.md` (Muss-Zeilen A9, B3, C5, D5, D6, D8, D10, E3, G1–G3, G5, G8, H1, H2, H4; Entscheidungen E1–E7 nach Empfehlung) und der Artboard-Freigabe PO #74 Zeile 581 (Zusatztexte): Wortlaute, Nicht-funktionale Anforderungen, Kriterien F0151 (+4), F0152 (+3), F0153 (+2), Verzeichnisstruktur und Tests ergänzt; „zweimal gesendet“ steht jetzt im Kriterium der Form. Keine User Story geändert. Die Zuordnung Matrix-Zeile → Bubble steht in den Fertig-Kriterien B1764–B1782 und stimmt mit der Spalte „Bubble“ der Matrix überein.
-- Umfang (gezählt nach der Regel von `/planung zaehlen`: klar 2 h, unklar 2–4 h, Richtwerte ungemessen; Stand Nachtrag): 19 Bubbles · 8 klar · 11 unklar · 38–60 h — F0151: 8 Bubbles (5 klar, 3 unklar, 16–22 h), F0152: 5 Bubbles (2 klar, 3 unklar, 10–16 h), F0153: 6 Bubbles (1 klar, 5 unklar, 12–22 h). Vorher 38–54 h; gewachsen um B1768, B1774, B1778 (je 2 → 2–4 h) durch die Muss-Zeilen der Matrix. Nicht enthalten: I0261 (nicht verfeinert).
+- Umfang (gezählt nach der Regel von `/planung zaehlen`: klar 2 h, unklar 2–4 h, Richtwerte ungemessen; Stand Nachtrag): 19 Bubbles · 8 klar · 11 unklar · 38–60 h — F0151: 8 Bubbles (5 klar, 3 unklar, 16–22 h), F0152: 5 Bubbles (2 klar, 3 unklar, 10–16 h), F0153: 6 Bubbles (1 klar, 5 unklar, 12–22 h). Vorher 38–54 h; gewachsen um B1768, B1774, B1778 (je 2 → 2–4 h) durch die Muss-Zeilen der Matrix. Nicht enthalten: I0264 (nicht verfeinert).
