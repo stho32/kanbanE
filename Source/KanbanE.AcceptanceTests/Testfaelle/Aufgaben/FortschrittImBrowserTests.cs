@@ -366,18 +366,20 @@ public sealed class FortschrittImBrowserTests
     public async Task Wenn_die_Aufgabe_nicht_mehr_sichtbar_ist_dann_zeigt_das_Fenster_den_Nichtgefundenstand_mit_Fokus()
     {
         await using var welt = await AufgabeLesen.GegebenDieTestweltAsync();
-        await using var mi = await welt.WennMiDasFensterOeffnetAsync(welt.Login);
-        await mi.Fortschritt.BeginneZuSetzenAsync();
-        await mi.Fortschritt.GibEinAsync("40", "Warte auf Review");
+        // Anders als die Anlegerin mi verliert jb mit dem letzten Board die Sicht (ADR-0123).
+        await welt.GegebenJbBearbeitetEntwicklungAsync();
+        await using var jb = await welt.WennJbDasFensterOeffnetAsync(welt.Login);
+        await jb.Fortschritt.BeginneZuSetzenAsync();
+        await jb.Fortschritt.GibEinAsync("40", "Warte auf Review");
         await welt.GegebenDieAufgabeIstVomBoardGenommenAsync(welt.Login, "entwicklung");
-        var lesen = mi.LiveKarte.ZaehleAufgabenlesungen(welt.Login);
-        var antwort = mi.Fortschritt.WarteAufSchreibantwortAsync(welt.Login);
+        var lesen = jb.LiveKarte.ZaehleAufgabenlesungen(welt.Login);
+        var antwort = jb.Fortschritt.WarteAufSchreibantwortAsync(welt.Login);
 
-        await mi.Fortschritt.SpeichereAsync();
+        await jb.Fortschritt.SpeichereAsync();
 
         Assert.That((await antwort).Status, Is.EqualTo(404));
-        await mi.Aufgabenfenster.ZeigtZustandAsync("Aufgabe nicht gefunden");
-        await mi.Aufgabenfenster.FokusLiegtImFensterAsync();
+        await jb.Aufgabenfenster.ZeigtZustandAsync("Aufgabe nicht gefunden");
+        await jb.Aufgabenfenster.FokusLiegtImFensterAsync();
         Assert.That(lesen(), Is.EqualTo(1));
     }
 
