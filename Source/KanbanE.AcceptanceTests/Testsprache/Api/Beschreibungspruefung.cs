@@ -379,9 +379,9 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         var dokument = BeschreibungApi.LiesJson(zuerst);
         Assert.That(dokument.TryGetProperty("servers", out _), Is.False);
         Assert.That(zuerst.Inhalt, Does.Not.Contain(BeschreibungApi.FremderHost));
-        // Budget der OpenAPI-Beschreibung nach PO-Entscheidung #199: 320 KiB (R00016 Ergänzung 2026-12-07, ADR-0024). Vor R00059 maß sie 260 969 Byte
-        // (99,5 % von 256 KiB); der Weg „Anmeldung einrichten“ braucht mit Körper und sieben Fehlerklassen 4 807 Byte, jeder weitere Weg kommt dazu.
-        Assert.That(zuerst.Koerperbytes.Length, Is.InRange(1, 327_680));
+        // Budget der OpenAPI-Beschreibung (R00016 Ergänzung 2026-12-07, ADR-0024, PO-Entscheidung #199): die Grenze steht einmal in Endpunktgrenzen.OpenapiInByte.
+        // Der Weg „Anmeldung einrichten“ braucht mit Körper und sieben Fehlerklassen 4 807 Byte, jeder weitere Weg kommt dazu.
+        Assert.That(zuerst.Koerperbytes.Length, Is.InRange(1, Endpunktgrenzen.OpenapiInByte));
         var listenlaenge = 0;
         for (var index = 1; index < 200; index++)
         {

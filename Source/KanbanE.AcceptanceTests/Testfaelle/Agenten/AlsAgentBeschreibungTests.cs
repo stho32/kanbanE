@@ -12,8 +12,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Agenten;
 [Category("Akzeptanz")]
 public sealed class AlsAgentBeschreibungTests
 {
-    // I0074 (R00165): mit dem Weg „Reservierungen eines Boards lesen“ (Schema und die festen Antworten jedes Weges) misst openapi.json 329 101 Byte; die Grenze steigt von 320 auf 323 KiB.
-    private const int GrenzeOpenapiInByte = 330_752;
     private static readonly ImmutableArray<string> Codes = ["wer.ungueltig", "wer.unbekannt", "wer.keine-vertretung", "wer.stillgelegt", "wer.umbenannt"];
 
     [Test]
@@ -23,9 +21,9 @@ public sealed class AlsAgentBeschreibungTests
         var openapi = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/openapi.json", KoerperbytesLesen: true));
         var endpunkte = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/endpunkte", KoerperbytesLesen: true));
         var vollform = await fall.Keys.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/endpunkte?format=voll", KoerperbytesLesen: true));
-        TestContext.Progress.WriteLine($"Größe openapi.json {openapi.Koerperbytes.Length} Byte (Grenze {GrenzeOpenapiInByte}), endpunkte {endpunkte.Koerperbytes.Length} Byte " +
+        TestContext.Progress.WriteLine($"Größe openapi.json {openapi.Koerperbytes.Length} Byte (Grenze {Endpunktgrenzen.OpenapiInByte}), endpunkte {endpunkte.Koerperbytes.Length} Byte " +
             $"(Grenze {Endpunktgrenzen.Kurzform}), Vollform {vollform.Koerperbytes.Length} Byte (Grenze {Endpunktgrenzen.Vollform})");
-        Assert.That(openapi.Koerperbytes.Length, Is.LessThanOrEqualTo(GrenzeOpenapiInByte));
+        Assert.That(openapi.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.OpenapiInByte));
         Assert.That(endpunkte.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.Kurzform));
         Assert.That(vollform.Koerperbytes.Length, Is.LessThanOrEqualTo(Endpunktgrenzen.Vollform));
 

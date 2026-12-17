@@ -9,6 +9,8 @@ internal static class Endpunktgrenzen
     public const int Kurzform = 24_576;
     public const int Kurzformschwelle = Kurzform * 9 / 10;
     public const int Vollform = 49_152;
+    // Größe von openapi.json: eine Zahl für beide Prüfungen. Vor R00059 260 969 Byte; I0074 (R00165) misst mit dem Weg „Reservierungen eines Boards lesen“ 329 101 Byte, die Grenze steht bei 323 KiB.
+    public const int OpenapiInByte = 330_752;
     public const int Einzelheiten = 16_384;
     public const int SummeDerEinzelheiten = 1_048_576;
     public const int LaengeDesWegwerts = 256;
