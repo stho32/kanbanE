@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Aufgaben.Reservierung;
 using KanbanE.BL.Benutzer;
@@ -10,7 +11,8 @@ namespace KanbanE.Web.Aufgaben;
 
 // Dünner Adapter (A00154, ADR-0099): mit Sitzung oder Key (I0037, kein .AuchBeiPasswortpflicht()). Reihenfolge der Abweisungen: Kennung der Aufgabe vor Körper
 // vor der Form des Kopfes X-KanbanE-Instanz, alles vor der Datenbank; dort sichtbar (404) vor Recht (403) vor „Kennung fehlt“ (400). Kein Körper an diesen Wegen.
-// Das Protokoll nennt nie die Kennung der Instanz, auch keine ungültige — nur ihre Länge (Leitplanke 11).
+// Das Protokoll nennt nie die Kennung der Instanz, auch keine ungültige — nur ihre Länge (Leitplanke 11). Der Abfrageparameter beginn (R00165) gehört nur dem DELETE: gelesen wird er nach dem Instanzkopf,
+// ebenfalls vor der Datenbank, und die Abweisung hängt nie von Sicht oder Recht ab; ungültig wird nie wie fehlend gelesen. Der Wert steht weder im Protokoll noch in der Antwort.
 internal static class Aufgabenreservierungsendpunkt
 {
     public const string Pfad = "/api/aufgaben/{guid}/reservierung";
@@ -32,13 +34,14 @@ internal static class Aufgabenreservierungsendpunkt
         app.MapDelete(Pfad, gibFrei).Wirkung(Wirkungen.AufgabeBearbeiten).AuchMitKey()
             .Beschreibe("Gibt die Reservierung frei: die eigene Instanz oder jeder Mensch mit bearbeiten; ohne lebende Reservierung 204 ohne Wirkung. Ohne Körper.")
             .Kopf(Instanzkopf, "Kennung der Instanz, dieselbe Form; ein Agent braucht sie für die eigene Reservierung, ein Mensch nicht", erforderlich: false)
-            .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | instanz.ungueltig").Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden")
-            .Fehler(409, "reservierung.vergeben").Fehler(413, "anfrage.zu-gross");
+            .Abfrage("beginn", "Optional: der gesehene Beginn der Reservierung (Zeitpunkt mit Versatz); gilt eine andere, bleibt sie und die Antwort ist 409 reservierung.geaendert.")
+            .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | instanz.ungueltig | beginn.ungueltig").Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden")
+            .Fehler(409, "reservierung.vergeben | reservierung.geaendert").Fehler(413, "anfrage.zu-gross");
     }
 
     private static async Task<IResult> ReserviereAsync(HttpContext kontext, string guid, AufgabeReservieren reservieren)
     {
-        var vorpruefung = await PruefeVorDerDatenbankAsync(kontext, guid);
+        var vorpruefung = await PruefeVorDerDatenbankAsync(kontext, guid, liestBeginn: false);
         if (vorpruefung.Abweisung is not null)
         {
             return vorpruefung.Abweisung;
@@ -51,18 +54,18 @@ internal static class Aufgabenreservierungsendpunkt
 
     private static async Task<IResult> GibFreiAsync(HttpContext kontext, string guid, AufgabeFreigeben freigeben)
     {
-        var vorpruefung = await PruefeVorDerDatenbankAsync(kontext, guid);
+        var vorpruefung = await PruefeVorDerDatenbankAsync(kontext, guid, liestBeginn: true);
         if (vorpruefung.Abweisung is not null)
         {
             return vorpruefung.Abweisung;
         }
 
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        var ergebnis = await freigeben.AusfuehrenAsync(benutzer, vorpruefung.Aufgabe!, vorpruefung.Kennung, kontext.RequestAborted);
+        var ergebnis = await freigeben.AusfuehrenAsync(benutzer, vorpruefung.Aufgabe!, vorpruefung.Kennung, vorpruefung.Beginn, kontext.RequestAborted);
         return BeantworteFreigeben(kontext, benutzer, vorpruefung.Aufgabe!, ergebnis);
     }
 
-    private static async Task<Vorpruefung> PruefeVorDerDatenbankAsync(HttpContext kontext, string guid)
+    private static async Task<Vorpruefung> PruefeVorDerDatenbankAsync(HttpContext kontext, string guid, bool liestBeginn)
     {
         var aufgabe = Aufgabenkennung.Aus(guid);
         if (aufgabe is null)
@@ -89,7 +92,19 @@ internal static class Aufgabenreservierungsendpunkt
             kennung = gueltig.Kennung;
         }
 
-        return new Vorpruefung(aufgabe, kennung, null);
+        DateTimeOffset? beginn = null;
+        if (liestBeginn)
+        {
+            var beginnlesung = Freigabebeginn.Lies(Abfragewert.Aus(kontext.Request.Query["beginn"]));
+            if (beginnlesung is Beginnlesung.Ungueltig)
+            {
+                return Vorpruefung.Abgewiesen(WeiseAb(kontext, 400, "beginn.ungueltig"));
+            }
+
+            beginn = (beginnlesung as Beginnlesung.Gueltig)?.Beginn;
+        }
+
+        return new Vorpruefung(aufgabe, kennung, beginn, null);
     }
 
     private static IResult BeantworteReservieren(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenkennung aufgabe,
@@ -108,6 +123,7 @@ internal static class Aufgabenreservierungsendpunkt
         Freigabeergebnis.Freigegeben => AntworteFreigegeben(benutzer, aufgabe, "freigegeben"),
         Freigabeergebnis.OhneSchloss => AntworteFreigegeben(benutzer, aufgabe, "ohne-schloss"),
         Freigabeergebnis.Vergeben => WeiseAb(kontext, 409, "reservierung.vergeben", aufgabe),
+        Freigabeergebnis.Geaendert => AntworteGeaendert(kontext, benutzer, aufgabe),
         Freigabeergebnis.NichtGefunden => WeiseAb(kontext, 404, "aufgabe.nicht-gefunden"),
         Freigabeergebnis.OhneBearbeitungsrecht => WeiseAb(kontext, 403, "recht.fehlt", aufgabe),
         _ => throw new InvalidOperationException("Unbekannter Ausgang beim Freigeben einer Reservierung.")
@@ -123,6 +139,12 @@ internal static class Aufgabenreservierungsendpunkt
     {
         Log.Information(Freigegeben, aufgabe.Text, benutzer.Id, ergebnis);
         return Results.NoContent();
+    }
+
+    private static IResult AntworteGeaendert(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenkennung aufgabe)
+    {
+        Log.Information(Freigegeben, aufgabe.Text, benutzer.Id, "geaendert");
+        return Results.Json(Abweisung.Merke(kontext, "reservierung.geaendert"), statusCode: 409);
     }
 
     private static string Artwort(Reservierungsart art) => art switch
@@ -154,8 +176,8 @@ internal static class Aufgabenreservierungsendpunkt
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 
-    private sealed record Vorpruefung(Aufgabenkennung? Aufgabe, Instanzkennung? Kennung, IResult? Abweisung)
+    private sealed record Vorpruefung(Aufgabenkennung? Aufgabe, Instanzkennung? Kennung, DateTimeOffset? Beginn, IResult? Abweisung)
     {
-        public static Vorpruefung Abgewiesen(IResult abweisung) => new(null, null, abweisung);
+        public static Vorpruefung Abgewiesen(IResult abweisung) => new(null, null, null, abweisung);
     }
 }

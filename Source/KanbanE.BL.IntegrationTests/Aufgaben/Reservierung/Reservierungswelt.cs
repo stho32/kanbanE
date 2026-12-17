@@ -89,8 +89,9 @@ internal sealed class Reservierungswelt : IAsyncDisposable
         ReservierungRepository? ablage = null) =>
         Reservieren(haken, ablage ?? new ReservierungRepository(haken ?? Reservierungshaken.Keine)).AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), Kennung(instanz));
 
-    public Task<Freigabeergebnis> GibtFreiAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, string? instanz, Reservierungshaken? haken = null) =>
-        Freigeben(haken).AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), Kennung(instanz));
+    public Task<Freigabeergebnis> GibtFreiAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, string? instanz, Reservierungshaken? haken = null,
+        DateTimeOffset? gesehenerBeginn = null) =>
+        Freigeben(haken).AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), Kennung(instanz), gesehenerBeginn);
 
     public async Task<Aufgabenbild> LiestAsync(AngemeldeterBenutzer benutzer, Guid aufgabe) =>
         Aufgabenlesewelt.Gelesen(await Lese.LiestAsync(benutzer, aufgabe.ToString()));

@@ -35,11 +35,11 @@ public sealed class AufgabeFreigeben
     }
 
     public async Task<Freigabeergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung aufgabe, Instanzkennung? kennung,
-        CancellationToken ct = default)
+        DateTimeOffset? gesehenerBeginn = null, CancellationToken ct = default)
     {
         var jetzt = _uhr.GetUtcNow();
         var schreibung = await _sql.MitVerbindungAsync(_verbindung,
-            sql => sql.InTransaktionAsync(tx => GibFreiWennErlaubtAsync(tx, benutzer, aufgabe.Wert, kennung, jetzt, ct), ct), ct);
+            sql => sql.InTransaktionAsync(tx => GibFreiWennErlaubtAsync(tx, benutzer, aufgabe.Wert, kennung, gesehenerBeginn, jetzt, ct), ct), ct);
         foreach (var meldung in schreibung.Meldungen)
         {
             await _verteiler.MeldenAsync(meldung);
@@ -49,7 +49,7 @@ public sealed class AufgabeFreigeben
     }
 
     private async Task<Schreibung> GibFreiWennErlaubtAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, Guid aufgabeId, Instanzkennung? kennung,
-        DateTimeOffset jetzt, CancellationToken ct)
+        DateTimeOffset? gesehenerBeginn, DateTimeOffset jetzt, CancellationToken ct)
     {
         var plaetze = await _plaetze.LiesSichtbareDerAufgabeAsync(tx, benutzer, aufgabeId, ct);
         if (!plaetze.SiehtDieAufgabe)
@@ -77,6 +77,8 @@ public sealed class AufgabeFreigeben
                 return Schreibung.Ohne(new Freigabeergebnis.OhneSchloss());
             case Freigabeentscheidung.Vergeben:
                 return Schreibung.Ohne(new Freigabeergebnis.Vergeben());
+            case Freigabeentscheidung.Loesen when HatSichGeaendert(lage.Zeile!, gesehenerBeginn):
+                return Schreibung.Ohne(new Freigabeergebnis.Geaendert());
             case Freigabeentscheidung.Loesen:
                 return await LoeseAsync(tx, benutzer, aufgabeId, lage.Zeile!, jetzt, ct);
             default:
@@ -98,6 +100,10 @@ public sealed class AufgabeFreigeben
 
         return new Schreibung(new Freigabeergebnis.Freigegeben(), new Aenderungsmeldungen(meldungen));
     }
+
+    // Erst nach der Entscheidung (ein Fremder bekommt nie „geändert“) und innerhalb der Sperre: der Beginn ist die Identität der Reservierung (A00154), verglichen als Zeitpunkt.
+    private static bool HatSichGeaendert(Reservierungszeile zeile, DateTimeOffset? gesehenerBeginn) =>
+        gesehenerBeginn is not null && gesehenerBeginn.Value.UtcTicks != zeile.Beginn.UtcTicks;
 
     private static Reservierungshalter? BildeAufrufer(AngemeldeterBenutzer benutzer, Instanzkennung? kennung)
     {
