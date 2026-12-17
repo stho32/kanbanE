@@ -34,6 +34,8 @@ internal sealed partial class FalscheMethode
             "GET /api/boards/{slug}/termine",
             // I0043 R00157: die Spaltenwechsel eines Boards lesen auch Agenten mit Key.
             "GET /api/boards/{slug}/spaltenwechsel",
+            // I0074 R00165: die Liste der Reservierungen eines Boards liest auch der Agent mit Key; Freigeben bleibt der Weg von I0037.
+            "GET /api/boards/{slug}/reservierungen",
             // I0081 R00131: die Fever-Einstellung eines Boards lesen auch Agenten mit Key; Setzen (PATCH) bleibt Sitzungsweg.
             "GET /api/boards/{slug}/fever",
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben.

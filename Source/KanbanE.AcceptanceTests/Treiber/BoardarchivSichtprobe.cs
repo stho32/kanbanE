@@ -44,6 +44,7 @@ internal sealed partial class BoardarchivSichtprobe(Testinstanz instanz)
             new("DELETE", BeschreibungApi.Termineinzelweg),
             new("GET", BeschreibungApi.Feverweg),
             new("GET", BeschreibungApi.Spaltenwechselweg),
+            new("GET", BeschreibungApi.Reservierungenweg),
             new("PATCH", BeschreibungApi.Feverweg, """{"puffer":5}"""),
             new("PUT", BeschreibungApi.Anwendungsbindungsweg),
             new("DELETE", BeschreibungApi.Anwendungsbindungsweg)
