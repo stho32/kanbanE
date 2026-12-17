@@ -57,7 +57,7 @@ Der Baustein macht die Reichweite jedes Lesewegs der API (Board, Aufgabe, Menge 
 
 ## Notizen / Quellen
 
-**Inventur der Lesewege (Bestand, Stand `main` mit #77, #79, #80, #81 und #287, 38 `MapGet` in `KanbanE.Web`: 10 board, 2 aufgabe, 3 sichtbare, 6 instanz, 9 offen, 2 eigen, 6 anonym; Sichtbarkeit belegt durch Lesen, nicht durch Abtastung)**
+**Inventur der Lesewege (Bestand, Stand `main` mit #77, #79, #80, #81 und #287, 38 `MapGet` in `KanbanE.Web`: 10 board, 2 aufgabe, 3 sichtbare, 6 instanz, 9 offen, 2 eigen, 6 anonym; danach I0035 +2, I0043 +1 board, I0113 +1 aufgabe: im Programm 42, ohne die Startseite 41 — 11 board, 4 aufgabe, 4 sichtbare, 6 instanz, 9 offen, 2 eigen, 5 anonym, Inventar `Beschreibungspruefung.LesewegeJeWirkung`; Sichtbarkeit belegt durch Lesen, nicht durch Abtastung)**
 
 | Gruppe | Weg | Sichtbarkeit entschieden in | Nicht sichtbar |
 |---|---|---|---|
