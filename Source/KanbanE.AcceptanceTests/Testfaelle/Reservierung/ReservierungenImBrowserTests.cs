@@ -176,4 +176,118 @@ public sealed class ReservierungenImBrowserTests
         await Expect(ansicht.Meldung).ToHaveCountAsync(0);
         await Expect(ansicht.Ansage).ToHaveTextAsync(string.Empty);
     }
+
+    private const string GesehenerBeginn = "2026-12-15T08:00:00.1234567+00:00";
+
+    private static string Zeile(Guid aufgabe, int nummer, string titel) => ("{\"aufgabe\":\"@A\",\"nummer\":{\"art\":\"eigen\",\"kreis\":\"entwicklung\",\"nummer\":@N,\"anzeige\":\"entwicklung#@N\"},"
+        + "\"titel\":\"@T\",\"reservierung\":{\"person\":{\"kuerzel\":\"tk\",\"name\":\"Tom Kraus\"},\"instanz\":\"lauf-7\",\"beginn\":\"@B\",\"laeuftAb\":\"2026-12-16T08:00:00.1234567+00:00\"}}")
+        .Replace("@A", aufgabe.ToString(), StringComparison.Ordinal).Replace("@N", nummer.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+        .Replace("@T", titel, StringComparison.Ordinal).Replace("@B", GesehenerBeginn, StringComparison.Ordinal);
+
+    // Der Fake nennt die Liste vor jeder Antwort neu; ein Weckruf holt sie in die offene Sicht, bis sie den Fake gezeigt hat.
+    private static async Task WeckeBisAsync(Reservierungen welt, Guid karte, Microsoft.Playwright.ILocator zugang, string erwartet)
+    {
+        for (var versuch = 0; versuch < 8 && await zugang.TextContentAsync() != erwartet; versuch++)
+        {
+            await welt.WeckeAsync(karte, "Login " + versuch);
+            await Task.Delay(1500);
+        }
+    }
+
+    [Test]
+    public async Task Z1_Wenn_mehr_als_50_Reservierungen_bestehen_dann_zeigt_das_Fenster_50_von_53_und_Weitere_laden_holt_den_Rest_ohne_Zaehlung()
+    {
+        await using var welt = await Reservierungen.GegebenAsync();
+        var karte = await welt.GegebenKarteAsync("Login reparieren");
+        await using var seite = await welt.WennOeffnetAsync("mi");
+        var ansicht = seite.Reservierungen;
+        var erste = string.Join(',', Enumerable.Range(1, 50).Select(nr => Zeile(Guid.NewGuid(), nr, "Karte " + nr)));
+        var rest = string.Join(',', Enumerable.Range(51, 3).Select(nr => Zeile(Guid.NewGuid(), nr, "Karte " + nr)));
+        var angefragt = new List<string>();
+        await ansicht.FakeListeAsync(anfrage =>
+        {
+            angefragt.Add(anfrage.Url);
+            return anfrage.Url.Contains("nach=", StringComparison.Ordinal) ? (200, $$"""{"anzahl":53,"reservierungen":[{{rest}}],"weiter":null}""")
+                : (200, $$"""{"anzahl":53,"reservierungen":[{{erste}}],"weiter":"WEITER-1"}""");
+        });
+        await WeckeBisAsync(welt, karte, ansicht.Zugang, "Reservierungen (53)");
+
+        await ansicht.OeffneAsync();
+
+        await Expect(ansicht.Zeilen).ToHaveCountAsync(50);
+        await Expect(ansicht.Inhalt).ToContainTextAsync("50 von 53");
+        await ansicht.Inhalt.GetByRole(Microsoft.Playwright.AriaRole.Button, new() { Name = "Weitere laden" }).ClickAsync();
+        await Expect(ansicht.Zeilen).ToHaveCountAsync(53);
+        await Expect(ansicht.Inhalt).Not.ToContainTextAsync("von 53");
+        await Expect(ansicht.Inhalt.GetByRole(Microsoft.Playwright.AriaRole.Button, new() { Name = "Weitere laden" })).ToHaveCountAsync(0);
+        Assert.That(angefragt.Any(url => url.Contains("nach=WEITER-1", StringComparison.Ordinal) && url.Contains("limit=50", StringComparison.Ordinal)), Is.True, string.Join(" ", angefragt));
+        await ansicht.Schliessen.ClickAsync();
+        await Expect(ansicht.Zugang).ToBeFocusedAsync();
+    }
+
+    [Test]
+    public async Task Z2_Wenn_das_Laden_fehlschlaegt_dann_steht_der_Wortlaut_mit_Erneut_versuchen_und_die_zweite_Lesung_zeigt_die_Liste()
+    {
+        await using var welt = await Reservierungen.GegebenAsync();
+        var karte = await welt.GegebenKarteAsync("Login reparieren");
+        await using var seite = await welt.WennOeffnetAsync("mi");
+        var ansicht = seite.Reservierungen;
+        await ansicht.FakeListeAsync(_ => (500, "{}"));
+        await ansicht.OeffneAsync();
+        await welt.WeckeAsync(karte, "Login 1");
+
+        await Expect(ansicht.Meldung).ToHaveTextAsync("Die Reservierungen konnten nicht geladen werden.", new() { Timeout = 15_000 });
+        await ansicht.EntferneListenfakeAsync();
+        await ansicht.Inhalt.GetByRole(Microsoft.Playwright.AriaRole.Button, new() { Name = "Erneut versuchen" }).ClickAsync();
+
+        await Expect(ansicht.Inhalt).ToContainTextAsync("Keine Reservierungen auf diesem Board.");
+    }
+
+    [Test]
+    public async Task Z3_Wenn_das_Freigeben_verzoegert_antwortet_dann_ist_der_Knopf_gesperrt_und_der_Beginn_geht_unveraendert_zurueck_und_jede_Antwort_hat_ihren_Wortlaut()
+    {
+        await using var welt = await Reservierungen.GegebenAsync();
+        var karte = await welt.GegebenKarteAsync("Login reparieren");
+        await using var seite = await welt.WennOeffnetAsync("mi");
+        var ansicht = seite.Reservierungen;
+        var aufgabe = Guid.NewGuid();
+        var koerper = $$"""{"anzahl":1,"reservierungen":[{{Zeile(aufgabe, 1, "Login")}}],"weiter":null}""";
+        await ansicht.FakeListeAsync(_ => (200, koerper));
+        await WeckeBisAsync(welt, karte, ansicht.Zugang, "Reservierungen (1)");
+        await ansicht.OeffneAsync();
+        var gesendet = new List<(string Url, string Methode, bool HatInstanzkopf)>();
+
+        var faelle = new (int Status, string Koerper, string Wortlaut)?[]
+        {
+            (403, "{\"fehler\":\"recht.fehlt\"}", "Du darfst auf diesem Board keine Reservierungen freigeben."),
+            (404, "{\"fehler\":\"aufgabe.nicht-gefunden\"}", "Diese Karte gibt es auf dem Board nicht mehr."),
+            (409, "{\"fehler\":\"reservierung.geaendert\"}", "Die Reservierung hat sich inzwischen geändert. Es wurde nichts freigegeben, die Liste ist aktualisiert."),
+            (409, "{\"fehler\":\"reservierung.vergeben\"}", "Die Karte ist inzwischen an eine andere Instanz vergeben. Die Liste ist aktualisiert."),
+            (500, "{\"fehler\":\"x\"}", "Die Reservierung konnte nicht freigegeben werden."),
+            null
+        };
+        foreach (var fall in faelle)
+        {
+            await ansicht.EntferneFreigabefakeAsync();
+            await ansicht.FakeFreigabeAsync(800, anfrage =>
+            {
+                gesendet.Add((anfrage.Url, anfrage.Method, anfrage.Headers.ContainsKey("x-kanbane-instanz")));
+                return fall is null ? null : (fall.Value.Status, fall.Value.Koerper);
+            });
+
+            await ansicht.Freigeben.ClickAsync();
+            await Expect(ansicht.Freigeben).ToHaveTextAsync("Gibt frei …");
+            await Expect(ansicht.Freigeben).ToBeDisabledAsync();
+            var erwartet = fall?.Wortlaut ?? "Das Freigeben konnte nicht bestätigt werden. Die Reservierung kann trotzdem freigegeben sein.";
+
+            await Expect(ansicht.Meldung).ToHaveTextAsync(erwartet);
+            await Expect(ansicht.Zeilen).ToHaveCountAsync(1);
+            await Expect(ansicht.Freigeben).ToHaveTextAsync("Freigeben");
+        }
+
+        Assert.That(gesendet, Has.Count.EqualTo(faelle.Length));
+        Assert.That(gesendet.Select(g => g.Url).Distinct().Single(), Does.EndWith($"/api/aufgaben/{aufgabe}/reservierung?beginn=" + Uri.EscapeDataString(GesehenerBeginn)), "der gesehene Beginn geht unverändert zurück");
+        Assert.That(gesendet.Select(g => g.Methode).Distinct().Single(), Is.EqualTo("DELETE"));
+        Assert.That(gesendet.Any(g => g.HatInstanzkopf), Is.False, "nie mit Instanz-Kopf");
+    }
 }

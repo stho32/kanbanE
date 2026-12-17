@@ -235,24 +235,28 @@ public sealed class BoardReservierungenLesenTests
         Assert.That(mit.GelieferteZeilen, Is.EqualTo(ohne.GelieferteZeilen));
     }
 
-    [Test]
-    public async Task C5_Wenn_ein_Freigeben_die_Zeile_gesperrt_haelt_dann_antworten_Boardsicht_Kartenseite_Liste_und_Aufgabe_ohne_zu_warten()
+    [TestCase("gesperrt")]
+    [TestCase("vor-commit")]
+    public async Task C5_Wenn_ein_Freigeben_die_Zeile_gesperrt_oder_schon_geloescht_haelt_dann_antworten_Boardsicht_Kartenseite_Liste_und_Aufgabe_ohne_zu_warten(string stelle)
     {
         await using var welt = await Reservierungswelt.AnlegenAsync();
         var leser = new Reservierungsleser(welt);
         await welt.ReserviertAsync(welt.Entw, welt.Login, "lauf-7");
         var gesehen = (await welt.LiestAsync(welt.St, welt.Login)).Kopf.Reservierung!.Beginn;
         Task? lesen = null;
-        var haken = new Reservierungshaken(NachDemGesperrtenLesen: async _ =>
+        Boardreservierungsergebnis.Gefunden? mittendrin = null;
+        Func<CancellationToken, Task> lesenWaehrendDerSperre = async _ =>
         {
-            lesen = Task.WhenAll(leser.AlleKartenAsync(welt.Ei), leser.GefundeneListeAsync(welt.Ei), welt.LiestAsync(welt.Ei, welt.Login), leser.BoardAsync(welt.Ei));
+            lesen = Task.WhenAll(leser.AlleKartenAsync(welt.Ei), leser.GefundeneListeAsync(welt.Ei).ContinueWith(liste => mittendrin = liste.Result), welt.LiestAsync(welt.Ei, welt.Login), leser.BoardAsync(welt.Ei));
             await lesen.WaitAsync(TimeSpan.FromSeconds(20));
-        });
+        };
+        var haken = stelle == "gesperrt" ? new Reservierungshaken(NachDemGesperrtenLesen: lesenWaehrendDerSperre) : new Reservierungshaken(VorDemCommit: lesenWaehrendDerSperre);
 
         var freigabe = await welt.GibtFreiAsync(welt.St, welt.Login, null, haken, gesehen);
 
         Assert.That(freigabe, Is.TypeOf<Freigabeergebnis.Freigegeben>());
         Assert.That(lesen!.IsCompletedSuccessfully, Is.True, "alle vier Lesewege antworten, bevor das Freigeben weiterläuft (ADR-0031)");
+        Assert.That(mittendrin!.Zeilen.Select(zeile => zeile.Aufgabe), Is.EqualTo(new[] { welt.Login }), "die Lesung sieht den Stand vor dem Commit, ohne zu warten");
     }
 
     [TestCase(null, "0")]

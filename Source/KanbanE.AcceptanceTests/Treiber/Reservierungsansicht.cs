@@ -41,4 +41,34 @@ internal sealed class Reservierungsansicht(IPage seite)
           return [document.documentElement.scrollWidth - document.documentElement.clientWidth, Math.min(...ziele.map(e => e.getBoundingClientRect().height))];
         }
         """);
+
+    private const string ListenMuster = "**/api/boards/*/reservierungen*";
+    private const string FreigabeMuster = "**/api/aufgaben/*/reservierung*";
+
+    // Ein Fake für die Liste: antwortet mit Status und Körper nach der Anfrage (der Aufrufer sieht daran „nach=“).
+    public Task FakeListeAsync(Func<IRequest, (int Status, string Koerper)> antwort) =>
+        seite.RouteAsync(ListenMuster, route =>
+        {
+            var (status, koerper) = antwort(route.Request);
+            return route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = koerper });
+        });
+
+    public Task EntferneListenfakeAsync() => seite.UnrouteAsync(ListenMuster);
+
+    // Ein Fake für das Freigeben: verzögert, dann Antwort; null heißt Netzfehler.
+    public Task FakeFreigabeAsync(int verzoegerungInMillisekunden, Func<IRequest, (int Status, string Koerper)?> antwort) =>
+        seite.RouteAsync(FreigabeMuster, async route =>
+        {
+            await Task.Delay(verzoegerungInMillisekunden);
+            var gewaehlt = antwort(route.Request);
+            if (gewaehlt is null)
+            {
+                await route.AbortAsync();
+                return;
+            }
+
+            await route.FulfillAsync(new() { Status = gewaehlt.Value.Status, ContentType = "application/json", Body = gewaehlt.Value.Koerper });
+        });
+
+    public Task EntferneFreigabefakeAsync() => seite.UnrouteAsync(FreigabeMuster);
 }
