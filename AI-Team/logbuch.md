@@ -2297,3 +2297,7 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-17 | #74 | Entwicklung | code-reviewer | bestanden | 19 min | claude · sonnet · Lauf 74-code-reviewer-1 |
 | 2026-12-17 | #74 | Entwicklung | security-reviewer | bestanden | 20 min | claude · sonnet · Lauf 74-security-reviewer-2 |
 | 2026-12-17 | #337 | Merge-Gate | director | bestanden | 47 min | Gate auf main bdd8df7: BL 5490, Integration 240, Akzeptanz 121 — alle grün |
+| 2026-12-17 | #337 | Kennzahlen | — | — | 1 h 20 min | Läufe 1 (bestanden 1) · Rollenzeit 1 h 20 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 1 h 20 min |
+| 2026-12-17 | #74 | Auto-Reviews | ux-reviewer | bestanden | 13 min | opencode · openai/gpt-6.3-astra · Lauf 74-ux-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-17 | #74 | Entwicklertest | entwicklertester | bestanden | 24 min | opencode · openai/gpt-6.3-astra · Lauf 74-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-17 | #338 | Merge-Gate | director | bestanden | 32 min | Gate auf main 211b3cf: BL 5490, Integration 105, Akzeptanz 138 — alle grün |
