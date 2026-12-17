@@ -1,3 +1,4 @@
+using KanbanE.BL.Reservierungen;
 using KanbanE.BL.Aufgaben.Reservierung;
 using KanbanE.BL.Aufgaben.Ziehen;
 using KanbanE.BL.Benutzer;
@@ -136,5 +137,5 @@ internal static class Ziehendpunkt
 
     private sealed record Ziehkoerper(string Von, string? Nach = null);
 
-    private sealed record Ziehantwort(Guid Aufgabe, Ziehspalte Von, Ziehspalte Nach, KanbanE.BL.Aufgaben.Lesen.Reservierungsbild Reservierung);
+    private sealed record Ziehantwort(Guid Aufgabe, Ziehspalte Von, Ziehspalte Nach, KanbanE.BL.Reservierungen.Reservierungsbild Reservierung);
 }

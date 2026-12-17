@@ -36,6 +36,8 @@ public sealed partial class BoardzustandFilterSqlTests
         ["SpaltenRepository.cs/LiesEinstellungGesperrt/Spalte"] = "Die Spaltenzeile wird unter der UPDLOCK-Sperre der aktiven Boardzeile gelesen und über BoardId gebunden (Board vor Spalte).",
         ["SpaltenRepository.cs/SperreSpalteZumEntfernen/Spalte"] = "Die Spaltenzeile wird unter der UPDLOCK-Sperre der aktiven Boardzeile gesperrt (Board vor Spalte).",
         ["Spaltenverweise.cs//Platz"] = "Die Zählung der Plätze einer Spalte läuft unter den Sperren von aktiver Boardzeile und Spaltenzeile.",
+        ["BoardReservierungenRepository.cs/Zeilenabfrage/Platz"] = "Das Board kommt aus FindeSichtbaresAsync (nur aktive Boards); die Existenzprüfung bindet die Plätze über BoardId an genau dieses Board (I0074, A00177).",
+        ["BoardReservierungenRepository.cs/Anzahlabfrage/Platz"] = "Das Board kommt aus FindeSichtbaresAsync (nur aktive Boards); die Existenzprüfung bindet die Plätze über BoardId an genau dieses Board (I0074, A00177).",
         ["Zugkandidaten.cs/LiesNaechsten/Platz"] = "AufgabeZiehen hat das aktive Board in derselben Transaktion gesperrt (Sicht und Recht erst danach, Angriffsmatrix I0038 B12); die Lesung ist über BoardId und SpalteId gebunden.",
         ["PlatzRepository.cs/LiesSpaltenDesBoards/Spalte"] = "AufgabeZiehen hat das aktive Board in derselben Transaktion gesperrt; die Spalten sind über BoardId gebunden.",
         ["PlatzRepository.cs/LiesBisherigenPlatz/Platz"] = "KarteBewegen hat das aktive Board in derselben Transaktion gesperrt.",

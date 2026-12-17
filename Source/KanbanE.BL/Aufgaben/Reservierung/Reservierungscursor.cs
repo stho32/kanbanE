@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using System.Buffers.Text;
 using System.Globalization;
 using System.Text;
@@ -37,14 +38,14 @@ public sealed partial record Reservierungscursor(long BeginnTicks, Guid Aufgabe)
         }
 
         var treffer = Klartextform().Match(klartext);
-        var istTicksLesbar = long.TryParse(treffer.Groups["ticks"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var ticks);
+        var gelesenTicks = Ziffernspanne.Lies(new Abfragewert(treffer.Groups["ticks"].Value, false), 0, 0, HoechsteTicks);
         var istAufgabeLesbar = Guid.TryParseExact(treffer.Groups["aufgabe"].Value, "D", out var aufgabe);
-        if (!treffer.Success || !istTicksLesbar || ticks > HoechsteTicks || !istAufgabeLesbar)
+        if (!treffer.Success || gelesenTicks is null || !istAufgabeLesbar)
         {
             return null;
         }
 
-        var cursor = new Reservierungscursor(ticks, aufgabe);
+        var cursor = new Reservierungscursor(gelesenTicks.Value, aufgabe);
         var istKanonisch = cursor.AlsText() == text;
         if (!istKanonisch)
         {

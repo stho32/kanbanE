@@ -1,4 +1,4 @@
-namespace KanbanE.BL.Aufgaben.Lesen;
+namespace KanbanE.BL.Reservierungen;
 
 // Lebend ist eine Reservierung, solange seit ihrem Beginn weniger als 24 Stunden vergangen sind; genau 24 Stunden sind frei (ADR-0099 Festlegung 2).
 // Die zweite Ausdrucksform für Mengen steht in Reservierungssicht.Lebend; ein Äquivalenztest hält beide zusammen.

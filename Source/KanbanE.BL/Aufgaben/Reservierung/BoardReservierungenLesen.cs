@@ -16,7 +16,7 @@ public sealed class BoardReservierungenLesen(string verbindung, TimeProvider uhr
     public async Task<Boardreservierungsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, Abfragewert nach, Abfragewert limit,
         CancellationToken ct = default)
     {
-        var form = Leseformpruefung.PruefeReservierungen(nach, limit);
+        var form = Reservierungsleseformpruefung.Pruefe(nach, limit);
         if (form is LeseformUngueltig ungueltig)
         {
             return new Boardreservierungsergebnis.FalscheLeseform(ungueltig.Grund);

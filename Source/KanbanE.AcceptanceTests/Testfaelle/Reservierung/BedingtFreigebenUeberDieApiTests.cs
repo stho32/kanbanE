@@ -81,7 +81,7 @@ public sealed class BedingtFreigebenUeberDieApiTests
         }
     }
 
-    private static readonly string[] UngueltigeAbfrageteile =
+    private static IReadOnlyList<string> UngueltigeAbfrageteile =>
     [
         "beginn=",
         "beginn",

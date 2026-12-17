@@ -1,4 +1,4 @@
-namespace KanbanE.BL.Aufgaben.Lesen;
+namespace KanbanE.BL.Reservierungen;
 
 // Die zweite Ausdrucksform der Frist für Mengen (Lesen, Versuch, später der Filter reserviert=ja|nein): lebend ist, was nach jetzt minus 24 Stunden begann.
 // @Jetzt kommt immer aus dem TimeProvider, nie aus der Uhr der Datenbank (ADR-0099 Festlegung 2); der Äquivalenztest hält diese Form und Reservierungsfrist.Gilt zusammen.

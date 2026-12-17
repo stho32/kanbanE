@@ -37,14 +37,19 @@ public sealed class ReservierungBausteinTests
 
         Assert.That(sqlTexte, Is.Not.Empty);
         Assert.That(ohneJetzt, Is.Empty);
-        var sicht = File.ReadAllText(Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", "Aufgaben", "Lesen", "Reservierungssicht.cs"));
+        var sicht = File.ReadAllText(Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", "Reservierungen", "Reservierungssicht.cs"));
         Assert.That(sicht, Does.Contain("@Jetzt"));
     }
 
     [Test]
     public void H11_in_den_SQL_Texten_des_Bausteins_steht_nur_die_Sicht_der_Frist_als_Einsatz_nie_eine_Eingabe()
     {
-        var erlaubt = new[] { "Reservierungssicht.Lebend", "Reservierungssicht.GeloeschteLebend" };
+        var erlaubt = new[]
+        {
+            "Reservierungssicht.Lebend", "Reservierungssicht.GeloeschteLebend",
+            // I0074: die Liste der Reservierungen zeigt die Nummer wie die Karte nur dem, der den Kreis sehen darf (A8); die Ausdrücke sind feste Spaltennamen, nie eine Eingabe.
+            "Kreissichtbarkeit.Spalte(\"n\", \"n.Kennung\")", "Kreissichtbarkeit.Spalte(\"n\", \"a.Nummer\")", "Kreissichtbarkeit.Spalte(\"n\", \"n.Art\")"
+        };
         var einsaetze = new Regex(@"\{(?<ausdruck>[^{}]+)\}");
 
         foreach (var datei in Dateien())
@@ -58,7 +63,7 @@ public sealed class ReservierungBausteinTests
 
             var sqlTexte = Regex.Matches(text, "\"\"\"(?<sql>.*?)\"\"\"", RegexOptions.Singleline).Select(treffer => treffer.Groups["sql"].Value);
             var eingesetzt = sqlTexte.SelectMany(sql => einsaetze.Matches(sql).Select(treffer => treffer.Groups["ausdruck"].Value)).ToList();
-            Assert.That(eingesetzt, Is.SubsetOf(erlaubt), Path.GetFileName(datei));
+            Assert.That(eingesetzt.Distinct(), Is.SubsetOf(erlaubt), Path.GetFileName(datei));
             Assert.That(text, Does.Not.Match(@"""\s*\+\s*\w"), "kein Zeichenkettenbau mit +");
         }
     }
@@ -73,9 +78,11 @@ public sealed class ReservierungBausteinTests
         Assert.That(nennerAusserhalb, Is.EquivalentTo(new[]
         {
             Path.Combine("Aufgaben", "Reservierung", "ReservierungRepository.cs"),
+            Path.Combine("Aufgaben", "Reservierung", "BoardReservierungenRepository.cs"),
+            Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs"),
             Path.Combine("Aufgaben", "Lesen", "AufgabenleseRepository.cs"),
             Path.Combine("Aufgaben", "Ziehen", "Zugkandidaten.cs")
-        }), "das Lesen (und der Vorfilter des Ziehens, nur lesend, I0038) darf die Tabelle nur über den Verbund im Kopf-Lesen nennen; geschrieben wird allein im ReservierungRepository");
+        }), "das Lesen (und der Vorfilter des Ziehens, nur lesend, I0038; die Boardsicht und die Liste der Reservierungen eines Boards, nur lesend, I0074) darf die Tabelle nur über den Verbund im Kopf-Lesen nennen; geschrieben wird allein im ReservierungRepository");
     }
 
     private IEnumerable<string> Dateien()
@@ -83,6 +90,6 @@ public sealed class ReservierungBausteinTests
         var bl = Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL");
         var ordner = Directory.GetFiles(Path.Combine(bl, "Aufgaben", "Reservierung"), "*.cs");
         string[] ausLesen = ["Reservierungsfrist.cs", "Reservierungssicht.cs", "Reservierungsbild.cs"];
-        return ordner.Concat(ausLesen.Select(name => Path.Combine(bl, "Aufgaben", "Lesen", name)));
+        return ordner.Concat(ausLesen.Select(name => Path.Combine(bl, "Reservierungen", name)));
     }
 }

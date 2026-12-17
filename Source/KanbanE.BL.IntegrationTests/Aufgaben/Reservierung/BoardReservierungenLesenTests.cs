@@ -1,3 +1,4 @@
+using KanbanE.BL.Reservierungen;
 using KanbanE.BL.Aufgaben.Reservierung;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.IntegrationTests.Testhilfen;
@@ -87,7 +88,7 @@ public sealed class BoardReservierungenLesenTests
         Assert.That(personalFuerSa.Zeilen.Select(zeile => zeile.Aufgabe), Is.EqualTo(new[] { rechnung, welt.Gehalt }));
         Assert.That(karten[rechnung].Reservierung, Is.Not.Null, "die Karte der Aufgabe auf zwei Boards trägt das Schloss");
         Assert.That(karten.ContainsKey(welt.Gehalt), Is.False, "die Karte des unsichtbaren Boards bleibt unsichtbar");
-        Assert.That(karten.Values.Select(karte => karte.Reservierung), Has.All.Matches<object?>(bild => bild is null || bild is KanbanE.BL.Aufgaben.Lesen.Reservierungsbild));
+        Assert.That(karten.Values.Select(karte => karte.Reservierung), Has.All.Matches<object?>(bild => bild is null || bild is KanbanE.BL.Reservierungen.Reservierungsbild));
     }
 
     [Test]
@@ -208,8 +209,8 @@ public sealed class BoardReservierungenLesenTests
     {
         await Task.CompletedTask;
 
-        Assert.That(typeof(KanbanE.BL.Aufgaben.Lesen.Reservierungsbild).GetProperties().Select(eigenschaft => eigenschaft.Name), Is.EquivalentTo(new[] { "Person", "Instanz", "Beginn", "LaeuftAb" }));
-        Assert.That(typeof(KanbanE.BL.Aufgaben.Lesen.Reservierungsperson).GetProperties().Select(eigenschaft => eigenschaft.Name), Is.EquivalentTo(new[] { "Kuerzel", "Name" }));
+        Assert.That(typeof(KanbanE.BL.Reservierungen.Reservierungsbild).GetProperties().Select(eigenschaft => eigenschaft.Name), Is.EquivalentTo(new[] { "Person", "Instanz", "Beginn", "LaeuftAb" }));
+        Assert.That(typeof(KanbanE.BL.Reservierungen.Reservierungsperson).GetProperties().Select(eigenschaft => eigenschaft.Name), Is.EquivalentTo(new[] { "Kuerzel", "Name" }));
         Assert.That(typeof(Boardreservierung).GetProperties().Select(eigenschaft => eigenschaft.Name), Is.EquivalentTo(new[] { "Aufgabe", "Nummer", "Titel", "Reservierung" }));
     }
 
