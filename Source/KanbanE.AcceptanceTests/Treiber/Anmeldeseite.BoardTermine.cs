@@ -9,6 +9,8 @@ internal sealed partial class Anmeldeseite
 
     public async Task OeffneTermineUeberDieAdresseAsync(string slug)
     {
+        // R00129, US-3: „Vergangen“ bezieht sich auf den 12.12.2026 in Ortszeit des Browsers.
+        await _seite.Clock.SetFixedTimeAsync(new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Local));
         await _seite.EvaluateAsync($"() => {{ window.location.hash = '#/board/{slug}/termine'; }}");
         await Assertions.Expect(_seite.Locator("#bt-inhalt")).ToBeVisibleAsync();
     }
