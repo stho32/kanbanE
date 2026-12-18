@@ -25,7 +25,7 @@ internal sealed class Reservierungsansicht(IPage seite)
 
     public Task OeffneAsync() => Zugang.ClickAsync();
 
-    public Task<string?> ZugangstextAsync() => Zugang.TextContentAsync();
+    public Task StelleUhrAsync(DateTime jetztUtc) => seite.Clock.SetFixedTimeAsync(jetztUtc);
 
     // Zählt die Elemente, die aus fremdem Text hätten entstehen können (die Seite selbst baut keine img, iframe, script oder Elemente mit Ereignis-Handler).
     public Task<int> FremdeElementeAsync() => seite.EvaluateAsync<int>("""

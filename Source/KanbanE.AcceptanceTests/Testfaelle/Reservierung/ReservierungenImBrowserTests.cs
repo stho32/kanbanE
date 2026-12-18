@@ -10,8 +10,9 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Reservierung;
 [Category("Browser")]
 public sealed class ReservierungenImBrowserTests
 {
-    [Test]
-    public async Task US2_Wenn_eine_Reservierung_nach_dem_Oeffnen_entsteht_dann_zeigt_der_Weckruf_Schloss_und_Zugang_ohne_Neuladen_und_Freigeben_hebt_sie_auf()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task US2_Wenn_eine_Reservierung_nach_dem_Oeffnen_entsteht_dann_zeigt_der_Weckruf_Schloss_und_Zugang_ohne_Neuladen_und_Freigeben_hebt_sie_auf(bool kurzNachMitternacht)
     {
         await using var welt = await Reservierungen.GegebenAsync();
         var karte = await welt.GegebenKarteAsync("Login reparieren");
@@ -20,20 +21,27 @@ public sealed class ReservierungenImBrowserTests
         await Expect(ansicht.Zugang).ToHaveTextAsync("Reservierungen (0)");
         await Expect(ansicht.Schloesser).ToHaveCountAsync(0);
 
-        await welt.GegebenReserviertAsync(karte, "lauf-7", TimeSpan.FromHours(2));
-        // Ein Weckruf vor dem Anschluss des Stroms geht verloren (der Strom liefert nichts nach); der Weckruf wird wiederholt, bis die Sicht ihn verarbeitet hat.
-        for (var versuch = 0; versuch < 6 && await ansicht.ZugangstextAsync() != "Reservierungen (1)"; versuch++)
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var beginn = await welt.GegebenReserviertAsync(karte, "lauf-7", TimeSpan.FromHours(2));
+        var berlin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+        var seit = TimeZoneInfo.ConvertTime(beginn, berlin);
+        var ablauf = TimeZoneInfo.ConvertTime(beginn.AddHours(24), berlin);
+        var jetztUtc = beginn.UtcDateTime;
+        if (kurzNachMitternacht)
         {
-            await welt.WeckeAsync(karte, versuch == 0 ? "Login reparieren heute" : "Login reparieren heute " + versuch);
-            await Task.Delay(1500);
+            jetztUtc = TimeZoneInfo.ConvertTimeToUtc(ablauf.Date.AddMinutes(5), berlin);
         }
+
+        await ansicht.StelleUhrAsync(jetztUtc);
+        await welt.WeckeAsync(karte, "Login reparieren heute");
 
         await Expect(ansicht.Zugang).ToHaveTextAsync("Reservierungen (1)");
         await Expect(ansicht.Schloesser).ToHaveCountAsync(1);
         await Expect(ansicht.Schloesser.First).ToContainTextAsync("tk");
-        await Expect(ansicht.Schloesser.First).ToHaveAttributeAsync("aria-label", new System.Text.RegularExpressions.Regex(
-            @"^Reserviert von Tom Kraus \(tk\) · Instanz lauf-7 · seit \d\d:\d\d(?:| \d\d\.\d\d\.\d{4}) · läuft ab \d\d\.\d\d\.\d{4} \d\d:\d\d$"));
-        await Expect(ansicht.Schloesser.First).ToHaveAttributeAsync("title", new System.Text.RegularExpressions.Regex("^Reserviert von Tom Kraus"));
+        var heute = TimeZoneInfo.ConvertTimeFromUtc(jetztUtc, berlin).Date;
+        var schlosstext = $"Reserviert von Tom Kraus (tk) · Instanz lauf-7 · seit {Zeitangabe(seit, heute)} · läuft ab {Zeitangabe(ablauf, heute)}";
+        await Expect(ansicht.Schloesser.First).ToHaveAttributeAsync("aria-label", schlosstext);
+        await Expect(ansicht.Schloesser.First).ToHaveAttributeAsync("title", schlosstext);
 
         await ansicht.OeffneAsync();
         await Expect(ansicht.Fenster).ToBeVisibleAsync();
@@ -44,12 +52,21 @@ public sealed class ReservierungenImBrowserTests
 
         await ansicht.Freigeben.ClickAsync();
 
-        await Expect(ansicht.Ansage).ToContainTextAsync("freigegeben.");
-        await Expect(ansicht.Ansage).ToContainTextAsync("„Login reparieren heute");
+        await Expect(ansicht.Ansage).ToHaveTextAsync("Reservierung an #1 „Login reparieren heute“ freigegeben.");
         await Expect(ansicht.Zugang).ToHaveTextAsync("Reservierungen (0)");
         await Expect(ansicht.Schloesser).ToHaveCountAsync(0);
         Assert.That(await welt.ZeilenAsync(), Is.Zero);
         await Expect(ansicht.Zugang).ToBeFocusedAsync();
+    }
+
+    private static string Zeitangabe(DateTimeOffset zeit, DateTime heute)
+    {
+        if (zeit.Date == heute)
+        {
+            return zeit.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return zeit.ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     [Test]

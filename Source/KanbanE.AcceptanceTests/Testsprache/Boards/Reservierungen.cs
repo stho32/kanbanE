@@ -31,7 +31,7 @@ internal sealed class Reservierungen(Rechtevergabe rechte) : IAsyncDisposable
 
     public Task<Anmeldeseite> WennOeffnetAsync(string person, int breite = 1280, bool dunkel = false) => _lage.WennEntwicklungOeffnetAsync(person, breite, dunkel);
 
-    public async Task GegebenReserviertAsync(Guid karte, string instanz, TimeSpan vorJetzt)
+    public async Task<DateTimeOffset> GegebenReserviertAsync(Guid karte, string instanz, TimeSpan vorJetzt)
     {
         var beginn = DateTimeOffset.UtcNow - vorJetzt;
         await FuehreAusAsync("""
@@ -40,6 +40,7 @@ internal sealed class Reservierungen(Rechtevergabe rechte) : IAsyncDisposable
                    FROM dbo.Benutzer b
                   WHERE b.Anmeldename = N'tom';
             """, ("@Aufgabe", karte), ("@Instanz", instanz), ("@Beginn", beginn));
+        return beginn;
     }
 
     public Task UebernimmtAsync(Guid karte, string instanz, TimeSpan vorJetzt) => FuehreAusAsync(
