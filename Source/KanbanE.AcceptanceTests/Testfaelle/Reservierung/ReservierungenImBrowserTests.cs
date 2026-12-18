@@ -246,18 +246,21 @@ public sealed class ReservierungenImBrowserTests
     public async Task Z2_Wenn_das_Laden_fehlschlaegt_dann_steht_der_Wortlaut_mit_Erneut_versuchen_und_die_zweite_Lesung_zeigt_die_Liste()
     {
         await using var welt = await Reservierungen.GegebenAsync();
-        var karte = await welt.GegebenKarteAsync("Login reparieren");
+        await welt.GegebenKarteAsync("Login reparieren");
         await using var seite = await welt.WennOeffnetAsync("mi");
         var ansicht = seite.Reservierungen;
+        await Expect(ansicht.Zugang).ToHaveTextAsync("Reservierungen (0)");
         await ansicht.FakeListeAsync(_ => (500, "{}"));
+        // Das Board lädt die Liste, das Fenster zeigt nur den bereits geladenen Stand.
+        await seite.NeuLadenAsync();
         await ansicht.OeffneAsync();
-        await welt.WeckeAsync(karte, "Login 1");
 
         await Expect(ansicht.Meldung).ToHaveTextAsync("Die Reservierungen konnten nicht geladen werden.", new() { Timeout = 15_000 });
         await ansicht.EntferneListenfakeAsync();
         await ansicht.Inhalt.GetByRole(Microsoft.Playwright.AriaRole.Button, new() { Name = "Erneut versuchen" }).ClickAsync();
 
         await Expect(ansicht.Inhalt).ToContainTextAsync("Keine Reservierungen auf diesem Board.");
+        await Expect(ansicht.Meldung).ToHaveCountAsync(0);
     }
 
     [Test]
