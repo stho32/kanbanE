@@ -2313,3 +2313,9 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-17 | #74 | Entwicklertest | entwickler | abgebrochen | 28 min | claude · sonnet · Lauf 74-entwickler-4 |
 | 2026-12-17 | #74 | Entwicklertest | entwickler | bestanden | 3 min | claude · sonnet · Lauf 74-entwickler-5 |
 | 2026-12-17 | #74 | Merge-Gate | director | bestanden | 4 h 10 min | Gate auf main 0b30cb6: BL 5554, Integration 9/9 nach SQL-Neustart, Akzeptanz 222/224 — Rest: Positivkontrolle 69→70 (Kleinfix 3f588c8, FalscheMethode + BoardArchivierungApi 22/22 grün), Popover-Wackler an #339 |
+| 2026-12-17 | #74 | Kennzahlen | — | — | 47 h 30 min | Läufe 16 (abgebrochen 1, befund 2, bestanden 13) · Rollenzeit 7 h 15 min · Wartezeit 3 min · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 47 h 30 min |
+| 2026-12-17 | #107 | Entwicklung | planer | bestanden | 0 min | claude · sonnet · Lauf 107-planer-3 |
+| 2026-12-17 | #107 | Entwicklung | architekt | bestanden | 0 min | claude · sonnet · Lauf 107-architekt-2 |
+| 2026-12-18 | #339 | Entwicklung | entwickler | befund | 2 h 0 min | opencode · openai/gpt-6.3-astra · Lauf 339-entwickler-3 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-18 | #339 | Entwicklung | entwickler | bestanden | 58 min | claude · sonnet · Lauf 339-entwickler-4 |
+| 2026-12-18 | #339 | Merge-Gate | director | bestanden | 46 min | Gate auf main 071e5b9: BL 5554, Integration 214, Akzeptanz 307 — alle grün |
