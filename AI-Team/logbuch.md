@@ -2319,3 +2319,8 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-18 | #339 | Entwicklung | entwickler | befund | 2 h 0 min | opencode · openai/gpt-6.3-astra · Lauf 339-entwickler-3 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-18 | #339 | Entwicklung | entwickler | bestanden | 58 min | claude · sonnet · Lauf 339-entwickler-4 |
 | 2026-12-18 | #339 | Merge-Gate | director | bestanden | 46 min | Gate auf main 071e5b9: BL 5554, Integration 214, Akzeptanz 307 — alle grün |
+| 2026-12-18 | #339 | Kennzahlen | — | — | 14 h 19 min | Läufe 4 (befund 3, bestanden 1) · Rollenzeit 7 h 52 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 14 h 19 min |
+| 2026-12-18 | #107 | Entwicklung | entwickler | befund | 2 h 19 min | claude · sonnet · Lauf 107-entwickler-3 |
+| 2026-12-18 | #107 | Entwicklung | entwickler | bestanden | 2 min | claude · sonnet · Lauf 107-entwickler-4 |
+| 2026-12-18 | #343 | Entwicklung | entwickler | bestanden | 32 min | opencode · openai/gpt-6.3-astra · Lauf 343-entwickler-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-18 | #343 | Merge-Gate | director | bestanden | 26 min | Gate auf main b7755f6: BL 5554, Integration 282, Akzeptanz 164 — alle grün |
